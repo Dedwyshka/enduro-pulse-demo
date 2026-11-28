@@ -1,0 +1,4631 @@
+(function () {
+  "use strict";
+
+  const DATA = window.ENDURO_DATA;
+  if (!DATA) {
+    throw new Error("ENDURO_DATA is not loaded");
+  }
+
+  const THEME_STORAGE_KEY = "enduro_pulse_theme";
+  const SESSION_STORAGE_KEY = "enduro_pulse_session";
+  const USERDATA_STORAGE_KEY = "enduro_pulse_userdata";
+
+  function cloneInitialNotifications() {
+    return (DATA.initialNotifications || []).map((n) => ({ ...n }));
+  }
+
+  const AVATAR_PRESETS = [
+    { id: "helmet", label: "Шлем" },
+    { id: "wheel", label: "Колесо" },
+    { id: "mountain", label: "Горы" },
+    { id: "flag", label: "Финиш" },
+    { id: "spark", label: "Искра" }
+  ];
+
+  const BANNER_PRESETS = [
+    { id: "rally", label: "Ралли", c1: "#FF5A1F", c2: "#1E2329" },
+    { id: "forest", label: "Лес", c1: "#22C55E", c2: "#132119" },
+    { id: "alpine", label: "Горы", c1: "#38BDF8", c2: "#14202B" },
+    { id: "sunset", label: "Закат", c1: "#F59E0B", c2: "#261812" },
+    { id: "tarmac", label: "Тармак", c1: "#A855F7", c2: "#1C1826" }
+  ];
+
+  const FORUM_TAGS = ["#ремонт", "#выборбайка", "#маршруты", "#экип", "#барахолка"];
+
+  const state = {
+    activeTab: "pulse",
+    searchQuery: "",
+    theme: loadSavedTheme(),
+    session: loadSession(), // null => guest mode, or { nick }
+    likedNewsIds: ["n4"],
+    likedCommentKeys: ["n1:c101"],
+    likedForumPostIds: ["fp1"],
+    likedForumReplyKeys: [],
+    likedReviewKeys: [],
+    repostedNewsIds: [],
+    repostedForumIds: [],
+    reportedKeys: [],
+    reports: {},
+    pendingFocusSelector: null,
+    expandedNewsId: null,
+    openCommentsNewsIds: [],
+    replyingTo: { newsId: null, commentId: null, author: null },
+    favorites: {
+      shops: ["p1"],
+      events: ["e1"],
+      rentals: ["r1"]
+    },
+    wishlist: [
+      {
+        id: "wl-seed-1",
+        productId: "p1",
+        productName: "Мотоботы Alpinestars Tech 7 Enduro",
+        variantLabel: "43 EU",
+        mode: "instock",
+        targetPrice: null,
+        createdAt: "Сегодня"
+      }
+    ],
+    notifications: cloneInitialNotifications(),
+    channelsConfig: {
+      telegram: true,
+      email: true,
+      site: true
+    },
+    lkOpen: false,
+    lkTab: "favorites",
+    lkFavCat: "shops",
+    newsFilter: "all",
+    rentalsFilter: {
+      district: "all",
+      bikeClass: "all",
+      maxBudget: "all",
+      onlyGear: false,
+      onlyGuide: false,
+      onlyFresh: false
+    },
+    rentalsMobileView: "list",
+    selectedRentalId: null,
+    shopsMode: "catalog", // "catalog" | "wishlist"
+    shopsFilter: {
+      category: "all",
+      productId: DATA.products[0] ? DATA.products[0].id : null,
+      variantIdx: 0,
+      galleryIdx: 0
+    },
+    openShopAlertKey: null,
+    alertDraftMode: "discount",
+    eventsFilter: {
+      level: "all",
+      type: "all"
+    },
+    expandedEventId: null,
+    openEventReviewsIds: [],
+    forumFilter: "all",
+    openForumThreadIds: [],
+    replyingForumTo: { postId: null, author: null },
+    viewingProfileNick: null,
+    profileTab: "posts", // "posts" | "reviews" | "liked"
+    authModalTab: "login",
+    authDraftAvatarPreset: "helmet",
+    authDraftAvatarUrl: null,
+    settingsDraftAvatarPreset: null,
+    settingsDraftAvatarUrl: null,
+    settingsDraftBannerPreset: null,
+    settingsDraftBannerUrl: null,
+    modal: {
+      type: null, // "rental" | "auth" | "settings" | "report"
+      id: null,
+      meta: null
+    }
+  };
+
+  loadUserData();
+
+  // DOM refs
+  const viewRoot = document.getElementById("viewRoot");
+  const globalSearchInput = document.getElementById("globalSearch");
+  const notifToggle = document.getElementById("notifToggle");
+  const notifBadge = document.getElementById("notifBadge");
+  const notifDropdown = document.getElementById("notifDropdown");
+  const notifList = document.getElementById("notifList");
+  const markAllReadBtn = document.getElementById("markAllRead");
+  const themeToggleBtn = document.getElementById("themeToggle");
+  const themeIconSun = document.getElementById("themeIconSun");
+  const themeIconMoon = document.getElementById("themeIconMoon");
+  const authOpenBtn = document.getElementById("authOpenBtn");
+  const profileBtn = document.getElementById("profileBtn");
+  const topbarAvatar = document.getElementById("topbarAvatar");
+  const topbarNick = document.getElementById("topbarNick");
+  const profileDropdown = document.getElementById("profileDropdown");
+  const modalOverlay = document.getElementById("modalOverlay");
+  const modalBody = document.getElementById("modalBody");
+  const modalCloseBtn = document.getElementById("modalClose");
+  const bikeTooltip = document.getElementById("bikeTooltip");
+  const toastEl = document.getElementById("toast");
+
+  let toastTimer = null;
+  let svgCounter = 0;
+
+  // Storage Helpers
+  function loadSavedTheme() {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "light" || saved === "dark") return saved;
+    } catch (_) {
+      // ignore
+    }
+    return "dark";
+  }
+
+  function loadSession() {
+    try {
+      const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.nick ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveSession() {
+    try {
+      if (state.session) {
+        window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.session));
+      } else {
+        window.localStorage.removeItem(SESSION_STORAGE_KEY);
+      }
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  function loadUserData() {
+    try {
+      const raw = window.localStorage.getItem(USERDATA_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved.users && typeof saved.users === "object") {
+        Object.keys(saved.users).forEach((k) => {
+          DATA.users[k] = { ...(DATA.users[k] || {}), ...saved.users[k] };
+        });
+      }
+      if (Array.isArray(saved.wishlist)) state.wishlist = saved.wishlist;
+      if (saved.favorites) state.favorites = { ...state.favorites, ...saved.favorites };
+      if (Array.isArray(saved.likedNewsIds)) state.likedNewsIds = saved.likedNewsIds;
+      if (Array.isArray(saved.likedCommentKeys)) state.likedCommentKeys = saved.likedCommentKeys;
+      if (Array.isArray(saved.likedForumPostIds)) state.likedForumPostIds = saved.likedForumPostIds;
+      if (Array.isArray(saved.repostedNewsIds)) state.repostedNewsIds = saved.repostedNewsIds;
+      if (Array.isArray(saved.repostedForumIds)) state.repostedForumIds = saved.repostedForumIds;
+      if (saved.channelsConfig) state.channelsConfig = { ...state.channelsConfig, ...saved.channelsConfig };
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  function saveUserData() {
+    try {
+      window.localStorage.setItem(
+        USERDATA_STORAGE_KEY,
+        JSON.stringify({
+          users: DATA.users,
+          wishlist: state.wishlist,
+          favorites: state.favorites,
+          likedNewsIds: state.likedNewsIds,
+          likedCommentKeys: state.likedCommentKeys,
+          likedForumPostIds: state.likedForumPostIds,
+          repostedNewsIds: state.repostedNewsIds,
+          repostedForumIds: state.repostedForumIds,
+          channelsConfig: state.channelsConfig
+        })
+      );
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  function getCurrentUser() {
+    if (!state.session) return null;
+    return getUserProfile(state.session.nick);
+  }
+
+  function getInitials(nick) {
+    const clean = String(nick || "EP").replace(/[^A-Za-zА-Яа-я0-9]/g, "");
+    return clean.slice(0, 2).toUpperCase() || "EP";
+  }
+
+  function getUserProfile(nick) {
+    if (DATA.users[nick]) return DATA.users[nick];
+    return {
+      nick,
+      initials: getInitials(nick),
+      avatarPreset: "helmet",
+      avatarUrl: null,
+      bannerPreset: "tarmac",
+      bannerUrl: null,
+      joinedAt: "Участник клуба",
+      bike: "Эндуро 250–300",
+      city: "Москва / МО",
+      status: "На связи в ENDURO.PULSE",
+      email: "",
+      phone: "",
+      birthday: "",
+      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
+    };
+  }
+
+  function applyTheme(theme) {
+    state.theme = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    if (state.theme === "dark") {
+      themeIconSun.classList.remove("hidden");
+      themeIconMoon.classList.add("hidden");
+    } else {
+      themeIconSun.classList.add("hidden");
+      themeIconMoon.classList.remove("hidden");
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, state.theme);
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatPrice(value) {
+    return Number(value).toLocaleString("ru-RU") + " ₽";
+  }
+
+  function matchesQuery(fields, query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return fields.some((item) => String(item || "").toLowerCase().includes(q));
+  }
+
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.remove("hidden");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.add("hidden");
+    }, 2800);
+  }
+
+  function flashElement(el) {
+    if (!el) return;
+    if (typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    el.classList.remove("is-flash-target");
+    void el.offsetWidth;
+    el.classList.add("is-flash-target");
+    setTimeout(() => {
+      el.classList.remove("is-flash-target");
+    }, 2000);
+  }
+
+  function renderEmptyState(title, subtitle) {
+    return `
+      <div class="empty-state">
+        <p style="margin:0 0 6px; font-weight:700; font-size:16px;">${esc(title)}</p>
+        <p style="margin:0 0 14px; color:var(--text-secondary); font-size:13px;">${esc(subtitle)}</p>
+        <button class="btn btn-primary" type="button" data-action="reset-filters">Сбросить фильтры</button>
+      </div>
+    `;
+  }
+
+  function renderStars(rating, reviewsCount) {
+    const rounded = Math.round(Number(rating) || 0);
+    let starsHtml = "";
+    for (let i = 1; i <= 5; i += 1) {
+      starsHtml += `<span class="star-glyph ${i <= rounded ? "is-filled" : ""}" aria-hidden="true">★</span>`;
+    }
+    return `
+      <span class="star-rating" aria-label="Рейтинг ${Number(rating).toFixed(1)} из 5">
+        <span class="stars-row">${starsHtml}</span>
+        <span>${Number(rating).toFixed(1)}</span>
+        ${typeof reviewsCount === "number" ? `<span style="color:var(--text-muted);">(${reviewsCount})</span>` : ""}
+      </span>
+    `;
+  }
+
+  // SVG Icons
+  function iconHeart(filled) {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" aria-hidden="true"><path d="M12 20.5C12 20.5 4 15.2 4 9.2C4 6.5 6.1 4.5 8.7 4.5C10.3 4.5 11.4 5.3 12 6.4C12.6 5.3 13.7 4.5 15.3 4.5C17.9 4.5 20 6.5 20 9.2C20 15.2 12 20.5 12 20.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  }
+
+  function iconComment() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6C4 4.9 4.9 4 6 4H18C19.1 4 20 4.9 20 6V15C20 16.1 19.1 17 18 17H9L4 21V6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  }
+
+  function iconRepost() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17 2L21 6L17 10M3 11V9C3 7.3 4.3 6 6 6H21M7 22L3 18L7 14M21 13V15C21 16.7 19.7 18 18 18H3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  function iconEye() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12C4.5 7.5 8 5.5 12 5.5C16 5.5 19.5 7.5 22 12C19.5 16.5 16 18.5 12 18.5C8 18.5 4.5 16.5 2 12Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>`;
+  }
+
+  function iconBell() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 17H5.5C4.67 17 4.2 16.05 4.7 15.4L6 13.7V10C6 6.69 8.69 4 12 4C15.31 4 18 6.69 18 10V13.7L19.3 15.4C19.8 16.05 19.33 17 18.5 17H15ZM15 17V18C15 19.66 13.66 21 12 21C10.34 21 9 19.66 9 18V17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  function iconTelegram() {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 4L3 11.2L9.6 13.6L17.6 7.8L11.4 14.8L11.2 19.8L14.5 16.5L18.4 19.3L21 4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+  }
+
+  function iconEmail() {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 6.5L12 13L20.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  }
+
+  function iconGear() {
+    return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.6"/></svg>`;
+  }
+
+  function renderAvatarInner(user) {
+    if (user && user.avatarUrl) {
+      return `<img src="${esc(user.avatarUrl)}" alt="${esc(user.nick)}">`;
+    }
+    const preset = user && user.avatarPreset;
+    if (preset === "wheel") {
+      return `<svg width="65%" height="65%" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 4V9.5M12 14.5V20M4 12H9.5M14.5 12H20" stroke="currentColor" stroke-width="1.6"/></svg>`;
+    }
+    if (preset === "mountain") {
+      return `<svg width="65%" height="65%" viewBox="0 0 24 24" fill="none"><path d="M3 18L9 8L14 14L17 10L21 18H3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    }
+    if (preset === "flag") {
+      return `<svg width="65%" height="65%" viewBox="0 0 24 24" fill="none"><path d="M5 4V20M5 5H18L15 9.5L18 14H5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    if (preset === "spark") {
+      return `<svg width="65%" height="65%" viewBox="0 0 24 24" fill="none"><path d="M13 2L5 14H12L11 22L19 10H12L13 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    }
+    return esc((user && user.initials) || getInitials(user && user.nick));
+  }
+
+  function renderBannerArtwork(user) {
+    if (user && user.bannerUrl) {
+      return `<img src="${esc(user.bannerUrl)}" alt="Баннер ${esc(user.nick)}">`;
+    }
+    const preset = BANNER_PRESETS.find((b) => b.id === (user && user.bannerPreset)) || BANNER_PRESETS[0];
+    const pid = `bn-${++svgCounter}`;
+    return `
+      <svg viewBox="0 0 960 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="${pid}-g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${preset.c2}"/>
+            <stop offset="100%" stop-color="#0E1012"/>
+          </linearGradient>
+          <pattern id="${pid}-p" width="28" height="28" patternUnits="userSpaceOnUse">
+            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="${preset.c1}" stroke-opacity="0.14" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="960" height="180" fill="url(#${pid}-g)"/>
+        <rect width="960" height="180" fill="url(#${pid}-p)"/>
+        <path d="M0 160 L180 78 L330 132 L520 52 L710 128 L850 66 L960 120 L960 180 L0 180 Z" fill="${preset.c1}" fill-opacity="0.18"/>
+        <path d="M0 154 C240 112, 460 158, 720 104 T960 128" fill="none" stroke="${preset.c1}" stroke-width="2.5" stroke-opacity="0.65"/>
+      </svg>
+    `;
+  }
+
+  function renderAuthorInline(nick) {
+    const profile = getUserProfile(nick);
+    return `
+      <button class="author-link" type="button" data-open-profile="${esc(profile.nick)}">
+        <span class="avatar-sm">${renderAvatarInner(profile)}</span>
+        <span>${esc(profile.nick)}</span>
+      </button>
+    `;
+  }
+
+  function renderReportBtn(reportKey, targetLabel) {
+    const reported = state.reportedKeys.includes(reportKey);
+    return `
+      <button class="report-btn ${reported ? "is-reported" : ""}" type="button" data-report-key="${esc(reportKey)}" data-report-label="${esc(targetLabel)}" ${reported ? "disabled" : ""} title="${reported ? "Жалоба отправлена" : "Пожаловаться"}">
+        <span>⚑</span>
+        <span>${reported ? "Жалоба отправлена" : "Пожаловаться"}</span>
+      </button>
+    `;
+  }
+
+  // Thematic SVG Artwork
+  function renderMotifSvg(motif, accent) {
+    const color = accent || "#FF5A1F";
+    const patternId = `grid-${++svgCounter}`;
+    const grid = `
+      <defs>
+        <pattern id="${patternId}" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="currentColor" stroke-opacity="0.08" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="800" height="220" fill="url(#${patternId})"/>
+      <path d="M-20 180 Q 170 125, 360 162 T 820 132" fill="none" stroke="${esc(color)}" stroke-opacity="0.26" stroke-width="2"/>
+      <path d="M-20 202 Q 220 155, 440 186 T 820 164" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="1.2"/>
+    `;
+
+    let artwork = "";
+    if (motif === "bike") {
+      artwork = `
+        <g transform="translate(200, 18)">
+          <circle cx="118" cy="122" r="34" fill="none" stroke="currentColor" stroke-opacity="0.7" stroke-width="4.5"/>
+          <circle cx="118" cy="122" r="10" fill="none" stroke="${esc(color)}" stroke-width="2.5"/>
+          <circle cx="282" cy="122" r="34" fill="none" stroke="currentColor" stroke-opacity="0.7" stroke-width="4.5"/>
+          <circle cx="282" cy="122" r="10" fill="none" stroke="${esc(color)}" stroke-width="2.5"/>
+          <path d="M118 122 L176 82 L226 82 L254 54 L274 54" fill="none" stroke="${esc(color)}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M254 54 L282 122 M176 82 L198 122 L248 112" fill="none" stroke="currentColor" stroke-opacity="0.85" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M148 76 L205 72" stroke="${esc(color)}" stroke-width="6.5" stroke-linecap="round"/>
+        </g>
+      `;
+    } else if (motif === "gear") {
+      artwork = `
+        <g transform="translate(200, 18)">
+          <path d="M154 34 L208 34 L218 110 L256 122 C264 125 268 134 264 142 L144 142 L144 122 L154 34 Z" fill="${esc(color)}" fill-opacity="0.18" stroke="currentColor" stroke-opacity="0.85" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M142 142 L266 142 L262 152 L142 152 Z" fill="${esc(color)}"/>
+          <rect x="164" y="54" width="38" height="8" rx="3" fill="${esc(color)}"/>
+          <rect x="166" y="76" width="40" height="8" rx="3" fill="${esc(color)}"/>
+          <rect x="168" y="98" width="42" height="8" rx="3" fill="${esc(color)}"/>
+        </g>
+      `;
+    } else if (motif === "race") {
+      artwork = `
+        <g transform="translate(200, 18)">
+          <path d="M42 142 L128 84 L182 114 L242 54 L358 142" fill="none" stroke="${esc(color)}" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="242" cy="54" r="6.5" fill="${esc(color)}"/>
+          <line x1="242" y1="22" x2="242" y2="54" stroke="currentColor" stroke-width="2.5"/>
+          <rect x="244" y="22" width="36" height="22" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="244" y="22" width="12" height="11" fill="currentColor" fill-opacity="0.8"/>
+          <rect x="268" y="22" width="12" height="11" fill="${esc(color)}"/>
+          <rect x="256" y="33" width="12" height="11" fill="currentColor" fill-opacity="0.8"/>
+        </g>
+      `;
+    } else if (motif === "adv") {
+      artwork = `
+        <g transform="translate(200, 18)">
+          <path d="M32 144 L126 52 L190 112 L248 42 L368 144 Z" fill="${esc(color)}" fill-opacity="0.16" stroke="currentColor" stroke-opacity="0.7" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="320" cy="52" r="20" fill="none" stroke="${esc(color)}" stroke-width="2"/>
+          <path d="M320 28 V76 M296 52 H344" stroke="${esc(color)}" stroke-opacity="0.55" stroke-width="1.5"/>
+        </g>
+      `;
+    } else {
+      artwork = `
+        <g transform="translate(200, 18)">
+          <circle cx="200" cy="90" r="60" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="5 5"/>
+          <circle cx="200" cy="90" r="32" fill="none" stroke="currentColor" stroke-opacity="0.4" stroke-width="2"/>
+          <path d="M86 130 C144 106, 174 68, 224 88 S286 112, 332 58" fill="none" stroke="${esc(color)}" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="148" cy="100" r="6" fill="${esc(color)}"/>
+          <circle cx="224" cy="88" r="6" fill="${esc(color)}"/>
+          <circle cx="304" cy="76" r="6" fill="currentColor"/>
+        </g>
+      `;
+    }
+
+    return `
+      <svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="color: var(--text-primary);">
+        ${grid}
+        ${artwork}
+      </svg>
+    `;
+  }
+
+  function renderBikePreviewSvg(bike) {
+    const color = (bike.spec && bike.spec.color) || "#FF5A1F";
+    const patternId = `bgrid-${++svgCounter}`;
+    const isAdv = bike.spec && bike.spec.cls.includes("Турэндуро");
+    return `
+      <svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="color:var(--text-primary);">
+        <defs>
+          <pattern id="${patternId}" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" stroke-opacity="0.08" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="300" height="130" fill="url(#${patternId})"/>
+        <line x1="20" y1="108" x2="280" y2="108" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.5"/>
+        <circle cx="80" cy="86" r="24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-dasharray="6 3"/>
+        <circle cx="80" cy="86" r="15" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
+        <circle cx="80" cy="86" r="4" fill="${esc(color)}"/>
+        <circle cx="222" cy="86" r="24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-dasharray="6 3"/>
+        <circle cx="222" cy="86" r="15" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
+        <circle cx="222" cy="86" r="4" fill="${esc(color)}"/>
+        <path d="M80 86 L138 78 L175 48 L196 34 L222 86" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M138 78 L126 52 L175 48" fill="none" stroke="currentColor" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M98 52 L148 52 L176 42 L192 48 L162 64 L118 58 Z" fill="${esc(color)}" fill-opacity="0.85"/>
+        <path d="M150 76 L112 64 L88 58" fill="none" stroke="currentColor" stroke-opacity="0.7" stroke-width="3.5" stroke-linecap="round"/>
+        ${
+          isAdv
+            ? `<path d="M192 36 L212 24 L218 46 Z" fill="${esc(color)}" fill-opacity="0.4" stroke="${esc(color)}" stroke-width="2"/>`
+            : `<path d="M194 40 Q218 36 236 44" fill="none" stroke="${esc(color)}" stroke-width="4" stroke-linecap="round"/>`
+        }
+        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="${esc(color)}">${esc((bike.spec && bike.spec.livery) || "ENDURO")}</text>
+      </svg>
+    `;
+  }
+
+  function renderProductGallerySvg(product, view) {
+    const pid = `pg-${++svgCounter}`;
+    const cat = product.category;
+    const isHandguard = product.id === "p6" || /рук|cycra/i.test(product.name || "");
+    const accent = cat === "boots" ? "#FF5A1F" : cat === "tires" ? "#22C55E" : cat === "helmets" ? "#38BDF8" : "#F59E0B";
+
+    let shape = "";
+    if (cat === "boots") {
+      if (view === "sole") {
+        shape = `
+          <path d="M98 64 C98 42, 136 36, 174 44 C202 50, 224 46, 256 44 C294 42, 316 58, 316 90 C316 122, 294 138, 256 136 C224 134, 202 130, 174 136 C136 144, 98 138, 98 116 Z" fill="${accent}" fill-opacity="0.14" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M118 66 H158 M118 90 H164 M118 114 H158 M206 62 H242 M206 90 H248 M206 118 H242 M268 68 H296 M268 90 H298 M268 112 H296" stroke="${accent}" stroke-width="6" stroke-linecap="round"/>
+          <path d="M186 52 V128" stroke="currentColor" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="4 4"/>
+        `;
+      } else if (view === "detail") {
+        shape = `
+          <path d="M168 28 L232 28 L240 152 L160 152 Z" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.55" stroke-width="2.5"/>
+          <circle cx="200" cy="94" r="32" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-width="3"/>
+          <rect x="134" y="54" width="132" height="14" rx="5" fill="currentColor" fill-opacity="0.88"/>
+          <rect x="142" y="118" width="116" height="14" rx="5" fill="${accent}"/>
+          <circle cx="200" cy="94" r="10" fill="var(--bg-surface)" stroke="currentColor" stroke-width="3"/>
+          <circle cx="152" cy="61" r="3" fill="${accent}"/>
+          <circle cx="248" cy="61" r="3" fill="${accent}"/>
+        `;
+      } else {
+        shape = `
+          <path d="M148 26 L206 26 L216 110 L264 122 C274 126 276 136 272 146 L136 146 L136 122 L148 26 Z" fill="${accent}" fill-opacity="0.18" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M134 146 L274 146 L268 156 L134 156 Z" fill="${accent}"/>
+          <rect x="158" y="46" width="42" height="8" rx="3" fill="${accent}"/>
+          <rect x="160" y="69" width="44" height="8" rx="3" fill="${accent}"/>
+          <rect x="162" y="92" width="46" height="8" rx="3" fill="${accent}"/>
+          <circle cx="198" cy="126" r="7" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2.5"/>
+        `;
+      }
+    } else if (cat === "tires") {
+      if (view === "sole") {
+        shape = `
+          <rect x="96" y="28" width="208" height="124" rx="18" fill="${accent}" fill-opacity="0.08" stroke="currentColor" stroke-width="3"/>
+          <line x1="184" y1="30" x2="184" y2="150" stroke="${accent}" stroke-width="6"/>
+          <line x1="216" y1="30" x2="216" y2="150" stroke="${accent}" stroke-width="6"/>
+          <rect x="114" y="44" width="38" height="18" rx="4" fill="currentColor" fill-opacity="0.72"/>
+          <rect x="248" y="44" width="38" height="18" rx="4" fill="currentColor" fill-opacity="0.72"/>
+          <rect x="114" y="81" width="38" height="18" rx="4" fill="currentColor" fill-opacity="0.72"/>
+          <rect x="248" y="81" width="38" height="18" rx="4" fill="currentColor" fill-opacity="0.72"/>
+          <rect x="114" y="118" width="38" height="18" rx="4" fill="currentColor" fill-opacity="0.72"/>
+          <rect x="248" y="118" width="38" height="18" rx="4" fill="currentColor" fill-opacity="0.72"/>
+        `;
+      } else if (view === "detail") {
+        shape = `
+          <ellipse cx="200" cy="90" rx="112" ry="52" fill="${accent}" fill-opacity="0.12" stroke="${accent}" stroke-width="2.5" stroke-dasharray="8 5"/>
+          <rect x="122" y="60" width="32" height="22" rx="4" fill="${accent}"/>
+          <rect x="168" y="56" width="32" height="22" rx="4" fill="currentColor" fill-opacity="0.8"/>
+          <rect x="214" y="56" width="32" height="22" rx="4" fill="${accent}"/>
+          <rect x="254" y="64" width="26" height="20" rx="4" fill="currentColor" fill-opacity="0.75"/>
+          <rect x="142" y="96" width="36" height="24" rx="4" fill="currentColor" fill-opacity="0.8"/>
+          <rect x="194" y="96" width="36" height="24" rx="4" fill="${accent}"/>
+          <rect x="244" y="96" width="30" height="22" rx="4" fill="currentColor" fill-opacity="0.75"/>
+        `;
+      } else {
+        shape = `
+          <circle cx="200" cy="90" r="62" fill="none" stroke="currentColor" stroke-width="16" stroke-dasharray="12 5"/>
+          <circle cx="200" cy="90" r="46" fill="none" stroke="${accent}" stroke-width="3"/>
+          <circle cx="200" cy="90" r="32" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
+          <circle cx="200" cy="90" r="10" fill="${accent}"/>
+        `;
+      }
+    } else if (cat === "helmets") {
+      if (view === "sole") {
+        shape = `
+          <path d="M108 118 C108 54, 168 30, 232 46 L296 34 L260 72 C270 88, 266 112, 244 124 L120 124 Z" fill="${accent}" fill-opacity="0.16" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M148 56 L208 50 M154 74 L216 68 M160 92 L206 88" stroke="${accent}" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M236 46 L292 36" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>
+        `;
+      } else if (view === "detail") {
+        shape = `
+          <path d="M126 132 C126 60, 158 34, 200 34 C242 34, 274 60, 274 132 Z" fill="${accent}" fill-opacity="0.14" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="200" cy="84" r="24" fill="var(--bg-surface)" stroke="${accent}" stroke-width="3"/>
+          <path d="M186 84 H214 M200 70 V98" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M148 118 H252" stroke="currentColor" stroke-opacity="0.5" stroke-width="3" stroke-dasharray="10 6"/>
+        `;
+      } else {
+        shape = `
+          <path d="M118 122 C118 56, 170 32, 224 46 L282 40 L254 74 L272 112 L214 136 L130 132 Z" fill="${accent}" fill-opacity="0.18" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M214 78 L262 78 L254 108 L210 110 Z" fill="var(--bg-surface)" stroke="${accent}" stroke-width="2.5"/>
+          <path d="M150 62 Q190 50 226 64" fill="none" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
+        `;
+      }
+    } else if (isHandguard) {
+      if (view === "sole") {
+        shape = `
+          <rect x="86" y="78" width="228" height="24" rx="12" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="3"/>
+          <rect x="134" y="54" width="44" height="72" rx="10" fill="${accent}" fill-opacity="0.25" stroke="${accent}" stroke-width="3"/>
+          <rect x="222" y="54" width="44" height="72" rx="10" fill="${accent}" fill-opacity="0.25" stroke="${accent}" stroke-width="3"/>
+          <circle cx="156" cy="70" r="5" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
+          <circle cx="156" cy="110" r="5" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
+          <circle cx="244" cy="70" r="5" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
+          <circle cx="244" cy="110" r="5" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
+        `;
+      } else if (view === "detail") {
+        shape = `
+          <path d="M98 62 C144 38, 256 38, 302 64 L292 128 C242 142, 154 140, 108 122 Z" fill="${accent}" fill-opacity="0.22" stroke="${accent}" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="138" y="72" width="44" height="12" rx="6" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
+          <rect x="218" y="72" width="44" height="12" rx="6" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
+          <path d="M126 106 H274" stroke="currentColor" stroke-opacity="0.6" stroke-width="3" stroke-linecap="round"/>
+        `;
+      } else {
+        shape = `
+          <path d="M96 112 C96 58, 162 42, 244 48 L296 76 C306 84, 304 104, 290 112 L252 126" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M112 104 C122 64, 174 52, 240 58 L284 80 L274 110 L132 114 Z" fill="${accent}" fill-opacity="0.22" stroke="${accent}" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="96" cy="112" r="8" fill="${accent}"/>
+          <circle cx="252" cy="126" r="8" fill="${accent}"/>
+        `;
+      }
+    } else {
+      if (view === "sole") {
+        shape = `
+          <circle cx="200" cy="90" r="46" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-width="3"/>
+          <circle cx="200" cy="90" r="20" fill="var(--bg-surface)" stroke="currentColor" stroke-width="3"/>
+          <path d="M200 44 V26 M200 136 V154 M154 90 H120 M246 90 H280" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <path d="M168 58 L152 42 M232 58 L248 42" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
+        `;
+      } else if (view === "detail") {
+        shape = `
+          <path d="M166 24 L234 24 L224 156 L176 156 Z" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity="0.45" stroke-width="2.5"/>
+          <rect x="150" y="42" width="100" height="16" rx="6" fill="${accent}" fill-opacity="0.8"/>
+          <rect x="150" y="122" width="100" height="16" rx="6" fill="${accent}" fill-opacity="0.8"/>
+          <rect x="166" y="66" width="68" height="48" rx="14" fill="var(--bg-surface)" stroke="${accent}" stroke-width="3"/>
+          <circle cx="200" cy="90" r="10" fill="${accent}"/>
+        `;
+      } else {
+        shape = `
+          <path d="M146 28 L254 28 L236 152 L164 152 Z" fill="${accent}" fill-opacity="0.16" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="200" cy="90" r="22" fill="var(--bg-surface)" stroke="${accent}" stroke-width="3.5"/>
+          <path d="M160 52 H240 M168 128 H232" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>
+        `;
+      }
+    }
+
+    return `
+      <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="color: var(--text-primary);">
+        <defs>
+          <pattern id="${pid}" width="22" height="22" patternUnits="userSpaceOnUse">
+            <path d="M 22 0 L 0 0 0 22" fill="none" stroke="currentColor" stroke-opacity="0.07" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="400" height="180" fill="url(#${pid})"/>
+        ${shape}
+      </svg>
+    `;
+  }
+
+  function renderEventCoverSvg(ev) {
+    const color = ev.accent || "#FF5A1F";
+    const pid = `evc-${++svgCounter}`;
+    let extra = "";
+    if (ev.motif === "stadium") {
+      extra = `
+        <rect x="70" y="96" width="52" height="16" rx="8" fill="currentColor" fill-opacity="0.5"/>
+        <rect x="148" y="88" width="58" height="22" rx="10" fill="${esc(color)}" fill-opacity="0.7"/>
+        <circle cx="256" cy="92" r="20" fill="none" stroke="currentColor" stroke-width="6"/>
+        <circle cx="308" cy="92" r="20" fill="none" stroke="${esc(color)}" stroke-width="6"/>
+      `;
+    } else if (ev.motif === "night") {
+      extra = `
+        <circle cx="320" cy="36" r="14" fill="${esc(color)}" fill-opacity="0.85"/>
+        <path d="M120 96 L280 56 L280 124 Z" fill="${esc(color)}" fill-opacity="0.18"/>
+        <path d="M40 112 Q140 70 240 100 T390 82" fill="none" stroke="${esc(color)}" stroke-width="3"/>
+      `;
+    } else if (ev.motif === "race") {
+      extra = `
+        <path d="M30 112 L120 56 L195 92 L268 38 L370 112" fill="none" stroke="${esc(color)}" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="268" cy="38" r="6" fill="${esc(color)}"/>
+      `;
+    } else if (ev.motif === "adv") {
+      extra = `
+        <path d="M20 118 L110 42 L176 96 L246 34 L380 118 Z" fill="${esc(color)}" fill-opacity="0.16" stroke="currentColor" stroke-opacity="0.55" stroke-width="2"/>
+        <path d="M40 118 Q180 96 360 114" fill="none" stroke="${esc(color)}" stroke-width="3" stroke-dasharray="8 5"/>
+      `;
+    } else {
+      extra = `
+        <path d="M15 110 C95 66, 175 116, 255 68 S345 92, 390 48" fill="none" stroke="${esc(color)}" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="95" cy="86" r="5" fill="${esc(color)}"/>
+        <circle cx="255" cy="68" r="5" fill="currentColor"/>
+      `;
+    }
+    return `
+      <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="color:var(--text-primary);">
+        <defs>
+          <pattern id="${pid}" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" stroke-opacity="0.07" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="400" height="120" fill="url(#${pid})"/>
+        ${extra}
+      </svg>
+    `;
+  }
+
+  // Hash Routing & Browser History
+  function flashElement(el) {
+    if (!el) return;
+    if (typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    el.classList.remove("is-flash-target");
+    void el.offsetWidth;
+    el.classList.add("is-flash-target");
+  }
+
+  function navigateTo(hash) {
+    const normalized = hash.startsWith("#") ? hash : "#" + hash;
+    if (window.location.hash === normalized) {
+      syncFromHash();
+    } else {
+      window.location.hash = normalized;
+    }
+  }
+
+  function syncFromHash() {
+    const raw = (window.location.hash || "#/pulse").replace(/^#\/?/, "");
+    const parts = raw.split("/").filter(Boolean);
+    const route = parts[0] || "pulse";
+    const sub = parts[1] ? decodeURIComponent(parts[1]) : null;
+
+    hideBikeTooltip();
+    state.openShopAlertKey = null;
+    toggleNotifDropdown(false);
+    toggleLkPanel(false);
+    if (state.modal.type === "rental" && route !== "rentals") {
+      closeModal(true);
+    }
+
+    if (route === "profile" && sub) {
+      state.activeTab = "profile";
+      state.viewingProfileNick = sub;
+      state.profileTab = "posts";
+    } else if (route === "news") {
+      state.activeTab = "news";
+      if (sub && DATA.news.some((n) => n.id === sub)) {
+        if (state.expandedNewsId !== sub) {
+          const item = DATA.news.find((n) => n.id === sub);
+          if (item) item.views += 1;
+        }
+        state.expandedNewsId = sub;
+      } else {
+        state.expandedNewsId = null;
+      }
+    } else if (route === "rentals") {
+      state.activeTab = "rentals";
+      if (sub && DATA.rentals.some((r) => r.id === sub)) {
+        state.selectedRentalId = sub;
+        openModal("rental", sub);
+      } else if (state.modal.type === "rental") {
+        closeModal(true);
+      }
+    } else if (route === "shops") {
+      state.activeTab = "shops";
+      state.shopsMode = sub === "wishlist" ? "wishlist" : "catalog";
+    } else if (route === "events") {
+      state.activeTab = "events";
+      if (sub && DATA.events.some((e) => e.id === sub)) {
+        state.expandedEventId = sub;
+      }
+    } else if (route === "forum") {
+      state.activeTab = "forum";
+      if (sub && DATA.forumPosts.some((fp) => fp.id === sub)) {
+        if (!state.openForumThreadIds.includes(sub)) {
+          state.openForumThreadIds.push(sub);
+        }
+      }
+    } else {
+      state.activeTab = "pulse";
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.nav === state.activeTab);
+    });
+
+    renderActiveView();
+
+    if (state.pendingScrollSelector) {
+      const sel = state.pendingScrollSelector;
+      state.pendingScrollSelector = null;
+      requestAnimationFrame(() => {
+        flashElement(document.querySelector(sel));
+      });
+    } else if (route === "news" && sub) {
+      const card = viewRoot.querySelector(`[data-news-id="${CSS.escape(sub)}"]`);
+      if (card && typeof card.scrollIntoView === "function") {
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    } else if (route === "events" && sub) {
+      const ev = viewRoot.querySelector(`[data-event-id="${CSS.escape(sub)}"]`);
+      if (ev && typeof ev.scrollIntoView === "function") {
+        ev.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    } else if (route === "forum" && sub) {
+      const fp = viewRoot.querySelector(`[data-forum-id="${CSS.escape(sub)}"]`);
+      if (fp && typeof fp.scrollIntoView === "function") {
+        fp.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+  }
+
+  // Auth Guard & Account Topbar
+  function updateAuthTopbar() {
+    const user = getCurrentUser();
+    if (!user) {
+      authOpenBtn.classList.remove("hidden");
+      profileBtn.classList.add("hidden");
+      toggleLkPanel(false);
+    } else {
+      authOpenBtn.classList.add("hidden");
+      profileBtn.classList.remove("hidden");
+      topbarAvatar.innerHTML = renderAvatarInner(user);
+      topbarNick.textContent = user.nick;
+    }
+    renderNotifications();
+  }
+
+  function requireAuth(hintText) {
+    if (state.session) return true;
+    state.authModalTab = "login";
+    openModal("auth", null, hintText || "Войдите или зарегистрируйтесь, чтобы сохранять, лайкать и писать сообщения.");
+    return false;
+  }
+
+  function resetActiveFilters() {
+    state.searchQuery = "";
+    globalSearchInput.value = "";
+    if (state.activeTab === "news") {
+      state.newsFilter = "all";
+    } else if (state.activeTab === "rentals") {
+      state.rentalsFilter = {
+        district: "all",
+        bikeClass: "all",
+        maxBudget: "all",
+        onlyGear: false,
+        onlyGuide: false,
+        onlyFresh: false
+      };
+      state.selectedRentalId = null;
+    } else if (state.activeTab === "shops") {
+      state.shopsFilter.category = "all";
+      state.shopsFilter.productId = DATA.products[0] ? DATA.products[0].id : null;
+      state.shopsFilter.variantIdx = 0;
+      state.shopsFilter.galleryIdx = 0;
+    } else if (state.activeTab === "events") {
+      state.eventsFilter = { level: "all", type: "all" };
+    } else if (state.activeTab === "forum") {
+      state.forumFilter = "all";
+    }
+    renderActiveView();
+  }
+
+  // Notifications
+  function renderNotifications() {
+    if (!state.session) {
+      notifBadge.textContent = "0";
+      notifBadge.classList.add("hidden");
+      notifList.innerHTML = `
+        <div style="padding:18px 16px; text-align:center;">
+          <p style="margin:0 0 10px; color:var(--text-secondary); font-size:13px;">Войдите, чтобы получать ответы на комментарии и оповещения по товарам.</p>
+          <button class="btn btn-primary btn-sm" type="button" data-open-auth="login">Войти / Регистрация</button>
+        </div>
+      `;
+      return;
+    }
+
+    const unreadCount = state.notifications.filter((n) => n.unread).length;
+    notifBadge.textContent = String(unreadCount);
+    notifBadge.classList.toggle("hidden", unreadCount === 0);
+
+    if (state.notifications.length === 0) {
+      notifList.innerHTML = `<div style="padding:20px 16px; text-align:center; color:var(--text-muted); font-size:13px;">Уведомлений пока нет</div>`;
+      return;
+    }
+
+    notifList.innerHTML = state.notifications
+      .map(
+        (item) => `
+          <div class="notif-item ${item.unread ? "is-unread" : ""}" data-notif-id="${esc(item.id)}" role="button" tabindex="0">
+            <div class="notif-item-body">
+              <div class="notif-item-title">${esc(item.title)}</div>
+              <div class="notif-item-meta">${esc(item.meta)}</div>
+              <div class="notif-item-time">${esc(item.time)}</div>
+            </div>
+            <button class="notif-delete" type="button" data-delete-notif="${esc(item.id)}" aria-label="Удалить уведомление" title="Удалить">✕</button>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  function toggleNotifDropdown(forceOpen) {
+    const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : notifDropdown.classList.contains("hidden");
+    if (shouldOpen) toggleLkPanel(false);
+    notifDropdown.classList.toggle("hidden", !shouldOpen);
+    notifToggle.setAttribute("aria-expanded", String(shouldOpen));
+  }
+
+  // LK Top Dropdown Panel (without Alerts; Liked renamed to Понравившиеся; Settings ⚙ + Logout + Profile link)
+  function toggleLkPanel(forceOpen) {
+    const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !state.lkOpen;
+    if (shouldOpen) {
+      if (!state.session) return;
+      toggleNotifDropdown(false);
+    }
+    state.lkOpen = shouldOpen;
+    profileDropdown.classList.toggle("hidden", !shouldOpen);
+    profileBtn.setAttribute("aria-expanded", String(shouldOpen));
+    if (shouldOpen) renderLkPanel();
+  }
+
+  function getTotalLikesCount() {
+    return state.likedNewsIds.length + state.likedCommentKeys.length + state.likedForumPostIds.length;
+  }
+
+  function getTotalFavoritesCount() {
+    return state.favorites.shops.length + state.favorites.events.length + state.favorites.rentals.length;
+  }
+
+  function renderLkPanel() {
+    if (!state.lkOpen) return;
+    const user = getCurrentUser();
+    if (!user) return;
+
+    const likedNews = DATA.news.filter((n) => state.likedNewsIds.includes(n.id));
+    const likedComments = [];
+    DATA.news.forEach((n) => {
+      (n.comments || []).forEach((c) => {
+        const key = `${n.id}:${c.id}`;
+        if (state.likedCommentKeys.includes(key)) {
+          likedComments.push({ key, newsId: n.id, newsTitle: n.title, comment: c });
+        }
+      });
+    });
+    const likedForum = DATA.forumPosts.filter((fp) => state.likedForumPostIds.includes(fp.id));
+
+    const favShops = DATA.products.filter((p) => state.favorites.shops.includes(p.id));
+    const favEvents = DATA.events.filter((e) => state.favorites.events.includes(e.id));
+    const favRentals = DATA.rentals.filter((r) => state.favorites.rentals.includes(r.id));
+
+    let bodyHtml = "";
+    if (state.lkTab === "favorites") {
+      let listHtml = "";
+      if (state.lkFavCat === "shops") {
+        listHtml =
+          favShops.length === 0
+            ? `<p style="color:var(--text-muted); font-size:12px; margin:6px 0;">В избранном магазинов пока пусто.</p>`
+            : favShops
+                .map(
+                  (p) => `
+                <div class="garage-row">
+                  <div style="min-width:0;">
+                    <div style="font-weight:700; font-size:13px;">${esc(p.name)}</div>
+                    <div style="font-size:11px; color:var(--text-muted);">${esc(p.categoryLabel)} · ${esc(p.brand)}</div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-shrink:0;">
+                    <button class="btn btn-sm" type="button" data-lk-open-shop="${esc(p.id)}">Открыть</button>
+                    <button class="btn btn-sm" type="button" data-fav-shop="${esc(p.id)}">✕</button>
+                  </div>
+                </div>
+              `
+                )
+                .join("");
+      } else if (state.lkFavCat === "events") {
+        listHtml =
+          favEvents.length === 0
+            ? `<p style="color:var(--text-muted); font-size:12px; margin:6px 0;">Избранных прохватов пока нет.</p>`
+            : favEvents
+                .map(
+                  (ev) => `
+                <div class="garage-row">
+                  <div style="min-width:0;">
+                    <div style="font-weight:700; font-size:13px;">${esc(ev.title)}</div>
+                    <div style="font-size:11px; color:var(--text-muted);">${esc(ev.day)} ${esc(ev.month)} · ${esc(ev.levelLabel)}</div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-shrink:0;">
+                    <button class="btn btn-sm" type="button" data-lk-open-event="${esc(ev.id)}">Открыть</button>
+                    <button class="btn btn-sm" type="button" data-fav-event="${esc(ev.id)}">✕</button>
+                  </div>
+                </div>
+              `
+                )
+                .join("");
+      } else {
+        listHtml =
+          favRentals.length === 0
+            ? `<p style="color:var(--text-muted); font-size:12px; margin:6px 0;">Избранных прокатов пока нет.</p>`
+            : favRentals
+                .map(
+                  (r) => `
+                <div class="garage-row">
+                  <div style="min-width:0;">
+                    <div style="font-weight:700; font-size:13px;">${esc(r.name)}</div>
+                    <div style="font-size:11px; color:var(--text-muted);">${esc(r.district)} · от ${formatPrice(r.minPrice)}</div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-shrink:0;">
+                    <button class="btn btn-sm" type="button" data-lk-open-rental="${esc(r.id)}">Открыть</button>
+                    <button class="btn btn-sm" type="button" data-fav-rental="${esc(r.id)}">✕</button>
+                  </div>
+                </div>
+              `
+                )
+                .join("");
+      }
+
+      bodyHtml = `
+        <div class="lk-subtabs">
+          <button class="chip ${state.lkFavCat === "shops" ? "is-active" : ""}" type="button" data-lk-fav-cat="shops">Магазины (${favShops.length})</button>
+          <button class="chip ${state.lkFavCat === "events" ? "is-active" : ""}" type="button" data-lk-fav-cat="events">Прохваты (${favEvents.length})</button>
+          <button class="chip ${state.lkFavCat === "rentals" ? "is-active" : ""}" type="button" data-lk-fav-cat="rentals">Прокаты (${favRentals.length})</button>
+        </div>
+        <div class="garage-list">${listHtml}</div>
+      `;
+    } else {
+      bodyHtml = `
+        <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Понравившиеся новости (${likedNews.length})</div>
+        <div class="garage-list" style="margin-bottom:10px;">
+          ${
+            likedNews.length === 0
+              ? `<p style="color:var(--text-muted); font-size:12px; margin:4px 0;">Пока нет понравившихся новостей.</p>`
+              : likedNews
+                  .map(
+                    (n) => `
+                <div class="garage-row">
+                  <div style="min-width:0;">
+                    <div style="font-weight:700; font-size:12.5px;">${esc(n.title)}</div>
+                    <div style="font-size:11px; color:var(--text-muted);">${esc(n.categoryLabel)} · ♥ ${n.likes}</div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-shrink:0;">
+                    <button class="btn btn-sm" type="button" data-jump-news="${esc(n.id)}">Открыть</button>
+                    <button class="btn btn-sm" type="button" data-like-news="${esc(n.id)}">✕</button>
+                  </div>
+                </div>
+              `
+                  )
+                  .join("")
+          }
+        </div>
+        <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Понравившиеся комментарии и посты (${likedComments.length + likedForum.length})</div>
+        <div class="garage-list">
+          ${
+            likedComments.length + likedForum.length === 0
+              ? `<p style="color:var(--text-muted); font-size:12px; margin:4px 0;">Пока нет понравившихся комментариев.</p>`
+              : `
+                ${likedComments
+                  .map(
+                    (item) => `
+                  <div class="garage-row">
+                    <div style="min-width:0;">
+                      <div style="font-weight:700; font-size:12px;">${esc(item.comment.author)}: «${esc(item.comment.text)}»</div>
+                      <div style="font-size:11px; color:var(--text-muted);">${esc(item.newsTitle)}</div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                      <button class="btn btn-sm" type="button" data-jump-news="${esc(item.newsId)}">К ветке</button>
+                      <button class="btn btn-sm" type="button" data-like-comment="${esc(item.key)}">✕</button>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join("")}
+                ${likedForum
+                  .map(
+                    (fp) => `
+                  <div class="garage-row">
+                    <div style="min-width:0;">
+                      <div style="font-weight:700; font-size:12px;">Форум · ${esc(fp.author)}</div>
+                      <div style="font-size:11px; color:var(--text-muted);">${esc(fp.text.slice(0, 64))}...</div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                      <button class="btn btn-sm" type="button" data-jump-forum="${esc(fp.id)}">Открыть</button>
+                      <button class="btn btn-sm" type="button" data-like-forum="${esc(fp.id)}">✕</button>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join("")}
+              `
+          }
+        </div>
+      `;
+    }
+
+    profileDropdown.innerHTML = `
+      <div class="lk-head">
+        <button class="lk-identity" type="button" data-open-profile="${esc(user.nick)}" style="background:none; border:0; padding:0; text-align:left; cursor:pointer;" title="Открыть профиль">
+          <div class="profile-avatar-lg">${renderAvatarInner(user)}</div>
+          <div style="min-width:0;">
+            <div class="lk-nick">${esc(user.nick)}</div>
+            <div class="lk-email">${esc(user.email || "Почта не указана")}</div>
+          </div>
+        </button>
+        <div class="lk-channels" aria-label="Управление аккаунтом и каналами">
+          <button class="channel-icon-btn ${state.channelsConfig.telegram ? "is-on" : ""}" type="button" data-lk-channel="telegram" title="Уведомления в Telegram" aria-label="Telegram уведомления" aria-pressed="${state.channelsConfig.telegram}">
+            ${iconTelegram()}
+          </button>
+          <button class="channel-icon-btn ${state.channelsConfig.email ? "is-on" : ""}" type="button" data-lk-channel="email" title="Уведомления на Email" aria-label="Email уведомления" aria-pressed="${state.channelsConfig.email}">
+            ${iconEmail()}
+          </button>
+          <button class="channel-icon-btn ${state.channelsConfig.site ? "is-on" : ""}" type="button" data-lk-channel="site" title="Уведомления на сайте" aria-label="Уведомления на сайте" aria-pressed="${state.channelsConfig.site}">
+            ${iconBell()}
+          </button>
+          <button class="channel-icon-btn" type="button" data-open-settings="1" title="Настройки аккаунта" aria-label="Настройки аккаунта">
+            ${iconGear()}
+          </button>
+        </div>
+      </div>
+
+      <div class="lk-stats">
+        <div class="lk-stat-box">
+          <strong>${esc(user.joinedAt || "Сегодня")}</strong>
+          <span>На сайте</span>
+        </div>
+        <div class="lk-stat-box">
+          <strong>${getTotalFavoritesCount()}</strong>
+          <span>В избранном</span>
+        </div>
+        <div class="lk-stat-box">
+          <strong>${getTotalLikesCount()}</strong>
+          <span>Понравившиеся</span>
+        </div>
+      </div>
+
+      <div class="lk-tabs" role="tablist">
+        <button class="lk-tab-btn ${state.lkTab === "favorites" ? "is-active" : ""}" type="button" data-lk-tab="favorites">Избранное (${getTotalFavoritesCount()})</button>
+        <button class="lk-tab-btn ${state.lkTab === "likes" ? "is-active" : ""}" type="button" data-lk-tab="likes">Понравившиеся (${getTotalLikesCount()})</button>
+      </div>
+
+      ${bodyHtml}
+
+      <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <button class="btn btn-sm" type="button" data-open-profile="${esc(user.nick)}">Мой профиль →</button>
+        <button class="btn btn-sm" type="button" data-logout="1" style="color:var(--bad);">Выйти</button>
+      </div>
+    `;
+  }
+
+  // View 1: Pulse
+  function renderPulseView() {
+    const q = state.searchQuery;
+    const topNews = DATA.news.filter((n) => matchesQuery([n.title, n.categoryLabel, n.region, ...(n.summary || [])], q));
+    const freshRentals = DATA.rentals.filter((r) => r.freshUpdate && matchesQuery([r.name, r.district, r.freshUpdate.text, ...r.fleet], q));
+
+    const priceDrops = [];
+    DATA.products.forEach((p) => {
+      p.variants.forEach((v, vIdx) => {
+        v.offers.forEach((o) => {
+          if (o.oldPrice && o.oldPrice > o.price && matchesQuery([p.name, p.brand, v.label, o.store], q)) {
+            priceDrops.push({
+              productId: p.id,
+              variantIdx: vIdx,
+              productName: p.name,
+              variantLabel: v.label,
+              store: o.store,
+              price: o.price,
+              oldPrice: o.oldPrice
+            });
+          }
+        });
+      });
+    });
+
+    const upcomingEvents = DATA.events.filter((e) => matchesQuery([e.title, e.type, e.levelLabel, e.location, e.sourceName], q));
+    const totalMatches = topNews.length + freshRentals.length + priceDrops.length + upcomingEvents.length;
+
+    return `
+      <div class="section-head">
+        <div>
+          <h1>Пульс дня</h1>
+          <p class="section-sub">Главное по эндуро и турэндуро за последние сутки: новости, завозы в прокатах, цены и выезды.</p>
+        </div>
+        <span class="pill pill-neutral mono">ОБНОВЛЕНО СЕГОДНЯ</span>
+      </div>
+
+      ${
+        totalMatches === 0
+          ? renderEmptyState("По вашему запросу ничего не найдено", "Попробуйте другое слово или сбросьте поиск.")
+          : `
+      <div class="pulse-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Топ-новости</h2>
+            <button class="link-btn" type="button" data-nav-jump="news">Все новости →</button>
+          </div>
+          <div class="pulse-list">
+            ${
+              topNews.length === 0
+                ? `<p style="margin:6px 0; color:var(--text-muted); font-size:13px;">Нет совпадений в новостях</p>`
+                : topNews
+                    .map(
+                      (n) => `
+                  <button class="pulse-row" type="button" data-jump-news="${esc(n.id)}">
+                    <span class="pulse-row-main">
+                      <span class="pulse-row-title">${esc(n.title)}</span>
+                      <span class="pulse-row-sub">${esc(n.categoryLabel)} · ${esc(n.published)} · ♥ ${n.likes}</span>
+                    </span>
+                    <span class="pill pill-neutral">${esc(n.region)}</span>
+                  </button>
+                `
+                    )
+                    .join("")
+            }
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Свежие завозы в прокатах</h2>
+            <button class="link-btn" type="button" data-nav-jump="rentals">Карта →</button>
+          </div>
+          <div class="pulse-list">
+            ${
+              freshRentals.length === 0
+                ? `<p style="margin:6px 0; color:var(--text-muted); font-size:13px;">Нет совпадений в обновлениях прокатов</p>`
+                : freshRentals
+                    .map(
+                      (r) => `
+                  <button class="pulse-row" type="button" data-open-rental="${esc(r.id)}">
+                    <span class="pulse-row-main">
+                      <span class="pulse-row-title">${esc(r.name)}</span>
+                      <span class="pulse-row-sub">${esc(r.freshUpdate.text)}</span>
+                    </span>
+                    <span class="pill pill-accent">${esc(r.freshUpdate.date)}</span>
+                  </button>
+                `
+                    )
+                    .join("")
+            }
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Снижения цен в магазинах</h2>
+            <button class="link-btn" type="button" data-nav-jump="shops">Все товары →</button>
+          </div>
+          <div class="pulse-list">
+            ${
+              priceDrops.length === 0
+                ? `<p style="margin:6px 0; color:var(--text-muted); font-size:13px;">Нет совпадений по скидкам</p>`
+                : priceDrops
+                    .map(
+                      (d) => `
+                  <button class="pulse-row" type="button" data-open-shop-product="${esc(d.productId)}" data-variant-idx="${d.variantIdx}">
+                    <span class="pulse-row-main">
+                      <span class="pulse-row-title">${esc(d.productName)} (${esc(d.variantLabel)})</span>
+                      <span class="pulse-row-sub">${esc(d.store)} · было <span class="price-num">${formatPrice(d.oldPrice)}</span></span>
+                    </span>
+                    <span class="pill pill-ok price-num">${formatPrice(d.price)}</span>
+                  </button>
+                `
+                    )
+                    .join("")
+            }
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Ближайшие выезды и турниры</h2>
+            <button class="link-btn" type="button" data-nav-jump="events">Календарь →</button>
+          </div>
+          <div class="pulse-list">
+            ${
+              upcomingEvents.length === 0
+                ? `<p style="margin:6px 0; color:var(--text-muted); font-size:13px;">Нет совпадений в календаре</p>`
+                : upcomingEvents
+                    .map(
+                      (ev) => `
+                  <button class="pulse-row" type="button" data-lk-open-event="${esc(ev.id)}">
+                    <span class="pulse-row-main">
+                      <span class="pulse-row-title">${esc(ev.title)}</span>
+                      <span class="pulse-row-sub">${esc(ev.location)} · ${esc(ev.sourceName)}</span>
+                    </span>
+                    <span class="pill pill-warn mono">${esc(ev.day)} ${esc(ev.month)}</span>
+                  </button>
+                `
+                    )
+                    .join("")
+            }
+          </div>
+        </article>
+      </div>
+      `
+      }
+    `;
+  }
+
+  // View 2: News (VK-style vertical posts + Accordion + Compressed Image)
+  function renderNewsView() {
+    const chips = [
+      { id: "all", label: "Все" },
+      { id: "new_bikes", label: "Новые байки" },
+      { id: "gear_parts", label: "Экип и запчасти" },
+      { id: "tournaments", label: "Турниры" },
+      { id: "ru_scene", label: "РФ-сцена" },
+      { id: "adv_tour", label: "Турэндуро" },
+      { id: "liked", label: `Понравившиеся (${state.likedNewsIds.length})` }
+    ];
+
+    const filtered = DATA.news.filter((n) => {
+      if (state.newsFilter === "liked") {
+        if (!state.likedNewsIds.includes(n.id)) return false;
+      } else if (state.newsFilter !== "all" && n.category !== state.newsFilter) {
+        return false;
+      }
+      return matchesQuery(
+        [n.title, n.categoryLabel, n.region, ...(n.summary || []), ...(n.fullText || []), ...(n.sources || []).map((s) => s.name)],
+        state.searchQuery
+      );
+    });
+
+    return `
+      <div class="section-head">
+        <div>
+          <h1>Новости и дайджесты</h1>
+          <p class="section-sub">Ключевые факты, группировка дублей и прямые ссылки на первоисточники.</p>
+        </div>
+      </div>
+
+      <div class="chips-row" role="tablist" aria-label="Категории новостей">
+        ${chips
+          .map(
+            (c) => `
+          <button class="chip ${state.newsFilter === c.id ? "is-active" : ""}" type="button" data-news-chip="${esc(c.id)}">
+            ${esc(c.label)}
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+
+      ${
+        filtered.length === 0
+          ? renderEmptyState(
+              state.newsFilter === "liked" ? "Понравившихся новостей пока нет" : "Новости не найдены",
+              state.newsFilter === "liked"
+                ? "Ставьте сердечко на интересные новости, чтобы быстро возвращаться к ним позже."
+                : "Попробуйте выбрать другую категорию или очистить поисковый запрос."
+            )
+          : `
+      <div class="news-feed">
+        ${filtered
+          .map((n) => {
+            const isExpanded = state.expandedNewsId === n.id;
+            const commentsOpen = state.openCommentsNewsIds.includes(n.id);
+            const isLiked = state.likedNewsIds.includes(n.id);
+            const replyTarget = state.replyingTo.newsId === n.id ? state.replyingTo : null;
+
+            return `
+            <article class="news-card-feed ${isExpanded ? "is-expanded" : ""}" data-news-id="${esc(n.id)}">
+              <div class="news-vk-head">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="pill pill-accent">${esc(n.categoryLabel)}</span>
+                  <span class="pill pill-neutral">${esc(n.region)}</span>
+                </div>
+                <div class="news-meta">
+                  <span>${esc(n.published)}</span>
+                  <span>Источников: ${n.clusterCount}</span>
+                </div>
+              </div>
+
+              <div class="news-vk-body">
+                <h2 class="news-title" data-toggle-news-expand="${esc(n.id)}">${esc(n.title)}</h2>
+                <ul class="news-excerpt-list">
+                  ${n.summary.map((bullet) => `<li>${esc(bullet)}</li>`).join("")}
+                </ul>
+                ${
+                  isExpanded
+                    ? `
+                  <div class="news-expanded-panel">
+                    ${(n.fullText || []).map((para) => `<p>${esc(para)}</p>`).join("")}
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding-top:4px;">
+                      <div class="sources-row">
+                        ${n.sources
+                          .map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>`)
+                          .join("")}
+                      </div>
+                      <button class="btn btn-sm" type="button" data-toggle-news-expand="${esc(n.id)}">Свернуть ↑</button>
+                    </div>
+                  </div>
+                `
+                    : `<div><button class="link-btn" type="button" data-toggle-news-expand="${esc(n.id)}">Читать полностью →</button></div>`
+                }
+              </div>
+
+              <div class="news-vk-media" data-toggle-news-expand="${esc(n.id)}" role="button" tabindex="0" aria-label="Открыть или свернуть новость ${esc(n.title)}">
+                ${renderMotifSvg(n.motif, n.accent)}
+              </div>
+
+              <div class="news-actions-bar">
+                <div class="news-actions-left">
+                  <button class="action-stat-btn ${isLiked ? "is-liked" : ""}" type="button" data-like-news="${esc(n.id)}" aria-label="Нравится">
+                    ${iconHeart(isLiked)}
+                    <span>${n.likes}</span>
+                  </button>
+                  <button class="action-stat-btn ${commentsOpen ? "is-active" : ""}" type="button" data-toggle-comments="${esc(n.id)}" aria-label="Комментарии">
+                    ${iconComment()}
+                    <span>${n.comments.length}</span>
+                  </button>
+                  <button class="action-stat-btn ${state.repostedNewsIds.includes(n.id) ? "is-reposted" : ""}" type="button" data-repost-news="${esc(n.id)}" aria-label="Репост">
+                    ${iconRepost()}
+                    <span>${n.reposts}</span>
+                  </button>
+                </div>
+                <div class="news-views" title="Просмотры">
+                  ${iconEye()}
+                  <span>${n.views}</span>
+                </div>
+              </div>
+
+              ${
+                commentsOpen
+                  ? `
+                <div id="news-comments-${esc(n.id)}" class="news-comments-drawer">
+                  <div class="comments-scroll">
+                    ${
+                      n.comments.length === 0
+                        ? `<p style="color:var(--text-muted); font-size:13px; margin:0 0 8px;">Комментариев пока нет — оставьте первый.</p>`
+                        : n.comments
+                            .map((c) => {
+                              const cKey = `${n.id}:${c.id}`;
+                              const cLiked = state.likedCommentKeys.includes(cKey);
+                              return `
+                              <div class="comment-box" data-comment-id="${esc(c.id)}">
+                                <div class="comment-head">
+                                  ${renderAuthorInline(c.author)}
+                                  <span class="mono">${esc(c.time)}</span>
+                                </div>
+                                <div style="font-size:13.5px; margin:6px 0;">
+                                  ${c.replyTo ? `<button class="mention-tag" type="button" data-open-profile="${esc(c.replyTo)}" style="border:0; cursor:pointer;">@${esc(c.replyTo)}</button>` : ""}
+                                  <span>${esc(c.text)}</span>
+                                </div>
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                                  <div style="display:flex; align-items:center; gap:10px;">
+                                    <button class="action-stat-btn ${cLiked ? "is-liked" : ""}" style="height:24px; padding:0 8px; font-size:11px;" type="button" data-like-comment="${esc(cKey)}">
+                                      ${iconHeart(cLiked)}
+                                      <span>${c.likes || 0}</span>
+                                    </button>
+                                    <button class="link-btn" type="button" data-reply-comment="${esc(c.id)}" data-reply-news="${esc(n.id)}" data-reply-author="${esc(c.author)}">Ответить</button>
+                                  </div>
+                                  ${renderReportBtn(`comment:${cKey}`, c.author)}
+                                </div>
+                              </div>
+                            `;
+                            })
+                            .join("")
+                    }
+                  </div>
+
+                  ${
+                    replyTarget
+                      ? `
+                    <div class="reply-banner">
+                      <span>Ответ для <strong>@${esc(replyTarget.author)}</strong></span>
+                      <button class="link-btn" type="button" data-cancel-reply="1">Отмена</button>
+                    </div>
+                  `
+                      : ""
+                  }
+
+                  <form class="news-comment-form form-stack" data-news-id="${esc(n.id)}">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                      <input class="comment-text-input" type="text" placeholder="${replyTarget ? `Ответить @${esc(replyTarget.author)}...` : "Напишите комментарий..."}" style="flex:1; min-width:200px; padding:8px 10px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-surface); font-size:13px;" required>
+                      <button class="btn btn-primary" type="submit">Отправить</button>
+                    </div>
+                  </form>
+                </div>
+              `
+                  : ""
+              }
+            </article>
+          `;
+          })
+          .join("")}
+      </div>
+      `
+      }
+    `;
+  }
+
+  // View 3: Rentals
+  function getFilteredRentals() {
+    const f = state.rentalsFilter;
+    return DATA.rentals.filter((r) => {
+      if (f.district !== "all" && r.district !== f.district) return false;
+      if (f.bikeClass !== "all" && !r.classes.includes(f.bikeClass)) return false;
+      if (f.maxBudget !== "all" && r.minPrice > Number(f.maxBudget)) return false;
+      if (f.onlyGear && !r.hasGear) return false;
+      if (f.onlyGuide && !r.hasGuide) return false;
+      if (f.onlyFresh && !r.freshUpdate) return false;
+      return matchesQuery(
+        [r.name, r.district, r.address, ...r.classLabels, ...r.fleet, r.freshUpdate ? r.freshUpdate.text : ""],
+        state.searchQuery
+      );
+    });
+  }
+
+  function renderMoMapSvg(rentals) {
+    const w = 400;
+    const h = 340;
+    const cx = 200;
+    const cy = 175;
+
+    const pins = rentals
+      .map((r) => {
+        const px = Math.round((r.mapX / 100) * w);
+        const py = Math.round((r.mapY / 100) * h);
+        const isActive = state.selectedRentalId === r.id;
+        const hasFresh = Boolean(r.freshUpdate);
+        const coreColor = hasFresh ? "var(--accent)" : "var(--text-primary)";
+        const shortPrice = `${(r.minPrice / 1000).toFixed(1).replace(".0", "")}к ₽`;
+
+        return `
+          <g class="map-pin ${isActive ? "is-active" : ""}" data-pin-id="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.name)} — от ${formatPrice(r.minPrice)}">
+            <circle class="pin-ring" cx="${px}" cy="${py}" r="${isActive ? 15 : 12}" fill="var(--bg-surface)" stroke="${isActive ? "var(--accent)" : "var(--border-strong)"}" stroke-width="${isActive ? 2.5 : 1.5}"/>
+            <circle class="pin-core" cx="${px}" cy="${py}" r="6.5" fill="${coreColor}"/>
+            <g transform="translate(${px > 290 ? px - 74 : px + 14}, ${py - 11})">
+              <rect width="60" height="20" rx="5" fill="var(--bg-elevated)" stroke="${isActive ? "var(--accent)" : "var(--border-strong)"}" stroke-width="1"/>
+              <text x="30" y="13.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="var(--text-primary)">${esc(shortPrice)}</text>
+            </g>
+          </g>
+        `;
+      })
+      .join("");
+
+    return `
+      <svg class="mo-map" viewBox="0 0 ${w} ${h}" role="img" aria-label="Интерактивная карта прокатов">
+        <defs>
+          <pattern id="mo-grid" width="25" height="25" patternUnits="userSpaceOnUse">
+            <path d="M 25 0 L 0 0 0 25" fill="none" stroke="var(--border-subtle)" stroke-opacity="0.45" stroke-width="0.8"/>
+          </pattern>
+        </defs>
+        <rect width="${w}" height="${h}" fill="url(#mo-grid)"/>
+        <g stroke="var(--map-road)" stroke-width="2" stroke-linecap="round">
+          <line x1="${cx}" y1="${cy}" x2="215" y2="12"/>
+          <line x1="${cx}" y1="${cy}" x2="310" y2="28"/>
+          <line x1="${cx}" y1="${cy}" x2="386" y2="165"/>
+          <line x1="${cx}" y1="${cy}" x2="345" y2="295"/>
+          <line x1="${cx}" y1="${cy}" x2="225" y2="332"/>
+          <line x1="${cx}" y1="${cy}" x2="115" y2="325"/>
+          <line x1="${cx}" y1="${cy}" x2="18" y2="185"/>
+          <line x1="${cx}" y1="${cy}" x2="55" y2="62"/>
+          <line x1="${cx}" y1="${cy}" x2="128" y2="16"/>
+        </g>
+        <ellipse cx="${cx}" cy="${cy}" rx="154" ry="132" fill="none" stroke="var(--map-ring)" stroke-width="1.6" stroke-dasharray="6 4"/>
+        <ellipse cx="${cx}" cy="${cy}" rx="64" ry="54" fill="var(--bg-surface)" fill-opacity="0.45" stroke="var(--map-ring)" stroke-width="2.2"/>
+        <g font-family="JetBrains Mono, monospace" font-size="9" fill="var(--text-muted)">
+          <text x="${cx}" y="16" text-anchor="middle">С · Дмитров</text>
+          <text x="${cx}" y="${h - 8}" text-anchor="middle">Ю · Домодедово</text>
+          <text x="10" y="${cy - 4}">З · Новая Рига</text>
+          <text x="${w - 10}" y="${cy - 4}" text-anchor="end">В · Лыткарино</text>
+          <text x="${cx}" y="${cy - 59}" text-anchor="middle" font-weight="700">МКАД</text>
+          <text x="${cx}" y="${cy - 137}" text-anchor="middle" font-weight="700">ЦКАД</text>
+        </g>
+        <circle cx="${cx}" cy="${cy}" r="7" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.5"/>
+        <text x="${cx}" y="${cy + 18}" text-anchor="middle" font-family="Manrope, sans-serif" font-size="10" font-weight="800" fill="var(--text-secondary)">МОСКВА</text>
+        ${pins}
+      </svg>
+    `;
+  }
+
+  function renderRentalsView() {
+    const districts = Array.from(new Set(DATA.rentals.map((r) => r.district)));
+    const filtered = getFilteredRentals();
+    const f = state.rentalsFilter;
+
+    if (state.selectedRentalId && !filtered.some((r) => r.id === state.selectedRentalId)) {
+      state.selectedRentalId = null;
+    }
+    const selectedRental = filtered.find((r) => r.id === state.selectedRentalId) || filtered[0] || null;
+
+    return `
+      <div class="section-head">
+        <div>
+          <h1>Прокаты эндуро</h1>
+          <p class="section-sub">Карта баз, актуальные завозы техники, характеристики байков по наведению и отзывы райдеров.</p>
+        </div>
+        <span class="pill pill-neutral mono">НАЙДЕНО БАЗ: ${filtered.length}</span>
+      </div>
+
+      <div class="rentals-toolbar">
+        <div class="field">
+          <label for="rentalDistrict">Направление</label>
+          <select id="rentalDistrict">
+            <option value="all" ${f.district === "all" ? "selected" : ""}>Все направления</option>
+            ${districts.map((d) => `<option value="${esc(d)}" ${f.district === d ? "selected" : ""}>${esc(d)}</option>`).join("")}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="rentalClass">Класс байков</label>
+          <select id="rentalClass">
+            <option value="all" ${f.bikeClass === "all" ? "selected" : ""}>Все классы</option>
+            <option value="pitbike" ${f.bikeClass === "pitbike" ? "selected" : ""}>Питбайк</option>
+            <option value="soft_enduro" ${f.bikeClass === "soft_enduro" ? "selected" : ""}>Софт-эндуро</option>
+            <option value="hard_enduro" ${f.bikeClass === "hard_enduro" ? "selected" : ""}>Хард-эндуро</option>
+            <option value="adv_tour" ${f.bikeClass === "adv_tour" ? "selected" : ""}>Турэндуро</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="rentalBudget">Бюджет за выезд</label>
+          <select id="rentalBudget">
+            <option value="all" ${f.maxBudget === "all" ? "selected" : ""}>Любой бюджет</option>
+            <option value="4000" ${f.maxBudget === "4000" ? "selected" : ""}>до 4 000 ₽</option>
+            <option value="5000" ${f.maxBudget === "5000" ? "selected" : ""}>до 5 000 ₽</option>
+            <option value="6000" ${f.maxBudget === "6000" ? "selected" : ""}>до 6 000 ₽</option>
+          </select>
+        </div>
+
+        <div class="check-group">
+          <label class="check-label">
+            <input id="rentalOnlyGear" type="checkbox" ${f.onlyGear ? "checked" : ""}>
+            <span>С экипом</span>
+          </label>
+          <label class="check-label">
+            <input id="rentalOnlyGuide" type="checkbox" ${f.onlyGuide ? "checked" : ""}>
+            <span>С гидом</span>
+          </label>
+          <label class="check-label">
+            <input id="rentalOnlyFresh" type="checkbox" ${f.onlyFresh ? "checked" : ""}>
+            <span>Свежие завозы</span>
+          </label>
+        </div>
+      </div>
+
+      ${
+        filtered.length === 0
+          ? renderEmptyState("Подходящих прокатов не найдено", "Ослабьте фильтры по бюджету, направлению или свежести завоза.")
+          : `
+      <div class="mobile-view-switch">
+        <button class="btn ${state.rentalsMobileView === "list" ? "btn-primary" : ""}" type="button" data-rentals-mobile="list">Список (${filtered.length})</button>
+        <button class="btn ${state.rentalsMobileView === "map" ? "btn-primary" : ""}" type="button" data-rentals-mobile="map">Карта</button>
+      </div>
+
+      <div class="rentals-split">
+        <div class="rentals-list ${state.rentalsMobileView === "map" ? "mobile-hidden" : ""}">
+          ${filtered
+            .map((r) => {
+              const isFav = state.favorites.rentals.includes(r.id);
+              return `
+            <article class="rental-card ${state.selectedRentalId === r.id ? "is-highlighted" : ""}" data-rental-card="${esc(r.id)}" data-open-rental="${esc(r.id)}" tabindex="0" role="button">
+              <div class="rental-top">
+                <div>
+                  <h3>${esc(r.name)}</h3>
+                  <div class="rental-loc">${esc(r.district)} · ${esc(r.address)}</div>
+                </div>
+                <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                  <div class="rental-price price-num">от ${formatPrice(r.minPrice)}</div>
+                  ${renderStars(r.rating, r.reviewsCount)}
+                </div>
+              </div>
+
+              <div class="rental-tags">
+                ${r.classLabels.map((lbl) => `<span class="pill pill-neutral">${esc(lbl)}</span>`).join("")}
+                ${r.hasGear ? `<span class="pill pill-ok">Экип включён</span>` : ""}
+                ${r.hasGuide ? `<span class="pill pill-neutral">Гид</span>` : `<span class="pill pill-warn">Без гида / стадион</span>`}
+                <button class="fav-btn ${isFav ? "is-fav" : ""}" style="height:24px; padding:0 8px; font-size:11px; margin-left:auto;" type="button" data-fav-rental="${esc(r.id)}">
+                  ${isFav ? "★ В избранном" : "☆ В избранное"}
+                </button>
+              </div>
+
+              <div class="bike-list-compact" aria-label="Мотоциклы парка">
+                ${(r.bikes || [])
+                  .map(
+                    (b, bIdx) => `
+                  <span class="bike-chip" data-bike-hover="1" data-rental-id="${esc(r.id)}" data-bike-idx="${bIdx}" tabindex="0">
+                    <span>${esc(b.name)}</span>
+                    ${b.isNew ? `<span class="pill pill-accent" style="padding:1px 5px; font-size:10px;">NEW</span>` : ""}
+                  </span>
+                `
+                  )
+                  .join("")}
+              </div>
+
+              ${
+                r.freshUpdate
+                  ? `<div class="rental-fresh"><strong style="color:var(--accent);">NEW · ${esc(r.freshUpdate.date)}:</strong> ${esc(r.freshUpdate.text)}</div>`
+                  : ""
+              }
+            </article>
+          `;
+            })
+            .join("")}
+        </div>
+
+        <aside class="map-panel ${state.rentalsMobileView === "list" ? "mobile-hidden" : ""}">
+          <div class="map-caption">
+            <strong>Схема расположения баз</strong>
+            <span class="mono">Клик по пину</span>
+          </div>
+          ${renderMoMapSvg(filtered)}
+          <div class="map-legend">
+            <span><span class="legend-dot" style="background:var(--accent);"></span>Есть свежий завоз</span>
+            <span><span class="legend-dot" style="background:var(--text-primary);"></span>Обычный статус</span>
+          </div>
+          ${
+            selectedRental
+              ? `
+            <div class="map-selected-card">
+              <div>
+                <div style="font-weight:800; font-size:14px;">${esc(selectedRental.name)}</div>
+                <div style="font-size:12px; color:var(--text-secondary); margin:2px 0;">${esc(selectedRental.district)} · <span class="price-num">от ${formatPrice(selectedRental.minPrice)}</span></div>
+                ${renderStars(selectedRental.rating, selectedRental.reviewsCount)}
+              </div>
+              <button class="btn btn-primary btn-sm" type="button" data-open-rental="${esc(selectedRental.id)}">Открыть</button>
+            </div>
+          `
+              : ""
+          }
+        </aside>
+      </div>
+      `
+      }
+    `;
+  }
+
+  // Floating Bike Tooltip
+  function showBikeTooltip(targetEl) {
+    const rId = targetEl.dataset.rentalId;
+    const bIdx = Number(targetEl.dataset.bikeIdx);
+    const rental = DATA.rentals.find((r) => r.id === rId);
+    const bike = rental && rental.bikes ? rental.bikes[bIdx] : null;
+    if (!bike) return;
+
+    const sp = bike.spec || {};
+    bikeTooltip.innerHTML = `
+      <div class="bike-tooltip-svg">${renderBikePreviewSvg(bike)}</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong style="font-size:13.5px;">${esc(bike.name)}</strong>
+        <span class="price-num" style="font-size:12px; color:var(--accent); font-weight:700;">${esc(bike.price)}</span>
+      </div>
+      <div class="bike-specs-grid">
+        <div class="bike-spec-cell"><span>Класс</span><strong>${esc(sp.cls || "Эндуро")}</strong></div>
+        <div class="bike-spec-cell"><span>Двигатель</span><strong>${esc(sp.engine || "—")}</strong></div>
+        <div class="bike-spec-cell"><span>Мощность / Вес</span><strong>${esc(sp.power || "—")} · ${esc(sp.weight || "—")}</strong></div>
+        <div class="bike-spec-cell"><span>Подвеска</span><strong>${esc(sp.suspension || "—")}</strong></div>
+      </div>
+    `;
+
+    bikeTooltip.classList.remove("hidden");
+    bikeTooltip.setAttribute("aria-hidden", "false");
+
+    const rect = targetEl.getBoundingClientRect();
+    const tipRect = bikeTooltip.getBoundingClientRect();
+    const margin = 12;
+
+    let left = rect.left;
+    if (left + tipRect.width > window.innerWidth - margin) left = window.innerWidth - tipRect.width - margin;
+    if (left < margin) left = margin;
+
+    let top = rect.bottom + 8;
+    if (top + tipRect.height > window.innerHeight - margin) top = rect.top - tipRect.height - 8;
+    if (top < margin) top = margin;
+
+    bikeTooltip.style.left = `${Math.round(left)}px`;
+    bikeTooltip.style.top = `${Math.round(top)}px`;
+  }
+
+  function hideBikeTooltip() {
+    bikeTooltip.classList.add("hidden");
+    bikeTooltip.setAttribute("aria-hidden", "true");
+  }
+
+  // View 4: Shops + Wishlist (#/shops & #/shops/wishlist)
+  function getProductMinInStock(product, variantLabel) {
+    let min = Infinity;
+    product.variants.forEach((v) => {
+      if (variantLabel && v.label !== variantLabel) return;
+      v.offers.forEach((o) => {
+        if (o.inStock && o.price < min) min = o.price;
+      });
+    });
+    return Number.isFinite(min) ? min : null;
+  }
+
+  function renderWishlistPopover(product, variantLabel, alertKey, bestInStockPrice) {
+    if (state.openShopAlertKey !== alertKey) return "";
+    const suggestedPrice = Number.isFinite(bestInStockPrice) ? Math.max(1000, bestInStockPrice - 2000) : 35000;
+    return `
+      <div class="alert-popover" data-alert-popover="1">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:12.5px;">В желаемое: ${esc(product.brand)} (${esc(variantLabel)})</strong>
+          <button class="link-btn" type="button" data-close-alert-menu="1">✕</button>
+        </div>
+        <form class="shop-alert-inline-form form-stack" data-product-id="${esc(product.id)}" data-variant-label="${esc(variantLabel)}">
+          <label class="alert-option">
+            <input type="radio" name="alertMode" value="discount" ${state.alertDraftMode === "discount" ? "checked" : ""}>
+            <span>Оповещение о скидке</span>
+          </label>
+          <label class="alert-option">
+            <input type="radio" name="alertMode" value="below" ${state.alertDraftMode === "below" ? "checked" : ""}>
+            <span>Снижение цены ниже порога</span>
+          </label>
+          <div class="field ${state.alertDraftMode === "below" ? "" : "hidden"}" data-threshold-field="1">
+            <label for="inlineAlertPrice">Порог цены (₽)</label>
+            <input id="inlineAlertPrice" type="number" min="500" step="100" value="${suggestedPrice}">
+          </div>
+          <label class="alert-option">
+            <input type="radio" name="alertMode" value="instock" ${state.alertDraftMode === "instock" ? "checked" : ""}>
+            <span>Появление в наличии</span>
+          </label>
+          <button class="btn btn-primary btn-sm" type="submit">Сохранить в желаемое</button>
+        </form>
+      </div>
+    `;
+  }
+
+  function renderShopsWishlistSubView() {
+    const filtered = state.wishlist.filter((w) =>
+      matchesQuery([w.productName, w.variantLabel], state.searchQuery)
+    );
+    const modeNames = {
+      discount: "Оповещение о скидке",
+      below: "Снижение ниже порога",
+      instock: "Появление в наличии"
+    };
+
+    if (filtered.length === 0) {
+      return renderEmptyState(
+        state.wishlist.length === 0 ? "Список желаемого пока пуст" : "Совпадений в списке желаемого нет",
+        state.wishlist.length === 0
+          ? "Нажмите кнопку «В желаемое» у любого товара в каталоге, чтобы отслеживать скидки и наличие."
+          : "Попробуйте очистить поисковый запрос."
+      );
+    }
+
+    return `
+      <div class="wishlist-grid">
+        ${filtered
+          .map((w) => {
+            const product = DATA.products.find((p) => p.id === w.productId);
+            const curMin = product ? getProductMinInStock(product, w.variantLabel) : null;
+            return `
+            <article class="wishlist-card">
+              <div style="display:flex; gap:12px; align-items:center;">
+                <div class="product-mini-svg">${product ? renderProductGallerySvg(product, "side") : ""}</div>
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:800; font-size:15px;">${esc(w.productName)}</div>
+                  <div style="font-size:12px; color:var(--text-secondary);">Размер / версия: <strong class="mono">${esc(w.variantLabel)}</strong></div>
+                  <div style="margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span class="pill ${curMin ? "pill-ok" : "pill-bad"} price-num">${curMin ? `В наличии от ${formatPrice(curMin)}` : "Сейчас нет в наличии"}</span>
+                    <span class="pill pill-accent">${esc(modeNames[w.mode] || "Оповещение")}${w.mode === "below" && w.targetPrice ? `: до ${formatPrice(w.targetPrice)}` : ""}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--border-subtle);">
+                <select class="wishlist-mode-select" data-wl-mode-id="${esc(w.id)}" style="padding:5px 8px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-canvas); font-size:12px;">
+                  <option value="discount" ${w.mode === "discount" ? "selected" : ""}>Оповещение о скидке</option>
+                  <option value="below" ${w.mode === "below" ? "selected" : ""}>Снижение ниже порога</option>
+                  <option value="instock" ${w.mode === "instock" ? "selected" : ""}>Появление в наличии</option>
+                </select>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-sm" type="button" data-open-shop-product="${esc(w.productId)}">К товару</button>
+                  <button class="btn btn-sm" type="button" data-remove-wishlist="${esc(w.id)}" style="color:var(--bad);">Удалить</button>
+                </div>
+              </div>
+            </article>
+          `;
+          })
+          .join("")}
+      </div>
+    `;
+  }
+
+  function renderShopsView() {
+    const categories = [
+      { id: "all", label: "Все категории" },
+      { id: "boots", label: "Мотоботы" },
+      { id: "tires", label: "Резина" },
+      { id: "helmets", label: "Шлемы" },
+      { id: "protection", label: "Защита" }
+    ];
+
+    const filteredProducts = DATA.products.filter((p) => {
+      if (state.shopsFilter.category !== "all" && p.category !== state.shopsFilter.category) return false;
+      return matchesQuery(
+        [
+          p.name,
+          p.brand,
+          p.categoryLabel,
+          ...p.variants.map((v) => v.label),
+          ...p.variants.flatMap((v) => v.offers.map((o) => o.store))
+        ],
+        state.searchQuery
+      );
+    });
+
+    if (filteredProducts.length > 0 && !filteredProducts.some((p) => p.id === state.shopsFilter.productId)) {
+      state.shopsFilter.productId = filteredProducts[0].id;
+      state.shopsFilter.variantIdx = 0;
+      state.shopsFilter.galleryIdx = 0;
+    }
+
+    const activeProduct = filteredProducts.find((p) => p.id === state.shopsFilter.productId) || null;
+    const safeVariantIdx = activeProduct
+      ? Math.min(state.shopsFilter.variantIdx, Math.max(0, activeProduct.variants.length - 1))
+      : 0;
+    const activeVariant = activeProduct ? activeProduct.variants[safeVariantIdx] : null;
+    const galleryItems = activeProduct && activeProduct.gallery ? activeProduct.gallery : [{ label: "Общий вид", view: "side" }];
+    const safeGalleryIdx = Math.min(state.shopsFilter.galleryIdx, Math.max(0, galleryItems.length - 1));
+
+    let bestInStockPrice = Infinity;
+    if (activeVariant) {
+      activeVariant.offers.forEach((o) => {
+        if (o.inStock && o.price < bestInStockPrice) bestInStockPrice = o.price;
+      });
+    }
+
+    const similarProducts = activeProduct
+      ? (activeProduct.similarIds || []).map((sid) => DATA.products.find((p) => p.id === sid)).filter(Boolean)
+      : [];
+
+    return `
+      <div class="section-head">
+        <div>
+          <h1>Магазины экипа и резины <span class="mono-tag" style="vertical-align:middle;">ПРЕВЬЮ ВОЛНЫ 3</span></h1>
+          <p class="section-sub">Канонические карточки моделей, сравнение цен по размерам, список желаемого и отзывы покупателей.</p>
+        </div>
+        <div class="chips-row" style="margin-bottom:0;">
+          <button class="chip ${state.shopsMode === "catalog" ? "is-active" : ""}" type="button" data-shop-mode="catalog">Каталог (${DATA.products.length})</button>
+          <button class="chip ${state.shopsMode === "wishlist" ? "is-active" : ""}" type="button" data-shop-mode="wishlist">Список желаемого (${state.wishlist.length})</button>
+        </div>
+      </div>
+
+      ${
+        state.shopsMode === "wishlist"
+          ? renderShopsWishlistSubView()
+          : `
+      <div class="chips-row">
+        ${categories
+          .map(
+            (c) => `
+          <button class="chip ${state.shopsFilter.category === c.id ? "is-active" : ""}" type="button" data-shop-cat="${esc(c.id)}">
+            ${esc(c.label)}
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+
+      ${
+        !activeProduct
+          ? renderEmptyState("Товары не найдены", "Сбросьте категорию или поисковый запрос, чтобы увидеть каталог магазинов.")
+          : `
+      <div class="shops-layout">
+        <div class="product-list">
+          ${filteredProducts
+            .map((p) => {
+              const minPrice = getProductMinInStock(p);
+              const isFav = state.favorites.shops.includes(p.id);
+              const inWishlist = state.wishlist.some((w) => w.productId === p.id);
+              const firstVariantLabel = p.variants[0] ? p.variants[0].label : "";
+              const listAlertKey = `list:${p.id}`;
+              return `
+              <div class="product-pick ${p.id === activeProduct.id ? "is-active" : ""}" data-select-product="${esc(p.id)}" role="button" tabindex="0">
+                <div class="product-pick-row">
+                  <div class="product-mini-svg">${renderProductGallerySvg(p, "side")}</div>
+                  <div style="min-width:0; flex:1;">
+                    <span style="font-size:10.5px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">${esc(p.categoryLabel)} · ${esc(p.brand)}</span>
+                    <div style="font-weight:700; font-size:13.5px; line-height:1.3;">${esc(p.name)}</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px;">
+                      <span class="price-num" style="font-size:12.5px; font-weight:700; color:${minPrice ? "var(--ok)" : "var(--bad)"};">
+                        ${minPrice ? `от ${formatPrice(minPrice)}` : "Нет в наличии"}
+                      </span>
+                      ${renderStars(p.rating)}
+                    </div>
+                  </div>
+                </div>
+                <div class="product-pick-actions">
+                  <button class="fav-btn ${isFav ? "is-fav" : ""}" style="height:26px; padding:0 8px; font-size:11px;" type="button" data-fav-shop="${esc(p.id)}">
+                    ${isFav ? "★ Избранное" : "☆ Избранное"}
+                  </button>
+                  <div class="shop-alert-wrap" style="margin-left:auto;">
+                    <button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" style="height:26px; padding:0 8px; font-size:11px;" type="button" data-open-alert-menu="${esc(listAlertKey)}">
+                      ${iconBell()}
+                      <span>${inWishlist ? "В желаемом ✓" : "В желаемое"}</span>
+                    </button>
+                    ${renderWishlistPopover(p, firstVariantLabel, listAlertKey, minPrice || Infinity)}
+                  </div>
+                </div>
+              </div>
+            `;
+            })
+            .join("")}
+        </div>
+
+        <div id="shopDetailPanel" class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="pill pill-neutral">${esc(activeProduct.categoryLabel)} · ${esc(activeProduct.brand)}</span>
+                ${renderStars(activeProduct.rating, activeProduct.reviewsCount)}
+              </div>
+              <h2 style="margin:6px 0 0; font-size:20px; font-weight:800;">${esc(activeProduct.name)}</h2>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button class="fav-btn ${state.favorites.shops.includes(activeProduct.id) ? "is-fav" : ""}" type="button" data-fav-shop="${esc(activeProduct.id)}">
+                ${state.favorites.shops.includes(activeProduct.id) ? "★ В избранном" : "☆ В избранное"}
+              </button>
+              <div class="shop-alert-wrap">
+                <button class="fav-btn bell-btn ${state.wishlist.some((w) => w.productId === activeProduct.id) ? "has-alert" : ""}" type="button" data-open-alert-menu="detail:${esc(activeProduct.id)}">
+                  ${iconBell()}
+                  <span>${state.wishlist.some((w) => w.productId === activeProduct.id) ? "В желаемом ✓" : "В желаемое"}</span>
+                </button>
+                ${renderWishlistPopover(activeProduct, activeVariant.label, `detail:${activeProduct.id}`, bestInStockPrice)}
+              </div>
+            </div>
+          </div>
+
+          <div class="shop-gallery">
+            <div class="shop-gallery-stage">
+              ${renderProductGallerySvg(activeProduct, galleryItems[safeGalleryIdx].view)}
+              <span class="pill pill-neutral shop-gallery-label">${esc(galleryItems[safeGalleryIdx].label)}</span>
+            </div>
+            <div class="shop-gallery-thumbs">
+              ${galleryItems
+                .map(
+                  (g, gIdx) => `
+                <button class="gallery-thumb-btn ${gIdx === safeGalleryIdx ? "is-active" : ""}" type="button" data-shop-gallery="${gIdx}">
+                  <span class="gallery-thumb-preview">${renderProductGallerySvg(activeProduct, g.view)}</span>
+                  <span>${esc(g.label)}</span>
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+
+          ${
+            similarProducts.length > 0
+              ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+                  <span style="font-size:12px; color:var(--text-muted);">Аналог:</span>
+                  ${similarProducts
+                    .map(
+                      (sp) =>
+                        `<button class="btn btn-sm" type="button" data-select-product="${esc(sp.id)}">${esc(sp.brand)} ${esc(sp.name.replace(sp.brand, "").trim())}</button>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
+
+          <div style="margin-bottom:14px;">
+            <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Выберите размер / версию</div>
+            <div class="chips-row" style="margin-bottom:0;">
+              ${activeProduct.variants
+                .map(
+                  (v, idx) => `
+                <button class="chip ${idx === safeVariantIdx ? "is-active" : ""}" type="button" data-select-variant="${idx}">
+                  ${esc(v.label)}
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Магазин</th>
+                  <th>Наличие</th>
+                  <th>Цена</th>
+                  <th>Динамика</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${activeVariant.offers
+                  .map((o) => {
+                    const isBest = o.inStock && o.price === bestInStockPrice;
+                    const dropPct = o.oldPrice && o.oldPrice > o.price ? Math.round(((o.oldPrice - o.price) / o.oldPrice) * 100) : 0;
+                    return `
+                    <tr class="${isBest ? "offer-best" : ""}">
+                      <td>
+                        <strong>${esc(o.store)}</strong>
+                        ${isBest ? `<span class="pill pill-ok" style="margin-left:6px;">Лучшая цена</span>` : ""}
+                      </td>
+                      <td>
+                        ${o.inStock ? `<span class="pill pill-ok">В наличии</span>` : `<span class="pill pill-bad">Нет в наличии</span>`}
+                      </td>
+                      <td class="price-num" style="font-weight:700;">
+                        ${o.oldPrice ? `<span class="old-price">${formatPrice(o.oldPrice)}</span>` : ""}
+                        ${formatPrice(o.price)}
+                      </td>
+                      <td>
+                        ${dropPct > 0 ? `<span class="pill pill-ok mono">−${dropPct}%</span>` : `<span style="color:var(--text-muted);">—</span>`}
+                      </td>
+                      <td style="text-align:right;">
+                        <a class="btn btn-sm" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">В магазин ↗</a>
+                      </td>
+                    </tr>
+                  `;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="modal-section">
+            <h3>Отзывы покупателей (${activeProduct.reviews.length})</h3>
+            ${
+              activeProduct.reviews.length === 0
+                ? `<p style="color:var(--text-muted); font-size:13px; margin:0 0 10px;">Отзывов пока нет — поделитесь опытом использования.</p>`
+                : activeProduct.reviews
+                    .map((rv) => {
+                      const rk = `shop:${activeProduct.id}:${rv.id}`;
+                      const rLiked = state.likedReviewKeys.includes(rk);
+                      return `
+                      <div class="comment-box">
+                        <div class="comment-head">
+                          ${renderAuthorInline(rv.author)}
+                          <div style="display:flex; align-items:center; gap:8px;">
+                            ${renderStars(rv.rating)}
+                            <span class="mono">${esc(rv.time)}</span>
+                          </div>
+                        </div>
+                        ${rv.text ? `<div style="font-size:13.5px; margin:6px 0;">${esc(rv.text)}</div>` : ""}
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; ${rv.text ? "" : "margin-top:6px;"}">
+                          <button class="action-stat-btn ${rLiked ? "is-liked" : ""}" style="height:24px; padding:0 8px; font-size:11px;" type="button" data-like-review="${esc(rk)}">
+                            ${iconHeart(rLiked)}
+                            <span>${rv.likes || 0}</span>
+                          </button>
+                          ${renderReportBtn(`review:${rk}`, rv.author)}
+                        </div>
+                      </div>
+                    `;
+                    })
+                    .join("")
+            }
+
+            <form id="shopReviewForm" class="form-stack" data-product-id="${esc(activeProduct.id)}" style="margin-top:12px;">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="shopReviewRating">Оценка</label>
+                  <select id="shopReviewRating">
+                    <option value="5">5 — Отлично</option>
+                    <option value="4">4 — Хорошо</option>
+                    <option value="3">3 — Нормально</option>
+                    <option value="2">2 — Слабо</option>
+                    <option value="1">1 — Плохо</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="shopReviewText">Описание отзыва (необязательно)</label>
+                  <input id="shopReviewText" type="text" placeholder="Как по размеру и защите? (необязательно)">
+                </div>
+              </div>
+              <div>
+                <button class="btn btn-primary btn-sm" type="submit">Оставить отзыв</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      `
+      }
+      `
+      }
+    `;
+  }
+
+  // View 5: Events & Channels (Inline Event Details Expansion)
+  function renderEventsView() {
+    const levels = [
+      { id: "all", label: "Все уровни" },
+      { id: "beginner", label: "Новичок" },
+      { id: "light", label: "Лайт" },
+      { id: "hard", label: "Хард" },
+      { id: "adv_tour", label: "Турэндуро" }
+    ];
+    const types = [
+      { id: "all", label: "Все форматы" },
+      { id: "Прохват МО", label: "Прохват МО" },
+      { id: "Тренировка МО", label: "Тренировка МО" },
+      { id: "Турнир РФ", label: "Турнир РФ" }
+    ];
+
+    const filteredEvents = DATA.events.filter((ev) => {
+      if (state.eventsFilter.level !== "all" && ev.level !== state.eventsFilter.level) return false;
+      if (state.eventsFilter.type !== "all" && ev.type !== state.eventsFilter.type) return false;
+      return matchesQuery([ev.title, ev.type, ev.levelLabel, ev.location, ev.sourceName], state.searchQuery);
+    });
+
+    const filteredChannels = DATA.channels.filter((ch) =>
+      matchesQuery([ch.title, ch.platform, ch.region, ...(ch.tags || [])], state.searchQuery)
+    );
+
+    return `
+      <div class="section-head">
+        <div>
+          <h1>Прохваты и каналы <span class="mono-tag" style="vertical-align:middle;">ПРЕВЬЮ ВОЛНЫ 2</span></h1>
+          <p class="section-sub">Календарь выездов и турниров с подробным описанием, отзывами участников и каталогом VK/TG-каналов.</p>
+        </div>
+        <span class="pill pill-neutral mono">СОБЫТИЙ: ${filteredEvents.length}</span>
+      </div>
+
+      <div class="chips-row" style="margin-bottom:10px;">
+        ${levels
+          .map(
+            (l) => `
+          <button class="chip ${state.eventsFilter.level === l.id ? "is-active" : ""}" type="button" data-event-level="${esc(l.id)}">
+            ${esc(l.label)}
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+
+      <div class="chips-row">
+        ${types
+          .map(
+            (t) => `
+          <button class="chip ${state.eventsFilter.type === t.id ? "is-active" : ""}" type="button" data-event-type="${esc(t.id)}">
+            ${esc(t.label)}
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+
+      <div class="events-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Календарь выездов и турниров</h2>
+          </div>
+          ${
+            filteredEvents.length === 0
+              ? renderEmptyState("Подходящих событий нет", "Попробуйте выбрать другой уровень катания или сбросить фильтры.")
+              : `
+          <div class="pulse-list" style="max-height:none; overflow:visible; padding-right:0;">
+            ${filteredEvents
+              .map((ev) => {
+                const isFav = state.favorites.events.includes(ev.id);
+                const isExpanded = state.expandedEventId === ev.id;
+                const reviewsOpen = state.openEventReviewsIds.includes(ev.id);
+                const d = ev.details || {};
+                return `
+              <article class="event-card" data-event-id="${esc(ev.id)}">
+                <div class="event-cover" data-toggle-event-expand="${esc(ev.id)}" style="cursor:pointer;">
+                  ${renderEventCoverSvg(ev)}
+                  <div class="event-cover-badges">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <span class="pill pill-accent">${esc(ev.levelLabel)}</span>
+                      <span class="pill pill-neutral">${esc(ev.type)}</span>
+                    </div>
+                    <button class="fav-btn ${isFav ? "is-fav" : ""}" style="height:26px; padding:0 8px; font-size:11px;" type="button" data-fav-event="${esc(ev.id)}">
+                      ${isFav ? "★ В избранном" : "☆ В избранное"}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="event-item">
+                  <div class="date-box">
+                    <strong>${esc(ev.day)}</strong>
+                    <span>${esc(ev.month)}</span>
+                  </div>
+                  <div>
+                    <div style="font-weight:700; font-size:15px; cursor:pointer;" data-toggle-event-expand="${esc(ev.id)}">${esc(ev.title)}</div>
+                    <div style="font-size:12px; color:var(--text-secondary); margin:3px 0 5px;">${esc(ev.location)} · ${esc(ev.sourceName)}</div>
+                    ${renderStars(ev.rating, ev.reviewsCount)}
+                  </div>
+                  <div class="event-cta" style="display:flex; flex-direction:column; gap:6px;">
+                    <button class="btn btn-sm ${isExpanded ? "btn-primary" : ""}" type="button" data-toggle-event-expand="${esc(ev.id)}">${isExpanded ? "Свернуть ↑" : "Подробнее"}</button>
+                    <button class="btn btn-sm ${reviewsOpen ? "btn-primary" : ""}" type="button" data-toggle-event-reviews="${esc(ev.id)}">Отзывы (${ev.reviews.length})</button>
+                  </div>
+                </div>
+
+                ${
+                  isExpanded
+                    ? `
+                  <div class="event-details-panel">
+                    <p style="margin:0; font-size:13.5px; line-height:1.5;">${esc(d.description || "")}</p>
+                    <div class="event-details-grid">
+                      <div class="event-detail-cell"><span>Маршрут</span>${esc(d.route || "—")}</div>
+                      <div class="event-detail-cell"><span>Требования</span>${esc(d.requirements || "—")}</div>
+                      <div class="event-detail-cell"><span>Тайминг</span>${esc(d.schedule || "—")}</div>
+                      <div class="event-detail-cell"><span>Стоимость</span>${esc(d.cost || "—")}</div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--text-secondary);">
+                      <span><strong>Точка сбора:</strong> ${esc(d.meetingPoint || ev.location)}</span>
+                      <a class="source-link" href="${esc(ev.url)}" target="_blank" rel="noopener noreferrer">Источник (${esc(ev.sourceName)}) ↗</a>
+                    </div>
+                  </div>
+                `
+                    : ""
+                }
+
+                ${
+                  reviewsOpen
+                    ? `
+                  <div class="event-reviews-box">
+                    ${
+                      ev.reviews.length === 0
+                        ? `<p style="color:var(--text-muted); font-size:12.5px; margin:0 0 10px;">Отзывов участников пока нет — оставьте первый.</p>`
+                        : ev.reviews
+                            .map((rv) => {
+                              const rk = `event:${ev.id}:${rv.id}`;
+                              const rLiked = state.likedReviewKeys.includes(rk);
+                              return `
+                              <div class="comment-box">
+                                <div class="comment-head">
+                                  ${renderAuthorInline(rv.author)}
+                                  <div style="display:flex; align-items:center; gap:8px;">
+                                    ${renderStars(rv.rating)}
+                                    <span class="mono">${esc(rv.time)}</span>
+                                  </div>
+                                </div>
+                                ${rv.text ? `<div style="font-size:13px; margin:6px 0;">${esc(rv.text)}</div>` : ""}
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; ${rv.text ? "" : "margin-top:6px;"}">
+                                  <button class="action-stat-btn ${rLiked ? "is-liked" : ""}" style="height:24px; padding:0 8px; font-size:11px;" type="button" data-like-review="${esc(rk)}">
+                                    ${iconHeart(rLiked)}
+                                    <span>${rv.likes || 0}</span>
+                                  </button>
+                                  ${renderReportBtn(`review:${rk}`, rv.author)}
+                                </div>
+                              </div>
+                            `;
+                            })
+                            .join("")
+                    }
+                    <form class="event-review-form form-stack" data-event-id="${esc(ev.id)}" style="margin-top:8px;">
+                      <div class="form-grid">
+                        <div class="field">
+                          <label>Рейтинг</label>
+                          <select class="event-review-rating">
+                            <option value="5">5 — Топ выезд</option>
+                            <option value="4">4 — Хорошо</option>
+                            <option value="3">3 — Нормально</option>
+                            <option value="2">2 — Были накладки</option>
+                            <option value="1">1 — Плохо</option>
+                          </select>
+                        </div>
+                        <div class="field">
+                          <label>Описание (необязательно)</label>
+                          <input class="event-review-text" type="text" placeholder="Как трек, организация и компания? (необязательно)">
+                        </div>
+                      </div>
+                      <div>
+                        <button class="btn btn-primary btn-sm" type="submit">Добавить отзыв</button>
+                      </div>
+                    </form>
+                  </div>
+                `
+                    : ""
+                }
+              </article>
+            `;
+              })
+              .join("")}
+          </div>
+          `
+          }
+        </section>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Проверенные каналы (VK / TG)</h2>
+            <span class="pill pill-ok mono">АВТОПАРСЕР</span>
+          </div>
+          ${
+            filteredChannels.length === 0
+              ? renderEmptyState("Каналы не найдены", "Сбросьте поиск, чтобы увидеть полный каталог проверенных источников.")
+              : `
+          <div class="channel-list">
+            ${filteredChannels
+              .map(
+                (ch) => `
+              <div class="channel-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <span class="pill ${ch.platform === "Telegram" ? "pill-accent" : "pill-neutral"}">${esc(ch.platform)}</span>
+                  <span class="mono" style="font-size:11px; color:var(--text-muted);">${esc(ch.region)}</span>
+                </div>
+                <div style="font-weight:700; font-size:14px;">${esc(ch.title)}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    ${ch.tags.map((t) => `<span class="pill pill-neutral">${esc(t)}</span>`).join("")}
+                  </div>
+                  <a class="link-btn" href="${esc(ch.url)}" target="_blank" rel="noopener noreferrer">Открыть ↗</a>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          `
+          }
+        </aside>
+      </div>
+    `;
+  }
+
+  // View 6: Forum (Twitter / X style)
+  function formatForumText(text) {
+    const escaped = esc(text);
+    return escaped
+      .replace(/(#[A-Za-zА-Яа-я0-9_]+)/g, (tag) => `<button class="forum-tag-link" type="button" data-forum-filter="${tag}">${tag}</button>`)
+      .replace(/(@[A-Za-zА-Яа-я0-9_.-]+)/g, (mention) => {
+        const nick = mention.slice(1);
+        return `<button class="forum-mention-link" type="button" data-open-profile="${nick}">${mention}</button>`;
+      });
+  }
+
+  function renderForumView() {
+    const tabs = [
+      { id: "all", label: "Все" },
+      { id: "popular", label: "Популярное" },
+      ...FORUM_TAGS.map((t) => ({ id: t, label: t }))
+    ];
+
+    let posts = DATA.forumPosts.slice();
+    if (state.forumFilter === "popular") {
+      posts.sort((a, b) => b.likes - a.likes);
+    } else if (state.forumFilter !== "all") {
+      posts = posts.filter((p) => p.tag === state.forumFilter || p.text.toLowerCase().includes(state.forumFilter.toLowerCase()));
+    }
+
+    posts = posts.filter((p) =>
+      matchesQuery([p.author, p.handle, p.tag, p.text, ...(p.replies || []).map((r) => r.text)], state.searchQuery)
+    );
+
+    const user = getCurrentUser();
+
+    return `
+      <div class="section-head">
+        <div>
+          <h1>Форум райдеров</h1>
+          <p class="section-sub">Быстрые заметки из гаража, вопросы по ремонту, поиск компании и барахолка.</p>
+        </div>
+      </div>
+
+      <div class="chips-row">
+        ${tabs
+          .map(
+            (t) => `
+          <button class="chip ${state.forumFilter === t.id ? "is-active" : ""}" type="button" data-forum-filter="${esc(t.id)}">
+            ${esc(t.label)}
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+
+      <div class="forum-layout">
+        <form id="forumComposerForm" class="forum-composer">
+          <div style="display:flex; gap:10px; align-items:flex-start;">
+            <div class="forum-avatar" style="cursor:default;">${user ? renderAvatarInner(user) : "Г"}</div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+              <textarea id="forumPostText" rows="3" placeholder="Что нового на треке или в гараже? Используйте #теги и @упоминания..." style="width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--border-subtle); background:var(--bg-canvas); font-size:14px;"></textarea>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <select id="forumPostTag" style="padding:6px 10px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-canvas); font-size:12.5px;">
+                    ${FORUM_TAGS.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("")}
+                  </select>
+                  <select id="forumPostMotif" style="padding:6px 10px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-canvas); font-size:12.5px;">
+                    <option value="">Без картинки</option>
+                    <option value="bike">Схема байка</option>
+                    <option value="gear">Экип / детали</option>
+                    <option value="map">Трек / маршрут</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit">Опубликовать</button>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        ${
+          posts.length === 0
+            ? renderEmptyState("Постов по фильтру нет", "Сбросьте тег или поиск, чтобы увидеть всю ленту форума.")
+            : posts
+                .map((fp) => {
+                  const authorProfile = getUserProfile(fp.author);
+                  const isLiked = state.likedForumPostIds.includes(fp.id);
+                  const threadOpen = state.openForumThreadIds.includes(fp.id);
+                  const replyTarget = state.replyingForumTo.postId === fp.id ? state.replyingForumTo : null;
+
+                  return `
+                  <article class="forum-post" data-forum-id="${esc(fp.id)}">
+                    <button class="forum-avatar" type="button" data-open-profile="${esc(fp.author)}" aria-label="Профиль ${esc(fp.author)}">
+                      ${renderAvatarInner(authorProfile)}
+                    </button>
+
+                    <div style="min-width:0;">
+                      <div class="forum-post-head">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                          <button class="author-link" type="button" data-open-profile="${esc(fp.author)}">${esc(fp.author)}</button>
+                          <span class="mono" style="font-size:11.5px; color:var(--text-muted);">${esc(fp.handle)} · ${esc(fp.time)}</span>
+                          <span class="pill pill-accent">${esc(fp.tag)}</span>
+                        </div>
+                        ${renderReportBtn(`forum:${fp.id}`, fp.author)}
+                      </div>
+
+                      <div class="forum-post-text">${formatForumText(fp.text)}</div>
+
+                      ${fp.motif ? `<div class="forum-media">${renderMotifSvg(fp.motif, fp.accent)}</div>` : ""}
+
+                      <div class="news-actions-bar" style="padding:8px 0 0; border-top:1px solid var(--border-subtle);">
+                        <div class="news-actions-left">
+                          <button class="action-stat-btn ${threadOpen ? "is-active" : ""}" type="button" data-toggle-forum-thread="${esc(fp.id)}">
+                            ${iconComment()}
+                            <span>${(fp.replies || []).length}</span>
+                          </button>
+                          <button class="action-stat-btn ${state.repostedForumIds.includes(fp.id) ? "is-reposted" : ""}" type="button" data-repost-forum="${esc(fp.id)}">
+                            ${iconRepost()}
+                            <span>${fp.reposts}</span>
+                          </button>
+                          <button class="action-stat-btn ${isLiked ? "is-liked" : ""}" type="button" data-like-forum="${esc(fp.id)}">
+                            ${iconHeart(isLiked)}
+                            <span>${fp.likes}</span>
+                          </button>
+                        </div>
+                        <div class="news-views">
+                          ${iconEye()}
+                          <span>${fp.views}</span>
+                        </div>
+                      </div>
+
+                      ${
+                        threadOpen
+                          ? `
+                        <div class="forum-thread">
+                          ${
+                            (fp.replies || []).length === 0
+                              ? `<p style="color:var(--text-muted); font-size:12.5px; margin:0 0 8px;">Ответов пока нет — начните ветку.</p>`
+                              : (fp.replies || [])
+                                  .map((r) => {
+                                    const rk = `${fp.id}:${r.id}`;
+                                    const rLiked = state.likedForumReplyKeys.includes(rk);
+                                    return `
+                                    <div class="comment-box">
+                                      <div class="comment-head">
+                                        ${renderAuthorInline(r.author)}
+                                        <span class="mono">${esc(r.time)}</span>
+                                      </div>
+                                      <div style="font-size:13px; margin:6px 0;">
+                                        ${r.replyTo ? `<button class="mention-tag" type="button" data-open-profile="${esc(r.replyTo)}" style="border:0; cursor:pointer;">@${esc(r.replyTo)}</button>` : ""}
+                                        <span>${esc(r.text)}</span>
+                                      </div>
+                                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                                        <div style="display:flex; align-items:center; gap:10px;">
+                                          <button class="action-stat-btn ${rLiked ? "is-liked" : ""}" style="height:24px; padding:0 8px; font-size:11px;" type="button" data-like-forum-reply="${esc(rk)}">
+                                            ${iconHeart(rLiked)}
+                                            <span>${r.likes || 0}</span>
+                                          </button>
+                                          <button class="link-btn" type="button" data-reply-forum="${esc(fp.id)}" data-reply-author="${esc(r.author)}">Ответить</button>
+                                        </div>
+                                        ${renderReportBtn(`freply:${rk}`, r.author)}
+                                      </div>
+                                    </div>
+                                  `;
+                                  })
+                                  .join("")
+                          }
+
+                          ${
+                            replyTarget
+                              ? `<div class="reply-banner"><span>Ответ для <strong>@${esc(replyTarget.author)}</strong></span><button class="link-btn" type="button" data-cancel-forum-reply="1">Отмена</button></div>`
+                              : ""
+                          }
+
+                          <form class="forum-reply-form" data-forum-id="${esc(fp.id)}" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                            <input class="forum-reply-input" type="text" placeholder="${replyTarget ? `Ответить @${esc(replyTarget.author)}...` : `Ответить ${esc(fp.author)}...`}" style="flex:1; min-width:180px; padding:7px 10px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-canvas); font-size:13px;" required>
+                            <button class="btn btn-primary btn-sm" type="submit">Ответить</button>
+                          </form>
+                        </div>
+                      `
+                          : ""
+                      }
+                    </div>
+                  </article>
+                `;
+                })
+                .join("")
+        }
+      </div>
+    `;
+  }
+
+  // View 7: Full User Profile Page (#/profile/<nick>)
+  function collectUserReviews(nick) {
+    const out = [];
+    DATA.rentals.forEach((r) => {
+      (r.reviews || []).forEach((rv) => {
+        if (rv.author === nick) {
+          out.push({ kind: "Прокат", title: r.name, rating: rv.rating, text: rv.text, hash: `#/rentals/${r.id}` });
+        }
+      });
+    });
+    DATA.products.forEach((p) => {
+      (p.reviews || []).forEach((rv) => {
+        if (rv.author === nick) {
+          out.push({ kind: "Магазин", title: p.name, rating: rv.rating, text: rv.text, hash: "#/shops" });
+        }
+      });
+    });
+    DATA.events.forEach((ev) => {
+      (ev.reviews || []).forEach((rv) => {
+        if (rv.author === nick) {
+          out.push({ kind: "Прохват", title: ev.title, rating: rv.rating, text: rv.text, hash: `#/events/${ev.id}` });
+        }
+      });
+    });
+    return out;
+  }
+
+  function renderProfileView() {
+    const nick = state.viewingProfileNick || (state.session && state.session.nick) || "MotoRider_77";
+    const profile = getUserProfile(nick);
+    const isOwn = Boolean(state.session && state.session.nick === profile.nick);
+    const priv = profile.privacy || { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true };
+
+    if (!isOwn && priv.profilePublic === false) {
+      return `
+        <div class="profile-page">
+          <div><button class="btn btn-sm" type="button" data-history-back="1">← Назад</button></div>
+          <div class="empty-state">
+            <p style="margin:0 0 6px; font-weight:800; font-size:18px;">${esc(profile.nick)}</p>
+            <p style="margin:0; color:var(--text-secondary);">Пользователь ограничил доступ к своему профилю в настройках конфиденциальности.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    const userPosts = DATA.forumPosts.filter((fp) => fp.author === profile.nick);
+    const userReviews = collectUserReviews(profile.nick);
+
+    let tabBody = "";
+    if (state.profileTab === "posts") {
+      tabBody =
+        userPosts.length === 0
+          ? `<p style="color:var(--text-muted); font-size:13px;">Постов на форуме пока нет.</p>`
+          : `
+        <div class="garage-list">
+          ${userPosts
+            .map(
+              (fp) => `
+            <div class="garage-row" style="align-items:flex-start;">
+              <div style="min-width:0;">
+                <div style="display:flex; gap:6px; align-items:center; margin-bottom:4px;">
+                  <span class="pill pill-accent">${esc(fp.tag)}</span>
+                  <span class="mono" style="font-size:11px; color:var(--text-muted);">${esc(fp.time)}</span>
+                </div>
+                <div style="font-size:13.5px;">${esc(fp.text)}</div>
+              </div>
+              <button class="btn btn-sm" type="button" data-jump-forum="${esc(fp.id)}" style="flex-shrink:0;">К посту →</button>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+    } else if (state.profileTab === "reviews") {
+      tabBody =
+        userReviews.length === 0
+          ? `<p style="color:var(--text-muted); font-size:13px;">Отзывов пока нет.</p>`
+          : `
+        <div class="garage-list">
+          ${userReviews
+            .map(
+              (rv) => `
+            <div class="garage-row" style="align-items:flex-start;">
+              <div style="min-width:0;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
+                  <span class="pill pill-neutral">${esc(rv.kind)}</span>
+                  <strong>${esc(rv.title)}</strong>
+                  ${renderStars(rv.rating)}
+                </div>
+                ${rv.text ? `<div style="font-size:13px; color:var(--text-secondary);">${esc(rv.text)}</div>` : ""}
+              </div>
+              <a class="btn btn-sm" href="${esc(rv.hash)}" style="flex-shrink:0;">Открыть</a>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+    } else {
+      if (!isOwn && priv.showLiked === false) {
+        tabBody = `<p style="color:var(--text-muted); font-size:13px;">Пользователь скрыл понравившиеся и избранное в настройках приватности.</p>`;
+      } else if (isOwn) {
+        const likedNews = DATA.news.filter((n) => state.likedNewsIds.includes(n.id));
+        const favShops = DATA.products.filter((p) => state.favorites.shops.includes(p.id));
+        tabBody = `
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">Понравившиеся новости (${likedNews.length})</div>
+          <div class="garage-list" style="margin-bottom:12px;">
+            ${likedNews.length === 0 ? `<p style="color:var(--text-muted); font-size:12.5px;">Нет понравившихся новостей.</p>` : likedNews.map((n) => `<div class="garage-row"><span>${esc(n.title)}</span><button class="btn btn-sm" type="button" data-jump-news="${esc(n.id)}">Открыть</button></div>`).join("")}
+          </div>
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">Избранные товары (${favShops.length})</div>
+          <div class="garage-list">
+            ${favShops.length === 0 ? `<p style="color:var(--text-muted); font-size:12.5px;">Нет избранных товаров.</p>` : favShops.map((p) => `<div class="garage-row"><span>${esc(p.name)}</span><button class="btn btn-sm" type="button" data-open-shop-product="${esc(p.id)}">Открыть</button></div>`).join("")}
+          </div>
+        `;
+      } else {
+        tabBody = `<p style="color:var(--text-secondary); font-size:13px;">Публичная активность открыта: ${userPosts.length} постов и ${userReviews.length} отзывов в клубе.</p>`;
+      }
+    }
+
+    return `
+      <div class="profile-page">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <button class="btn btn-sm" type="button" data-history-back="1">← Назад</button>
+          ${isOwn ? `<span class="pill pill-accent">Ваш профиль</span>` : `<span class="pill pill-neutral">Профиль участника</span>`}
+        </div>
+
+        <section class="profile-card">
+          <div class="profile-banner">
+            ${renderBannerArtwork(profile)}
+            ${
+              isOwn
+                ? `
+              <div class="profile-banner-actions">
+                <label class="btn btn-sm" style="cursor:pointer;">
+                  <span>Загрузить фон</span>
+                  <input id="profileBannerFile" type="file" accept="image/*" class="hidden">
+                </label>
+              </div>
+            `
+                : ""
+            }
+          </div>
+
+          <div class="profile-identity-bar">
+            <div style="display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;">
+              <div class="profile-avatar-xl">${renderAvatarInner(profile)}</div>
+              <div style="padding-top:8px;">
+                <h1 style="margin:0; font-size:24px; font-weight:800;">${esc(profile.nick)}</h1>
+                <div style="font-size:13px; color:var(--text-secondary);">${esc(profile.status || "Райдер ENDURO.PULSE")}</div>
+              </div>
+            </div>
+
+            ${
+              isOwn
+                ? `
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <label class="btn btn-sm" style="cursor:pointer;">
+                  <span>Сменить фото</span>
+                  <input id="profileAvatarFile" type="file" accept="image/*" class="hidden">
+                </label>
+                <button class="btn btn-sm" type="button" data-open-settings="1">${iconGear()} <span>Настройки</span></button>
+                <button class="btn btn-sm" type="button" data-logout="1" style="color:var(--bad);">Выйти</button>
+              </div>
+            `
+                : ""
+            }
+          </div>
+
+          <div style="padding:0 20px 18px; display:flex; flex-direction:column; gap:10px;">
+            ${
+              isOwn
+                ? `
+              <div class="preset-row" aria-label="Быстрый выбор фона">
+                <span style="font-size:12px; color:var(--text-muted); align-self:center;">Фон профиля:</span>
+                ${BANNER_PRESETS.map(
+                  (bp) => `<button class="preset-swatch ${!profile.bannerUrl && profile.bannerPreset === bp.id ? "is-active" : ""}" type="button" data-set-banner-preset="${esc(bp.id)}">${esc(bp.label)}</button>`
+                ).join("")}
+              </div>
+            `
+                : ""
+            }
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <span class="pill pill-neutral">🏍 ${esc(profile.bike || "Эндуро")}</span>
+              <span class="pill pill-neutral">📍 ${esc(profile.city || "Москва / МО")}</span>
+              <span class="pill pill-neutral mono">На сайте: ${esc(profile.joinedAt || "2026")}</span>
+              ${(isOwn || priv.showEmail) && profile.email ? `<span class="pill pill-neutral mono">✉ ${esc(profile.email)}</span>` : ""}
+              ${(isOwn || priv.showPhone) && profile.phone ? `<span class="pill pill-neutral mono">📞 ${esc(profile.phone)}</span>` : ""}
+              ${(isOwn || priv.showBirthday) && profile.birthday ? `<span class="pill pill-neutral mono">🎂 ${esc(profile.birthday)}</span>` : ""}
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="chips-row">
+            <button class="chip ${state.profileTab === "posts" ? "is-active" : ""}" type="button" data-profile-tab="posts">Посты на форуме (${userPosts.length})</button>
+            <button class="chip ${state.profileTab === "reviews" ? "is-active" : ""}" type="button" data-profile-tab="reviews">Отзывы (${userReviews.length})</button>
+            <button class="chip ${state.profileTab === "liked" ? "is-active" : ""}" type="button" data-profile-tab="liked">Понравившиеся и избранное</button>
+          </div>
+          ${tabBody}
+        </section>
+      </div>
+    `;
+  }
+
+  // Modals (Rental Detail, Auth Login/Register, Account Settings, Report)
+  function openModal(type, id, meta) {
+    state.modal = { type, id: id || null, meta: meta || null };
+    if (type === "settings") {
+      const u = getCurrentUser();
+      if (u) {
+        state.settingsDraftAvatarPreset = u.avatarPreset || "helmet";
+        state.settingsDraftAvatarUrl = u.avatarUrl || null;
+        state.settingsDraftBannerPreset = u.bannerPreset || "rally";
+        state.settingsDraftBannerUrl = u.bannerUrl || null;
+      }
+    }
+    renderModalContent();
+    modalOverlay.classList.remove("hidden");
+  }
+
+  function closeModal(skipHashReset) {
+    hideBikeTooltip();
+    const wasRental = state.modal.type === "rental";
+    state.modal = { type: null, id: null, meta: null };
+    modalOverlay.classList.add("hidden");
+    modalBody.innerHTML = "";
+    if (!skipHashReset && wasRental && window.location.hash.startsWith("#/rentals/")) {
+      navigateTo("#/rentals");
+    }
+  }
+
+  function renderModalContent() {
+    if (state.modal.type === "rental") {
+      const rental = DATA.rentals.find((r) => r.id === state.modal.id);
+      if (!rental) return;
+      const isFav = state.favorites.rentals.includes(rental.id);
+
+      modalBody.innerHTML = `
+        <div class="modal-meta-row">
+          <span class="pill pill-neutral">${esc(rental.district)}</span>
+          ${renderStars(rental.rating, rental.reviewsCount)}
+        </div>
+        <h2 id="modalTitle" class="modal-title">${esc(rental.name)}</h2>
+        <p style="margin:0 0 10px; color:var(--text-secondary); font-size:13px;">${esc(rental.address)} · <span class="price-num" style="color:var(--accent); font-weight:700;">${esc(rental.priceNote)}</span></p>
+
+        <div class="rental-tags">
+          ${rental.classLabels.map((lbl) => `<span class="pill pill-neutral">${esc(lbl)}</span>`).join("")}
+          ${rental.hasGear ? `<span class="pill pill-ok">Экип включён</span>` : ""}
+          ${rental.hasGuide ? `<span class="pill pill-neutral">Выезд с гидом</span>` : `<span class="pill pill-warn">Без гида / стадион</span>`}
+          <button class="fav-btn ${isFav ? "is-fav" : ""}" style="margin-left:auto;" type="button" data-fav-rental="${esc(rental.id)}">
+            ${isFav ? "★ В избранном" : "☆ В избранное"}
+          </button>
+        </div>
+
+        ${
+          rental.freshUpdate
+            ? `<div class="rental-fresh" style="margin-top:12px;"><strong style="color:var(--accent);">Свежий завоз (${esc(rental.freshUpdate.date)}):</strong> ${esc(rental.freshUpdate.text)}</div>`
+            : ""
+        }
+
+        <div class="modal-section">
+          <h3>Парк техники и тарифы (наведите на байк)</h3>
+          <ul class="fleet-list">
+            ${(rental.bikes || [])
+              .map(
+                (b, bIdx) => `
+              <li class="fleet-item bike-chip" style="border-radius:7px;" data-bike-hover="1" data-rental-id="${esc(rental.id)}" data-bike-idx="${bIdx}" tabindex="0">
+                <span>
+                  <strong>${esc(b.name)}</strong>
+                  ${b.isNew ? `<span class="pill pill-accent" style="margin-left:6px;">NEW</span>` : ""}
+                </span>
+                <span class="price-num" style="font-weight:700; color:var(--accent);">${esc(b.price)}</span>
+              </li>
+            `
+              )
+              .join("")}
+          </ul>
+        </div>
+
+        <div class="modal-section">
+          <h3>Ссылки и запись</h3>
+          <div class="sources-row">
+            ${rental.sources
+              .map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`)
+              .join("")}
+          </div>
+        </div>
+
+        <div id="rentalReviewsSection" class="modal-section">
+          <h3>Отзывы райдеров (${rental.reviews.length})</h3>
+          ${
+            rental.reviews.length === 0
+              ? `<p style="color:var(--text-muted); font-size:13px; margin:0 0 12px;">Текстовых отзывов пока нет — оставьте первый.</p>`
+              : rental.reviews
+                  .map(
+                    (rv, idx) => `
+                  <div class="comment-box">
+                    <div class="comment-head">
+                      ${renderAuthorInline(rv.author)}
+                      ${renderStars(rv.rating)}
+                    </div>
+                    ${rv.text ? `<div style="margin:6px 0;">${esc(rv.text)}</div>` : ""}
+                    <div style="display:flex; justify-content:flex-end; ${rv.text ? "" : "margin-top:6px;"}">
+                      ${renderReportBtn(`rental:${rental.id}:${idx}`, rv.author)}
+                    </div>
+                  </div>
+                `
+                  )
+                  .join("")
+          }
+
+          <form id="rentalReviewForm" class="form-stack" data-rental-id="${esc(rental.id)}" style="margin-top:12px;">
+            <div class="form-grid">
+              <div class="field">
+                <label for="reviewRating">Оценка</label>
+                <select id="reviewRating">
+                  <option value="5">5 — Отлично</option>
+                  <option value="4">4 — Хорошо</option>
+                  <option value="3">3 — Нормально</option>
+                  <option value="2">2 — Есть вопросы</option>
+                  <option value="1">1 — Плохо</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="reviewText">Описание (необязательно)</label>
+                <input id="reviewText" type="text" placeholder="Как состояние резины, тормозов и маршрута? (необязательно)">
+              </div>
+            </div>
+            <div>
+              <button class="btn btn-primary" type="submit">Опубликовать отзыв</button>
+            </div>
+          </form>
+        </div>
+      `;
+    } else if (state.modal.type === "auth") {
+      const hint = state.modal.meta;
+      const isReg = state.authModalTab === "register";
+      modalBody.innerHTML = `
+        <div class="modal-meta-row">
+          <span class="pill pill-accent">ENDURO.PULSE ID</span>
+        </div>
+        <h2 id="modalTitle" class="modal-title">${isReg ? "Регистрация райдера" : "Вход в ENDURO.PULSE"}</h2>
+        ${hint ? `<p style="margin:0 0 12px; padding:9px 12px; border-radius:8px; background:var(--accent-soft); border:1px solid rgba(255,90,31,0.3); font-size:13px;">${esc(hint)}</p>` : ""}
+
+        <div class="auth-tabs">
+          <button class="lk-tab-btn ${!isReg ? "is-active" : ""}" type="button" data-auth-tab="login">Вход</button>
+          <button class="lk-tab-btn ${isReg ? "is-active" : ""}" type="button" data-auth-tab="register">Регистрация</button>
+        </div>
+
+        ${
+          !isReg
+            ? `
+          <div class="form-stack">
+            <div style="padding:12px; border-radius:9px; background:var(--bg-canvas); border:1px solid var(--border-subtle); display:flex; flex-direction:column; gap:8px;">
+              <strong style="font-size:13.5px;">Быстрый вход через Telegram</strong>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input id="tgQuickNick" type="text" value="MotoRider_77" placeholder="Ваш ник" style="flex:1; min-width:160px; padding:7px 10px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-surface); font-size:13px;">
+                <button id="tgQuickLoginBtn" class="btn btn-primary" type="button">${iconTelegram()} <span>Войти через Telegram</span></button>
+              </div>
+            </div>
+
+            <div style="text-align:center; font-size:12px; color:var(--text-muted);">или по номеру телефона и паролю</div>
+
+            <form id="authLoginForm" class="form-stack">
+              <div class="field">
+                <label for="loginPhone">Номер телефона</label>
+                <input id="loginPhone" type="tel" placeholder="+7 916 555-01-77" required>
+              </div>
+              <div class="field">
+                <label for="loginPassword">Пароль</label>
+                <input id="loginPassword" type="password" placeholder="Введите пароль" required>
+              </div>
+              <button class="btn btn-primary" type="submit">Войти</button>
+            </form>
+          </div>
+        `
+            : `
+          <form id="authRegisterForm" class="form-stack">
+            <div class="form-grid">
+              <div class="field">
+                <label for="regNick">Никнейм *</label>
+                <input id="regNick" type="text" placeholder="Например, EnduroPro_99" maxlength="32" required>
+              </div>
+              <div class="field">
+                <label for="regPhone">Номер телефона *</label>
+                <input id="regPhone" type="tel" placeholder="+7 900 123-45-67" required>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="regPassword">Пароль *</label>
+                <input id="regPassword" type="password" placeholder="Минимум 4 символа" minlength="4" required>
+              </div>
+              <div class="field">
+                <label for="regEmail">Почта для уведомлений (необязательно)</label>
+                <input id="regEmail" type="email" placeholder="rider@example.ru">
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Аватар (пресет или своя фотка)</label>
+              <div class="preset-row" style="align-items:center;">
+                ${AVATAR_PRESETS.map(
+                  (ap) => `<button class="preset-swatch ${!state.authDraftAvatarUrl && state.authDraftAvatarPreset === ap.id ? "is-active" : ""}" type="button" data-reg-avatar-preset="${esc(ap.id)}">${esc(ap.label)}</button>`
+                ).join("")}
+                <label class="btn btn-sm" style="cursor:pointer;">
+                  <span>${state.authDraftAvatarUrl ? "Фото загружено ✓" : "Загрузить фото"}</span>
+                  <input id="regAvatarFile" type="file" accept="image/*" class="hidden">
+                </label>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px;">
+              <button id="tgRegQuickBtn" class="btn" type="button">${iconTelegram()} <span>Создать через Telegram</span></button>
+              <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
+            </div>
+          </form>
+        `
+        }
+      `;
+    } else if (state.modal.type === "settings") {
+      const user = getCurrentUser();
+      if (!user) return;
+      const priv = user.privacy || { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true };
+      modalBody.innerHTML = `
+        <div class="modal-meta-row">
+          <span class="pill pill-neutral">Аккаунт и приватность</span>
+        </div>
+        <h2 id="modalTitle" class="modal-title">Настройки профиля</h2>
+
+        <form id="accountSettingsForm" class="form-stack">
+          <div class="form-grid">
+            <div class="field">
+              <label for="setNick">Никнейм</label>
+              <input id="setNick" type="text" value="${esc(user.nick)}" maxlength="32" required>
+            </div>
+            <div class="field">
+              <label for="setEmail">Почта (Email)</label>
+              <input id="setEmail" type="email" value="${esc(user.email || "")}" placeholder="rider@enduro.ru">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="setPhone">Номер телефона</label>
+              <input id="setPhone" type="tel" value="${esc(user.phone || "")}" placeholder="+7 916 000-00-00">
+            </div>
+            <div class="field">
+              <label for="setBirthday">Дата рождения</label>
+              <input id="setBirthday" type="date" value="${esc(user.birthday || "")}">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="setBike">Мотоцикл</label>
+              <input id="setBike" type="text" value="${esc(user.bike || "")}" placeholder="Например, KTM 300 EXC">
+            </div>
+            <div class="field">
+              <label for="setCity">Город / Локация</label>
+              <input id="setCity" type="text" value="${esc(user.city || "")}" placeholder="Москва / МО">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Аватар</label>
+            <div class="preset-row" style="align-items:center;">
+              ${AVATAR_PRESETS.map(
+                (ap) => `<button class="preset-swatch ${!state.settingsDraftAvatarUrl && state.settingsDraftAvatarPreset === ap.id ? "is-active" : ""}" type="button" data-set-avatar-preset="${esc(ap.id)}">${esc(ap.label)}</button>`
+              ).join("")}
+              <label class="btn btn-sm" style="cursor:pointer;">
+                <span>${state.settingsDraftAvatarUrl ? "Своё фото ✓" : "Загрузить фото"}</span>
+                <input id="setAvatarFile" type="file" accept="image/*" class="hidden">
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Фон (баннер) профиля</label>
+            <div class="preset-row" style="align-items:center;">
+              ${BANNER_PRESETS.map(
+                (bp) => `<button class="preset-swatch ${!state.settingsDraftBannerUrl && state.settingsDraftBannerPreset === bp.id ? "is-active" : ""}" type="button" data-set-banner-draft="${esc(bp.id)}">${esc(bp.label)}</button>`
+              ).join("")}
+              <label class="btn btn-sm" style="cursor:pointer;">
+                <span>${state.settingsDraftBannerUrl ? "Свой фон ✓" : "Загрузить фон"}</span>
+                <input id="setBannerFile" type="file" accept="image/*" class="hidden">
+              </label>
+            </div>
+          </div>
+
+          <div class="modal-section" style="margin-top:6px;">
+            <h3>Конфиденциальность</h3>
+            <div class="form-stack">
+              <label class="check-label">
+                <input id="privPublic" type="checkbox" ${priv.profilePublic !== false ? "checked" : ""}>
+                <span>Профиль виден другим участникам клуба</span>
+              </label>
+              <label class="check-label">
+                <input id="privEmail" type="checkbox" ${priv.showEmail ? "checked" : ""}>
+                <span>Показывать почту в профиле</span>
+              </label>
+              <label class="check-label">
+                <input id="privPhone" type="checkbox" ${priv.showPhone ? "checked" : ""}>
+                <span>Показывать номер телефона в профиле</span>
+              </label>
+              <label class="check-label">
+                <input id="privBirthday" type="checkbox" ${priv.showBirthday ? "checked" : ""}>
+                <span>Показывать дату рождения в профиле</span>
+              </label>
+              <label class="check-label">
+                <input id="privLiked" type="checkbox" ${priv.showLiked !== false ? "checked" : ""}>
+                <span>Показывать понравившиеся и избранное</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+            <button class="btn" type="button" data-close-modal="1">Отмена</button>
+            <button class="btn btn-primary" type="submit">Сохранить настройки</button>
+          </div>
+        </form>
+      `;
+    } else if (state.modal.type === "report") {
+      const reportKey = state.modal.id;
+      const targetNick = String(state.modal.meta || "участника").replace(/^(Комментарий|Отзыв|Пост|Ответ)\s+/i, "").trim();
+      modalBody.innerHTML = `
+        <div class="modal-meta-row">
+          <span class="pill pill-bad">Модерация</span>
+        </div>
+        <h2 id="modalTitle" class="modal-title">Пожаловаться на комментарий · @${esc(targetNick)}</h2>
+
+        <form id="reportForm" class="form-stack" data-submit-report-key="${esc(reportKey)}">
+          <label class="alert-option is-selected">
+            <input type="radio" name="reportReason" value="Спам / реклама" checked>
+            <span>Спам / реклама</span>
+          </label>
+          <label class="alert-option">
+            <input type="radio" name="reportReason" value="Оскорбления / токсичность">
+            <span>Оскорбления / токсичность</span>
+          </label>
+          <label class="alert-option">
+            <input type="radio" name="reportReason" value="Дезинформация / фейк">
+            <span>Дезинформация / фейк</span>
+          </label>
+          <label class="alert-option">
+            <input type="radio" name="reportReason" value="Мошенничество">
+            <span>Мошенничество</span>
+          </label>
+          <label class="alert-option">
+            <input type="radio" name="reportReason" value="Другое">
+            <span>Другое</span>
+          </label>
+
+          <div class="field">
+            <label for="reportDetails">Детали жалобы (необязательно)</label>
+            <textarea id="reportDetails" rows="3" placeholder="Опишите нарушение..." style="min-height:76px; resize:vertical;"></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button class="btn" type="button" data-close-modal="1">Отмена</button>
+            <button class="btn btn-primary" type="submit">Отправить жалобу</button>
+          </div>
+        </form>
+      `;
+    }
+  }
+
+  // Main View Switch
+  function renderActiveView() {
+    hideBikeTooltip();
+    if (state.activeTab === "pulse") {
+      viewRoot.innerHTML = renderPulseView();
+    } else if (state.activeTab === "news") {
+      viewRoot.innerHTML = renderNewsView();
+    } else if (state.activeTab === "rentals") {
+      viewRoot.innerHTML = renderRentalsView();
+    } else if (state.activeTab === "shops") {
+      viewRoot.innerHTML = renderShopsView();
+    } else if (state.activeTab === "events") {
+      viewRoot.innerHTML = renderEventsView();
+    } else if (state.activeTab === "forum") {
+      viewRoot.innerHTML = renderForumView();
+    } else if (state.activeTab === "profile") {
+      viewRoot.innerHTML = renderProfileView();
+    }
+  }
+
+  // Toggle Actions (guarded by Auth!)
+  function toggleNewsLike(newsId) {
+    if (!requireAuth("Войдите, чтобы ставить лайки новостям.")) return;
+    const item = DATA.news.find((n) => n.id === newsId);
+    if (!item) return;
+    const idx = state.likedNewsIds.indexOf(newsId);
+    if (idx === -1) {
+      state.likedNewsIds.push(newsId);
+      item.likes += 1;
+      showToast("Добавлено в понравившиеся");
+    } else {
+      state.likedNewsIds.splice(idx, 1);
+      item.likes = Math.max(0, item.likes - 1);
+    }
+    saveUserData();
+    renderActiveView();
+    renderLkPanel();
+  }
+
+  function toggleCommentLike(commentKey) {
+    if (!requireAuth("Войдите, чтобы оценивать комментарии.")) return;
+    const [newsId, commentId] = commentKey.split(":");
+    const item = DATA.news.find((n) => n.id === newsId);
+    const comment = item && item.comments ? item.comments.find((c) => c.id === commentId) : null;
+    if (!comment) return;
+
+    const idx = state.likedCommentKeys.indexOf(commentKey);
+    if (idx === -1) {
+      state.likedCommentKeys.push(commentKey);
+      comment.likes = (comment.likes || 0) + 1;
+      showToast("Добавлено в понравившиеся");
+    } else {
+      state.likedCommentKeys.splice(idx, 1);
+      comment.likes = Math.max(0, (comment.likes || 1) - 1);
+    }
+    saveUserData();
+    renderActiveView();
+    renderLkPanel();
+  }
+
+  function toggleForumLike(postId) {
+    if (!requireAuth("Войдите, чтобы оценивать посты на форуме.")) return;
+    const fp = DATA.forumPosts.find((p) => p.id === postId);
+    if (!fp) return;
+    const idx = state.likedForumPostIds.indexOf(postId);
+    if (idx === -1) {
+      state.likedForumPostIds.push(postId);
+      fp.likes += 1;
+    } else {
+      state.likedForumPostIds.splice(idx, 1);
+      fp.likes = Math.max(0, fp.likes - 1);
+    }
+    saveUserData();
+    renderActiveView();
+    renderLkPanel();
+  }
+
+  function toggleForumReplyLike(replyKey) {
+    if (!requireAuth("Войдите, чтобы оценивать ответы на форуме.")) return;
+    const [postId, replyId] = replyKey.split(":");
+    const fp = DATA.forumPosts.find((p) => p.id === postId);
+    const rep = fp && fp.replies ? fp.replies.find((r) => r.id === replyId) : null;
+    if (!rep) return;
+
+    const idx = state.likedForumReplyKeys.indexOf(replyKey);
+    if (idx === -1) {
+      state.likedForumReplyKeys.push(replyKey);
+      rep.likes = (rep.likes || 0) + 1;
+    } else {
+      state.likedForumReplyKeys.splice(idx, 1);
+      rep.likes = Math.max(0, (rep.likes || 1) - 1);
+    }
+    renderActiveView();
+  }
+
+  function toggleReviewLike(reviewKey) {
+    if (!requireAuth("Войдите, чтобы оценивать отзывы.")) return;
+    const [kind, parentId, reviewId] = reviewKey.split(":");
+    const list = kind === "shop" ? DATA.products : DATA.events;
+    const entity = list.find((x) => x.id === parentId);
+    const rev = entity && entity.reviews ? entity.reviews.find((r) => r.id === reviewId) : null;
+    if (!rev) return;
+
+    const idx = state.likedReviewKeys.indexOf(reviewKey);
+    if (idx === -1) {
+      state.likedReviewKeys.push(reviewKey);
+      rev.likes = (rev.likes || 0) + 1;
+    } else {
+      state.likedReviewKeys.splice(idx, 1);
+      rev.likes = Math.max(0, (rev.likes || 1) - 1);
+    }
+    renderActiveView();
+  }
+
+  function toggleFavorite(kind, id) {
+    if (!requireAuth("Войдите, чтобы сохранять объекты в избранное.")) return;
+    const arr = state.favorites[kind];
+    if (!arr) return;
+    const idx = arr.indexOf(id);
+    if (idx === -1) {
+      arr.push(id);
+      showToast("Добавлено в избранное");
+    } else {
+      arr.splice(idx, 1);
+      showToast("Убрано из избранного");
+    }
+    saveUserData();
+    renderActiveView();
+    renderModalContent();
+    renderLkPanel();
+  }
+
+  function completeLogin(userProfile, toastMsg) {
+    DATA.users[userProfile.nick] = userProfile;
+    state.session = { nick: userProfile.nick };
+    saveSession();
+    saveUserData();
+    updateAuthTopbar();
+    closeModal(true);
+    renderActiveView();
+    showToast(toastMsg || `Добро пожаловать, ${userProfile.nick}`);
+  }
+
+  function readImageFile(file, callback) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") callback(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Topbar & Global Event Listeners
+  document.querySelectorAll("[data-nav]").forEach((el) => {
+    el.addEventListener("click", () => {
+      navigateTo(`#/${el.dataset.nav}`);
+    });
+  });
+
+  globalSearchInput.addEventListener("input", (e) => {
+    state.searchQuery = e.target.value;
+    renderActiveView();
+  });
+
+  themeToggleBtn.addEventListener("click", () => {
+    applyTheme(state.theme === "dark" ? "light" : "dark");
+    showToast(state.theme === "dark" ? "Включена тёмная тема" : "Включена светлая тема");
+  });
+
+  authOpenBtn.addEventListener("click", () => {
+    state.authModalTab = "login";
+    openModal("auth");
+  });
+
+  notifToggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleNotifDropdown();
+  });
+
+  markAllReadBtn.addEventListener("click", () => {
+    if (!requireAuth()) return;
+    state.notifications.forEach((n) => {
+      n.unread = false;
+    });
+    renderNotifications();
+    showToast("Все уведомления прочитаны");
+  });
+
+  notifList.addEventListener("click", (e) => {
+    const openAuth = e.target.closest("[data-open-auth]");
+    if (openAuth) {
+      toggleNotifDropdown(false);
+      state.authModalTab = openAuth.dataset.openAuth || "login";
+      openModal("auth");
+      return;
+    }
+
+    const deleteBtn = e.target.closest("[data-delete-notif]");
+    if (deleteBtn) {
+      e.stopPropagation();
+      const delId = deleteBtn.dataset.deleteNotif;
+      state.notifications = state.notifications.filter((n) => n.id !== delId);
+      renderNotifications();
+      showToast("Уведомление удалено");
+      return;
+    }
+
+    const itemEl = e.target.closest("[data-notif-id]");
+    if (!itemEl) return;
+    const notif = state.notifications.find((n) => n.id === itemEl.dataset.notifId);
+    if (!notif) return;
+    notif.unread = false;
+    renderNotifications();
+    toggleNotifDropdown(false);
+
+    state.searchQuery = "";
+    globalSearchInput.value = "";
+    if (state.modal.type && state.modal.type !== "rental") {
+      closeModal(true);
+    }
+
+    if (notif.nav === "news" && notif.targetId) {
+      state.newsFilter = "all";
+      if (notif.openComments && !state.openCommentsNewsIds.includes(notif.targetId)) {
+        state.openCommentsNewsIds.push(notif.targetId);
+      }
+      state.pendingScrollSelector = notif.openComments
+        ? `#news-comments-${CSS.escape(notif.targetId)}`
+        : `[data-news-id="${CSS.escape(notif.targetId)}"]`;
+      navigateTo(`#/news/${notif.targetId}`);
+    } else if (notif.nav === "rentals" && notif.targetId) {
+      state.rentalsFilter = {
+        district: "all",
+        bikeClass: "all",
+        maxBudget: "all",
+        onlyGear: false,
+        onlyGuide: false,
+        onlyFresh: false
+      };
+      state.pendingScrollSelector = notif.scrollTo === "reviews" ? "#rentalReviewsSection" : null;
+      navigateTo(`#/rentals/${notif.targetId}`);
+    } else if (notif.nav === "shops" && notif.targetId) {
+      state.shopsMode = "catalog";
+      state.shopsFilter.category = "all";
+      state.shopsFilter.productId = notif.targetId;
+      state.shopsFilter.variantIdx = typeof notif.variantIdx === "number" ? notif.variantIdx : 0;
+      state.shopsFilter.galleryIdx = 0;
+      state.pendingScrollSelector = "#shopDetailPanel";
+      navigateTo("#/shops");
+    } else if (notif.nav === "events" && notif.targetId) {
+      state.eventsFilter = { level: "all", type: "all" };
+      if (notif.openReviews && !state.openEventReviewsIds.includes(notif.targetId)) {
+        state.openEventReviewsIds.push(notif.targetId);
+      }
+      state.pendingScrollSelector = `[data-event-id="${CSS.escape(notif.targetId)}"]`;
+      navigateTo(`#/events/${notif.targetId}`);
+    } else if (notif.nav === "forum" && notif.targetId) {
+      state.forumFilter = "all";
+      if (notif.openThread && !state.openForumThreadIds.includes(notif.targetId)) {
+        state.openForumThreadIds.push(notif.targetId);
+      }
+      state.pendingScrollSelector = `[data-forum-id="${CSS.escape(notif.targetId)}"]`;
+      navigateTo(`#/forum/${notif.targetId}`);
+    } else if (notif.nav) {
+      navigateTo(`#/${notif.nav}`);
+    }
+  });
+
+  profileBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleLkPanel();
+  });
+
+  profileDropdown.addEventListener("click", (e) => {
+    e.stopPropagation();
+
+    const openProfile = e.target.closest("[data-open-profile]");
+    if (openProfile) {
+      navigateTo(`#/profile/${encodeURIComponent(openProfile.dataset.openProfile)}`);
+      return;
+    }
+
+    if (e.target.closest("[data-open-settings]")) {
+      toggleLkPanel(false);
+      openModal("settings");
+      return;
+    }
+
+    if (e.target.closest("[data-logout]")) {
+      state.session = null;
+      saveSession();
+      toggleLkPanel(false);
+      updateAuthTopbar();
+      renderActiveView();
+      showToast("Вы вышли из аккаунта");
+      return;
+    }
+
+    const chBtn = e.target.closest("[data-lk-channel]");
+    if (chBtn) {
+      const key = chBtn.dataset.lkChannel;
+      if (Object.prototype.hasOwnProperty.call(state.channelsConfig, key)) {
+        state.channelsConfig[key] = !state.channelsConfig[key];
+        saveUserData();
+        renderLkPanel();
+        showToast("Настройки каналов обновлены");
+      }
+      return;
+    }
+
+    const tabBtn = e.target.closest("[data-lk-tab]");
+    if (tabBtn) {
+      state.lkTab = tabBtn.dataset.lkTab;
+      renderLkPanel();
+      return;
+    }
+
+    const favCatBtn = e.target.closest("[data-lk-fav-cat]");
+    if (favCatBtn) {
+      state.lkFavCat = favCatBtn.dataset.lkFavCat;
+      renderLkPanel();
+      return;
+    }
+
+    const openShopBtn = e.target.closest("[data-lk-open-shop]");
+    if (openShopBtn) {
+      state.shopsFilter.category = "all";
+      state.shopsFilter.productId = openShopBtn.dataset.lkOpenShop;
+      state.shopsFilter.variantIdx = 0;
+      state.shopsFilter.galleryIdx = 0;
+      navigateTo("#/shops");
+      return;
+    }
+
+    const openEventBtn = e.target.closest("[data-lk-open-event]");
+    if (openEventBtn) {
+      navigateTo(`#/events/${openEventBtn.dataset.lkOpenEvent}`);
+      return;
+    }
+
+    const openRentalBtn = e.target.closest("[data-lk-open-rental]");
+    if (openRentalBtn) {
+      navigateTo(`#/rentals/${openRentalBtn.dataset.lkOpenRental}`);
+      return;
+    }
+
+    const jumpNewsBtn = e.target.closest("[data-jump-news]");
+    if (jumpNewsBtn) {
+      navigateTo(`#/news/${jumpNewsBtn.dataset.jumpNews}`);
+      return;
+    }
+
+    const jumpForumBtn = e.target.closest("[data-jump-forum]");
+    if (jumpForumBtn) {
+      navigateTo(`#/forum/${jumpForumBtn.dataset.jumpForum}`);
+      return;
+    }
+
+    const favShop = e.target.closest("[data-fav-shop]");
+    if (favShop) return toggleFavorite("shops", favShop.dataset.favShop);
+    const favEvent = e.target.closest("[data-fav-event]");
+    if (favEvent) return toggleFavorite("events", favEvent.dataset.favEvent);
+    const favRental = e.target.closest("[data-fav-rental]");
+    if (favRental) return toggleFavorite("rentals", favRental.dataset.favRental);
+    const likeNews = e.target.closest("[data-like-news]");
+    if (likeNews) return toggleNewsLike(likeNews.dataset.likeNews);
+    const likeComment = e.target.closest("[data-like-comment]");
+    if (likeComment) return toggleCommentLike(likeComment.dataset.likeComment);
+    const likeForum = e.target.closest("[data-like-forum]");
+    if (likeForum) return toggleForumLike(likeForum.dataset.likeForum);
+  });
+
+  let modalBackdropMouseDown = false;
+  modalCloseBtn.addEventListener("click", () => closeModal());
+  modalOverlay.addEventListener("mousedown", (e) => {
+    modalBackdropMouseDown = e.target === modalOverlay;
+  });
+  modalOverlay.addEventListener("click", (e) => {
+    if (modalBackdropMouseDown && e.target === modalOverlay) closeModal();
+    modalBackdropMouseDown = false;
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!notifDropdown.classList.contains("hidden") && !e.target.closest(".notif-wrap")) {
+      toggleNotifDropdown(false);
+    }
+    if (state.lkOpen && !e.target.closest(".profile-wrap")) {
+      toggleLkPanel(false);
+    }
+    if (state.openShopAlertKey && !e.target.closest(".shop-alert-wrap")) {
+      state.openShopAlertKey = null;
+      renderActiveView();
+    }
+    if (!e.target.closest("[data-bike-hover]") && !e.target.closest("#bikeTooltip")) {
+      hideBikeTooltip();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!modalOverlay.classList.contains("hidden")) closeModal();
+      if (!notifDropdown.classList.contains("hidden")) toggleNotifDropdown(false);
+      if (state.lkOpen) toggleLkPanel(false);
+      if (state.openShopAlertKey) {
+        state.openShopAlertKey = null;
+        renderActiveView();
+      }
+      hideBikeTooltip();
+    }
+  });
+
+  window.addEventListener("hashchange", syncFromHash);
+
+  // Delegated interactions inside viewRoot
+  viewRoot.addEventListener("click", (e) => {
+    const openProfile = e.target.closest("[data-open-profile]");
+    if (openProfile) {
+      e.stopPropagation();
+      navigateTo(`#/profile/${encodeURIComponent(openProfile.dataset.openProfile)}`);
+      return;
+    }
+
+    const reportBtn = e.target.closest("button[data-report-key]");
+    if (reportBtn) {
+      e.stopPropagation();
+      openModal("report", reportBtn.dataset.reportKey, reportBtn.dataset.reportLabel);
+      return;
+    }
+
+    if (e.target.closest("[data-history-back]")) {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        navigateTo("#/pulse");
+      }
+      return;
+    }
+
+    if (e.target.closest("[data-open-settings]")) {
+      openModal("settings");
+      return;
+    }
+
+    if (e.target.closest("[data-logout]")) {
+      state.session = null;
+      saveSession();
+      updateAuthTopbar();
+      renderActiveView();
+      showToast("Вы вышли из аккаунта");
+      return;
+    }
+
+    const bannerPresetBtn = e.target.closest("[data-set-banner-preset]");
+    if (bannerPresetBtn) {
+      const u = getCurrentUser();
+      if (u) {
+        u.bannerPreset = bannerPresetBtn.dataset.setBannerPreset;
+        u.bannerUrl = null;
+        saveUserData();
+        renderActiveView();
+        showToast("Фон профиля обновлён");
+      }
+      return;
+    }
+
+    const profileTabBtn = e.target.closest("[data-profile-tab]");
+    if (profileTabBtn) {
+      state.profileTab = profileTabBtn.dataset.profileTab;
+      renderActiveView();
+      return;
+    }
+
+    const resetBtn = e.target.closest("[data-action='reset-filters']");
+    if (resetBtn) {
+      resetActiveFilters();
+      return;
+    }
+
+    const navJump = e.target.closest("[data-nav-jump]");
+    if (navJump) {
+      navigateTo(`#/${navJump.dataset.navJump}`);
+      return;
+    }
+
+    const jumpNewsBtn = e.target.closest("[data-jump-news]");
+    if (jumpNewsBtn) {
+      navigateTo(`#/news/${jumpNewsBtn.dataset.jumpNews}`);
+      return;
+    }
+
+    const jumpForumBtn = e.target.closest("[data-jump-forum]");
+    if (jumpForumBtn) {
+      navigateTo(`#/forum/${jumpForumBtn.dataset.jumpForum}`);
+      return;
+    }
+
+    const lkOpenEvent = e.target.closest("[data-lk-open-event]");
+    if (lkOpenEvent) {
+      navigateTo(`#/events/${lkOpenEvent.dataset.lkOpenEvent}`);
+      return;
+    }
+
+    // News Accordion Expand / Collapse
+    const toggleExpand = e.target.closest("[data-toggle-news-expand]");
+    if (toggleExpand) {
+      const newsId = toggleExpand.dataset.toggleNewsExpand;
+      if (state.expandedNewsId === newsId) {
+        state.expandedNewsId = null;
+        navigateTo("#/news");
+      } else {
+        navigateTo(`#/news/${newsId}`);
+      }
+      return;
+    }
+
+    const likeNewsBtn = e.target.closest("[data-like-news]");
+    if (likeNewsBtn) return toggleNewsLike(likeNewsBtn.dataset.likeNews);
+
+    const toggleCommentsBtn = e.target.closest("[data-toggle-comments]");
+    if (toggleCommentsBtn) {
+      const newsId = toggleCommentsBtn.dataset.toggleComments;
+      const idx = state.openCommentsNewsIds.indexOf(newsId);
+      if (idx === -1) state.openCommentsNewsIds.push(newsId);
+      else state.openCommentsNewsIds.splice(idx, 1);
+      renderActiveView();
+      return;
+    }
+
+    const repostBtn = e.target.closest("[data-repost-news]");
+    if (repostBtn) {
+      const item = DATA.news.find((n) => n.id === repostBtn.dataset.repostNews);
+      if (item) {
+        const idx = state.repostedNewsIds.indexOf(item.id);
+        if (idx === -1) {
+          state.repostedNewsIds.push(item.id);
+          item.reposts += 1;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(`${window.location.href.split("#")[0]}#/news/${item.id}`).catch(() => {});
+            }
+          } catch (_) {
+            // ignore
+          }
+          saveUserData();
+          renderActiveView();
+          showToast("Ссылка скопирована");
+        } else {
+          state.repostedNewsIds.splice(idx, 1);
+          item.reposts = Math.max(0, item.reposts - 1);
+          saveUserData();
+          renderActiveView();
+          showToast("Репост отменён");
+        }
+      }
+      return;
+    }
+
+    const likeCommentBtn = e.target.closest("[data-like-comment]");
+    if (likeCommentBtn) return toggleCommentLike(likeCommentBtn.dataset.likeComment);
+
+    const replyBtn = e.target.closest("[data-reply-comment]");
+    if (replyBtn) {
+      if (!requireAuth("Войдите, чтобы отвечать на комментарии.")) return;
+      state.replyingTo = {
+        newsId: replyBtn.dataset.replyNews,
+        commentId: replyBtn.dataset.replyComment,
+        author: replyBtn.dataset.replyAuthor
+      };
+      renderActiveView();
+      const card = viewRoot.querySelector(`[data-news-id="${CSS.escape(state.replyingTo.newsId)}"]`);
+      const input = card && card.querySelector(".comment-text-input");
+      if (input) {
+        input.value = `@${state.replyingTo.author} `;
+        input.focus();
+      }
+      return;
+    }
+
+    if (e.target.closest("[data-cancel-reply]")) {
+      state.replyingTo = { newsId: null, commentId: null, author: null };
+      renderActiveView();
+      return;
+    }
+
+    const newsChip = e.target.closest("[data-news-chip]");
+    if (newsChip) {
+      state.newsFilter = newsChip.dataset.newsChip;
+      renderActiveView();
+      return;
+    }
+
+    // Bike tooltip tap
+    const bikeChip = e.target.closest("[data-bike-hover]");
+    if (bikeChip) {
+      e.stopPropagation();
+      showBikeTooltip(bikeChip);
+      return;
+    }
+
+    // Favorites
+    const favRental = e.target.closest("[data-fav-rental]");
+    if (favRental) {
+      e.stopPropagation();
+      return toggleFavorite("rentals", favRental.dataset.favRental);
+    }
+    const favShop = e.target.closest("[data-fav-shop]");
+    if (favShop) {
+      e.stopPropagation();
+      return toggleFavorite("shops", favShop.dataset.favShop);
+    }
+    const favEvent = e.target.closest("[data-fav-event]");
+    if (favEvent) {
+      e.stopPropagation();
+      return toggleFavorite("events", favEvent.dataset.favEvent);
+    }
+
+    // Rentals
+    const rentalsMobileBtn = e.target.closest("[data-rentals-mobile]");
+    if (rentalsMobileBtn) {
+      state.rentalsMobileView = rentalsMobileBtn.dataset.rentalsMobile;
+      renderActiveView();
+      return;
+    }
+
+    const mapPin = e.target.closest("[data-pin-id]");
+    if (mapPin) {
+      state.selectedRentalId = mapPin.dataset.pinId;
+      renderActiveView();
+      const card = viewRoot.querySelector(`[data-rental-card="${CSS.escape(state.selectedRentalId)}"]`);
+      if (card && typeof card.scrollIntoView === "function") {
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      return;
+    }
+
+    const openRentalEl = e.target.closest("[data-open-rental]");
+    if (openRentalEl) {
+      navigateTo(`#/rentals/${openRentalEl.dataset.openRental}`);
+      return;
+    }
+
+    // Shops & Wishlist
+    const shopModeBtn = e.target.closest("[data-shop-mode]");
+    if (shopModeBtn) {
+      navigateTo(shopModeBtn.dataset.shopMode === "wishlist" ? "#/shops/wishlist" : "#/shops");
+      return;
+    }
+
+    const removeWlBtn = e.target.closest("[data-remove-wishlist]");
+    if (removeWlBtn) {
+      if (!requireAuth()) return;
+      state.wishlist = state.wishlist.filter((w) => w.id !== removeWlBtn.dataset.removeWishlist);
+      saveUserData();
+      renderActiveView();
+      showToast("Удалено из списка желаемого");
+      return;
+    }
+
+    const openAlertBtn = e.target.closest("[data-open-alert-menu]");
+    if (openAlertBtn) {
+      e.stopPropagation();
+      if (!requireAuth("Войдите, чтобы добавлять товары в список желаемого.")) return;
+      const key = openAlertBtn.dataset.openAlertMenu;
+      state.openShopAlertKey = state.openShopAlertKey === key ? null : key;
+      state.alertDraftMode = "discount";
+      renderActiveView();
+      return;
+    }
+
+    if (e.target.closest("[data-close-alert-menu]")) {
+      e.stopPropagation();
+      state.openShopAlertKey = null;
+      renderActiveView();
+      return;
+    }
+
+    if (e.target.closest("[data-alert-popover]")) {
+      e.stopPropagation();
+      return;
+    }
+
+    const openShopProductEl = e.target.closest("[data-open-shop-product]");
+    if (openShopProductEl) {
+      state.shopsFilter.category = "all";
+      state.shopsFilter.productId = openShopProductEl.dataset.openShopProduct;
+      state.shopsFilter.variantIdx = Number(openShopProductEl.dataset.variantIdx || 0);
+      state.shopsFilter.galleryIdx = 0;
+      navigateTo("#/shops");
+      return;
+    }
+
+    const shopCatBtn = e.target.closest("[data-shop-cat]");
+    if (shopCatBtn) {
+      state.shopsFilter.category = shopCatBtn.dataset.shopCat;
+      state.shopsFilter.variantIdx = 0;
+      state.shopsFilter.galleryIdx = 0;
+      state.openShopAlertKey = null;
+      renderActiveView();
+      return;
+    }
+
+    const selectProductBtn = e.target.closest("[data-select-product]");
+    if (selectProductBtn) {
+      state.shopsFilter.productId = selectProductBtn.dataset.selectProduct;
+      state.shopsFilter.variantIdx = 0;
+      state.shopsFilter.galleryIdx = 0;
+      state.openShopAlertKey = null;
+      renderActiveView();
+      return;
+    }
+
+    const galleryThumb = e.target.closest("[data-shop-gallery]");
+    if (galleryThumb) {
+      state.shopsFilter.galleryIdx = Number(galleryThumb.dataset.shopGallery);
+      renderActiveView();
+      return;
+    }
+
+    const selectVariantBtn = e.target.closest("[data-select-variant]");
+    if (selectVariantBtn) {
+      state.shopsFilter.variantIdx = Number(selectVariantBtn.dataset.selectVariant);
+      state.openShopAlertKey = null;
+      renderActiveView();
+      return;
+    }
+
+    const likeReviewBtn = e.target.closest("[data-like-review]");
+    if (likeReviewBtn) return toggleReviewLike(likeReviewBtn.dataset.likeReview);
+
+    // Events
+    const eventLevelBtn = e.target.closest("[data-event-level]");
+    if (eventLevelBtn) {
+      state.eventsFilter.level = eventLevelBtn.dataset.eventLevel;
+      renderActiveView();
+      return;
+    }
+
+    const eventTypeBtn = e.target.closest("[data-event-type]");
+    if (eventTypeBtn) {
+      state.eventsFilter.type = eventTypeBtn.dataset.eventType;
+      renderActiveView();
+      return;
+    }
+
+    const toggleEvExpand = e.target.closest("[data-toggle-event-expand]");
+    if (toggleEvExpand) {
+      const evId = toggleEvExpand.dataset.toggleEventExpand;
+      state.expandedEventId = state.expandedEventId === evId ? null : evId;
+      renderActiveView();
+      return;
+    }
+
+    const toggleEvReviews = e.target.closest("[data-toggle-event-reviews]");
+    if (toggleEvReviews) {
+      const evId = toggleEvReviews.dataset.toggleEventReviews;
+      const idx = state.openEventReviewsIds.indexOf(evId);
+      if (idx === -1) state.openEventReviewsIds.push(evId);
+      else state.openEventReviewsIds.splice(idx, 1);
+      renderActiveView();
+      return;
+    }
+
+    // Forum
+    const forumFilterBtn = e.target.closest("[data-forum-filter]");
+    if (forumFilterBtn) {
+      state.forumFilter = forumFilterBtn.dataset.forumFilter;
+      renderActiveView();
+      return;
+    }
+
+    const toggleForumThread = e.target.closest("[data-toggle-forum-thread]");
+    if (toggleForumThread) {
+      const fpId = toggleForumThread.dataset.toggleForumThread;
+      const idx = state.openForumThreadIds.indexOf(fpId);
+      if (idx === -1) state.openForumThreadIds.push(fpId);
+      else state.openForumThreadIds.splice(idx, 1);
+      renderActiveView();
+      return;
+    }
+
+    const likeForumBtn = e.target.closest("[data-like-forum]");
+    if (likeForumBtn) return toggleForumLike(likeForumBtn.dataset.likeForum);
+
+    const likeForumReplyBtn = e.target.closest("[data-like-forum-reply]");
+    if (likeForumReplyBtn) return toggleForumReplyLike(likeForumReplyBtn.dataset.likeForumReply);
+
+    const repostForumBtn = e.target.closest("[data-repost-forum]");
+    if (repostForumBtn) {
+      const fp = DATA.forumPosts.find((p) => p.id === repostForumBtn.dataset.repostForum);
+      if (fp) {
+        const idx = state.repostedForumIds.indexOf(fp.id);
+        if (idx === -1) {
+          state.repostedForumIds.push(fp.id);
+          fp.reposts += 1;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(`${window.location.href.split("#")[0]}#/forum/${fp.id}`).catch(() => {});
+            }
+          } catch (_) {
+            // ignore
+          }
+          saveUserData();
+          renderActiveView();
+          showToast("Ссылка на пост скопирована");
+        } else {
+          state.repostedForumIds.splice(idx, 1);
+          fp.reposts = Math.max(0, fp.reposts - 1);
+          saveUserData();
+          renderActiveView();
+          showToast("Репост отменён");
+        }
+      }
+      return;
+    }
+
+    const replyForumBtn = e.target.closest("[data-reply-forum]");
+    if (replyForumBtn) {
+      if (!requireAuth("Войдите, чтобы отвечать на посты форума.")) return;
+      state.replyingForumTo = {
+        postId: replyForumBtn.dataset.replyForum,
+        author: replyForumBtn.dataset.replyAuthor
+      };
+      renderActiveView();
+      const postEl = viewRoot.querySelector(`[data-forum-id="${CSS.escape(state.replyingForumTo.postId)}"]`);
+      const input = postEl && postEl.querySelector(".forum-reply-input");
+      if (input) {
+        input.value = `@${state.replyingForumTo.author} `;
+        input.focus();
+      }
+      return;
+    }
+
+    if (e.target.closest("[data-cancel-forum-reply]")) {
+      state.replyingForumTo = { postId: null, author: null };
+      renderActiveView();
+    }
+  });
+
+  // Bike hover preview in viewRoot & modalBody
+  [viewRoot, modalBody].forEach((container) => {
+    container.addEventListener("mouseover", (e) => {
+      const chip = e.target.closest("[data-bike-hover]");
+      if (chip) showBikeTooltip(chip);
+    });
+    container.addEventListener("mouseout", (e) => {
+      const chip = e.target.closest("[data-bike-hover]");
+      if (chip && (!e.relatedTarget || !chip.contains(e.relatedTarget))) hideBikeTooltip();
+    });
+    container.addEventListener("focusin", (e) => {
+      const chip = e.target.closest("[data-bike-hover]");
+      if (chip) showBikeTooltip(chip);
+    });
+    container.addEventListener("focusout", (e) => {
+      const chip = e.target.closest("[data-bike-hover]");
+      if (chip) hideBikeTooltip();
+    });
+  });
+
+  // viewRoot change events (filters, wishlist mode, profile file uploads)
+  viewRoot.addEventListener("change", (e) => {
+    const id = e.target.id;
+    if (id === "rentalDistrict") {
+      state.rentalsFilter.district = e.target.value;
+      renderActiveView();
+    } else if (id === "rentalClass") {
+      state.rentalsFilter.bikeClass = e.target.value;
+      renderActiveView();
+    } else if (id === "rentalBudget") {
+      state.rentalsFilter.maxBudget = e.target.value;
+      renderActiveView();
+    } else if (id === "rentalOnlyGear") {
+      state.rentalsFilter.onlyGear = e.target.checked;
+      renderActiveView();
+    } else if (id === "rentalOnlyGuide") {
+      state.rentalsFilter.onlyGuide = e.target.checked;
+      renderActiveView();
+    } else if (id === "rentalOnlyFresh") {
+      state.rentalsFilter.onlyFresh = e.target.checked;
+      renderActiveView();
+    } else if (e.target.name === "alertMode") {
+      state.alertDraftMode = e.target.value;
+      const form = e.target.closest("form");
+      const field = form && form.querySelector("[data-threshold-field]");
+      if (field) field.classList.toggle("hidden", state.alertDraftMode !== "below");
+    } else if (e.target.classList.contains("wishlist-mode-select")) {
+      const wl = state.wishlist.find((w) => w.id === e.target.dataset.wlModeId);
+      if (wl) {
+        wl.mode = e.target.value;
+        saveUserData();
+        renderActiveView();
+        showToast("Условие оповещения обновлено");
+      }
+    } else if (id === "profileBannerFile") {
+      const u = getCurrentUser();
+      const file = e.target.files && e.target.files[0];
+      if (u && file) {
+        readImageFile(file, (dataUrl) => {
+          u.bannerUrl = dataUrl;
+          saveUserData();
+          renderActiveView();
+          showToast("Баннер профиля обновлён");
+        });
+      }
+    } else if (id === "profileAvatarFile") {
+      const u = getCurrentUser();
+      const file = e.target.files && e.target.files[0];
+      if (u && file) {
+        readImageFile(file, (dataUrl) => {
+          u.avatarUrl = dataUrl;
+          saveUserData();
+          updateAuthTopbar();
+          renderActiveView();
+          showToast("Аватар обновлён");
+        });
+      }
+    }
+  });
+
+  // viewRoot submit events (News comment, Wishlist save, Shop review, Event review, Forum post, Forum reply)
+  viewRoot.addEventListener("submit", (e) => {
+    if (e.target.classList.contains("news-comment-form")) {
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы оставлять комментарии к новостям.")) return;
+      const user = getCurrentUser();
+      const newsId = e.target.dataset.newsId;
+      const item = DATA.news.find((n) => n.id === newsId);
+      if (!item) return;
+
+      const input = e.target.querySelector(".comment-text-input");
+      let text = input ? input.value.trim() : "";
+      const replyAuthor = state.replyingTo.newsId === newsId ? state.replyingTo.author : null;
+      if (replyAuthor && text.startsWith(`@${replyAuthor}`)) text = text.slice(replyAuthor.length + 1).trim();
+      if (!text) return showToast("Введите текст комментария");
+
+      item.comments.push({
+        id: "c-" + Date.now(),
+        author: user.nick,
+        time: "Только что",
+        text,
+        likes: 0,
+        replyTo: replyAuthor
+      });
+      state.replyingTo = { newsId: null, commentId: null, author: null };
+      renderActiveView();
+      showToast("Комментарий опубликован");
+      return;
+    }
+
+    if (e.target.classList.contains("shop-alert-inline-form")) {
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы добавлять товары в список желаемого.")) return;
+      const productId = e.target.dataset.productId;
+      const variantLabel = e.target.dataset.variantLabel;
+      const product = DATA.products.find((p) => p.id === productId);
+      if (!product) return;
+
+      const modeInput = e.target.querySelector("input[name='alertMode']:checked");
+      const mode = modeInput ? modeInput.value : "discount";
+      const priceInput = e.target.querySelector("#inlineAlertPrice");
+      const targetPrice = mode === "below" && priceInput ? Number(priceInput.value) : null;
+      if (mode === "below" && (!targetPrice || targetPrice <= 0)) {
+        return showToast("Укажите корректный порог цены в ₽");
+      }
+
+      const existing = state.wishlist.find((w) => w.productId === product.id && w.variantLabel === variantLabel);
+      if (existing) {
+        existing.mode = mode;
+        existing.targetPrice = targetPrice;
+      } else {
+        state.wishlist.unshift({
+          id: "wl-" + Date.now(),
+          productId: product.id,
+          productName: product.name,
+          variantLabel,
+          mode,
+          targetPrice,
+          createdAt: "Только что"
+        });
+      }
+
+      state.openShopAlertKey = null;
+      saveUserData();
+      renderActiveView();
+      showToast("Добавлено в список желаемого");
+      return;
+    }
+
+    if (e.target.id === "shopReviewForm") {
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы оставить отзыв о товаре.")) return;
+      const user = getCurrentUser();
+      const product = DATA.products.find((p) => p.id === e.target.dataset.productId);
+      if (!product) return;
+
+      const rating = Number(document.getElementById("shopReviewRating").value);
+      const text = document.getElementById("shopReviewText").value.trim();
+
+      const prevCount = product.reviewsCount || 0;
+      const nextCount = prevCount + 1;
+      product.rating = Math.round((((product.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
+      product.reviewsCount = nextCount;
+      product.reviews.unshift({ id: "pr-" + Date.now(), author: user.nick, rating, time: "Только что", text, likes: 0 });
+      renderActiveView();
+      showToast(`Отзыв добавлен · ★ ${product.rating.toFixed(1)}`);
+      return;
+    }
+
+    if (e.target.classList.contains("event-review-form")) {
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы оставить отзыв о прохвате.")) return;
+      const user = getCurrentUser();
+      const ev = DATA.events.find((x) => x.id === e.target.dataset.eventId);
+      if (!ev) return;
+
+      const rating = Number(e.target.querySelector(".event-review-rating").value);
+      const text = e.target.querySelector(".event-review-text").value.trim();
+
+      const prevCount = ev.reviewsCount || 0;
+      const nextCount = prevCount + 1;
+      ev.rating = Math.round((((ev.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
+      ev.reviewsCount = nextCount;
+      ev.reviews.unshift({ id: "er-" + Date.now(), author: user.nick, rating, time: "Только что", text, likes: 0 });
+      renderActiveView();
+      showToast(`Отзыв добавлен · ★ ${ev.rating.toFixed(1)}`);
+      return;
+    }
+
+    if (e.target.id === "forumComposerForm") {
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы публиковать посты на форуме.")) return;
+      const user = getCurrentUser();
+      const text = document.getElementById("forumPostText").value.trim();
+      const tag = document.getElementById("forumPostTag").value;
+      const motif = document.getElementById("forumPostMotif").value || null;
+      if (!text) return showToast("Напишите текст поста");
+
+      DATA.forumPosts.unshift({
+        id: "fp-" + Date.now(),
+        author: user.nick,
+        handle: "@" + user.nick.toLowerCase().replace(/\s+/g, "_"),
+        time: "Только что",
+        tag,
+        text,
+        motif,
+        accent: "#FF5A1F",
+        likes: 0,
+        reposts: 0,
+        views: 1,
+        replies: []
+      });
+      renderActiveView();
+      showToast("Пост опубликован на форуме");
+      return;
+    }
+
+    if (e.target.classList.contains("forum-reply-form")) {
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы отвечать на форуме.")) return;
+      const user = getCurrentUser();
+      const fpId = e.target.dataset.forumId;
+      const fp = DATA.forumPosts.find((p) => p.id === fpId);
+      if (!fp) return;
+
+      const input = e.target.querySelector(".forum-reply-input");
+      let text = input ? input.value.trim() : "";
+      const replyAuthor = state.replyingForumTo.postId === fpId ? state.replyingForumTo.author : null;
+      if (replyAuthor && text.startsWith(`@${replyAuthor}`)) text = text.slice(replyAuthor.length + 1).trim();
+      if (!text) return showToast("Введите текст ответа");
+
+      fp.replies = fp.replies || [];
+      fp.replies.push({
+        id: "fr-" + Date.now(),
+        author: user.nick,
+        time: "Только что",
+        text,
+        likes: 0,
+        replyTo: replyAuthor
+      });
+      state.replyingForumTo = { postId: null, author: null };
+      renderActiveView();
+      showToast("Ответ добавлен");
+    }
+  });
+
+  // Modal Body Events (Rental Modal, Auth Modal, Settings Modal, Report Modal)
+  modalBody.addEventListener("click", (e) => {
+    const openProfile = e.target.closest("[data-open-profile]");
+    if (openProfile) {
+      closeModal(true);
+      navigateTo(`#/profile/${encodeURIComponent(openProfile.dataset.openProfile)}`);
+      return;
+    }
+
+    const reportBtn = e.target.closest("button[data-report-key]");
+    if (reportBtn) {
+      openModal("report", reportBtn.dataset.reportKey, reportBtn.dataset.reportLabel);
+      return;
+    }
+
+    if (e.target.closest("[data-close-modal]")) {
+      closeModal();
+      return;
+    }
+
+    const authTabBtn = e.target.closest("[data-auth-tab]");
+    if (authTabBtn) {
+      state.authModalTab = authTabBtn.dataset.authTab;
+      renderModalContent();
+      return;
+    }
+
+    if (e.target.closest("#tgQuickLoginBtn")) {
+      const nickInput = document.getElementById("tgQuickNick");
+      const nick = (nickInput && nickInput.value.trim()) || "MotoRider_77";
+      const existing = getUserProfile(nick);
+      existing.nick = nick;
+      existing.initials = getInitials(nick);
+      completeLogin(existing, `Вход через Telegram выполнен (${nick})`);
+      return;
+    }
+
+    if (e.target.closest("#tgRegQuickBtn")) {
+      const nickInput = document.getElementById("regNick");
+      const emailInput = document.getElementById("regEmail");
+      const nick = (nickInput && nickInput.value.trim()) || "MotoRider_TG";
+      const email = (emailInput && emailInput.value.trim()) || "";
+      const profile = {
+        nick,
+        initials: getInitials(nick),
+        avatarPreset: state.authDraftAvatarPreset || "helmet",
+        avatarUrl: state.authDraftAvatarUrl || null,
+        bannerPreset: "rally",
+        bannerUrl: null,
+        joinedAt: "Сегодня",
+        bike: "Эндуро 300",
+        city: "Москва / МО",
+        status: "Подключился через Telegram",
+        email,
+        phone: "",
+        birthday: "",
+        privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
+      };
+      completeLogin(profile, `Аккаунт ${nick} создан через Telegram`);
+      return;
+    }
+
+    function updatePresetSwatches(attrName, activeVal, fileInputId, fileBtnText) {
+      modalBody.querySelectorAll(`[${attrName}]`).forEach((btn) => {
+        btn.classList.toggle("is-active", activeVal !== null && btn.getAttribute(attrName) === activeVal);
+      });
+      const fileInput = fileInputId ? document.getElementById(fileInputId) : null;
+      const labelSpan = fileInput && fileInput.parentElement ? fileInput.parentElement.querySelector("span") : null;
+      if (labelSpan && fileBtnText) {
+        labelSpan.textContent = fileBtnText;
+      }
+    }
+
+    const regPreset = e.target.closest("[data-reg-avatar-preset]");
+    if (regPreset) {
+      state.authDraftAvatarPreset = regPreset.dataset.regAvatarPreset;
+      state.authDraftAvatarUrl = null;
+      updatePresetSwatches("data-reg-avatar-preset", state.authDraftAvatarPreset, "regAvatarFile", "Загрузить фото");
+      return;
+    }
+
+    const setAvPreset = e.target.closest("[data-set-avatar-preset]");
+    if (setAvPreset) {
+      state.settingsDraftAvatarPreset = setAvPreset.dataset.setAvatarPreset;
+      state.settingsDraftAvatarUrl = null;
+      updatePresetSwatches("data-set-avatar-preset", state.settingsDraftAvatarPreset, "setAvatarFile", "Загрузить фото");
+      return;
+    }
+
+    const setBnPreset = e.target.closest("[data-set-banner-draft]");
+    if (setBnPreset) {
+      state.settingsDraftBannerPreset = setBnPreset.dataset.setBannerDraft;
+      state.settingsDraftBannerUrl = null;
+      updatePresetSwatches("data-set-banner-draft", state.settingsDraftBannerPreset, "setBannerFile", "Загрузить фон");
+      return;
+    }
+
+    const bikeChip = e.target.closest("[data-bike-hover]");
+    if (bikeChip) {
+      e.stopPropagation();
+      showBikeTooltip(bikeChip);
+      return;
+    }
+
+    const favRental = e.target.closest("[data-fav-rental]");
+    if (favRental) {
+      toggleFavorite("rentals", favRental.dataset.favRental);
+    }
+  });
+
+  modalBody.addEventListener("change", (e) => {
+    function markFileUploaded(attrName, fileInputId, text) {
+      modalBody.querySelectorAll(`[${attrName}]`).forEach((btn) => btn.classList.remove("is-active"));
+      const fileInput = document.getElementById(fileInputId);
+      const labelSpan = fileInput && fileInput.parentElement ? fileInput.parentElement.querySelector("span") : null;
+      if (labelSpan) labelSpan.textContent = text;
+    }
+
+    if (e.target.id === "regAvatarFile") {
+      const file = e.target.files && e.target.files[0];
+      if (file) {
+        readImageFile(file, (url) => {
+          state.authDraftAvatarUrl = url;
+          markFileUploaded("data-reg-avatar-preset", "regAvatarFile", "Фото загружено ✓");
+        });
+      }
+    } else if (e.target.id === "setAvatarFile") {
+      const file = e.target.files && e.target.files[0];
+      if (file) {
+        readImageFile(file, (url) => {
+          state.settingsDraftAvatarUrl = url;
+          markFileUploaded("data-set-avatar-preset", "setAvatarFile", "Своё фото ✓");
+        });
+      }
+    } else if (e.target.name === "reportReason") {
+      const form = e.target.closest("#reportForm");
+      if (form) {
+        form.querySelectorAll(".alert-option").forEach((lbl) => {
+          const inp = lbl.querySelector("input[name='reportReason']");
+          lbl.classList.toggle("is-selected", Boolean(inp && inp.checked));
+        });
+      }
+    } else if (e.target.id === "setBannerFile") {
+      const file = e.target.files && e.target.files[0];
+      if (file) {
+        readImageFile(file, (url) => {
+          state.settingsDraftBannerUrl = url;
+          markFileUploaded("data-set-banner-draft", "setBannerFile", "Свой фон ✓");
+        });
+      }
+    }
+  });
+
+  modalBody.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.closest("#accountSettingsForm") && e.target.tagName === "INPUT") {
+      e.preventDefault();
+      const form = e.target.closest("#accountSettingsForm");
+      const inputs = Array.from(form.querySelectorAll("input:not([type='file']):not([type='checkbox']):not(.hidden)"));
+      const curIdx = inputs.indexOf(e.target);
+      if (curIdx !== -1 && curIdx + 1 < inputs.length) {
+        inputs[curIdx + 1].focus();
+      }
+    }
+  });
+
+  modalBody.addEventListener("submit", (e) => {
+    if (e.target.id === "rentalReviewForm") {
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы оставить отзыв о прокате.")) return;
+      const user = getCurrentUser();
+      const rental = DATA.rentals.find((r) => r.id === e.target.dataset.rentalId);
+      if (!rental) return;
+
+      const rating = Number(document.getElementById("reviewRating").value);
+      const text = document.getElementById("reviewText").value.trim();
+
+      const prevCount = rental.reviewsCount || 0;
+      const nextCount = prevCount + 1;
+      rental.rating = Math.round((((rental.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
+      rental.reviewsCount = nextCount;
+      rental.reviews.unshift({ author: user.nick, rating, text });
+
+      renderModalContent();
+      renderActiveView();
+      showToast(`Отзыв добавлен · ★ ${rental.rating.toFixed(1)}`);
+      return;
+    }
+
+    if (e.target.id === "authLoginForm") {
+      e.preventDefault();
+      const phone = document.getElementById("loginPhone").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      if (!phone || pass.length < 1) return showToast("Введите номер телефона и пароль");
+
+      const matched = Object.values(DATA.users).find((u) => u.phone && u.phone.replace(/\D/g, "") === phone.replace(/\D/g, ""));
+      const profile = matched || {
+        ...getUserProfile("MotoRider_77"),
+        phone
+      };
+      completeLogin(profile, `Вы вошли как ${profile.nick}`);
+      return;
+    }
+
+    if (e.target.id === "authRegisterForm") {
+      e.preventDefault();
+      const nick = document.getElementById("regNick").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const email = document.getElementById("regEmail").value.trim();
+      if (!nick || !phone || password.length < 4) {
+        return showToast("Заполните ник, телефон и пароль (от 4 символов)");
+      }
+      const profile = {
+        nick,
+        initials: getInitials(nick),
+        avatarPreset: state.authDraftAvatarPreset || "helmet",
+        avatarUrl: state.authDraftAvatarUrl || null,
+        bannerPreset: "rally",
+        bannerUrl: null,
+        joinedAt: "Сегодня",
+        bike: "Эндуро 250–300",
+        city: "Москва / МО",
+        status: "Новый участник ENDURO.PULSE",
+        email,
+        phone,
+        birthday: "",
+        privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
+      };
+      completeLogin(profile, `Регистрация завершена! Привет, ${nick}`);
+      return;
+    }
+
+    if (e.target.id === "accountSettingsForm") {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+      const oldNick = user.nick;
+      const newNick = document.getElementById("setNick").value.trim() || oldNick;
+
+      user.nick = newNick;
+      user.initials = getInitials(newNick);
+      user.email = document.getElementById("setEmail").value.trim();
+      user.phone = document.getElementById("setPhone").value.trim();
+      user.birthday = document.getElementById("setBirthday").value;
+      user.bike = document.getElementById("setBike").value.trim();
+      user.city = document.getElementById("setCity").value.trim();
+      user.avatarPreset = state.settingsDraftAvatarPreset || user.avatarPreset;
+      user.avatarUrl = state.settingsDraftAvatarUrl;
+      user.bannerPreset = state.settingsDraftBannerPreset || user.bannerPreset;
+      user.bannerUrl = state.settingsDraftBannerUrl;
+      user.privacy = {
+        profilePublic: document.getElementById("privPublic").checked,
+        showEmail: document.getElementById("privEmail").checked,
+        showPhone: document.getElementById("privPhone").checked,
+        showBirthday: document.getElementById("privBirthday").checked,
+        showLiked: document.getElementById("privLiked").checked
+      };
+
+      if (newNick !== oldNick) {
+        delete DATA.users[oldNick];
+        DATA.users[newNick] = user;
+        state.session = { nick: newNick };
+        DATA.forumPosts.forEach((fp) => {
+          if (fp.author === oldNick) fp.author = newNick;
+          (fp.replies || []).forEach((r) => {
+            if (r.author === oldNick) r.author = newNick;
+          });
+        });
+        DATA.news.forEach((n) => {
+          (n.comments || []).forEach((c) => {
+            if (c.author === oldNick) c.author = newNick;
+          });
+        });
+        [...DATA.rentals, ...DATA.products, ...DATA.events].forEach((ent) => {
+          (ent.reviews || []).forEach((rv) => {
+            if (rv.author === oldNick) rv.author = newNick;
+          });
+        });
+        saveSession();
+      } else {
+        DATA.users[user.nick] = user;
+      }
+
+      saveUserData();
+      updateAuthTopbar();
+      closeModal(true);
+      if (state.activeTab === "profile" && state.viewingProfileNick === oldNick) {
+        navigateTo(`#/profile/${encodeURIComponent(newNick)}`);
+      } else {
+        renderActiveView();
+      }
+      showToast("Настройки профиля сохранены");
+      return;
+    }
+
+    if (e.target.id === "reportForm") {
+      e.preventDefault();
+      const key = e.target.dataset.submitReportKey;
+      const reasonInput = e.target.querySelector("input[name='reportReason']:checked");
+      const reason = reasonInput ? reasonInput.value : "Другое";
+      const detailsEl = e.target.querySelector("#reportDetails");
+      const details = detailsEl ? detailsEl.value.trim() : "";
+      if (key) {
+        state.reports[key] = { reason, details, createdAt: "Только что" };
+        if (!state.reportedKeys.includes(key)) {
+          state.reportedKeys.push(key);
+        }
+      }
+      closeModal(true);
+      if (window.location.hash.startsWith("#/rentals/")) {
+        syncFromHash();
+      } else {
+        renderActiveView();
+      }
+      showToast("Жалоба отправлена модераторам");
+    }
+  });
+
+  // Keyboard accessibility
+  viewRoot.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const pin = e.target.closest("[data-pin-id]");
+    if (pin) {
+      e.preventDefault();
+      pin.click();
+      return;
+    }
+    const card = e.target.closest("[data-open-rental], [data-toggle-news-expand], [data-select-product]");
+    if (card && e.target === card) {
+      e.preventDefault();
+      card.click();
+    }
+  });
+
+  // Boot
+  applyTheme(state.theme);
+  updateAuthTopbar();
+  if (!window.location.hash) {
+    window.history.replaceState(null, "", "#/pulse");
+  }
+  syncFromHash();
+})();
