@@ -32,11 +32,13 @@
   ];
 
   const FORUM_TAGS = ["#ремонт", "#выборбайка", "#маршруты", "#экип", "#барахолка"];
+  const NEWS_PER_PAGE = 15;
 
   const state = {
     activeTab: "home",
     featuredRentalId: "r2",
     searchQuery: "",
+    globalSearchDraft: "",
     theme: loadSavedTheme(),
     session: loadSession(), // null => guest mode, or { nick }
     rememberMe: true,
@@ -82,6 +84,8 @@
     lkTab: "favorites",
     lkFavCat: "shops",
     newsFilter: "all",
+    newsPage: 1,
+    newsRefreshing: false,
     rentalsFilter: {
       district: "all",
       bikeClass: "all",
@@ -100,6 +104,7 @@
     shopsSelectedId: null,
     shopsFilter: {
       category: "all",
+      subcategory: "all",
       productId: DATA.products[0] ? DATA.products[0].id : null,
       variantIdx: 0,
       galleryIdx: 0
@@ -143,6 +148,7 @@
   // DOM refs
   const viewRoot = document.getElementById("viewRoot");
   const globalSearchInput = document.getElementById("globalSearch");
+  const globalSearchDropdown = document.getElementById("globalSearchDropdown");
   const notifToggle = document.getElementById("notifToggle");
   const notifBadge = document.getElementById("notifBadge");
   const notifDropdown = document.getElementById("notifDropdown");
@@ -911,8 +917,11 @@
   }
 
   function syncFromHash() {
-    const raw = (window.location.hash || "#/home").replace(/^#\/?/, "");
-    const parts = raw.split("/").filter(Boolean);
+    const rawHash = (window.location.hash || "#/home").replace(/^#\/?/, "");
+    const qIdx = rawHash.indexOf("?");
+    const rawPath = qIdx === -1 ? rawHash : rawHash.slice(0, qIdx);
+    const rawQuery = qIdx === -1 ? "" : rawHash.slice(qIdx + 1);
+    const parts = rawPath.split("/").filter(Boolean);
     const route = parts[0] || "home";
     const sub = parts[1] ? decodeURIComponent(parts[1]) : null;
     const sub2 = parts[2] ? decodeURIComponent(parts[2]) : null;
@@ -921,60 +930,84 @@
     closeWishlistPopover();
     toggleNotifDropdown(false);
     toggleLkPanel(false);
+    closeGlobalSearchDropdown();
     if (state.modal.type === "rental" && route !== "rentals") {
       closeModal(true);
     }
 
-    if (route === "profile" && sub) {
-      state.activeTab = "profile";
-      state.viewingProfileNick = sub;
-      state.profileTab = "posts";
-    } else if (route === "news") {
-      state.activeTab = "news";
-      if (sub && DATA.news.some((n) => n.id === sub)) {
-        if (state.expandedNewsId !== sub) {
-          const item = DATA.news.find((n) => n.id === sub);
-          if (item) item.views += 1;
-        }
-        state.expandedNewsId = sub;
-      } else {
-        state.expandedNewsId = null;
-      }
-    } else if (route === "rentals") {
-      state.activeTab = "rentals";
-      if (sub && DATA.rentals.some((r) => r.id === sub)) {
-        state.selectedRentalId = sub;
-        openModal("rental", sub);
-      } else if (state.modal.type === "rental") {
-        closeModal(true);
-      }
-    } else if (route === "shops") {
-      state.activeTab = "shops";
-      if (sub === "wishlist") {
-        state.shopsMode = "wishlist";
-        state.shopsSelectedId = null;
-      } else if (sub === "item" && sub2 && DATA.products.some((p) => p.id === sub2)) {
-        state.shopsMode = "catalog";
-        state.shopsSelectedId = sub2;
-        state.shopsFilter.productId = sub2;
-      } else {
-        state.shopsMode = "catalog";
-        state.shopsSelectedId = null;
-      }
-    } else if (route === "events") {
-      state.activeTab = "events";
-      if (sub && DATA.events.some((e) => e.id === sub)) {
-        state.expandedEventId = sub;
-      }
-    } else if (route === "forum") {
-      state.activeTab = "forum";
-      if (sub && DATA.forumPosts.some((fp) => fp.id === sub)) {
-        if (!state.openForumThreadIds.includes(sub)) {
-          state.openForumThreadIds.push(sub);
-        }
-      }
+    if (route === "search") {
+      const params = new URLSearchParams(rawQuery);
+      const q = (params.get("q") || "").trim();
+      state.activeTab = "search";
+      state.searchQuery = q;
+      state.globalSearchDraft = q;
+      if (globalSearchInput) globalSearchInput.value = q;
     } else {
-      state.activeTab = "home";
+      state.searchQuery = "";
+      if (route === "profile" && sub) {
+        state.activeTab = "profile";
+        state.viewingProfileNick = sub;
+        state.profileTab = "posts";
+      } else if (route === "news") {
+        state.activeTab = "news";
+        if (sub && DATA.news.some((n) => n.id === sub)) {
+          if (state.expandedNewsId !== sub) {
+            const item = DATA.news.find((n) => n.id === sub);
+            if (item) item.views += 1;
+          }
+          state.expandedNewsId = sub;
+          let listForPage = getSortedNews().filter((n) => {
+            if (state.newsFilter === "liked") return state.likedNewsIds.includes(n.id);
+            return state.newsFilter === "all" || n.category === state.newsFilter;
+          });
+          let targetIdx = listForPage.findIndex((n) => n.id === sub);
+          if (targetIdx === -1) {
+            state.newsFilter = "all";
+            listForPage = getSortedNews();
+            targetIdx = listForPage.findIndex((n) => n.id === sub);
+          }
+          if (targetIdx >= 0) {
+            state.newsPage = Math.floor(targetIdx / NEWS_PER_PAGE) + 1;
+          }
+        } else {
+          state.expandedNewsId = null;
+        }
+      } else if (route === "rentals") {
+        state.activeTab = "rentals";
+        if (sub && DATA.rentals.some((r) => r.id === sub)) {
+          state.selectedRentalId = sub;
+          openModal("rental", sub);
+        } else if (state.modal.type === "rental") {
+          closeModal(true);
+        }
+      } else if (route === "shops") {
+        state.activeTab = "shops";
+        if (sub === "wishlist") {
+          state.shopsMode = "wishlist";
+          state.shopsSelectedId = null;
+        } else if (sub === "item" && sub2 && DATA.products.some((p) => p.id === sub2)) {
+          state.shopsMode = "catalog";
+          state.shopsSelectedId = sub2;
+          state.shopsFilter.productId = sub2;
+        } else {
+          state.shopsMode = "catalog";
+          state.shopsSelectedId = null;
+        }
+      } else if (route === "events") {
+        state.activeTab = "events";
+        if (sub && DATA.events.some((e) => e.id === sub)) {
+          state.expandedEventId = sub;
+        }
+      } else if (route === "forum") {
+        state.activeTab = "forum";
+        if (sub && DATA.forumPosts.some((fp) => fp.id === sub)) {
+          if (!state.openForumThreadIds.includes(sub)) {
+            state.openForumThreadIds.push(sub);
+          }
+        }
+      } else {
+        state.activeTab = "home";
+      }
     }
 
     document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -1032,9 +1065,16 @@
 
   function resetActiveFilters() {
     state.searchQuery = "";
-    globalSearchInput.value = "";
+    state.globalSearchDraft = "";
+    if (globalSearchInput) globalSearchInput.value = "";
+    closeGlobalSearchDropdown();
+    if (state.activeTab === "search") {
+      navigateTo("#/home");
+      return;
+    }
     if (state.activeTab === "news") {
       state.newsFilter = "all";
+      state.newsPage = 1;
     } else if (state.activeTab === "rentals") {
       state.rentalsFilter = {
         district: "all",
@@ -1049,6 +1089,7 @@
       state.selectedFromMap = false;
     } else if (state.activeTab === "shops") {
       state.shopsFilter.category = "all";
+      state.shopsFilter.subcategory = "all";
       state.shopsSelectedId = null;
       state.shopsFilter.productId = DATA.products[0] ? DATA.products[0].id : null;
       state.shopsFilter.variantIdx = 0;
@@ -1356,43 +1397,214 @@
     `;
   }
 
-  // View 1: Главная — Roadbook Cover + Editorial & Scrollable Pulse Lists
+  // View 1: Главная — Roadbook Cover + Editorial & Scrollable Pulse Lists & Global Search
   const HOME_SECTIONS = ["Прокаты", "Магазины", "Прохваты и турниры", "Новости", "Форум"];
 
   function uiIcon(name) {
     return `<svg class="ui-icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   }
 
-  function renderHomeSearch(query) {
-    const groups = [
-      DATA.rentals
-        .filter((r) => matchesQuery([r.name, r.district, r.address, ...r.fleet, ...r.classLabels], query))
-        .map((r) => ({ title: r.name, detail: r.district, action: "data-open-rental", id: r.id })),
-      DATA.products
+  function getSearchSectionDefs() {
+    return [
+      {
+        id: "rentals",
+        label: "Прокаты",
+        cta: `Перейти в раздел «Прокаты» (${DATA.rentals.length} баз)`,
+        keywords: ["прокат", "прокаты", "прокатов", "аренда", "база", "базы", "мотопрокат"]
+      },
+      {
+        id: "shops",
+        label: "Магазины",
+        cta: `Перейти в раздел «Магазины» (${DATA.products.length} товаров)`,
+        keywords: ["магазин", "магазины", "купить", "экип", "экипировка", "запчасти", "расходники", "аксессуары", "химия", "резина", "шины"]
+      },
+      {
+        id: "events",
+        label: "Прохваты и турниры",
+        cta: `Перейти в раздел «Прохваты и турниры» (${DATA.events.length} событий)`,
+        keywords: ["прохват", "прохваты", "турнир", "турниры", "гонка", "гонки", "календарь", "выезд", "выезды"]
+      },
+      {
+        id: "forum",
+        label: "Форум",
+        cta: `Перейти в раздел «Форум» (${DATA.forumPosts.length} тем)`,
+        keywords: ["форум", "чат", "обсуждение", "посты", "темы"]
+      },
+      {
+        id: "news",
+        label: "Новости",
+        cta: `Перейти в раздел «Новости» (${DATA.news.length})`,
+        keywords: ["новости", "новость", "статьи", "дайджест"]
+      }
+    ];
+  }
+
+  function matchSearchSections(query) {
+    const q = (query || "").trim().toLowerCase();
+    if (q.length < 2) return [];
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return getSearchSectionDefs().filter((sec) =>
+      sec.keywords.some((kw) => kw.startsWith(q) || q.includes(kw) || tokens.some((t) => t.length >= 3 && (kw.startsWith(t) || t.startsWith(kw))))
+    );
+  }
+
+  function getExplicitSectionMatch(query) {
+    const q = (query || "").trim().toLowerCase();
+    if (q.length < 2) return null;
+    const cleaned = q.replace(/[«»"'.,!?]/g, "").trim();
+    const defs = getSearchSectionDefs();
+    // Exact or single-intent keyword match (e.g. "прокат", "прокаты", "прокат мото", "магазины", "форум")
+    for (const sec of defs) {
+      if (sec.keywords.some((kw) => cleaned === kw || cleaned === sec.label.toLowerCase())) {
+        return sec;
+      }
+    }
+    const words = cleaned.split(/\s+/).filter(Boolean);
+    const genericWords = new Set(["мото", "эндуро", "байк", "байки", "мотоцикл", "мотоциклы", "москва", "мо", "подмосковье", "раздел", "все"]);
+    for (const sec of defs) {
+      const hasKw = words.some((w) => sec.keywords.some((kw) => w === kw || (w.length >= 4 && kw.startsWith(w))));
+      const restAreGeneric = words.every(
+        (w) => genericWords.has(w) || sec.keywords.some((kw) => w === kw || (w.length >= 4 && kw.startsWith(w)))
+      );
+      if (hasKw && restAreGeneric) return sec;
+    }
+    return null;
+  }
+
+  function getBestProductPrice(p) {
+    let best = Infinity;
+    (p.variants || []).forEach((v) => {
+      (v.offers || []).forEach((o) => {
+        if (o.inStock && o.price < best) best = o.price;
+      });
+    });
+    return Number.isFinite(best) ? `от ${formatPrice(best)}` : "";
+  }
+
+  function collectGlobalSearchMatches(query) {
+    const q = (query || "").trim();
+    if (!q) return { rentals: [], products: [], events: [], news: [], forum: [] };
+    return {
+      rentals: DATA.rentals
+        .filter((r) => matchesQuery([r.name, r.district, r.address, ...(r.fleet || []), ...(r.classLabels || [])], q))
+        .map((r) => ({ title: r.name, detail: r.district, meta: `от ${formatPrice(r.minPrice)}`, action: "data-open-rental", id: r.id })),
+      products: DATA.products
         .filter((p) =>
           matchesQuery(
-            [p.name, p.brand, p.categoryLabel, ...p.variants.map((v) => v.label), ...p.variants.flatMap((v) => v.offers.map((o) => o.store))],
-            query
+            [
+              p.name,
+              p.brand,
+              p.categoryLabel,
+              ...(p.variants || []).map((v) => v.label),
+              ...(p.variants || []).flatMap((v) => (v.offers || []).map((o) => o.store))
+            ],
+            q
           )
         )
-        .map((p) => ({ title: p.name, detail: p.categoryLabel, action: "data-open-shop-product", id: p.id })),
-      DATA.events
-        .filter((ev) => matchesQuery([ev.title, ev.type, ev.levelLabel, ev.location, ev.sourceName], query))
-        .map((ev) => ({ title: ev.title, detail: ev.location, action: "data-lk-open-event", id: ev.id })),
-      DATA.news
-        .filter((n) => matchesQuery([n.title, n.categoryLabel, n.region, ...(n.summary || []), ...(n.fullText || [])], query))
-        .map((n) => ({ title: n.title, detail: n.categoryLabel, action: "data-jump-news", id: n.id })),
-      DATA.forumPosts
-        .filter((p) => matchesQuery([p.author, p.tag, p.text, ...(p.replies || []).map((r) => r.text)], query))
-        .map((p) => ({ title: p.text, detail: p.author, action: "data-jump-forum", id: p.id }))
-    ];
+        .map((p) => ({ title: p.name, detail: p.categoryLabel, meta: getBestProductPrice(p), action: "data-open-shop-product", id: p.id })),
+      events: DATA.events
+        .filter((ev) => matchesQuery([ev.title, ev.type, ev.levelLabel, ev.location, ev.sourceName], q))
+        .map((ev) => ({ title: ev.title, detail: ev.location, meta: `${ev.day} ${ev.month}`, action: "data-lk-open-event", id: ev.id })),
+      news: getSortedNews()
+        .filter((n) => matchesQuery([n.title, n.categoryLabel, n.region, ...(n.summary || []), ...(n.fullText || [])], q))
+        .map((n) => ({ title: n.title, detail: n.categoryLabel, meta: n.published, action: "data-jump-news", id: n.id })),
+      forum: DATA.forumPosts
+        .filter((p) => matchesQuery([p.author, p.tag, p.text, ...(p.replies || []).map((r) => r.text)], q))
+        .map((p) => ({ title: p.text, detail: `${p.author} · ${p.tag}`, meta: p.time, action: "data-jump-forum", id: p.id }))
+    };
+  }
+
+  function closeGlobalSearchDropdown() {
+    if (!globalSearchDropdown) return;
+    globalSearchDropdown.classList.add("hidden");
+    globalSearchDropdown.innerHTML = "";
+    if (globalSearchInput) globalSearchInput.setAttribute("aria-expanded", "false");
+  }
+
+  function renderGlobalSearchDropdown(query) {
+    if (!globalSearchDropdown) return;
+    const q = (query || "").trim();
+    if (q.length < 2) {
+      closeGlobalSearchDropdown();
+      return;
+    }
+    const secMatches = matchSearchSections(q);
+    const res = collectGlobalSearchMatches(q);
+    const sections = [
+      { title: "Прокаты", items: res.rentals.slice(0, 3) },
+      { title: "Магазины", items: res.products.slice(0, 3) },
+      { title: "Новости", items: res.news.slice(0, 3) },
+      { title: "Прохваты и турниры", items: res.events.slice(0, 3) },
+      { title: "Форум", items: res.forum.slice(0, 3) }
+    ].filter((s) => s.items.length > 0);
+    const totalCount = res.rentals.length + res.products.length + res.news.length + res.events.length + res.forum.length;
+
+    let html = "";
+    if (secMatches.length > 0) {
+      html += `<div class="search-dd-quick-wrap">${secMatches
+        .map(
+          (sec) =>
+            `<button class="search-dd-quick" type="button" data-search-nav="${esc(sec.id)}" data-search-nav-label="${esc(sec.label)}"><span>${esc(sec.cta)}</span><span>→</span></button>`
+        )
+        .join("")}</div>`;
+    }
+
+    if (sections.length > 0) {
+      html += sections
+        .map(
+          (g) => `
+          <div class="search-dd-group-title">${esc(g.title)}</div>
+          ${g.items
+            .map(
+              (item) => `
+            <button class="search-dd-item" type="button" ${item.action}="${esc(item.id)}">
+              <span class="search-dd-item-main">
+                <span class="search-dd-item-title">${esc(item.title)}</span>
+                <span class="search-dd-item-sub">${esc(item.detail)}</span>
+              </span>
+              ${item.meta ? `<span class="search-dd-meta">${esc(item.meta)}</span>` : ""}
+            </button>
+          `
+            )
+            .join("")}
+        `
+        )
+        .join("");
+      html += `<button class="search-dd-footer" type="button" data-search-all="${esc(q)}">Показать все результаты («${esc(q)}» · ${totalCount})</button>`;
+    } else if (secMatches.length === 0) {
+      html += `<div class="search-dd-empty">Ничего не найдено по запросу «${esc(q)}»</div>`;
+    }
+
+    globalSearchDropdown.innerHTML = html;
+    globalSearchDropdown.classList.remove("hidden");
+    if (globalSearchInput) globalSearchInput.setAttribute("aria-expanded", "true");
+  }
+
+  function renderGlobalSearchView(query) {
+    const q = (query || "").trim();
+    const secMatches = matchSearchSections(q);
+    const res = collectGlobalSearchMatches(q);
+    const groups = [res.rentals, res.products, res.events, res.news, res.forum];
     const count = groups.reduce((total, group) => total + group.length, 0);
 
     return `
       <div class="section-head">
-        <div><h1>Поиск по сайту</h1><p class="section-sub" role="status">Найдено: ${count}</p></div>
-        <button class="btn" type="button" data-action="reset-filters">Очистить поиск</button>
+        <div>
+          <h1>Глобальный поиск${q ? `: «${esc(q)}»` : ""}</h1>
+          <p class="section-sub" role="status">${q ? `Найдено по всем разделам: ${count}` : "Введите запрос в строке поиска сверху."}</p>
+        </div>
+        <button class="btn" type="button" data-action="reset-filters">На главную</button>
       </div>
+      ${
+        secMatches.length > 0
+          ? `<div class="chips-row">${secMatches
+              .map(
+                (sec) =>
+                  `<button class="btn btn-primary btn-sm" type="button" data-search-nav="${esc(sec.id)}" data-search-nav-label="${esc(sec.label)}">${esc(sec.cta)} →</button>`
+              )
+              .join("")}</div>`
+          : ""
+      }
       ${
         count
           ? `<div class="home-secondary-grid">
@@ -1401,14 +1613,14 @@
             group.length
               ? `
           <section class="panel home-list-panel">
-            <div class="panel-head"><h2 class="panel-title">${HOME_SECTIONS[index]}</h2></div>
+            <div class="panel-head"><h2 class="panel-title search-section-title">${HOME_SECTIONS[index]} (${group.length})</h2></div>
             <div class="home-secondary-scroll">${group.map(renderHomeRow).join("")}</div>
           </section>`
               : ""
           )
           .join("")}
       </div>`
-          : renderEmptyState("Ничего не найдено", "Попробуйте название мотоцикла, магазина или населённого пункта.")
+          : renderEmptyState("Ничего не найдено", "Попробуйте название мотоцикла, магазина, бренда экипировки или населённого пункта.")
       }
     `;
   }
@@ -1439,10 +1651,7 @@
   }
 
   function renderHomeView() {
-    const query = state.searchQuery.trim();
-    if (query) return renderHomeSearch(query);
-
-    const [leadNews, ...otherNews] = DATA.news;
+    const [leadNews, ...otherNews] = getSortedNews();
     const events = DATA.events.slice(0, 6);
     const rentals = DATA.rentals.filter((r) => r.freshUpdate).slice(0, 6);
     const products = DATA.products.slice(0, 6);
@@ -1627,7 +1836,154 @@
     if (counterEl) counterEl.textContent = `${nextIdx + 1} / ${imgs.length}`;
   }
 
-  // View 2: News (VK-style vertical posts + Accordion + Multi-photo Carousel)
+  const RU_MONTH_INDEX = {
+    янв: 0, января: 0,
+    фев: 1, февраля: 1,
+    мар: 2, марта: 2,
+    апр: 3, апреля: 3,
+    май: 4, мая: 4,
+    июн: 5, июня: 5,
+    июл: 6, июля: 6,
+    авг: 7, августа: 7,
+    сен: 8, сент: 8, сентября: 8,
+    окт: 9, октября: 9,
+    ноя: 10, ноября: 10,
+    дек: 11, декабря: 11
+  };
+  const RU_MONTH_GENITIVE = [
+    "января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря"
+  ];
+
+  function getNewsTimestamp(item) {
+    if (!item) return 0;
+    const isoRaw = item.publishedIso || item.publishedAt;
+    if (isoRaw) {
+      const parsed = Date.parse(isoRaw);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+    const pub = String(item.published || "").trim().toLowerCase();
+    if (!pub) return 0;
+    if (pub.includes("только что") || pub.includes("сегодня")) {
+      return Date.now();
+    }
+    if (pub.includes("вчера")) {
+      return Date.now() - 86400000;
+    }
+    const ruMatch = pub.match(/(\d{1,2})\s+([а-яё]+)\.?\s+(\d{4})/i);
+    if (ruMatch) {
+      const day = Number(ruMatch[1]);
+      const monKey = ruMatch[2].toLowerCase();
+      const monthIdx = Object.prototype.hasOwnProperty.call(RU_MONTH_INDEX, monKey)
+        ? RU_MONTH_INDEX[monKey]
+        : RU_MONTH_INDEX[monKey.slice(0, 3)];
+      const year = Number(ruMatch[3]);
+      if (Number.isFinite(day) && Number.isFinite(year) && typeof monthIdx === "number") {
+        return Date.UTC(year, monthIdx, day, 12, 0, 0);
+      }
+    }
+    const fallback = Date.parse(item.published);
+    return Number.isFinite(fallback) ? fallback : 0;
+  }
+
+  function getNewsDateGroupLabel(item) {
+    const ts = getNewsTimestamp(item);
+    if (ts > 0) {
+      const d = new Date(ts);
+      return `${d.getDate()} ${RU_MONTH_GENITIVE[d.getMonth()]} ${d.getFullYear()}`;
+    }
+    return item && item.published ? String(item.published) : "Без даты";
+  }
+
+  function getSortedNews() {
+    return DATA.news
+      .map((item, idx) => ({ item, idx, ts: getNewsTimestamp(item) }))
+      .sort((a, b) => (b.ts !== a.ts ? b.ts - a.ts : a.idx - b.idx))
+      .map((entry) => entry.item);
+  }
+
+  // Auto-refresh News Feed (live RSS via /api/live-news + local incoming queue)
+  async function refreshNewsFeed(manual) {
+    if (state.newsRefreshing) return;
+    state.newsRefreshing = true;
+    let addedCount = 0;
+    const existingIds = new Set(DATA.news.map((n) => n.id));
+    const existingTitles = new Set(DATA.news.map((n) => (n.title || "").trim().toLowerCase()));
+
+    // 1. Try live RSS endpoint (silently ignored on static GitHub Pages)
+    try {
+      const resp = await fetch("./api/live-news", { cache: "no-store" });
+      if (resp && resp.ok) {
+        const ct = (resp.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("application/json")) {
+          const payload = await resp.json();
+          const liveItems = Array.isArray(payload && payload.items) ? payload.items : [];
+          liveItems.slice(0, 3).forEach((item, idx) => {
+            const normTitle = (item.title || "").trim().toLowerCase();
+            const itemId = item.id || `live-${Date.now()}-${idx}`;
+            if (!normTitle || existingIds.has(itemId) || existingTitles.has(normTitle)) return;
+            const normalized = {
+              id: itemId,
+              image: item.image || "",
+              images: Array.isArray(item.images) ? item.images : item.image ? [item.image] : [],
+              title: item.title,
+              category: item.category || "new_bikes",
+              categoryLabel: item.categoryLabel || "Новые байки",
+              region: item.region || "Мир",
+              published: item.published || "Сегодня",
+              publishedIso: item.publishedIso || item.publishedAt || "",
+              accent: item.accent || "#ff5449",
+              motif: item.motif || "bike",
+              clusterCount: (item.sources && item.sources.length) || 1,
+              likes: 1,
+              reposts: 0,
+              views: 1,
+              isNew: true,
+              summary: Array.isArray(item.summary) && item.summary.length ? item.summary : [item.title],
+              fullText: Array.isArray(item.fullText) && item.fullText.length ? item.fullText : [item.title],
+              sources: Array.isArray(item.sources) ? item.sources : [],
+              comments: []
+            };
+            DATA.news.unshift(normalized);
+            existingIds.add(itemId);
+            existingTitles.add(normTitle);
+            addedCount += 1;
+          });
+        }
+      }
+    } catch (_) {
+      // Ignore quietly when running on static hosting without /api/live-news
+    }
+
+    // 2. Pull next fresh items from DATA.newsIncomingQueue
+    if (Array.isArray(DATA.newsIncomingQueue) && DATA.newsIncomingQueue.length > 0) {
+      const batchSize = manual ? DATA.newsIncomingQueue.length : Math.min(2, DATA.newsIncomingQueue.length);
+      for (let i = 0; i < batchSize; i += 1) {
+        const nextItem = DATA.newsIncomingQueue.shift();
+        if (!nextItem) break;
+        const normTitle = (nextItem.title || "").trim().toLowerCase();
+        if (existingIds.has(nextItem.id) || existingTitles.has(normTitle)) continue;
+        nextItem.isNew = true;
+        DATA.news.unshift(nextItem);
+        existingIds.add(nextItem.id);
+        existingTitles.add(normTitle);
+        addedCount += 1;
+      }
+    }
+
+    state.newsRefreshing = false;
+
+    if (addedCount > 0) {
+      if (state.activeTab === "news" || state.activeTab === "home" || state.activeTab === "search") {
+        renderActiveView();
+      }
+      showToast(`Лента обновлена: +${addedCount} свежих новостей`);
+    } else if (manual) {
+      showToast("Лента актуальна — новых публикаций пока нет");
+    }
+  }
+
+  // View 2: News (Editorial 2-column + Accordion + Multi-photo Carousel + Pagination)
   function renderNewsView() {
     const chips = [
       { id: "all", label: "Все" },
@@ -1639,24 +1995,46 @@
       { id: "liked", label: `Понравившиеся (${state.likedNewsIds.length})` }
     ];
 
-    const filtered = DATA.news.filter((n) => {
+    const filtered = getSortedNews().filter((n) => {
       if (state.newsFilter === "liked") {
         if (!state.likedNewsIds.includes(n.id)) return false;
       } else if (state.newsFilter !== "all" && n.category !== state.newsFilter) {
         return false;
       }
-      return matchesQuery(
-        [n.title, n.categoryLabel, n.region, ...(n.summary || []), ...(n.fullText || []), ...(n.sources || []).map((s) => s.name)],
-        state.searchQuery
-      );
+      return true;
     });
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / NEWS_PER_PAGE));
+    const currentPage = Math.min(Math.max(1, state.newsPage || 1), totalPages);
+    state.newsPage = currentPage;
+    const startIdx = (currentPage - 1) * NEWS_PER_PAGE;
+    const endIdx = Math.min(startIdx + NEWS_PER_PAGE, filtered.length);
+    const pageItems = filtered.slice(startIdx, endIdx);
+
+    const paginationHtml =
+      filtered.length > NEWS_PER_PAGE
+        ? `
+      <nav class="pagination-bar" aria-label="Страницы новостей">
+        <div class="pagination-controls">
+          <button class="pagination-btn" type="button" data-news-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>← Назад</button>
+          ${Array.from({ length: totalPages }, (_, idx) => {
+            const p = idx + 1;
+            return `<button class="pagination-btn ${p === currentPage ? "is-active" : ""}" type="button" data-news-page="${p}" ${p === currentPage ? 'aria-current="page"' : ""}>${p}</button>`;
+          }).join("")}
+          <button class="pagination-btn" type="button" data-news-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>Вперёд →</button>
+        </div>
+        <div class="pagination-info">Страница ${currentPage} из ${totalPages} · показано ${startIdx + 1}–${endIdx} из ${filtered.length}</div>
+      </nav>
+    `
+        : "";
 
     return `
       <div class="section-head">
         <div>
           <h1>Новости и дайджесты</h1>
-          <p class="section-sub">Ключевые факты, группировка дублей и прямые ссылки на первоисточники.</p>
+          <p class="section-sub">Ключевые факты, автопополнение ленты и прямые ссылки на первоисточники.</p>
         </div>
+        <button class="btn btn-sm" type="button" data-refresh-news="1">↻ Обновить ленту</button>
       </div>
 
       <div class="chips-row" role="tablist" aria-label="Категории новостей">
@@ -1677,21 +2055,30 @@
               state.newsFilter === "liked" ? "Понравившихся новостей пока нет" : "Новости не найдены",
               state.newsFilter === "liked"
                 ? "Ставьте сердечко на интересные новости, чтобы быстро возвращаться к ним позже."
-                : "Попробуйте выбрать другую категорию или очистить поисковый запрос."
+                : "Попробуйте выбрать другую категорию."
             )
           : `
       <div class="news-feed">
-        ${filtered
-          .map((n) => {
-            const isExpanded = state.expandedNewsId === n.id;
-            const commentsOpen = state.openCommentsNewsIds.includes(n.id);
-            const isLiked = state.likedNewsIds.includes(n.id);
-            const replyTarget = state.replyingTo.newsId === n.id ? state.replyingTo : null;
+        ${(() => {
+          let lastDateGroup = "";
+          return pageItems
+            .map((n) => {
+              const isExpanded = state.expandedNewsId === n.id;
+              const commentsOpen = state.openCommentsNewsIds.includes(n.id);
+              const isLiked = state.likedNewsIds.includes(n.id);
+              const replyTarget = state.replyingTo.newsId === n.id ? state.replyingTo : null;
+              const dateGroup = getNewsDateGroupLabel(n);
+              const dateDividerHtml =
+                dateGroup !== lastDateGroup
+                  ? `<div class="news-date-divider" role="heading" aria-level="2"><span>${esc(dateGroup)}</span></div>`
+                  : "";
+              lastDateGroup = dateGroup;
 
-            return `
+              return `
+            ${dateDividerHtml}
             <article class="news-card-feed ${isExpanded ? "is-expanded" : ""}" data-news-id="${esc(n.id)}">
               <div class="news-vk-head">
-                <div class="news-kicker">${esc(n.categoryLabel)} <span>· ${esc(n.region)}</span></div>
+                <div class="news-kicker">${esc(n.categoryLabel)} <span>· ${esc(n.region)}</span>${n.isNew ? ` <span class="pill pill-ok" style="margin-left:6px;">Новое</span>` : ""}</div>
                 <div class="news-meta">
                   <span>${esc(n.published)}</span>
                 </div>
@@ -1811,9 +2198,11 @@
               }
             </article>
           `;
-          })
-          .join("")}
+            })
+            .join("");
+        })()}
       </div>
+      ${paginationHtml}
       `
       }
     `;
@@ -2355,21 +2744,29 @@
     `;
   }
 
+  function getSubcategoryLabel(catId, subId) {
+    const list = (DATA.shopSubcategories && DATA.shopSubcategories[catId]) || [];
+    const found = list.find((s) => s.id === subId);
+    return found ? found.label : "";
+  }
+
   function renderShopsView() {
     const categories = [{ id: "all", label: "Все категории" }, ...(DATA.shopCategories || [])];
+    const activeCat = state.shopsFilter.category;
+    const subcats = (DATA.shopSubcategories && DATA.shopSubcategories[activeCat]) || [];
+    if (subcats.length === 0 && state.shopsFilter.subcategory !== "all") {
+      state.shopsFilter.subcategory = "all";
+    }
+    const activeSubcat = state.shopsFilter.subcategory || "all";
 
-    const filteredProducts = DATA.products.filter((p) => {
-      if (state.shopsFilter.category !== "all" && p.category !== state.shopsFilter.category) return false;
-      return matchesQuery(
-        [
-          p.name,
-          p.brand,
-          p.categoryLabel,
-          ...p.variants.map((v) => v.label),
-          ...p.variants.flatMap((v) => v.offers.map((o) => o.store))
-        ],
-        state.searchQuery
-      );
+    const categoryProducts = DATA.products.filter((p) => {
+      if (activeCat !== "all" && p.category !== activeCat) return false;
+      return true;
+    });
+
+    const filteredProducts = categoryProducts.filter((p) => {
+      if (subcats.length > 0 && activeSubcat !== "all" && p.subcategory !== activeSubcat) return false;
+      return true;
     });
 
     const activeProduct = state.shopsSelectedId
@@ -2420,6 +2817,10 @@
         .filter(Boolean);
       const curPhotoSrc = hasPhotos ? imgs[Math.min(curGalleryItem.photoIdx, imgs.length - 1)] : null;
 
+      const activeSubcatLabel = activeProduct.subcategory
+        ? getSubcategoryLabel(activeProduct.category, activeProduct.subcategory)
+        : "";
+
       detailHtml = `
         <div class="shop-breadcrumb-bar">
           <button class="btn btn-sm" type="button" data-shop-back-catalog="1">← Ко всем категориям</button>
@@ -2427,6 +2828,12 @@
             <button class="link-btn" type="button" data-shop-back-catalog="1">Магазины</button>
             <span>/</span>
             <button class="link-btn" type="button" data-shop-cat="${esc(activeProduct.category)}">${esc(activeProduct.categoryLabel)}</button>
+            ${
+              activeSubcatLabel
+                ? `<span>/</span>
+            <button class="link-btn" type="button" data-shop-cat="${esc(activeProduct.category)}" data-shop-subcat-jump="${esc(activeProduct.subcategory)}">${esc(activeSubcatLabel)}</button>`
+                : ""
+            }
             <span>/</span>
             <span class="shop-breadcrumb-current">${esc(activeProduct.name)}</span>
           </nav>
@@ -2713,10 +3120,40 @@
       </div>
 
       ${
+        subcats.length > 0 && !activeProduct
+          ? `
+      <div class="subcat-chips-row" role="tablist" aria-label="Подразделы категории">
+        <button class="subcat-chip ${activeSubcat === "all" ? "is-active" : ""}" type="button" data-shop-subcat="all">
+          Все<span class="subcat-chip-count">(${categoryProducts.length})</span>
+        </button>
+        ${subcats
+          .map((sc) => {
+            const cnt = categoryProducts.filter((p) => p.subcategory === sc.id).length;
+            return `
+          <button class="subcat-chip ${activeSubcat === sc.id ? "is-active" : ""}" type="button" data-shop-subcat="${esc(sc.id)}">
+            ${esc(sc.label)}${cnt > 0 ? `<span class="subcat-chip-count">(${cnt})</span>` : ""}
+          </button>
+        `;
+          })
+          .join("")}
+      </div>
+      `
+          : ""
+      }
+
+      ${
         activeProduct
           ? detailHtml
           : filteredProducts.length === 0
-          ? renderEmptyState("Товары не найдены", "Сбросьте категорию или поисковый запрос, чтобы увидеть каталог магазинов.")
+          ? activeSubcat !== "all" && subcats.length > 0
+            ? `
+            <div class="empty-state">
+              <h3>В подразделе пока нет позиций в наличии</h3>
+              <p>Подберите товар в соседнем подразделе или откройте всю категорию «${esc((DATA.shopCategories.find((c) => c.id === activeCat) || {}).label || "")}».</p>
+              <button class="btn btn-primary" type="button" data-shop-subcat="all">Показать всю категорию</button>
+            </div>
+            `
+            : renderEmptyState("Товары не найдены", "Сбросьте категорию, чтобы увидеть каталог магазинов.")
           : `<div class="shop-category-blocks">${catSectionsHtml}</div>`
       }
       `
@@ -2922,7 +3359,6 @@
         <aside class="panel">
           <div class="panel-head">
             <h2 class="panel-title">Проверенные каналы (VK / TG)</h2>
-            <span class="pill pill-ok mono">АВТОПАРСЕР</span>
           </div>
           ${
             filteredChannels.length === 0
@@ -4042,6 +4478,8 @@
     }
     if (state.activeTab === "home" || state.activeTab === "pulse") {
       viewRoot.innerHTML = renderHomeView();
+    } else if (state.activeTab === "search") {
+      viewRoot.innerHTML = renderGlobalSearchView(state.searchQuery);
     } else if (state.activeTab === "news") {
       viewRoot.innerHTML = renderNewsView();
     } else if (state.activeTab === "rentals") {
@@ -4241,11 +4679,47 @@
     });
   }
 
+  function jumpToSearchSection(secId, secLabel) {
+    closeGlobalSearchDropdown();
+    state.searchQuery = "";
+    state.globalSearchDraft = "";
+    if (globalSearchInput) globalSearchInput.value = "";
+    setMobileMenu(false);
+    if (secId === "rentals") {
+      state.rentalsFilter = { district: "all", bikeClass: "all", maxBudget: "all", onlyGear: false, onlyGuide: false, onlyFresh: false };
+    } else if (secId === "shops") {
+      state.shopsMode = "catalog";
+      state.shopsSelectedId = null;
+      state.shopsFilter.category = "all";
+      state.shopsFilter.subcategory = "all";
+    } else if (secId === "news") {
+      state.newsFilter = "all";
+      state.newsPage = 1;
+    } else if (secId === "events") {
+      state.eventsFilter = { level: "all", type: "all" };
+    } else if (secId === "forum") {
+      state.forumFilter = "all";
+    }
+    navigateTo(`#/${secId}`);
+    if (secLabel) showToast(`Переход в раздел «${secLabel}»`);
+  }
+
   const globalSearchForm = document.getElementById("globalSearchForm");
   if (globalSearchForm) {
     globalSearchForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      navigateTo("#/home");
+      const q = (globalSearchInput ? globalSearchInput.value : "").trim();
+      closeGlobalSearchDropdown();
+      if (!q) return;
+      const explicitSec = getExplicitSectionMatch(q);
+      if (explicitSec) {
+        jumpToSearchSection(explicitSec.id, explicitSec.label);
+        return;
+      }
+      state.searchQuery = q;
+      state.globalSearchDraft = q;
+      setMobileMenu(false);
+      navigateTo(`#/search?q=${encodeURIComponent(q)}`);
       viewRoot.focus();
     });
   }
@@ -4254,16 +4728,91 @@
   document.querySelectorAll("[data-nav]").forEach((el) => {
     el.addEventListener("click", () => {
       state.searchQuery = "";
-      globalSearchInput.value = "";
+      state.globalSearchDraft = "";
+      if (globalSearchInput) globalSearchInput.value = "";
+      closeGlobalSearchDropdown();
       setMobileMenu(false);
       navigateTo(`#/${el.dataset.nav}`);
     });
   });
 
-  globalSearchInput.addEventListener("input", (e) => {
-    state.searchQuery = e.target.value;
-    renderActiveView();
-  });
+  if (globalSearchInput) {
+    globalSearchInput.addEventListener("input", (e) => {
+      state.globalSearchDraft = e.target.value;
+      renderGlobalSearchDropdown(state.globalSearchDraft);
+    });
+    globalSearchInput.addEventListener("focus", () => {
+      if ((globalSearchInput.value || "").trim().length >= 2) {
+        renderGlobalSearchDropdown(globalSearchInput.value);
+      }
+    });
+  }
+
+  if (globalSearchDropdown) {
+    globalSearchDropdown.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const quickSec = e.target.closest("[data-search-nav]");
+      if (quickSec) {
+        jumpToSearchSection(quickSec.dataset.searchNav, quickSec.dataset.searchNavLabel);
+        return;
+      }
+      const showAll = e.target.closest("[data-search-all]");
+      if (showAll) {
+        const q = showAll.dataset.searchAll;
+        closeGlobalSearchDropdown();
+        state.searchQuery = q;
+        state.globalSearchDraft = q;
+        navigateTo(`#/search?q=${encodeURIComponent(q)}`);
+        return;
+      }
+      const openRental = e.target.closest("[data-open-rental]");
+      if (openRental) {
+        closeGlobalSearchDropdown();
+        state.globalSearchDraft = "";
+        if (globalSearchInput) globalSearchInput.value = "";
+        navigateTo(`#/rentals/${encodeURIComponent(openRental.dataset.openRental)}`);
+        return;
+      }
+      const openShop = e.target.closest("[data-open-shop-product]");
+      if (openShop) {
+        const targetId = openShop.dataset.openShopProduct;
+        closeGlobalSearchDropdown();
+        state.globalSearchDraft = "";
+        if (globalSearchInput) globalSearchInput.value = "";
+        state.shopsFilter.category = "all";
+        state.shopsFilter.subcategory = "all";
+        state.shopsSelectedId = targetId;
+        state.shopsFilter.productId = targetId;
+        state.shopsFilter.variantIdx = 0;
+        state.shopsFilter.galleryIdx = 0;
+        navigateTo(`#/shops/item/${encodeURIComponent(targetId)}`);
+        return;
+      }
+      const openEvent = e.target.closest("[data-lk-open-event]");
+      if (openEvent) {
+        closeGlobalSearchDropdown();
+        state.globalSearchDraft = "";
+        if (globalSearchInput) globalSearchInput.value = "";
+        navigateTo(`#/events/${encodeURIComponent(openEvent.dataset.lkOpenEvent)}`);
+        return;
+      }
+      const jumpNews = e.target.closest("[data-jump-news]");
+      if (jumpNews) {
+        closeGlobalSearchDropdown();
+        state.globalSearchDraft = "";
+        if (globalSearchInput) globalSearchInput.value = "";
+        jumpToLikedTarget({ kind: "news", id: jumpNews.dataset.jumpNews, openComments: false });
+        return;
+      }
+      const jumpForum = e.target.closest("[data-jump-forum]");
+      if (jumpForum) {
+        closeGlobalSearchDropdown();
+        state.globalSearchDraft = "";
+        if (globalSearchInput) globalSearchInput.value = "";
+        jumpToLikedTarget({ kind: "forum", id: jumpForum.dataset.jumpForum });
+      }
+    });
+  }
 
   themeToggleBtn.addEventListener("click", () => {
     applyTheme(state.theme === "dark" ? "light" : "dark");
@@ -4517,6 +5066,9 @@
     if (state.openShopAlertKey && !e.target.closest("#wishlistPopoverRoot") && !e.target.closest("[data-open-alert-menu]")) {
       closeWishlistPopover();
     }
+    if (globalSearchDropdown && !globalSearchDropdown.classList.contains("hidden") && !e.target.closest(".search-box")) {
+      closeGlobalSearchDropdown();
+    }
     if (!e.target.closest("[data-bike-hover]") && !e.target.closest("#bikeTooltip")) {
       hideBikeTooltip();
     }
@@ -4532,6 +5084,7 @@
       if (!notifDropdown.classList.contains("hidden")) toggleNotifDropdown(false);
       if (state.lkOpen) toggleLkPanel(false);
       if (state.openShopAlertKey) closeWishlistPopover();
+      closeGlobalSearchDropdown();
       hideBikeTooltip();
     }
   });
@@ -4642,6 +5195,32 @@
     const navJump = e.target.closest("[data-nav-jump]");
     if (navJump) {
       navigateTo(`#/${navJump.dataset.navJump}`);
+      return;
+    }
+
+    const searchNavBtn = e.target.closest("[data-search-nav]");
+    if (searchNavBtn) {
+      jumpToSearchSection(searchNavBtn.dataset.searchNav, searchNavBtn.dataset.searchNavLabel);
+      return;
+    }
+
+    const refreshNewsBtn = e.target.closest("[data-refresh-news]");
+    if (refreshNewsBtn) {
+      refreshNewsFeed(true);
+      return;
+    }
+
+    const newsPageBtn = e.target.closest("[data-news-page]");
+    if (newsPageBtn && !newsPageBtn.disabled) {
+      const targetPage = Number(newsPageBtn.dataset.newsPage);
+      if (Number.isFinite(targetPage) && targetPage >= 1 && targetPage !== state.newsPage) {
+        state.newsPage = targetPage;
+        renderActiveView();
+        const feedTop = viewRoot.querySelector(".news-feed") || viewRoot;
+        if (feedTop && typeof feedTop.scrollIntoView === "function") {
+          feedTop.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
       return;
     }
 
@@ -4764,6 +5343,7 @@
     const newsChip = e.target.closest("[data-news-chip]");
     if (newsChip) {
       state.newsFilter = newsChip.dataset.newsChip;
+      state.newsPage = 1;
       renderActiveView();
       return;
     }
@@ -4921,6 +5501,7 @@
     const shopCatBtn = e.target.closest("[data-shop-cat]");
     if (shopCatBtn) {
       state.shopsFilter.category = shopCatBtn.dataset.shopCat;
+      state.shopsFilter.subcategory = shopCatBtn.dataset.shopSubcatJump || "all";
       state.shopsFilter.variantIdx = 0;
       state.shopsFilter.galleryIdx = 0;
       state.openShopAlertKey = null;
@@ -4929,6 +5510,16 @@
       } else {
         renderActiveView();
       }
+      return;
+    }
+
+    const shopSubcatBtn = e.target.closest("[data-shop-subcat]");
+    if (shopSubcatBtn) {
+      state.shopsFilter.subcategory = shopSubcatBtn.dataset.shopSubcat || "all";
+      state.shopsFilter.variantIdx = 0;
+      state.shopsFilter.galleryIdx = 0;
+      state.openShopAlertKey = null;
+      renderActiveView();
       return;
     }
 
@@ -6012,4 +6603,8 @@
     window.history.replaceState(null, "", "#/home");
   }
   syncFromHash();
+
+  // Background News Auto-Refresh (6s initial + every 45s)
+  setTimeout(() => refreshNewsFeed(false), 6000);
+  setInterval(() => refreshNewsFeed(false), 45000);
 })();

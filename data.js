@@ -396,6 +396,7 @@ window.ENDURO_DATA = {
       "categoryLabel": "Новые байки",
       "region": "Мир",
       "published": "28 ноя 2026",
+      "publishedIso": "2026-11-28T18:30:00+03:00",
       "accent": "#FF5A1F",
       "motif": "bike",
       "clusterCount": 3,
@@ -450,6 +451,7 @@ window.ENDURO_DATA = {
       "categoryLabel": "Экип и запчасти",
       "region": "Мир",
       "published": "27 ноя 2026",
+      "publishedIso": "2026-11-27T17:45:00+03:00",
       "accent": "#22C55E",
       "motif": "gear",
       "clusterCount": 2,
@@ -496,6 +498,7 @@ window.ENDURO_DATA = {
       "categoryLabel": "Турниры",
       "region": "РФ",
       "published": "26 ноя 2026",
+      "publishedIso": "2026-11-26T16:10:00+03:00",
       "accent": "#F59E0B",
       "motif": "race",
       "clusterCount": 3,
@@ -542,6 +545,7 @@ window.ENDURO_DATA = {
       "categoryLabel": "Турэндуро",
       "region": "Мир",
       "published": "24 ноя 2026",
+      "publishedIso": "2026-11-24T19:00:00+03:00",
       "accent": "#38BDF8",
       "motif": "adv",
       "clusterCount": 4,
@@ -588,6 +592,7 @@ window.ENDURO_DATA = {
       "categoryLabel": "РФ-сцена",
       "region": "РФ",
       "published": "22 ноя 2026",
+      "publishedIso": "2026-11-22T18:00:00+03:00",
       "accent": "#EF4444",
       "motif": "race",
       "clusterCount": 2,
@@ -625,6 +630,7 @@ window.ENDURO_DATA = {
       "categoryLabel": "Турэндуро",
       "region": "Мир",
       "published": "20 ноя 2026",
+      "publishedIso": "2026-11-20T16:40:00+03:00",
       "accent": "#0EA5E9",
       "motif": "adv",
       "clusterCount": 3,
@@ -671,6 +677,7 @@ window.ENDURO_DATA = {
       "categoryLabel": "Новые байки",
       "region": "Мир",
       "published": "18 ноя 2026",
+      "publishedIso": "2026-11-18T15:15:00+03:00",
       "accent": "#DC2626",
       "motif": "bike",
       "clusterCount": 3,
@@ -708,6 +715,7 @@ window.ENDURO_DATA = {
       "categoryLabel": "Турниры",
       "region": "Мир",
       "published": "15 ноя 2026",
+      "publishedIso": "2026-11-15T17:30:00+03:00",
       "accent": "#F97316",
       "motif": "race",
       "clusterCount": 4,
@@ -754,6 +762,7 @@ window.ENDURO_DATA = {
       "categoryLabel": "Новые байки",
       "region": "Мир",
       "published": "12 ноя 2026",
+      "publishedIso": "2026-11-12T13:50:00+03:00",
       "accent": "#10B981",
       "motif": "bike",
       "clusterCount": 2,
@@ -791,6 +800,7 @@ window.ENDURO_DATA = {
       "categoryLabel": "Экип и запчасти",
       "region": "Мир",
       "published": "09 ноя 2026",
+      "publishedIso": "2026-11-09T12:10:00+03:00",
       "accent": "#8B5CF6",
       "motif": "gear",
       "clusterCount": 2,
@@ -828,6 +838,7 @@ window.ENDURO_DATA = {
       "categoryLabel": "РФ-сцена",
       "region": "РФ",
       "published": "05 ноя 2026",
+      "publishedIso": "2026-11-05T16:00:00+03:00",
       "accent": "#F59E0B",
       "motif": "map",
       "clusterCount": 2,
@@ -865,6 +876,7 @@ window.ENDURO_DATA = {
       "categoryLabel": "Турэндуро",
       "region": "РФ",
       "published": "02 ноя 2026",
+      "publishedIso": "2026-11-02T11:30:00+03:00",
       "accent": "#22C55E",
       "motif": "adv",
       "clusterCount": 2,
@@ -889,6 +901,249 @@ window.ENDURO_DATA = {
         {
           "name": "GPSTrade",
           "url": "https://gpstrade.ru/"
+        }
+      ],
+      "comments": []
+    },
+    {
+      "id": "n13",
+      "image": "./assets/news/n13.jpg",
+      "images": [
+        "./assets/news/n13.jpg"
+      ],
+      "title": "Stark Varg EX 2025–2026: дорожно-омологированный электро-эндуро с отдачей до 80 л.с.",
+      "category": "new_bikes",
+      "categoryLabel": "Новые байки",
+      "region": "Мир",
+      "published": "28 ноя 2026",
+      "publishedIso": "2026-11-28T12:15:00+03:00",
+      "accent": "#FF5A1F",
+      "motif": "bike",
+      "clusterCount": 3,
+      "likes": 41,
+      "reposts": 9,
+      "views": 312,
+      "summary": [
+        "Полноценный допуск на дороги общего пользования (светотехника, поворотники, спидометр и крепление номера) при сохранении геометрии хард-эндуро.",
+        "Батарея 7.2 кВт·ч в магниевом сотовом корпусе служит силовой частью шасси и даёт на 20% больше автономности на пересечёнке.",
+        "Через приложение Arkenstone-навигатор и переключатель на руле можно в реальном времени задавать мощность от 10 до 80 л.с. и торможение двигателем."
+      ],
+      "fullText": [
+        "Шведско-испанский производитель Stark Future вывел версию Varg EX — первую серийную модификацию платформы Varg с официальной дорожной омологацией. В отличие от чисто кроссовой модели, EX оснащается гибкой LED-фарой, встроенными в хвостовой пластик поворотниками, алюминиевым пауком и жгутом проводки под номерной знак, что позволяет легально переезжать асфальтовые связки между лесными спецучастками.",
+        "По технике байк получил обновлённую вертикально-жёсткую раму с увеличенной боковой податливостью для каменистых триальных секций и перенастроенную подвеску KYB с ходом 300 мм спереди и сзади. Карбоновый подрамник и защита картера интегрированы в общую силовую схему, а переключение карт мощности, рекуперации и заднего хода вынесено на компактный герметичный пульт.",
+        "Для российского проката и частных райдеров Varg EX интересен минимальным межсервисным циклом: здесь нет замены поршней, воздушных пропиток, масла КПП или регулировки клапанов — основное внимание сводится к цепи, тормозным колодкам и подвеске."
+      ],
+      "sources": [
+        {
+          "name": "Enduro21",
+          "url": "https://enduro21.com/"
+        },
+        {
+          "name": "Dirt Bike Magazine",
+          "url": "https://dirtbikemagazine.com/"
+        }
+      ],
+      "comments": []
+    },
+    {
+      "id": "n14",
+      "image": "./assets/news/n14.jpg",
+      "images": [
+        "./assets/news/n14.jpg"
+      ],
+      "title": "Ducati Desmo450 EDS / MX 2026: десмодромный одноцилиндровик и заводская телеметрия",
+      "category": "new_bikes",
+      "categoryLabel": "Новые байки",
+      "region": "Мир",
+      "published": "27 ноя 2026",
+      "publishedIso": "2026-11-27T11:20:00+03:00",
+      "accent": "#E11D48",
+      "motif": "bike",
+      "clusterCount": 2,
+      "likes": 37,
+      "reposts": 8,
+      "views": 289,
+      "summary": [
+        "Одноцилиндровый двигатель 449.6 см³ с десмодромным приводом клапанов позволяет крутить мотор выше традиционных 450-кубовых 4T.",
+        "Сварная алюминиевая рама собрана всего из 11 элементов с минимальным числом швов для предсказуемого поведения в колеях.",
+        "Подвеска Showa 49 мм с покрытием Kashima и фирменный трекшн-контроль Ducati, адаптированный специально под грунт и гравий."
+      ],
+      "fullText": [
+        "Выход Ducati в сегмент внедорожных 450-кубовых мотоциклов сопровождается плотной тестовой программой на европейских трассах с участием Антонио Кайроли и Алессандро Лупино. Главная инженерная особенность мотора Desmo450 — отказ от клапанных пружин в пользу десмодромного механизма, что даёт уверенный подхват в широком диапазоне и высокую отсечку на затяжных подъёмах.",
+        "Шасси проектировалось с прицелом на лёгкость обслуживания в полевых условиях: доступ к воздушному фильтру и радиаторам упрощён, а периметральная рама с коваными и литыми узлами экономит вес без потери жёсткости на приземлениях.",
+        "В электронный пакет входят настройка отклика газа, лаунч-контроль, квикшифтер и многоуровневый трекшн-контроль, который считывает пробуксовку заднего колеса и не душит мотор в глубоких прыжковых приземлениях."
+      ],
+      "sources": [
+        {
+          "name": "Dirt Bike Magazine",
+          "url": "https://dirtbikemagazine.com/"
+        },
+        {
+          "name": "ADV Pulse",
+          "url": "https://www.advpulse.com/"
+        }
+      ],
+      "comments": []
+    },
+    {
+      "id": "n15",
+      "image": "./assets/news/n15.jpg",
+      "images": [
+        "./assets/news/n15.jpg"
+      ],
+      "title": "KTM 390 Enduro R 2025–2026: лёгкий дуал-спорт 399 см³ с колёсами 21/18 и ходами 230 мм",
+      "category": "adv_tour",
+      "categoryLabel": "Турэндуро",
+      "region": "Мир",
+      "published": "25 ноя 2026",
+      "publishedIso": "2026-11-25T15:00:00+03:00",
+      "accent": "#FF5A1F",
+      "motif": "route",
+      "clusterCount": 3,
+      "likes": 53,
+      "reposts": 14,
+      "views": 418,
+      "summary": [
+        "Двигатель LC4c объёмом 399 см³ (44 л.с.) помещён в стальную решётчатую раму нового поколения с отдельной эндуро-геометрией.",
+        "Внедорожная размерность колёс 21/18 дюймов, подвеска WP APEX 43 мм с ходом 230 мм спереди и сзади и отключаемая задняя ABS.",
+        "Компактный TFT-дисплей 4.2 дюйма, стальной бак на 9 литров и клиренс 272 мм под длинные лесные и грейдерные прохваты."
+      ],
+      "fullText": [
+        "Австрийский бренд закрыл давний пробел между тяжёлыми 690/790 и хард-эндуро линейкой, представив серийный KTM 390 Enduro R. В отличие от дорожного Duke или кроссовера 390 Adventure, версия Enduro R получила более узкий силуэт пластика, плоское эндуро-сиденье, металлический 9-литровый бак и 21-дюймовое переднее колесо со спицами.",
+        "Регулируемая вилка WP APEX 43 мм с открытым картриджем обеспечивает 30 кликов сжатия и отбоя, а задний моноамортизатор имеет вынесенное крепление для большего клиренса. Через меню приборной панели можно активировать режим Offroad и полностью отключить ABS на оба колеса — настройка сохраняется до принудительного выключения зажигания ключом.",
+        "Модель быстро набирает популярность у тех, кто ездит длинные маршруты по Подмосковью, Карелии и Кавказу своим ходом без прицепа, но хочет уверенно уходить с асфальта на лесные просеки."
+      ],
+      "sources": [
+        {
+          "name": "ADV Pulse",
+          "url": "https://www.advpulse.com/"
+        },
+        {
+          "name": "Enduro21",
+          "url": "https://enduro21.com/"
+        }
+      ],
+      "comments": []
+    },
+    {
+      "id": "n16",
+      "image": "./assets/news/n16.jpg",
+      "images": [
+        "./assets/news/n16.jpg"
+      ],
+      "title": "Suzuki DR-Z4S 2025–2026: легендарный дуал-спорт перешёл на инжектор, RbW и два режима ABS",
+      "category": "adv_tour",
+      "categoryLabel": "Турэндуро",
+      "region": "Мир",
+      "published": "23 ноя 2026",
+      "publishedIso": "2026-11-23T14:30:00+03:00",
+      "accent": "#FACC15",
+      "motif": "route",
+      "clusterCount": 2,
+      "likes": 46,
+      "reposts": 11,
+      "views": 355,
+      "summary": [
+        "Вместо карбюратора установлены электронный впрыск с двумя свечами на цилиндр, титановые впускные клапаны и электронная ручка газа Ride-by-Wire.",
+        "Новая двухлонжеронная стальная рама с алюминиевым подрамником и полностью регулируемая перевёрнутая вилка KYB с ходом 280 мм.",
+        "Электроника SDMS включает три карты мощности, гравийный трекшн-контроль G-Mode и полное отключение ABS сзади или на оба колеса."
+      ],
+      "fullText": [
+        "Спустя более двадцати лет выпуска карбюраторного DR-Z400S компания Suzuki выкатила глубоко переработанное поколение DR-Z4S. Инженеры сохранили неубиваемую концепцию 398-кубовой одностволки с сухим картером, но перевели двигатель на впрыск топлива, обновили профиль распредвалов, поршень и систему охлаждения.",
+        "Дорожный просвет вырос до 300 мм, штатный пластик получил узкую спортивную посадку для езды в стойке, а в базе появились защитный поддон двигателя, стальной конический руль и LED-оптика. Приборная панель теперь показывает включённые режимы SDMS и состояние антиблокировочной системы.",
+        "На фоне дефицита лёгких японских дуал-спортов на рынке DR-Z4S сразу стал одной из самых обсуждаемых новинок среди путешественников по Грузии, Алтаю и Уралу."
+      ],
+      "sources": [
+        {
+          "name": "ADV Pulse",
+          "url": "https://www.advpulse.com/"
+        },
+        {
+          "name": "Dirt Bike Magazine",
+          "url": "https://dirtbikemagazine.com/"
+        }
+      ],
+      "comments": []
+    }
+  ],
+
+  newsIncomingQueue: [
+    {
+      "id": "n17",
+      "image": "./assets/news/n17.jpg",
+      "images": [
+        "./assets/news/n17.jpg"
+      ],
+      "title": "Kove 800X Rally: 169 кг сухого веса, подвеска 270 мм и раллийная омологация в РФ",
+      "category": "ru_scene",
+      "categoryLabel": "РФ-сцена",
+      "region": "РФ",
+      "published": "29 ноя 2026",
+      "publishedIso": "2026-11-29T14:20:00+03:00",
+      "accent": "#38BDF8",
+      "motif": "bike",
+      "clusterCount": 2,
+      "likes": 62,
+      "reposts": 16,
+      "views": 491,
+      "summary": [
+        "Версия Rally легче базового Pro за счёт одного переднего тормозного диска 310 мм, карбоновой паук-башни и титановых компонентов выпускной системы.",
+        "Ход передней вилки и задней подвески YU-AN увеличен до 270 мм при клиренсе 293 мм — уровень раллийных болидов.",
+        "В России дилерские поставки поддерживают наличие расходников, пластиковых обвесов и запчастей на центральных складах в Москве."
+      ],
+      "fullText": [
+        "Среди среднекубатурных турэндуро Kove 800X Rally выделяется главным параметром для бездорожья — рекордно низким для класса 800 см³ весом. При 96.5 л.с. рядной двойки мотоцикл весит около 169 кг без топлива, что ощущается на глубоком песке, бродах и крутых каменистых подъёмах.",
+        "Чтобы добиться такого результата, инженеры отказались от центральной подставки, пассажирских подножек и второго переднего тормозного суппорта, поставив узкое монолитное раллийное сиденье, 19-литровый низкорасположенный бак-бумеранг и камерные диски под злую резину с буксаторами.",
+        "Для российских райдеров ключевым плюсом стала растущая дилерская сеть (RollingMoto и партнёры в регионах): базовые расходники, фильтры, колодки и рычаги уже доступны локально без ожидания по два месяца из-за рубежа."
+      ],
+      "sources": [
+        {
+          "name": "RollingMoto",
+          "url": "https://rollingmoto.ru/"
+        },
+        {
+          "name": "ADV Pulse",
+          "url": "https://www.advpulse.com/"
+        }
+      ],
+      "comments": []
+    },
+    {
+      "id": "n18",
+      "image": "./assets/news/n18.jpg",
+      "images": [
+        "./assets/news/n18.jpg"
+      ],
+      "title": "FIM Hard Enduro & серия «100% Эндуро»: плотный календарь многодневных гонок и рост класса Бронза",
+      "category": "tournaments",
+      "categoryLabel": "Турниры",
+      "region": "РФ / Мир",
+      "published": "29 ноя 2026",
+      "publishedIso": "2026-11-29T16:40:00+03:00",
+      "accent": "#F97316",
+      "motif": "trophy",
+      "clusterCount": 3,
+      "likes": 58,
+      "reposts": 13,
+      "views": 442,
+      "summary": [
+        "Мануэль Леттенбихлер удерживает темп в мировом чемпионате FIM Hard Enduro, подтверждая ресурс двухтактных 300-кубовых TBI-платформ.",
+        "В российском календаре «100% Эндуро» и кубка ФМР заметно выросла явка в любительских классах Бронза, Хобби и Ветераны.",
+        "Организаторы всё чаще используют GPS-трекеры, раздельный старт по прологу и отдельные срезки для безопасного прохождения массовых заездов."
+      ],
+      "fullText": [
+        "Мировая хард-эндуро серия FIM Hard Enduro продолжает собирать сильнейших заводских райдеров от Абэтоне до Эрцбергродео, где разрыв между лидерами всё чаще решается на последних подъёмах второго и третьего дня без поломок сцепления и перегрева моторов.",
+        "Аналогичная эволюция форматов заметна и в России: многодневные старты под эгидой «100% Эндуро», «Буйные есть?» и региональных кубков переходят на чёткое разделение трасс по уровню подготовки — от экстремальных каменных ручьёв класса Gold до проезжаемых лесных петель Bronze и Hobby.",
+        "Для участников это означает более предсказуемый тайминг, отсутствие многочасовых пробок на первом бревне и удобный онлайн-мониторинг результатов по отсечкам."
+      ],
+      "sources": [
+        {
+          "name": "Enduro21",
+          "url": "https://enduro21.com/"
+        },
+        {
+          "name": "100% Эндуро",
+          "url": "https://100enduro.ru/"
         }
       ],
       "comments": []
@@ -2404,6 +2659,144 @@ window.ENDURO_DATA = {
     { id: "parts", label: "Запчасти" },
     { id: "accessories", label: "Аксессуары" }
   ],
+  shopSubcategories: {
+    "equip": [
+      {
+        "id": "helmets",
+        "label": "Шлемы"
+      },
+      {
+        "id": "protection",
+        "label": "Защита"
+      },
+      {
+        "id": "boots",
+        "label": "Мотоботы"
+      },
+      {
+        "id": "gloves",
+        "label": "Перчатки"
+      },
+      {
+        "id": "goggles",
+        "label": "Очки"
+      },
+      {
+        "id": "jerseys",
+        "label": "Джерси"
+      },
+      {
+        "id": "pants",
+        "label": "Брюки"
+      },
+      {
+        "id": "jackets",
+        "label": "Куртки"
+      },
+      {
+        "id": "kits",
+        "label": "Комплекты формы"
+      },
+      {
+        "id": "thermal",
+        "label": "Термобелье"
+      },
+      {
+        "id": "rainwear",
+        "label": "Дождевики"
+      }
+    ],
+    "parts": [
+      {
+        "id": "handlebars",
+        "label": "Руль и элементы управления"
+      },
+      {
+        "id": "suspension",
+        "label": "Подвеска"
+      },
+      {
+        "id": "engine",
+        "label": "Двигатель и ЦПГ"
+      },
+      {
+        "id": "brakes",
+        "label": "Тормозная система"
+      },
+      {
+        "id": "fuel_exhaust",
+        "label": "Топливная система и выхлоп"
+      },
+      {
+        "id": "plastics",
+        "label": "Пластик и графика"
+      },
+      {
+        "id": "electrics",
+        "label": "Электрика"
+      },
+      {
+        "id": "wheels",
+        "label": "Колёса и ступицы"
+      }
+    ],
+    "consumables": [
+      {
+        "id": "brake_pads",
+        "label": "Тормозные колодки"
+      },
+      {
+        "id": "filters",
+        "label": "Фильтры"
+      },
+      {
+        "id": "spark_plugs",
+        "label": "Свечи"
+      },
+      {
+        "id": "tires",
+        "label": "Моторезина"
+      },
+      {
+        "id": "oils",
+        "label": "ГСМ"
+      },
+      {
+        "id": "drivetrain",
+        "label": "Цепной привод"
+      },
+      {
+        "id": "batteries",
+        "label": "Аккумуляторы"
+      }
+    ],
+    "accessories": [
+      {
+        "id": "luggage",
+        "label": "Сумки и кофры"
+      },
+      {
+        "id": "pull_straps",
+        "label": "Стропы вытаскивания"
+      },
+      {
+        "id": "lighting",
+        "label": "Свет и оптика"
+      },
+      {
+        "id": "stands",
+        "label": "Подставки и подкаты"
+      },
+      {
+        "id": "handguards",
+        "label": "Защита рук и зеркала"
+      },
+      {
+        "id": "tools_mounts",
+        "label": "Инструмент и крепления"
+      }
+    ]
+  },
 
   products: [
     {
@@ -2412,6 +2805,7 @@ window.ENDURO_DATA = {
       name: "Мотоботы Alpinestars Tech 7 Enduro",
       category: "equip",
       categoryLabel: "Экипировка",
+      subcategory: "boots",
       svgKind: "boots",
       rating: 4.9,
       reviewsCount: 12,
@@ -2461,6 +2855,7 @@ window.ENDURO_DATA = {
       name: "Мотоботы Leatt 5.5 FlexLock Enduro",
       category: "equip",
       categoryLabel: "Экипировка",
+      subcategory: "boots",
       svgKind: "boots",
       rating: 4.7,
       reviewsCount: 8,
@@ -2540,6 +2935,7 @@ window.ENDURO_DATA = {
       name: "Шлем эндуро Airoh Aviator 3 Carbon",
       category: "equip",
       categoryLabel: "Экипировка",
+      subcategory: "helmets",
       svgKind: "helmets",
       rating: 4.8,
       reviewsCount: 6,
@@ -2579,6 +2975,7 @@ window.ENDURO_DATA = {
       name: "Наколенники брейсы Leatt X-Frame Hybrid",
       category: "equip",
       categoryLabel: "Экипировка",
+      subcategory: "protection",
       svgKind: "protection",
       rating: 4.8,
       reviewsCount: 10,
@@ -2770,6 +3167,7 @@ window.ENDURO_DATA = {
       name: "Тормозные колодки Brembo Off-Road SX (синтер)",
       category: "consumables",
       categoryLabel: "Расходники",
+      subcategory: "brake_pads",
       svgKind: "consumables",
       rating: 4.8,
       reviewsCount: 14,
@@ -2808,6 +3206,7 @@ window.ENDURO_DATA = {
       name: "Воздушный фильтр Twin Air для KTM / Husqvarna / GasGas",
       category: "consumables",
       categoryLabel: "Расходники",
+      subcategory: "filters",
       svgKind: "consumables",
       rating: 4.9,
       reviewsCount: 19,
@@ -2844,6 +3243,7 @@ window.ENDURO_DATA = {
       name: "Складные рычаги ARC Memlon (тормоз / сцепление)",
       category: "parts",
       categoryLabel: "Запчасти",
+      subcategory: "handlebars",
       svgKind: "parts",
       rating: 4.9,
       reviewsCount: 9,
@@ -2881,6 +3281,7 @@ window.ENDURO_DATA = {
       name: "Мягкая багажная система Mosko Moto Reckless 40L",
       category: "accessories",
       categoryLabel: "Аксессуары",
+      subcategory: "luggage",
       svgKind: "parts",
       rating: 5.0,
       reviewsCount: 7,
@@ -2912,6 +3313,7 @@ window.ENDURO_DATA = {
       name: "Черепаха защитная Leatt Body Protector 5.5",
       category: "equip",
       categoryLabel: "Экипировка",
+      subcategory: "protection",
       svgKind: "protection",
       rating: 4.9,
       reviewsCount: 16,
@@ -2958,6 +3360,7 @@ window.ENDURO_DATA = {
       name: "Перчатки эндуро Fox Racing Dirtpaw",
       category: "equip",
       categoryLabel: "Экипировка",
+      subcategory: "gloves",
       svgKind: "protection",
       rating: 4.8,
       reviewsCount: 22,
@@ -3004,6 +3407,7 @@ window.ENDURO_DATA = {
       name: "Мотоочки 100% Armega (линза Ultra HD)",
       category: "equip",
       categoryLabel: "Экипировка",
+      subcategory: "goggles",
       svgKind: "helmets",
       rating: 4.9,
       reviewsCount: 19,
@@ -3236,6 +3640,7 @@ window.ENDURO_DATA = {
       name: "Масляный фильтр Hiflofiltro HF652 (комплект с уплотнением)",
       category: "consumables",
       categoryLabel: "Расходники",
+      subcategory: "filters",
       svgKind: "consumables",
       rating: 4.9,
       reviewsCount: 31,
@@ -3343,6 +3748,7 @@ window.ENDURO_DATA = {
       name: "Руль переменного сечения Renthal Twinwall 997",
       category: "parts",
       categoryLabel: "Запчасти",
+      subcategory: "handlebars",
       svgKind: "parts",
       rating: 4.9,
       reviewsCount: 15,
@@ -3380,6 +3786,7 @@ window.ENDURO_DATA = {
       name: "Ремкомплект подшипников прогрессии All Balls 27-1180",
       category: "parts",
       categoryLabel: "Запчасти",
+      subcategory: "suspension",
       svgKind: "parts",
       rating: 4.8,
       reviewsCount: 12,
@@ -3417,6 +3824,7 @@ window.ENDURO_DATA = {
       name: "Держатель телефона Quad Lock Moto Handlebar Pro + вибродемпфер",
       category: "accessories",
       categoryLabel: "Аксессуары",
+      subcategory: "tools_mounts",
       svgKind: "accessories",
       rating: 4.9,
       reviewsCount: 20,
@@ -3449,6 +3857,7 @@ window.ENDURO_DATA = {
       name: "Стропа вытаскивания мотоцикла Kriega Haul Loop",
       category: "accessories",
       categoryLabel: "Аксессуары",
+      subcategory: "pull_straps",
       svgKind: "accessories",
       rating: 5.0,
       reviewsCount: 16,

@@ -41,7 +41,8 @@
         <button class="search-submit" type="submit" aria-label="Искать по всему сайту" title="Искать по всему сайту">
           <svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg>
         </button>
-        <input id="globalSearch" type="search" autocomplete="off" placeholder="Поиск по сайту" aria-label="Поиск по сайту">
+        <input id="globalSearch" type="search" autocomplete="off" placeholder="Поиск по сайту" aria-label="Поиск по сайту" aria-autocomplete="list" aria-controls="globalSearchDropdown" aria-expanded="false">
+        <div id="globalSearchDropdown" class="search-dropdown hidden" role="listbox" aria-label="Результаты глобального поиска"></div>
       </form>
 
       <div class="topbar-actions">
