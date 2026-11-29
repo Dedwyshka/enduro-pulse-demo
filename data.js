@@ -390,6 +390,7 @@ window.ENDURO_DATA = {
     {
       "id": "n1",
       "image": "./assets/news/n1.jpg",
+      "images": ["./assets/news/n1.jpg", "./assets/news/n1_2.jpg", "./assets/news/n1_3.jpg"],
       "title": "KTM 300 EXC Hardenduro 2026–2027: доработанная карта TBI и обновлённая вилка WP XACT",
       "category": "new_bikes",
       "categoryLabel": "Новые байки",
@@ -443,6 +444,7 @@ window.ENDURO_DATA = {
     {
       "id": "n2",
       "image": "./assets/news/n2.webp",
+      "images": ["./assets/news/n2.webp", "./assets/news/n2_2.jpg", "./assets/news/n2_3.jpg"],
       "title": "Alpinestars Tech 7 Enduro Drystar: влагозащитная мембрана и шарнир без разноса",
       "category": "gear_parts",
       "categoryLabel": "Экип и запчасти",
@@ -488,6 +490,7 @@ window.ENDURO_DATA = {
     {
       "id": "n3",
       "image": "./assets/news/n3.webp",
+      "images": ["./assets/news/n3.webp", "./assets/news/n3_2.jpg", "./assets/news/n3_3.jpg"],
       "title": "«100% Эндуро» в Геленджике 2026: три горных дня, пролог на арене и жёсткий отбор в классе Gold",
       "category": "tournaments",
       "categoryLabel": "Турниры",
@@ -533,6 +536,7 @@ window.ENDURO_DATA = {
     {
       "id": "n4",
       "image": "./assets/news/n4.webp",
+      "images": ["./assets/news/n4.webp", "./assets/news/n4_2.jpg", "./assets/news/n4_3.jpg"],
       "title": "Yamaha Tenere 700 (2025–2026): 6-осевая IMU, новая вилка KYB 46 мм и 6.3-дюймовый TFT-дисплей",
       "category": "adv_tour",
       "categoryLabel": "Турэндуро",
@@ -578,6 +582,7 @@ window.ENDURO_DATA = {
     {
       "id": "n5",
       "image": "./assets/news/n5.jpg",
+      "images": ["./assets/news/n5.jpg"],
       "title": "Финал Чемпионата России по эндуро 2026 во Владикавказе: кросс-кантри и классика на «Чёрной речке»",
       "category": "ru_scene",
       "categoryLabel": "РФ-сцена",
@@ -614,6 +619,7 @@ window.ENDURO_DATA = {
     {
       "id": "n6",
       "image": "./assets/news/n6.jpg",
+      "images": ["./assets/news/n6.jpg", "./assets/news/n6_2.jpg", "./assets/news/n6_3.jpg"],
       "title": "CFMOTO 450MT и 800MT-X: почему среднекубатурные китайские турэндуро собрали очереди по всему миру",
       "category": "adv_tour",
       "categoryLabel": "Турэндуро",
@@ -659,6 +665,7 @@ window.ENDURO_DATA = {
     {
       "id": "n7",
       "image": "./assets/news/n7.jpg",
+      "images": ["./assets/news/n7.jpg"],
       "title": "Beta RR X-Pro 2025–2026: заниженное седло (−20 мм), усиленная рама и новая вилка ZF SHC",
       "category": "new_bikes",
       "categoryLabel": "Новые байки",
@@ -695,6 +702,7 @@ window.ENDURO_DATA = {
     {
       "id": "n8",
       "image": "./assets/news/n8.jpg",
+      "images": ["./assets/news/n8.jpg", "./assets/news/n8_2.jpg", "./assets/news/n8_3.jpg"],
       "title": "Red Bull Erzbergrodeo 2026 и Romaniacs: Мануэль Леттенбихлер удерживает корону хард-эндуро",
       "category": "tournaments",
       "categoryLabel": "Турниры",
@@ -740,6 +748,7 @@ window.ENDURO_DATA = {
     {
       "id": "n9",
       "image": "./assets/news/n9.webp",
+      "images": ["./assets/news/n9.webp"],
       "title": "Kove 450 Rally и Sherco 300 SE Factory: два подхода к минимальному весу на бездорожье",
       "category": "new_bikes",
       "categoryLabel": "Новые байки",
@@ -776,6 +785,7 @@ window.ENDURO_DATA = {
     {
       "id": "n10",
       "image": "./assets/news/n10.webp",
+      "images": ["./assets/news/n10.webp"],
       "title": "Leatt 5.5 FlexLock и Mitas Terra Force-EF Super Soft: разбор связки для корней и сырого леса",
       "category": "gear_parts",
       "categoryLabel": "Экип и запчасти",
@@ -812,6 +822,7 @@ window.ENDURO_DATA = {
     {
       "id": "n11",
       "image": "./assets/news/n11.jpg",
+      "images": ["./assets/news/n11.jpg"],
       "title": "Серия XEnduro «Буйные есть?» и платформа Enduro Club: как изменилась организация гонок в РФ",
       "category": "ru_scene",
       "categoryLabel": "РФ-сцена",
@@ -848,6 +859,7 @@ window.ENDURO_DATA = {
     {
       "id": "n12",
       "image": "./assets/news/n12.jpg",
+      "images": ["./assets/news/n12.jpg"],
       "title": "Как подготовить багаж и навигацию для турэндуро-рейда: опыт владельцев на БайкПосте",
       "category": "adv_tour",
       "categoryLabel": "Турэндуро",
@@ -2520,7 +2532,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr4", author: "HardRider_RU", rating: 5, time: "Вчера", text: "На мокрых брёвнах и корнях липнет как жвачка, с мягким муссом просто чит-код.", likes: 9 }
       ],
-      similarIds: []
+      similarIds: ["p19"]
     },
     {
       id: "p4",
@@ -2597,7 +2609,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr6", author: "Макс_Дмитров", rating: 5, time: "5 дней назад", text: "Мягкая чашка не давит под наколенником бот, реально спасали связки пару раз.", likes: 4 }
       ],
-      similarIds: ["p6"]
+      similarIds: []
     },
     {
       id: "p6",
@@ -2629,7 +2641,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr7", author: "Юра_EXC", rating: 5, time: "2 дня назад", text: "Выдерживают прилёты в деревья без сдвига, рычаги всегда целые.", likes: 7 }
       ],
-      similarIds: ["p5"]
+      similarIds: []
     },
     {
       id: "p7",
@@ -2668,7 +2680,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr8", author: "Димон_300", rating: 5, time: "3 дня назад", text: "Лучшая лёгкая сальниковая цепь под 300 2T — почти не тянется даже в грязи.", likes: 8 }
       ],
-      similarIds: ["p8"]
+      similarIds: []
     },
     {
       id: "p8",
@@ -2712,7 +2724,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr9", author: "Паша_Gold", rating: 5, time: "Неделю назад", text: "50T для KTM/Husqvarna ходит вдвое дольше алюминия, грязевые канавки работают.", likes: 5 }
       ],
-      similarIds: ["p7"]
+      similarIds: ["p21"]
     },
     {
       id: "p9",
@@ -2750,7 +2762,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr10", author: "Sergey_KTM", rating: 5, time: "4 дня назад", text: "Чистый мощностной клапан при разборе на 80 часах, минимум дыма.", likes: 6 }
       ],
-      similarIds: ["p11"]
+      similarIds: []
     },
     {
       id: "p10",
@@ -2788,7 +2800,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr11", author: "Макс_Дмитров", rating: 5, time: "5 дней назад", text: "В мокром песке держат дольше органики в три раза и не плывут на затяжных спусках.", likes: 4 }
       ],
-      similarIds: ["p12"]
+      similarIds: []
     },
     {
       id: "p11",
@@ -2824,7 +2836,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr12", author: "Андрей_Одинцово", rating: 5, time: "2 дня назад", text: "Держу сразу 3 пропитанных в запасе, шов не расходится после 15 моек.", likes: 3 }
       ],
-      similarIds: ["p9"]
+      similarIds: []
     },
     {
       id: "p12",
@@ -2861,7 +2873,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr13", author: "Юра_EXC", rating: 5, time: "Вчера", text: "Композит гнётся при падении и возвращается обратно, зимой пальцам не так холодно.", likes: 6 }
       ],
-      similarIds: ["p10"]
+      similarIds: []
     },
     {
       id: "p13",
@@ -2892,7 +2904,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr14", author: "KoveRider_MSK", rating: 5, time: "3 дня назад", text: "Идеально встаёт на 450MT и Kove 800X без тяжёлых стальных рамок.", likes: 11 }
       ],
-      similarIds: ["p27", "p28"]
+      similarIds: []
     },
     {
       id: "p14",
@@ -2938,7 +2950,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr15", author: "Сергей_300", rating: 5, time: "5 дней назад", text: "Жёсткие вставки на груди, спине и рёбрах + совместимость с защитой шеи Leatt.", likes: 8 }
       ],
-      similarIds: ["p5", "p1"]
+      similarIds: []
     },
     {
       id: "p15",
@@ -2984,7 +2996,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr16", author: "Антон_250", rating: 5, time: "3 дня назад", text: "Хорошо держат ветки за счёт накладок на костяшках, не рвутся на грипсах.", likes: 6 }
       ],
-      similarIds: ["p14", "p16"]
+      similarIds: []
     },
     {
       id: "p16",
@@ -3023,7 +3035,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr17", author: "Лёха_Sherco", rating: 5, time: "2 дня назад", text: "Толстая литая линза спасает от камней из-под колеса впереди едущего, замена занимает 10 секунд.", likes: 9 }
       ],
-      similarIds: ["p4", "p15"]
+      similarIds: []
     },
     {
       id: "p17",
@@ -3062,7 +3074,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr18", author: "Димон_300", rating: 5, time: "4 дня назад", text: "Скользит по мокрым брёвнам заметно лучше алюминия и не резонирует на высоких оборотах.", likes: 7 }
       ],
-      similarIds: ["p6", "p18"]
+      similarIds: []
     },
     {
       id: "p18",
@@ -3100,7 +3112,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr19", author: "Паша_Gold", rating: 5, time: "Неделю назад", text: "Спасли соты при жёстком боковом падении в камни, не мешают обдуву вентилятором.", likes: 5 }
       ],
-      similarIds: ["p17", "p6"]
+      similarIds: []
     },
     {
       id: "p19",
@@ -3139,7 +3151,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr20", author: "Кроссмен_77", rating: 5, time: "3 дня назад", text: "Идеальный универсал под смешанный грунт Подмосковья, шашка живёт долго.", likes: 8 }
       ],
-      similarIds: ["p3", "p20"]
+      similarIds: ["p3"]
     },
     {
       id: "p20",
@@ -3177,7 +3189,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr21", author: "HardRider_RU", rating: 5, time: "5 дней назад", text: "Забываешь про проколы и пробои обода на камнях, главное — щедро мазать силиконовым гелем.", likes: 10 }
       ],
-      similarIds: ["p19", "p3"]
+      similarIds: []
     },
     {
       id: "p21",
@@ -3216,7 +3228,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr22", author: "Юра_EXC", rating: 5, time: "Неделю назад", text: "Алюминиевая ступица и стальные зубья — ходит в 3 раза дольше алюминия при почти том же весе.", likes: 6 }
       ],
-      similarIds: ["p8", "p7"]
+      similarIds: ["p8"]
     },
     {
       id: "p22",
@@ -3254,7 +3266,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr23", author: "Андрей_Одинцово", rating: 5, time: "2 дня назад", text: "Беру пачками по 5 штук на сезон на FE 350, качество на уровне оригинала.", likes: 5 }
       ],
-      similarIds: ["p11", "p10"]
+      similarIds: []
     },
     {
       id: "p23",
@@ -3285,7 +3297,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr24", author: "Вовка_ЮВАО", rating: 5, time: "3 дня назад", text: "В песке Лыткарино не превращается в наждачную пасту — цепь остаётся сухой снаружи.", likes: 7 }
       ],
-      similarIds: ["p24", "p9"]
+      similarIds: []
     },
     {
       id: "p24",
@@ -3323,7 +3335,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr25", author: "Димон_300", rating: 5, time: "4 дня назад", text: "Густая, липкая, не стекает в короб фильтра и задерживает даже мелкую пыль на грейдерах.", likes: 4 }
       ],
-      similarIds: ["p11", "p23"]
+      similarIds: []
     },
     {
       id: "p25",
@@ -3360,7 +3372,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr26", author: "Sergey_KTM", rating: 5, time: "5 дней назад", text: "Согнуть Twinwall почти невозможно даже при кувырках со склона.", likes: 8 }
       ],
-      similarIds: ["p12", "p6"]
+      similarIds: []
     },
     {
       id: "p26",
@@ -3397,7 +3409,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr27", author: "Димон_300", rating: 5, time: "Вчера", text: "В комплекте все игольчатые, втулки и пыльники — удобно менять за один раз.", likes: 4 }
       ],
-      similarIds: ["p12", "p25"]
+      similarIds: []
     },
     {
       id: "p27",
@@ -3429,7 +3441,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr28", author: "Турэндурист_77", rating: 5, time: "4 дня назад", text: "Камера iPhone пережила 4 000 км грейдеров с вибродемпфером без единого сбоя фокуса.", likes: 9 }
       ],
-      similarIds: ["p13", "p28"]
+      similarIds: []
     },
     {
       id: "p28",
@@ -3467,7 +3479,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr29", author: "Макс_Дмитров", rating: 5, time: "3 дня назад", text: "Не провисает и не цепляется за крыло, вытаскивать байк из канавы в разы удобнее.", likes: 7 }
       ],
-      similarIds: ["p13", "p27"]
+      similarIds: []
     }
   ],
 
@@ -3475,6 +3487,7 @@ window.ENDURO_DATA = {
     {
       "id": "e1",
       "image": "./assets/events/e1.jpg",
+      "images": ["./assets/events/e1.jpg", "./assets/events/e1_2.jpg", "./assets/events/e1_3.jpg"],
       "day": "05",
       "month": "МАЯ",
       "title": "100% Эндуро — Геленджик (Пролог + 3 горных дня)",
@@ -3510,6 +3523,7 @@ window.ENDURO_DATA = {
     {
       "id": "e2",
       "image": "./assets/events/e2.jpg",
+      "images": ["./assets/events/e2.jpg", "./assets/events/e2_2.jpg", "./assets/events/e2_3.jpg"],
       "day": "04",
       "month": "ИЮН",
       "title": "Red Bull Erzbergrodeo — Iron Road Prologue & Hare Scramble",
@@ -3536,6 +3550,7 @@ window.ENDURO_DATA = {
     {
       "id": "e3",
       "image": "./assets/events/e3.jpg",
+      "images": ["./assets/events/e3.jpg"],
       "day": "14",
       "month": "ИЮН",
       "title": "Чемпионат России по эндуро — этап в Шерегеше",
@@ -3562,6 +3577,7 @@ window.ENDURO_DATA = {
     {
       "id": "e4",
       "image": "./assets/events/e4.jpg",
+      "images": ["./assets/events/e4.jpg", "./assets/events/e4_2.jpg", "./assets/events/e4_3.jpg"],
       "day": "18",
       "month": "ИЮН",
       "title": "Кубок XEnduro «Буйные есть?» (Экстрим-эндуро и стадион)",
@@ -3588,6 +3604,7 @@ window.ENDURO_DATA = {
     {
       "id": "e5",
       "image": "./assets/events/e5.jpg",
+      "images": ["./assets/events/e5.jpg", "./assets/events/e5_2.jpg", "./assets/events/e5_3.jpg"],
       "day": "28",
       "month": "ИЮЛ",
       "title": "Red Bull Romaniacs — хард-эндуро ралли в Карпатах",
@@ -3614,6 +3631,7 @@ window.ENDURO_DATA = {
     {
       "id": "e6",
       "image": "./assets/events/e6.jpg",
+      "images": ["./assets/events/e6.jpg"],
       "day": "15",
       "month": "АВГ",
       "title": "«Путь Чапая» — традиционная хард-эндуро гонка в Чебоксарах",
@@ -3640,6 +3658,7 @@ window.ENDURO_DATA = {
     {
       "id": "e7",
       "image": "./assets/events/e7.jpg",
+      "images": ["./assets/events/e7.jpg"],
       "day": "03",
       "month": "ОКТ",
       "title": "Финал Чемпионата России по эндуро (Владикавказ)",
@@ -3666,6 +3685,7 @@ window.ENDURO_DATA = {
     {
       "id": "e8",
       "image": "./assets/events/e8.jpg",
+      "images": ["./assets/events/e8.jpg", "./assets/events/e8_2.jpg", "./assets/events/e8_3.jpg"],
       "day": "07",
       "month": "ОКТ",
       "title": "Sea to Sky — от пляжа Средиземного моря на вершину Олимпоса (2365 м)",
@@ -3692,6 +3712,7 @@ window.ENDURO_DATA = {
     {
       "id": "e9",
       "image": "./assets/events/e9.jpg",
+      "images": ["./assets/events/e9.jpg"],
       "day": "05",
       "month": "ДЕК",
       "title": "Субботний прохват «Дмитровские холмы» (Enduro Trail House)",
@@ -3726,7 +3747,8 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e10",
-      "image": "./assets/events/e10.webp",
+      "image": "./assets/events/e10.jpg",
+      "images": ["./assets/events/e10.jpg"],
       "day": "12",
       "month": "ДЕК",
       "title": "Открытая тренировка и базовый курс в MotoAcademy (Пятницкое ш.)",

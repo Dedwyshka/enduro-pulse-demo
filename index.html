@@ -4,38 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ENDURO.PULSE — Эндуро и Турэндуро Хаб (МСК · РФ · Мир)</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23FF5A1F'/%3E%3Cpath d='M4 17L9.5 7.5L14 13L17 9.5L20 17H4Z' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="description" content="Прокаты эндуро в Подмосковье, сравнение цен в мотомагазинах, календарь прохватов и турниров, новости и форум.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff493e'/%3E%3Cpath d='M6 22l7-12 5 7 3-4 5 9M10 22h12' fill='none' stroke='%2321150f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./assets/vendor/leaflet.css">
   <link rel="stylesheet" href="./styles.css">
-  <script>
-    window.addEventListener("load", function () {
-      setTimeout(function () {
-        var l = document.createElement("link");
-        l.rel = "stylesheet";
-        l.href = "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap";
-        document.head.appendChild(l);
-      }, 0);
-    });
-  </script>
 </head>
 <body>
+  <a class="skip-link" href="#viewRoot">Перейти к содержанию</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mountain" viewBox="0 0 24 24"><path d="M2 19 9 6l5 8 3-4 5 9M6 19h12"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="i-filters" viewBox="0 0 24 24"><path d="M4 7h4m4 0h8M4 12h10m4 0h2M4 17h2m4 0h10"/><circle cx="10" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></symbol>
+  </svg>
+
   <header class="topbar">
     <div class="topbar-inner">
       <button class="brand" data-nav="home" type="button" aria-label="На главную ENDURO.PULSE">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path d="M3 17L9 7L14 13L17 9L21 17H3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="17.5" cy="5.5" r="2" fill="currentColor"/>
-          </svg>
-        </span>
-        <span class="brand-text">
-          <strong>ENDURO.PULSE</strong>
-          <small>МСК · РФ · МИР</small>
-        </span>
+        <span class="brand-mark" aria-hidden="true"><svg class="ui-icon"><use href="#i-mountain"/></svg></span>
+        <span class="brand-text">ENDURO<span>.PULSE</span></span>
       </button>
 
-      <nav class="main-nav" aria-label="Основные разделы">
-        <button class="nav-btn is-active" data-nav="home" type="button">Главная</button>
+      <nav id="sectionNav" class="main-nav" aria-label="Основные разделы">
+        <button class="nav-btn is-active" data-nav="home" type="button" aria-current="page">Главная</button>
         <button class="nav-btn" data-nav="news" type="button">Новости</button>
         <button class="nav-btn" data-nav="rentals" type="button">Прокаты</button>
         <button class="nav-btn" data-nav="shops" type="button">Магазины</button>
@@ -43,13 +36,13 @@
         <button class="nav-btn" data-nav="forum" type="button">Форум</button>
       </nav>
 
-      <label class="search-box" aria-label="Поиск по сайту">
-        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
-          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
-          <path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <input id="globalSearch" type="search" placeholder="Байк, экип, прокат, пост...">
-      </label>
+      <button type="button" id="menuButton" class="menu-toggle" aria-controls="sectionNav" aria-expanded="false">Разделы</button>
+      <form id="globalSearchForm" class="search-box" role="search" aria-label="Поиск по сайту">
+        <button class="search-submit" type="submit" aria-label="Искать по всему сайту" title="Искать по всему сайту">
+          <svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg>
+        </button>
+        <input id="globalSearch" type="search" autocomplete="off" placeholder="Поиск по сайту" aria-label="Поиск по сайту">
+      </form>
 
       <div class="topbar-actions">
         <div class="notif-wrap">
@@ -86,7 +79,7 @@
         </button>
 
         <div class="profile-wrap" id="accountSlot">
-          <button id="authOpenBtn" class="btn btn-primary btn-sm" type="button">Войти / Регистрация</button>
+          <button id="authOpenBtn" class="btn btn-primary btn-sm" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-user"/></svg> Вход</button>
           <button id="profileBtn" class="profile-btn hidden" type="button" aria-expanded="false">
             <span id="topbarAvatar" class="avatar-dot">MR</span>
             <span id="topbarNick" class="profile-label">MotoRider_77</span>
@@ -98,8 +91,13 @@
   </header>
 
   <main class="container">
-    <section id="viewRoot" class="view-root" aria-live="polite"></section>
+    <section id="viewRoot" class="view-root" tabindex="-1"></section>
   </main>
+
+  <footer class="site-footer">
+    <strong>ENDURO.PULSE</strong>
+    <span>Москва, МО и Россия · Эндуро и турэндуро</span>
+  </footer>
 
   <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-shell">

@@ -35,6 +35,7 @@
 
   const state = {
     activeTab: "home",
+    featuredRentalId: "r2",
     searchQuery: "",
     theme: loadSavedTheme(),
     session: loadSession(), // null => guest mode, or { nick }
@@ -51,6 +52,9 @@
     pendingFocusSelector: null,
     expandedNewsId: null,
     openCommentsNewsIds: [],
+    newsPhotoIndex: {},
+    eventPhotoIndex: {},
+    justSwipedAt: 0,
     replyingTo: { newsId: null, commentId: null, author: null },
     favorites: {
       shops: ["p1"],
@@ -87,6 +91,7 @@
       onlyFresh: false
     },
     rentalsMobileView: "list",
+    rentalsFiltersOpen: false,
     rentalsMapMode: "yandex", // "yandex" | "schema"
     focusedRentalId: null,
     selectedRentalId: null,
@@ -314,6 +319,36 @@
     } catch (_) {
       // ignore
     }
+    sanitizeUserData();
+  }
+
+  function getValidFavorites() {
+    const shopIds = new Set(DATA.products.map((p) => p.id));
+    const eventIds = new Set(DATA.events.map((e) => e.id));
+    const rentalIds = new Set(DATA.rentals.map((r) => r.id));
+    const uniqValid = (arr, validSet) =>
+      Array.from(new Set(Array.isArray(arr) ? arr : [])).filter((id) => validSet.has(id));
+    return {
+      shops: uniqValid(state.favorites && state.favorites.shops, shopIds),
+      events: uniqValid(state.favorites && state.favorites.events, eventIds),
+      rentals: uniqValid(state.favorites && state.favorites.rentals, rentalIds)
+    };
+  }
+
+  function sanitizeUserData() {
+    state.favorites = getValidFavorites();
+    const newsIds = new Set(DATA.news.map((n) => n.id));
+    const forumIds = new Set(DATA.forumPosts.map((fp) => fp.id));
+    const validComments = new Set();
+    DATA.news.forEach((n) => {
+      (n.comments || []).forEach((c) => validComments.add(`${n.id}:${c.id}`));
+    });
+    const productIds = new Set(DATA.products.map((p) => p.id));
+
+    state.likedNewsIds = Array.from(new Set(state.likedNewsIds || [])).filter((id) => newsIds.has(id));
+    state.likedCommentKeys = Array.from(new Set(state.likedCommentKeys || [])).filter((k) => validComments.has(k));
+    state.likedForumPostIds = Array.from(new Set(state.likedForumPostIds || [])).filter((id) => forumIds.has(id));
+    state.wishlist = (state.wishlist || []).filter((w) => w && productIds.has(w.productId));
   }
 
   function saveUserData() {
@@ -943,7 +978,10 @@
     }
 
     document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.nav === state.activeTab);
+      const active = btn.dataset.nav === state.activeTab;
+      btn.classList.toggle("is-active", active);
+      if (active) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
     });
 
     renderActiveView();
@@ -955,20 +993,17 @@
         flashElement(document.querySelector(sel));
       });
     } else if (route === "news" && sub) {
-      const card = viewRoot.querySelector(`[data-news-id="${CSS.escape(sub)}"]`);
-      if (card && typeof card.scrollIntoView === "function") {
-        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      requestAnimationFrame(() => {
+        flashElement(viewRoot.querySelector(`[data-news-id="${CSS.escape(sub)}"]`));
+      });
     } else if (route === "events" && sub) {
-      const ev = viewRoot.querySelector(`[data-event-id="${CSS.escape(sub)}"]`);
-      if (ev && typeof ev.scrollIntoView === "function") {
-        ev.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      requestAnimationFrame(() => {
+        flashElement(viewRoot.querySelector(`[data-event-id="${CSS.escape(sub)}"]`));
+      });
     } else if (route === "forum" && sub) {
-      const fp = viewRoot.querySelector(`[data-forum-id="${CSS.escape(sub)}"]`);
-      if (fp && typeof fp.scrollIntoView === "function") {
-        fp.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      requestAnimationFrame(() => {
+        flashElement(viewRoot.querySelector(`[data-forum-id="${CSS.escape(sub)}"]`));
+      });
     }
   }
 
@@ -1086,11 +1121,21 @@
   }
 
   function getTotalLikesCount() {
-    return state.likedNewsIds.length + state.likedCommentKeys.length + state.likedForumPostIds.length;
+    const newsIds = new Set(DATA.news.map((n) => n.id));
+    const forumIds = new Set(DATA.forumPosts.map((fp) => fp.id));
+    const validComments = new Set();
+    DATA.news.forEach((n) => {
+      (n.comments || []).forEach((c) => validComments.add(`${n.id}:${c.id}`));
+    });
+    const newsCount = state.likedNewsIds.filter((id) => newsIds.has(id)).length;
+    const commentCount = state.likedCommentKeys.filter((k) => validComments.has(k)).length;
+    const forumCount = state.likedForumPostIds.filter((id) => forumIds.has(id)).length;
+    return newsCount + commentCount + forumCount;
   }
 
   function getTotalFavoritesCount() {
-    return state.favorites.shops.length + state.favorites.events.length + state.favorites.rentals.length;
+    const vf = getValidFavorites();
+    return vf.shops.length + vf.events.length + vf.rentals.length;
   }
 
   function renderLkPanel() {
@@ -1110,9 +1155,10 @@
     });
     const likedForum = DATA.forumPosts.filter((fp) => state.likedForumPostIds.includes(fp.id));
 
-    const favShops = DATA.products.filter((p) => state.favorites.shops.includes(p.id));
-    const favEvents = DATA.events.filter((e) => state.favorites.events.includes(e.id));
-    const favRentals = DATA.rentals.filter((r) => state.favorites.rentals.includes(r.id));
+    const vf = getValidFavorites();
+    const favShops = DATA.products.filter((p) => vf.shops.includes(p.id));
+    const favEvents = DATA.events.filter((e) => vf.events.includes(e.id));
+    const favRentals = DATA.rentals.filter((r) => vf.rentals.includes(r.id));
 
     let bodyHtml = "";
     if (state.lkTab === "favorites") {
@@ -1227,7 +1273,7 @@
                       <div style="font-size:11px; color:var(--text-muted);">${esc(item.newsTitle)}</div>
                     </div>
                     <div style="display:flex; gap:6px; flex-shrink:0;">
-                      <button class="btn btn-sm" type="button" data-jump-news="${esc(item.newsId)}">К ветке</button>
+                      <button class="btn btn-sm" type="button" data-jump-news="${esc(item.newsId)}" data-open-comments="1">К ветке</button>
                       <button class="btn btn-sm" type="button" data-like-comment="${esc(item.key)}">✕</button>
                     </div>
                   </div>
@@ -1310,249 +1356,278 @@
     `;
   }
 
-  // View 1: Главная + Пульс дня
-  function renderHomeView() {
-    const q = state.searchQuery;
-    const topNews = DATA.news.filter((n) => matchesQuery([n.title, n.categoryLabel, n.region, ...(n.summary || [])], q));
-    const freshRentals = DATA.rentals.filter((r) => r.freshUpdate && matchesQuery([r.name, r.district, r.freshUpdate.text, ...r.fleet], q));
+  // View 1: Главная — Roadbook Cover + Editorial & Scrollable Pulse Lists
+  const HOME_SECTIONS = ["Прокаты", "Магазины", "Прохваты и турниры", "Новости", "Форум"];
 
-    const priceDrops = [];
-    DATA.products.forEach((p) => {
-      p.variants.forEach((v, vIdx) => {
-        v.offers.forEach((o) => {
-          if (o.oldPrice && o.oldPrice > o.price && matchesQuery([p.name, p.brand, v.label, o.store], q)) {
-            priceDrops.push({
-              productId: p.id,
-              variantIdx: vIdx,
-              productName: p.name,
-              variantLabel: v.label,
-              store: o.store,
-              price: o.price,
-              oldPrice: o.oldPrice
-            });
-          }
-        });
-      });
-    });
+  function uiIcon(name) {
+    return `<svg class="ui-icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  }
 
-    const upcomingEvents = DATA.events.filter((e) => matchesQuery([e.title, e.type, e.levelLabel, e.location, e.sourceName], q));
-    const hotThreads = DATA.forumPosts.filter((fp) => matchesQuery([fp.author, fp.tag, fp.text], q));
-    const totalMatches = topNews.length + freshRentals.length + priceDrops.length + upcomingEvents.length + hotThreads.length;
-
-    const hubTiles = [
-      {
-        nav: "news",
-        title: "Новости",
-        count: `${DATA.news.length} материалов`,
-        desc: "Новые байки, экип и турниры РФ"
-      },
-      {
-        nav: "rentals",
-        title: "Прокаты МО",
-        count: `${DATA.rentals.length} точек`,
-        desc: "Интерактивная карта и свежий парк"
-      },
-      {
-        nav: "shops",
-        title: "Магазины",
-        count: `${DATA.products.length} моделей`,
-        desc: "Сравнение цен по размерам и наличию"
-      },
-      {
-        nav: "events",
-        title: "Прохваты и турниры",
-        count: `${DATA.events.length} событий`,
-        desc: "Выезды МО, турниры РФ и каналы"
-      },
-      {
-        nav: "forum",
-        title: "Форум",
-        count: `${DATA.forumPosts.length} тем`,
-        desc: "Отчёты, маршруты и техвопросы"
-      }
+  function renderHomeSearch(query) {
+    const groups = [
+      DATA.rentals
+        .filter((r) => matchesQuery([r.name, r.district, r.address, ...r.fleet, ...r.classLabels], query))
+        .map((r) => ({ title: r.name, detail: r.district, action: "data-open-rental", id: r.id })),
+      DATA.products
+        .filter((p) =>
+          matchesQuery(
+            [p.name, p.brand, p.categoryLabel, ...p.variants.map((v) => v.label), ...p.variants.flatMap((v) => v.offers.map((o) => o.store))],
+            query
+          )
+        )
+        .map((p) => ({ title: p.name, detail: p.categoryLabel, action: "data-open-shop-product", id: p.id })),
+      DATA.events
+        .filter((ev) => matchesQuery([ev.title, ev.type, ev.levelLabel, ev.location, ev.sourceName], query))
+        .map((ev) => ({ title: ev.title, detail: ev.location, action: "data-lk-open-event", id: ev.id })),
+      DATA.news
+        .filter((n) => matchesQuery([n.title, n.categoryLabel, n.region, ...(n.summary || []), ...(n.fullText || [])], query))
+        .map((n) => ({ title: n.title, detail: n.categoryLabel, action: "data-jump-news", id: n.id })),
+      DATA.forumPosts
+        .filter((p) => matchesQuery([p.author, p.tag, p.text, ...(p.replies || []).map((r) => r.text)], query))
+        .map((p) => ({ title: p.text, detail: p.author, action: "data-jump-forum", id: p.id }))
     ];
+    const count = groups.reduce((total, group) => total + group.length, 0);
 
     return `
-      <section class="home-hero">
-        <div class="home-hero-top">
-          <div>
-            <h1>ENDURO.PULSE — всё по эндуро и турэндуро в РФ и МО</h1>
-            <p>Свежие завозы в прокатах Подмосковья, сравнение цен в мотомагазинах, новости сцены и выезды выходного дня.</p>
-          </div>
-          <span class="pill pill-accent mono">МОСКВА И МО · ${DATA.channels.length} КАНАЛОВ</span>
-        </div>
-        <div class="hub-grid">
-          ${hubTiles
-            .map(
-              (t) => `
-            <button class="hub-tile" type="button" data-nav-jump="${esc(t.nav)}">
-              <span class="hub-tile-top">
-                <strong>${esc(t.title)}</strong>
-                <span class="pill pill-neutral mono">${esc(t.count)}</span>
-              </span>
-              <span class="hub-desc">${esc(t.desc)}</span>
-            </button>
-          `
-            )
-            .join("")}
-        </div>
-      </section>
-
-      <div class="section-head" style="margin-bottom:12px;">
-        <div>
-          <h2 style="margin:0; font-size:21px; font-weight:800; letter-spacing:-0.01em;">Пульс дня</h2>
-          <p class="section-sub">Главное за последние сутки: сводка новостей, свежий парк, падение цен и ближайшие старты.</p>
-        </div>
-        <span class="pill pill-neutral mono">ОБНОВЛЕНО СЕГОДНЯ</span>
+      <div class="section-head">
+        <div><h1>Поиск по сайту</h1><p class="section-sub" role="status">Найдено: ${count}</p></div>
+        <button class="btn" type="button" data-action="reset-filters">Очистить поиск</button>
       </div>
-
       ${
-        totalMatches === 0
-          ? renderEmptyState("По вашему запросу ничего не найдено", "Попробуйте другое слово или сбросьте поиск.")
-          : `
-      <div class="pulse-grid">
-        <article class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Топ-новости</h2>
-            <button class="link-btn" type="button" data-nav-jump="news">Все новости →</button>
-          </div>
-          <div class="pulse-list">
-            ${
-              topNews.length === 0
-                ? `<p style="margin:6px 0; color:var(--text-muted); font-size:13px;">Нет совпадений в новостях</p>`
-                : topNews
-                    .map(
-                      (n) => `
-                  <button class="pulse-row" type="button" data-jump-news="${esc(n.id)}">
-                    <span class="pulse-row-main">
-                      <span class="pulse-row-title">${esc(n.title)}</span>
-                      <span class="pulse-row-sub">${esc(n.categoryLabel)} · ${esc(n.published)} · ♥ ${n.likes}</span>
-                    </span>
-                    <span class="pill pill-neutral">${esc(n.region)}</span>
-                  </button>
-                `
-                    )
-                    .join("")
-            }
-          </div>
-        </article>
-
-        <article class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Свежие завозы в прокатах</h2>
-            <button class="link-btn" type="button" data-nav-jump="rentals">Карта →</button>
-          </div>
-          <div class="pulse-list">
-            ${
-              freshRentals.length === 0
-                ? `<p style="margin:6px 0; color:var(--text-muted); font-size:13px;">Нет совпадений в обновлениях прокатов</p>`
-                : freshRentals
-                    .map(
-                      (r) => `
-                  <button class="pulse-row" type="button" data-open-rental="${esc(r.id)}">
-                    <span class="pulse-row-main">
-                      <span class="pulse-row-title">${esc(r.name)}</span>
-                      <span class="pulse-row-sub">${esc(r.freshUpdate.text)}</span>
-                    </span>
-                    <span class="pill pill-accent">${esc(r.freshUpdate.date)}</span>
-                  </button>
-                `
-                    )
-                    .join("")
-            }
-          </div>
-        </article>
-
-        <article class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Снижения цен в магазинах</h2>
-            <button class="link-btn" type="button" data-nav-jump="shops">Все товары →</button>
-          </div>
-          <div class="pulse-list">
-            ${
-              priceDrops.length === 0
-                ? `<p style="margin:6px 0; color:var(--text-muted); font-size:13px;">Нет совпадений по скидкам</p>`
-                : priceDrops
-                    .map(
-                      (d) => `
-                  <button class="pulse-row" type="button" data-open-shop-product="${esc(d.productId)}" data-variant-idx="${d.variantIdx}">
-                    <span class="pulse-row-main">
-                      <span class="pulse-row-title">${esc(d.productName)} (${esc(d.variantLabel)})</span>
-                      <span class="pulse-row-sub">${esc(d.store)} · было <span class="price-num">${formatPrice(d.oldPrice)}</span></span>
-                    </span>
-                    <span class="pill pill-ok price-num">${formatPrice(d.price)}</span>
-                  </button>
-                `
-                    )
-                    .join("")
-            }
-          </div>
-        </article>
-
-        <article class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Ближайшие выезды и турниры</h2>
-            <button class="link-btn" type="button" data-nav-jump="events">Календарь →</button>
-          </div>
-          <div class="pulse-list">
-            ${
-              upcomingEvents.length === 0
-                ? `<p style="margin:6px 0; color:var(--text-muted); font-size:13px;">Нет совпадений в календаре</p>`
-                : upcomingEvents
-                    .map(
-                      (ev) => `
-                  <button class="pulse-row" type="button" data-lk-open-event="${esc(ev.id)}">
-                    <span class="pulse-row-main">
-                      <span class="pulse-row-title">${esc(ev.title)}</span>
-                      <span class="pulse-row-sub">${esc(ev.location)} · ${esc(ev.sourceName)}</span>
-                    </span>
-                    <span class="pill pill-warn mono">${esc(ev.day)} ${esc(ev.month)}</span>
-                  </button>
-                `
-                    )
-                    .join("")
-            }
-          </div>
-        </article>
-      </div>
-
-      <section class="panel forum-pulse-strip">
-        <div class="panel-head">
-          <h2 class="panel-title">Обсуждают на форуме</h2>
-          <button class="link-btn" type="button" data-nav-jump="forum">Весь форум →</button>
-        </div>
-        <div class="forum-pulse-grid">
-          ${
-            hotThreads.length === 0
-              ? `<p style="margin:6px 0; color:var(--text-muted); font-size:13px;">Нет совпадений на форуме</p>`
-              : hotThreads
-                  .slice(0, 6)
-                  .map(
-                    (fp) => `
-                <button class="forum-pulse-card" type="button" data-jump-forum="${esc(fp.id)}">
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; width:100%;">
-                    <span class="pill pill-accent">${esc(fp.tag)}</span>
-                    <span class="mono" style="font-size:11px; color:var(--text-muted);">${esc(fp.time)} · 💬 ${(fp.replies || []).length}</span>
-                  </div>
-                  <div style="font-size:13px; font-weight:600; color:var(--text-primary); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
-                    ${esc(fp.text)}
-                  </div>
-                  <div style="font-size:11.5px; color:var(--text-muted);">
-                    ${esc(fp.author)} · ♥ ${fp.likes}
-                  </div>
-                </button>
-              `
-                  )
-                  .join("")
-          }
-        </div>
-      </section>
-      `
+        count
+          ? `<div class="home-secondary-grid">
+        ${groups
+          .map((group, index) =>
+            group.length
+              ? `
+          <section class="panel home-list-panel">
+            <div class="panel-head"><h2 class="panel-title">${HOME_SECTIONS[index]}</h2></div>
+            <div class="home-secondary-scroll">${group.map(renderHomeRow).join("")}</div>
+          </section>`
+              : ""
+          )
+          .join("")}
+      </div>`
+          : renderEmptyState("Ничего не найдено", "Попробуйте название мотоцикла, магазина или населённого пункта.")
       }
     `;
   }
 
-  // View 2: News (VK-style vertical posts + Accordion + Compressed Image)
+  function renderHomeRow({ title, detail, action, id, aside = "" }) {
+    return `
+      <button class="home-row" type="button" ${action}="${esc(id)}">
+        ${aside}
+        <span class="home-row-copy"><strong>${esc(title)}</strong><small>${esc(detail)}</small></span>
+        ${uiIcon("chevron")}
+      </button>`;
+  }
+
+  const coverLocations = [
+    { id: "r2", city: "Истра" },
+    { id: "r4", city: "Домодедово" },
+    { id: "r12", city: "Звенигород" }
+  ];
+
+  function renderCoverCaption() {
+    const rental = DATA.rentals.find((item) => item.id === state.featuredRentalId) || DATA.rentals[0];
+    if (!rental) return "";
+    return `
+      <button class="cover-caption" type="button" data-open-rental="${esc(rental.id)}">
+        <span><strong>${esc(rental.name)}</strong><small>${esc(rental.district)}</small></span>
+        <span class="cover-price">от ${esc(formatPrice(rental.minPrice))}<u>Цены и отзывы</u></span>
+      </button>`;
+  }
+
+  function renderHomeView() {
+    const query = state.searchQuery.trim();
+    if (query) return renderHomeSearch(query);
+
+    const [leadNews, ...otherNews] = DATA.news;
+    const events = DATA.events.slice(0, 6);
+    const rentals = DATA.rentals.filter((r) => r.freshUpdate).slice(0, 6);
+    const products = DATA.products.slice(0, 6);
+    const discussions = DATA.forumPosts.slice(0, 6);
+
+    return `
+      <section class="roadbook" aria-labelledby="heroTitle">
+        <div class="cover-intro">
+          <p class="cover-region">${uiIcon("pin")} Московская область</p>
+          <h1 id="heroTitle">Где катать <br>эндуро?</h1>
+          <div class="cover-bottom">
+            <p>Мотопрокаты Подмосковья, сравнение цен в магазинах, новости сцены и календарь прохватов.</p>
+            <div class="cover-actions">
+              <button class="btn" type="button" data-nav-jump="rentals">Найти прокат</button>
+              <button class="link-btn" type="button" data-nav-jump="events">Прохваты и турниры</button>
+            </div>
+          </div>
+        </div>
+        <div class="cover-locations">
+          <div class="cover-photo" id="coverLocation">
+            ${coverLocations
+              .map(({ id }) => {
+                const rental = DATA.rentals.find((item) => item.id === id);
+                if (!rental) return "";
+                const selected = id === state.featuredRentalId;
+                return `<img class="location-image${selected ? " is-current" : ""}" data-location-image="${esc(id)}" src="${esc(rental.photo)}" alt="" width="900" height="600" fetchpriority="${selected ? "high" : "low"}">`;
+              })
+              .join("")}
+            <div class="location-details" aria-live="polite">${renderCoverCaption()}</div>
+          </div>
+          <div class="location-picker" role="group" aria-label="Выберите направление">
+            ${coverLocations
+              .map(
+                ({ id, city }) =>
+                  `<button type="button" aria-controls="coverLocation" aria-pressed="${state.featuredRentalId === id}" data-cover-location="${esc(id)}">${esc(city)}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+      </section>
+
+      <div class="home-editorial-grid">
+        <section aria-labelledby="homeNewsTitle">
+          <div class="home-section-head">
+            <h2 id="homeNewsTitle" class="home-section-title">Новости</h2>
+            <button class="link-btn" type="button" data-nav-jump="news">Все новости</button>
+          </div>
+          ${
+            leadNews
+              ? `<button class="home-news-feature" type="button" data-jump-news="${esc(leadNews.id)}">
+            <img src="${esc(leadNews.image)}" alt="" loading="lazy" decoding="async">
+            <span class="home-news-copy">
+              <small>${esc(leadNews.categoryLabel)} · ${esc(leadNews.published)}</small>
+              <strong>${esc(leadNews.title)}</strong>
+            </span>
+          </button>`
+              : ""
+          }
+          <div class="home-list-panel home-news-list">
+            ${otherNews
+              .slice(0, 3)
+              .map((n) => renderHomeRow({ title: n.title, detail: `${n.categoryLabel} · ${n.published}`, action: "data-jump-news", id: n.id }))
+              .join("")}
+          </div>
+        </section>
+
+        <section aria-labelledby="homeEventsTitle">
+          <div class="home-section-head">
+            <h2 id="homeEventsTitle" class="home-section-title">Прохваты и турниры</h2>
+            <button class="link-btn" type="button" data-nav-jump="events">Календарь</button>
+          </div>
+          <div class="home-list-panel home-events-list">
+            ${events
+              .map((ev) =>
+                renderHomeRow({
+                  title: ev.title,
+                  detail: ev.location,
+                  action: "data-lk-open-event",
+                  id: ev.id,
+                  aside: `<span class="home-date"><strong>${esc(ev.day)}</strong><small>${esc(ev.month)}</small></span>`
+                })
+              )
+              .join("")}
+          </div>
+        </section>
+      </div>
+
+      <div class="home-secondary-grid">
+        <section class="home-list-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Обновления прокатов</h2>
+            <button class="link-btn" type="button" data-nav-jump="rentals">Карта</button>
+          </div>
+          <div class="home-secondary-scroll">
+            ${rentals
+              .map((r) => renderHomeRow({ title: r.name, detail: r.freshUpdate.text, action: "data-open-rental", id: r.id }))
+              .join("")}
+          </div>
+        </section>
+        <section class="home-list-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Магазины</h2>
+            <button class="link-btn" type="button" data-nav-jump="shops">Каталог</button>
+          </div>
+          <div class="home-secondary-scroll">
+            ${products
+              .map((p) => renderHomeRow({ title: p.name, detail: p.categoryLabel, action: "data-open-shop-product", id: p.id }))
+              .join("")}
+          </div>
+        </section>
+        <section class="home-list-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Форум</h2>
+            <button class="link-btn" type="button" data-nav-jump="forum">На форум</button>
+          </div>
+          <div class="home-secondary-scroll">
+            ${discussions
+              .map((p) => renderHomeRow({ title: p.text, detail: `${p.author} · ${p.tag}`, action: "data-jump-forum", id: p.id }))
+              .join("")}
+          </div>
+        </section>
+      </div>`;
+  }
+
+  // Multi-photo Media Carousel Helpers
+  function getEntityImages(entity) {
+    if (!entity) return [];
+    if (Array.isArray(entity.images) && entity.images.length > 0) {
+      return entity.images.filter(Boolean);
+    }
+    return entity.image ? [entity.image] : [];
+  }
+
+  function renderEntityCarousel(kind, entity, imgClass, fallbackHtml, fallbackAttr) {
+    const imgs = getEntityImages(entity);
+    if (imgs.length === 0) return fallbackHtml;
+    const indexMap = kind === "news" ? state.newsPhotoIndex : state.eventPhotoIndex;
+    const rawIdx = Number(indexMap[entity.id] || 0);
+    const curIdx = ((rawIdx % imgs.length) + imgs.length) % imgs.length;
+    const curSrc = imgs[curIdx];
+    const imgTag = `<img class="${imgClass}" src="${esc(curSrc)}" alt="${esc(entity.title)}" loading="lazy" decoding="async" ${fallbackAttr}>`;
+    if (imgs.length === 1) return imgTag;
+    return `
+      ${imgTag}
+      <button class="media-nav-btn is-prev" type="button" data-slide-kind="${esc(kind)}" data-slide-id="${esc(entity.id)}" data-slide-dir="-1" aria-label="Предыдущее фото">‹</button>
+      <button class="media-nav-btn is-next" type="button" data-slide-kind="${esc(kind)}" data-slide-id="${esc(entity.id)}" data-slide-dir="1" aria-label="Следующее фото">›</button>
+      <div class="media-dots" role="tablist" aria-label="Фотографии">
+        ${imgs
+          .map(
+            (_, idx) => `
+          <button class="media-dot ${idx === curIdx ? "is-active" : ""}" type="button" data-slide-kind="${esc(kind)}" data-slide-id="${esc(entity.id)}" data-slide-to="${idx}" aria-label="Фото ${idx + 1} из ${imgs.length}"></button>
+        `
+          )
+          .join("")}
+      </div>
+      <span class="media-counter mono">${curIdx + 1} / ${imgs.length}</span>
+    `;
+  }
+
+  function stepEntitySlide(kind, id, dir, exactIdx) {
+    const list = kind === "news" ? DATA.news : DATA.events;
+    const entity = list.find((x) => x.id === id);
+    const imgs = getEntityImages(entity);
+    if (imgs.length <= 1) return;
+    const indexMap = kind === "news" ? state.newsPhotoIndex : state.eventPhotoIndex;
+    const cur = Number(indexMap[id] || 0);
+    const nextIdx =
+      typeof exactIdx === "number" && Number.isFinite(exactIdx)
+        ? ((exactIdx % imgs.length) + imgs.length) % imgs.length
+        : (((cur + Number(dir || 1)) % imgs.length) + imgs.length) % imgs.length;
+    indexMap[id] = nextIdx;
+
+    const cardSel = kind === "news" ? `[data-news-id="${CSS.escape(id)}"]` : `[data-event-id="${CSS.escape(id)}"]`;
+    const card = viewRoot.querySelector(cardSel);
+    if (!card) return;
+    const imgEl = card.querySelector(kind === "news" ? ".news-photo" : ".event-cover-photo");
+    if (imgEl) imgEl.src = imgs[nextIdx];
+    card.querySelectorAll(".media-dot").forEach((dot, dIdx) => {
+      dot.classList.toggle("is-active", dIdx === nextIdx);
+    });
+    const counterEl = card.querySelector(".media-counter");
+    if (counterEl) counterEl.textContent = `${nextIdx + 1} / ${imgs.length}`;
+  }
+
+  // View 2: News (VK-style vertical posts + Accordion + Multi-photo Carousel)
   function renderNewsView() {
     const chips = [
       { id: "all", label: "Все" },
@@ -1616,24 +1691,20 @@
             return `
             <article class="news-card-feed ${isExpanded ? "is-expanded" : ""}" data-news-id="${esc(n.id)}">
               <div class="news-vk-head">
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <span class="pill pill-accent">${esc(n.categoryLabel)}</span>
-                  <span class="pill pill-neutral">${esc(n.region)}</span>
-                </div>
+                <div class="news-kicker">${esc(n.categoryLabel)} <span>· ${esc(n.region)}</span></div>
                 <div class="news-meta">
                   <span>${esc(n.published)}</span>
-                  <span>Источников: ${n.clusterCount}</span>
                 </div>
               </div>
 
               <div class="news-vk-body">
                 <h2 class="news-title" data-toggle-news-expand="${esc(n.id)}">${esc(n.title)}</h2>
-                <ul class="news-excerpt-list">
-                  ${n.summary.map((bullet) => `<li>${esc(bullet)}</li>`).join("")}
-                </ul>
                 ${
                   isExpanded
                     ? `
+                  <ul class="news-excerpt-list">
+                    ${n.summary.map((bullet) => `<li>${esc(bullet)}</li>`).join("")}
+                  </ul>
                   <div class="news-expanded-panel">
                     ${(n.fullText || []).map((para) => `<p>${esc(para)}</p>`).join("")}
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding-top:4px;">
@@ -1646,16 +1717,15 @@
                     </div>
                   </div>
                 `
-                    : `<div><button class="link-btn" type="button" data-toggle-news-expand="${esc(n.id)}">Читать полностью →</button></div>`
+                    : `
+                  <p class="news-excerpt">${esc(n.summary[0] || "")}</p>
+                  <div><button class="link-btn" type="button" data-toggle-news-expand="${esc(n.id)}">Читать полностью</button></div>
+                `
                 }
               </div>
 
-              <div class="news-vk-media" data-toggle-news-expand="${esc(n.id)}" role="button" tabindex="0" aria-label="Открыть или свернуть новость ${esc(n.title)}">
-                ${
-                  n.image
-                    ? `<img class="news-photo" src="${esc(n.image)}" alt="${esc(n.title)}" loading="lazy" decoding="async" data-fallback-news="${esc(n.id)}">`
-                    : renderMotifSvg(n.motif, n.accent)
-                }
+              <div class="news-vk-media" data-toggle-news-expand="${esc(n.id)}" data-swipe-kind="news" data-swipe-id="${esc(n.id)}" role="button" tabindex="0" aria-label="Открыть или свернуть новость ${esc(n.title)}">
+                ${renderEntityCarousel("news", n, "news-photo", renderMotifSvg(n.motif, n.accent), `data-fallback-news="${esc(n.id)}"`)}
               </div>
 
               <div class="news-actions-bar">
@@ -1877,6 +1947,8 @@
     const districts = Array.from(new Set(DATA.rentals.map((r) => r.district)));
     const filtered = getFilteredRentals();
     const f = state.rentalsFilter;
+    const filterCount = [f.district !== "all", f.bikeClass !== "all", f.maxBudget !== "all", f.onlyGear, f.onlyGuide, f.onlyFresh]
+      .filter(Boolean).length;
 
     if (state.selectedRentalId && !filtered.some((r) => r.id === state.selectedRentalId)) {
       state.selectedRentalId = null;
@@ -1889,15 +1961,25 @@
     const { widgetUrl, externalUrl } = buildYandexMapUrls(filtered, focusedRental);
 
     return `
-      <div class="section-head">
+      <div class="section-head rentals-heading">
         <div>
           <h1>Прокаты эндуро</h1>
           <p class="section-sub">Карта баз Москвы и МО, фото локаций, актуальные завозы техники и реальные фото байков при наведении.</p>
         </div>
-        <span class="pill pill-neutral mono">НАЙДЕНО БАЗ: ${filtered.length}</span>
+        <span class="pill pill-neutral mono rentals-total" role="status">НАЙДЕНО БАЗ: ${filtered.length}</span>
       </div>
 
-      <div class="rentals-toolbar">
+      <div class="rentals-mobile-controls">
+        <div class="mobile-view-switch" aria-label="Вид результатов" role="group">
+          <button class="btn" type="button" data-rentals-mobile="list" aria-pressed="${state.rentalsMobileView === "list" || filtered.length === 0}">Список (${filtered.length})</button>
+          <button class="btn" type="button" data-rentals-mobile="map" aria-pressed="${state.rentalsMobileView === "map" && filtered.length > 0}" ${filtered.length === 0 ? "disabled" : ""}>${uiIcon("pin")} Карта</button>
+        </div>
+        <button class="btn" type="button" data-toggle-rental-filters="1" aria-controls="rentalFilters" aria-expanded="${state.rentalsFiltersOpen}">
+          ${uiIcon("filters")} Фильтры${filterCount ? ` (${filterCount})` : ""}
+        </button>
+      </div>
+
+      <div id="rentalFilters" class="rentals-toolbar ${state.rentalsFiltersOpen ? "is-open" : ""}">
         <div class="field">
           <label for="rentalDistrict">Направление</label>
           <select id="rentalDistrict">
@@ -1924,6 +2006,8 @@
             <option value="4000" ${f.maxBudget === "4000" ? "selected" : ""}>до 4 000 ₽</option>
             <option value="5000" ${f.maxBudget === "5000" ? "selected" : ""}>до 5 000 ₽</option>
             <option value="6000" ${f.maxBudget === "6000" ? "selected" : ""}>до 6 000 ₽</option>
+            <option value="8000" ${f.maxBudget === "8000" ? "selected" : ""}>до 8 000 ₽</option>
+            <option value="12000" ${f.maxBudget === "12000" ? "selected" : ""}>до 12 000 ₽</option>
           </select>
         </div>
 
@@ -1947,11 +2031,6 @@
         filtered.length === 0
           ? renderEmptyState("Подходящих прокатов не найдено", "Ослабьте фильтры по бюджету, направлению или свежести завоза.")
           : `
-      <div class="mobile-view-switch">
-        <button class="btn ${state.rentalsMobileView === "list" ? "btn-primary" : ""}" type="button" data-rentals-mobile="list">Список (${filtered.length})</button>
-        <button class="btn ${state.rentalsMobileView === "map" ? "btn-primary" : ""}" type="button" data-rentals-mobile="map">Карта</button>
-      </div>
-
       <div class="rentals-split">
         <div class="rentals-list ${state.rentalsMobileView === "map" ? "mobile-hidden" : ""}">
           ${filtered
@@ -2304,21 +2383,12 @@
       const imgs = Array.isArray(activeProduct.images) ? activeProduct.images.filter(Boolean) : [];
       const hasPhotos = imgs.length > 0;
       const galleryItems = hasPhotos
-        ? imgs.length >= 2
-          ? imgs.map((src, idx) => ({
-              label: idx === 0 ? "Общий вид" : idx === 1 ? "Другой ракурс" : `Фото ${idx + 1}`,
-              photoIdx: idx,
-              zoom: false,
-              view: "side"
-            }))
-          : [
-              { label: "Общий вид", photoIdx: 0, zoom: false, view: "side" },
-              { label: "Крупный план", photoIdx: 0, zoom: true, view: "detail" }
-            ]
-        : (activeProduct.gallery || [{ label: "Общий вид", view: "side" }]).map((g, idx) => ({
-            label: g.label,
+        ? imgs.map((src, idx) => ({
             photoIdx: idx,
-            zoom: false,
+            view: "side"
+          }))
+        : (activeProduct.gallery || [{ view: "side" }]).map((g, idx) => ({
+            photoIdx: idx,
             view: g.view
           }));
 
@@ -2326,103 +2396,134 @@
       const curGalleryItem = galleryItems[safeGalleryIdx];
 
       let bestInStockPrice = Infinity;
+      let bestOffer = null;
+      let inStockCount = 0;
+      const totalOffersCount = activeVariant ? activeVariant.offers.length : 0;
       if (activeVariant) {
         activeVariant.offers.forEach((o) => {
-          if (o.inStock && o.price < bestInStockPrice) bestInStockPrice = o.price;
+          if (o.inStock) {
+            inStockCount += 1;
+            if (o.price < bestInStockPrice) {
+              bestInStockPrice = o.price;
+              bestOffer = o;
+            }
+          }
         });
       }
+      const bestDropPct =
+        bestOffer && bestOffer.oldPrice && bestOffer.oldPrice > bestOffer.price
+          ? Math.round(((bestOffer.oldPrice - bestOffer.price) / bestOffer.oldPrice) * 100)
+          : 0;
 
       const similarProducts = (activeProduct.similarIds || [])
         .map((sid) => DATA.products.find((p) => p.id === sid))
         .filter(Boolean);
-      const categorySiblings = DATA.products.filter((p) => p.category === activeProduct.category && p.id !== activeProduct.id);
+      const curPhotoSrc = hasPhotos ? imgs[Math.min(curGalleryItem.photoIdx, imgs.length - 1)] : null;
 
       detailHtml = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+        <div class="shop-breadcrumb-bar">
           <button class="btn btn-sm" type="button" data-shop-back-catalog="1">← Ко всем категориям</button>
-          ${
-            categorySiblings.length > 0
-              ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <span style="font-size:12px; color:var(--text-muted);">Ещё в категории «${esc(activeProduct.categoryLabel)}»:</span>
-                  ${categorySiblings
-                    .map(
-                      (sib) =>
-                        `<button class="btn btn-sm" type="button" data-select-product="${esc(sib.id)}">${esc(sib.brand)} ${esc(sib.name.replace(sib.brand, "").trim())}</button>`
-                    )
-                    .join("")}
-                </div>`
-              : ""
-          }
+          <nav class="shop-breadcrumb" aria-label="Навигация по каталогу">
+            <button class="link-btn" type="button" data-shop-back-catalog="1">Магазины</button>
+            <span>/</span>
+            <button class="link-btn" type="button" data-shop-cat="${esc(activeProduct.category)}">${esc(activeProduct.categoryLabel)}</button>
+            <span>/</span>
+            <span class="shop-breadcrumb-current">${esc(activeProduct.name)}</span>
+          </nav>
         </div>
 
         <div id="shopDetailPanel" class="panel">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
-            <div>
+          <div class="shop-product-hero">
+            <div class="shop-gallery-col">
+              <div class="shop-gallery-stage ${hasPhotos ? "is-photo" : ""}">
+                ${
+                  curPhotoSrc
+                    ? `<img class="shop-gallery-photo" src="${esc(curPhotoSrc)}" alt="${esc(activeProduct.name)}" loading="lazy" decoding="async" data-fallback-product="${esc(activeProduct.id)}" data-fallback-view="${esc(curGalleryItem.view)}" data-lightbox-src="${esc(curPhotoSrc)}" data-lightbox-caption="${esc(activeProduct.name)}">`
+                    : renderProductPhotoHtml(activeProduct, curGalleryItem.photoIdx, curGalleryItem.view)
+                }
+              </div>
+              ${
+                galleryItems.length > 1
+                  ? `<div class="shop-gallery-thumbs-row">
+                ${galleryItems
+                  .map(
+                    (g, gIdx) => `
+                  <button class="shop-thumb-square ${gIdx === safeGalleryIdx ? "is-active" : ""}" type="button" data-shop-gallery="${gIdx}" aria-label="${esc(activeProduct.name)} — фото ${gIdx + 1}">
+                    ${renderProductPhotoHtml(activeProduct, g.photoIdx, g.view)}
+                  </button>
+                `
+                  )
+                  .join("")}
+              </div>`
+                  : ""
+              }
+            </div>
+
+            <div class="shop-info-col">
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="pill pill-neutral">${esc(activeProduct.categoryLabel)} · ${esc(activeProduct.brand)}</span>
                 ${renderStars(activeProduct.rating, activeProduct.reviewsCount)}
               </div>
-              <h2 style="margin:6px 0 0; font-size:20px; font-weight:800;">${esc(activeProduct.name)}</h2>
-            </div>
 
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <button class="fav-btn ${state.favorites.shops.includes(activeProduct.id) ? "is-fav" : ""}" type="button" data-fav-shop="${esc(activeProduct.id)}">
-                ${state.favorites.shops.includes(activeProduct.id) ? "★ В избранном" : "☆ В избранное"}
-              </button>
-              <div class="shop-alert-wrap">
-                <button class="fav-btn bell-btn ${state.wishlist.some((w) => w.productId === activeProduct.id) ? "has-alert" : ""}" type="button" data-open-alert-menu="detail:${esc(activeProduct.id)}" data-alert-product="${esc(activeProduct.id)}" data-alert-variant="${esc(activeVariant.label)}" data-alert-best="${Number.isFinite(bestInStockPrice) ? bestInStockPrice : ""}">
-                  ${iconBell()}
-                  <span>${state.wishlist.some((w) => w.productId === activeProduct.id) ? "В желаемом ✓" : "В желаемое"}</span>
-                </button>
+              <h2 class="shop-info-title">${esc(activeProduct.name)}</h2>
+
+              <div class="shop-price-box">
+                <div class="shop-best-price-row">
+                  <span class="shop-best-price-val price-num">
+                    ${bestOffer ? `от ${formatPrice(bestInStockPrice)}` : "Нет в наличии"}
+                  </span>
+                  ${bestOffer ? `<span class="pill pill-ok">Лучшая цена · ${esc(bestOffer.store)}</span>` : ""}
+                  ${bestDropPct > 0 ? `<span class="pill pill-ok mono">−${bestDropPct}%</span>` : ""}
+                </div>
+                <div style="font-size:12.5px; color:var(--text-secondary);">
+                  ${
+                    inStockCount > 0
+                      ? `В наличии в ${inStockCount} из ${totalOffersCount} магазинов`
+                      : `Сейчас нет в наличии (${totalOffersCount} предложений)`
+                  }
+                </div>
               </div>
-            </div>
-          </div>
 
-          <div class="shop-gallery">
-            <div class="shop-gallery-stage ${hasPhotos ? "is-photo" : ""} ${curGalleryItem.zoom ? "is-zoom" : ""}">
-              ${renderProductPhotoHtml(activeProduct, curGalleryItem.photoIdx, curGalleryItem.view)}
-              <span class="pill pill-neutral shop-gallery-label">${esc(curGalleryItem.label)}</span>
-            </div>
-            <div class="shop-gallery-thumbs">
-              ${galleryItems
-                .map(
-                  (g, gIdx) => `
-                <button class="gallery-thumb-btn ${gIdx === safeGalleryIdx ? "is-active" : ""}" type="button" data-shop-gallery="${gIdx}">
-                  <span class="gallery-thumb-preview ${hasPhotos ? "is-photo" : ""}">${renderProductPhotoHtml(activeProduct, g.photoIdx, g.view)}</span>
-                  <span>${esc(g.label)}</span>
-                </button>
-              `
-                )
-                .join("")}
-            </div>
-          </div>
-
-          ${
-            similarProducts.length > 0
-              ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
-                  <span style="font-size:12px; color:var(--text-muted);">Аналог:</span>
-                  ${similarProducts
+              <div>
+                <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Выберите размер / версию</div>
+                <div class="chips-row" style="margin-bottom:0;">
+                  ${activeProduct.variants
                     .map(
-                      (sp) =>
-                        `<button class="btn btn-sm" type="button" data-select-product="${esc(sp.id)}">${esc(sp.brand)} ${esc(sp.name.replace(sp.brand, "").trim())}</button>`
+                      (v, idx) => `
+                    <button class="chip ${idx === safeVariantIdx ? "is-active" : ""}" type="button" data-select-variant="${idx}">
+                      ${esc(v.label)}
+                    </button>
+                  `
                     )
                     .join("")}
-                </div>`
-              : ""
-          }
+                </div>
+              </div>
 
-          <div style="margin-bottom:14px;">
-            <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Выберите размер / версию</div>
-            <div class="chips-row" style="margin-bottom:0;">
-              ${activeProduct.variants
-                .map(
-                  (v, idx) => `
-                <button class="chip ${idx === safeVariantIdx ? "is-active" : ""}" type="button" data-select-variant="${idx}">
-                  ${esc(v.label)}
+              <div class="shop-actions-row">
+                <button class="fav-btn ${state.favorites.shops.includes(activeProduct.id) ? "is-fav" : ""}" type="button" data-fav-shop="${esc(activeProduct.id)}">
+                  ${state.favorites.shops.includes(activeProduct.id) ? "★ В избранном" : "☆ В избранное"}
                 </button>
-              `
-                )
-                .join("")}
+                <div class="shop-alert-wrap">
+                  <button class="fav-btn bell-btn ${state.wishlist.some((w) => w.productId === activeProduct.id) ? "has-alert" : ""}" type="button" data-open-alert-menu="detail:${esc(activeProduct.id)}" data-alert-product="${esc(activeProduct.id)}" data-alert-variant="${esc(activeVariant.label)}" data-alert-best="${Number.isFinite(bestInStockPrice) ? bestInStockPrice : ""}">
+                    ${iconBell()}
+                    <span>${state.wishlist.some((w) => w.productId === activeProduct.id) ? "В желаемом ✓" : "В желаемое"}</span>
+                  </button>
+                </div>
+              </div>
+
+              ${
+                similarProducts.length > 0
+                  ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-top:4px; border-top:1px solid var(--border-subtle);">
+                      <span style="font-size:12px; color:var(--text-muted);">Аналоги:</span>
+                      ${similarProducts
+                        .map(
+                          (sp) =>
+                            `<button class="btn btn-sm" type="button" data-select-product="${esc(sp.id)}">${esc(sp.name)}</button>`
+                        )
+                        .join("")}
+                    </div>`
+                  : ""
+              }
             </div>
           </div>
 
@@ -2586,7 +2687,7 @@
     return `
       <div class="section-head">
         <div>
-          <h1>Магазины экипа и резины</h1>
+          <h1>Мотомагазины — сравнение цен</h1>
           <p class="section-sub">Канонические карточки моделей, сравнение цен по размерам, список желаемого и отзывы покупателей.</p>
         </div>
         <div class="chips-row" style="margin-bottom:0;">
@@ -2699,14 +2800,11 @@
                 const isExpanded = state.expandedEventId === ev.id;
                 const reviewsOpen = state.openEventReviewsIds.includes(ev.id);
                 const d = ev.details || {};
-                return `
+              const evImgs = getEntityImages(ev);
+              return `
               <article class="event-card ${isExpanded ? "is-expanded" : ""}" data-event-id="${esc(ev.id)}">
-                <div class="event-cover ${ev.image ? "has-photo" : ""}" data-toggle-event-expand="${esc(ev.id)}" style="cursor:pointer;">
-                  ${
-                    ev.image
-                      ? `<img class="event-cover-photo" src="${esc(ev.image)}" alt="${esc(ev.title)}" loading="lazy" decoding="async" data-fallback-event="${esc(ev.id)}">`
-                      : renderEventCoverSvg(ev)
-                  }
+                <div class="event-cover ${evImgs.length > 0 ? "has-photo" : ""}" data-toggle-event-expand="${esc(ev.id)}" data-swipe-kind="events" data-swipe-id="${esc(ev.id)}" style="cursor:pointer;">
+                  ${renderEntityCarousel("events", ev, "event-cover-photo", renderEventCoverSvg(ev), `data-fallback-event="${esc(ev.id)}"`)}
                   <div class="event-cover-badges">
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                       <span class="pill pill-accent">${esc(ev.levelLabel)}</span>
@@ -3148,15 +3246,26 @@
         tabBody = `<p style="color:var(--text-muted); font-size:13px;">Пользователь скрыл понравившиеся и избранное в настройках приватности.</p>`;
       } else if (isOwn) {
         const likedNews = DATA.news.filter((n) => state.likedNewsIds.includes(n.id));
-        const favShops = DATA.products.filter((p) => state.favorites.shops.includes(p.id));
+        const vf = getValidFavorites();
+        const favShops = DATA.products.filter((p) => vf.shops.includes(p.id));
+        const favEvents = DATA.events.filter((e) => vf.events.includes(e.id));
+        const favRentals = DATA.rentals.filter((r) => vf.rentals.includes(r.id));
         tabBody = `
           <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">Понравившиеся новости (${likedNews.length})</div>
           <div class="garage-list" style="margin-bottom:12px;">
             ${likedNews.length === 0 ? `<p style="color:var(--text-muted); font-size:12.5px;">Нет понравившихся новостей.</p>` : likedNews.map((n) => `<div class="garage-row"><span>${esc(n.title)}</span><button class="btn btn-sm" type="button" data-jump-news="${esc(n.id)}">Открыть</button></div>`).join("")}
           </div>
-          <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">Избранные товары (${favShops.length})</div>
+          <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">В избранном (${favShops.length + favEvents.length + favRentals.length})</div>
           <div class="garage-list">
-            ${favShops.length === 0 ? `<p style="color:var(--text-muted); font-size:12.5px;">Нет избранных товаров.</p>` : favShops.map((p) => `<div class="garage-row"><span>${esc(p.name)}</span><button class="btn btn-sm" type="button" data-open-shop-product="${esc(p.id)}">Открыть</button></div>`).join("")}
+            ${
+              favShops.length + favEvents.length + favRentals.length === 0
+                ? `<p style="color:var(--text-muted); font-size:12.5px;">В избранном пока пусто.</p>`
+                : [
+                    ...favShops.map((p) => `<div class="garage-row"><span>🛒 ${esc(p.name)}</span><button class="btn btn-sm" type="button" data-open-shop-product="${esc(p.id)}">Открыть</button></div>`),
+                    ...favEvents.map((ev) => `<div class="garage-row"><span>🏁 ${esc(ev.title)}</span><button class="btn btn-sm" type="button" data-lk-open-event="${esc(ev.id)}">Открыть</button></div>`),
+                    ...favRentals.map((r) => `<div class="garage-row"><span>📍 ${esc(r.name)}</span><button class="btn btn-sm" type="button" data-open-rental="${esc(r.id)}">Открыть</button></div>`)
+                  ].join("")
+            }
           </div>
         `;
       } else {
@@ -3250,6 +3359,12 @@
     `;
   }
 
+  function setOverlayState() {
+    const imageOpen = Boolean(lightboxOverlay && !lightboxOverlay.classList.contains("hidden"));
+    const dialogOpen = Boolean(modalOverlay && !modalOverlay.classList.contains("hidden"));
+    document.body.classList.toggle("overlay-open", imageOpen || dialogOpen);
+  }
+
   // Modals (Rental Detail, Auth Login/Register, Account Settings, Report)
   function openModal(type, id, meta) {
     state.modal = { type, id: id || null, meta: meta || null };
@@ -3268,6 +3383,7 @@
     }
     renderModalContent();
     modalOverlay.classList.remove("hidden");
+    setOverlayState();
   }
 
   function closeModal(skipHashReset) {
@@ -3276,6 +3392,7 @@
     state.modal = { type: null, id: null, meta: null };
     modalOverlay.classList.add("hidden");
     modalBody.innerHTML = "";
+    setOverlayState();
     if (!skipHashReset && wasRental && window.location.hash.startsWith("#/rentals/")) {
       navigateTo("#/rentals");
     }
@@ -3743,6 +3860,7 @@
     lightboxImg.alt = caption || "";
     if (lightboxCaption) lightboxCaption.textContent = caption || "";
     lightboxOverlay.classList.remove("hidden");
+    setOverlayState();
   }
 
   function closeLightbox() {
@@ -3750,6 +3868,7 @@
     lightboxOverlay.classList.add("hidden");
     if (lightboxImg) lightboxImg.src = "";
     if (lightboxCaption) lightboxCaption.textContent = "";
+    setOverlayState();
   }
 
   // Leaflet Yandex Map Singleton (CRS.EPSG3395)
@@ -4045,10 +4164,35 @@
       arr.splice(idx, 1);
       showToast("Убрано из избранного");
     }
+    state.favorites = getValidFavorites();
     saveUserData();
     renderActiveView();
     renderModalContent();
     renderLkPanel();
+  }
+
+  function jumpToLikedTarget(opts) {
+    toggleLkPanel(false);
+    state.searchQuery = "";
+    if (globalSearchInput) globalSearchInput.value = "";
+    if (opts.kind === "news" && opts.id) {
+      state.newsFilter = "all";
+      state.expandedNewsId = opts.id;
+      if (opts.openComments && !state.openCommentsNewsIds.includes(opts.id)) {
+        state.openCommentsNewsIds.push(opts.id);
+      }
+      state.pendingScrollSelector = opts.openComments
+        ? `#news-comments-${CSS.escape(opts.id)}`
+        : `[data-news-id="${CSS.escape(opts.id)}"]`;
+      navigateTo(`#/news/${encodeURIComponent(opts.id)}`);
+    } else if (opts.kind === "forum" && opts.id) {
+      state.forumFilter = "all";
+      if (!state.openForumThreadIds.includes(opts.id)) {
+        state.openForumThreadIds.push(opts.id);
+      }
+      state.pendingScrollSelector = `[data-forum-id="${CSS.escape(opts.id)}"]`;
+      navigateTo(`#/forum/${encodeURIComponent(opts.id)}`);
+    }
   }
 
   function completeLogin(userProfile, toastMsg) {
@@ -4071,9 +4215,47 @@
     reader.readAsDataURL(file);
   }
 
+  // Mobile Menu & Topbar Listeners
+  const menuButton = document.getElementById("menuButton");
+  const topbarEl = document.querySelector(".topbar");
+  function setMobileMenu(open) {
+    if (!topbarEl || !menuButton) return;
+    topbarEl.classList.toggle("menu-open", open);
+    menuButton.setAttribute("aria-expanded", String(open));
+  }
+  if (menuButton && topbarEl) {
+    menuButton.addEventListener("click", () => setMobileMenu(!topbarEl.classList.contains("menu-open")));
+    topbarEl.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && topbarEl.classList.contains("menu-open")) {
+        setMobileMenu(false);
+        menuButton.focus();
+      }
+    });
+  }
+
+  const skipLinkEl = document.querySelector(".skip-link");
+  if (skipLinkEl) {
+    skipLinkEl.addEventListener("click", (event) => {
+      event.preventDefault();
+      viewRoot.focus();
+    });
+  }
+
+  const globalSearchForm = document.getElementById("globalSearchForm");
+  if (globalSearchForm) {
+    globalSearchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      navigateTo("#/home");
+      viewRoot.focus();
+    });
+  }
+
   // Topbar & Global Event Listeners
   document.querySelectorAll("[data-nav]").forEach((el) => {
     el.addEventListener("click", () => {
+      state.searchQuery = "";
+      globalSearchInput.value = "";
+      setMobileMenu(false);
       navigateTo(`#/${el.dataset.nav}`);
     });
   });
@@ -4278,13 +4460,17 @@
 
     const jumpNewsBtn = e.target.closest("[data-jump-news]");
     if (jumpNewsBtn) {
-      navigateTo(`#/news/${jumpNewsBtn.dataset.jumpNews}`);
+      jumpToLikedTarget({
+        kind: "news",
+        id: jumpNewsBtn.dataset.jumpNews,
+        openComments: jumpNewsBtn.dataset.openComments === "1"
+      });
       return;
     }
 
     const jumpForumBtn = e.target.closest("[data-jump-forum]");
     if (jumpForumBtn) {
-      navigateTo(`#/forum/${jumpForumBtn.dataset.jumpForum}`);
+      jumpToLikedTarget({ kind: "forum", id: jumpForumBtn.dataset.jumpForum });
       return;
     }
 
@@ -4359,6 +4545,30 @@
 
   // Delegated interactions inside viewRoot
   viewRoot.addEventListener("click", (e) => {
+    const coverLocBtn = e.target.closest("[data-cover-location]");
+    if (coverLocBtn) {
+      if (state.featuredRentalId === coverLocBtn.dataset.coverLocation) return;
+      state.featuredRentalId = coverLocBtn.dataset.coverLocation;
+      viewRoot.querySelectorAll("[data-location-image]").forEach((photo) => {
+        photo.classList.toggle("is-current", photo.dataset.locationImage === state.featuredRentalId);
+      });
+      const detailsBox = viewRoot.querySelector(".location-details");
+      if (detailsBox) detailsBox.innerHTML = renderCoverCaption();
+      viewRoot.querySelectorAll("[data-cover-location]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button === coverLocBtn));
+      });
+      return;
+    }
+
+    const rentalFilterToggle = e.target.closest("[data-toggle-rental-filters]");
+    if (rentalFilterToggle) {
+      state.rentalsFiltersOpen = !state.rentalsFiltersOpen;
+      rentalFilterToggle.setAttribute("aria-expanded", String(state.rentalsFiltersOpen));
+      const rf = document.getElementById("rentalFilters");
+      if (rf) rf.classList.toggle("is-open", state.rentalsFiltersOpen);
+      return;
+    }
+
     const lbTarget = e.target.closest("[data-lightbox-src]");
     if (lbTarget) {
       e.stopPropagation();
@@ -4437,13 +4647,17 @@
 
     const jumpNewsBtn = e.target.closest("[data-jump-news]");
     if (jumpNewsBtn) {
-      navigateTo(`#/news/${jumpNewsBtn.dataset.jumpNews}`);
+      jumpToLikedTarget({
+        kind: "news",
+        id: jumpNewsBtn.dataset.jumpNews,
+        openComments: jumpNewsBtn.dataset.openComments === "1"
+      });
       return;
     }
 
     const jumpForumBtn = e.target.closest("[data-jump-forum]");
     if (jumpForumBtn) {
-      navigateTo(`#/forum/${jumpForumBtn.dataset.jumpForum}`);
+      jumpToLikedTarget({ kind: "forum", id: jumpForumBtn.dataset.jumpForum });
       return;
     }
 
@@ -4453,9 +4667,21 @@
       return;
     }
 
+    const slideBtn = e.target.closest("[data-slide-kind]");
+    if (slideBtn) {
+      e.stopPropagation();
+      const kind = slideBtn.dataset.slideKind;
+      const id = slideBtn.dataset.slideId;
+      const exact = slideBtn.dataset.slideTo !== undefined ? Number(slideBtn.dataset.slideTo) : undefined;
+      const dir = slideBtn.dataset.slideDir !== undefined ? Number(slideBtn.dataset.slideDir) : 1;
+      stepEntitySlide(kind, id, dir, exact);
+      return;
+    }
+
     // News Accordion Expand / Collapse
     const toggleExpand = e.target.closest("[data-toggle-news-expand]");
     if (toggleExpand) {
+      if (Date.now() - state.justSwipedAt < 250) return;
       const newsId = toggleExpand.dataset.toggleNewsExpand;
       if (state.expandedNewsId === newsId) {
         state.expandedNewsId = null;
@@ -4753,6 +4979,7 @@
 
     const toggleEvExpand = e.target.closest("[data-toggle-event-expand]");
     if (toggleEvExpand) {
+      if (Date.now() - state.justSwipedAt < 250) return;
       const evId = toggleEvExpand.dataset.toggleEventExpand;
       state.expandedEventId = state.expandedEventId === evId ? null : evId;
       renderActiveView();
@@ -5736,7 +5963,49 @@
     true
   );
 
+  // Touch swipe support for News & Events carousels
+  let swipeTouchStart = null;
+  viewRoot.addEventListener(
+    "touchstart",
+    (e) => {
+      const box = e.target.closest("[data-swipe-kind]");
+      const t = e.touches && e.touches[0];
+      if (!box || !t) {
+        swipeTouchStart = null;
+        return;
+      }
+      swipeTouchStart = {
+        x: t.clientX,
+        y: t.clientY,
+        kind: box.dataset.swipeKind,
+        id: box.dataset.swipeId
+      };
+    },
+    { passive: true }
+  );
+
+  viewRoot.addEventListener(
+    "touchend",
+    (e) => {
+      if (!swipeTouchStart) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) {
+        swipeTouchStart = null;
+        return;
+      }
+      const dx = t.clientX - swipeTouchStart.x;
+      const dy = t.clientY - swipeTouchStart.y;
+      if (Math.abs(dx) >= 38 && Math.abs(dx) > Math.abs(dy)) {
+        state.justSwipedAt = Date.now();
+        stepEntitySlide(swipeTouchStart.kind, swipeTouchStart.id, dx < 0 ? 1 : -1);
+      }
+      swipeTouchStart = null;
+    },
+    { passive: true }
+  );
+
   // Boot
+  sanitizeUserData();
   applyTheme(state.theme);
   updateAuthTopbar();
   if (!window.location.hash) {
