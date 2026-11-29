@@ -38,7 +38,7 @@
         <button class="nav-btn" data-nav="news" type="button">Новости</button>
         <button class="nav-btn" data-nav="rentals" type="button">Прокаты</button>
         <button class="nav-btn" data-nav="shops" type="button">Магазины</button>
-        <button class="nav-btn" data-nav="events" type="button">Прохваты и каналы</button>
+        <button class="nav-btn" data-nav="events" type="button">Прохваты и турниры</button>
         <button class="nav-btn" data-nav="forum" type="button">Форум</button>
       </nav>
 
@@ -61,7 +61,14 @@
           <div id="notifDropdown" class="popover-panel hidden" role="dialog" aria-label="Центр уведомлений">
             <div class="popover-head">
               <strong>Уведомления</strong>
-              <button id="markAllRead" class="link-btn" type="button">Прочитать все</button>
+              <div class="popover-head-actions">
+                <button id="markAllRead" class="link-btn" type="button">Прочитать все</button>
+                <button id="clearAllNotifs" class="icon-trash-btn" type="button" title="Очистить все уведомления" aria-label="Очистить все уведомления">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M3 6H21M8 6V4C8 3.45 8.45 3 9 3H15C15.55 3 16 3.45 16 4V6M19 6L18.1 19.1C18.04 19.9 17.37 20.5 16.57 20.5H7.43C6.63 20.5 5.96 19.9 5.9 19.1L5 6M10 11V16M14 11V16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
             </div>
             <div id="notifList" class="notif-list"></div>
           </div>
@@ -100,6 +107,7 @@
     </div>
   </div>
 
+  <div id="wishlistPopoverRoot" class="wishlist-popover-root hidden" role="dialog" aria-label="Добавить в список желаемого"></div>
   <div id="bikeTooltip" class="bike-tooltip hidden" role="tooltip" aria-hidden="true"></div>
   <div id="toast" class="toast hidden" role="status"></div>
 

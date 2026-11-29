@@ -140,6 +140,7 @@
   const notifDropdown = document.getElementById("notifDropdown");
   const notifList = document.getElementById("notifList");
   const markAllReadBtn = document.getElementById("markAllRead");
+  const clearAllNotifsBtn = document.getElementById("clearAllNotifs");
   const themeToggleBtn = document.getElementById("themeToggle");
   const themeIconSun = document.getElementById("themeIconSun");
   const themeIconMoon = document.getElementById("themeIconMoon");
@@ -151,6 +152,7 @@
   const modalOverlay = document.getElementById("modalOverlay");
   const modalBody = document.getElementById("modalBody");
   const modalCloseBtn = document.getElementById("modalClose");
+  const wishlistPopoverRoot = document.getElementById("wishlistPopoverRoot");
   const bikeTooltip = document.getElementById("bikeTooltip");
   const toastEl = document.getElementById("toast");
 
@@ -668,8 +670,12 @@
         ? "#A855F7"
         : cat === "consumables"
         ? "#EAB308"
+        : cat === "chemistry"
+        ? "#10B981"
         : cat === "parts"
         ? "#EF4444"
+        : cat === "accessories"
+        ? "#06B6D4"
         : "#F59E0B";
 
     let shape = "";
@@ -739,14 +745,14 @@
         <path d="M126 90 H274 M200 16 V164" stroke="currentColor" stroke-opacity="0.28" stroke-width="2"/>
         <rect x="82" y="76" width="60" height="28" rx="14" fill="none" stroke="${accent}" stroke-width="4"/>
       `;
-    } else if (cat === "consumables") {
+    } else if (cat === "consumables" || cat === "chemistry") {
       shape = `
         <path d="M156 42 H244 L256 68 V146 C256 152 251 156 244 156 H156 C149 156 144 152 144 146 V68 Z" fill="${accent}" fill-opacity="0.18" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
         <rect x="182" y="24" width="36" height="18" rx="4" fill="${accent}"/>
         <rect x="164" y="84" width="72" height="44" rx="6" fill="var(--bg-surface)" stroke="${accent}" stroke-width="2.5"/>
         <circle cx="200" cy="106" r="10" fill="${accent}"/>
       `;
-    } else if (cat === "parts") {
+    } else if (cat === "parts" || cat === "accessories") {
       shape = `
         <rect x="116" y="74" width="168" height="32" rx="10" fill="${accent}" fill-opacity="0.18" stroke="currentColor" stroke-width="3"/>
         <circle cx="148" cy="90" r="10" fill="var(--bg-surface)" stroke="${accent}" stroke-width="3"/>
@@ -865,7 +871,7 @@
     const sub2 = parts[2] ? decodeURIComponent(parts[2]) : null;
 
     hideBikeTooltip();
-    state.openShopAlertKey = null;
+    closeWishlistPopover();
     toggleNotifDropdown(false);
     toggleLkPanel(false);
     if (state.modal.type === "rental" && route !== "rentals") {
@@ -1162,7 +1168,7 @@
       bodyHtml = `
         <div class="lk-subtabs">
           <button class="chip ${state.lkFavCat === "shops" ? "is-active" : ""}" type="button" data-lk-fav-cat="shops">Магазины (${favShops.length})</button>
-          <button class="chip ${state.lkFavCat === "events" ? "is-active" : ""}" type="button" data-lk-fav-cat="events">Прохваты (${favEvents.length})</button>
+          <button class="chip ${state.lkFavCat === "events" ? "is-active" : ""}" type="button" data-lk-fav-cat="events">Прохваты и турниры (${favEvents.length})</button>
           <button class="chip ${state.lkFavCat === "rentals" ? "is-active" : ""}" type="button" data-lk-fav-cat="rentals">Прокаты (${favRentals.length})</button>
         </div>
         <div class="garage-list">${listHtml}</div>
@@ -1340,9 +1346,9 @@
       },
       {
         nav: "events",
-        title: "Прохваты",
+        title: "Прохваты и турниры",
         count: `${DATA.events.length} событий`,
-        desc: "Выезды МО, тренировки и каналы"
+        desc: "Выезды МО, турниры РФ и каналы"
       },
       {
         nav: "forum",
@@ -1506,7 +1512,7 @@
             hotThreads.length === 0
               ? `<p style="margin:6px 0; color:var(--text-muted); font-size:13px;">Нет совпадений на форуме</p>`
               : hotThreads
-                  .slice(0, 3)
+                  .slice(0, 6)
                   .map(
                     (fp) => `
                 <button class="forum-pulse-card" type="button" data-jump-forum="${esc(fp.id)}">
@@ -2021,36 +2027,62 @@
     return Number.isFinite(min) ? min : null;
   }
 
-  function renderWishlistPopover(product, variantLabel, alertKey, bestInStockPrice) {
-    if (state.openShopAlertKey !== alertKey) return "";
+  function closeWishlistPopover() {
+    state.openShopAlertKey = null;
+    if (wishlistPopoverRoot) {
+      wishlistPopoverRoot.classList.add("hidden");
+      wishlistPopoverRoot.innerHTML = "";
+    }
+  }
+
+  function openWishlistPopover(triggerEl, product, variantLabel, alertKey, bestInStockPrice) {
+    if (!wishlistPopoverRoot || !triggerEl || !product) return;
+    state.openShopAlertKey = alertKey;
     const suggestedPrice = Number.isFinite(bestInStockPrice) ? Math.max(1000, bestInStockPrice - 2000) : 35000;
-    return `
-      <div class="alert-popover" data-alert-popover="1">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="font-size:12.5px;">В желаемое: ${esc(product.brand)} (${esc(variantLabel)})</strong>
-          <button class="link-btn" type="button" data-close-alert-menu="1">✕</button>
-        </div>
-        <form class="shop-alert-inline-form form-stack" data-product-id="${esc(product.id)}" data-variant-label="${esc(variantLabel)}">
-          <label class="alert-option">
-            <input type="radio" name="alertMode" value="discount" ${state.alertDraftMode === "discount" ? "checked" : ""}>
-            <span>Оповещение о скидке</span>
-          </label>
-          <label class="alert-option">
-            <input type="radio" name="alertMode" value="below" ${state.alertDraftMode === "below" ? "checked" : ""}>
-            <span>Снижение цены ниже порога</span>
-          </label>
-          <div class="field ${state.alertDraftMode === "below" ? "" : "hidden"}" data-threshold-field="1">
-            <label for="inlineAlertPrice">Порог цены (₽)</label>
-            <input id="inlineAlertPrice" type="number" min="500" step="100" value="${suggestedPrice}">
-          </div>
-          <label class="alert-option">
-            <input type="radio" name="alertMode" value="instock" ${state.alertDraftMode === "instock" ? "checked" : ""}>
-            <span>Появление в наличии</span>
-          </label>
-          <button class="btn btn-primary btn-sm" type="submit">Сохранить в желаемое</button>
-        </form>
+    wishlistPopoverRoot.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <strong style="font-size:12.5px;">В желаемое: ${esc(product.brand)} (${esc(variantLabel)})</strong>
+        <button class="link-btn" type="button" data-close-alert-menu="1" aria-label="Закрыть">✕</button>
       </div>
+      <form class="shop-alert-inline-form form-stack" data-product-id="${esc(product.id)}" data-variant-label="${esc(variantLabel)}">
+        <label class="alert-option ${state.alertDraftMode === "discount" ? "is-selected" : ""}">
+          <input type="radio" name="alertMode" value="discount" ${state.alertDraftMode === "discount" ? "checked" : ""}>
+          <span>Оповещение о скидке</span>
+        </label>
+        <label class="alert-option ${state.alertDraftMode === "below" ? "is-selected" : ""}">
+          <input type="radio" name="alertMode" value="below" ${state.alertDraftMode === "below" ? "checked" : ""}>
+          <span>Снижение цены ниже порога</span>
+        </label>
+        <div class="field ${state.alertDraftMode === "below" ? "" : "hidden"}" data-threshold-field="1">
+          <label for="inlineAlertPrice">Порог цены (₽)</label>
+          <input id="inlineAlertPrice" type="number" min="500" step="100" value="${suggestedPrice}">
+        </div>
+        <label class="alert-option ${state.alertDraftMode === "instock" ? "is-selected" : ""}">
+          <input type="radio" name="alertMode" value="instock" ${state.alertDraftMode === "instock" ? "checked" : ""}>
+          <span>Появление в наличии</span>
+        </label>
+        <button class="btn btn-primary btn-sm" type="submit">Сохранить в желаемое</button>
+      </form>
     `;
+
+    wishlistPopoverRoot.classList.remove("hidden");
+    const rect = triggerEl.getBoundingClientRect();
+    const popRect = wishlistPopoverRoot.getBoundingClientRect();
+    const margin = 12;
+
+    let left = rect.right - popRect.width;
+    if (left + popRect.width > window.innerWidth - margin) left = window.innerWidth - popRect.width - margin;
+    if (left < margin) left = margin;
+
+    let top = rect.bottom + 6;
+    if (top + popRect.height > window.innerHeight - margin && rect.top - popRect.height - 6 >= margin) {
+      top = rect.top - popRect.height - 6;
+    } else if (top + popRect.height > window.innerHeight - margin) {
+      top = Math.max(margin, window.innerHeight - popRect.height - margin);
+    }
+
+    wishlistPopoverRoot.style.left = `${Math.round(left)}px`;
+    wishlistPopoverRoot.style.top = `${Math.round(top)}px`;
   }
 
   function renderShopsWishlistSubView() {
@@ -2081,7 +2113,7 @@
             return `
             <article class="wishlist-card">
               <div style="display:flex; gap:12px; align-items:center;">
-                <div class="product-mini-svg ${productHasRealPhotos(product) ? "is-photo" : ""}">${product ? renderProductPhotoHtml(product, 0, "side") : ""}</div>
+                <div class="wishlist-thumb-frame">${product ? renderProductPhotoHtml(product, 0, "side") : ""}</div>
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:800; font-size:15px;">${esc(w.productName)}</div>
                   <div style="font-size:12px; color:var(--text-secondary);">Размер / версия: <strong class="mono">${esc(w.variantLabel)}</strong></div>
@@ -2205,11 +2237,10 @@
                 ${state.favorites.shops.includes(activeProduct.id) ? "★ В избранном" : "☆ В избранное"}
               </button>
               <div class="shop-alert-wrap">
-                <button class="fav-btn bell-btn ${state.wishlist.some((w) => w.productId === activeProduct.id) ? "has-alert" : ""}" type="button" data-open-alert-menu="detail:${esc(activeProduct.id)}">
+                <button class="fav-btn bell-btn ${state.wishlist.some((w) => w.productId === activeProduct.id) ? "has-alert" : ""}" type="button" data-open-alert-menu="detail:${esc(activeProduct.id)}" data-alert-product="${esc(activeProduct.id)}" data-alert-variant="${esc(activeVariant.label)}" data-alert-best="${Number.isFinite(bestInStockPrice) ? bestInStockPrice : ""}">
                   ${iconBell()}
                   <span>${state.wishlist.some((w) => w.productId === activeProduct.id) ? "В желаемом ✓" : "В желаемое"}</span>
                 </button>
-                ${renderWishlistPopover(activeProduct, activeVariant.label, `detail:${activeProduct.id}`, bestInStockPrice)}
               </div>
             </div>
           </div>
@@ -2403,11 +2434,10 @@
                         ${isFav ? "★ Избранное" : "☆ Избранное"}
                       </button>
                       <div class="shop-alert-wrap" style="margin-left:auto;">
-                        <button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" style="height:28px; padding:0 8px; font-size:11px;" type="button" data-open-alert-menu="${esc(cardAlertKey)}">
+                        <button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" style="height:28px; padding:0 8px; font-size:11px;" type="button" data-open-alert-menu="${esc(cardAlertKey)}" data-alert-product="${esc(p.id)}" data-alert-variant="${esc(firstVariantLabel)}" data-alert-best="${minPrice || ""}">
                           ${iconBell()}
                           <span>${inWishlist ? "В желаемом ✓" : "В желаемое"}</span>
                         </button>
-                        ${renderWishlistPopover(p, firstVariantLabel, cardAlertKey, minPrice || Infinity)}
                       </div>
                     </div>
                   </article>
@@ -2467,13 +2497,14 @@
       { id: "beginner", label: "Новичок" },
       { id: "light", label: "Лайт" },
       { id: "hard", label: "Хард" },
-      { id: "adv_tour", label: "Турэндуро" }
+      { id: "pro", label: "Профи" }
     ];
     const types = [
       { id: "all", label: "Все форматы" },
       { id: "Прохват МО", label: "Прохват МО" },
       { id: "Тренировка МО", label: "Тренировка МО" },
-      { id: "Турнир РФ", label: "Турнир РФ" }
+      { id: "Турнир РФ", label: "Турнир РФ" },
+      { id: "Турнир Мир", label: "Турнир Мир" }
     ];
 
     const filteredEvents = DATA.events.filter((ev) => {
@@ -2489,7 +2520,7 @@
     return `
       <div class="section-head">
         <div>
-          <h1>Прохваты и каналы</h1>
+          <h1>Прохваты и турниры</h1>
           <p class="section-sub">Календарь выездов и турниров с подробным описанием, отзывами участников и каталогом VK/TG-каналов.</p>
         </div>
         <span class="pill pill-neutral mono">СОБЫТИЙ: ${filteredEvents.length}</span>
@@ -3562,6 +3593,7 @@
   // Main View Switch
   function renderActiveView() {
     hideBikeTooltip();
+    closeWishlistPopover();
     if (state.activeTab === "home" || state.activeTab === "pulse") {
       viewRoot.innerHTML = renderHomeView();
     } else if (state.activeTab === "news") {
@@ -3745,6 +3777,14 @@
     });
     renderNotifications();
     showToast("Все уведомления прочитаны");
+  });
+
+  clearAllNotifsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!requireAuth()) return;
+    state.notifications = [];
+    renderNotifications();
+    showToast("Все уведомления очищены");
   });
 
   notifList.addEventListener("click", (e) => {
@@ -3951,9 +3991,8 @@
     if (state.lkOpen && !e.target.closest(".profile-wrap")) {
       toggleLkPanel(false);
     }
-    if (state.openShopAlertKey && !e.target.closest(".shop-alert-wrap")) {
-      state.openShopAlertKey = null;
-      renderActiveView();
+    if (state.openShopAlertKey && !e.target.closest("#wishlistPopoverRoot") && !e.target.closest("[data-open-alert-menu]")) {
+      closeWishlistPopover();
     }
     if (!e.target.closest("[data-bike-hover]") && !e.target.closest("#bikeTooltip")) {
       hideBikeTooltip();
@@ -3965,12 +4004,13 @@
       if (!modalOverlay.classList.contains("hidden")) closeModal();
       if (!notifDropdown.classList.contains("hidden")) toggleNotifDropdown(false);
       if (state.lkOpen) toggleLkPanel(false);
-      if (state.openShopAlertKey) {
-        state.openShopAlertKey = null;
-        renderActiveView();
-      }
+      if (state.openShopAlertKey) closeWishlistPopover();
       hideBikeTooltip();
     }
+  });
+
+  window.addEventListener("resize", () => {
+    if (state.openShopAlertKey) closeWishlistPopover();
   });
 
   window.addEventListener("hashchange", syncFromHash);
@@ -4225,21 +4265,16 @@
       e.stopPropagation();
       if (!requireAuth("Войдите, чтобы добавлять товары в список желаемого.")) return;
       const key = openAlertBtn.dataset.openAlertMenu;
-      state.openShopAlertKey = state.openShopAlertKey === key ? null : key;
+      if (state.openShopAlertKey === key) {
+        closeWishlistPopover();
+        return;
+      }
+      const prod = DATA.products.find((p) => p.id === openAlertBtn.dataset.alertProduct);
+      const variantLabel = openAlertBtn.dataset.alertVariant || (prod && prod.variants[0] ? prod.variants[0].label : "");
+      const bestRaw = openAlertBtn.dataset.alertBest;
+      const bestPrice = bestRaw ? Number(bestRaw) : Infinity;
       state.alertDraftMode = "discount";
-      renderActiveView();
-      return;
-    }
-
-    if (e.target.closest("[data-close-alert-menu]")) {
-      e.stopPropagation();
-      state.openShopAlertKey = null;
-      renderActiveView();
-      return;
-    }
-
-    if (e.target.closest("[data-alert-popover]")) {
-      e.stopPropagation();
+      openWishlistPopover(openAlertBtn, prod, variantLabel, key, bestPrice);
       return;
     }
 
@@ -4455,11 +4490,6 @@
     } else if (id === "rentalOnlyFresh") {
       state.rentalsFilter.onlyFresh = e.target.checked;
       renderActiveView();
-    } else if (e.target.name === "alertMode") {
-      state.alertDraftMode = e.target.value;
-      const form = e.target.closest("form");
-      const field = form && form.querySelector("[data-threshold-field]");
-      if (field) field.classList.toggle("hidden", state.alertDraftMode !== "below");
     } else if (e.target.classList.contains("wishlist-mode-select")) {
       const wl = state.wishlist.find((w) => w.id === e.target.dataset.wlModeId);
       if (wl) {
@@ -4521,45 +4551,6 @@
       state.replyingTo = { newsId: null, commentId: null, author: null };
       renderActiveView();
       showToast("Комментарий опубликован");
-      return;
-    }
-
-    if (e.target.classList.contains("shop-alert-inline-form")) {
-      e.preventDefault();
-      if (!requireAuth("Войдите, чтобы добавлять товары в список желаемого.")) return;
-      const productId = e.target.dataset.productId;
-      const variantLabel = e.target.dataset.variantLabel;
-      const product = DATA.products.find((p) => p.id === productId);
-      if (!product) return;
-
-      const modeInput = e.target.querySelector("input[name='alertMode']:checked");
-      const mode = modeInput ? modeInput.value : "discount";
-      const priceInput = e.target.querySelector("#inlineAlertPrice");
-      const targetPrice = mode === "below" && priceInput ? Number(priceInput.value) : null;
-      if (mode === "below" && (!targetPrice || targetPrice <= 0)) {
-        return showToast("Укажите корректный порог цены в ₽");
-      }
-
-      const existing = state.wishlist.find((w) => w.productId === product.id && w.variantLabel === variantLabel);
-      if (existing) {
-        existing.mode = mode;
-        existing.targetPrice = targetPrice;
-      } else {
-        state.wishlist.unshift({
-          id: "wl-" + Date.now(),
-          productId: product.id,
-          productName: product.name,
-          variantLabel,
-          mode,
-          targetPrice,
-          createdAt: "Только что"
-        });
-      }
-
-      state.openShopAlertKey = null;
-      saveUserData();
-      renderActiveView();
-      showToast("Добавлено в список желаемого");
       return;
     }
 
@@ -4659,6 +4650,70 @@
       showToast("Ответ добавлен");
     }
   });
+
+  // Floating Wishlist Popover Events (body-level #wishlistPopoverRoot)
+  if (wishlistPopoverRoot) {
+    wishlistPopoverRoot.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (e.target.closest("[data-close-alert-menu]")) {
+        closeWishlistPopover();
+      }
+    });
+
+    wishlistPopoverRoot.addEventListener("change", (e) => {
+      if (e.target.name === "alertMode") {
+        state.alertDraftMode = e.target.value;
+        const form = e.target.closest("form");
+        if (form) {
+          form.querySelectorAll(".alert-option").forEach((lbl) => {
+            const inp = lbl.querySelector("input[name='alertMode']");
+            lbl.classList.toggle("is-selected", Boolean(inp && inp.checked));
+          });
+          const field = form.querySelector("[data-threshold-field]");
+          if (field) field.classList.toggle("hidden", state.alertDraftMode !== "below");
+        }
+      }
+    });
+
+    wishlistPopoverRoot.addEventListener("submit", (e) => {
+      if (!e.target.classList.contains("shop-alert-inline-form")) return;
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы добавлять товары в список желаемого.")) return;
+      const productId = e.target.dataset.productId;
+      const variantLabel = e.target.dataset.variantLabel;
+      const product = DATA.products.find((p) => p.id === productId);
+      if (!product) return;
+
+      const modeInput = e.target.querySelector("input[name='alertMode']:checked");
+      const mode = modeInput ? modeInput.value : "discount";
+      const priceInput = e.target.querySelector("#inlineAlertPrice");
+      const targetPrice = mode === "below" && priceInput ? Number(priceInput.value) : null;
+      if (mode === "below" && (!targetPrice || targetPrice <= 0)) {
+        return showToast("Укажите корректный порог цены в ₽");
+      }
+
+      const existing = state.wishlist.find((w) => w.productId === product.id && w.variantLabel === variantLabel);
+      if (existing) {
+        existing.mode = mode;
+        existing.targetPrice = targetPrice;
+      } else {
+        state.wishlist.unshift({
+          id: "wl-" + Date.now(),
+          productId: product.id,
+          productName: product.name,
+          variantLabel,
+          mode,
+          targetPrice,
+          createdAt: "Только что"
+        });
+      }
+
+      closeWishlistPopover();
+      saveUserData();
+      renderActiveView();
+      showToast("Добавлено в список желаемого");
+    });
+  }
 
   // Modal Body Events (Rental Modal, Auth Modal, Settings Modal, Report Modal)
   modalBody.addEventListener("click", (e) => {
