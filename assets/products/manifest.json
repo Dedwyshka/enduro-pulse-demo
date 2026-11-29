@@ -1,0 +1,51 @@
+{
+  "p1": [
+    "./assets/products/alpinestars-tech7-1.jpg",
+    "./assets/products/alpinestars-tech7-2.jpg"
+  ],
+  "p2": [
+    "./assets/products/leatt-55-boots-1.jpg",
+    "./assets/products/leatt-55-boots-2.jpg"
+  ],
+  "p3": [
+    "./assets/products/mitas-terraforce-1.jpg"
+  ],
+  "p4": [
+    "./assets/products/airoh-aviator3-1.jpg",
+    "./assets/products/airoh-aviator3-2.jpg"
+  ],
+  "p5": [
+    "./assets/products/leatt-xframe-1.jpg",
+    "./assets/products/leatt-xframe-2.jpg"
+  ],
+  "p6": [
+    "./assets/products/cycra-probend-1.jpg",
+    "./assets/products/cycra-probend-2.jpg"
+  ],
+  "p7": [
+    "./assets/products/did-520-ervt-1.jpg",
+    "./assets/products/did-520-ervt-2.jpg"
+  ],
+  "p8": [
+    "./assets/products/jt-sprocket-1.jpg",
+    "./assets/products/jt-sprocket-2.png"
+  ],
+  "p9": [
+    "./assets/products/motul-710-2t-1.jpg"
+  ],
+  "p10": [
+    "./assets/products/brembo-sx-pads-1.jpg",
+    "./assets/products/brembo-sx-pads-2.jpg"
+  ],
+  "p11": [
+    "./assets/products/twinair-filter-1.webp"
+  ],
+  "p12": [
+    "./assets/products/arc-levers-1.jpg",
+    "./assets/products/arc-levers-2.jpg"
+  ],
+  "p13": [
+    "./assets/products/mosko-reckless40-2.jpg",
+    "./assets/products/mosko-reckless40-1.jpg"
+  ]
+}

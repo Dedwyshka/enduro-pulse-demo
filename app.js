@@ -9,6 +9,7 @@
   const THEME_STORAGE_KEY = "enduro_pulse_theme";
   const SESSION_STORAGE_KEY = "enduro_pulse_session";
   const USERDATA_STORAGE_KEY = "enduro_pulse_userdata";
+  const ACCOUNTS_STORAGE_KEY = "enduro_accounts_v1";
 
   function cloneInitialNotifications() {
     return (DATA.initialNotifications || []).map((n) => ({ ...n }));
@@ -33,10 +34,11 @@
   const FORUM_TAGS = ["#ремонт", "#выборбайка", "#маршруты", "#экип", "#барахолка"];
 
   const state = {
-    activeTab: "pulse",
+    activeTab: "home",
     searchQuery: "",
     theme: loadSavedTheme(),
     session: loadSession(), // null => guest mode, or { nick }
+    rememberMe: true,
     likedNewsIds: ["n4"],
     likedCommentKeys: ["n1:c101"],
     likedForumPostIds: ["fp1"],
@@ -87,6 +89,7 @@
     rentalsMobileView: "list",
     selectedRentalId: null,
     shopsMode: "catalog", // "catalog" | "wishlist"
+    shopsSelectedId: null,
     shopsFilter: {
       category: "all",
       productId: DATA.products[0] ? DATA.products[0].id : null,
@@ -106,7 +109,13 @@
     replyingForumTo: { postId: null, author: null },
     viewingProfileNick: null,
     profileTab: "posts", // "posts" | "reviews" | "liked"
-    authModalTab: "login",
+    authModalTab: "login", // "login" | "register" | "forgot" | "telegram"
+    authError: null,
+    authDraftNick: "",
+    authDraftPhone: "",
+    tgStep: 1,
+    tgDraftNick: "@enduro_pilot",
+    showPass: { login: false, reg: false, regConfirm: false, forgot: false },
     authDraftAvatarPreset: "helmet",
     authDraftAvatarUrl: null,
     settingsDraftAvatarPreset: null,
@@ -120,6 +129,7 @@
     }
   };
 
+  loadAccounts();
   loadUserData();
 
   // DOM refs
@@ -158,9 +168,96 @@
     return "dark";
   }
 
+  function normalizePhone(raw) {
+    let digits = String(raw || "").replace(/\D/g, "");
+    if (!digits) return "";
+    if (digits.startsWith("8") && digits.length === 11) {
+      digits = "7" + digits.slice(1);
+    } else if (digits.length === 10) {
+      digits = "7" + digits;
+    }
+    return digits;
+  }
+
+  function formatRuPhone(raw) {
+    let digits = String(raw || "").replace(/\D/g, "");
+    if (!digits) return "";
+    if (digits.startsWith("8")) digits = "7" + digits.slice(1);
+    if (!digits.startsWith("7")) digits = "7" + digits;
+    digits = digits.slice(0, 11);
+    let out = "+7";
+    if (digits.length > 1) out += " (" + digits.slice(1, 4);
+    if (digits.length >= 4) out += ")";
+    if (digits.length > 4) out += " " + digits.slice(4, 7);
+    if (digits.length > 7) out += "-" + digits.slice(7, 9);
+    if (digits.length > 9) out += "-" + digits.slice(9, 11);
+    return out;
+  }
+
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
+  }
+
+  function calcPasswordStrength(pass) {
+    const val = String(pass || "");
+    if (!val) return { score: 0, label: "", pct: 0, color: "var(--border-strong)" };
+    let pts = 0;
+    if (val.length >= 6) pts += 1;
+    if (val.length >= 9) pts += 1;
+    if (/[A-ZА-Я]/.test(val) && /[a-zа-я]/.test(val)) pts += 1;
+    if (/\d/.test(val)) pts += 1;
+    if (/[^A-Za-zА-Яа-я0-9]/.test(val)) pts += 1;
+    if (val.length < 6 || pts <= 1) return { score: 1, label: "Слабый", pct: 33, color: "var(--bad)" };
+    if (pts <= 3) return { score: 2, label: "Средний", pct: 66, color: "var(--warn)" };
+    return { score: 3, label: "Надёжный", pct: 100, color: "var(--ok)" };
+  }
+
+  function getSeedDemoAccount() {
+    const base = DATA.users["MotoRider_77"] || {};
+    return {
+      ...base,
+      nick: "MotoRider_77",
+      initials: "MR",
+      phone: "+7 (916) 555-01-77",
+      email: "rider77@enduro.ru",
+      password: "enduro2026"
+    };
+  }
+
+  function loadAccounts() {
+    let list = [];
+    try {
+      const raw = window.localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) list = parsed;
+      }
+    } catch (_) {
+      list = [];
+    }
+    if (list.length === 0) {
+      list = [getSeedDemoAccount()];
+      saveAccounts(list);
+    }
+    list.forEach((acc) => {
+      if (acc && acc.nick) {
+        DATA.users[acc.nick] = { ...(DATA.users[acc.nick] || {}), ...acc };
+      }
+    });
+    return list;
+  }
+
+  function saveAccounts(list) {
+    try {
+      window.localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(list));
+    } catch (_) {
+      // ignore
+    }
+  }
+
   function loadSession() {
     try {
-      const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+      const raw = window.localStorage.getItem(SESSION_STORAGE_KEY) || window.sessionStorage.getItem(SESSION_STORAGE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       return parsed && parsed.nick ? parsed : null;
@@ -171,10 +268,11 @@
 
   function saveSession() {
     try {
+      window.localStorage.removeItem(SESSION_STORAGE_KEY);
+      window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
       if (state.session) {
-        window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.session));
-      } else {
-        window.localStorage.removeItem(SESSION_STORAGE_KEY);
+        const target = state.rememberMe ? window.localStorage : window.sessionStorage;
+        target.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.session));
       }
     } catch (_) {
       // ignore
@@ -371,6 +469,13 @@
     return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.6"/></svg>`;
   }
 
+  function iconEye(visible) {
+    if (visible) {
+      return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a21.8 21.8 0 0 1 5.06-6.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-3.17 4.73M14.12 14.12a3 3 0 1 1-4.24-4.24M1 1l22 22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>`;
+  }
+
   function renderAvatarInner(user) {
     if (user && user.avatarUrl) {
       return `<img src="${esc(user.avatarUrl)}" alt="${esc(user.nick)}">`;
@@ -550,9 +655,22 @@
 
   function renderProductGallerySvg(product, view) {
     const pid = `pg-${++svgCounter}`;
-    const cat = product.category;
-    const isHandguard = product.id === "p6" || /рук|cycra/i.test(product.name || "");
-    const accent = cat === "boots" ? "#FF5A1F" : cat === "tires" ? "#22C55E" : cat === "helmets" ? "#38BDF8" : "#F59E0B";
+    const cat = (product && (product.svgKind || product.category)) || "protection";
+    const isHandguard = product && (product.id === "p6" || /рук|cycra/i.test(product.name || ""));
+    const accent =
+      cat === "boots"
+        ? "#FF5A1F"
+        : cat === "tires"
+        ? "#22C55E"
+        : cat === "helmets"
+        ? "#38BDF8"
+        : cat === "drivetrain"
+        ? "#A855F7"
+        : cat === "consumables"
+        ? "#EAB308"
+        : cat === "parts"
+        ? "#EF4444"
+        : "#F59E0B";
 
     let shape = "";
     if (cat === "boots") {
@@ -569,8 +687,6 @@
           <rect x="134" y="54" width="132" height="14" rx="5" fill="currentColor" fill-opacity="0.88"/>
           <rect x="142" y="118" width="116" height="14" rx="5" fill="${accent}"/>
           <circle cx="200" cy="94" r="10" fill="var(--bg-surface)" stroke="currentColor" stroke-width="3"/>
-          <circle cx="152" cy="61" r="3" fill="${accent}"/>
-          <circle cx="248" cy="61" r="3" fill="${accent}"/>
         `;
       } else {
         shape = `
@@ -595,17 +711,6 @@
           <rect x="114" y="118" width="38" height="18" rx="4" fill="currentColor" fill-opacity="0.72"/>
           <rect x="248" y="118" width="38" height="18" rx="4" fill="currentColor" fill-opacity="0.72"/>
         `;
-      } else if (view === "detail") {
-        shape = `
-          <ellipse cx="200" cy="90" rx="112" ry="52" fill="${accent}" fill-opacity="0.12" stroke="${accent}" stroke-width="2.5" stroke-dasharray="8 5"/>
-          <rect x="122" y="60" width="32" height="22" rx="4" fill="${accent}"/>
-          <rect x="168" y="56" width="32" height="22" rx="4" fill="currentColor" fill-opacity="0.8"/>
-          <rect x="214" y="56" width="32" height="22" rx="4" fill="${accent}"/>
-          <rect x="254" y="64" width="26" height="20" rx="4" fill="currentColor" fill-opacity="0.75"/>
-          <rect x="142" y="96" width="36" height="24" rx="4" fill="currentColor" fill-opacity="0.8"/>
-          <rect x="194" y="96" width="36" height="24" rx="4" fill="${accent}"/>
-          <rect x="244" y="96" width="30" height="22" rx="4" fill="currentColor" fill-opacity="0.75"/>
-        `;
       } else {
         shape = `
           <circle cx="200" cy="90" r="62" fill="none" stroke="currentColor" stroke-width="16" stroke-dasharray="12 5"/>
@@ -615,75 +720,45 @@
         `;
       }
     } else if (cat === "helmets") {
-      if (view === "sole") {
-        shape = `
-          <path d="M108 118 C108 54, 168 30, 232 46 L296 34 L260 72 C270 88, 266 112, 244 124 L120 124 Z" fill="${accent}" fill-opacity="0.16" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M148 56 L208 50 M154 74 L216 68 M160 92 L206 88" stroke="${accent}" stroke-width="4.5" stroke-linecap="round"/>
-          <path d="M236 46 L292 36" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>
-        `;
-      } else if (view === "detail") {
-        shape = `
-          <path d="M126 132 C126 60, 158 34, 200 34 C242 34, 274 60, 274 132 Z" fill="${accent}" fill-opacity="0.14" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-          <circle cx="200" cy="84" r="24" fill="var(--bg-surface)" stroke="${accent}" stroke-width="3"/>
-          <path d="M186 84 H214 M200 70 V98" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
-          <path d="M148 118 H252" stroke="currentColor" stroke-opacity="0.5" stroke-width="3" stroke-dasharray="10 6"/>
-        `;
-      } else {
-        shape = `
-          <path d="M118 122 C118 56, 170 32, 224 46 L282 40 L254 74 L272 112 L214 136 L130 132 Z" fill="${accent}" fill-opacity="0.18" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M214 78 L262 78 L254 108 L210 110 Z" fill="var(--bg-surface)" stroke="${accent}" stroke-width="2.5"/>
-          <path d="M150 62 Q190 50 226 64" fill="none" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
-        `;
-      }
+      shape = `
+        <path d="M118 122 C118 56, 170 32, 224 46 L282 40 L254 74 L272 112 L214 136 L130 132 Z" fill="${accent}" fill-opacity="0.18" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M214 78 L262 78 L254 108 L210 110 Z" fill="var(--bg-surface)" stroke="${accent}" stroke-width="2.5"/>
+        <path d="M150 62 Q190 50 226 64" fill="none" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
+      `;
     } else if (isHandguard) {
-      if (view === "sole") {
-        shape = `
-          <rect x="86" y="78" width="228" height="24" rx="12" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="3"/>
-          <rect x="134" y="54" width="44" height="72" rx="10" fill="${accent}" fill-opacity="0.25" stroke="${accent}" stroke-width="3"/>
-          <rect x="222" y="54" width="44" height="72" rx="10" fill="${accent}" fill-opacity="0.25" stroke="${accent}" stroke-width="3"/>
-          <circle cx="156" cy="70" r="5" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
-          <circle cx="156" cy="110" r="5" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
-          <circle cx="244" cy="70" r="5" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
-          <circle cx="244" cy="110" r="5" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
-        `;
-      } else if (view === "detail") {
-        shape = `
-          <path d="M98 62 C144 38, 256 38, 302 64 L292 128 C242 142, 154 140, 108 122 Z" fill="${accent}" fill-opacity="0.22" stroke="${accent}" stroke-width="3" stroke-linejoin="round"/>
-          <rect x="138" y="72" width="44" height="12" rx="6" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
-          <rect x="218" y="72" width="44" height="12" rx="6" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
-          <path d="M126 106 H274" stroke="currentColor" stroke-opacity="0.6" stroke-width="3" stroke-linecap="round"/>
-        `;
-      } else {
-        shape = `
-          <path d="M96 112 C96 58, 162 42, 244 48 L296 76 C306 84, 304 104, 290 112 L252 126" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M112 104 C122 64, 174 52, 240 58 L284 80 L274 110 L132 114 Z" fill="${accent}" fill-opacity="0.22" stroke="${accent}" stroke-width="3" stroke-linejoin="round"/>
-          <circle cx="96" cy="112" r="8" fill="${accent}"/>
-          <circle cx="252" cy="126" r="8" fill="${accent}"/>
-        `;
-      }
+      shape = `
+        <path d="M96 112 C96 58, 162 42, 244 48 L296 76 C306 84, 304 104, 290 112 L252 126" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M112 104 C122 64, 174 52, 240 58 L284 80 L274 110 L132 114 Z" fill="${accent}" fill-opacity="0.22" stroke="${accent}" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="96" cy="112" r="8" fill="${accent}"/>
+        <circle cx="252" cy="126" r="8" fill="${accent}"/>
+      `;
+    } else if (cat === "drivetrain") {
+      shape = `
+        <circle cx="200" cy="90" r="56" fill="${accent}" fill-opacity="0.14" stroke="currentColor" stroke-width="4" stroke-dasharray="10 6"/>
+        <circle cx="200" cy="90" r="24" fill="var(--bg-surface)" stroke="${accent}" stroke-width="3"/>
+        <path d="M126 90 H274 M200 16 V164" stroke="currentColor" stroke-opacity="0.28" stroke-width="2"/>
+        <rect x="82" y="76" width="60" height="28" rx="14" fill="none" stroke="${accent}" stroke-width="4"/>
+      `;
+    } else if (cat === "consumables") {
+      shape = `
+        <path d="M156 42 H244 L256 68 V146 C256 152 251 156 244 156 H156 C149 156 144 152 144 146 V68 Z" fill="${accent}" fill-opacity="0.18" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="182" y="24" width="36" height="18" rx="4" fill="${accent}"/>
+        <rect x="164" y="84" width="72" height="44" rx="6" fill="var(--bg-surface)" stroke="${accent}" stroke-width="2.5"/>
+        <circle cx="200" cy="106" r="10" fill="${accent}"/>
+      `;
+    } else if (cat === "parts") {
+      shape = `
+        <rect x="116" y="74" width="168" height="32" rx="10" fill="${accent}" fill-opacity="0.18" stroke="currentColor" stroke-width="3"/>
+        <circle cx="148" cy="90" r="10" fill="var(--bg-surface)" stroke="${accent}" stroke-width="3"/>
+        <path d="M168 90 H268" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>
+        <rect x="188" y="42" width="44" height="32" rx="6" fill="${accent}" fill-opacity="0.25" stroke="currentColor" stroke-width="2.5"/>
+      `;
     } else {
-      if (view === "sole") {
-        shape = `
-          <circle cx="200" cy="90" r="46" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-width="3"/>
-          <circle cx="200" cy="90" r="20" fill="var(--bg-surface)" stroke="currentColor" stroke-width="3"/>
-          <path d="M200 44 V26 M200 136 V154 M154 90 H120 M246 90 H280" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-          <path d="M168 58 L152 42 M232 58 L248 42" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
-        `;
-      } else if (view === "detail") {
-        shape = `
-          <path d="M166 24 L234 24 L224 156 L176 156 Z" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity="0.45" stroke-width="2.5"/>
-          <rect x="150" y="42" width="100" height="16" rx="6" fill="${accent}" fill-opacity="0.8"/>
-          <rect x="150" y="122" width="100" height="16" rx="6" fill="${accent}" fill-opacity="0.8"/>
-          <rect x="166" y="66" width="68" height="48" rx="14" fill="var(--bg-surface)" stroke="${accent}" stroke-width="3"/>
-          <circle cx="200" cy="90" r="10" fill="${accent}"/>
-        `;
-      } else {
-        shape = `
-          <path d="M146 28 L254 28 L236 152 L164 152 Z" fill="${accent}" fill-opacity="0.16" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-          <circle cx="200" cy="90" r="22" fill="var(--bg-surface)" stroke="${accent}" stroke-width="3.5"/>
-          <path d="M160 52 H240 M168 128 H232" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>
-        `;
-      }
+      shape = `
+        <path d="M146 28 L254 28 L236 152 L164 152 Z" fill="${accent}" fill-opacity="0.16" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="200" cy="90" r="22" fill="var(--bg-surface)" stroke="${accent}" stroke-width="3.5"/>
+        <path d="M160 52 H240 M168 128 H232" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>
+      `;
     }
 
     return `
@@ -697,6 +772,22 @@
         ${shape}
       </svg>
     `;
+  }
+
+  function productHasRealPhotos(product) {
+    return Boolean(product && Array.isArray(product.images) && product.images.some(Boolean));
+  }
+
+  function renderProductPhotoHtml(product, photoIdx, fallbackView) {
+    if (!product) return "";
+    const imgs = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
+    const view = fallbackView || "side";
+    if (imgs.length === 0) {
+      return renderProductGallerySvg(product, view);
+    }
+    const idx = Math.max(0, Number(photoIdx || 0));
+    const src = imgs[Math.min(idx, imgs.length - 1)];
+    return `<img src="${esc(src)}" alt="${esc(product.name)}" loading="lazy" decoding="async" data-fallback-product="${esc(product.id)}" data-fallback-view="${esc(view)}">`;
   }
 
   function renderEventCoverSvg(ev) {
@@ -767,10 +858,11 @@
   }
 
   function syncFromHash() {
-    const raw = (window.location.hash || "#/pulse").replace(/^#\/?/, "");
+    const raw = (window.location.hash || "#/home").replace(/^#\/?/, "");
     const parts = raw.split("/").filter(Boolean);
-    const route = parts[0] || "pulse";
+    const route = parts[0] || "home";
     const sub = parts[1] ? decodeURIComponent(parts[1]) : null;
+    const sub2 = parts[2] ? decodeURIComponent(parts[2]) : null;
 
     hideBikeTooltip();
     state.openShopAlertKey = null;
@@ -805,7 +897,17 @@
       }
     } else if (route === "shops") {
       state.activeTab = "shops";
-      state.shopsMode = sub === "wishlist" ? "wishlist" : "catalog";
+      if (sub === "wishlist") {
+        state.shopsMode = "wishlist";
+        state.shopsSelectedId = null;
+      } else if (sub === "item" && sub2 && DATA.products.some((p) => p.id === sub2)) {
+        state.shopsMode = "catalog";
+        state.shopsSelectedId = sub2;
+        state.shopsFilter.productId = sub2;
+      } else {
+        state.shopsMode = "catalog";
+        state.shopsSelectedId = null;
+      }
     } else if (route === "events") {
       state.activeTab = "events";
       if (sub && DATA.events.some((e) => e.id === sub)) {
@@ -819,7 +921,7 @@
         }
       }
     } else {
-      state.activeTab = "pulse";
+      state.activeTab = "home";
     }
 
     document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -892,6 +994,7 @@
       state.selectedRentalId = null;
     } else if (state.activeTab === "shops") {
       state.shopsFilter.category = "all";
+      state.shopsSelectedId = null;
       state.shopsFilter.productId = DATA.products[0] ? DATA.products[0].id : null;
       state.shopsFilter.variantIdx = 0;
       state.shopsFilter.galleryIdx = 0;
@@ -1187,8 +1290,8 @@
     `;
   }
 
-  // View 1: Pulse
-  function renderPulseView() {
+  // View 1: Главная + Пульс дня
+  function renderHomeView() {
     const q = state.searchQuery;
     const topNews = DATA.news.filter((n) => matchesQuery([n.title, n.categoryLabel, n.region, ...(n.summary || [])], q));
     const freshRentals = DATA.rentals.filter((r) => r.freshUpdate && matchesQuery([r.name, r.district, r.freshUpdate.text, ...r.fleet], q));
@@ -1213,13 +1316,72 @@
     });
 
     const upcomingEvents = DATA.events.filter((e) => matchesQuery([e.title, e.type, e.levelLabel, e.location, e.sourceName], q));
-    const totalMatches = topNews.length + freshRentals.length + priceDrops.length + upcomingEvents.length;
+    const hotThreads = DATA.forumPosts.filter((fp) => matchesQuery([fp.author, fp.tag, fp.text], q));
+    const totalMatches = topNews.length + freshRentals.length + priceDrops.length + upcomingEvents.length + hotThreads.length;
+
+    const hubTiles = [
+      {
+        nav: "news",
+        title: "Новости",
+        count: `${DATA.news.length} материалов`,
+        desc: "Новые байки, экип и турниры РФ"
+      },
+      {
+        nav: "rentals",
+        title: "Прокаты МО",
+        count: `${DATA.rentals.length} точек`,
+        desc: "Интерактивная карта и свежий парк"
+      },
+      {
+        nav: "shops",
+        title: "Магазины",
+        count: `${DATA.products.length} моделей`,
+        desc: "Сравнение цен по размерам и наличию"
+      },
+      {
+        nav: "events",
+        title: "Прохваты",
+        count: `${DATA.events.length} событий`,
+        desc: "Выезды МО, тренировки и каналы"
+      },
+      {
+        nav: "forum",
+        title: "Форум",
+        count: `${DATA.forumPosts.length} тем`,
+        desc: "Отчёты, маршруты и техвопросы"
+      }
+    ];
 
     return `
-      <div class="section-head">
+      <section class="home-hero">
+        <div class="home-hero-top">
+          <div>
+            <h1>ENDURO.PULSE — всё по эндуро и турэндуро в РФ и МО</h1>
+            <p>Свежие завозы в прокатах Подмосковья, сравнение цен в мотомагазинах, новости сцены и выезды выходного дня.</p>
+          </div>
+          <span class="pill pill-accent mono">МОСКВА И МО · ${DATA.channels.length} КАНАЛОВ</span>
+        </div>
+        <div class="hub-grid">
+          ${hubTiles
+            .map(
+              (t) => `
+            <button class="hub-tile" type="button" data-nav-jump="${esc(t.nav)}">
+              <span class="hub-tile-top">
+                <strong>${esc(t.title)}</strong>
+                <span class="pill pill-neutral mono">${esc(t.count)}</span>
+              </span>
+              <span class="hub-desc">${esc(t.desc)}</span>
+            </button>
+          `
+            )
+            .join("")}
+        </div>
+      </section>
+
+      <div class="section-head" style="margin-bottom:12px;">
         <div>
-          <h1>Пульс дня</h1>
-          <p class="section-sub">Главное по эндуро и турэндуро за последние сутки: новости, завозы в прокатах, цены и выезды.</p>
+          <h2 style="margin:0; font-size:21px; font-weight:800; letter-spacing:-0.01em;">Пульс дня</h2>
+          <p class="section-sub">Главное за последние сутки: сводка новостей, свежий парк, падение цен и ближайшие старты.</p>
         </div>
         <span class="pill pill-neutral mono">ОБНОВЛЕНО СЕГОДНЯ</span>
       </div>
@@ -1333,6 +1495,38 @@
           </div>
         </article>
       </div>
+
+      <section class="panel forum-pulse-strip">
+        <div class="panel-head">
+          <h2 class="panel-title">Обсуждают на форуме</h2>
+          <button class="link-btn" type="button" data-nav-jump="forum">Весь форум →</button>
+        </div>
+        <div class="forum-pulse-grid">
+          ${
+            hotThreads.length === 0
+              ? `<p style="margin:6px 0; color:var(--text-muted); font-size:13px;">Нет совпадений на форуме</p>`
+              : hotThreads
+                  .slice(0, 3)
+                  .map(
+                    (fp) => `
+                <button class="forum-pulse-card" type="button" data-jump-forum="${esc(fp.id)}">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; width:100%;">
+                    <span class="pill pill-accent">${esc(fp.tag)}</span>
+                    <span class="mono" style="font-size:11px; color:var(--text-muted);">${esc(fp.time)} · 💬 ${(fp.replies || []).length}</span>
+                  </div>
+                  <div style="font-size:13px; font-weight:600; color:var(--text-primary); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                    ${esc(fp.text)}
+                  </div>
+                  <div style="font-size:11.5px; color:var(--text-muted);">
+                    ${esc(fp.author)} · ♥ ${fp.likes}
+                  </div>
+                </button>
+              `
+                  )
+                  .join("")
+          }
+        </div>
+      </section>
       `
       }
     `;
@@ -1887,7 +2081,7 @@
             return `
             <article class="wishlist-card">
               <div style="display:flex; gap:12px; align-items:center;">
-                <div class="product-mini-svg">${product ? renderProductGallerySvg(product, "side") : ""}</div>
+                <div class="product-mini-svg ${productHasRealPhotos(product) ? "is-photo" : ""}">${product ? renderProductPhotoHtml(product, 0, "side") : ""}</div>
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:800; font-size:15px;">${esc(w.productName)}</div>
                   <div style="font-size:12px; color:var(--text-secondary);">Размер / версия: <strong class="mono">${esc(w.variantLabel)}</strong></div>
@@ -1918,13 +2112,7 @@
   }
 
   function renderShopsView() {
-    const categories = [
-      { id: "all", label: "Все категории" },
-      { id: "boots", label: "Мотоботы" },
-      { id: "tires", label: "Резина" },
-      { id: "helmets", label: "Шлемы" },
-      { id: "protection", label: "Защита" }
-    ];
+    const categories = [{ id: "all", label: "Все категории" }, ...(DATA.shopCategories || [])];
 
     const filteredProducts = DATA.products.filter((p) => {
       if (state.shopsFilter.category !== "all" && p.category !== state.shopsFilter.category) return false;
@@ -1940,103 +2128,66 @@
       );
     });
 
-    if (filteredProducts.length > 0 && !filteredProducts.some((p) => p.id === state.shopsFilter.productId)) {
-      state.shopsFilter.productId = filteredProducts[0].id;
-      state.shopsFilter.variantIdx = 0;
-      state.shopsFilter.galleryIdx = 0;
-    }
+    const activeProduct = state.shopsSelectedId
+      ? DATA.products.find((p) => p.id === state.shopsSelectedId) || null
+      : null;
 
-    const activeProduct = filteredProducts.find((p) => p.id === state.shopsFilter.productId) || null;
-    const safeVariantIdx = activeProduct
-      ? Math.min(state.shopsFilter.variantIdx, Math.max(0, activeProduct.variants.length - 1))
-      : 0;
-    const activeVariant = activeProduct ? activeProduct.variants[safeVariantIdx] : null;
-    const galleryItems = activeProduct && activeProduct.gallery ? activeProduct.gallery : [{ label: "Общий вид", view: "side" }];
-    const safeGalleryIdx = Math.min(state.shopsFilter.galleryIdx, Math.max(0, galleryItems.length - 1));
+    let detailHtml = "";
+    if (activeProduct) {
+      const safeVariantIdx = Math.min(state.shopsFilter.variantIdx, Math.max(0, activeProduct.variants.length - 1));
+      const activeVariant = activeProduct.variants[safeVariantIdx] || activeProduct.variants[0];
+      const imgs = Array.isArray(activeProduct.images) ? activeProduct.images.filter(Boolean) : [];
+      const hasPhotos = imgs.length > 0;
+      const galleryItems = hasPhotos
+        ? imgs.length >= 2
+          ? imgs.map((src, idx) => ({
+              label: idx === 0 ? "Общий вид" : idx === 1 ? "Другой ракурс" : `Фото ${idx + 1}`,
+              photoIdx: idx,
+              zoom: false,
+              view: "side"
+            }))
+          : [
+              { label: "Общий вид", photoIdx: 0, zoom: false, view: "side" },
+              { label: "Крупный план", photoIdx: 0, zoom: true, view: "detail" }
+            ]
+        : (activeProduct.gallery || [{ label: "Общий вид", view: "side" }]).map((g, idx) => ({
+            label: g.label,
+            photoIdx: idx,
+            zoom: false,
+            view: g.view
+          }));
 
-    let bestInStockPrice = Infinity;
-    if (activeVariant) {
-      activeVariant.offers.forEach((o) => {
-        if (o.inStock && o.price < bestInStockPrice) bestInStockPrice = o.price;
-      });
-    }
+      const safeGalleryIdx = Math.min(state.shopsFilter.galleryIdx, Math.max(0, galleryItems.length - 1));
+      const curGalleryItem = galleryItems[safeGalleryIdx];
 
-    const similarProducts = activeProduct
-      ? (activeProduct.similarIds || []).map((sid) => DATA.products.find((p) => p.id === sid)).filter(Boolean)
-      : [];
+      let bestInStockPrice = Infinity;
+      if (activeVariant) {
+        activeVariant.offers.forEach((o) => {
+          if (o.inStock && o.price < bestInStockPrice) bestInStockPrice = o.price;
+        });
+      }
 
-    return `
-      <div class="section-head">
-        <div>
-          <h1>Магазины экипа и резины <span class="mono-tag" style="vertical-align:middle;">ПРЕВЬЮ ВОЛНЫ 3</span></h1>
-          <p class="section-sub">Канонические карточки моделей, сравнение цен по размерам, список желаемого и отзывы покупателей.</p>
-        </div>
-        <div class="chips-row" style="margin-bottom:0;">
-          <button class="chip ${state.shopsMode === "catalog" ? "is-active" : ""}" type="button" data-shop-mode="catalog">Каталог (${DATA.products.length})</button>
-          <button class="chip ${state.shopsMode === "wishlist" ? "is-active" : ""}" type="button" data-shop-mode="wishlist">Список желаемого (${state.wishlist.length})</button>
-        </div>
-      </div>
+      const similarProducts = (activeProduct.similarIds || [])
+        .map((sid) => DATA.products.find((p) => p.id === sid))
+        .filter(Boolean);
+      const categorySiblings = DATA.products.filter((p) => p.category === activeProduct.category && p.id !== activeProduct.id);
 
-      ${
-        state.shopsMode === "wishlist"
-          ? renderShopsWishlistSubView()
-          : `
-      <div class="chips-row">
-        ${categories
-          .map(
-            (c) => `
-          <button class="chip ${state.shopsFilter.category === c.id ? "is-active" : ""}" type="button" data-shop-cat="${esc(c.id)}">
-            ${esc(c.label)}
-          </button>
-        `
-          )
-          .join("")}
-      </div>
-
-      ${
-        !activeProduct
-          ? renderEmptyState("Товары не найдены", "Сбросьте категорию или поисковый запрос, чтобы увидеть каталог магазинов.")
-          : `
-      <div class="shops-layout">
-        <div class="product-list">
-          ${filteredProducts
-            .map((p) => {
-              const minPrice = getProductMinInStock(p);
-              const isFav = state.favorites.shops.includes(p.id);
-              const inWishlist = state.wishlist.some((w) => w.productId === p.id);
-              const firstVariantLabel = p.variants[0] ? p.variants[0].label : "";
-              const listAlertKey = `list:${p.id}`;
-              return `
-              <div class="product-pick ${p.id === activeProduct.id ? "is-active" : ""}" data-select-product="${esc(p.id)}" role="button" tabindex="0">
-                <div class="product-pick-row">
-                  <div class="product-mini-svg">${renderProductGallerySvg(p, "side")}</div>
-                  <div style="min-width:0; flex:1;">
-                    <span style="font-size:10.5px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">${esc(p.categoryLabel)} · ${esc(p.brand)}</span>
-                    <div style="font-weight:700; font-size:13.5px; line-height:1.3;">${esc(p.name)}</div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px;">
-                      <span class="price-num" style="font-size:12.5px; font-weight:700; color:${minPrice ? "var(--ok)" : "var(--bad)"};">
-                        ${minPrice ? `от ${formatPrice(minPrice)}` : "Нет в наличии"}
-                      </span>
-                      ${renderStars(p.rating)}
-                    </div>
-                  </div>
-                </div>
-                <div class="product-pick-actions">
-                  <button class="fav-btn ${isFav ? "is-fav" : ""}" style="height:26px; padding:0 8px; font-size:11px;" type="button" data-fav-shop="${esc(p.id)}">
-                    ${isFav ? "★ Избранное" : "☆ Избранное"}
-                  </button>
-                  <div class="shop-alert-wrap" style="margin-left:auto;">
-                    <button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" style="height:26px; padding:0 8px; font-size:11px;" type="button" data-open-alert-menu="${esc(listAlertKey)}">
-                      ${iconBell()}
-                      <span>${inWishlist ? "В желаемом ✓" : "В желаемое"}</span>
-                    </button>
-                    ${renderWishlistPopover(p, firstVariantLabel, listAlertKey, minPrice || Infinity)}
-                  </div>
-                </div>
-              </div>
-            `;
-            })
-            .join("")}
+      detailHtml = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="btn btn-sm" type="button" data-shop-back-catalog="1">← Ко всем категориям</button>
+          ${
+            categorySiblings.length > 0
+              ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="font-size:12px; color:var(--text-muted);">Ещё в категории «${esc(activeProduct.categoryLabel)}»:</span>
+                  ${categorySiblings
+                    .map(
+                      (sib) =>
+                        `<button class="btn btn-sm" type="button" data-select-product="${esc(sib.id)}">${esc(sib.brand)} ${esc(sib.name.replace(sib.brand, "").trim())}</button>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
         </div>
 
         <div id="shopDetailPanel" class="panel">
@@ -2064,16 +2215,16 @@
           </div>
 
           <div class="shop-gallery">
-            <div class="shop-gallery-stage">
-              ${renderProductGallerySvg(activeProduct, galleryItems[safeGalleryIdx].view)}
-              <span class="pill pill-neutral shop-gallery-label">${esc(galleryItems[safeGalleryIdx].label)}</span>
+            <div class="shop-gallery-stage ${hasPhotos ? "is-photo" : ""} ${curGalleryItem.zoom ? "is-zoom" : ""}">
+              ${renderProductPhotoHtml(activeProduct, curGalleryItem.photoIdx, curGalleryItem.view)}
+              <span class="pill pill-neutral shop-gallery-label">${esc(curGalleryItem.label)}</span>
             </div>
             <div class="shop-gallery-thumbs">
               ${galleryItems
                 .map(
                   (g, gIdx) => `
                 <button class="gallery-thumb-btn ${gIdx === safeGalleryIdx ? "is-active" : ""}" type="button" data-shop-gallery="${gIdx}">
-                  <span class="gallery-thumb-preview">${renderProductGallerySvg(activeProduct, g.view)}</span>
+                  <span class="gallery-thumb-preview ${hasPhotos ? "is-photo" : ""}">${renderProductPhotoHtml(activeProduct, g.photoIdx, g.view)}</span>
                   <span>${esc(g.label)}</span>
                 </button>
               `
@@ -2209,8 +2360,100 @@
             </form>
           </div>
         </div>
+      `;
+    }
+
+    const catSectionsHtml = (DATA.shopCategories || [])
+      .map((cat) => {
+        const items = filteredProducts.filter((p) => p.category === cat.id);
+        if (items.length === 0) return "";
+        return `
+          <section class="shop-cat-section" data-shop-section="${esc(cat.id)}">
+            <div class="shop-cat-head">
+              <h2>${esc(cat.label)}</h2>
+              <span class="pill pill-neutral mono">${items.length}</span>
+            </div>
+            <div class="shop-cat-grid">
+              ${items
+                .map((p) => {
+                  const minPrice = getProductMinInStock(p);
+                  const isFav = state.favorites.shops.includes(p.id);
+                  const inWishlist = state.wishlist.some((w) => w.productId === p.id);
+                  const firstVariantLabel = p.variants[0] ? p.variants[0].label : "";
+                  const cardAlertKey = `card:${p.id}`;
+                  const hasDiscount = p.variants.some((v) => v.offers.some((o) => o.inStock && o.oldPrice && o.oldPrice > o.price));
+                  return `
+                  <article class="shop-item-card" data-select-product="${esc(p.id)}" role="button" tabindex="0">
+                    <div class="shop-photo-frame">
+                      ${renderProductPhotoHtml(p, 0, "side")}
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                      <span style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">${esc(p.brand)}</span>
+                      ${renderStars(p.rating, p.reviewsCount)}
+                    </div>
+                    <div style="font-weight:800; font-size:14.5px; line-height:1.3;">${esc(p.name)}</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto;">
+                      <span class="price-num" style="font-size:15px; font-weight:800; color:${minPrice ? "var(--ok)" : "var(--bad)"};">
+                        ${minPrice ? `от ${formatPrice(minPrice)}` : "Нет в наличии"}
+                      </span>
+                      ${hasDiscount ? `<span class="pill pill-ok mono">Скидка</span>` : `<span class="pill pill-neutral mono">${p.variants.length} вар.</span>`}
+                    </div>
+                    <div class="product-pick-actions">
+                      <button class="fav-btn ${isFav ? "is-fav" : ""}" style="height:28px; padding:0 8px; font-size:11px;" type="button" data-fav-shop="${esc(p.id)}">
+                        ${isFav ? "★ Избранное" : "☆ Избранное"}
+                      </button>
+                      <div class="shop-alert-wrap" style="margin-left:auto;">
+                        <button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" style="height:28px; padding:0 8px; font-size:11px;" type="button" data-open-alert-menu="${esc(cardAlertKey)}">
+                          ${iconBell()}
+                          <span>${inWishlist ? "В желаемом ✓" : "В желаемое"}</span>
+                        </button>
+                        ${renderWishlistPopover(p, firstVariantLabel, cardAlertKey, minPrice || Infinity)}
+                      </div>
+                    </div>
+                  </article>
+                `;
+                })
+                .join("")}
+            </div>
+          </section>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="section-head">
+        <div>
+          <h1>Магазины экипа и резины</h1>
+          <p class="section-sub">Канонические карточки моделей, сравнение цен по размерам, список желаемого и отзывы покупателей.</p>
+        </div>
+        <div class="chips-row" style="margin-bottom:0;">
+          <button class="chip ${state.shopsMode === "catalog" ? "is-active" : ""}" type="button" data-shop-mode="catalog">Каталог (${DATA.products.length})</button>
+          <button class="chip ${state.shopsMode === "wishlist" ? "is-active" : ""}" type="button" data-shop-mode="wishlist">Список желаемого (${state.wishlist.length})</button>
+        </div>
       </div>
-      `
+
+      ${
+        state.shopsMode === "wishlist"
+          ? renderShopsWishlistSubView()
+          : `
+      <div class="chips-row">
+        ${categories
+          .map(
+            (c) => `
+          <button class="chip ${state.shopsFilter.category === c.id ? "is-active" : ""}" type="button" data-shop-cat="${esc(c.id)}">
+            ${esc(c.label)}
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+
+      ${
+        activeProduct
+          ? detailHtml
+          : filteredProducts.length === 0
+          ? renderEmptyState("Товары не найдены", "Сбросьте категорию или поисковый запрос, чтобы увидеть каталог магазинов.")
+          : `<div class="shop-category-blocks">${catSectionsHtml}</div>`
       }
       `
       }
@@ -2246,7 +2489,7 @@
     return `
       <div class="section-head">
         <div>
-          <h1>Прохваты и каналы <span class="mono-tag" style="vertical-align:middle;">ПРЕВЬЮ ВОЛНЫ 2</span></h1>
+          <h1>Прохваты и каналы</h1>
           <p class="section-sub">Календарь выездов и турниров с подробным описанием, отзывами участников и каталогом VK/TG-каналов.</p>
         </div>
         <span class="pill pill-neutral mono">СОБЫТИЙ: ${filteredEvents.length}</span>
@@ -2842,7 +3085,11 @@
   // Modals (Rental Detail, Auth Login/Register, Account Settings, Report)
   function openModal(type, id, meta) {
     state.modal = { type, id: id || null, meta: meta || null };
-    if (type === "settings") {
+    if (type === "auth") {
+      state.authError = "";
+      state.tgStep = 1;
+      state.showPass = { login: false, reg: false, regConfirm: false, forgot: false };
+    } else if (type === "settings") {
       const u = getCurrentUser();
       if (u) {
         state.settingsDraftAvatarPreset = u.avatarPreset || "helmet";
@@ -2971,68 +3218,103 @@
       `;
     } else if (state.modal.type === "auth") {
       const hint = state.modal.meta;
-      const isReg = state.authModalTab === "register";
-      modalBody.innerHTML = `
-        <div class="modal-meta-row">
-          <span class="pill pill-accent">ENDURO.PULSE ID</span>
-        </div>
-        <h2 id="modalTitle" class="modal-title">${isReg ? "Регистрация райдера" : "Вход в ENDURO.PULSE"}</h2>
-        ${hint ? `<p style="margin:0 0 12px; padding:9px 12px; border-radius:8px; background:var(--accent-soft); border:1px solid rgba(255,90,31,0.3); font-size:13px;">${esc(hint)}</p>` : ""}
+      const tab = state.authModalTab || "login";
+      const isLogin = tab === "login";
+      const isReg = tab === "register";
+      const isForgot = tab === "forgot";
+      const isTg = tab === "telegram";
 
-        <div class="auth-tabs">
-          <button class="lk-tab-btn ${!isReg ? "is-active" : ""}" type="button" data-auth-tab="login">Вход</button>
-          <button class="lk-tab-btn ${isReg ? "is-active" : ""}" type="button" data-auth-tab="register">Регистрация</button>
-        </div>
+      const titleMap = {
+        login: "Вход в ENDURO.PULSE",
+        register: "Регистрация райдера",
+        forgot: "Восстановление пароля",
+        telegram: "Вход через Telegram"
+      };
 
-        ${
-          !isReg
-            ? `
-          <div class="form-stack">
-            <div style="padding:12px; border-radius:9px; background:var(--bg-canvas); border:1px solid var(--border-subtle); display:flex; flex-direction:column; gap:8px;">
-              <strong style="font-size:13.5px;">Быстрый вход через Telegram</strong>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <input id="tgQuickNick" type="text" value="MotoRider_77" placeholder="Ваш ник" style="flex:1; min-width:160px; padding:7px 10px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-surface); font-size:13px;">
-                <button id="tgQuickLoginBtn" class="btn btn-primary" type="button">${iconTelegram()} <span>Войти через Telegram</span></button>
-              </div>
+      const renderPassField = (inputId, passKey, placeholder, minLen, isRequired, valueAttr) => {
+        const visible = Boolean(state.showPass[passKey]);
+        return `
+          <div class="pass-wrap">
+            <input id="${esc(inputId)}" type="${visible ? "text" : "password"}" placeholder="${esc(placeholder)}" ${minLen ? `minlength="${minLen}"` : ""} ${isRequired ? "required" : ""} ${valueAttr ? `value="${esc(valueAttr)}"` : ""}>
+            <button class="pass-toggle-btn" type="button" data-toggle-pass="${esc(passKey)}" aria-label="${visible ? "Скрыть пароль" : "Показать пароль"}" title="${visible ? "Скрыть пароль" : "Показать пароль"}">
+              ${iconEye(visible)}
+            </button>
+          </div>
+        `;
+      };
+
+      let bodyAuthHtml = "";
+      if (isLogin) {
+        bodyAuthHtml = `
+          <form id="authLoginForm" class="form-stack" novalidate>
+            <div class="field">
+              <label for="loginIdentifier">Телефон или Email</label>
+              <input id="loginIdentifier" type="text" value="${esc(state.authDraftPhone || "")}" placeholder="+7 (916) 555-01-77 или rider77@enduro.ru" autocomplete="username" required>
             </div>
 
-            <div style="text-align:center; font-size:12px; color:var(--text-muted);">или по номеру телефона и паролю</div>
-
-            <form id="authLoginForm" class="form-stack">
-              <div class="field">
-                <label for="loginPhone">Номер телефона</label>
-                <input id="loginPhone" type="tel" placeholder="+7 916 555-01-77" required>
-              </div>
-              <div class="field">
+            <div class="field">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
                 <label for="loginPassword">Пароль</label>
-                <input id="loginPassword" type="password" placeholder="Введите пароль" required>
+                <button class="link-btn" type="button" data-auth-tab="forgot">Забыли пароль?</button>
               </div>
-              <button class="btn btn-primary" type="submit">Войти</button>
-            </form>
-          </div>
-        `
-            : `
-          <form id="authRegisterForm" class="form-stack">
+              ${renderPassField("loginPassword", "login", "Введите пароль", 0, true)}
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label class="check-pill" style="border:0; padding:2px 0; background:transparent;">
+                <input id="loginRemember" type="checkbox" ${state.rememberMe ? "checked" : ""}>
+                <span>Запомнить меня</span>
+              </label>
+              <span class="field-hint mono">Демо: +7 (916) 555-01-77 · enduro2026</span>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Войти</button>
+
+            <div style="text-align:center; font-size:12px; color:var(--text-muted);">или быстрый вход в 2 шага</div>
+
+            <button class="btn" type="button" data-auth-tab="telegram" style="justify-content:center;">
+              ${iconTelegram()}
+              <span>Войти через Telegram</span>
+            </button>
+          </form>
+        `;
+      } else if (isReg) {
+        bodyAuthHtml = `
+          <form id="authRegisterForm" class="form-stack" novalidate>
             <div class="form-grid">
               <div class="field">
                 <label for="regNick">Никнейм *</label>
-                <input id="regNick" type="text" placeholder="Например, EnduroPro_99" maxlength="32" required>
+                <input id="regNick" type="text" value="${esc(state.authDraftNick || "")}" placeholder="Например, EnduroPro_99" maxlength="32" required>
+                <div id="regNickError" class="field-error hidden"></div>
               </div>
               <div class="field">
                 <label for="regPhone">Номер телефона *</label>
-                <input id="regPhone" type="tel" placeholder="+7 900 123-45-67" required>
+                <input id="regPhone" type="tel" value="${esc(state.authDraftPhone || "")}" placeholder="+7 (900) 123-45-67" required>
+                <div id="regPhoneError" class="field-error hidden"></div>
               </div>
             </div>
 
             <div class="form-grid">
               <div class="field">
                 <label for="regPassword">Пароль *</label>
-                <input id="regPassword" type="password" placeholder="Минимум 4 символа" minlength="4" required>
+                ${renderPassField("regPassword", "reg", "Минимум 6 символов", 6, true)}
+                <div id="regStrengthMeter" class="strength-meter hidden">
+                  <div class="strength-track"><div id="regStrengthFill" class="strength-fill"></div></div>
+                  <span id="regStrengthLabel" class="mono" style="font-size:11px; color:var(--text-muted);"></span>
+                </div>
+                <div id="regPassError" class="field-error hidden"></div>
               </div>
               <div class="field">
-                <label for="regEmail">Почта для уведомлений (необязательно)</label>
-                <input id="regEmail" type="email" placeholder="rider@example.ru">
+                <label for="regPasswordConfirm">Повторите пароль *</label>
+                ${renderPassField("regPasswordConfirm", "regConfirm", "Повтор пароля", 6, true)}
+                <div id="regConfirmError" class="field-error hidden"></div>
               </div>
+            </div>
+
+            <div class="field">
+              <label for="regEmail">Почта для уведомлений (необязательно)</label>
+              <input id="regEmail" type="email" placeholder="rider@example.ru">
+              <div id="regEmailError" class="field-error hidden"></div>
             </div>
 
             <div class="field">
@@ -3049,12 +3331,86 @@
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px;">
-              <button id="tgRegQuickBtn" class="btn" type="button">${iconTelegram()} <span>Создать через Telegram</span></button>
+              <button class="btn" type="button" data-auth-tab="telegram">${iconTelegram()} <span>Создать через Telegram</span></button>
               <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
             </div>
           </form>
+        `;
+      } else if (isForgot) {
+        bodyAuthHtml = `
+          <form id="forgotPasswordForm" class="form-stack" novalidate>
+            <p style="margin:0; font-size:13px; color:var(--text-secondary);">Укажите привязанный номер телефона и введите код подтверждения из SMS.</p>
+            <div class="field">
+              <label for="forgotPhone">Номер телефона</label>
+              <input id="forgotPhone" type="tel" value="${esc(state.authDraftPhone || "+7 (916) 555-01-77")}" placeholder="+7 (916) 555-01-77" required>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="forgotCode">Код подтверждения</label>
+                <input id="forgotCode" type="text" placeholder="1234" maxlength="6" required>
+                <span class="field-hint">Демо-код: <strong class="mono">1234</strong></span>
+              </div>
+              <div class="field">
+                <label for="forgotNewPass">Новый пароль</label>
+                ${renderPassField("forgotNewPass", "forgot", "Минимум 6 символов", 6, true)}
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button class="btn" type="button" data-auth-tab="login">← Ко входу</button>
+              <button class="btn btn-primary" type="submit">Сохранить новый пароль</button>
+            </div>
+          </form>
+        `;
+      } else if (isTg) {
+        bodyAuthHtml =
+          state.tgStep === 1
+            ? `
+          <div class="form-stack">
+            <p style="margin:0; font-size:13px; color:var(--text-secondary);">Шаг 1 из 2: укажите ваш Telegram-никнейм для связки с профилем ENDURO.PULSE.</p>
+            <div class="field">
+              <label for="tgHandleInput">Никнейм в Telegram</label>
+              <input id="tgHandleInput" type="text" value="${esc(state.tgDraftNick || "@enduro_pilot")}" placeholder="@enduro_pilot">
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <button class="btn" type="button" data-auth-tab="login">← Ко входу</button>
+              <button id="tgNextStepBtn" class="btn btn-primary" type="button">Продолжить →</button>
+            </div>
+          </div>
         `
+            : `
+          <div class="form-stack">
+            <div style="padding:14px; border-radius:9px; background:var(--bg-canvas); border:1px solid var(--border-subtle);">
+              <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">Шаг 2 из 2 · Подтверждение Telegram</div>
+              <strong style="font-size:15px;">Разрешить вход от имени <span class="mono" style="color:var(--accent);">${esc(state.tgDraftNick)}</span>?</strong>
+              <p style="margin:6px 0 0; font-size:13px; color:var(--text-secondary);">Если профиля с таким ником ещё нет, мы создадим новый аккаунт автоматически.</p>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <button id="tgBackStepBtn" class="btn" type="button">← Назад</button>
+              <button id="tgConfirmBtn" class="btn btn-primary" type="button">${iconTelegram()} <span>Подтвердить и войти</span></button>
+            </div>
+          </div>
+        `;
+      }
+
+      modalBody.innerHTML = `
+        <div class="modal-meta-row">
+          <span class="pill pill-accent">ENDURO.PULSE ID</span>
+        </div>
+        <h2 id="modalTitle" class="modal-title">${esc(titleMap[tab] || "Вход в ENDURO.PULSE")}</h2>
+        ${hint ? `<p style="margin:0 0 12px; padding:9px 12px; border-radius:8px; background:var(--accent-soft); border:1px solid rgba(255,90,31,0.3); font-size:13px;">${esc(hint)}</p>` : ""}
+
+        ${
+          isLogin || isReg
+            ? `<div class="auth-tabs">
+                <button class="lk-tab-btn ${isLogin ? "is-active" : ""}" type="button" data-auth-tab="login">Вход</button>
+                <button class="lk-tab-btn ${isReg ? "is-active" : ""}" type="button" data-auth-tab="register">Регистрация</button>
+              </div>`
+            : ""
         }
+
+        ${state.authError ? `<div id="authErrorBox" class="auth-error-box" style="margin-bottom:12px;">${esc(state.authError)}</div>` : `<div id="authErrorBox" class="auth-error-box hidden" style="margin-bottom:12px;"></div>`}
+
+        ${bodyAuthHtml}
       `;
     } else if (state.modal.type === "settings") {
       const user = getCurrentUser();
@@ -3206,8 +3562,8 @@
   // Main View Switch
   function renderActiveView() {
     hideBikeTooltip();
-    if (state.activeTab === "pulse") {
-      viewRoot.innerHTML = renderPulseView();
+    if (state.activeTab === "home" || state.activeTab === "pulse") {
+      viewRoot.innerHTML = renderHomeView();
     } else if (state.activeTab === "news") {
       viewRoot.innerHTML = renderNewsView();
     } else if (state.activeTab === "rentals") {
@@ -3447,11 +3803,12 @@
     } else if (notif.nav === "shops" && notif.targetId) {
       state.shopsMode = "catalog";
       state.shopsFilter.category = "all";
+      state.shopsSelectedId = notif.targetId;
       state.shopsFilter.productId = notif.targetId;
       state.shopsFilter.variantIdx = typeof notif.variantIdx === "number" ? notif.variantIdx : 0;
       state.shopsFilter.galleryIdx = 0;
       state.pendingScrollSelector = "#shopDetailPanel";
-      navigateTo("#/shops");
+      navigateTo(`#/shops/item/${encodeURIComponent(notif.targetId)}`);
     } else if (notif.nav === "events" && notif.targetId) {
       state.eventsFilter = { level: "all", type: "all" };
       if (notif.openReviews && !state.openEventReviewsIds.includes(notif.targetId)) {
@@ -3529,11 +3886,13 @@
 
     const openShopBtn = e.target.closest("[data-lk-open-shop]");
     if (openShopBtn) {
+      const targetId = openShopBtn.dataset.lkOpenShop;
       state.shopsFilter.category = "all";
-      state.shopsFilter.productId = openShopBtn.dataset.lkOpenShop;
+      state.shopsSelectedId = targetId;
+      state.shopsFilter.productId = targetId;
       state.shopsFilter.variantIdx = 0;
       state.shopsFilter.galleryIdx = 0;
-      navigateTo("#/shops");
+      navigateTo(`#/shops/item/${encodeURIComponent(targetId)}`);
       return;
     }
 
@@ -3886,10 +4245,18 @@
 
     const openShopProductEl = e.target.closest("[data-open-shop-product]");
     if (openShopProductEl) {
+      const targetId = openShopProductEl.dataset.openShopProduct;
       state.shopsFilter.category = "all";
-      state.shopsFilter.productId = openShopProductEl.dataset.openShopProduct;
+      state.shopsSelectedId = targetId;
+      state.shopsFilter.productId = targetId;
       state.shopsFilter.variantIdx = Number(openShopProductEl.dataset.variantIdx || 0);
       state.shopsFilter.galleryIdx = 0;
+      navigateTo(`#/shops/item/${encodeURIComponent(targetId)}`);
+      return;
+    }
+
+    if (e.target.closest("[data-shop-back-catalog]")) {
+      state.openShopAlertKey = null;
       navigateTo("#/shops");
       return;
     }
@@ -3900,17 +4267,23 @@
       state.shopsFilter.variantIdx = 0;
       state.shopsFilter.galleryIdx = 0;
       state.openShopAlertKey = null;
-      renderActiveView();
+      if (state.shopsSelectedId) {
+        navigateTo("#/shops");
+      } else {
+        renderActiveView();
+      }
       return;
     }
 
     const selectProductBtn = e.target.closest("[data-select-product]");
     if (selectProductBtn) {
-      state.shopsFilter.productId = selectProductBtn.dataset.selectProduct;
+      const targetId = selectProductBtn.dataset.selectProduct;
+      state.shopsSelectedId = targetId;
+      state.shopsFilter.productId = targetId;
       state.shopsFilter.variantIdx = 0;
       state.shopsFilter.galleryIdx = 0;
       state.openShopAlertKey = null;
-      renderActiveView();
+      navigateTo(`#/shops/item/${encodeURIComponent(targetId)}`);
       return;
     }
 
@@ -4310,42 +4683,73 @@
     const authTabBtn = e.target.closest("[data-auth-tab]");
     if (authTabBtn) {
       state.authModalTab = authTabBtn.dataset.authTab;
+      state.authError = "";
+      if (state.authModalTab === "telegram") state.tgStep = 1;
       renderModalContent();
       return;
     }
 
-    if (e.target.closest("#tgQuickLoginBtn")) {
-      const nickInput = document.getElementById("tgQuickNick");
-      const nick = (nickInput && nickInput.value.trim()) || "MotoRider_77";
-      const existing = getUserProfile(nick);
-      existing.nick = nick;
-      existing.initials = getInitials(nick);
-      completeLogin(existing, `Вход через Telegram выполнен (${nick})`);
+    const togglePassBtn = e.target.closest("[data-toggle-pass]");
+    if (togglePassBtn) {
+      const key = togglePassBtn.dataset.togglePass;
+      state.showPass[key] = !state.showPass[key];
+      const wrap = togglePassBtn.closest(".pass-wrap");
+      const inp = wrap ? wrap.querySelector("input") : null;
+      if (inp) inp.type = state.showPass[key] ? "text" : "password";
+      togglePassBtn.innerHTML = iconEye(state.showPass[key]);
+      togglePassBtn.setAttribute("aria-label", state.showPass[key] ? "Скрыть пароль" : "Показать пароль");
       return;
     }
 
-    if (e.target.closest("#tgRegQuickBtn")) {
-      const nickInput = document.getElementById("regNick");
-      const emailInput = document.getElementById("regEmail");
-      const nick = (nickInput && nickInput.value.trim()) || "MotoRider_TG";
-      const email = (emailInput && emailInput.value.trim()) || "";
-      const profile = {
-        nick,
-        initials: getInitials(nick),
-        avatarPreset: state.authDraftAvatarPreset || "helmet",
-        avatarUrl: state.authDraftAvatarUrl || null,
-        bannerPreset: "rally",
-        bannerUrl: null,
-        joinedAt: "Сегодня",
-        bike: "Эндуро 300",
-        city: "Москва / МО",
-        status: "Подключился через Telegram",
-        email,
-        phone: "",
-        birthday: "",
-        privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-      };
-      completeLogin(profile, `Аккаунт ${nick} создан через Telegram`);
+    if (e.target.closest("#tgNextStepBtn")) {
+      const inp = document.getElementById("tgHandleInput");
+      const raw = inp ? inp.value.trim() : "";
+      if (!raw || raw === "@") {
+        state.authError = "Укажите никнейм в Telegram";
+        renderModalContent();
+        return;
+      }
+      state.authError = "";
+      state.tgDraftNick = raw.startsWith("@") ? raw : "@" + raw;
+      state.tgStep = 2;
+      renderModalContent();
+      return;
+    }
+
+    if (e.target.closest("#tgBackStepBtn")) {
+      state.tgStep = 1;
+      state.authError = "";
+      renderModalContent();
+      return;
+    }
+
+    if (e.target.closest("#tgConfirmBtn")) {
+      const cleanNick = (state.tgDraftNick || "@MotoRider_TG").replace(/^@/, "").trim() || "MotoRider_TG";
+      const accounts = loadAccounts();
+      let account = accounts.find((a) => a.nick.toLowerCase() === cleanNick.toLowerCase());
+      if (!account) {
+        account = {
+          nick: cleanNick,
+          initials: getInitials(cleanNick),
+          avatarPreset: state.authDraftAvatarPreset || "helmet",
+          avatarUrl: state.authDraftAvatarUrl || null,
+          bannerPreset: "rally",
+          bannerUrl: null,
+          joinedAt: "Сегодня",
+          bike: "Эндуро 300",
+          city: "Москва / МО",
+          status: "Подключился через Telegram",
+          email: "",
+          phone: "",
+          birthday: "",
+          password: "",
+          privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
+        };
+        accounts.push(account);
+        saveAccounts(accounts);
+      }
+      state.authError = "";
+      completeLogin(account, `Вход через Telegram выполнен (${account.nick})`);
       return;
     }
 
@@ -4440,6 +4844,79 @@
     }
   });
 
+  modalBody.addEventListener("input", (e) => {
+    const id = e.target.id;
+    const setInlineFieldError = (errId, msg) => {
+      const el = document.getElementById(errId);
+      if (!el) return;
+      el.textContent = msg || "";
+      el.classList.toggle("hidden", !msg);
+    };
+
+    if (id === "regPhone" || id === "forgotPhone") {
+      const formatted = formatRuPhone(e.target.value);
+      e.target.value = formatted;
+      state.authDraftPhone = formatted;
+      if (id === "regPhone") {
+        const digits = normalizePhone(formatted);
+        setInlineFieldError("regPhoneError", formatted && digits.length !== 11 ? "Укажите все 11 цифр номера РФ" : "");
+      }
+      return;
+    }
+
+    if (id === "loginIdentifier") {
+      const val = e.target.value;
+      if (!/[a-zA-Zа-яА-Я@]/.test(val) && /^[+\d(\s-]/.test(val)) {
+        const formatted = formatRuPhone(val);
+        e.target.value = formatted;
+        state.authDraftPhone = formatted;
+      } else {
+        state.authDraftPhone = val;
+      }
+      return;
+    }
+
+    if (id === "regNick") {
+      const nick = e.target.value.trim();
+      state.authDraftNick = e.target.value;
+      if (nick && nick.length < 3) {
+        setInlineFieldError("regNickError", "Минимум 3 символа");
+      } else if (nick && loadAccounts().some((a) => a.nick.toLowerCase() === nick.toLowerCase())) {
+        setInlineFieldError("regNickError", "Этот никнейм уже занят");
+      } else {
+        setInlineFieldError("regNickError", "");
+      }
+      return;
+    }
+
+    if (id === "regPassword" || id === "regPasswordConfirm") {
+      const passEl = document.getElementById("regPassword");
+      const confEl = document.getElementById("regPasswordConfirm");
+      const pass = passEl ? passEl.value : "";
+      const conf = confEl ? confEl.value : "";
+
+      const meter = document.getElementById("regStrengthMeter");
+      const fill = document.getElementById("regStrengthFill");
+      const label = document.getElementById("regStrengthLabel");
+      if (meter && fill && label) {
+        const st = calcPasswordStrength(pass);
+        meter.classList.toggle("hidden", !pass);
+        fill.style.width = `${st.pct}%`;
+        fill.style.background = st.color;
+        label.textContent = st.label;
+      }
+
+      setInlineFieldError("regPassError", pass && pass.length < 6 ? "Пароль должен быть от 6 символов" : "");
+      setInlineFieldError("regConfirmError", conf && conf !== pass ? "Пароли не совпадают" : "");
+      return;
+    }
+
+    if (id === "regEmail") {
+      const email = e.target.value.trim();
+      setInlineFieldError("regEmailError", email && !isValidEmail(email) ? "Некорректный формат email" : "");
+    }
+  });
+
   modalBody.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.closest("#accountSettingsForm") && e.target.tagName === "INPUT") {
       e.preventDefault();
@@ -4477,28 +4954,89 @@
 
     if (e.target.id === "authLoginForm") {
       e.preventDefault();
-      const phone = document.getElementById("loginPhone").value.trim();
+      const ident = document.getElementById("loginIdentifier").value.trim();
       const pass = document.getElementById("loginPassword").value;
-      if (!phone || pass.length < 1) return showToast("Введите номер телефона и пароль");
+      const rememberEl = document.getElementById("loginRemember");
+      state.authDraftPhone = ident;
 
-      const matched = Object.values(DATA.users).find((u) => u.phone && u.phone.replace(/\D/g, "") === phone.replace(/\D/g, ""));
-      const profile = matched || {
-        ...getUserProfile("MotoRider_77"),
-        phone
-      };
-      completeLogin(profile, `Вы вошли как ${profile.nick}`);
+      if (!ident || !pass) {
+        state.authError = "Введите телефон (или email) и пароль.";
+        renderModalContent();
+        return;
+      }
+
+      const accounts = loadAccounts();
+      const identDigits = normalizePhone(ident);
+      const matched = accounts.find((acc) => {
+        if (identDigits.length >= 10 && normalizePhone(acc.phone) === identDigits) return true;
+        if (acc.email && acc.email.toLowerCase() === ident.toLowerCase()) return true;
+        if (acc.nick && acc.nick.toLowerCase() === ident.toLowerCase()) return true;
+        return false;
+      });
+
+      if (!matched || matched.password !== pass) {
+        state.authError = "Неверный телефон, email или пароль. Попробуйте снова или нажмите «Забыли пароль?».";
+        renderModalContent();
+        return;
+      }
+
+      state.rememberMe = Boolean(rememberEl && rememberEl.checked);
+      state.authError = "";
+      state.authDraftPhone = "";
+      completeLogin(matched, `Вы вошли как ${matched.nick}`);
       return;
     }
 
     if (e.target.id === "authRegisterForm") {
       e.preventDefault();
       const nick = document.getElementById("regNick").value.trim();
-      const phone = document.getElementById("regPhone").value.trim();
+      const phoneRaw = document.getElementById("regPhone").value.trim();
+      const phone = formatRuPhone(phoneRaw);
+      const phoneDigits = normalizePhone(phone);
       const password = document.getElementById("regPassword").value;
+      const confirm = document.getElementById("regPasswordConfirm").value;
       const email = document.getElementById("regEmail").value.trim();
-      if (!nick || !phone || password.length < 4) {
-        return showToast("Заполните ник, телефон и пароль (от 4 символов)");
+
+      state.authDraftNick = nick;
+      state.authDraftPhone = phone || phoneRaw;
+
+      const accounts = loadAccounts();
+      if (nick.length < 3) {
+        state.authError = "Никнейм должен содержать минимум 3 символа.";
+        renderModalContent();
+        return;
       }
+      if (accounts.some((a) => a.nick.toLowerCase() === nick.toLowerCase())) {
+        state.authError = "Этот никнейм уже занят другим райдером.";
+        renderModalContent();
+        return;
+      }
+      if (phoneDigits.length !== 11) {
+        state.authError = "Введите корректный 11-значный номер телефона РФ.";
+        renderModalContent();
+        return;
+      }
+      if (accounts.some((a) => normalizePhone(a.phone) === phoneDigits)) {
+        state.authError = "Аккаунт с этим номером телефона уже зарегистрирован.";
+        renderModalContent();
+        return;
+      }
+      if (password.length < 6) {
+        state.authError = "Пароль должен содержать минимум 6 символов.";
+        renderModalContent();
+        return;
+      }
+      if (password !== confirm) {
+        state.authError = "Пароли не совпадают.";
+        renderModalContent();
+        return;
+      }
+      if (email && !isValidEmail(email)) {
+        state.authError = "Проверьте формат электронной почты.";
+        renderModalContent();
+        return;
+      }
+
       const profile = {
         nick,
         initials: getInitials(nick),
@@ -4513,9 +5051,50 @@
         email,
         phone,
         birthday: "",
+        password,
         privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
       };
+      accounts.push(profile);
+      saveAccounts(accounts);
+      state.authError = "";
+      state.authDraftNick = "";
+      state.authDraftPhone = "";
       completeLogin(profile, `Регистрация завершена! Привет, ${nick}`);
+      return;
+    }
+
+    if (e.target.id === "forgotPasswordForm") {
+      e.preventDefault();
+      const phone = formatRuPhone(document.getElementById("forgotPhone").value.trim());
+      const code = document.getElementById("forgotCode").value.trim();
+      const newPass = document.getElementById("forgotNewPass").value;
+      const phoneDigits = normalizePhone(phone);
+      state.authDraftPhone = phone;
+
+      const accounts = loadAccounts();
+      const acc = accounts.find((a) => normalizePhone(a.phone) === phoneDigits);
+      if (!acc) {
+        state.authError = "Аккаунт с таким номером телефона не найден.";
+        renderModalContent();
+        return;
+      }
+      if (code !== "1234") {
+        state.authError = "Неверный код подтверждения. В демо используйте код 1234.";
+        renderModalContent();
+        return;
+      }
+      if (newPass.length < 6) {
+        state.authError = "Новый пароль должен быть не короче 6 символов.";
+        renderModalContent();
+        return;
+      }
+
+      acc.password = newPass;
+      saveAccounts(accounts);
+      state.authError = "";
+      state.authModalTab = "login";
+      renderModalContent();
+      showToast("Пароль обновлён! Теперь войдите с новым паролем");
       return;
     }
 
@@ -4570,6 +5149,13 @@
         DATA.users[user.nick] = user;
       }
 
+      const accounts = loadAccounts();
+      const accIdx = accounts.findIndex((a) => a.nick === oldNick);
+      if (accIdx !== -1) {
+        accounts[accIdx] = { ...accounts[accIdx], ...user };
+        saveAccounts(accounts);
+      }
+
       saveUserData();
       updateAuthTopbar();
       closeModal(true);
@@ -4621,11 +5207,28 @@
     }
   });
 
+  // Image fallback (real photo -> SVG)
+  document.addEventListener(
+    "error",
+    (e) => {
+      const img = e.target;
+      if (img && img.tagName === "IMG" && img.dataset && img.dataset.fallbackProduct) {
+        const prod = DATA.products.find((p) => p.id === img.dataset.fallbackProduct);
+        const parent = img.parentElement;
+        if (prod && parent) {
+          parent.classList.remove("is-photo", "is-zoom");
+          parent.innerHTML = renderProductGallerySvg(prod, img.dataset.fallbackView || "side");
+        }
+      }
+    },
+    true
+  );
+
   // Boot
   applyTheme(state.theme);
   updateAuthTopbar();
   if (!window.location.hash) {
-    window.history.replaceState(null, "", "#/pulse");
+    window.history.replaceState(null, "", "#/home");
   }
   syncFromHash();
 })();

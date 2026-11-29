@@ -820,15 +820,29 @@ window.ENDURO_DATA = {
     }
   ],
 
+  shopCategories: [
+    { id: "equip", label: "Экипировка" },
+    { id: "protection", label: "Защита" },
+    { id: "tires", label: "Шины и резина" },
+    { id: "drivetrain", label: "Цепи и звёзды" },
+    { id: "consumables", label: "Расходники и химия" },
+    { id: "parts", label: "Запчасти и багаж" }
+  ],
+
   products: [
     {
       id: "p1",
       brand: "Alpinestars",
       name: "Мотоботы Alpinestars Tech 7 Enduro",
-      category: "boots",
-      categoryLabel: "Мотоботы",
+      category: "equip",
+      categoryLabel: "Экипировка",
+      svgKind: "boots",
       rating: 4.9,
       reviewsCount: 12,
+      images: [
+        "./assets/products/alpinestars-tech7-1.jpg",
+        "./assets/products/alpinestars-tech7-2.jpg"
+      ],
       gallery: [
         { label: "Общий вид", view: "side" },
         { label: "Подошва Enduro", view: "sole" },
@@ -869,10 +883,15 @@ window.ENDURO_DATA = {
       id: "p2",
       brand: "Leatt",
       name: "Мотоботы Leatt 5.5 FlexLock Enduro",
-      category: "boots",
-      categoryLabel: "Мотоботы",
+      category: "equip",
+      categoryLabel: "Экипировка",
+      svgKind: "boots",
       rating: 4.7,
       reviewsCount: 8,
+      images: [
+        "./assets/products/leatt-55-boots-1.jpg",
+        "./assets/products/leatt-55-boots-2.jpg"
+      ],
       gallery: [
         { label: "Профиль FlexLock", view: "side" },
         { label: "Подошва с зубцами", view: "sole" },
@@ -905,9 +924,13 @@ window.ENDURO_DATA = {
       brand: "Mitas",
       name: "Покрышка задняя Mitas Terra Force-EF Super Soft",
       category: "tires",
-      categoryLabel: "Резина",
+      categoryLabel: "Шины и резина",
+      svgKind: "tires",
       rating: 4.9,
       reviewsCount: 21,
+      images: [
+        "./assets/products/mitas-terraforce-1.jpg"
+      ],
       gallery: [
         { label: "Рисунок шашек", view: "side" },
         { label: "Две зелёные полосы", view: "sole" },
@@ -939,10 +962,15 @@ window.ENDURO_DATA = {
       id: "p4",
       brand: "Airoh",
       name: "Шлем эндуро Airoh Aviator 3 Carbon",
-      category: "helmets",
-      categoryLabel: "Шлемы",
+      category: "equip",
+      categoryLabel: "Экипировка",
+      svgKind: "helmets",
       rating: 4.8,
       reviewsCount: 6,
+      images: [
+        "./assets/products/airoh-aviator3-1.jpg",
+        "./assets/products/airoh-aviator3-2.jpg"
+      ],
       gallery: [
         { label: "Профиль 3/4", view: "side" },
         { label: "Вентиляция и козырёк", view: "sole" },
@@ -975,8 +1003,13 @@ window.ENDURO_DATA = {
       name: "Наколенники брейсы Leatt X-Frame Hybrid",
       category: "protection",
       categoryLabel: "Защита",
+      svgKind: "protection",
       rating: 4.8,
       reviewsCount: 10,
+      images: [
+        "./assets/products/leatt-xframe-1.jpg",
+        "./assets/products/leatt-xframe-2.jpg"
+      ],
       gallery: [
         { label: "Каркас карбон", view: "side" },
         { label: "Шарниры ограничения", view: "sole" },
@@ -1000,7 +1033,7 @@ window.ENDURO_DATA = {
       reviews: [
         { id: "pr6", author: "Макс_Дмитров", rating: 5, time: "5 дней назад", text: "Мягкая чашка не давит под наколенником бот, реально спасали связки пару раз.", likes: 4 }
       ],
-      similarIds: []
+      similarIds: ["p6"]
     },
     {
       id: "p6",
@@ -1008,8 +1041,13 @@ window.ENDURO_DATA = {
       name: "Защита рук Cycra Probend CRM Ultra",
       category: "protection",
       categoryLabel: "Защита",
+      svgKind: "protection",
       rating: 4.9,
       reviewsCount: 15,
+      images: [
+        "./assets/products/cycra-probend-1.jpg",
+        "./assets/products/cycra-probend-2.jpg"
+      ],
       gallery: [
         { label: "Алюминиевая дуга", view: "side" },
         { label: "Крепление на руль 28.6", view: "sole" },
@@ -1026,6 +1064,269 @@ window.ENDURO_DATA = {
       ],
       reviews: [
         { id: "pr7", author: "Юра_EXC", rating: 5, time: "2 дня назад", text: "Выдерживают прилёты в деревья без сдвига, рычаги всегда целые.", likes: 7 }
+      ],
+      similarIds: ["p5"]
+    },
+    {
+      id: "p7",
+      brand: "DID",
+      name: "Цепь приводная DID 520 ERVT X-Ring (118 зв.)",
+      category: "drivetrain",
+      categoryLabel: "Цепи и звёзды",
+      svgKind: "drivetrain",
+      rating: 4.9,
+      reviewsCount: 18,
+      images: [
+        "./assets/products/did-520-ervt-1.jpg",
+        "./assets/products/did-520-ervt-2.jpg"
+      ],
+      gallery: [
+        { label: "Общий вид", view: "side" },
+        { label: "Крупный план", view: "detail" }
+      ],
+      variants: [
+        {
+          label: "118 звеньев (Gold)",
+          offers: [
+            { store: "RollingMoto", price: 8900, oldPrice: 9800, inStock: true, url: "https://example.com/" },
+            { store: "Bikeland", price: 9400, oldPrice: null, inStock: true, url: "https://example.com/" },
+            { store: "DriveBike", price: 9600, oldPrice: null, inStock: true, url: "https://example.com/" }
+          ]
+        },
+        {
+          label: "120 звеньев (Gold)",
+          offers: [
+            { store: "RollingMoto", price: 9200, oldPrice: null, inStock: true, url: "https://example.com/" },
+            { store: "PitbikeMarket", price: 9500, oldPrice: null, inStock: false, url: "https://example.com/" }
+          ]
+        }
+      ],
+      reviews: [
+        { id: "pr8", author: "Димон_300", rating: 5, time: "3 дня назад", text: "Лучшая лёгкая сальниковая цепь под 300 2T — почти не тянется даже в грязи.", likes: 8 }
+      ],
+      similarIds: ["p8"]
+    },
+    {
+      id: "p8",
+      brand: "JT Sprockets",
+      name: "Задняя звезда JT Sprockets JTR897 (сталь/биметалл)",
+      category: "drivetrain",
+      categoryLabel: "Цепи и звёзды",
+      svgKind: "drivetrain",
+      rating: 4.8,
+      reviewsCount: 11,
+      images: [
+        "./assets/products/jt-sprocket-1.jpg",
+        "./assets/products/jt-sprocket-2.png"
+      ],
+      gallery: [
+        { label: "Профиль звезды", view: "side" },
+        { label: "Зубья крупно", view: "detail" }
+      ],
+      variants: [
+        {
+          label: "50T (Хард-эндуро)",
+          offers: [
+            { store: "PitbikeMarket", price: 3200, oldPrice: 3700, inStock: true, url: "https://example.com/" },
+            { store: "RollingMoto", price: 3450, oldPrice: null, inStock: true, url: "https://example.com/" }
+          ]
+        },
+        {
+          label: "52T (Тяга в горах)",
+          offers: [
+            { store: "PitbikeMarket", price: 3350, oldPrice: null, inStock: true, url: "https://example.com/" },
+            { store: "Bikeland", price: 3600, oldPrice: null, inStock: false, url: "https://example.com/" }
+          ]
+        },
+        {
+          label: "48T (Грейдер / Лайт)",
+          offers: [
+            { store: "RollingMoto", price: 3150, oldPrice: null, inStock: true, url: "https://example.com/" }
+          ]
+        }
+      ],
+      reviews: [
+        { id: "pr9", author: "Паша_Gold", rating: 5, time: "Неделю назад", text: "50T для KTM/Husqvarna ходит вдвое дольше алюминия, грязевые канавки работают.", likes: 5 }
+      ],
+      similarIds: ["p7"]
+    },
+    {
+      id: "p9",
+      brand: "Motul",
+      name: "Масло Motul 710 2T Full Synthetic Ester",
+      category: "consumables",
+      categoryLabel: "Расходники и химия",
+      svgKind: "consumables",
+      rating: 4.9,
+      reviewsCount: 24,
+      images: [
+        "./assets/products/motul-710-2t-1.jpg"
+      ],
+      gallery: [
+        { label: "Канистра", view: "side" },
+        { label: "Допуск и вязкость", view: "detail" }
+      ],
+      variants: [
+        {
+          label: "1 л (для TBI / TPI)",
+          offers: [
+            { store: "Bikeland", price: 1850, oldPrice: 2150, inStock: true, url: "https://example.com/" },
+            { store: "Motorrika", price: 1990, oldPrice: null, inStock: true, url: "https://example.com/" },
+            { store: "Ekipka.ru", price: 2100, oldPrice: null, inStock: true, url: "https://example.com/" }
+          ]
+        },
+        {
+          label: "4 л (канистра)",
+          offers: [
+            { store: "Bikeland", price: 6800, oldPrice: 7600, inStock: true, url: "https://example.com/" },
+            { store: "DriveBike", price: 7100, oldPrice: null, inStock: true, url: "https://example.com/" }
+          ]
+        }
+      ],
+      reviews: [
+        { id: "pr10", author: "Sergey_KTM", rating: 5, time: "4 дня назад", text: "Чистый мощностной клапан при разборе на 80 часах, минимум дыма.", likes: 6 }
+      ],
+      similarIds: ["p11"]
+    },
+    {
+      id: "p10",
+      brand: "Brembo",
+      name: "Тормозные колодки Brembo Off-Road SX (синтер)",
+      category: "consumables",
+      categoryLabel: "Расходники и химия",
+      svgKind: "consumables",
+      rating: 4.8,
+      reviewsCount: 14,
+      images: [
+        "./assets/products/brembo-sx-pads-1.jpg",
+        "./assets/products/brembo-sx-pads-2.jpg"
+      ],
+      gallery: [
+        { label: "Комплект колодок", view: "side" },
+        { label: "Фрикционный слой", view: "detail" }
+      ],
+      variants: [
+        {
+          label: "Передние (07BB04SX)",
+          offers: [
+            { store: "Motorrika", price: 3600, oldPrice: 4100, inStock: true, url: "https://example.com/" },
+            { store: "RollingMoto", price: 3850, oldPrice: null, inStock: true, url: "https://example.com/" }
+          ]
+        },
+        {
+          label: "Задние (07BB27SX)",
+          offers: [
+            { store: "Motorrika", price: 3500, oldPrice: null, inStock: true, url: "https://example.com/" },
+            { store: "DriveBike", price: 3750, oldPrice: null, inStock: false, url: "https://example.com/" }
+          ]
+        }
+      ],
+      reviews: [
+        { id: "pr11", author: "Макс_Дмитров", rating: 5, time: "5 дней назад", text: "В мокром песке держат дольше органики в три раза и не плывут на затяжных спусках.", likes: 4 }
+      ],
+      similarIds: ["p12"]
+    },
+    {
+      id: "p11",
+      brand: "Twin Air",
+      name: "Воздушный фильтр Twin Air для KTM / Husqvarna / GasGas",
+      category: "consumables",
+      categoryLabel: "Расходники и химия",
+      svgKind: "consumables",
+      rating: 4.9,
+      reviewsCount: 19,
+      images: [
+        "./assets/products/twinair-filter-1.webp"
+      ],
+      gallery: [
+        { label: "Двухслойный поролон", view: "side" },
+        { label: "Посадочный фланец", view: "detail" }
+      ],
+      variants: [
+        {
+          label: "2024–2027 (EXC / TE / EC)",
+          offers: [
+            { store: "PitbikeMarket", price: 2100, oldPrice: 2450, inStock: true, url: "https://example.com/" },
+            { store: "RollingMoto", price: 2300, oldPrice: null, inStock: true, url: "https://example.com/" }
+          ]
+        },
+        {
+          label: "2017–2023 (EXC / TE)",
+          offers: [
+            { store: "PitbikeMarket", price: 1950, oldPrice: null, inStock: true, url: "https://example.com/" }
+          ]
+        }
+      ],
+      reviews: [
+        { id: "pr12", author: "Андрей_Одинцово", rating: 5, time: "2 дня назад", text: "Держу сразу 3 пропитанных в запасе, шов не расходится после 15 моек.", likes: 3 }
+      ],
+      similarIds: ["p9"]
+    },
+    {
+      id: "p12",
+      brand: "ARC",
+      name: "Складные рычаги ARC Memlon (тормоз / сцепление)",
+      category: "parts",
+      categoryLabel: "Запчасти и багаж",
+      svgKind: "parts",
+      rating: 4.9,
+      reviewsCount: 9,
+      images: [
+        "./assets/products/arc-levers-1.jpg",
+        "./assets/products/arc-levers-2.jpg"
+      ],
+      gallery: [
+        { label: "Композит Memlon", view: "side" },
+        { label: "Складной узел", view: "detail" }
+      ],
+      variants: [
+        {
+          label: "Сцепление (Brembo hydraulic)",
+          offers: [
+            { store: "Motorrika", price: 7800, oldPrice: 8600, inStock: true, url: "https://example.com/" },
+            { store: "DriveBike", price: 8200, oldPrice: null, inStock: true, url: "https://example.com/" }
+          ]
+        },
+        {
+          label: "Передний тормоз (Brembo)",
+          offers: [
+            { store: "Motorrika", price: 7800, oldPrice: null, inStock: true, url: "https://example.com/" }
+          ]
+        }
+      ],
+      reviews: [
+        { id: "pr13", author: "Юра_EXC", rating: 5, time: "Вчера", text: "Композит гнётся при падении и возвращается обратно, зимой пальцам не так холодно.", likes: 6 }
+      ],
+      similarIds: ["p10"]
+    },
+    {
+      id: "p13",
+      brand: "Mosko Moto",
+      name: "Мягкая багажная система Mosko Moto Reckless 40L",
+      category: "parts",
+      categoryLabel: "Запчасти и багаж",
+      svgKind: "parts",
+      rating: 5.0,
+      reviewsCount: 7,
+      images: [
+        "./assets/products/mosko-reckless40-2.jpg",
+        "./assets/products/mosko-reckless40-1.jpg"
+      ],
+      gallery: [
+        { label: "Установка на турэндуро", view: "side" },
+        { label: "Гермомешки и стропы", view: "detail" }
+      ],
+      variants: [
+        {
+          label: "40L V4.0 (Без рамок)",
+          offers: [
+            { store: "DriveBike", price: 68500, oldPrice: 74900, inStock: true, url: "https://example.com/" },
+            { store: "Bikeland", price: 71900, oldPrice: null, inStock: true, url: "https://example.com/" }
+          ]
+        }
+      ],
+      reviews: [
+        { id: "pr14", author: "KoveRider_MSK", rating: 5, time: "3 дня назад", text: "Идеально встаёт на 450MT и Kove 800X без тяжёлых стальных рамок.", likes: 11 }
       ],
       similarIds: []
     }

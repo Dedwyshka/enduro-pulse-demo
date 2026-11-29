@@ -5,15 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ENDURO.PULSE — Эндуро и Турэндуро Хаб (МСК · РФ · Мир)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23FF5A1F'/%3E%3Cpath d='M4 17L9.5 7.5L14 13L17 9.5L20 17H4Z' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
+  <script>
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        var l = document.createElement("link");
+        l.rel = "stylesheet";
+        l.href = "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&display=swap";
+        document.head.appendChild(l);
+      }, 0);
+    });
+  </script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <button class="brand" data-nav="pulse" type="button" aria-label="На главную ENDURO.PULSE">
+      <button class="brand" data-nav="home" type="button" aria-label="На главную ENDURO.PULSE">
         <span class="brand-mark" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
             <path d="M3 17L9 7L14 13L17 9L21 17H3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
@@ -27,7 +34,7 @@
       </button>
 
       <nav class="main-nav" aria-label="Основные разделы">
-        <button class="nav-btn is-active" data-nav="pulse" type="button">Пульс дня</button>
+        <button class="nav-btn is-active" data-nav="home" type="button">Главная</button>
         <button class="nav-btn" data-nav="news" type="button">Новости</button>
         <button class="nav-btn" data-nav="rentals" type="button">Прокаты</button>
         <button class="nav-btn" data-nav="shops" type="button">Магазины</button>
@@ -83,11 +90,6 @@
   </header>
 
   <main class="container">
-    <div class="demo-strip" role="status">
-      <span class="mono-tag">ПРОТОТИП ВОЛНЫ 2</span>
-      <span>Интерактивный UI-стенд на демонстрационных данных (до подключения живых парсеров из VK, Telegram и RSS).</span>
-    </div>
-
     <section id="viewRoot" class="view-root" aria-live="polite"></section>
   </main>
 
