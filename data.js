@@ -389,6 +389,7 @@ window.ENDURO_DATA = {
   news: [
     {
       "id": "n1",
+      "image": "./assets/news/n1.jpg",
       "title": "KTM 300 EXC Hardenduro 2026–2027: доработанная карта TBI и обновлённая вилка WP XACT",
       "category": "new_bikes",
       "categoryLabel": "Новые байки",
@@ -441,6 +442,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "n2",
+      "image": "./assets/news/n2.webp",
       "title": "Alpinestars Tech 7 Enduro Drystar: влагозащитная мембрана и шарнир без разноса",
       "category": "gear_parts",
       "categoryLabel": "Экип и запчасти",
@@ -485,6 +487,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "n3",
+      "image": "./assets/news/n3.webp",
       "title": "«100% Эндуро» в Геленджике 2026: три горных дня, пролог на арене и жёсткий отбор в классе Gold",
       "category": "tournaments",
       "categoryLabel": "Турниры",
@@ -529,6 +532,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "n4",
+      "image": "./assets/news/n4.webp",
       "title": "Yamaha Tenere 700 (2025–2026): 6-осевая IMU, новая вилка KYB 46 мм и 6.3-дюймовый TFT-дисплей",
       "category": "adv_tour",
       "categoryLabel": "Турэндуро",
@@ -573,6 +577,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "n5",
+      "image": "./assets/news/n5.jpg",
       "title": "Финал Чемпионата России по эндуро 2026 во Владикавказе: кросс-кантри и классика на «Чёрной речке»",
       "category": "ru_scene",
       "categoryLabel": "РФ-сцена",
@@ -608,6 +613,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "n6",
+      "image": "./assets/news/n6.jpg",
       "title": "CFMOTO 450MT и 800MT-X: почему среднекубатурные китайские турэндуро собрали очереди по всему миру",
       "category": "adv_tour",
       "categoryLabel": "Турэндуро",
@@ -652,6 +658,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "n7",
+      "image": "./assets/news/n7.jpg",
       "title": "Beta RR X-Pro 2025–2026: заниженное седло (−20 мм), усиленная рама и новая вилка ZF SHC",
       "category": "new_bikes",
       "categoryLabel": "Новые байки",
@@ -687,6 +694,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "n8",
+      "image": "./assets/news/n8.jpg",
       "title": "Red Bull Erzbergrodeo 2026 и Romaniacs: Мануэль Леттенбихлер удерживает корону хард-эндуро",
       "category": "tournaments",
       "categoryLabel": "Турниры",
@@ -731,6 +739,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "n9",
+      "image": "./assets/news/n9.webp",
       "title": "Kove 450 Rally и Sherco 300 SE Factory: два подхода к минимальному весу на бездорожье",
       "category": "new_bikes",
       "categoryLabel": "Новые байки",
@@ -766,6 +775,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "n10",
+      "image": "./assets/news/n10.webp",
       "title": "Leatt 5.5 FlexLock и Mitas Terra Force-EF Super Soft: разбор связки для корней и сырого леса",
       "category": "gear_parts",
       "categoryLabel": "Экип и запчасти",
@@ -801,6 +811,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "n11",
+      "image": "./assets/news/n11.jpg",
       "title": "Серия XEnduro «Буйные есть?» и платформа Enduro Club: как изменилась организация гонок в РФ",
       "category": "ru_scene",
       "categoryLabel": "РФ-сцена",
@@ -836,6 +847,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "n12",
+      "image": "./assets/news/n12.jpg",
       "title": "Как подготовить багаж и навигацию для турэндуро-рейда: опыт владельцев на БайкПосте",
       "category": "adv_tour",
       "categoryLabel": "Турэндуро",
@@ -949,7 +961,11 @@ window.ENDURO_DATA = {
           "rating": 5,
           "text": "Катал в группе с гидом — темп подобрали идеально, экип чистый."
         }
-      ]
+      ],
+      "lat": 56.1668,
+      "lng": 37.5172,
+      "photo": "./assets/rentals/r1.jpg",
+      "mapNum": 1
     },
     {
       "id": "r2",
@@ -1025,7 +1041,11 @@ window.ENDURO_DATA = {
           "rating": 5,
           "text": "Удобный заезд с Новой Риги, маршруты вдоль Истры и лесных просек супер."
         }
-      ]
+      ],
+      "lat": 55.9105,
+      "lng": 36.8104,
+      "photo": "./assets/rentals/r2.jpg",
+      "mapNum": 2
     },
     {
       "id": "r3",
@@ -1101,7 +1121,11 @@ window.ENDURO_DATA = {
           "rating": 5,
           "text": "Близко от МКАД, карьер и овраги дают отличный накат по песку."
         }
-      ]
+      ],
+      "lat": 55.6219,
+      "lng": 37.8828,
+      "photo": "./assets/rentals/r3.jpg",
+      "mapNum": 3
     },
     {
       "id": "r4",
@@ -1177,7 +1201,11 @@ window.ENDURO_DATA = {
           "rating": 5,
           "text": "Отличная локация на юге, быстрая бронь и живые байки."
         }
-      ]
+      ],
+      "lat": 55.3466,
+      "lng": 37.9178,
+      "photo": "./assets/rentals/r4.webp",
+      "mapNum": 4
     },
     {
       "id": "r5",
@@ -1251,7 +1279,11 @@ window.ENDURO_DATA = {
           "rating": 5,
           "text": "Хороший выбор для первого выезда на Ярославке, без лишнего экстрима."
         }
-      ]
+      ],
+      "lat": 56.011,
+      "lng": 37.847,
+      "photo": "./assets/rentals/r5.jpg",
+      "mapNum": 5
     },
     {
       "id": "r6",
@@ -1325,7 +1357,11 @@ window.ENDURO_DATA = {
           "rating": 5,
           "text": "Катались компанией из 4 человек — отличные лесные тропы без асфальта."
         }
-      ]
+      ],
+      "lat": 55.6762,
+      "lng": 37.2654,
+      "photo": "./assets/rentals/r6.jpg",
+      "mapNum": 6
     },
     {
       "id": "r7",
@@ -1401,7 +1437,11 @@ window.ENDURO_DATA = {
           "rating": 5,
           "text": "Бодрая техника, не задушенная, инструкторы дают проехать интересные подъёмы."
         }
-      ]
+      ],
+      "lat": 55.6268,
+      "lng": 37.8428,
+      "photo": "./assets/rentals/r7.png",
+      "mapNum": 7
     },
     {
       "id": "r8",
@@ -1477,7 +1517,11 @@ window.ENDURO_DATA = {
           "rating": 5,
           "text": "Крутые лесные сингл-треки на востоке, без толпы и очередей."
         }
-      ]
+      ],
+      "lat": 55.9242,
+      "lng": 38.0154,
+      "photo": "./assets/rentals/r8.png",
+      "mapNum": 8
     },
     {
       "id": "r9",
@@ -1553,7 +1597,11 @@ window.ENDURO_DATA = {
           "rating": 5,
           "text": "Сильная тренерская школа на северо-западе, за пару занятий ставят правильную стойку."
         }
-      ]
+      ],
+      "lat": 55.9265,
+      "lng": 37.2338,
+      "photo": "./assets/rentals/r9.webp",
+      "mapNum": 9
     },
     {
       "id": "r10",
@@ -1627,9 +1675,712 @@ window.ENDURO_DATA = {
           "rating": 5,
           "text": "Душевная команда в Ногинске, отличные песчано-сосновые дорожки."
         }
-      ]
+      ],
+      "lat": 55.839,
+      "lng": 38.419,
+      "photo": "./assets/rentals/r10.jpg",
+      "mapNum": 10
+    },
+    {
+      "id": "r11",
+      "name": "Хайп Эндуро — Поярково (Химки)",
+      "district": "Север / Ленинградское ш.",
+      "address": "г.о. Химки, д. Поярково, Клушинская ул., уч. 3 (20 км от МКАД)",
+      "lat": 56.0492,
+      "lng": 37.3396,
+      "mapX": 39,
+      "mapY": 21,
+      "photo": "./assets/rentals/r11.jpg",
+      "classes": [
+        "pitbike",
+        "soft_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 3500,
+      "priceNote": "от 3 500 ₽ / час (1.5 ч обучение + трасса — 5 500 ₽)",
+      "rating": 4.9,
+      "reviewsCount": 31,
+      "freshUpdate": {
+        "date": "Вчера",
+        "text": "Открыта запись на выходные заезды в Поярково, доступны форматы для новичков и тренировок"
+      },
+      "bikes": [
+        {
+          "name": "Progasi Super Max 250",
+          "price": "3 500 ₽ / ч",
+          "isNew": true,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "250 см³, 4T воздушный",
+            "power": "21 л.с.",
+            "weight": "107 кг",
+            "suspension": "KYB-тип 41 мм",
+            "color": "#EF4444",
+            "livery": "Progasi Red"
+          }
+        },
+        {
+          "name": "Kayo T2 250 Enduro",
+          "price": "5 500 ₽ / 1.5 ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "249 см³, 4T",
+            "power": "21 л.с.",
+            "weight": "114 кг",
+            "suspension": "FastAce 41 мм",
+            "color": "#F97316",
+            "livery": "Kayo Orange"
+          }
+        }
+      ],
+      "fleet": [
+        "Progasi Super Max 250 (NEW) — 3 500 ₽ / ч",
+        "Kayo T2 250 Enduro — 5 500 ₽ / 1.5 ч",
+        "Полная экипировка (шлем, черепаха, боты, перчатки) и сопровождение инструктора"
+      ],
+      "sources": [
+        {
+          "label": "Сайт Хайп Эндуро",
+          "url": "https://moto-mitino.ru/"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Артём Химки",
+          "rating": 5,
+          "text": "Отличная точка у Шереметьево, быстро поставили на колёса с нуля."
+        },
+        {
+          "author": "Дмитрий_L",
+          "rating": 5,
+          "text": "Чистый экип, вменяемый инструктор, маршруты и по полю, и в лесу."
+        }
+      ],
+      "mapNum": 11
+    },
+    {
+      "id": "r12",
+      "name": "KrossMoto — Звенигород",
+      "district": "Запад / Рублёво-Новорижское ш.",
+      "address": "Одинцовский г.о., окрестности г. Звенигород",
+      "lat": 55.7315,
+      "lng": 36.8542,
+      "mapX": 16,
+      "mapY": 48,
+      "photo": "./assets/rentals/r12.jpg",
+      "classes": [
+        "pitbike",
+        "soft_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 4000,
+      "priceNote": "от 4 000 ₽ / час (2 часа прогулка — 7 000 ₽)",
+      "rating": 4.8,
+      "reviewsCount": 19,
+      "freshUpdate": {
+        "date": "3 дня назад",
+        "text": "Обновлены маршруты вдоль долины Москва-реки, в прокате питбайки с автоматом для первого раза"
+      },
+      "bikes": [
+        {
+          "name": "Kayo K1 250 MX",
+          "price": "7 000 ₽ / 2 ч",
+          "isNew": true,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "223 см³, 4T",
+            "power": "19 л.с.",
+            "weight": "108 кг",
+            "suspension": "Телескоп 41 мм",
+            "color": "#2563EB",
+            "livery": "Kayo Blue"
+          }
+        },
+        {
+          "name": "SSSR Atom 125 (автомат)",
+          "price": "4 000 ₽ / ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Питбайк",
+            "engine": "125 см³, 4T автомат",
+            "power": "9 л.с.",
+            "weight": "72 кг",
+            "suspension": "Перевёрнутая вилка 17/14",
+            "color": "#10B981",
+            "livery": "SSSR Lime"
+          }
+        }
+      ],
+      "fleet": [
+        "Kayo K1 250 MX (NEW) — 7 000 ₽ / 2 ч",
+        "SSSR Atom 125 (автомат) — 4 000 ₽ / ч",
+        "Экипировка и вводное занятие с тренером включены в цену"
+      ],
+      "sources": [
+        {
+          "label": "Сайт KrossMoto Звенигород",
+          "url": "https://zvenigorod.krossmoto.ru/"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Марина_Оди",
+          "rating": 5,
+          "text": "На автомате SSSR поехали через 10 минут без всякого опыта."
+        },
+        {
+          "author": "Сергей В.",
+          "rating": 5,
+          "text": "Очень красивые лесные тропы вокруг Звенигорода."
+        }
+      ],
+      "mapNum": 12
+    },
+    {
+      "id": "r13",
+      "name": "Мото Культура — Балашиха",
+      "district": "Восток / Носовихинское ш.",
+      "address": "г.о. Балашиха, мкр. Купавна, ул. Цветочная, д. 33",
+      "lat": 55.7928,
+      "lng": 38.1225,
+      "mapX": 79,
+      "mapY": 49,
+      "photo": "./assets/rentals/r13.jpg",
+      "classes": [
+        "soft_enduro",
+        "hard_enduro",
+        "adv_tour"
+      ],
+      "classLabels": [
+        "Софт-эндуро",
+        "Хард-эндуро",
+        "Турэндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 7500,
+      "priceNote": "от 7 500 ₽ / 2 часа (будни), персональная — от 12 000 ₽",
+      "rating": 4.9,
+      "reviewsCount": 42,
+      "freshUpdate": {
+        "date": "2 дня назад",
+        "text": "В парке доступны GR8 300 Lite и турэндуро Voge 300 Rally для смешанных лесных выездов"
+      },
+      "bikes": [
+        {
+          "name": "GR8 300 Lite",
+          "price": "9 000 ₽ / 2 ч",
+          "isNew": true,
+          "spec": {
+            "cls": "Хард-эндуро",
+            "engine": "298 см³, 4T",
+            "power": "29 л.с.",
+            "weight": "116 кг",
+            "suspension": "SZC Pro 48 мм",
+            "color": "#EF4444",
+            "livery": "GR Factory"
+          }
+        },
+        {
+          "name": "Voge 300 Rally",
+          "price": "12 000 ₽ / инд.",
+          "isNew": true,
+          "spec": {
+            "cls": "Турэндуро / Софт",
+            "engine": "292 см³, 4T DOHC",
+            "power": "29 л.с.",
+            "weight": "158 кг",
+            "suspension": "Длинноходная USD 21/18",
+            "color": "#EAB308",
+            "livery": "Voge Rally"
+          }
+        }
+      ],
+      "fleet": [
+        "GR8 300 Lite (NEW) — 9 000 ₽ / 2 ч",
+        "Voge 300 Rally — 12 000 ₽ / инд. заезд",
+        "Подбор техники по росту, полный комплект защиты, душ и зона отдыха"
+      ],
+      "sources": [
+        {
+          "label": "Сайт Мото Культура",
+          "url": "https://prokatenduro.ru/"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Виктор_ВАО",
+          "rating": 5,
+          "text": "Отличные тренеры в Купавне, есть разные группы от новичков до бодрого темпа."
+        },
+        {
+          "author": "Павел К.",
+          "rating": 5,
+          "text": "Попробовал Voge 300 Rally перед покупкой — идеально объяснили стойку."
+        }
+      ],
+      "mapNum": 13
+    },
+    {
+      "id": "r14",
+      "name": "МотоБайкЛэнд — Серпухов",
+      "district": "Юг / Симферопольское ш. (М-2)",
+      "address": "г.о. Серпухов, пос. Мирный, ул. Механизаторов",
+      "lat": 54.9255,
+      "lng": 37.5082,
+      "mapX": 44,
+      "mapY": 93,
+      "photo": "./assets/rentals/r14.png",
+      "classes": [
+        "pitbike",
+        "soft_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 4000,
+      "priceNote": "от 4 000 ₽ / час (питбайк), эндуро 300 — от 6 000 ₽ / час",
+      "rating": 4.8,
+      "reviewsCount": 27,
+      "freshUpdate": {
+        "date": "4 дня назад",
+        "text": "Открыты 2- и 3-часовые лесные маршруты вдоль Оки и Приокско-террасного направления"
+      },
+      "bikes": [
+        {
+          "name": "Avantis Enduro 300 (Falcon A8)",
+          "price": "10 000 ₽ / 2 ч",
+          "isNew": true,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "279 см³, 4T 174MN",
+            "power": "26 л.с.",
+            "weight": "118 кг",
+            "suspension": "ARS Pro 48 мм",
+            "color": "#0EA5E9",
+            "livery": "Avantis Blue"
+          }
+        },
+        {
+          "name": "Kayo Basic 140 Питбайк",
+          "price": "4 000 ₽ / ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Питбайк",
+            "engine": "140 см³, YX140",
+            "power": "11 л.с.",
+            "weight": "73 кг",
+            "suspension": "17/14 классика",
+            "color": "#EA580C",
+            "livery": "Kayo KRZ"
+          }
+        }
+      ],
+      "fleet": [
+        "Avantis Enduro 300 (Falcon A8) (NEW) — 10 000 ₽ / 2 ч",
+        "Kayo Basic 140 Питбайк — 4 000 ₽ / ч",
+        "Полный комплект защиты и инструктаж, права категории A не нужны"
+      ],
+      "sources": [
+        {
+          "label": "Сайт МотоБайкЛэнд",
+          "url": "https://motorbikeland.ru/"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Иван_Юг",
+          "rating": 5,
+          "text": "Удобный съезд с Симферопольки, широкие лесные просеки под Серпуховом."
+        },
+        {
+          "author": "Наталья М.",
+          "rating": 5,
+          "text": "Брали подарочный сертификат — всё чётко по времени."
+        }
+      ],
+      "mapNum": 14
+    },
+    {
+      "id": "r15",
+      "name": "Project 18 — Турэндуро (Москва)",
+      "district": "Москва / Юго-Запад (Калужская)",
+      "address": "г. Москва, ул. Профсоюзная, 84/32, стр. 14",
+      "lat": 55.6562,
+      "lng": 37.5405,
+      "mapX": 49,
+      "mapY": 57,
+      "photo": "./assets/rentals/r15.jpg",
+      "classes": [
+        "adv_tour",
+        "soft_enduro"
+      ],
+      "classLabels": [
+        "Турэндуро",
+        "Софт-эндуро"
+      ],
+      "hasGear": false,
+      "hasGuide": true,
+      "minPrice": 11000,
+      "priceNote": "от 11 000 ₽ / сутки (аренда тур-эндуро, требуется кат. A)",
+      "rating": 4.9,
+      "reviewsCount": 36,
+      "freshUpdate": {
+        "date": "Вчера",
+        "text": "В парке свежие CFMOTO 450MT и подготовленные Yamaha Tenere 700 под грейдер-туры"
+      },
+      "bikes": [
+        {
+          "name": "CFMOTO 450MT",
+          "price": "11 000 ₽ / сутки",
+          "isNew": true,
+          "spec": {
+            "cls": "Турэндуро",
+            "engine": "449 см³, 2-цил. Twin",
+            "power": "44 л.с.",
+            "weight": "175 кг",
+            "suspension": "KYB 200 мм, колёса 21/18",
+            "color": "#38BDF8",
+            "livery": "Zephyr Grey"
+          }
+        },
+        {
+          "name": "Yamaha Tenere 700",
+          "price": "16 000 ₽ / сутки",
+          "isNew": false,
+          "spec": {
+            "cls": "Турэндуро",
+            "engine": "689 см³, CP2 Twin",
+            "power": "73 л.с.",
+            "weight": "204 кг",
+            "suspension": "KYB 43 мм USD, 210 мм",
+            "color": "#1D4ED8",
+            "livery": "Icon Blue"
+          }
+        },
+        {
+          "name": "KTM 890 Adventure R",
+          "price": "17 000 ₽ / сутки",
+          "isNew": false,
+          "spec": {
+            "cls": "Турэндуро / Ралли",
+            "engine": "889 см³, LC8c Twin",
+            "power": "105 л.с.",
+            "weight": "196 кг",
+            "suspension": "WP XPLOR Pro 240 мм",
+            "color": "#F97316",
+            "livery": "KTM Rally"
+          }
+        }
+      ],
+      "fleet": [
+        "CFMOTO 450MT (NEW) — 11 000 ₽ / сутки",
+        "Yamaha Tenere 700 — 16 000 ₽ / сутки",
+        "KTM 890 Adventure R — 17 000 ₽ / сутки"
+      ],
+      "sources": [
+        {
+          "label": "Сайт Project 18",
+          "url": "https://motoproject18.ru/"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Кирилл_ADV",
+          "rating": 5,
+          "text": "Брал 450MT на выходные по Тверским грейдерам — мот идеально обслужен и на дугах."
+        },
+        {
+          "author": "Стас_T7",
+          "rating": 5,
+          "text": "Лучший в Москве профильный парк среднекубатурных турэндуро."
+        }
+      ],
+      "mapNum": 15
+    },
+    {
+      "id": "r16",
+      "name": "Adventure Rent Moscow — BMW GS",
+      "district": "Москва / Юго-Запад (Ясенево)",
+      "address": "г. Москва, Литовский бульвар, д. 34 (м. Ясенево)",
+      "lat": 55.6054,
+      "lng": 37.5342,
+      "mapX": 48,
+      "mapY": 62,
+      "photo": "./assets/rentals/r16.jpg",
+      "classes": [
+        "adv_tour"
+      ],
+      "classLabels": [
+        "Турэндуро"
+      ],
+      "hasGear": false,
+      "hasGuide": false,
+      "minPrice": 12000,
+      "priceNote": "от 12 000 ₽ / сутки (BMW GS с кофрами и дугами, кат. A)",
+      "rating": 4.8,
+      "reviewsCount": 22,
+      "freshUpdate": {
+        "date": "5 дней назад",
+        "text": "Выдача BMW R1250GS Adventure и F800GS с алюминиевыми кофрами под дальняки и МО"
+      },
+      "bikes": [
+        {
+          "name": "BMW R1250GS Adventure",
+          "price": "16 500 ₽ / сутки",
+          "isNew": true,
+          "spec": {
+            "cls": "Большой турэндуро",
+            "engine": "1254 см³, Boxer ShiftCam",
+            "power": "136 л.с.",
+            "weight": "268 кг",
+            "suspension": "Dynamic ESA Telelever/Paralever",
+            "color": "#374151",
+            "livery": "Triple Black"
+          }
+        },
+        {
+          "name": "BMW F800GS Adventure",
+          "price": "12 000 ₽ / сутки",
+          "isNew": false,
+          "spec": {
+            "cls": "Турэндуро",
+            "engine": "798 см³, Parallel Twin",
+            "power": "85 л.с.",
+            "weight": "229 кг",
+            "suspension": "WP / Sachs 230 мм, 21/17",
+            "color": "#1D4ED8",
+            "livery": "Racing Blue"
+          }
+        }
+      ],
+      "fleet": [
+        "BMW R1250GS Adventure (NEW) — 16 500 ₽ / сутки",
+        "BMW F800GS Adventure — 12 000 ₽ / сутки",
+        "Алюминиевые кофры, дуги защиты и навигация в комплекте аренды"
+      ],
+      "sources": [
+        {
+          "label": "Сайт Adventure Rent",
+          "url": "https://www.adventurerent.ru/"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Олег_GS",
+          "rating": 5,
+          "text": "Удобно забирать прямо у Ясенево и сразу выезжать на М-2 или Калужку."
+        },
+        {
+          "author": "Евгений Р.",
+          "rating": 5,
+          "text": "Честные условия без скрытых доплат за кофры."
+        }
+      ],
+      "mapNum": 16
     }
   ],
+
+  bikePhotos: {
+    "ktm-300-exc": {
+      "keywords": [
+        "ktm 300",
+        "300 exc"
+      ],
+      "photo": "./assets/bikes/ktm-300-exc.jpg"
+    },
+    "ktm-250-excf": {
+      "keywords": [
+        "ktm 250",
+        "250 exc"
+      ],
+      "photo": "./assets/bikes/ktm-250-excf.jpg"
+    },
+    "ktm-890-adventure": {
+      "keywords": [
+        "ktm 890",
+        "890 adventure"
+      ],
+      "photo": "./assets/bikes/ktm-890-adventure.jpg"
+    },
+    "gr8-300": {
+      "keywords": [
+        "gr8",
+        "gr-8"
+      ],
+      "photo": "./assets/bikes/gr8-300.jpg"
+    },
+    "gr7-250": {
+      "keywords": [
+        "gr7",
+        "gr-7"
+      ],
+      "photo": "./assets/bikes/gr7-250.jpg"
+    },
+    "bse-z10": {
+      "keywords": [
+        "bse z10",
+        "z10"
+      ],
+      "photo": "./assets/bikes/bse-z10.jpg"
+    },
+    "bse-z5": {
+      "keywords": [
+        "bse z5",
+        "bse ph10",
+        "ph10"
+      ],
+      "photo": "./assets/bikes/bse-z5.jpg"
+    },
+    "bse-z6": {
+      "keywords": [
+        "bse z6",
+        "z6"
+      ],
+      "photo": "./assets/bikes/bse-z6.jpg"
+    },
+    "kayo-k1": {
+      "keywords": [
+        "kayo k1",
+        "k1 250"
+      ],
+      "photo": "./assets/bikes/kayo-k1.jpg"
+    },
+    "kayo-t2": {
+      "keywords": [
+        "kayo t2",
+        "t2 250",
+        "t2 /",
+        "t2 enduro"
+      ],
+      "photo": "./assets/bikes/kayo-t2.jpg"
+    },
+    "kayo-t4": {
+      "keywords": [
+        "kayo k2",
+        "kayo t4",
+        "t4 enduro"
+      ],
+      "photo": "./assets/bikes/kayo-t4.jpg"
+    },
+    "kayo-140": {
+      "keywords": [
+        "kayo basic 140",
+        "kayo 140"
+      ],
+      "photo": "./assets/bikes/kayo-140.jpg"
+    },
+    "kayo-125": {
+      "keywords": [
+        "kayo evolution",
+        "kayo 125"
+      ],
+      "photo": "./assets/bikes/kayo-125.jpg"
+    },
+    "hengjian-z300": {
+      "keywords": [
+        "hengjian",
+        "z300"
+      ],
+      "photo": "./assets/bikes/hengjian-z300.jpg"
+    },
+    "avantis-enduro-300": {
+      "keywords": [
+        "avantis enduro 300",
+        "avantis 300",
+        "falcon a8"
+      ],
+      "photo": "./assets/bikes/avantis-enduro-300.jpg"
+    },
+    "wels-rt-140": {
+      "keywords": [
+        "wels"
+      ],
+      "photo": "./assets/bikes/wels-rt-140.jpg"
+    },
+    "rieju-mr-300": {
+      "keywords": [
+        "rieju",
+        "mr 300"
+      ],
+      "photo": "./assets/bikes/rieju-mr-300.jpg"
+    },
+    "husqvarna-te-300": {
+      "keywords": [
+        "husqvarna te 300",
+        "te 300"
+      ],
+      "photo": "./assets/bikes/husqvarna-te-300.jpg"
+    },
+    "regulmoto-sport-003": {
+      "keywords": [
+        "regulmoto"
+      ],
+      "photo": "./assets/bikes/regulmoto-sport-003.jpg"
+    },
+    "progasi-super-max": {
+      "keywords": [
+        "progasi"
+      ],
+      "photo": "./assets/bikes/progasi-super-max.jpg"
+    },
+    "sssr-atom-125": {
+      "keywords": [
+        "sssr",
+        "atom 125"
+      ],
+      "photo": "./assets/bikes/sssr-atom-125.jpg"
+    },
+    "voge-300-rally": {
+      "keywords": [
+        "voge",
+        "300 rally"
+      ],
+      "photo": "./assets/bikes/voge-300-rally.webp"
+    },
+    "yamaha-tenere-700": {
+      "keywords": [
+        "tenere 700",
+        "yamaha tenere"
+      ],
+      "photo": "./assets/bikes/yamaha-tenere-700.jpg"
+    },
+    "cfmoto-450mt": {
+      "keywords": [
+        "cfmoto 450",
+        "450mt"
+      ],
+      "photo": "./assets/bikes/cfmoto-450mt.jpg"
+    },
+    "bmw-r1250gs": {
+      "keywords": [
+        "r1250gs",
+        "r 1250 gs"
+      ],
+      "photo": "./assets/bikes/bmw-r1250gs.jpg"
+    },
+    "bmw-f800gs": {
+      "keywords": [
+        "f800gs",
+        "f 800 gs"
+      ],
+      "photo": "./assets/bikes/bmw-f800gs.jpg"
+    }
+  },
 
   shopCategories: [
     { id: "equip", label: "Экипировка" },
@@ -2723,6 +3474,7 @@ window.ENDURO_DATA = {
   events: [
     {
       "id": "e1",
+      "image": "./assets/events/e1.jpg",
       "day": "05",
       "month": "МАЯ",
       "title": "100% Эндуро — Геленджик (Пролог + 3 горных дня)",
@@ -2757,6 +3509,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e2",
+      "image": "./assets/events/e2.jpg",
       "day": "04",
       "month": "ИЮН",
       "title": "Red Bull Erzbergrodeo — Iron Road Prologue & Hare Scramble",
@@ -2782,6 +3535,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e3",
+      "image": "./assets/events/e3.jpg",
       "day": "14",
       "month": "ИЮН",
       "title": "Чемпионат России по эндуро — этап в Шерегеше",
@@ -2807,6 +3561,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e4",
+      "image": "./assets/events/e4.jpg",
       "day": "18",
       "month": "ИЮН",
       "title": "Кубок XEnduro «Буйные есть?» (Экстрим-эндуро и стадион)",
@@ -2832,6 +3587,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e5",
+      "image": "./assets/events/e5.jpg",
       "day": "28",
       "month": "ИЮЛ",
       "title": "Red Bull Romaniacs — хард-эндуро ралли в Карпатах",
@@ -2857,6 +3613,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e6",
+      "image": "./assets/events/e6.jpg",
       "day": "15",
       "month": "АВГ",
       "title": "«Путь Чапая» — традиционная хард-эндуро гонка в Чебоксарах",
@@ -2882,6 +3639,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e7",
+      "image": "./assets/events/e7.jpg",
       "day": "03",
       "month": "ОКТ",
       "title": "Финал Чемпионата России по эндуро (Владикавказ)",
@@ -2907,6 +3665,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e8",
+      "image": "./assets/events/e8.jpg",
       "day": "07",
       "month": "ОКТ",
       "title": "Sea to Sky — от пляжа Средиземного моря на вершину Олимпоса (2365 м)",
@@ -2932,6 +3691,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e9",
+      "image": "./assets/events/e9.jpg",
       "day": "05",
       "month": "ДЕК",
       "title": "Субботний прохват «Дмитровские холмы» (Enduro Trail House)",
@@ -2966,6 +3726,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e10",
+      "image": "./assets/events/e10.webp",
       "day": "12",
       "month": "ДЕК",
       "title": "Открытая тренировка и базовый курс в MotoAcademy (Пятницкое ш.)",

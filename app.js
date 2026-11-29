@@ -87,7 +87,10 @@
       onlyFresh: false
     },
     rentalsMobileView: "list",
+    rentalsMapMode: "yandex", // "yandex" | "schema"
+    focusedRentalId: null,
     selectedRentalId: null,
+    selectedFromMap: false,
     shopsMode: "catalog", // "catalog" | "wishlist"
     shopsSelectedId: null,
     shopsFilter: {
@@ -153,11 +156,20 @@
   const modalBody = document.getElementById("modalBody");
   const modalCloseBtn = document.getElementById("modalClose");
   const wishlistPopoverRoot = document.getElementById("wishlistPopoverRoot");
+  const lightboxOverlay = document.getElementById("lightboxOverlay");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxCaption = document.getElementById("lightboxCaption");
+  const lightboxCloseBtn = document.getElementById("lightboxClose");
   const bikeTooltip = document.getElementById("bikeTooltip");
   const toastEl = document.getElementById("toast");
 
   let toastTimer = null;
   let svgCounter = 0;
+  let yandexLeafletMap = null;
+  let yandexMarkersLayer = null;
+  let yandexMarkersById = {};
+  let yandexMapContainer = null;
+  let yandexLastFilterKey = "";
 
   // Storage Helpers
   function loadSavedTheme() {
@@ -998,6 +1010,8 @@
         onlyFresh: false
       };
       state.selectedRentalId = null;
+      state.focusedRentalId = null;
+      state.selectedFromMap = false;
     } else if (state.activeTab === "shops") {
       state.shopsFilter.category = "all";
       state.shopsSelectedId = null;
@@ -1637,7 +1651,11 @@
               </div>
 
               <div class="news-vk-media" data-toggle-news-expand="${esc(n.id)}" role="button" tabindex="0" aria-label="Открыть или свернуть новость ${esc(n.title)}">
-                ${renderMotifSvg(n.motif, n.accent)}
+                ${
+                  n.image
+                    ? `<img class="news-photo" src="${esc(n.image)}" alt="${esc(n.title)}" loading="lazy" decoding="async" data-fallback-news="${esc(n.id)}">`
+                    : renderMotifSvg(n.motif, n.accent)
+                }
               </div>
 
               <div class="news-actions-bar">
@@ -1812,6 +1830,49 @@
     `;
   }
 
+  function getRentalNum(rental) {
+    if (!rental) return 1;
+    if (typeof rental.mapNum === "number") return rental.mapNum;
+    const idx = DATA.rentals.findIndex((r) => r.id === rental.id);
+    return idx >= 0 ? idx + 1 : 1;
+  }
+
+  function renderRentalAvatarHtml(rental, isModal) {
+    const cls = `rental-avatar-wrap${isModal ? " is-modal" : ""}`;
+    if (rental && rental.photo) {
+      return `
+        <div class="${cls}" data-lightbox-src="${esc(rental.photo)}" data-lightbox-caption="${esc(rental.name)}">
+          <img class="rental-avatar" src="${esc(rental.photo)}" alt="${esc(rental.name)}" loading="lazy" decoding="async" data-fallback-rental-avatar="${esc(rental.id)}">
+        </div>
+      `;
+    }
+    return `
+      <div class="${cls}" style="cursor:default;">
+        <div class="rental-avatar-fallback">${esc(getInitials(rental && rental.name))}</div>
+      </div>
+    `;
+  }
+
+  function buildYandexMapUrls(filteredRentals, focusedRental) {
+    const withCoords = (filteredRentals || []).filter(
+      (r) => Number.isFinite(Number(r.lat)) && Number.isFinite(Number(r.lng))
+    );
+    const pts = withCoords.map((r) => {
+      const num = getRentalNum(r);
+      const marker = focusedRental && focusedRental.id === r.id ? `pm2rdl${num}` : `pm2orl${num}`;
+      return `${r.lng},${r.lat},${marker}`;
+    });
+    const ptParam = pts.length ? `&pt=${pts.join("~")}` : "";
+    const hasFocused = focusedRental && Number.isFinite(Number(focusedRental.lat)) && Number.isFinite(Number(focusedRental.lng));
+    const widgetUrl = hasFocused
+      ? `https://yandex.ru/map-widget/v1/?ll=${focusedRental.lng},${focusedRental.lat}&z=13${ptParam}`
+      : `https://yandex.ru/map-widget/v1/?ll=37.6176,55.7558&z=9${ptParam}`;
+    const externalUrl = hasFocused
+      ? `https://yandex.ru/maps/?pt=${focusedRental.lng},${focusedRental.lat}&z=13&l=map`
+      : `https://yandex.ru/maps/?ll=37.6176,55.7558&z=9&l=map`;
+    return { widgetUrl, externalUrl };
+  }
+
   function renderRentalsView() {
     const districts = Array.from(new Set(DATA.rentals.map((r) => r.district)));
     const filtered = getFilteredRentals();
@@ -1820,13 +1881,18 @@
     if (state.selectedRentalId && !filtered.some((r) => r.id === state.selectedRentalId)) {
       state.selectedRentalId = null;
     }
+    if (state.focusedRentalId && !filtered.some((r) => r.id === state.focusedRentalId)) {
+      state.focusedRentalId = null;
+    }
+    const focusedRental = filtered.find((r) => r.id === state.focusedRentalId) || null;
     const selectedRental = filtered.find((r) => r.id === state.selectedRentalId) || filtered[0] || null;
+    const { widgetUrl, externalUrl } = buildYandexMapUrls(filtered, focusedRental);
 
     return `
       <div class="section-head">
         <div>
           <h1>Прокаты эндуро</h1>
-          <p class="section-sub">Карта баз, актуальные завозы техники, характеристики байков по наведению и отзывы райдеров.</p>
+          <p class="section-sub">Карта баз Москвы и МО, фото локаций, актуальные завозы техники и реальные фото байков при наведении.</p>
         </div>
         <span class="pill pill-neutral mono">НАЙДЕНО БАЗ: ${filtered.length}</span>
       </div>
@@ -1891,14 +1957,23 @@
           ${filtered
             .map((r) => {
               const isFav = state.favorites.rentals.includes(r.id);
+              const num = getRentalNum(r);
+              const isSelected = state.selectedRentalId === r.id;
               return `
-            <article class="rental-card ${state.selectedRentalId === r.id ? "is-highlighted" : ""}" data-rental-card="${esc(r.id)}" data-open-rental="${esc(r.id)}" tabindex="0" role="button">
+            <article class="rental-card ${isSelected ? "is-highlighted is-selected" : ""}" data-rental-card="${esc(r.id)}" data-select-rental="${esc(r.id)}" tabindex="0" role="button">
               <div class="rental-top">
-                <div>
-                  <h3>${esc(r.name)}</h3>
-                  <div class="rental-loc">${esc(r.district)} · ${esc(r.address)}</div>
+                <div class="rental-head-left">
+                  ${renderRentalAvatarHtml(r, false)}
+                  <div style="min-width:0; flex:1;">
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
+                      <span class="rental-num-badge">#${num}</span>
+                      <h3>${esc(r.name)}</h3>
+                      ${isSelected ? `<span class="pill pill-accent mono">${state.selectedFromMap ? "Выбрано на карте" : "На карте"}</span>` : ""}
+                    </div>
+                    <div class="rental-loc">${esc(r.district)} · ${esc(r.address)}</div>
+                  </div>
                 </div>
-                <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
                   <div class="rental-price price-num">от ${formatPrice(r.minPrice)}</div>
                   ${renderStars(r.rating, r.reviewsCount)}
                 </div>
@@ -1908,9 +1983,12 @@
                 ${r.classLabels.map((lbl) => `<span class="pill pill-neutral">${esc(lbl)}</span>`).join("")}
                 ${r.hasGear ? `<span class="pill pill-ok">Экип включён</span>` : ""}
                 ${r.hasGuide ? `<span class="pill pill-neutral">Гид</span>` : `<span class="pill pill-warn">Без гида / стадион</span>`}
-                <button class="fav-btn ${isFav ? "is-fav" : ""}" style="height:24px; padding:0 8px; font-size:11px; margin-left:auto;" type="button" data-fav-rental="${esc(r.id)}">
-                  ${isFav ? "★ В избранном" : "☆ В избранное"}
-                </button>
+                <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
+                  <button class="btn btn-sm" style="height:24px; padding:0 8px; font-size:11px;" type="button" data-focus-rental-map="${esc(r.id)}">На карте</button>
+                  <button class="fav-btn ${isFav ? "is-fav" : ""}" style="height:24px; padding:0 8px; font-size:11px;" type="button" data-fav-rental="${esc(r.id)}">
+                    ${isFav ? "★ В избранном" : "☆ В избранное"}
+                  </button>
+                </div>
               </div>
 
               <div class="bike-list-compact" aria-label="Мотоциклы парка">
@@ -1931,6 +2009,26 @@
                   ? `<div class="rental-fresh"><strong style="color:var(--accent);">NEW · ${esc(r.freshUpdate.date)}:</strong> ${esc(r.freshUpdate.text)}</div>`
                   : ""
               }
+
+              ${
+                isSelected
+                  ? `
+                <div class="rental-inline-details">
+                  <div style="font-size:12px; color:var(--text-secondary);">
+                    <strong>Тариф и парк:</strong> <span class="price-num">${esc(r.priceNote)}</span> · Наведите на любой байк выше, чтобы увидеть фото и ТТХ.
+                  </div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <div class="sources-row">
+                      ${(r.sources || [])
+                        .map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`)
+                        .join("")}
+                    </div>
+                    <button class="btn btn-primary btn-sm" type="button" data-open-rental="${esc(r.id)}">Отзывы и прайс (${r.reviewsCount})</button>
+                  </div>
+                </div>
+              `
+                  : ""
+              }
             </article>
           `;
             })
@@ -1939,24 +2037,35 @@
 
         <aside class="map-panel ${state.rentalsMobileView === "list" ? "mobile-hidden" : ""}">
           <div class="map-caption">
-            <strong>Схема расположения баз</strong>
-            <span class="mono">Клик по пину</span>
+            <div class="map-mode-tabs">
+              <button class="btn btn-sm ${state.rentalsMapMode === "yandex" ? "btn-primary" : ""}" type="button" data-map-mode="yandex">Яндекс.Карта</button>
+              <button class="btn btn-sm ${state.rentalsMapMode === "schema" ? "btn-primary" : ""}" type="button" data-map-mode="schema">Схема</button>
+              <button class="btn btn-sm" type="button" data-focus-rental-map="all">Все базы (${filtered.length})</button>
+            </div>
+            <a class="link-btn" href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer">Открыть в Яндекс.Картах ↗</a>
           </div>
-          ${renderMoMapSvg(filtered)}
-          <div class="map-legend">
-            <span><span class="legend-dot" style="background:var(--accent);"></span>Есть свежий завоз</span>
-            <span><span class="legend-dot" style="background:var(--text-primary);"></span>Обычный статус</span>
-          </div>
+          ${
+            state.rentalsMapMode === "yandex"
+              ? `<div id="yandexLeafletSlot"></div>`
+              : `${renderMoMapSvg(filtered)}
+                 <div class="map-legend">
+                   <span><span class="legend-dot" style="background:var(--accent);"></span>Есть свежий завоз</span>
+                   <span><span class="legend-dot" style="background:var(--text-primary);"></span>Обычный статус</span>
+                 </div>`
+          }
           ${
             selectedRental
               ? `
             <div class="map-selected-card">
               <div>
-                <div style="font-weight:800; font-size:14px;">${esc(selectedRental.name)}</div>
+                <div style="font-weight:800; font-size:14px;"><span class="mono" style="color:var(--accent);">#${getRentalNum(selectedRental)}</span> ${esc(selectedRental.name)}</div>
                 <div style="font-size:12px; color:var(--text-secondary); margin:2px 0;">${esc(selectedRental.district)} · <span class="price-num">от ${formatPrice(selectedRental.minPrice)}</span></div>
                 ${renderStars(selectedRental.rating, selectedRental.reviewsCount)}
               </div>
-              <button class="btn btn-primary btn-sm" type="button" data-open-rental="${esc(selectedRental.id)}">Открыть</button>
+              <div style="display:flex; gap:6px; flex-shrink:0;">
+                <button class="btn btn-sm" type="button" data-focus-rental-map="${esc(selectedRental.id)}">На карте</button>
+                <button class="btn btn-primary btn-sm" type="button" data-open-rental="${esc(selectedRental.id)}">Открыть</button>
+              </div>
             </div>
           `
               : ""
@@ -1969,6 +2078,23 @@
   }
 
   // Floating Bike Tooltip
+  function resolveBikePhoto(bikeName) {
+    const map = DATA.bikePhotos || {};
+    const lower = String(bikeName || "").toLowerCase();
+    if (!lower) return null;
+    for (const key of Object.keys(map)) {
+      const entry = map[key];
+      if (typeof entry === "string") {
+        if (key.toLowerCase() === lower) return entry;
+      } else if (entry && entry.photo && Array.isArray(entry.keywords)) {
+        if (entry.keywords.some((kw) => lower.includes(String(kw).toLowerCase()))) {
+          return entry.photo;
+        }
+      }
+    }
+    return null;
+  }
+
   function showBikeTooltip(targetEl) {
     const rId = targetEl.dataset.rentalId;
     const bIdx = Number(targetEl.dataset.bikeIdx);
@@ -1977,8 +2103,15 @@
     if (!bike) return;
 
     const sp = bike.spec || {};
+    const photoUrl = bike.photo || resolveBikePhoto(bike.name);
     bikeTooltip.innerHTML = `
-      <div class="bike-tooltip-svg">${renderBikePreviewSvg(bike)}</div>
+      <div class="bike-tooltip-svg">
+        ${
+          photoUrl
+            ? `<img class="bike-tooltip-photo" src="${esc(photoUrl)}" alt="${esc(bike.name)}" data-fallback-bike-rental="${esc(rId)}" data-fallback-bike-idx="${bIdx}">`
+            : renderBikePreviewSvg(bike)
+        }
+      </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <strong style="font-size:13.5px;">${esc(bike.name)}</strong>
         <span class="price-num" style="font-size:12px; color:var(--accent); font-weight:700;">${esc(bike.price)}</span>
@@ -2567,9 +2700,13 @@
                 const reviewsOpen = state.openEventReviewsIds.includes(ev.id);
                 const d = ev.details || {};
                 return `
-              <article class="event-card" data-event-id="${esc(ev.id)}">
-                <div class="event-cover" data-toggle-event-expand="${esc(ev.id)}" style="cursor:pointer;">
-                  ${renderEventCoverSvg(ev)}
+              <article class="event-card ${isExpanded ? "is-expanded" : ""}" data-event-id="${esc(ev.id)}">
+                <div class="event-cover ${ev.image ? "has-photo" : ""}" data-toggle-event-expand="${esc(ev.id)}" style="cursor:pointer;">
+                  ${
+                    ev.image
+                      ? `<img class="event-cover-photo" src="${esc(ev.image)}" alt="${esc(ev.title)}" loading="lazy" decoding="async" data-fallback-event="${esc(ev.id)}">`
+                      : renderEventCoverSvg(ev)
+                  }
                   <div class="event-cover-badges">
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                       <span class="pill pill-accent">${esc(ev.levelLabel)}</span>
@@ -3152,19 +3289,28 @@
 
       modalBody.innerHTML = `
         <div class="modal-meta-row">
+          <span class="rental-num-badge">#${getRentalNum(rental)}</span>
           <span class="pill pill-neutral">${esc(rental.district)}</span>
           ${renderStars(rental.rating, rental.reviewsCount)}
         </div>
-        <h2 id="modalTitle" class="modal-title">${esc(rental.name)}</h2>
-        <p style="margin:0 0 10px; color:var(--text-secondary); font-size:13px;">${esc(rental.address)} · <span class="price-num" style="color:var(--accent); font-weight:700;">${esc(rental.priceNote)}</span></p>
+        <div class="rental-head-left" style="margin:6px 0 8px; align-items:center;">
+          ${renderRentalAvatarHtml(rental, true)}
+          <div style="min-width:0; flex:1;">
+            <h2 id="modalTitle" class="modal-title" style="margin:0 0 4px;">${esc(rental.name)}</h2>
+            <p style="margin:0; color:var(--text-secondary); font-size:13px;">${esc(rental.address)} · <span class="price-num" style="color:var(--accent); font-weight:700;">${esc(rental.priceNote)}</span></p>
+          </div>
+        </div>
 
         <div class="rental-tags">
           ${rental.classLabels.map((lbl) => `<span class="pill pill-neutral">${esc(lbl)}</span>`).join("")}
           ${rental.hasGear ? `<span class="pill pill-ok">Экип включён</span>` : ""}
           ${rental.hasGuide ? `<span class="pill pill-neutral">Выезд с гидом</span>` : `<span class="pill pill-warn">Без гида / стадион</span>`}
-          <button class="fav-btn ${isFav ? "is-fav" : ""}" style="margin-left:auto;" type="button" data-fav-rental="${esc(rental.id)}">
-            ${isFav ? "★ В избранном" : "☆ В избранное"}
-          </button>
+          <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
+            <button class="btn btn-sm" type="button" data-focus-rental-map="${esc(rental.id)}">На карте</button>
+            <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" data-fav-rental="${esc(rental.id)}">
+              ${isFav ? "★ В избранном" : "☆ В избранное"}
+            </button>
+          </div>
         </div>
 
         ${
@@ -3590,16 +3736,198 @@
     }
   }
 
+  // Fullscreen Lightbox
+  function openLightbox(src, caption) {
+    if (!lightboxOverlay || !lightboxImg || !src) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = caption || "";
+    if (lightboxCaption) lightboxCaption.textContent = caption || "";
+    lightboxOverlay.classList.remove("hidden");
+  }
+
+  function closeLightbox() {
+    if (!lightboxOverlay) return;
+    lightboxOverlay.classList.add("hidden");
+    if (lightboxImg) lightboxImg.src = "";
+    if (lightboxCaption) lightboxCaption.textContent = "";
+  }
+
+  // Leaflet Yandex Map Singleton (CRS.EPSG3395)
+  function destroyYandexMap() {
+    if (yandexLeafletMap) {
+      try {
+        yandexLeafletMap.remove();
+      } catch (_) {
+        // ignore
+      }
+    }
+    yandexLeafletMap = null;
+    yandexMarkersLayer = null;
+    yandexMarkersById = {};
+    yandexMapContainer = null;
+    yandexLastFilterKey = "";
+  }
+
+  function buildYandexPopupHtml(r) {
+    const num = getRentalNum(r);
+    const imgHtml = r.photo
+      ? `<img class="ymap-popup-img" src="${esc(r.photo)}" alt="${esc(r.name)}">`
+      : "";
+    return `
+      <div class="ymap-popup">
+        <div class="ymap-popup-head">
+          ${imgHtml}
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:800; font-size:13.5px; line-height:1.25;">#${num} ${esc(r.name)}</div>
+            <div style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">${esc(r.address)}</div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="price-num" style="font-weight:800; color:var(--accent); font-size:13px;">от ${formatPrice(r.minPrice)}</span>
+          <span style="font-size:12px; font-weight:700;">★ ${Number(r.rating || 5).toFixed(1)}</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" type="button" data-popup-open-rental="${esc(r.id)}">Парк и отзывы</button>
+          <a class="btn btn-sm" href="https://yandex.ru/maps/?rtext=~${encodeURIComponent(r.lat)},${encodeURIComponent(r.lng)}" target="_blank" rel="noopener noreferrer">Маршрут ↗</a>
+        </div>
+      </div>
+    `;
+  }
+
+  function selectRentalFromMap(rentalId) {
+    state.selectedRentalId = rentalId;
+    state.focusedRentalId = rentalId;
+    state.selectedFromMap = true;
+    renderActiveView({ openPopupId: rentalId });
+    const card = viewRoot.querySelector(`[data-rental-card="${CSS.escape(rentalId)}"]`);
+    if (card && typeof card.scrollIntoView === "function") {
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function makeYandexPinIcon(r, isSel) {
+    const num = getRentalNum(r);
+    return L.divIcon({
+      className: "ymap-div-icon",
+      html: `<div class="ymap-pin ${r.freshUpdate ? "is-fresh" : ""} ${isSel ? "is-selected" : ""}">#${num}</div>`,
+      iconSize: [34, 28],
+      iconAnchor: [17, 14]
+    });
+  }
+
+  function syncYandexLeafletMap(filtered, options) {
+    const opts = options || {};
+    const slot = viewRoot.querySelector("#yandexLeafletSlot");
+    if (!slot) {
+      destroyYandexMap();
+      return;
+    }
+    if (typeof L === "undefined") {
+      slot.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13px;">Карта загружается... Используйте вкладку «Схема».</div>`;
+      return;
+    }
+
+    if (yandexLeafletMap && yandexMapContainer) {
+      slot.replaceWith(yandexMapContainer);
+    } else {
+      yandexMapContainer = document.createElement("div");
+      yandexMapContainer.id = "yandexLeafletMap";
+      yandexMapContainer.className = "yandex-leaflet-map";
+      slot.replaceWith(yandexMapContainer);
+
+      yandexLeafletMap = L.map(yandexMapContainer, {
+        crs: L.CRS.EPSG3395,
+        center: [55.7558, 37.6176],
+        zoom: 9,
+        zoomControl: true,
+        attributionControl: false
+      });
+
+      L.tileLayer("https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x={x}&y={y}&z={z}&scale=1&lang=ru_RU", {
+        maxZoom: 18,
+        minZoom: 4,
+        tileSize: 256
+      }).addTo(yandexLeafletMap);
+
+      yandexMarkersLayer = L.layerGroup().addTo(yandexLeafletMap);
+      yandexMapContainer.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-popup-open-rental]");
+        if (btn) {
+          e.stopPropagation();
+          navigateTo(`#/rentals/${btn.dataset.popupOpenRental}`);
+        }
+      });
+    }
+
+    const withCoords = (filtered || []).filter(
+      (r) => Number.isFinite(Number(r.lat)) && Number.isFinite(Number(r.lng))
+    );
+    const filterKey = withCoords.map((r) => r.id).join(",");
+
+    if (filterKey !== yandexLastFilterKey) {
+      yandexMarkersLayer.clearLayers();
+      yandexMarkersById = {};
+      withCoords.forEach((r) => {
+        const isSel = state.selectedRentalId === r.id;
+        const marker = L.marker([Number(r.lat), Number(r.lng)], {
+          icon: makeYandexPinIcon(r, isSel),
+          zIndexOffset: isSel ? 500 : 0
+        });
+        marker.bindTooltip(`${r.name} · от ${formatPrice(r.minPrice)}`, { direction: "top", offset: [0, -14] });
+        marker.bindPopup(buildYandexPopupHtml(r), { maxWidth: 280 });
+        marker.on("click", () => selectRentalFromMap(r.id));
+        marker.addTo(yandexMarkersLayer);
+        yandexMarkersById[r.id] = marker;
+      });
+      yandexLastFilterKey = filterKey;
+      if (!opts.flyToId && !opts.fitAll && withCoords.length > 0 && !state.selectedRentalId) {
+        const bounds = L.latLngBounds(withCoords.map((r) => [Number(r.lat), Number(r.lng)]));
+        yandexLeafletMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 11 });
+      }
+    } else {
+      withCoords.forEach((r) => {
+        const marker = yandexMarkersById[r.id];
+        if (marker) {
+          const isSel = state.selectedRentalId === r.id;
+          marker.setIcon(makeYandexPinIcon(r, isSel));
+          marker.setZIndexOffset(isSel ? 500 : 0);
+        }
+      });
+    }
+
+    if (opts.fitAll && withCoords.length > 0) {
+      yandexLeafletMap.closePopup();
+      const bounds = L.latLngBounds(withCoords.map((r) => [Number(r.lat), Number(r.lng)]));
+      yandexLeafletMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 11 });
+    } else if (opts.flyToId && yandexMarkersById[opts.flyToId]) {
+      const target = withCoords.find((r) => r.id === opts.flyToId);
+      if (target) {
+        yandexLeafletMap.flyTo([Number(target.lat), Number(target.lng)], 12, { duration: 0.5 });
+        yandexMarkersById[target.id].openPopup();
+      }
+    } else if (opts.openPopupId && yandexMarkersById[opts.openPopupId]) {
+      yandexMarkersById[opts.openPopupId].openPopup();
+    }
+
+    setTimeout(() => {
+      if (yandexLeafletMap) yandexLeafletMap.invalidateSize();
+    }, 60);
+  }
+
   // Main View Switch
-  function renderActiveView() {
+  function renderActiveView(mapOpts) {
     hideBikeTooltip();
     closeWishlistPopover();
+    if (state.activeTab !== "rentals") {
+      destroyYandexMap();
+    }
     if (state.activeTab === "home" || state.activeTab === "pulse") {
       viewRoot.innerHTML = renderHomeView();
     } else if (state.activeTab === "news") {
       viewRoot.innerHTML = renderNewsView();
     } else if (state.activeTab === "rentals") {
       viewRoot.innerHTML = renderRentalsView();
+      syncYandexLeafletMap(getFilteredRentals(), mapOpts);
     } else if (state.activeTab === "shops") {
       viewRoot.innerHTML = renderShopsView();
     } else if (state.activeTab === "events") {
@@ -3984,6 +4312,15 @@
     modalBackdropMouseDown = false;
   });
 
+  if (lightboxCloseBtn) {
+    lightboxCloseBtn.addEventListener("click", () => closeLightbox());
+  }
+  if (lightboxOverlay) {
+    lightboxOverlay.addEventListener("click", (e) => {
+      if (e.target === lightboxOverlay) closeLightbox();
+    });
+  }
+
   document.addEventListener("click", (e) => {
     if (!notifDropdown.classList.contains("hidden") && !e.target.closest(".notif-wrap")) {
       toggleNotifDropdown(false);
@@ -4001,6 +4338,10 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (lightboxOverlay && !lightboxOverlay.classList.contains("hidden")) {
+        closeLightbox();
+        return;
+      }
       if (!modalOverlay.classList.contains("hidden")) closeModal();
       if (!notifDropdown.classList.contains("hidden")) toggleNotifDropdown(false);
       if (state.lkOpen) toggleLkPanel(false);
@@ -4011,12 +4352,20 @@
 
   window.addEventListener("resize", () => {
     if (state.openShopAlertKey) closeWishlistPopover();
+    if (yandexLeafletMap) yandexLeafletMap.invalidateSize();
   });
 
   window.addEventListener("hashchange", syncFromHash);
 
   // Delegated interactions inside viewRoot
   viewRoot.addEventListener("click", (e) => {
+    const lbTarget = e.target.closest("[data-lightbox-src]");
+    if (lbTarget) {
+      e.stopPropagation();
+      openLightbox(lbTarget.dataset.lightboxSrc, lbTarget.dataset.lightboxCaption || lbTarget.getAttribute("alt") || "");
+      return;
+    }
+
     const openProfile = e.target.closest("[data-open-profile]");
     if (openProfile) {
       e.stopPropagation();
@@ -4219,27 +4568,74 @@
     }
 
     // Rentals
+    const mapModeBtn = e.target.closest("[data-map-mode]");
+    if (mapModeBtn) {
+      state.rentalsMapMode = mapModeBtn.dataset.mapMode;
+      renderActiveView();
+      return;
+    }
+
+    const focusMapBtn = e.target.closest("[data-focus-rental-map]");
+    if (focusMapBtn) {
+      e.stopPropagation();
+      const targetId = focusMapBtn.dataset.focusRentalMap;
+      if (targetId === "all") {
+        state.focusedRentalId = null;
+        state.selectedRentalId = null;
+        state.selectedFromMap = false;
+        renderActiveView({ fitAll: true });
+      } else {
+        state.focusedRentalId = targetId;
+        state.selectedRentalId = targetId;
+        state.selectedFromMap = false;
+        state.rentalsMapMode = "yandex";
+        state.rentalsMobileView = "map";
+        renderActiveView({ flyToId: targetId, openPopupId: targetId });
+        const mapEl = viewRoot.querySelector(".map-panel");
+        if (mapEl && typeof mapEl.scrollIntoView === "function") {
+          mapEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+      return;
+    }
+
     const rentalsMobileBtn = e.target.closest("[data-rentals-mobile]");
     if (rentalsMobileBtn) {
       state.rentalsMobileView = rentalsMobileBtn.dataset.rentalsMobile;
       renderActiveView();
+      if (state.rentalsMobileView === "map" && yandexLeafletMap) {
+        setTimeout(() => yandexLeafletMap.invalidateSize(), 60);
+      }
       return;
     }
 
     const mapPin = e.target.closest("[data-pin-id]");
     if (mapPin) {
       state.selectedRentalId = mapPin.dataset.pinId;
+      state.selectedFromMap = true;
       renderActiveView();
       const card = viewRoot.querySelector(`[data-rental-card="${CSS.escape(state.selectedRentalId)}"]`);
       if (card && typeof card.scrollIntoView === "function") {
-        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
       }
       return;
     }
 
     const openRentalEl = e.target.closest("[data-open-rental]");
     if (openRentalEl) {
+      e.stopPropagation();
       navigateTo(`#/rentals/${openRentalEl.dataset.openRental}`);
+      return;
+    }
+
+    const selectRentalCard = e.target.closest("[data-select-rental]");
+    if (selectRentalCard) {
+      if (e.target.closest("a, button")) return;
+      const rId = selectRentalCard.dataset.selectRental;
+      state.selectedRentalId = rId;
+      state.focusedRentalId = rId;
+      state.selectedFromMap = false;
+      renderActiveView({ flyToId: rId, openPopupId: rId });
       return;
     }
 
@@ -4717,6 +5113,38 @@
 
   // Modal Body Events (Rental Modal, Auth Modal, Settings Modal, Report Modal)
   modalBody.addEventListener("click", (e) => {
+    const lbTarget = e.target.closest("[data-lightbox-src]");
+    if (lbTarget) {
+      e.stopPropagation();
+      openLightbox(lbTarget.dataset.lightboxSrc, lbTarget.dataset.lightboxCaption || lbTarget.getAttribute("alt") || "");
+      return;
+    }
+
+    const focusMapBtn = e.target.closest("[data-focus-rental-map]");
+    if (focusMapBtn) {
+      const targetId = focusMapBtn.dataset.focusRentalMap;
+      if (targetId === "all") {
+        state.focusedRentalId = null;
+        state.selectedRentalId = null;
+        state.selectedFromMap = false;
+        closeModal();
+        renderActiveView({ fitAll: true });
+      } else {
+        state.focusedRentalId = targetId;
+        state.selectedRentalId = targetId;
+        state.selectedFromMap = false;
+        state.rentalsMapMode = "yandex";
+        state.rentalsMobileView = "map";
+        closeModal();
+        renderActiveView({ flyToId: targetId, openPopupId: targetId });
+        const mapEl = viewRoot.querySelector(".map-panel");
+        if (mapEl && typeof mapEl.scrollIntoView === "function") {
+          mapEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+      return;
+    }
+
     const openProfile = e.target.closest("[data-open-profile]");
     if (openProfile) {
       closeModal(true);
@@ -5255,7 +5683,7 @@
       pin.click();
       return;
     }
-    const card = e.target.closest("[data-open-rental], [data-toggle-news-expand], [data-select-product]");
+    const card = e.target.closest("[data-select-rental], [data-open-rental], [data-toggle-news-expand], [data-select-product]");
     if (card && e.target === card) {
       e.preventDefault();
       card.click();
@@ -5267,12 +5695,41 @@
     "error",
     (e) => {
       const img = e.target;
-      if (img && img.tagName === "IMG" && img.dataset && img.dataset.fallbackProduct) {
+      if (!img || img.tagName !== "IMG" || !img.dataset) return;
+      if (img.dataset.fallbackProduct) {
         const prod = DATA.products.find((p) => p.id === img.dataset.fallbackProduct);
         const parent = img.parentElement;
         if (prod && parent) {
           parent.classList.remove("is-photo", "is-zoom");
           parent.innerHTML = renderProductGallerySvg(prod, img.dataset.fallbackView || "side");
+        }
+      } else if (img.dataset.fallbackNews) {
+        const item = DATA.news.find((n) => n.id === img.dataset.fallbackNews);
+        const parent = img.parentElement;
+        if (item && parent) {
+          parent.innerHTML = renderMotifSvg(item.motif, item.accent);
+        }
+      } else if (img.dataset.fallbackEvent) {
+        const ev = DATA.events.find((x) => x.id === img.dataset.fallbackEvent);
+        const parent = img.parentElement;
+        if (ev && parent) {
+          parent.classList.remove("has-photo");
+          img.outerHTML = renderEventCoverSvg(ev);
+        }
+      } else if (img.dataset.fallbackBikeRental) {
+        const r = DATA.rentals.find((x) => x.id === img.dataset.fallbackBikeRental);
+        const bike = r && r.bikes ? r.bikes[Number(img.dataset.fallbackBikeIdx)] : null;
+        const parent = img.parentElement;
+        if (bike && parent) {
+          parent.innerHTML = renderBikePreviewSvg(bike);
+        }
+      } else if (img.dataset.fallbackRentalAvatar) {
+        const r = DATA.rentals.find((x) => x.id === img.dataset.fallbackRentalAvatar);
+        const parent = img.parentElement;
+        if (r && parent) {
+          parent.removeAttribute("data-lightbox-src");
+          parent.style.cursor = "default";
+          parent.innerHTML = `<div class="rental-avatar-fallback">${esc(getInitials(r.name))}</div>`;
         }
       }
     },
