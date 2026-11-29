@@ -1902,6 +1902,42 @@
       .map((entry) => entry.item);
   }
 
+  const CYRILLIC_RE = /[А-Яа-яЁё]/;
+
+  function normalizeLiveNewsItem(item, idx) {
+    if (!item || typeof item !== "object") return null;
+    const title = String(item.title || "").trim();
+    if (!title || !CYRILLIC_RE.test(title)) return null;
+    const rawImgs = Array.isArray(item.images) && item.images.length ? item.images : item.image ? [item.image] : [];
+    const imgs = rawImgs.map((u) => String(u || "").trim()).filter(Boolean);
+    if (imgs.length === 0) return null;
+
+    const rawSummary = Array.isArray(item.summary) ? item.summary.map((s) => String(s || "").trim()).filter((s) => CYRILLIC_RE.test(s)) : [];
+    const rawFull = Array.isArray(item.fullText) ? item.fullText.map((s) => String(s || "").trim()).filter((s) => CYRILLIC_RE.test(s)) : [];
+    return {
+      id: item.id || `live-${Date.now()}-${idx}`,
+      image: imgs[0],
+      images: imgs,
+      title,
+      category: item.category || "new_bikes",
+      categoryLabel: item.categoryLabel || "Новые байки",
+      region: item.region || "Мир",
+      published: item.published || "Сегодня",
+      publishedIso: item.publishedIso || item.publishedAt || "",
+      accent: item.accent || "#ff5449",
+      motif: item.motif || "bike",
+      clusterCount: (item.sources && item.sources.length) || 1,
+      likes: 1,
+      reposts: 0,
+      views: 1,
+      isNew: true,
+      summary: rawSummary.length ? rawSummary : [title],
+      fullText: rawFull.length ? rawFull : rawSummary.length ? rawSummary : [title],
+      sources: Array.isArray(item.sources) ? item.sources : [],
+      comments: []
+    };
+  }
+
   // Auto-refresh News Feed (live RSS via /api/live-news + local incoming queue)
   async function refreshNewsFeed(manual) {
     if (state.newsRefreshing) return;
@@ -1918,37 +1954,18 @@
         if (ct.includes("application/json")) {
           const payload = await resp.json();
           const liveItems = Array.isArray(payload && payload.items) ? payload.items : [];
-          liveItems.slice(0, 3).forEach((item, idx) => {
-            const normTitle = (item.title || "").trim().toLowerCase();
-            const itemId = item.id || `live-${Date.now()}-${idx}`;
-            if (!normTitle || existingIds.has(itemId) || existingTitles.has(normTitle)) return;
-            const normalized = {
-              id: itemId,
-              image: item.image || "",
-              images: Array.isArray(item.images) ? item.images : item.image ? [item.image] : [],
-              title: item.title,
-              category: item.category || "new_bikes",
-              categoryLabel: item.categoryLabel || "Новые байки",
-              region: item.region || "Мир",
-              published: item.published || "Сегодня",
-              publishedIso: item.publishedIso || item.publishedAt || "",
-              accent: item.accent || "#ff5449",
-              motif: item.motif || "bike",
-              clusterCount: (item.sources && item.sources.length) || 1,
-              likes: 1,
-              reposts: 0,
-              views: 1,
-              isNew: true,
-              summary: Array.isArray(item.summary) && item.summary.length ? item.summary : [item.title],
-              fullText: Array.isArray(item.fullText) && item.fullText.length ? item.fullText : [item.title],
-              sources: Array.isArray(item.sources) ? item.sources : [],
-              comments: []
-            };
+          let liveAdded = 0;
+          for (let idx = 0; idx < liveItems.length && liveAdded < 3; idx += 1) {
+            const normalized = normalizeLiveNewsItem(liveItems[idx], idx);
+            if (!normalized) continue;
+            const normTitle = normalized.title.toLowerCase();
+            if (existingIds.has(normalized.id) || existingTitles.has(normTitle)) continue;
             DATA.news.unshift(normalized);
-            existingIds.add(itemId);
+            existingIds.add(normalized.id);
             existingTitles.add(normTitle);
             addedCount += 1;
-          });
+            liveAdded += 1;
+          }
         }
       }
     } catch (_) {
@@ -6525,7 +6542,12 @@
         const item = DATA.news.find((n) => n.id === img.dataset.fallbackNews);
         const parent = img.parentElement;
         if (item && parent) {
-          parent.innerHTML = renderMotifSvg(item.motif, item.accent);
+          if (!img.dataset.fallbackTried) {
+            img.dataset.fallbackTried = "1";
+            img.src = "./assets/news/n1_3.jpg";
+          } else {
+            parent.innerHTML = renderMotifSvg(item.motif, item.accent);
+          }
         }
       } else if (img.dataset.fallbackEvent) {
         const ev = DATA.events.find((x) => x.id === img.dataset.fallbackEvent);
