@@ -2139,64 +2139,162 @@
 
   const publishedNewsFeed = document.querySelector('meta[name="enduro-news-feed"]')?.content;
 
-  // The local server fetches RSS on demand. Pages serves the latest published snapshot.
-  async function refreshNewsFeed(manual) {
-    if (state.newsRefreshing) return;
-    state.newsRefreshing = true;
-    let addedCount = 0;
-    const existingIds = new Set(DATA.news.map((n) => n.id));
-    const existingTitles = new Set(DATA.news.map((n) => (n.title || "").trim().toLowerCase()));
 
-    let feedAvailable = false;
+  const pagesNewsSources = [
+    { name: "Enduro.de", rss: "https://www.enduro.de/feed/", slug: "endurode", category: "tournaments", label: "Турниры" },
+    { name: "ADV Pulse", rss: "https://www.advpulse.com/category/adv-news/feed/", slug: "advpulse", category: "adv_tour", label: "Турэндуро" }
+  ];
+
+  function feedText(html) {
+    const decoder = document.createElement("textarea");
+    decoder.innerHTML = String(html || "").replace(/<[^>]*>/g, " ");
+    return decoder.value.replace(/\s+/g, " ").trim();
+  }
+
+  function feedUrl(value) {
     try {
-      const response = await fetch(publishedNewsFeed || "./api/live-news", { cache: "no-store" });
-      if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
-        const { items } = await response.json();
-        if (Array.isArray(items)) {
-          feedAvailable = true;
-          const limit = publishedNewsFeed ? items.length : 3;
-          for (let idx = 0; idx < items.length && addedCount < limit; idx += 1) {
-            const item = normalizeLiveNewsItem(items[idx], idx);
-            if (!item) continue;
-            const title = item.title.toLowerCase();
-            if (existingIds.has(item.id) || existingTitles.has(title)) continue;
-            DATA.news.unshift(item);
-            existingIds.add(item.id);
-            existingTitles.add(title);
-            addedCount += 1;
-          }
+      const url = new URL(value);
+      return url.protocol === "https:" ? url.href : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  async function getNewsJson(url, timeout = 6500) {
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(timeout) });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return response.json();
+  }
+
+  async function translateFeedText(text) {
+    if (!text || CYRILLIC_RE.test(text)) return text;
+    const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
+    endpoint.search = new URLSearchParams({ client: "gtx", sl: "auto", tl: "ru", dt: "t", q: text });
+    const [parts] = await getNewsJson(endpoint);
+    return parts.map((part) => part[0] || "").join("").trim();
+  }
+
+  async function fetchPagesNews(source, knownUrls) {
+    const endpoint = new URL("https://api.rss2json.com/v1/api.json");
+    endpoint.searchParams.set("rss_url", source.rss);
+    const feed = await getNewsJson(endpoint);
+    if (feed.status !== "ok" || !Array.isArray(feed.items)) throw new Error("RSS unavailable");
+
+    const items = await Promise.allSettled(feed.items.slice(0, 5).map(async (item) => {
+      const link = feedUrl(item.link);
+      const rawTitle = feedText(item.title);
+      const rawDate = String(item.pubDate || "").replace(" ", "T");
+      const date = new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(rawDate) ? rawDate : rawDate + "Z");
+      if (!link || !rawTitle || !Number.isFinite(+date) || knownUrls.has(link)) return null;
+
+      const title = await translateFeedText(rawTitle.slice(0, 260));
+      if (!CYRILLIC_RE.test(title)) throw new Error("Russian translation unavailable");
+      const summary = await translateFeedText(feedText(item.description).slice(0, 300)).catch(() => "");
+      const image = feedUrl(item.enclosure?.link) || feedUrl(item.thumbnail);
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(item.link));
+      const key = Array.from(new Uint8Array(digest).slice(0, 10), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      return {
+        id: "live_" + source.slug + "_" + key,
+        title,
+        image,
+        publishedIso: date.toISOString(),
+        published: new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium" }).format(date),
+        summary: summary ? [summary] : [title],
+        category: source.category,
+        categoryLabel: source.label,
+        sources: [{ name: source.name, url: link }]
+      };
+    }));
+    return {
+      items: items.flatMap((item) => item.status === "fulfilled" && item.value ? [item.value] : []),
+      incomplete: items.some((item) => item.status === "rejected")
+    };
+  }
+
+  async function refreshNewsFeed(manual) {
+    if (state.newsRefreshing) {
+      if (manual) showToast("Лента уже обновляется…");
+      return;
+    }
+    state.newsRefreshing = true;
+    const button = viewRoot.querySelector("[data-refresh-news]");
+    if (button) button.setAttribute("aria-busy", "true");
+    let addedCount = 0;
+    let snapshotAvailable = false;
+    let checkedSources = 0;
+    let incomplete = false;
+    const existingIds = new Set(DATA.news.map((item) => item.id));
+    const existingTitles = new Set(DATA.news.map((item) => (item.title || "").trim().toLowerCase()));
+    const existingUrls = new Set(DATA.news.flatMap((item) => (item.sources || []).map((source) => feedUrl(source.url))).filter(Boolean));
+
+    function add(item) {
+      const title = item.title.trim().toLowerCase();
+      const urls = (item.sources || []).map((source) => feedUrl(source.url)).filter(Boolean);
+      if (existingIds.has(item.id) || existingTitles.has(title) || urls.some((url) => existingUrls.has(url))) return;
+      DATA.news.unshift(item);
+      existingIds.add(item.id);
+      existingTitles.add(title);
+      urls.forEach((url) => existingUrls.add(url));
+      addedCount += 1;
+    }
+
+    try {
+      const { items } = await getNewsJson(publishedNewsFeed || "./api/live-news", publishedNewsFeed ? 6500 : 30000);
+      if (Array.isArray(items)) {
+        snapshotAvailable = true;
+        for (const [index, raw] of items.entries()) {
+          const item = normalizeLiveNewsItem(raw, index);
+          if (item) add(item);
+          if (!publishedNewsFeed && addedCount >= 3) break;
         }
       }
     } catch (_) {
-      // Keep the current feed visible when its source is unavailable.
+      // Keep the current feed visible when its snapshot is unavailable.
     }
 
-    if (!publishedNewsFeed && Array.isArray(DATA.newsIncomingQueue) && DATA.newsIncomingQueue.length > 0) {
-      const batchSize = manual ? DATA.newsIncomingQueue.length : Math.min(2, DATA.newsIncomingQueue.length);
-      for (let i = 0; i < batchSize; i += 1) {
-        const nextItem = DATA.newsIncomingQueue.shift();
-        if (!nextItem) break;
-        const normTitle = (nextItem.title || "").trim().toLowerCase();
-        if (existingIds.has(nextItem.id) || existingTitles.has(normTitle)) continue;
-        nextItem.isNew = true;
-        DATA.news.unshift(nextItem);
-        existingIds.add(nextItem.id);
-        existingTitles.add(normTitle);
-        addedCount += 1;
+    if (publishedNewsFeed && manual) {
+      const results = await Promise.allSettled(pagesNewsSources.map((source) => fetchPagesNews(source, existingUrls)));
+      for (const result of results) {
+        if (result.status === "rejected") {
+          incomplete = true;
+          continue;
+        }
+        checkedSources += 1;
+        incomplete ||= result.value.incomplete;
+        result.value.items.forEach((raw, index) => {
+          const item = normalizeLiveNewsItem(raw, index);
+          if (item) add(item);
+        });
+      }
+    } else if (!publishedNewsFeed && Array.isArray(DATA.newsIncomingQueue)) {
+      const batchSize = manual ? DATA.newsIncomingQueue.length : 2;
+      for (const item of DATA.newsIncomingQueue.splice(0, batchSize)) {
+        item.isNew = true;
+        add(item);
       }
     }
 
     state.newsRefreshing = false;
-
+    button?.removeAttribute("aria-busy");
     if (addedCount > 0) {
-      if (state.activeTab === "news" || state.activeTab === "home" || state.activeTab === "search") {
-        renderActiveView();
+      const refocus = button && document.activeElement === button;
+      if (manual && state.activeTab === "news") {
+        state.newsFilter = "all";
+        state.newsPage = 1;
       }
-      showToast(`Лента обновлена: +${addedCount} свежих новостей`);
+      if (["news", "home", "search"].includes(state.activeTab)) renderActiveView();
+      if (refocus) viewRoot.querySelector("[data-refresh-news]")?.focus({ preventScroll: true });
+      if (manual || !publishedNewsFeed) showToast("Лента обновлена. Добавлено: " + addedCount);
     } else if (manual) {
-      showToast(feedAvailable
-        ? "Лента актуальна — новых публикаций пока нет"
-        : "Не удалось обновить ленту. Попробуйте ещё раз.");
+      if (publishedNewsFeed && (incomplete || !checkedSources)) {
+        showToast(checkedSources
+          ? "Часть источников недоступна. Из проверенных пока нет новых новостей."
+          : "Не удалось проверить RSS. Показана сохранённая лента.");
+      } else {
+        showToast(snapshotAvailable || checkedSources
+          ? "Новых публикаций у источников пока нет"
+          : "Не удалось обновить ленту. Попробуйте ещё раз.");
+      }
     }
   }
 

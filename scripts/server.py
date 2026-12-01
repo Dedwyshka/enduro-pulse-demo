@@ -25,9 +25,11 @@ LIVE_NEWS_FEEDS = (
     ("Enduro21", "https://enduro21.com/en/rss", "new_bikes", "Новые байки"),
     ("ADV Pulse", "https://www.advpulse.com/category/adv-news/feed/", "adv_tour", "Турэндуро"),
     ("Dirt Bike Magazine", "https://dirtbikemagazine.com/feed/", "new_bikes", "Новые байки"),
+    ("Enduro.de", "https://www.enduro.de/feed/", "tournaments", "Турниры"),
     ("Мотосалон №1", "https://news.msn1.ru/rss.xml", "ru_scene", "РФ-сцена",
      r"эндуро|мотокросс|суперкросс|supercross|motocross|\benduro\b|\bдакар\b"),
 )
+RSS_BRIDGE_FEEDS = {"https://www.advpulse.com/category/adv-news/feed/", "https://www.enduro.de/feed/"}
 LIVE_NEWS_CACHE_TTL_SEC = 600
 IMG_CACHE_TTL_SEC = 3600
 IMG_CACHE_MAX_ITEMS = 200
@@ -379,7 +381,9 @@ def _parse_rss_raw_entries(
             img_markup = desc_raw
 
         description = _clean_html_text(desc_raw)
-        if not title or (topic and not re.search(topic, f"{title} {description}", re.IGNORECASE)):
+        if not title or re.fullmatch(r"\d{1,2}\s+[а-яё]+\s+\d{4}", title, re.IGNORECASE):
+            continue
+        if topic and not re.search(topic, f"{title} {description}", re.IGNORECASE):
             continue
 
         stable_key = link if link != feed_url else title
@@ -400,6 +404,37 @@ def _parse_rss_raw_entries(
         if len(raw_entries) >= limit:
             break
     return raw_entries
+
+
+def _parse_rss_bridge(feed_name: str, feed_url: str, category: str, category_label: str) -> list[dict]:
+    endpoint = "https://api.rss2json.com/v1/api.json?rss_url=" + quote(feed_url, safe="")
+    with urllib.request.urlopen(endpoint, timeout=6) as response:
+        payload = json.load(response)
+    if payload.get("status") != "ok" or not isinstance(payload.get("items"), list):
+        raise ValueError("RSS недоступен через JSON")
+
+    slug = re.sub(r"[^a-z0-9]+", "", feed_name.lower())
+    items = []
+    for entry in payload["items"][:5]:
+        title = _clean_html_text(entry.get("title"))
+        link = entry.get("link") or ""
+        if not title or urlsplit(link).scheme != "https" or not entry.get("pubDate"):
+            continue
+        enclosure = entry.get("enclosure")
+        images = [entry.get("thumbnail"), enclosure.get("link") if isinstance(enclosure, dict) else None]
+        article_key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
+        items.append({
+            "id": f"live_{slug}_{article_key}",
+            "feed_name": feed_name,
+            "category": category,
+            "category_label": category_label,
+            "title_raw": title,
+            "link": link,
+            "pub_raw": entry["pubDate"],
+            "desc_text": _clean_html_text(entry.get("description")),
+            "img_candidates": [url for image in images if (url := _normalize_image_url(image, link))],
+        })
+    return items
 
 
 def _build_localized_news_item(raw: dict) -> dict | None:
@@ -454,7 +489,14 @@ def fetch_live_news(force: bool = False) -> list[dict]:
 
     def _load_feed(feed_tuple):
         try:
-            items = _parse_rss_raw_entries(*feed_tuple)
+            if feed_tuple[1] in RSS_BRIDGE_FEEDS:
+                try:
+                    items = _parse_rss_bridge(*feed_tuple)
+                except (OSError, ValueError) as error:
+                    print(f"RSS {feed_tuple[0]} (JSON): {error}", file=sys.stderr, flush=True)
+                    items = _parse_rss_raw_entries(*feed_tuple)
+            else:
+                items = _parse_rss_raw_entries(*feed_tuple)
             print(f"RSS {feed_tuple[0]}: {len(items)} материалов", flush=True)
             return items
         except Exception as error:
