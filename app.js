@@ -2166,6 +2166,28 @@
     return response.json();
   }
 
+  let motoGlossaryPromise;
+
+  function loadMotoGlossary() {
+    if (!motoGlossaryPromise) {
+      motoGlossaryPromise = getNewsJson("./assets/news-glossary.json").then((rules) => ({
+        motorcycleContext: new RegExp(rules.motorcycleContext, "iu"),
+        bicycleContext: new RegExp(rules.bicycleContext, "iu"),
+        replacements: rules.replacements.map(([pattern, replacement]) => [new RegExp(pattern, "giu"), replacement])
+      })).catch((error) => {
+        motoGlossaryPromise = null;
+        throw error;
+      });
+    }
+    return motoGlossaryPromise;
+  }
+
+  function prepareMotoTranslation(text, headline, glossary) {
+    const context = headline + " " + text;
+    if (!glossary.motorcycleContext.test(context) || glossary.bicycleContext.test(context)) return text;
+    return glossary.replacements.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
+  }
+
   async function translateFeedText(text) {
     if (!text || CYRILLIC_RE.test(text)) return text;
     const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
@@ -2177,7 +2199,7 @@
   async function fetchPagesNews(source, knownUrls) {
     const endpoint = new URL("https://api.rss2json.com/v1/api.json");
     endpoint.searchParams.set("rss_url", source.rss);
-    const feed = await getNewsJson(endpoint);
+    const [feed, glossary] = await Promise.all([getNewsJson(endpoint), loadMotoGlossary()]);
     if (feed.status !== "ok" || !Array.isArray(feed.items)) throw new Error("RSS unavailable");
 
     const items = await Promise.allSettled(feed.items.slice(0, 5).map(async (item) => {
@@ -2187,9 +2209,10 @@
       const date = new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(rawDate) ? rawDate : rawDate + "Z");
       if (!link || !rawTitle || !Number.isFinite(+date) || knownUrls.has(link)) return null;
 
-      const title = await translateFeedText(rawTitle.slice(0, 260));
+      const title = await translateFeedText(prepareMotoTranslation(rawTitle.slice(0, 260), rawTitle, glossary));
       if (!CYRILLIC_RE.test(title)) throw new Error("Russian translation unavailable");
-      const summary = await translateFeedText(feedText(item.description).slice(0, 300)).catch(() => "");
+      const description = prepareMotoTranslation(feedText(item.description).slice(0, 300), rawTitle, glossary);
+      const summary = await translateFeedText(description).catch(() => "");
       const image = feedUrl(item.enclosure?.link) || feedUrl(item.thumbnail);
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(item.link));
       const key = Array.from(new Uint8Array(digest).slice(0, 10), (byte) => byte.toString(16).padStart(2, "0")).join("");

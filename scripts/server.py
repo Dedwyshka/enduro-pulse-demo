@@ -20,6 +20,14 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
+ASSETS = (ROOT if (ROOT / "assets").is_dir() else ROOT.parent) / "assets"
+_NEWS_GLOSSARY = json.loads((ASSETS / "news-glossary.json").read_text(encoding="utf-8"))
+_MOTORCYCLE_CONTEXT = re.compile(_NEWS_GLOSSARY["motorcycleContext"], re.IGNORECASE)
+_BICYCLE_CONTEXT = re.compile(_NEWS_GLOSSARY["bicycleContext"], re.IGNORECASE)
+_MOTO_TERMS = [
+    (re.compile(pattern, re.IGNORECASE), replacement)
+    for pattern, replacement in _NEWS_GLOSSARY["replacements"]
+]
 
 LIVE_NEWS_FEEDS = (
     ("Enduro21", "https://enduro21.com/en/rss", "new_bikes", "Новые байки"),
@@ -157,6 +165,15 @@ def translate_to_ru(text: str) -> str:
                 _TRANSLATE_ERRORS.add(description)
                 print(f"Перевод недоступен: {description}", file=sys.stderr, flush=True)
     return cleaned
+
+
+def _prepare_moto_translation(text: str, headline: str) -> str:
+    context = f"{headline} {text}"
+    if not _MOTORCYCLE_CONTEXT.search(context) or _BICYCLE_CONTEXT.search(context):
+        return text
+    for pattern, replacement in _MOTO_TERMS:
+        text = pattern.sub(replacement, text)
+    return text
 
 
 def _normalize_image_url(candidate: str | None, base_url: str = "") -> str | None:
@@ -438,7 +455,8 @@ def _parse_rss_bridge(feed_name: str, feed_url: str, category: str, category_lab
 
 
 def _build_localized_news_item(raw: dict) -> dict | None:
-    title_ru = translate_to_ru(raw["title_raw"])
+    headline = raw["title_raw"]
+    title_ru = translate_to_ru(_prepare_moto_translation(headline, headline))
     if not _CYRILLIC_RE.search(title_ru):
         return None
 
@@ -446,11 +464,11 @@ def _build_localized_news_item(raw: dict) -> dict | None:
     short_raw = desc_text[:260].rstrip(" ,.;:") + ("..." if len(desc_text) > 260 else "")
     full_raw = desc_text[:760].rstrip(" ,.;:") + ("..." if len(desc_text) > 760 else "")
 
-    summary_ru = translate_to_ru(short_raw) if short_raw else ""
+    summary_ru = translate_to_ru(_prepare_moto_translation(short_raw, headline)) if short_raw else ""
     if not _CYRILLIC_RE.search(summary_ru):
         summary_ru = f"Свежий материал из ленты {raw['feed_name']}: {title_ru}."
 
-    full_ru = translate_to_ru(full_raw) if full_raw else summary_ru
+    full_ru = translate_to_ru(_prepare_moto_translation(full_raw, headline)) if full_raw else summary_ru
     if not _CYRILLIC_RE.search(full_ru):
         full_ru = summary_ru
 

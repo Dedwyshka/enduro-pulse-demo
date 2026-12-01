@@ -1,0 +1,14 @@
+{
+  "motorcycleContext": "\\b(?:enduro(?:cross|gp)?|motocross|motokross|supercross|mx[\\s-]+academy|motorcycles?|motorr(?:ad|äder|aeder))\\b",
+  "bicycleContext": "\\b(?:bicycles?|cycling|mountain[\\s-]?bikes?|mtb|bmx|e[\\s-]?bikes?|fahrr(?:ad|äder|aeder))\\b|велосипед",
+  "replacements": [
+    ["\\bKTM[-‐‑]Bikes\\b", "KTM-Motorräder"],
+    ["\\bKTM[-‐‑]Bike\\b", "KTM-Motorrad"],
+    ["\\bKTM bikes\\b", "KTM motorcycles"],
+    ["\\bKTM bike\\b", "KTM motorcycle"],
+    ["\\bstreet[- ]legal enduro(?: motorcycle)?\\b", "enduro motorcycle with approval for public roads"],
+    ["\\bcoming for KTM\\b", "to compete with KTM"],
+    ["\\bdual[- ]sport (?:motorcycle )?segment\\b", "segment of motorcycles for road and off-road use"],
+    ["\\bdual[- ]sport (?:bikes|motorcycles)\\b", "motorcycles for road and off-road use"]
+  ]
+}
