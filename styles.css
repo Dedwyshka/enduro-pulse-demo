@@ -2227,6 +2227,17 @@ tr:last-child td {
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
 }
 
+.bulk-undo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 40px);
+}
+
+.bulk-undo:not(.hidden) + .toast {
+  bottom: 84px;
+}
+
 /* Responsive & Extensions */
 .modal-hero {
   height: 180px;
@@ -4106,4 +4117,66 @@ body.overlay-open { overflow: hidden; }
 
 .home-news-feature.is-no-media {
   grid-template-columns: 1fr;
+}
+
+/* v16: LK & Profile Bulk Select / Delete Bar */
+.lk-bulk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+.lk-bulk-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.lk-select-check {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.lk-bulk-delete {
+  min-height: 30px !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 45%, var(--border-subtle));
+}
+
+.lk-bulk-delete:hover:not(:disabled) {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+}
+
+.lk-bulk-delete:disabled {
+  opacity: 0.45;
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+  cursor: default;
+}
+
+.garage-row-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
 }

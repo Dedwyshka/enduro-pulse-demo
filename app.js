@@ -83,6 +83,8 @@
     lkOpen: false,
     lkTab: "favorites",
     lkFavCat: "shops",
+    lkSelectedKeys: new Set(),
+    profileSelectedKeys: new Set(),
     newsFilter: "all",
     newsPage: 1,
     newsRefreshing: false,
@@ -173,6 +175,9 @@
   const lightboxCloseBtn = document.getElementById("lightboxClose");
   const bikeTooltip = document.getElementById("bikeTooltip");
   const toastEl = document.getElementById("toast");
+  const bulkUndo = document.getElementById("bulkUndo");
+  const bulkUndoStatus = document.getElementById("bulkUndoStatus");
+  const bulkUndoButton = document.getElementById("bulkUndoButton");
 
   let toastTimer = null;
   let svgCounter = 0;
@@ -1148,12 +1153,174 @@
     notifToggle.setAttribute("aria-expanded", String(shouldOpen));
   }
 
+  function pluralRu(n, one, few, many) {
+    const abs = Math.abs(Number(n) || 0) % 100;
+    const mod10 = abs % 10;
+    if (abs >= 11 && abs <= 19) return many;
+    if (mod10 === 1) return one;
+    if (mod10 >= 2 && mod10 <= 4) return few;
+    return many;
+  }
+
+  function getLkVisibleKeys() {
+    if (state.lkTab === "favorites") {
+      const vf = getValidFavorites();
+      if (state.lkFavCat === "shops") return DATA.products.filter((p) => vf.shops.includes(p.id)).map((p) => `fav:shops:${p.id}`);
+      if (state.lkFavCat === "events") return DATA.events.filter((e) => vf.events.includes(e.id)).map((e) => `fav:events:${e.id}`);
+      return DATA.rentals.filter((r) => vf.rentals.includes(r.id)).map((r) => `fav:rentals:${r.id}`);
+    }
+    const keys = [];
+    DATA.news.forEach((n) => {
+      if (state.likedNewsIds.includes(n.id)) keys.push(`like:news:${n.id}`);
+    });
+    DATA.news.forEach((n) => {
+      (n.comments || []).forEach((c) => {
+        const ck = `${n.id}:${c.id}`;
+        if (state.likedCommentKeys.includes(ck)) keys.push(`like:comment:${ck}`);
+      });
+    });
+    DATA.forumPosts.forEach((fp) => {
+      if (state.likedForumPostIds.includes(fp.id)) keys.push(`like:forum:${fp.id}`);
+    });
+    return keys;
+  }
+
+  function getProfileLikedVisibleKeys() {
+    const keys = [];
+    DATA.news.forEach((n) => {
+      if (state.likedNewsIds.includes(n.id)) keys.push(`like:news:${n.id}`);
+    });
+    const vf = getValidFavorites();
+    DATA.products.filter((p) => vf.shops.includes(p.id)).forEach((p) => keys.push(`fav:shops:${p.id}`));
+    DATA.events.filter((e) => vf.events.includes(e.id)).forEach((e) => keys.push(`fav:events:${e.id}`));
+    DATA.rentals.filter((r) => vf.rentals.includes(r.id)).forEach((r) => keys.push(`fav:rentals:${r.id}`));
+    return keys;
+  }
+
+  function renderBulkBar(scope, visibleKeys, selectedSet) {
+    if (!visibleKeys || visibleKeys.length === 0) return "";
+    const selectedCount = visibleKeys.filter((k) => selectedSet.has(k)).length;
+    const allSelected = selectedCount > 0 && selectedCount === visibleKeys.length;
+    return `
+      <div class="lk-bulk-bar" data-bulk-scope="${esc(scope)}">
+        <label class="lk-bulk-all">
+          <input type="checkbox" class="lk-select-check" data-bulk-toggle-all="${esc(scope)}" ${allSelected ? "checked" : ""}>
+          <span>${allSelected ? "Снять выбор" : "Выбрать все"}</span>
+        </label>
+        <button class="btn btn-sm lk-bulk-delete" type="button" data-bulk-delete="${esc(scope)}" ${selectedCount === 0 ? "disabled" : ""}>
+          Удалить выбранные (${selectedCount})
+        </button>
+      </div>
+    `;
+  }
+
+  const pendingBulkUndo = new Map();
+  let bulkUndoTimer;
+  let bulkUndoScope;
+
+  function getBulkEntry(key) {
+    const [type, kind, ...parts] = key.split(":");
+    const id = parts.join(":");
+    if (type === "fav") return { list: state.favorites[kind], id };
+    if (kind === "news") {
+      return { list: state.likedNewsIds, id, item: DATA.news.find((news) => news.id === id) };
+    }
+    if (kind === "comment") {
+      const [newsId, commentId] = parts;
+      const news = DATA.news.find((entry) => entry.id === newsId);
+      return { list: state.likedCommentKeys, id, item: news?.comments?.find((comment) => comment.id === commentId) };
+    }
+    return { list: state.likedForumPostIds, id, item: DATA.forumPosts.find((post) => post.id === id) };
+  }
+
+  function renderBulkChanges() {
+    state.favorites = getValidFavorites();
+    saveUserData();
+    renderActiveView();
+    renderModalContent();
+    renderLkPanel();
+  }
+
+  function clearBulkUndo() {
+    clearTimeout(bulkUndoTimer);
+    pendingBulkUndo.clear();
+    bulkUndo.classList.add("hidden");
+  }
+
+  function scheduleBulkUndoExpiry() {
+    clearTimeout(bulkUndoTimer);
+    if (pendingBulkUndo.size && !bulkUndo.matches(":hover, :focus-within")) {
+      bulkUndoTimer = setTimeout(clearBulkUndo, 12000);
+    }
+  }
+
+  function deleteBulkKeys(keys, scope, fromKeyboard) {
+    if (!requireAuth("Войдите, чтобы управлять избранным и понравившимися.")) return;
+    let removed = 0;
+    for (const key of keys) {
+      const { list, id, item } = getBulkEntry(key);
+      const index = list.indexOf(id);
+      if (index === -1) continue;
+
+      list.splice(index, 1);
+      const before = item?.likes;
+      const after = Math.max(0, (before || 1) - 1);
+      if (item) item.likes = after;
+      pendingBulkUndo.delete(key);
+      pendingBulkUndo.set(key, { index, before, after });
+      removed += 1;
+    }
+    (scope === "lk" ? state.lkSelectedKeys : state.profileSelectedKeys).clear();
+    if (!removed) return;
+
+    renderBulkChanges();
+    bulkUndoScope = scope;
+    bulkUndoStatus.textContent = "Удалено: " + pendingBulkUndo.size;
+    bulkUndo.classList.remove("hidden");
+    if (fromKeyboard) bulkUndoButton.focus({ preventScroll: true });
+    scheduleBulkUndoExpiry();
+  }
+
+  bulkUndoButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (!state.session || !pendingBulkUndo.size) return;
+    let restored = 0;
+    for (const [key, { index, before, after }] of Array.from(pendingBulkUndo).reverse()) {
+      const { list, id, item } = getBulkEntry(key);
+      if (list.includes(id)) continue;
+
+      list.splice(index, 0, id);
+      if (item) {
+        item.likes = item.likes === after ? before : Math.max(0, (item.likes || 0) + (before || 0) - after);
+      }
+      restored += 1;
+    }
+
+    const restoreFocus = document.activeElement === bulkUndoButton;
+    clearBulkUndo();
+    renderBulkChanges();
+    if (restoreFocus) {
+      const source = bulkUndoScope === "lk" && state.lkOpen ? profileDropdown : viewRoot;
+      const selectAll = source.querySelector("[data-bulk-toggle-all]");
+      const next = selectAll || (bulkUndoScope === "lk" ? profileBtn : viewRoot);
+      next.focus({ preventScroll: true });
+    }
+    showToast(restored ? "Восстановлено: " + restored : "Все позиции уже восстановлены");
+  });
+
+  bulkUndo.addEventListener("pointerenter", scheduleBulkUndoExpiry);
+  bulkUndo.addEventListener("pointerleave", scheduleBulkUndoExpiry);
+  bulkUndo.addEventListener("focusin", scheduleBulkUndoExpiry);
+  bulkUndo.addEventListener("focusout", () => queueMicrotask(scheduleBulkUndoExpiry));
+
   // LK Top Dropdown Panel (without Alerts; Liked renamed to Понравившиеся; Settings ⚙ + Logout + Profile link)
   function toggleLkPanel(forceOpen) {
     const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !state.lkOpen;
     if (shouldOpen) {
       if (!state.session) return;
       toggleNotifDropdown(false);
+    } else {
+      state.lkSelectedKeys.clear();
     }
     state.lkOpen = shouldOpen;
     profileDropdown.classList.toggle("hidden", !shouldOpen);
@@ -1201,6 +1368,13 @@
     const favEvents = DATA.events.filter((e) => vf.events.includes(e.id));
     const favRentals = DATA.rentals.filter((r) => vf.rentals.includes(r.id));
 
+    const visibleKeys = getLkVisibleKeys();
+    const visibleKeySet = new Set(visibleKeys);
+    state.lkSelectedKeys.forEach((k) => {
+      if (!visibleKeySet.has(k)) state.lkSelectedKeys.delete(k);
+    });
+    const bulkBarHtml = renderBulkBar("lk", visibleKeys, state.lkSelectedKeys);
+
     let bodyHtml = "";
     if (state.lkTab === "favorites") {
       let listHtml = "";
@@ -1209,60 +1383,72 @@
           favShops.length === 0
             ? `<p style="color:var(--text-muted); font-size:12px; margin:6px 0;">В избранном магазинов пока пусто.</p>`
             : favShops
-                .map(
-                  (p) => `
+                .map((p) => {
+                  const bk = `fav:shops:${p.id}`;
+                  return `
                 <div class="garage-row">
-                  <div style="min-width:0;">
-                    <div style="font-weight:700; font-size:13px;">${esc(p.name)}</div>
-                    <div style="font-size:11px; color:var(--text-muted);">${esc(p.categoryLabel)} · ${esc(p.brand)}</div>
+                  <div class="garage-row-left">
+                    <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(p.name)}">
+                    <div style="min-width:0;">
+                      <div style="font-weight:700; font-size:13px;">${esc(p.name)}</div>
+                      <div style="font-size:11px; color:var(--text-muted);">${esc(p.categoryLabel)} · ${esc(p.brand)}</div>
+                    </div>
                   </div>
                   <div style="display:flex; gap:6px; flex-shrink:0;">
                     <button class="btn btn-sm" type="button" data-lk-open-shop="${esc(p.id)}">Открыть</button>
                     <button class="btn btn-sm" type="button" data-fav-shop="${esc(p.id)}">✕</button>
                   </div>
                 </div>
-              `
-                )
+              `;
+                })
                 .join("");
       } else if (state.lkFavCat === "events") {
         listHtml =
           favEvents.length === 0
             ? `<p style="color:var(--text-muted); font-size:12px; margin:6px 0;">Избранных прохватов пока нет.</p>`
             : favEvents
-                .map(
-                  (ev) => `
+                .map((ev) => {
+                  const bk = `fav:events:${ev.id}`;
+                  return `
                 <div class="garage-row">
-                  <div style="min-width:0;">
-                    <div style="font-weight:700; font-size:13px;">${esc(ev.title)}</div>
-                    <div style="font-size:11px; color:var(--text-muted);">${esc(ev.day)} ${esc(ev.month)} · ${esc(ev.levelLabel)}</div>
+                  <div class="garage-row-left">
+                    <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(ev.title)}">
+                    <div style="min-width:0;">
+                      <div style="font-weight:700; font-size:13px;">${esc(ev.title)}</div>
+                      <div style="font-size:11px; color:var(--text-muted);">${esc(ev.day)} ${esc(ev.month)} · ${esc(ev.levelLabel)}</div>
+                    </div>
                   </div>
                   <div style="display:flex; gap:6px; flex-shrink:0;">
                     <button class="btn btn-sm" type="button" data-lk-open-event="${esc(ev.id)}">Открыть</button>
                     <button class="btn btn-sm" type="button" data-fav-event="${esc(ev.id)}">✕</button>
                   </div>
                 </div>
-              `
-                )
+              `;
+                })
                 .join("");
       } else {
         listHtml =
           favRentals.length === 0
             ? `<p style="color:var(--text-muted); font-size:12px; margin:6px 0;">Избранных прокатов пока нет.</p>`
             : favRentals
-                .map(
-                  (r) => `
+                .map((r) => {
+                  const bk = `fav:rentals:${r.id}`;
+                  return `
                 <div class="garage-row">
-                  <div style="min-width:0;">
-                    <div style="font-weight:700; font-size:13px;">${esc(r.name)}</div>
-                    <div style="font-size:11px; color:var(--text-muted);">${esc(r.district)} · от ${formatPrice(r.minPrice)}</div>
+                  <div class="garage-row-left">
+                    <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(r.name)}">
+                    <div style="min-width:0;">
+                      <div style="font-weight:700; font-size:13px;">${esc(r.name)}</div>
+                      <div style="font-size:11px; color:var(--text-muted);">${esc(r.district)} · от ${formatPrice(r.minPrice)}</div>
+                    </div>
                   </div>
                   <div style="display:flex; gap:6px; flex-shrink:0;">
                     <button class="btn btn-sm" type="button" data-lk-open-rental="${esc(r.id)}">Открыть</button>
                     <button class="btn btn-sm" type="button" data-fav-rental="${esc(r.id)}">✕</button>
                   </div>
                 </div>
-              `
-                )
+              `;
+                })
                 .join("");
       }
 
@@ -1272,30 +1458,36 @@
           <button class="chip ${state.lkFavCat === "events" ? "is-active" : ""}" type="button" data-lk-fav-cat="events">Прохваты и турниры (${favEvents.length})</button>
           <button class="chip ${state.lkFavCat === "rentals" ? "is-active" : ""}" type="button" data-lk-fav-cat="rentals">Прокаты (${favRentals.length})</button>
         </div>
+        ${bulkBarHtml}
         <div class="garage-list">${listHtml}</div>
       `;
     } else {
       bodyHtml = `
+        ${bulkBarHtml}
         <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Понравившиеся новости (${likedNews.length})</div>
         <div class="garage-list" style="margin-bottom:10px;">
           ${
             likedNews.length === 0
               ? `<p style="color:var(--text-muted); font-size:12px; margin:4px 0;">Пока нет понравившихся новостей.</p>`
               : likedNews
-                  .map(
-                    (n) => `
+                  .map((n) => {
+                    const bk = `like:news:${n.id}`;
+                    return `
                 <div class="garage-row">
-                  <div style="min-width:0;">
-                    <div style="font-weight:700; font-size:12.5px;">${esc(n.title)}</div>
-                    <div style="font-size:11px; color:var(--text-muted);">${esc(n.categoryLabel)} · ♥ ${n.likes}</div>
+                  <div class="garage-row-left">
+                    <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(n.title)}">
+                    <div style="min-width:0;">
+                      <div style="font-weight:700; font-size:12.5px;">${esc(n.title)}</div>
+                      <div style="font-size:11px; color:var(--text-muted);">${esc(n.categoryLabel)} · ♥ ${n.likes}</div>
+                    </div>
                   </div>
                   <div style="display:flex; gap:6px; flex-shrink:0;">
                     <button class="btn btn-sm" type="button" data-jump-news="${esc(n.id)}">Открыть</button>
                     <button class="btn btn-sm" type="button" data-like-news="${esc(n.id)}">✕</button>
                   </div>
                 </div>
-              `
-                  )
+              `;
+                  })
                   .join("")
           }
         </div>
@@ -1306,36 +1498,44 @@
               ? `<p style="color:var(--text-muted); font-size:12px; margin:4px 0;">Пока нет понравившихся комментариев.</p>`
               : `
                 ${likedComments
-                  .map(
-                    (item) => `
+                  .map((item) => {
+                    const bk = `like:comment:${item.key}`;
+                    return `
                   <div class="garage-row">
-                    <div style="min-width:0;">
-                      <div style="font-weight:700; font-size:12px;">${esc(item.comment.author)}: «${esc(item.comment.text)}»</div>
-                      <div style="font-size:11px; color:var(--text-muted);">${esc(item.newsTitle)}</div>
+                    <div class="garage-row-left">
+                      <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать комментарий">
+                      <div style="min-width:0;">
+                        <div style="font-weight:700; font-size:12px;">${esc(item.comment.author)}: «${esc(item.comment.text)}»</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${esc(item.newsTitle)}</div>
+                      </div>
                     </div>
                     <div style="display:flex; gap:6px; flex-shrink:0;">
                       <button class="btn btn-sm" type="button" data-jump-news="${esc(item.newsId)}" data-open-comments="1">К ветке</button>
                       <button class="btn btn-sm" type="button" data-like-comment="${esc(item.key)}">✕</button>
                     </div>
                   </div>
-                `
-                  )
+                `;
+                  })
                   .join("")}
                 ${likedForum
-                  .map(
-                    (fp) => `
+                  .map((fp) => {
+                    const bk = `like:forum:${fp.id}`;
+                    return `
                   <div class="garage-row">
-                    <div style="min-width:0;">
-                      <div style="font-weight:700; font-size:12px;">Форум · ${esc(fp.author)}</div>
-                      <div style="font-size:11px; color:var(--text-muted);">${esc(fp.text.slice(0, 64))}...</div>
+                    <div class="garage-row-left">
+                      <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать пост форума">
+                      <div style="min-width:0;">
+                        <div style="font-weight:700; font-size:12px;">Форум · ${esc(fp.author)}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${esc(fp.text.slice(0, 64))}...</div>
+                      </div>
                     </div>
                     <div style="display:flex; gap:6px; flex-shrink:0;">
                       <button class="btn btn-sm" type="button" data-jump-forum="${esc(fp.id)}">Открыть</button>
                       <button class="btn btn-sm" type="button" data-like-forum="${esc(fp.id)}">✕</button>
                     </div>
                   </div>
-                `
-                  )
+                `;
+                  })
                   .join("")}
               `
           }
@@ -3708,10 +3908,26 @@
         const favShops = DATA.products.filter((p) => vf.shops.includes(p.id));
         const favEvents = DATA.events.filter((e) => vf.events.includes(e.id));
         const favRentals = DATA.rentals.filter((r) => vf.rentals.includes(r.id));
+        const profVisKeys = getProfileLikedVisibleKeys();
+        const profVisSet = new Set(profVisKeys);
+        state.profileSelectedKeys.forEach((k) => {
+          if (!profVisSet.has(k)) state.profileSelectedKeys.delete(k);
+        });
+        const profBulkBar = renderBulkBar("profile", profVisKeys, state.profileSelectedKeys);
         tabBody = `
+          ${profBulkBar}
           <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">Понравившиеся новости (${likedNews.length})</div>
           <div class="garage-list" style="margin-bottom:12px;">
-            ${likedNews.length === 0 ? `<p style="color:var(--text-muted); font-size:12.5px;">Нет понравившихся новостей.</p>` : likedNews.map((n) => `<div class="garage-row"><span>${esc(n.title)}</span><button class="btn btn-sm" type="button" data-jump-news="${esc(n.id)}">Открыть</button></div>`).join("")}
+            ${
+              likedNews.length === 0
+                ? `<p style="color:var(--text-muted); font-size:12.5px;">Нет понравившихся новостей.</p>`
+                : likedNews
+                    .map((n) => {
+                      const bk = `like:news:${n.id}`;
+                      return `<div class="garage-row"><div class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(n.title)}"><span>${esc(n.title)}</span></div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-jump-news="${esc(n.id)}">Открыть</button><button class="btn btn-sm" type="button" data-like-news="${esc(n.id)}">✕</button></div></div>`;
+                    })
+                    .join("")
+            }
           </div>
           <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">В избранном (${favShops.length + favEvents.length + favRentals.length})</div>
           <div class="garage-list">
@@ -3719,9 +3935,18 @@
               favShops.length + favEvents.length + favRentals.length === 0
                 ? `<p style="color:var(--text-muted); font-size:12.5px;">В избранном пока пусто.</p>`
                 : [
-                    ...favShops.map((p) => `<div class="garage-row"><span>🛒 ${esc(p.name)}</span><button class="btn btn-sm" type="button" data-open-shop-product="${esc(p.id)}">Открыть</button></div>`),
-                    ...favEvents.map((ev) => `<div class="garage-row"><span>🏁 ${esc(ev.title)}</span><button class="btn btn-sm" type="button" data-lk-open-event="${esc(ev.id)}">Открыть</button></div>`),
-                    ...favRentals.map((r) => `<div class="garage-row"><span>📍 ${esc(r.name)}</span><button class="btn btn-sm" type="button" data-open-rental="${esc(r.id)}">Открыть</button></div>`)
+                    ...favShops.map((p) => {
+                      const bk = `fav:shops:${p.id}`;
+                      return `<div class="garage-row"><div class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(p.name)}"><span>🛒 ${esc(p.name)}</span></div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-open-shop-product="${esc(p.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-shop="${esc(p.id)}">✕</button></div></div>`;
+                    }),
+                    ...favEvents.map((ev) => {
+                      const bk = `fav:events:${ev.id}`;
+                      return `<div class="garage-row"><div class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(ev.title)}"><span>🏁 ${esc(ev.title)}</span></div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-lk-open-event="${esc(ev.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-event="${esc(ev.id)}">✕</button></div></div>`;
+                    }),
+                    ...favRentals.map((r) => {
+                      const bk = `fav:rentals:${r.id}`;
+                      return `<div class="garage-row"><div class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(r.name)}"><span>📍 ${esc(r.name)}</span></div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-open-rental="${esc(r.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-rental="${esc(r.id)}">✕</button></div></div>`;
+                    })
                   ].join("")
             }
           </div>
@@ -5003,6 +5228,7 @@
     }
 
     if (e.target.closest("[data-logout]")) {
+      clearBulkUndo();
       state.session = null;
       saveSession();
       toggleLkPanel(false);
@@ -5027,6 +5253,7 @@
     const tabBtn = e.target.closest("[data-lk-tab]");
     if (tabBtn) {
       state.lkTab = tabBtn.dataset.lkTab;
+      state.lkSelectedKeys.clear();
       renderLkPanel();
       return;
     }
@@ -5034,7 +5261,16 @@
     const favCatBtn = e.target.closest("[data-lk-fav-cat]");
     if (favCatBtn) {
       state.lkFavCat = favCatBtn.dataset.lkFavCat;
+      state.lkSelectedKeys.clear();
       renderLkPanel();
+      return;
+    }
+
+    const bulkDelBtn = e.target.closest("[data-bulk-delete='lk']");
+    if (bulkDelBtn) {
+      const visibleSet = new Set(getLkVisibleKeys());
+      const toDelete = Array.from(state.lkSelectedKeys).filter((k) => visibleSet.has(k));
+      if (toDelete.length > 0) deleteBulkKeys(toDelete, "lk", e.detail === 0);
       return;
     }
 
@@ -5090,6 +5326,30 @@
     if (likeComment) return toggleCommentLike(likeComment.dataset.likeComment);
     const likeForum = e.target.closest("[data-like-forum]");
     if (likeForum) return toggleForumLike(likeForum.dataset.likeForum);
+  });
+
+  profileDropdown.addEventListener("change", (e) => {
+    e.stopPropagation();
+    const toggleAll = e.target.closest("[data-bulk-toggle-all='lk']");
+    if (toggleAll) {
+      const visible = getLkVisibleKeys();
+      if (toggleAll.checked) {
+        visible.forEach((k) => state.lkSelectedKeys.add(k));
+      } else {
+        visible.forEach((k) => state.lkSelectedKeys.delete(k));
+      }
+      renderLkPanel();
+      profileDropdown.querySelector("[data-bulk-toggle-all]")?.focus({ preventScroll: true });
+      return;
+    }
+    const itemChk = e.target.closest("[data-bulk-item='lk']");
+    if (itemChk) {
+      const key = itemChk.dataset.bulkKey;
+      if (itemChk.checked) state.lkSelectedKeys.add(key);
+      else state.lkSelectedKeys.delete(key);
+      renderLkPanel();
+      profileDropdown.querySelector(`[data-bulk-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+    }
   });
 
   let modalBackdropMouseDown = false;
@@ -5224,6 +5484,7 @@
     }
 
     if (e.target.closest("[data-logout]")) {
+      clearBulkUndo();
       state.session = null;
       saveSession();
       updateAuthTopbar();
@@ -5248,7 +5509,16 @@
     const profileTabBtn = e.target.closest("[data-profile-tab]");
     if (profileTabBtn) {
       state.profileTab = profileTabBtn.dataset.profileTab;
+      state.profileSelectedKeys.clear();
       renderActiveView();
+      return;
+    }
+
+    const profileBulkDel = e.target.closest("[data-bulk-delete='profile']");
+    if (profileBulkDel) {
+      const visibleSet = new Set(getProfileLikedVisibleKeys());
+      const toDelete = Array.from(state.profileSelectedKeys).filter((k) => visibleSet.has(k));
+      if (toDelete.length > 0) deleteBulkKeys(toDelete, "profile", e.detail === 0);
       return;
     }
 
@@ -5749,8 +6019,29 @@
     });
   });
 
-  // viewRoot change events (filters, wishlist mode, profile file uploads)
+  // viewRoot change events (filters, wishlist mode, profile file uploads, profile bulk checkboxes)
   viewRoot.addEventListener("change", (e) => {
+    const profToggleAll = e.target.closest("[data-bulk-toggle-all='profile']");
+    if (profToggleAll) {
+      const visible = getProfileLikedVisibleKeys();
+      if (profToggleAll.checked) {
+        visible.forEach((k) => state.profileSelectedKeys.add(k));
+      } else {
+        visible.forEach((k) => state.profileSelectedKeys.delete(k));
+      }
+      renderActiveView();
+      viewRoot.querySelector("[data-bulk-toggle-all]")?.focus({ preventScroll: true });
+      return;
+    }
+    const profItemChk = e.target.closest("[data-bulk-item='profile']");
+    if (profItemChk) {
+      const key = profItemChk.dataset.bulkKey;
+      if (profItemChk.checked) state.profileSelectedKeys.add(key);
+      else state.profileSelectedKeys.delete(key);
+      renderActiveView();
+      viewRoot.querySelector(`[data-bulk-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+      return;
+    }
     const id = e.target.id;
     if (id === "rentalDistrict") {
       state.rentalsFilter.district = e.target.value;
