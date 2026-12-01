@@ -1701,8 +1701,8 @@
           </div>
           ${
             leadNews
-              ? `<button class="home-news-feature" type="button" data-jump-news="${esc(leadNews.id)}">
-            <img src="${esc(leadNews.image)}" alt="" loading="lazy" decoding="async">
+              ? `<button class="home-news-feature ${getEntityImages(leadNews).length > 0 ? "" : "is-no-media"}" type="button" data-jump-news="${esc(leadNews.id)}">
+            ${getEntityImages(leadNews).length > 0 ? `<img src="${esc(getEntityImages(leadNews)[0])}" alt="" loading="lazy" decoding="async" data-fallback-news="${esc(leadNews.id)}">` : ""}
             <span class="home-news-copy">
               <small>${esc(leadNews.categoryLabel)} · ${esc(leadNews.published)}</small>
               <strong>${esc(leadNews.title)}</strong>
@@ -1910,13 +1910,12 @@
     if (!title || !CYRILLIC_RE.test(title)) return null;
     const rawImgs = Array.isArray(item.images) && item.images.length ? item.images : item.image ? [item.image] : [];
     const imgs = rawImgs.map((u) => String(u || "").trim()).filter(Boolean);
-    if (imgs.length === 0) return null;
 
     const rawSummary = Array.isArray(item.summary) ? item.summary.map((s) => String(s || "").trim()).filter((s) => CYRILLIC_RE.test(s)) : [];
     const rawFull = Array.isArray(item.fullText) ? item.fullText.map((s) => String(s || "").trim()).filter((s) => CYRILLIC_RE.test(s)) : [];
     return {
       id: item.id || `live-${Date.now()}-${idx}`,
-      image: imgs[0],
+      image: imgs[0] || "",
       images: imgs,
       title,
       category: item.category || "new_bikes",
@@ -1938,7 +1937,9 @@
     };
   }
 
-  // Auto-refresh News Feed (live RSS via /api/live-news + local incoming queue)
+  const publishedNewsFeed = document.querySelector('meta[name="enduro-news-feed"]')?.content;
+
+  // The local server fetches RSS on demand. Pages serves the latest published snapshot.
   async function refreshNewsFeed(manual) {
     if (state.newsRefreshing) return;
     state.newsRefreshing = true;
@@ -1946,34 +1947,31 @@
     const existingIds = new Set(DATA.news.map((n) => n.id));
     const existingTitles = new Set(DATA.news.map((n) => (n.title || "").trim().toLowerCase()));
 
-    // 1. Try live RSS endpoint (silently ignored on static GitHub Pages)
+    let feedAvailable = false;
     try {
-      const resp = await fetch("./api/live-news", { cache: "no-store" });
-      if (resp && resp.ok) {
-        const ct = (resp.headers.get("content-type") || "").toLowerCase();
-        if (ct.includes("application/json")) {
-          const payload = await resp.json();
-          const liveItems = Array.isArray(payload && payload.items) ? payload.items : [];
-          let liveAdded = 0;
-          for (let idx = 0; idx < liveItems.length && liveAdded < 3; idx += 1) {
-            const normalized = normalizeLiveNewsItem(liveItems[idx], idx);
-            if (!normalized) continue;
-            const normTitle = normalized.title.toLowerCase();
-            if (existingIds.has(normalized.id) || existingTitles.has(normTitle)) continue;
-            DATA.news.unshift(normalized);
-            existingIds.add(normalized.id);
-            existingTitles.add(normTitle);
+      const response = await fetch(publishedNewsFeed || "./api/live-news", { cache: "no-store" });
+      if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
+        const { items } = await response.json();
+        if (Array.isArray(items)) {
+          feedAvailable = true;
+          const limit = publishedNewsFeed ? items.length : 3;
+          for (let idx = 0; idx < items.length && addedCount < limit; idx += 1) {
+            const item = normalizeLiveNewsItem(items[idx], idx);
+            if (!item) continue;
+            const title = item.title.toLowerCase();
+            if (existingIds.has(item.id) || existingTitles.has(title)) continue;
+            DATA.news.unshift(item);
+            existingIds.add(item.id);
+            existingTitles.add(title);
             addedCount += 1;
-            liveAdded += 1;
           }
         }
       }
     } catch (_) {
-      // Ignore quietly when running on static hosting without /api/live-news
+      // Keep the current feed visible when its source is unavailable.
     }
 
-    // 2. Pull next fresh items from DATA.newsIncomingQueue
-    if (Array.isArray(DATA.newsIncomingQueue) && DATA.newsIncomingQueue.length > 0) {
+    if (!publishedNewsFeed && Array.isArray(DATA.newsIncomingQueue) && DATA.newsIncomingQueue.length > 0) {
       const batchSize = manual ? DATA.newsIncomingQueue.length : Math.min(2, DATA.newsIncomingQueue.length);
       for (let i = 0; i < batchSize; i += 1) {
         const nextItem = DATA.newsIncomingQueue.shift();
@@ -1996,7 +1994,9 @@
       }
       showToast(`Лента обновлена: +${addedCount} свежих новостей`);
     } else if (manual) {
-      showToast("Лента актуальна — новых публикаций пока нет");
+      showToast(feedAvailable
+        ? "Лента актуальна — новых публикаций пока нет"
+        : "Не удалось обновить ленту. Попробуйте ещё раз.");
     }
   }
 
@@ -2084,6 +2084,7 @@
               const commentsOpen = state.openCommentsNewsIds.includes(n.id);
               const isLiked = state.likedNewsIds.includes(n.id);
               const replyTarget = state.replyingTo.newsId === n.id ? state.replyingTo : null;
+              const hasMedia = getEntityImages(n).length > 0;
               const dateGroup = getNewsDateGroupLabel(n);
               const dateDividerHtml =
                 dateGroup !== lastDateGroup
@@ -2093,7 +2094,7 @@
 
               return `
             ${dateDividerHtml}
-            <article class="news-card-feed ${isExpanded ? "is-expanded" : ""}" data-news-id="${esc(n.id)}">
+            <article class="news-card-feed ${isExpanded ? "is-expanded" : ""} ${hasMedia ? "" : "is-no-media"}" data-news-id="${esc(n.id)}">
               <div class="news-vk-head">
                 <div class="news-kicker">${esc(n.categoryLabel)} <span>· ${esc(n.region)}</span>${n.isNew ? ` <span class="pill pill-ok" style="margin-left:6px;">Новое</span>` : ""}</div>
                 <div class="news-meta">
@@ -2128,9 +2129,13 @@
                 }
               </div>
 
-              <div class="news-vk-media" data-toggle-news-expand="${esc(n.id)}" data-swipe-kind="news" data-swipe-id="${esc(n.id)}" role="button" tabindex="0" aria-label="Открыть или свернуть новость ${esc(n.title)}">
-                ${renderEntityCarousel("news", n, "news-photo", renderMotifSvg(n.motif, n.accent), `data-fallback-news="${esc(n.id)}"`)}
-              </div>
+              ${
+                hasMedia
+                  ? `<div class="news-vk-media" data-toggle-news-expand="${esc(n.id)}" data-swipe-kind="news" data-swipe-id="${esc(n.id)}" role="button" tabindex="0" aria-label="Открыть или свернуть новость ${esc(n.title)}">
+                ${renderEntityCarousel("news", n, "news-photo", "", `data-fallback-news="${esc(n.id)}"`)}
+              </div>`
+                  : ""
+              }
 
               <div class="news-actions-bar">
                 <div class="news-actions-left">
@@ -3818,10 +3823,33 @@
     document.body.classList.toggle("overlay-open", imageOpen || dialogOpen);
   }
 
+  let authReturnFocus = null;
+  let authInertElements = [];
+
+  function focusAuthField() {
+    const field = modalBody.querySelector("#loginIdentifier, #regNick, #forgotPhone, #tgHandleInput, #tgBackStepBtn");
+    (field || modalCloseBtn).focus({ preventScroll: true });
+  }
+
+  function endAuthFocus() {
+    for (const element of authInertElements) element.inert = false;
+    authInertElements = [];
+    const trigger = state.session ? profileBtn : authReturnFocus;
+    const target = trigger?.isConnected && trigger.getClientRects().length ? trigger : authOpenBtn;
+    target.focus({ preventScroll: true });
+    authReturnFocus = null;
+  }
+
   // Modals (Rental Detail, Auth Login/Register, Account Settings, Report)
-  function openModal(type, id, meta) {
+  function openModal(type, id, meta, trigger = document.activeElement) {
+    if (state.modal.type === "auth" && type !== "auth") endAuthFocus();
     state.modal = { type, id: id || null, meta: meta || null };
     if (type === "auth") {
+      if (!authReturnFocus) {
+        authReturnFocus = trigger instanceof HTMLElement && trigger !== document.body && !modalOverlay.contains(trigger)
+          ? trigger
+          : authOpenBtn;
+      }
       state.authError = "";
       state.tgStep = 1;
       state.showPass = { login: false, reg: false, regConfirm: false, forgot: false };
@@ -3836,15 +3864,24 @@
     }
     renderModalContent();
     modalOverlay.classList.remove("hidden");
+    if (type === "auth") {
+      authInertElements.push(...Array.from(document.body.children).filter((element) =>
+        element instanceof HTMLElement && element !== modalOverlay && !element.inert && !element.matches("script, #toast")
+      ));
+      for (const element of authInertElements) element.inert = true;
+      focusAuthField();
+    }
     setOverlayState();
   }
 
   function closeModal(skipHashReset) {
     hideBikeTooltip();
     const wasRental = state.modal.type === "rental";
+    const wasAuth = state.modal.type === "auth";
     state.modal = { type: null, id: null, meta: null };
     modalOverlay.classList.add("hidden");
     modalBody.innerHTML = "";
+    if (wasAuth) endAuthFocus();
     setOverlayState();
     if (!skipHashReset && wasRental && window.location.hash.startsWith("#/rentals/")) {
       navigateTo("#/rentals");
@@ -4159,6 +4196,7 @@
 
         ${bodyAuthHtml}
       `;
+      if (!modalOverlay.classList.contains("hidden")) focusAuthField();
     } else if (state.modal.type === "settings") {
       const user = getCurrentUser();
       if (!user) return;
@@ -4838,7 +4876,7 @@
 
   authOpenBtn.addEventListener("click", () => {
     state.authModalTab = "login";
-    openModal("auth");
+    openModal("auth", null, null, authOpenBtn);
   });
 
   notifToggle.addEventListener("click", (e) => {
@@ -5092,6 +5130,17 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Tab" && state.modal.type === "auth") {
+      const controls = Array.from(modalOverlay.querySelectorAll("button, input, select, textarea, a[href], [tabindex]"))
+        .filter((control) => control.tabIndex >= 0 && !control.matches(":disabled") && control.getClientRects().length);
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (first && (!controls.includes(document.activeElement) || document.activeElement === (e.shiftKey ? first : last))) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+      return;
+    }
     if (e.key === "Escape") {
       if (lightboxOverlay && !lightboxOverlay.classList.contains("hidden")) {
         closeLightbox();
@@ -6539,15 +6588,14 @@
           parent.innerHTML = renderProductGallerySvg(prod, img.dataset.fallbackView || "side");
         }
       } else if (img.dataset.fallbackNews) {
-        const item = DATA.news.find((n) => n.id === img.dataset.fallbackNews);
-        const parent = img.parentElement;
-        if (item && parent) {
-          if (!img.dataset.fallbackTried) {
-            img.dataset.fallbackTried = "1";
-            img.src = "./assets/news/n1_3.jpg";
-          } else {
-            parent.innerHTML = renderMotifSvg(item.motif, item.accent);
-          }
+        const mediaBox = img.closest(".news-vk-media");
+        const card = img.closest(".news-card-feed");
+        if (card) card.classList.add("is-no-media");
+        if (mediaBox) mediaBox.remove();
+        else {
+          const homeLead = img.closest(".home-news-feature");
+          if (homeLead) homeLead.classList.add("is-no-media");
+          img.remove();
         }
       } else if (img.dataset.fallbackEvent) {
         const ev = DATA.events.find((x) => x.id === img.dataset.fallbackEvent);
