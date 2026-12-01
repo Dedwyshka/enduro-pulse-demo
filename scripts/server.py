@@ -23,8 +23,10 @@ ROOT = Path(__file__).resolve().parent
 
 LIVE_NEWS_FEEDS = (
     ("Enduro21", "https://enduro21.com/en/rss", "new_bikes", "Новые байки"),
-    ("ADV Pulse", "https://www.advpulse.com/feed/", "adv_tour", "Турэндуро"),
+    ("ADV Pulse", "https://www.advpulse.com/category/adv-news/feed/", "adv_tour", "Турэндуро"),
     ("Dirt Bike Magazine", "https://dirtbikemagazine.com/feed/", "new_bikes", "Новые байки"),
+    ("Мотосалон №1", "https://news.msn1.ru/rss.xml", "ru_scene", "РФ-сцена",
+     r"эндуро|мотокросс|суперкросс|supercross|motocross|\benduro\b|\bдакар\b"),
 )
 LIVE_NEWS_CACHE_TTL_SEC = 600
 IMG_CACHE_TTL_SEC = 3600
@@ -40,6 +42,7 @@ _LIVE_NEWS_CACHE = {"ts": 0.0, "items": []}
 
 _TRANSLATE_LOCK = threading.Lock()
 _TRANSLATE_CACHE: dict[str, str] = {}
+_TRANSLATE_ERRORS: set[str] = set()
 
 _IMG_LOCK = threading.Lock()
 _IMG_CACHE: dict[str, tuple[float, str, bytes]] = {}
@@ -145,8 +148,12 @@ def translate_to_ru(text: str) -> str:
             with _TRANSLATE_LOCK:
                 _TRANSLATE_CACHE[key] = translated
             return translated
-    except Exception:
-        pass
+    except Exception as error:
+        description = str(error)
+        with _TRANSLATE_LOCK:
+            if description not in _TRANSLATE_ERRORS:
+                _TRANSLATE_ERRORS.add(description)
+                print(f"Перевод недоступен: {description}", file=sys.stderr, flush=True)
     return cleaned
 
 
@@ -333,6 +340,7 @@ def _parse_rss_raw_entries(
     feed_url: str,
     category: str,
     category_label: str,
+    topic: str | None = None,
     limit: int = 5,
 ) -> list[dict]:
     req = urllib.request.Request(
@@ -349,9 +357,9 @@ def _parse_rss_raw_entries(
         nodes = root.findall(".//{http://www.w3.org/2005/Atom}entry")
         is_atom = True
 
-    slug = re.sub(r"[^a-z0-9]+", "", feed_name.lower())
+    slug = re.sub(r"[^a-z0-9]+", "", feed_name.lower()) or (urlsplit(feed_url).hostname or "rss").replace(".", "")
     raw_entries = []
-    for node in nodes[:limit]:
+    for node in nodes[:50 if topic else limit]:
         if is_atom:
             ns = "{http://www.w3.org/2005/Atom}"
             title = _clean_html_text(node.findtext(f"{ns}title"))
@@ -370,7 +378,8 @@ def _parse_rss_raw_entries(
         if is_atom:
             img_markup = desc_raw
 
-        if not title:
+        description = _clean_html_text(desc_raw)
+        if not title or (topic and not re.search(topic, f"{title} {description}", re.IGNORECASE)):
             continue
 
         stable_key = link if link != feed_url else title
@@ -384,10 +393,12 @@ def _parse_rss_raw_entries(
                 "title_raw": title,
                 "link": link,
                 "pub_raw": pub_raw,
-                "desc_text": _clean_html_text(desc_raw),
+                "desc_text": description,
                 "img_candidates": _extract_image_candidates(node, img_markup, link),
             }
         )
+        if len(raw_entries) >= limit:
+            break
     return raw_entries
 
 
@@ -443,8 +454,11 @@ def fetch_live_news(force: bool = False) -> list[dict]:
 
     def _load_feed(feed_tuple):
         try:
-            return _parse_rss_raw_entries(*feed_tuple)
-        except Exception:
+            items = _parse_rss_raw_entries(*feed_tuple)
+            print(f"RSS {feed_tuple[0]}: {len(items)} материалов", flush=True)
+            return items
+        except Exception as error:
+            print(f"RSS {feed_tuple[0]}: {error}", file=sys.stderr, flush=True)
             return []
 
     with ThreadPoolExecutor(max_workers=len(LIVE_NEWS_FEEDS)) as feed_pool:
