@@ -2141,8 +2141,8 @@
 
 
   const pagesNewsSources = [
-    { name: "Enduro.de", rss: "https://www.enduro.de/feed/", slug: "endurode", category: "tournaments", label: "Турниры" },
-    { name: "ADV Pulse", rss: "https://www.advpulse.com/category/adv-news/feed/", slug: "advpulse", category: "adv_tour", label: "Турэндуро" }
+    { name: "Enduro.de", rss: "https://www.enduro.de/feed/", slug: "endurode", category: "tournaments", label: "Турниры", postLookup: "include" },
+    { name: "ADV Pulse", rss: "https://www.advpulse.com/category/adv-news/feed/", slug: "advpulse", category: "adv_tour", label: "Турэндуро", postLookup: "slug" }
   ];
 
   function feedText(html) {
@@ -2196,30 +2196,96 @@
     return parts.map((part) => part[0] || "").join("").trim();
   }
 
-  async function fetchPagesNews(source, knownUrls) {
+  function publisherApi(source, resource) {
+    const origin = new URL(source.rss).origin;
+    if (source.postLookup === "slug") {
+      const url = new URL("/", origin);
+      url.searchParams.set("rest_route", "/wp/v2/" + resource);
+      return url;
+    }
+    return new URL("/wp-json/wp/v2/" + resource, origin);
+  }
+
+  async function fetchPublisherCovers(source, links) {
+    const endpoint = publisherApi(source, "posts");
+    const keys = new Map();
+    for (const link of links) {
+      const article = new URL(link);
+      if (article.origin !== endpoint.origin) continue;
+      const slug = article.pathname.split("/").filter(Boolean).at(-1) || "";
+      const key = source.postLookup === "include" ? slug.match(/-(\d+)$/)?.[1] : slug;
+      if (key && /^[a-z0-9-]+$/i.test(key)) keys.set(key, link);
+    }
+    if (!keys.size) return new Map();
+
+    endpoint.searchParams.set(source.postLookup, [...keys.keys()].join(","));
+    endpoint.searchParams.set("_fields", "id,slug,featured_media,yoast_head_json.og_image,jetpack_featured_media_url");
+    const posts = await getNewsJson(endpoint, 9000);
+    const covers = new Map();
+    const mediaLinks = new Map();
+    for (const post of posts) {
+      const link = keys.get(String(source.postLookup === "include" ? post.id : post.slug));
+      if (!link) continue;
+      const cover = feedUrl(post.yoast_head_json?.og_image?.[0]?.url) || feedUrl(post.jetpack_featured_media_url);
+      if (cover) covers.set(link, cover);
+      else if (Number.isSafeInteger(post.featured_media) && post.featured_media > 0) {
+        const articles = mediaLinks.get(post.featured_media) || [];
+        articles.push(link);
+        mediaLinks.set(post.featured_media, articles);
+      }
+    }
+
+    if (mediaLinks.size) {
+      const media = publisherApi(source, "media");
+      media.searchParams.set("include", [...mediaLinks.keys()].join(","));
+      media.searchParams.set("_fields", "id,source_url");
+      const images = await getNewsJson(media).catch(() => []);
+      for (const image of images) {
+        const url = feedUrl(image.source_url);
+        if (url) for (const link of mediaLinks.get(image.id) || []) covers.set(link, url);
+      }
+    }
+    return covers;
+  }
+
+  async function fetchPagesNews(source, knownByUrl) {
     const endpoint = new URL("https://api.rss2json.com/v1/api.json");
     endpoint.searchParams.set("rss_url", source.rss);
     const [feed, glossary] = await Promise.all([getNewsJson(endpoint), loadMotoGlossary()]);
     if (feed.status !== "ok" || !Array.isArray(feed.items)) throw new Error("RSS unavailable");
 
-    const items = await Promise.allSettled(feed.items.slice(0, 5).map(async (item) => {
-      const link = feedUrl(item.link);
+    const entries = feed.items.slice(0, 5).map((item) => ({
+      item,
+      link: feedUrl(item.link),
+      image: feedUrl(item.enclosure?.link) || feedUrl(item.thumbnail)
+    })).filter(({ link }) => {
+      const known = knownByUrl.get(link);
+      return link && (!known || !getEntityImages(known).length);
+    });
+    const coversRequest = fetchPublisherCovers(source, entries.filter(({ image }) => !image).map(({ link }) => link))
+      .catch(() => new Map());
+    const items = await Promise.allSettled(entries.map(async ({ item, link, image }) => {
+      const known = knownByUrl.get(link);
+      if (known) {
+        const cover = image || (await coversRequest).get(link);
+        return cover ? { id: known.id, title: known.title, image: cover, sources: known.sources } : null;
+      }
       const rawTitle = feedText(item.title);
       const rawDate = String(item.pubDate || "").replace(" ", "T");
       const date = new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(rawDate) ? rawDate : rawDate + "Z");
-      if (!link || !rawTitle || !Number.isFinite(+date) || knownUrls.has(link)) return null;
+      if (!rawTitle || !Number.isFinite(+date)) return null;
 
       const title = await translateFeedText(prepareMotoTranslation(rawTitle.slice(0, 260), rawTitle, glossary));
       if (!CYRILLIC_RE.test(title)) throw new Error("Russian translation unavailable");
       const description = prepareMotoTranslation(feedText(item.description).slice(0, 300), rawTitle, glossary);
       const summary = await translateFeedText(description).catch(() => "");
-      const image = feedUrl(item.enclosure?.link) || feedUrl(item.thumbnail);
+      const cover = image || (await coversRequest).get(link);
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(item.link));
       const key = Array.from(new Uint8Array(digest).slice(0, 10), (byte) => byte.toString(16).padStart(2, "0")).join("");
       return {
         id: "live_" + source.slug + "_" + key,
         title,
-        image,
+        image: cover,
         publishedIso: date.toISOString(),
         published: new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium" }).format(date),
         summary: summary ? [summary] : [title],
@@ -2243,21 +2309,32 @@
     const button = viewRoot.querySelector("[data-refresh-news]");
     if (button) button.setAttribute("aria-busy", "true");
     let addedCount = 0;
+    let updatedCovers = 0;
     let snapshotAvailable = false;
     let checkedSources = 0;
     let incomplete = false;
-    const existingIds = new Set(DATA.news.map((item) => item.id));
+    const existingById = new Map(DATA.news.map((item) => [item.id, item]));
     const existingTitles = new Set(DATA.news.map((item) => (item.title || "").trim().toLowerCase()));
-    const existingUrls = new Set(DATA.news.flatMap((item) => (item.sources || []).map((source) => feedUrl(source.url))).filter(Boolean));
+    const existingByUrl = new Map(DATA.news.flatMap((item) => (item.sources || [])
+      .map((source) => [feedUrl(source.url), item]).filter(([url]) => url)));
 
     function add(item) {
       const title = item.title.trim().toLowerCase();
       const urls = (item.sources || []).map((source) => feedUrl(source.url)).filter(Boolean);
-      if (existingIds.has(item.id) || existingTitles.has(title) || urls.some((url) => existingUrls.has(url))) return;
+      const existing = existingById.get(item.id) || urls.map((url) => existingByUrl.get(url)).find(Boolean);
+      if (existing) {
+        if (!getEntityImages(existing).length && getEntityImages(item).length) {
+          existing.image = item.image;
+          existing.images = item.images || [item.image];
+          updatedCovers += 1;
+        }
+        return;
+      }
+      if (existingTitles.has(title)) return;
       DATA.news.unshift(item);
-      existingIds.add(item.id);
+      existingById.set(item.id, item);
       existingTitles.add(title);
-      urls.forEach((url) => existingUrls.add(url));
+      urls.forEach((url) => existingByUrl.set(url, item));
       addedCount += 1;
     }
 
@@ -2276,7 +2353,7 @@
     }
 
     if (publishedNewsFeed && manual) {
-      const results = await Promise.allSettled(pagesNewsSources.map((source) => fetchPagesNews(source, existingUrls)));
+      const results = await Promise.allSettled(pagesNewsSources.map((source) => fetchPagesNews(source, existingByUrl)));
       for (const result of results) {
         if (result.status === "rejected") {
           incomplete = true;
@@ -2299,15 +2376,17 @@
 
     state.newsRefreshing = false;
     button?.removeAttribute("aria-busy");
-    if (addedCount > 0) {
+    if (addedCount > 0 || updatedCovers > 0) {
       const refocus = button && document.activeElement === button;
-      if (manual && state.activeTab === "news") {
+      if (manual && addedCount > 0 && state.activeTab === "news") {
         state.newsFilter = "all";
         state.newsPage = 1;
       }
       if (["news", "home", "search"].includes(state.activeTab)) renderActiveView();
       if (refocus) viewRoot.querySelector("[data-refresh-news]")?.focus({ preventScroll: true });
-      if (manual || !publishedNewsFeed) showToast("Лента обновлена. Добавлено: " + addedCount);
+      if (manual || !publishedNewsFeed) {
+        showToast(addedCount > 0 ? "Лента обновлена. Добавлено: " + addedCount : "Обновлены обложки: " + updatedCovers);
+      }
     } else if (manual) {
       if (publishedNewsFeed && (incomplete || !checkedSources)) {
         showToast(checkedSources
