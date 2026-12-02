@@ -1851,7 +1851,7 @@
   }
 
   function renderHomeView() {
-    const [leadNews, ...otherNews] = getSortedNews();
+    const [leadNews, ...otherNews] = initialPublishedNewsPending ? [] : getSortedNews();
     const events = DATA.events.slice(0, 6);
     const rentals = DATA.rentals.filter((r) => r.freshUpdate).slice(0, 6);
     const products = DATA.products.slice(0, 6);
@@ -1900,7 +1900,9 @@
             <button class="link-btn" type="button" data-nav-jump="news">Все новости</button>
           </div>
           ${
-            leadNews
+            initialPublishedNewsPending
+              ? '<p class="section-sub" role="status">Загружаем свежие новости…</p>'
+              : leadNews
               ? `<button class="home-news-feature ${getEntityImages(leadNews).length > 0 ? "" : "is-no-media"}" type="button" data-jump-news="${esc(leadNews.id)}">
             ${getEntityImages(leadNews).length > 0 ? `<img src="${esc(getEntityImages(leadNews)[0])}" alt="" loading="lazy" decoding="async" data-fallback-news="${esc(leadNews.id)}">` : ""}
             <span class="home-news-copy">
@@ -2140,6 +2142,8 @@
   const publishedNewsFeed = document.querySelector('meta[name="enduro-news-feed"]')?.content;
 
 
+  let initialPublishedNewsPending = Boolean(publishedNewsFeed);
+  const newsFreshnessWindow = 24 * 60 * 60 * 1000;
   const pagesNewsSources = [
     { name: "Enduro.de", rss: "https://www.enduro.de/feed/", slug: "endurode", category: "tournaments", label: "Турниры", postLookup: "include" },
     { name: "ADV Pulse", rss: "https://www.advpulse.com/category/adv-news/feed/", slug: "advpulse", category: "adv_tour", label: "Турэндуро", postLookup: "slug" }
@@ -2306,11 +2310,13 @@
       return;
     }
     state.newsRefreshing = true;
+    const initialLoad = initialPublishedNewsPending;
     const button = viewRoot.querySelector("[data-refresh-news]");
     if (button) button.setAttribute("aria-busy", "true");
     let addedCount = 0;
     let updatedCovers = 0;
     let snapshotAvailable = false;
+    let snapshotHasFreshNews = false;
     let checkedSources = 0;
     let incomplete = false;
     const existingById = new Map(DATA.news.map((item) => [item.id, item]));
@@ -2344,7 +2350,10 @@
         snapshotAvailable = true;
         for (const [index, raw] of items.entries()) {
           const item = normalizeLiveNewsItem(raw, index);
-          if (item) add(item);
+          if (item) {
+            add(item);
+            if (Date.now() - getNewsTimestamp(item) < newsFreshnessWindow) snapshotHasFreshNews = true;
+          }
           if (!publishedNewsFeed && addedCount >= 3) break;
         }
       }
@@ -2352,7 +2361,7 @@
       // Keep the current feed visible when its snapshot is unavailable.
     }
 
-    if (publishedNewsFeed && manual) {
+    if (publishedNewsFeed && (manual || (initialLoad && !snapshotHasFreshNews))) {
       const results = await Promise.allSettled(pagesNewsSources.map((source) => fetchPagesNews(source, existingByUrl)));
       for (const result of results) {
         if (result.status === "rejected") {
@@ -2376,7 +2385,8 @@
 
     state.newsRefreshing = false;
     button?.removeAttribute("aria-busy");
-    if (addedCount > 0 || updatedCovers > 0) {
+    if (initialLoad) initialPublishedNewsPending = false;
+    if (initialLoad || addedCount > 0 || updatedCovers > 0) {
       const refocus = button && document.activeElement === button;
       if (manual && addedCount > 0 && state.activeTab === "news") {
         state.newsFilter = "all";
@@ -2384,7 +2394,7 @@
       }
       if (["news", "home", "search"].includes(state.activeTab)) renderActiveView();
       if (refocus) viewRoot.querySelector("[data-refresh-news]")?.focus({ preventScroll: true });
-      if (manual || !publishedNewsFeed) {
+      if ((addedCount || updatedCovers) && (manual || !publishedNewsFeed)) {
         showToast(addedCount > 0 ? "Лента обновлена. Добавлено: " + addedCount : "Обновлены обложки: " + updatedCovers);
       }
     } else if (manual) {
@@ -2402,6 +2412,9 @@
 
   // View 2: News (Editorial 2-column + Accordion + Multi-photo Carousel + Pagination)
   function renderNewsView() {
+    if (initialPublishedNewsPending) {
+      return '<div class="section-head"><div><h1>Новости и дайджесты</h1><p class="section-sub" role="status">Загружаем свежие новости…</p></div></div>';
+    }
     const chips = [
       { id: "all", label: "Все" },
       { id: "new_bikes", label: "Новые байки" },
@@ -7165,7 +7178,6 @@
   }
   syncFromHash();
 
-  // Background News Auto-Refresh (6s initial + every 45s)
-  setTimeout(() => refreshNewsFeed(false), 6000);
+  refreshNewsFeed(false);
   setInterval(() => refreshNewsFeed(false), 45000);
 })();
