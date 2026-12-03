@@ -1,9 +1,47 @@
 import re
+import json
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from shop_monitor import catalog_offers, read_catalog, read_product
+
+
+EXPECTED = (
+    ("GAERNE GX-J", "107960"), ("LEATT DUAL AXIS KNEE SHIN", "135059"),
+    ("LEATT DUAL AXIS PRO", "135045"), ("KINGSTONE", "P195"),
+    ("BORILLI", "7 DAYS"), ("LAVR", "Ln7723"),
+)
+
+
+class DirectoryPage(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+        self.schema_types = []
+
+    def handle_starttag(self, tag, raw):
+        attrs = dict(raw)
+        if tag == "a" and attrs.get("href"):
+            self.links.append(attrs["href"])
+        if attrs.get("itemtype"):
+            self.schema_types.append(attrs["itemtype"])
+
+
+def directory_info(data):
+    page = DirectoryPage()
+    page.feed(data)
+    print("Matching names and identifiers:", [
+        [token for token in pair if token.casefold() in data.casefold()] for pair in EXPECTED
+    ])
+    relevant = [url for url in dict.fromkeys(page.links) if re.search(r"product|goods|market|catalog|feed|shop|товар", url, re.I)]
+    print("Public catalog links:", relevant[:18])
+    print("Product markup", sorted(set(page.schema_types)), "schema fields", {
+        "price": len(re.findall(r'["\x27]?(?:price|priceCurrency)["\x27]?\s*(?::|>)', data, re.I)),
+        "availability": len(re.findall(r'schema.org/(?:InStock|OutOfStock)|"availability"\s*:', data, re.I)),
+        "jsonLd": list(dict.fromkeys(re.findall(r'"@type"\s*:\s*"([^"]+)"', data)))[:15],
+    })
 
 
 def inspect(url, label=None):
@@ -18,6 +56,8 @@ def inspect(url, label=None):
             return result
         if "sitemap.xml" in url:
             print("Sitemap links", re.findall(r"<loc>(.*?)</loc>", data)[:15])
+        elif "rollingmoto.ru" not in url:
+            directory_info(data)
     except HTTPError as error:
         body = error.read(4500).decode("utf-8", errors="replace")
         title = re.search(r"<title[^>]*>(.*?)</title>", body, flags=re.I | re.S)
