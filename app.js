@@ -2143,10 +2143,10 @@
 
 
   let initialPublishedNewsPending = Boolean(publishedNewsFeed);
-  const newsFreshnessWindow = 24 * 60 * 60 * 1000;
+  const publishedNewsCacheKey = "enduro-pulse-published-news-v1";
   const pagesNewsSources = [
-    { name: "Enduro.de", rss: "https://www.enduro.de/feed/", slug: "endurode", category: "tournaments", label: "Турниры", postLookup: "include" },
-    { name: "ADV Pulse", rss: "https://www.advpulse.com/category/adv-news/feed/", slug: "advpulse", category: "adv_tour", label: "Турэндуро", postLookup: "slug" }
+    { name: "Enduro.de", rss: "https://www.enduro.de/feed/", slug: "endurode", category: "tournaments", label: "Турниры", postLookup: "include", language: "de" },
+    { name: "ADV Pulse", rss: "https://www.advpulse.com/category/adv-news/feed/", slug: "advpulse", category: "adv_tour", label: "Турэндуро", postLookup: "slug", language: "en" }
   ];
 
   function feedText(html) {
@@ -2192,12 +2192,23 @@
     return glossary.replacements.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
   }
 
-  async function translateFeedText(text) {
+  async function translateFeedText(text, language) {
     if (!text || CYRILLIC_RE.test(text)) return text;
     const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
     endpoint.search = new URLSearchParams({ client: "gtx", sl: "auto", tl: "ru", dt: "t", q: text });
-    const [parts] = await getNewsJson(endpoint);
-    return parts.map((part) => part[0] || "").join("").trim();
+    try {
+      const [parts] = await getNewsJson(endpoint);
+      const translated = parts.map((part) => part[0] || "").join("").trim();
+      if (CYRILLIC_RE.test(translated)) return translated;
+    } catch (_) {
+      // Try the backup when the primary service is unavailable.
+    }
+    const backup = new URL("https://api.mymemory.translated.net/get");
+    const shortText = new TextDecoder().decode(new TextEncoder().encode(text).slice(0, 475)).replace(/�$/, "");
+    backup.search = new URLSearchParams({ langpair: language + "|ru", q: shortText });
+    const data = await getNewsJson(backup);
+    if (Number(data.responseStatus) !== 200) throw new Error("Russian translation unavailable");
+    return feedText(data.responseData?.translatedText);
   }
 
   function publisherApi(source, resource) {
@@ -2252,13 +2263,33 @@
     return covers;
   }
 
-  async function fetchPagesNews(source, knownByUrl) {
-    const endpoint = new URL("https://api.rss2json.com/v1/api.json");
-    endpoint.searchParams.set("rss_url", source.rss);
-    const [feed, glossary] = await Promise.all([getNewsJson(endpoint), loadMotoGlossary()]);
-    if (feed.status !== "ok" || !Array.isArray(feed.items)) throw new Error("RSS unavailable");
+  async function fetchPublisherItems(source) {
+    const direct = publisherApi(source, "posts");
+    direct.searchParams.set("per_page", "8");
+    direct.searchParams.set("_fields", "date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url");
 
-    const entries = feed.items.slice(0, 5).map((item) => ({
+    try {
+      const posts = await getNewsJson(direct);
+      if (!Array.isArray(posts) || !posts.length) throw new Error("Publisher feed unavailable");
+      return posts.map((post) => ({
+        title: post.title?.rendered,
+        description: post.excerpt?.rendered,
+        pubDate: post.date_gmt,
+        link: post.link,
+        thumbnail: post.yoast_head_json?.og_image?.[0]?.url || post.jetpack_featured_media_url
+      }));
+    } catch (_) {
+      const endpoint = new URL("https://api.rss2json.com/v1/api.json");
+      endpoint.searchParams.set("rss_url", source.rss);
+      const feed = await getNewsJson(endpoint);
+      if (feed.status !== "ok" || !Array.isArray(feed.items)) throw new Error("RSS unavailable");
+      return feed.items.slice(0, 5);
+    }
+  }
+
+  async function fetchPagesNews(source, knownByUrl) {
+    const [posts, glossary] = await Promise.all([fetchPublisherItems(source), loadMotoGlossary()]);
+    const entries = posts.map((item) => ({
       item,
       link: feedUrl(item.link),
       image: feedUrl(item.enclosure?.link) || feedUrl(item.thumbnail)
@@ -2279,10 +2310,10 @@
       const date = new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(rawDate) ? rawDate : rawDate + "Z");
       if (!rawTitle || !Number.isFinite(+date)) return null;
 
-      const title = await translateFeedText(prepareMotoTranslation(rawTitle.slice(0, 260), rawTitle, glossary));
+      const title = await translateFeedText(prepareMotoTranslation(rawTitle.slice(0, 260), rawTitle, glossary), source.language);
       if (!CYRILLIC_RE.test(title)) throw new Error("Russian translation unavailable");
       const description = prepareMotoTranslation(feedText(item.description).slice(0, 300), rawTitle, glossary);
-      const summary = await translateFeedText(description).catch(() => "");
+      const summary = await translateFeedText(description, source.language).catch(() => "");
       const cover = image || (await coversRequest).get(link);
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(item.link));
       const key = Array.from(new Uint8Array(digest).slice(0, 10), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -2316,7 +2347,6 @@
     let addedCount = 0;
     let updatedCovers = 0;
     let snapshotAvailable = false;
-    let snapshotHasFreshNews = false;
     let checkedSources = 0;
     let incomplete = false;
     const existingById = new Map(DATA.news.map((item) => [item.id, item]));
@@ -2352,7 +2382,6 @@
           const item = normalizeLiveNewsItem(raw, index);
           if (item) {
             add(item);
-            if (Date.now() - getNewsTimestamp(item) < newsFreshnessWindow) snapshotHasFreshNews = true;
           }
           if (!publishedNewsFeed && addedCount >= 3) break;
         }
@@ -2361,7 +2390,19 @@
       // Keep the current feed visible when its snapshot is unavailable.
     }
 
-    if (publishedNewsFeed && (manual || (initialLoad && !snapshotHasFreshNews))) {
+    if (publishedNewsFeed && initialLoad) {
+      try {
+        const cached = JSON.parse(localStorage.getItem(publishedNewsCacheKey) || "[]");
+        if (Array.isArray(cached)) for (const [index, raw] of cached.entries()) {
+          const item = normalizeLiveNewsItem(raw, index);
+          if (item) add(item);
+        }
+      } catch (_) {
+        // Storage can be disabled or cleared.
+      }
+    }
+
+    if (publishedNewsFeed && (manual || initialLoad)) {
       const results = await Promise.allSettled(pagesNewsSources.map((source) => fetchPagesNews(source, existingByUrl)));
       for (const result of results) {
         if (result.status === "rejected") {
@@ -2380,6 +2421,15 @@
       for (const item of DATA.newsIncomingQueue.splice(0, batchSize)) {
         item.isNew = true;
         add(item);
+      }
+    }
+
+    if (publishedNewsFeed && (addedCount || updatedCovers)) {
+      try {
+        const recent = getSortedNews().filter((item) => /^live_[a-z0-9_]+$/.test(item.id)).slice(0, 40);
+        localStorage.setItem(publishedNewsCacheKey, JSON.stringify(recent));
+      } catch (_) {
+        // A storage error does not interrupt the live feed.
       }
     }
 

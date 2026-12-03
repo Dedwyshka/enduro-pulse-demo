@@ -38,6 +38,10 @@ LIVE_NEWS_FEEDS = (
      r"эндуро|мотокросс|суперкросс|supercross|motocross|\benduro\b|\bдакар\b"),
 )
 RSS_BRIDGE_FEEDS = {"https://www.advpulse.com/category/adv-news/feed/", "https://www.enduro.de/feed/"}
+PUBLISHER_POSTS = {
+    "Enduro.de": "https://www.enduro.de/wp-json/wp/v2/posts",
+    "ADV Pulse": "https://www.advpulse.com/?rest_route=/wp/v2/posts",
+}
 LIVE_NEWS_CACHE_TTL_SEC = 600
 IMG_CACHE_TTL_SEC = 3600
 IMG_CACHE_MAX_ITEMS = 200
@@ -126,14 +130,14 @@ def _parse_pub_date(raw: str | None) -> tuple[str, str]:
     return published_iso, published_ru
 
 
-def translate_to_ru(text: str) -> str:
+def translate_to_ru(text: str, source_language: str | None = None) -> str:
     cleaned = _WS_RE.sub(" ", (text or "").strip())
     if not cleaned:
         return ""
     if _CYRILLIC_RE.search(cleaned):
         return cleaned
 
-    key = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()
+    key = hashlib.sha256(f"{source_language}:{cleaned}".encode("utf-8")).hexdigest()
     with _TRANSLATE_LOCK:
         cached = _TRANSLATE_CACHE.get(key)
         if cached is not None:
@@ -164,6 +168,21 @@ def translate_to_ru(text: str) -> str:
             if description not in _TRANSLATE_ERRORS:
                 _TRANSLATE_ERRORS.add(description)
                 print(f"Перевод недоступен: {description}", file=sys.stderr, flush=True)
+    if source_language:
+        short = cleaned.encode("utf-8")[:475].decode("utf-8", errors="ignore")
+        endpoint = "https://api.mymemory.translated.net/get?langpair=" + quote(source_language + "|ru", safe="")
+        endpoint += "&q=" + quote(short, safe="")
+        try:
+            request = urllib.request.Request(endpoint, headers={"User-Agent": BROWSER_UA})
+            with urllib.request.urlopen(request, timeout=5) as response:
+                payload = json.load(response)
+            translated = html.unescape((payload.get("responseData") or {}).get("translatedText") or "").strip()
+            if str(payload.get("responseStatus")) == "200" and _CYRILLIC_RE.search(translated):
+                with _TRANSLATE_LOCK:
+                    _TRANSLATE_CACHE[key] = translated
+                return translated
+        except (OSError, ValueError):
+            pass
     return cleaned
 
 
@@ -454,9 +473,46 @@ def _parse_rss_bridge(feed_name: str, feed_url: str, category: str, category_lab
     return items
 
 
+def _parse_publisher_posts(feed_name: str, feed_url: str, category: str, category_label: str) -> list[dict]:
+    endpoint = PUBLISHER_POSTS[feed_name]
+    query = "per_page=8&_fields=date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url"
+    endpoint += ("&" if "?" in endpoint else "?") + query
+    with urllib.request.urlopen(urllib.request.Request(endpoint, headers={"User-Agent": BROWSER_UA}), timeout=8) as response:
+        posts = json.load(response)
+    if not isinstance(posts, list):
+        raise ValueError("Некорректный ответ API издателя.")
+    slug = re.sub(r"[^a-z0-9]+", "", feed_name.lower())
+    items = []
+    for post in posts:
+        link = post.get("link") or ""
+        title = _clean_html_text((post.get("title") or {}).get("rendered"))
+        published = post.get("date_gmt")
+        if not title or not published or urlsplit(link).netloc != urlsplit(feed_url).netloc:
+            continue
+        meta = (post.get("yoast_head_json") or {}).get("og_image") or []
+        photo = (meta[0].get("url") if meta else None) or post.get("jetpack_featured_media_url")
+        image = _normalize_image_url(photo, link)
+        key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
+        items.append({
+            "id": f"live_{slug}_{key}",
+            "feed_name": feed_name,
+            "category": category,
+            "category_label": category_label,
+            "title_raw": title,
+            "link": link,
+            "pub_raw": published,
+            "desc_text": _clean_html_text((post.get("excerpt") or {}).get("rendered")),
+            "img_candidates": [image] if image else [],
+        })
+    if not items:
+        raise ValueError("API издателя вернул пустую ленту.")
+    return items
+
+
 def _build_localized_news_item(raw: dict) -> dict | None:
     headline = raw["title_raw"]
-    title_ru = translate_to_ru(_prepare_moto_translation(headline, headline))
+    language = {"ADV Pulse": "en", "Enduro.de": "de"}.get(raw["feed_name"])
+    title_ru = translate_to_ru(_prepare_moto_translation(headline, headline), language)
     if not _CYRILLIC_RE.search(title_ru):
         return None
 
@@ -464,11 +520,11 @@ def _build_localized_news_item(raw: dict) -> dict | None:
     short_raw = desc_text[:260].rstrip(" ,.;:") + ("..." if len(desc_text) > 260 else "")
     full_raw = desc_text[:760].rstrip(" ,.;:") + ("..." if len(desc_text) > 760 else "")
 
-    summary_ru = translate_to_ru(_prepare_moto_translation(short_raw, headline)) if short_raw else ""
+    summary_ru = translate_to_ru(_prepare_moto_translation(short_raw, headline), language) if short_raw else ""
     if not _CYRILLIC_RE.search(summary_ru):
         summary_ru = f"Свежий материал из ленты {raw['feed_name']}: {title_ru}."
 
-    full_ru = translate_to_ru(_prepare_moto_translation(full_raw, headline)) if full_raw else summary_ru
+    full_ru = translate_to_ru(_prepare_moto_translation(full_raw, headline), language) if full_raw else summary_ru
     if not _CYRILLIC_RE.search(full_ru):
         full_ru = summary_ru
 
@@ -497,7 +553,7 @@ def _build_localized_news_item(raw: dict) -> dict | None:
     }
 
 
-def fetch_live_news(force: bool = False) -> list[dict]:
+def fetch_live_news(force: bool = False, *, skip_ids: set[str] | None = None) -> list[dict]:
     now = time.monotonic()
     with _LIVE_NEWS_LOCK:
         if not force and _LIVE_NEWS_CACHE["items"] and (now - _LIVE_NEWS_CACHE["ts"]) < LIVE_NEWS_CACHE_TTL_SEC:
@@ -507,6 +563,13 @@ def fetch_live_news(force: bool = False) -> list[dict]:
 
     def _load_feed(feed_tuple):
         try:
+            if feed_tuple[0] in PUBLISHER_POSTS:
+                try:
+                    items = _parse_publisher_posts(*feed_tuple)
+                    print(f"API {feed_tuple[0]}: {len(items)} материалов", flush=True)
+                    return items
+                except (OSError, ValueError) as error:
+                    print(f"API {feed_tuple[0]}: {error}", file=sys.stderr, flush=True)
             if feed_tuple[1] in RSS_BRIDGE_FEEDS:
                 try:
                     items = _parse_rss_bridge(*feed_tuple)
@@ -523,7 +586,7 @@ def fetch_live_news(force: bool = False) -> list[dict]:
 
     with ThreadPoolExecutor(max_workers=len(LIVE_NEWS_FEEDS)) as feed_pool:
         for batch in feed_pool.map(_load_feed, LIVE_NEWS_FEEDS):
-            raw_entries.extend(batch)
+            raw_entries.extend(item for item in batch if not skip_ids or item["id"] not in skip_ids)
 
     collected: list[dict] = []
     seen_titles: set[str] = set()
@@ -547,9 +610,37 @@ def fetch_live_news(force: bool = False) -> list[dict]:
         return list(_LIVE_NEWS_CACHE["items"])
 
 
-def export_news(output: Path) -> None:
-    items = fetch_live_news()
-    if not items:
+def _read_previous_news(previous_feed: str) -> list[dict]:
+    try:
+        with urllib.request.urlopen(previous_feed, timeout=9) as response:
+            items = json.load(response)["items"]
+    except (OSError, ValueError, KeyError) as error:
+        raise SystemExit(f"Предыдущий выпуск недоступен. Публикация пропущена: {error}") from error
+    if not isinstance(items, list):
+        raise SystemExit("Предыдущий выпуск содержит некорректный список новостей.")
+    return items
+
+
+def _copy_previous_cover(previous_feed: str, image_dir: Path, image: str) -> None:
+    match = re.fullmatch(r"\./assets/live-news/(live_[a-z0-9_]+-([a-f0-9]{12})\.(?:jpg|png|webp|gif))", image)
+    if not match:
+        raise SystemExit(f"Некорректный путь к обложке предыдущего выпуска: {image}")
+    asset = image_dir / match[1]
+    if asset.is_file():
+        return
+    url = urljoin(previous_feed, "live-news/" + match[1])
+    with urllib.request.urlopen(url, timeout=8) as response:
+        data = response.read(6 * 1024 * 1024 + 1)
+    if not _sniff_image_mime(data) or hashlib.sha256(data).hexdigest()[:12] != match[2]:
+        raise SystemExit(f"Обложка предыдущего выпуска не прошла проверку: {image}")
+    image_dir.mkdir(parents=True, exist_ok=True)
+    asset.write_bytes(data)
+
+
+def export_news(output: Path, previous_feed: str | None = None) -> None:
+    previous = _read_previous_news(previous_feed) if previous_feed else []
+    items = [dict(item) for item in fetch_live_news(skip_ids={item["id"] for item in previous})]
+    if not items and not previous:
         raise SystemExit("Не удалось собрать новости на русском. Публикация пропущена.")
 
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -570,6 +661,20 @@ def export_news(output: Path) -> None:
                 image = f"./assets/live-news/{name}"
         item["image"] = image
         item["images"] = [image] if image else []
+
+    by_id = {item["id"]: item for item in previous}
+    for item in items:
+        old = by_id.get(item["id"])
+        if old and old.get("image") and not item["image"]:
+            item["image"] = old["image"]
+            item["images"] = old["images"]
+        by_id[item["id"]] = item
+    items = sorted(by_id.values(), key=lambda item: item["publishedIso"], reverse=True)[:40]
+    if previous_feed:
+        covers = {item["image"] for item in items if item.get("image")}
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for result in pool.map(lambda image: _copy_previous_cover(previous_feed, image_dir, image), covers):
+                pass
 
     output.write_text(json.dumps({"items": items}, ensure_ascii=False), encoding="utf-8")
     print(f"Опубликовано новостей: {len(items)}", flush=True)
@@ -649,8 +754,9 @@ def main():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--export-news", type=Path)
+    parser.add_argument("--previous-feed")
     args = parser.parse_args()
     if args.export_news:
-        export_news(args.export_news)
+        export_news(args.export_news, args.previous_feed)
     else:
         main()
