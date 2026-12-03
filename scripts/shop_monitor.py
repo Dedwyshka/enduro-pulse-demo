@@ -16,7 +16,6 @@ PREFIX = "window.ENDURO_SHOP_CATALOG = "
 TIMEOUT = 8
 PAGE_LIMIT = 4_000_000
 INTERVAL = timedelta(hours=2)
-OFFER_FIELDS = ("price", "oldPrice", "inStock", "priceCheckedAt", "stockCheckedAt", "lastAttemptedAt")
 RUB = {"", "RUB", "RUR", "₽"}
 TEXT_FIELDS = {
     "lkmoto.ru": {"product-price", "journal-stock"},
@@ -42,7 +41,7 @@ VOID_TAGS = set("area base br col embed hr img input link meta param source trac
 
 
 class ProductPage(HTMLParser):
-    def __init__(self, fields=(), gallery_fields=()):
+    def __init__(self, fields=(), gallery_fields=(), rolling_id=None):
         super().__init__()
         self.data = []
         self.meta = defaultdict(list)
@@ -54,6 +53,23 @@ class ProductPage(HTMLParser):
         self.gallery_fields = set(gallery_fields)
         self.gallery = []
         self.gallery_stack = []
+        self.rolling_id = rolling_id
+        self.rolling_stack = []
+        self.rolling_offers = []
+
+    def capture_rolling_offer(self, tag, attrs, key, value):
+        if self.rolling_stack:
+            offer = self.rolling_stack[-1][1]
+            if (attrs.get("itemtype") or "").rstrip("/").endswith("/Offer") and attrs.get("itemprop") == "offers":
+                offer = defaultdict(list)
+                self.rolling_offers.append(offer)
+            if offer is not None and key and value:
+                offer[key].append(value)
+            if tag not in VOID_TAGS:
+                self.rolling_stack.append((tag, offer))
+        elif tag == "div" and "product-info" in (attrs.get("class") or "").split():
+            if re.fullmatch(rf"bx_\d+_{self.rolling_id}", attrs.get("id") or ""):
+                self.rolling_stack.append((tag, None))
 
     def capture_gallery(self, tag, attrs):
         classes = set((attrs.get("class") or "").split())
@@ -79,6 +95,8 @@ class ProductPage(HTMLParser):
             self.product_scope = True
         key = attrs.get("itemprop") or attrs.get("property")
         value = attrs.get("content") or attrs.get("href") or attrs.get("value")
+        if self.rolling_id:
+            self.capture_rolling_offer(tag, attrs, key, value)
         if key and value and (tag == "meta" or attrs.get("itemprop")):
             self.meta[key].append(value)
         if tag not in VOID_TAGS:
@@ -95,6 +113,10 @@ class ProductPage(HTMLParser):
             self.capture[-1][2].append(data)
 
     def handle_endtag(self, tag):
+        for index in range(len(self.rolling_stack) - 1, -1, -1):
+            if self.rolling_stack[index][0] == tag:
+                del self.rolling_stack[index:]
+                break
         for index in range(len(self.gallery_stack) - 1, -1, -1):
             if self.gallery_stack[index][0] == tag:
                 del self.gallery_stack[index:]
@@ -150,7 +172,11 @@ def image_path(value):
     if address.scheme not in ("", "https"):
         return False
     path = address.path.lower()
-    return bool(IMAGE_TYPES.search(path)) and not re.search(
+    extensionless_catalog_photo = (
+        address.hostname in (None, "ride100mx.ru", "www.ride100mx.ru")
+        and re.fullmatch(r"/upload/iblock/[^/]+/[^/]+/tmp\.[0-9a-f]{32}", path)
+    )
+    return bool(IMAGE_TYPES.search(path) or extensionless_catalog_photo) and not re.search(
         r"/(?:resize_cache|thumbs?|placeholders?)/|(?:[-_/]ogimage|placeholder|no[-_]?image)\.",
         path,
     )
@@ -181,8 +207,9 @@ def schema_images(value):
 
 
 def parse_page(html, url):
-    host = product_url(url)[0]
-    page = ProductPage(TEXT_FIELDS.get(host, ()), GALLERY_FIELDS.get(host, ()))
+    host, path, _ = product_url(url)
+    rolling = re.fullmatch(r"/product/[^/]+_(\d+)", path) if host == "rollingmoto.ru" else None
+    page = ProductPage(TEXT_FIELDS.get(host, ()), GALLERY_FIELDS.get(host, ()), rolling.group(1) if rolling else None)
     page.feed(html)
     return page
 
@@ -253,6 +280,11 @@ def merchant_offer(page, host, price, stock):
 def read_product(html, url, label=None, *, page=None):
     host, _, query = product_url(url)
     page = page if page is not None else parse_page(html, url)
+    if host == "rollingmoto.ru":
+        matching = [o for o in page.rolling_offers if any(exact_url(value, url) for value in o["url"])]
+        prices = (price_value(unanimous(o["price"]), unanimous(o["priceCurrency"])) for o in matching if set(o["priceCurrency"]) == {"RUB"})
+        stocks = (stock_value(unanimous(o["availability"])) for o in matching)
+        return unanimous(prices), unanimous(stocks)
     nodes = list(objects(page.data))
     products = [node for node in nodes if schema_type(node, "Product")]
     matching = [node for node in products if exact_url(node.get("url") or node.get("@id"), url)]
@@ -297,8 +329,7 @@ def read_product(html, url, label=None, *, page=None):
     price = unanimous(price_value(o.get("price"), o.get("priceCurrency")) for o in offers)
     stock = unanimous(stock_value(o.get("availability")) for o in offers)
     is_product = page.product_scope or products or "product" in page.meta["og:type"]
-    rolling_variant = variant and host == "rollingmoto.ru" and "oid" in query and canonical_match
-    if (variant and not rolling_variant) or not is_product or len(products) > 1 or len(offers) > 1:
+    if variant or not is_product or len(products) > 1 or len(offers) > 1:
         return price, stock
     structured = page.meta
     if price is None:
@@ -366,6 +397,25 @@ def read_catalog(source):
     return json.loads(source[len(PREFIX):-1])
 
 
+def keep_latest(offer, previous):
+    for timestamp, fields in (
+        ("priceCheckedAt", ("price", "oldPrice")),
+        ("stockCheckedAt", ("inStock",)),
+        ("lastAttemptedAt", ()),
+    ):
+        observed = previous.get(timestamp)
+        if observed and observed > offer.get(timestamp, ""):
+            offer[timestamp] = observed
+            for field in fields:
+                offer[field] = previous.get(field)
+
+
+def keep_gallery(product, additional):
+    excluded = set(product.get("excludedImages", []))
+    combined = product.get("images", []) + additional
+    product["images"] = list(unique_photos(url for url in combined if url not in excluded))
+
+
 def refresh(catalog, previous, now, force=False):
     saved = previous.get("monitor")
     saved_offers = dict(catalog_offers(previous))
@@ -377,15 +427,12 @@ def refresh(catalog, previous, now, force=False):
         url = offer["url"]
         known_keys.add(key)
         previous_offer = saved_offers.get(key, {})
-        if previous_offer.get("lastAttemptedAt"):
-            for field in OFFER_FIELDS:
-                if field in previous_offer:
-                    offer[field] = previous_offer[field]
+        keep_latest(offer, previous_offer)
         offers_by_host[product_url(url)[0]].setdefault((url, key[1]), []).append((key[0], offer))
     if saved and not force and known_keys == saved_offers.keys():
         if now - datetime.fromisoformat(saved["checkedAt"]) < INTERVAL:
             for product in catalog["products"]:
-                product["images"] = list(unique_photos(product.get("images", []) + saved_photos.get(product["id"], [])))
+                keep_gallery(product, saved_photos.get(product["id"], []))
             catalog["monitor"] = saved
             return
 
@@ -407,7 +454,7 @@ def refresh(catalog, previous, now, force=False):
     for product in catalog["products"]:
         identifier = product["id"]
         gallery = new_photos[identifier] or saved_photos.get(identifier, [])
-        product["images"] = list(unique_photos(product.get("images", []) + gallery))
+        keep_gallery(product, gallery)
     catalog["monitor"] = {"checkedAt": timestamp, "total": total, "prices": prices, "stocks": stocks}
 
 

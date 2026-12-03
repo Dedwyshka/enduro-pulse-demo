@@ -25,7 +25,10 @@ window.ENDURO_SHOP_CATALOG = {
               "price": 15078.8,
               "oldPrice": null,
               "inStock": true,
-              "url": "https://www.rollingmoto.ru/product/motoboty-gaerne-gx-j_107623/?oid=107960"
+              "url": "https://www.rollingmoto.ru/product/motoboty-gaerne-gx-j_107623/?oid=107960",
+              "priceCheckedAt": "2026-12-03T19:11:10+00:00",
+              "stockCheckedAt": "2026-12-03T19:11:10+00:00",
+              "lastAttemptedAt": "2026-12-03T19:11:10+00:00"
             }
           ]
         }
@@ -44,7 +47,6 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://www.rollingmoto.ru/upload/iblock/9be/xvccxhkn18uefwcncls63jm6p2jux5py.jpg",
-        "https://www.rollingmoto.ru/upload/iblock/7ce/4u05gmrmnls366qyzst2e4r7bply9ct6.jpg",
         "https://www.rollingmoto.ru/upload/iblock/9fd/rnm5642xkx41fvh3jpa2jev3a4b4y0n2.jpg",
         "https://www.rollingmoto.ru/upload/iblock/0e6/kqik3he2cm370mxc9e9fnu1jk7mihgjo.jpg"
       ],
@@ -57,12 +59,18 @@ window.ENDURO_SHOP_CATALOG = {
               "price": 9490,
               "oldPrice": null,
               "inStock": true,
-              "url": "https://www.rollingmoto.ru/product/nakolenniki-leatt-dual-axis-knee-shin-guard_134966/?oid=135059"
+              "url": "https://www.rollingmoto.ru/product/nakolenniki-leatt-dual-axis-knee-shin-guard_134966/?oid=135059",
+              "priceCheckedAt": "2026-12-03T19:11:10+00:00",
+              "stockCheckedAt": "2026-12-03T19:11:10+00:00",
+              "lastAttemptedAt": "2026-12-03T19:11:10+00:00"
             }
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/upload/iblock/7ce/4u05gmrmnls366qyzst2e4r7bply9ct6.jpg"
+      ]
     },
     {
       "id": "shop-6b8cfe6398e1a3c9",
@@ -76,7 +84,6 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://www.rollingmoto.ru/upload/iblock/07c/v5veegjm37guexa2nr5vrpkcxf5ayj8d.jpg",
-        "https://www.rollingmoto.ru/upload/iblock/a80/jaidhtmjkdwhdn1l6b37oz3cbqgqqgv3.jpg",
         "https://www.rollingmoto.ru/upload/iblock/946/9b8bxerxqwn3za757z2chjbv15lcg734.jpg",
         "https://www.rollingmoto.ru/upload/iblock/b8f/ydj3h2o0m38keihbiaki1oiefemngosv.jpg",
         "https://www.rollingmoto.ru/upload/iblock/5ef/l4exyptx9sw1rqdfl71tt4nbs2y2vgym.jpg",
@@ -91,12 +98,18 @@ window.ENDURO_SHOP_CATALOG = {
               "price": 15490,
               "oldPrice": null,
               "inStock": true,
-              "url": "https://www.rollingmoto.ru/product/nakolenniki-leatt-dual-axis-pro-knee-shin-guard_134962/?oid=135045"
+              "url": "https://www.rollingmoto.ru/product/nakolenniki-leatt-dual-axis-pro-knee-shin-guard_134962/?oid=135045",
+              "priceCheckedAt": "2026-12-03T19:11:10+00:00",
+              "stockCheckedAt": "2026-12-03T19:11:10+00:00",
+              "lastAttemptedAt": "2026-12-03T19:11:10+00:00"
             }
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/upload/iblock/a80/jaidhtmjkdwhdn1l6b37oz3cbqgqqgv3.jpg"
+      ]
     },
     {
       "id": "shop-709ba2f2f868a0ce",
@@ -109,8 +122,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/upload/iblock/797/wdyiezr0b4kedyfs2916w6lp4vq1tdvc.jpg",
-        "https://www.rollingmoto.ru/upload/iblock/f45/3fbhc60i4ygblsk55dye9ujscropldq9.jpg"
+        "https://www.rollingmoto.ru/upload/iblock/797/wdyiezr0b4kedyfs2916w6lp4vq1tdvc.jpg"
       ],
       "variants": [
         {
@@ -121,12 +133,18 @@ window.ENDURO_SHOP_CATALOG = {
               "price": 3000,
               "oldPrice": null,
               "inStock": true,
-              "url": "https://www.rollingmoto.ru/product/pokryshka-kingstone-21-90-90-21-p195-4pr-tt_46557/"
+              "url": "https://www.rollingmoto.ru/product/pokryshka-kingstone-21-90-90-21-p195-4pr-tt_46557/",
+              "priceCheckedAt": "2026-12-03T19:11:10+00:00",
+              "stockCheckedAt": "2026-12-03T19:11:10+00:00",
+              "lastAttemptedAt": "2026-12-03T19:11:10+00:00"
             }
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/upload/iblock/f45/3fbhc60i4ygblsk55dye9ujscropldq9.jpg"
+      ]
     },
     {
       "id": "shop-9be7e4285f2695cd",
@@ -139,8 +157,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/upload/iblock/375/b7gly667tya1jcz87cnzztflmkkbwsnb.jpg",
-        "https://www.rollingmoto.ru/upload/iblock/747/clrhtmyu5qdzlja59ku5qlx0it80jmav.jpg"
+        "https://www.rollingmoto.ru/upload/iblock/375/b7gly667tya1jcz87cnzztflmkkbwsnb.jpg"
       ],
       "variants": [
         {
@@ -151,12 +168,18 @@ window.ENDURO_SHOP_CATALOG = {
               "price": 4900,
               "oldPrice": null,
               "inStock": true,
-              "url": "https://www.rollingmoto.ru/product/pokryshka-borilli-18-140-80-18-7-days-enduro-tt-70m_46622/"
+              "url": "https://www.rollingmoto.ru/product/pokryshka-borilli-18-140-80-18-7-days-enduro-tt-70m_46622/",
+              "priceCheckedAt": "2026-12-03T19:11:10+00:00",
+              "stockCheckedAt": "2026-12-03T19:11:10+00:00",
+              "lastAttemptedAt": "2026-12-03T19:11:10+00:00"
             }
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/upload/iblock/747/clrhtmyu5qdzlja59ku5qlx0it80jmav.jpg"
+      ]
     },
     {
       "id": "shop-d002345441e6bddf",
@@ -169,8 +192,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/upload/iblock/139/7u761tg4f19530tet08e195dwdvv9mqj.jpg",
-        "https://www.rollingmoto.ru/upload/iblock/fa1/ou6ruu3bhcun36i3dl7uitgvsmqgysgv.jpg"
+        "https://www.rollingmoto.ru/upload/iblock/139/7u761tg4f19530tet08e195dwdvv9mqj.jpg"
       ],
       "variants": [
         {
@@ -181,12 +203,18 @@ window.ENDURO_SHOP_CATALOG = {
               "price": 1699,
               "oldPrice": null,
               "inStock": true,
-              "url": "https://www.rollingmoto.ru/product/maslo-lavr-moto-gt-off-road-4t-10w40-sint-1l_68050/"
+              "url": "https://www.rollingmoto.ru/product/maslo-lavr-moto-gt-off-road-4t-10w40-sint-1l_68050/",
+              "priceCheckedAt": "2026-12-03T19:11:10+00:00",
+              "stockCheckedAt": "2026-12-03T19:11:10+00:00",
+              "lastAttemptedAt": "2026-12-03T19:11:10+00:00"
             }
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/upload/iblock/fa1/ou6ruu3bhcun36i3dl7uitgvsmqgysgv.jpg"
+      ]
     },
     {
       "id": "shop-f601a1042842b087",
@@ -259,9 +287,8 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://daysen.ru/upload/iblock/3c8/jgwu56sijz1aw05rhcothqi7ch4jx59w.png",
-        "https://daysen.ru/upload/iblock/b1e/q16k9z17t1dfnjqqhmvaiii2quxdkmph.png",
-        "https://daysen.ru/upload/iblock/ef3/vzzx9prlpcxf7tt3syhkdcvzyw95k6q2.png"
+        "https://sevenmx.com/cdn/shop/products/Annex.Dot.Glove.Flo-Orange.23.1.jpg?v=1656020040",
+        "https://sevenmx.com/cdn/shop/products/Annex.Dot.Glove.Flo-Orange.23.1.B.jpg?v=1656020042"
       ],
       "variants": [
         {
@@ -277,7 +304,12 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://daysen.ru/upload/iblock/3c8/jgwu56sijz1aw05rhcothqi7ch4jx59w.png",
+        "https://daysen.ru/upload/iblock/b1e/q16k9z17t1dfnjqqhmvaiii2quxdkmph.png",
+        "https://daysen.ru/upload/iblock/ef3/vzzx9prlpcxf7tt3syhkdcvzyw95k6q2.png"
+      ]
     },
     {
       "id": "shop-173560763a32cd45",
@@ -377,8 +409,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://daysen.ru/upload/iblock/764/fi2fe299go370fi38bun1ek0k6uyishi.jpg",
-        "https://daysen.ru/upload/iblock/077/mj2zniy6hsx5xx2z3qwkx354as4nz22q.jpg"
+        "https://daysen.ru/upload/iblock/764/fi2fe299go370fi38bun1ek0k6uyishi.jpg"
       ],
       "variants": [
         {
@@ -394,7 +425,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://daysen.ru/upload/iblock/077/mj2zniy6hsx5xx2z3qwkx354as4nz22q.jpg"
+      ]
     },
     {
       "id": "shop-9f18e356a1576645",
@@ -893,7 +927,9 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://ride100mx.ru/upload/iblock/1c1/j5x01jii16dbbzbo1du18meqt6znw8bl/tmp.b763520c5eb236c62a1094d0fa8521fa"
+      ],
       "variants": [
         {
           "label": "Orange",
@@ -921,8 +957,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/ffb/7z8g2ad83472xf36t9l2sdl1sq4cc2uy.jpeg",
-        "https://moto85.ru/upload/webp/iblock/ffb/7z8g2ad83472xf36t9l2sdl1sq4cc2uy.webp"
+        "https://moto85.ru/upload/iblock/ffb/7z8g2ad83472xf36t9l2sdl1sq4cc2uy.jpeg"
       ],
       "variants": [
         {
@@ -938,7 +973,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/ffb/7z8g2ad83472xf36t9l2sdl1sq4cc2uy.webp"
+      ]
     },
     {
       "id": "shop-8c305b28bf0fac9b",
@@ -1009,8 +1047,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/593/fsi4vtkf4pot4gaxd014uw9uwuurs9ly.jpg",
-        "https://moto85.ru/upload/webp/iblock/18d/wf39rzw60fnlrd6vs98bhbwj4rjbw4wk.webp"
+        "https://moto85.ru/upload/iblock/593/fsi4vtkf4pot4gaxd014uw9uwuurs9ly.jpg"
       ],
       "variants": [
         {
@@ -1026,7 +1063,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/18d/wf39rzw60fnlrd6vs98bhbwj4rjbw4wk.webp"
+      ]
     },
     {
       "id": "shop-10f5a060df60c4ac",
@@ -1709,8 +1749,8 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://flipup.ru/upload/iblock/512/512915186f526a196d4c4fdfe4181ac6.jpg",
         "https://flipup.ru/upload/iblock/798/798862d2b1d3314490c53d87db66af21.png",
+        "https://flipup.ru/upload/iblock/512/512915186f526a196d4c4fdfe4181ac6.jpg",
         "https://flipup.ru/upload/iblock/dfd/dfda58702419bca8a119568d11981497.png"
       ],
       "variants": [
@@ -1950,8 +1990,8 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://mr-moto.ru/upload/iblock/346/hzvmd1usvu92hvgr3vhqtsg2ymqnmtjw/krossovye_motoboty_forma_terra_evo_low_dry_black_42.png",
         "https://mr-moto.ru/upload/iblock/e88/g4m3czgvbjmnsa3p38zhur8md312ixzz/3017ade1-f855-11f0-a486-00155df20301_385d997a-26bb-11f1-a48a-00155df20301.png",
+        "https://mr-moto.ru/upload/iblock/346/hzvmd1usvu92hvgr3vhqtsg2ymqnmtjw/krossovye_motoboty_forma_terra_evo_low_dry_black_42.png",
         "https://mr-moto.ru/upload/iblock/735/mcayvvkg8qt5n68hhfj3xvsqgzal50vg/3017ade1-f855-11f0-a486-00155df20301_385d99f6-26bb-11f1-a48a-00155df20301.png",
         "https://mr-moto.ru/upload/iblock/eef/qplpleyajykrkdpd7o2hs4io3783sy2x/3017ade1-f855-11f0-a486-00155df20301_385d9a4e-26bb-11f1-a48a-00155df20301.png"
       ],
@@ -2469,7 +2509,6 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://i1.storeland.net/1/3796/37956934/075a3e/suzuki-dr250-sj45a-2-jpg.jpg",
         "https://i1.storeland.net/1/3796/37956934/afacdb/suzuki-dr250-sj45a-2-jpg.jpg"
       ],
       "variants": [
@@ -2486,7 +2525,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://i1.storeland.net/1/3796/37956934/075a3e/suzuki-dr250-sj45a-2-jpg.jpg"
+      ]
     },
     {
       "id": "shop-7712fc94954e0b35",
@@ -2499,7 +2541,6 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://i1.storeland.net/1/3796/37951601/075a3e/honda-xr250-md30-2-jpg.jpg",
         "https://i1.storeland.net/1/3796/37951601/afacdb/honda-xr250-md30-2-jpg.jpg"
       ],
       "variants": [
@@ -2516,7 +2557,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://i1.storeland.net/1/3796/37951601/075a3e/honda-xr250-md30-2-jpg.jpg"
+      ]
     },
     {
       "id": "shop-277f7e95af26ab24",
@@ -2529,7 +2573,6 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://i2.storeland.net/1/2928/29271841/075a3e/dscn6441-jpg.jpg",
         "https://i2.storeland.net/1/2928/29271841/afacdb/dscn6441-jpg.jpg"
       ],
       "variants": [
@@ -2546,7 +2589,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://i2.storeland.net/1/2928/29271841/075a3e/dscn6441-jpg.jpg"
+      ]
     },
     {
       "id": "shop-b4def7bc28b5e7c0",
@@ -2588,7 +2634,6 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://i3.storeland.net/1/3835/38344848/075a3e/bagazhnik-super-sherpa-2-jpg.jpg",
         "https://i3.storeland.net/1/3835/38344848/afacdb/bagazhnik-super-sherpa-2-jpg.jpg"
       ],
       "variants": [
@@ -2605,7 +2650,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://i3.storeland.net/1/3835/38344848/075a3e/bagazhnik-super-sherpa-2-jpg.jpg"
+      ]
     },
     {
       "id": "shop-22a35d813c6674ac",
@@ -2880,9 +2928,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/11/36/113693.jpg",
-        "https://pitbikeclub.ru/images/11/36/113692.jpg",
-        "https://pitbikeclub.ru/images/11/36/113691.jpg"
+        "https://pitbikeclub.ru/images/11/36/113693.jpg"
       ],
       "variants": [
         {
@@ -2898,7 +2944,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/11/36/113691.jpg",
+        "https://pitbikeclub.ru/images/11/36/113692.jpg"
+      ]
     },
     {
       "id": "shop-a445de28c8b648c4",
@@ -2911,9 +2961,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/19/30/193090.jpg",
-        "https://pitbikeclub.ru/images/19/30/193089.jpg",
-        "https://pitbikeclub.ru/images/19/30/193088.jpg"
+        "https://pitbikeclub.ru/images/19/30/193090.jpg"
       ],
       "variants": [
         {
@@ -2929,7 +2977,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/19/30/193088.jpg",
+        "https://pitbikeclub.ru/images/19/30/193089.jpg"
+      ]
     },
     {
       "id": "shop-fe40a76aca95f546",
@@ -2942,9 +2994,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/27/99/279981.jpg",
-        "https://pitbikeclub.ru/images/27/99/279980.jpg",
-        "https://pitbikeclub.ru/images/27/99/279979.jpg"
+        "https://pitbikeclub.ru/images/27/99/279981.jpg"
       ],
       "variants": [
         {
@@ -2960,7 +3010,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/27/99/279979.jpg",
+        "https://pitbikeclub.ru/images/27/99/279980.jpg"
+      ]
     },
     {
       "id": "shop-bee1c53012e4fb4b",

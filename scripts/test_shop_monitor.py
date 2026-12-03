@@ -35,6 +35,24 @@ class ShopMonitorTest(unittest.TestCase):
         self.assertEqual(read_product(page, URL + "?oid=2"), (200, False))
         self.assertEqual(read_product(page, URL + "?oid=3"), (None, None))
 
+    def test_rolling_moto_uses_only_the_exact_offer_in_main_card(self):
+        url = "https://www.rollingmoto.ru/product/boots_23/?oid=2"
+        page = '''<div class="product-info" id="bx_12_23">
+          <span itemscope itemtype="https://schema.org/AggregateOffer">
+            <span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+              <link itemprop="url" href="?oid=1"><meta itemprop="price" content="100">
+              <meta itemprop="availability" content="InStock"></span>
+            <span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+              <link itemprop="url" href="?oid=2"><meta itemprop="price" content="200">
+              <meta itemprop="priceCurrency" content="RUB">
+              <meta itemprop="availability" content="OutOfStock"></span>
+          </span></div>
+          <div class="recommendations"><span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+              <link itemprop="url" href="?oid=2"><meta itemprop="price" content="500">
+              <meta itemprop="availability" content="InStock"></span></div>'''
+        self.assertEqual(read_product(page, url), (200, False))
+        self.assertEqual(read_product(page, url.replace("oid=2", "oid=3")), (None, None))
+
     def test_ignore_aggregate_and_multiple_products(self):
         page = '''<script type="application/ld+json">[
           {"@type":"Product","offers":{"@type":"AggregateOffer","lowPrice":500}},
@@ -73,6 +91,12 @@ class ShopMonitorTest(unittest.TestCase):
             "https://shop.example/images/front.png", "https://shop.example/images/side.webp",
         ])
 
+    def test_gallery_retains_ride100mx_extensionless_image(self):
+        image = "https://ride100mx.ru/upload/iblock/1c1/photo/tmp." + "a" * 32
+        url = "https://ride100mx.ru/product/lens"
+        html = f'<meta property="og:url" content="{url}"><meta property="og:image" content="{image}">'
+        self.assertEqual(read_gallery(html, url), [image])
+
     def test_scheduled_rebuild_keeps_previous_results_and_outages_do_not_clear_them(self):
         baseline = {"products": [{"id": "boot", "images": [], "variants": [{"label": "42", "offers": [
             {"store": "Shop", "url": URL, "price": 10000, "inStock": True, "oldPrice": None},
@@ -94,6 +118,24 @@ class ShopMonitorTest(unittest.TestCase):
         self.assertEqual(offer["stockCheckedAt"], NOW)
         self.assertEqual(failed["products"][0]["images"], first["products"][0]["images"])
         self.assertEqual((failed["monitor"]["prices"], failed["monitor"]["stocks"]), (0, 0))
+
+    def test_rebuild_keeps_newer_direct_confirmation_and_does_not_restore_rejected_photo(self):
+        source = {"products": [{"id": "boot", "images": [URL + "/full.jpg"],
+            "excludedImages": [URL + "/cropped.jpg"], "variants": [{"label": "42", "offers": [
+                {"store": "Shop", "url": URL, "price": 10000, "oldPrice": None, "inStock": True, "priceCheckedAt": NOW},
+            ]}]}]}
+        previous = deepcopy(source)
+        p = previous["products"][0]
+        p["images"].append(URL + "/cropped.jpg")
+        previous_offer = next(catalog_offers(previous))[1]
+        previous_offer["price"] = 9000
+        previous_offer["priceCheckedAt"] = "2026-12-03T18:00:00+00:00"
+        previous_offer["lastAttemptedAt"] = previous_offer["priceCheckedAt"]
+        now = datetime.fromisoformat(NOW)
+        with patch("shop_monitor.check_offer", return_value=(None, None, [URL + "/cropped.jpg"])):
+            refresh(source, previous, now)
+        self.assertEqual(next(catalog_offers(source))[1]["price"], 10000)
+        self.assertEqual(source["products"][0]["images"], [URL + "/full.jpg"])
 
 
 if __name__ == "__main__":
