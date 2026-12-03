@@ -6,6 +6,18 @@
     throw new Error("ENDURO_DATA is not loaded");
   }
 
+  const verifiedCatalog = window.ENDURO_SHOP_CATALOG;
+  if (verifiedCatalog) {
+    const activeIds = new Set(verifiedCatalog.products.map((product) => product.id));
+    const archived = DATA.products.filter((product) => !activeIds.has(product.id)).map((product) => ({
+      ...product,
+      archived: true,
+      variants: product.variants.map((variant) => ({ ...variant, offers: [] }))
+    }));
+    DATA.products = verifiedCatalog.products.concat(archived);
+  }
+  const shopCatalogProducts = DATA.products.filter((product) => !product.archived);
+
   const THEME_STORAGE_KEY = "enduro_pulse_theme";
   const SESSION_STORAGE_KEY = "enduro_pulse_session";
   const USERDATA_STORAGE_KEY = "enduro_pulse_userdata";
@@ -1615,7 +1627,7 @@
       {
         id: "shops",
         label: "Магазины",
-        cta: `Перейти в раздел «Магазины» (${DATA.products.length} товаров)`,
+        cta: `Перейти в раздел «Магазины» (${shopCatalogProducts.length} товаров)`,
         keywords: ["магазин", "магазины", "купить", "экип", "экипировка", "запчасти", "расходники", "аксессуары", "химия", "резина", "шины"]
       },
       {
@@ -1675,7 +1687,7 @@
     let best = Infinity;
     (p.variants || []).forEach((v) => {
       (v.offers || []).forEach((o) => {
-        if (o.inStock && o.price < best) best = o.price;
+        if (o.inStock && Number.isFinite(o.price) && o.price < best) best = o.price;
       });
     });
     return Number.isFinite(best) ? `от ${formatPrice(best)}` : "";
@@ -1688,7 +1700,7 @@
       rentals: DATA.rentals
         .filter((r) => matchesQuery([r.name, r.district, r.address, ...(r.fleet || []), ...(r.classLabels || [])], q))
         .map((r) => ({ title: r.name, detail: r.district, meta: `от ${formatPrice(r.minPrice)}`, action: "data-open-rental", id: r.id })),
-      products: DATA.products
+      products: shopCatalogProducts
         .filter((p) =>
           matchesQuery(
             [
@@ -1854,7 +1866,7 @@
     const [leadNews, ...otherNews] = initialPublishedNewsPending ? [] : getSortedNews();
     const events = DATA.events.slice(0, 6);
     const rentals = DATA.rentals.filter((r) => r.freshUpdate).slice(0, 6);
-    const products = DATA.products.slice(0, 6);
+    const products = shopCatalogProducts.slice(0, 6);
     const discussions = DATA.forumPosts.slice(0, 6);
 
     return `
@@ -3114,7 +3126,7 @@
     product.variants.forEach((v) => {
       if (variantLabel && v.label !== variantLabel) return;
       v.offers.forEach((o) => {
-        if (o.inStock && o.price < min) min = o.price;
+        if (o.inStock && Number.isFinite(o.price) && o.price < min) min = o.price;
       });
     });
     return Number.isFinite(min) ? min : null;
@@ -3251,7 +3263,7 @@
     }
     const activeSubcat = state.shopsFilter.subcategory || "all";
 
-    const categoryProducts = DATA.products.filter((p) => {
+    const categoryProducts = shopCatalogProducts.filter((p) => {
       if (activeCat !== "all" && p.category !== activeCat) return false;
       return true;
     });
@@ -3288,11 +3300,12 @@
       let bestOffer = null;
       let inStockCount = 0;
       const totalOffersCount = activeVariant ? activeVariant.offers.length : 0;
+      const stockUnconfirmed = activeVariant?.offers.some((offer) => offer.inStock == null);
       if (activeVariant) {
         activeVariant.offers.forEach((o) => {
           if (o.inStock) {
             inStockCount += 1;
-            if (o.price < bestInStockPrice) {
+            if (Number.isFinite(o.price) && o.price < bestInStockPrice) {
               bestInStockPrice = o.price;
               bestOffer = o;
             }
@@ -3360,8 +3373,8 @@
 
             <div class="shop-info-col">
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="pill pill-neutral">${esc(activeProduct.categoryLabel)} · ${esc(activeProduct.brand)}</span>
-                ${renderStars(activeProduct.rating, activeProduct.reviewsCount)}
+                <span class="pill pill-neutral">${esc(activeProduct.categoryLabel)}${activeProduct.brand ? " · " + esc(activeProduct.brand) : ""}</span>
+                ${activeProduct.reviewsCount ? renderStars(activeProduct.rating, activeProduct.reviewsCount) : ""}
               </div>
 
               <h2 class="shop-info-title">${esc(activeProduct.name)}</h2>
@@ -3369,7 +3382,7 @@
               <div class="shop-price-box">
                 <div class="shop-best-price-row">
                   <span class="shop-best-price-val price-num">
-                    ${bestOffer ? `от ${formatPrice(bestInStockPrice)}` : "Нет в наличии"}
+                    ${bestOffer ? `от ${formatPrice(bestInStockPrice)}` : (stockUnconfirmed || inStockCount ? "Уточнить у продавца" : totalOffersCount ? "Нет в наличии" : "Нет подтверждённых предложений")}
                   </span>
                   ${bestOffer ? `<span class="pill pill-ok">Лучшая цена · ${esc(bestOffer.store)}</span>` : ""}
                   ${bestDropPct > 0 ? `<span class="pill pill-ok mono">−${bestDropPct}%</span>` : ""}
@@ -3378,7 +3391,7 @@
                   ${
                     inStockCount > 0
                       ? `В наличии в ${inStockCount} из ${totalOffersCount} магазинов`
-                      : `Сейчас нет в наличии (${totalOffersCount} предложений)`
+                      : stockUnconfirmed ? "Наличие уточняется у продавца" : ""
                   }
                 </div>
               </div>
@@ -3438,6 +3451,7 @@
                 </tr>
               </thead>
               <tbody>
+                ${!totalOffersCount ? '<tr><td colspan="5">Нет актуальных предложений для этой версии.</td></tr>' : ""}
                 ${activeVariant.offers
                   .map((o) => {
                     const isBest = o.inStock && o.price === bestInStockPrice;
@@ -3449,11 +3463,13 @@
                         ${isBest ? `<span class="pill pill-ok" style="margin-left:6px;">Лучшая цена</span>` : ""}
                       </td>
                       <td>
-                        ${o.inStock ? `<span class="pill pill-ok">В наличии</span>` : `<span class="pill pill-bad">Нет в наличии</span>`}
+                        ${o.inStock === true ? '<span class="pill pill-ok">В наличии</span>'
+                          : o.inStock === false ? '<span class="pill pill-bad">Нет в наличии</span>'
+                          : '<span class="pill pill-neutral">Уточнить в магазине</span>'}
                       </td>
                       <td class="price-num" style="font-weight:700;">
                         ${o.oldPrice ? `<span class="old-price">${formatPrice(o.oldPrice)}</span>` : ""}
-                        ${formatPrice(o.price)}
+                        ${Number.isFinite(o.price) ? formatPrice(o.price) : "По запросу"}
                       </td>
                       <td>
                         ${dropPct > 0 ? `<span class="pill pill-ok mono">−${dropPct}%</span>` : `<span style="color:var(--text-muted);">—</span>`}
@@ -3541,6 +3557,9 @@
               ${items
                 .map((p) => {
                   const minPrice = getProductMinInStock(p);
+                  const offers = p.variants.flatMap((variant) => variant.offers);
+                  const hasUnclearPrice = offers.some((offer) => offer.inStock == null || (offer.inStock && !Number.isFinite(offer.price)));
+                  const sellers = [...new Set(offers.map((offer) => offer.store))];
                   const isFav = state.favorites.shops.includes(p.id);
                   const inWishlist = state.wishlist.some((w) => w.productId === p.id);
                   const firstVariantLabel = p.variants[0] ? p.variants[0].label : "";
@@ -3553,14 +3572,14 @@
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
                       <span style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">${esc(p.brand)}</span>
-                      ${renderStars(p.rating, p.reviewsCount)}
+                      ${p.reviewsCount ? renderStars(p.rating, p.reviewsCount) : ""}
                     </div>
                     <div style="font-weight:800; font-size:14.5px; line-height:1.3;">${esc(p.name)}</div>
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto;">
-                      <span class="price-num" style="font-size:15px; font-weight:800; color:${minPrice ? "var(--ok)" : "var(--bad)"};">
-                        ${minPrice ? `от ${formatPrice(minPrice)}` : "Нет в наличии"}
+                      <span class="price-num" style="font-size:15px; font-weight:800; color:${minPrice ? "var(--ok)" : "var(--text-secondary)"};">
+                        ${minPrice ? `от ${formatPrice(minPrice)}` : hasUnclearPrice ? "Уточнить у продавца" : "Нет в наличии"}
                       </span>
-                      ${hasDiscount ? `<span class="pill pill-ok mono">Скидка</span>` : `<span class="pill pill-neutral mono">${p.variants.length} вар.</span>`}
+                      ${hasDiscount ? `<span class="pill pill-ok mono">Скидка</span>` : `<span class="pill pill-neutral mono">${sellers.length === 1 ? esc(sellers[0]) : p.variants.length + " вар."}</span>`}
                     </div>
                     <div class="product-pick-actions">
                       <button class="fav-btn ${isFav ? "is-fav" : ""}" style="height:28px; padding:0 8px; font-size:11px;" type="button" data-fav-shop="${esc(p.id)}">
@@ -3587,10 +3606,10 @@
       <div class="section-head">
         <div>
           <h1>Мотомагазины — сравнение цен</h1>
-          <p class="section-sub">Канонические карточки моделей, сравнение цен по размерам, список желаемого и отзывы покупателей.</p>
+          <p class="section-sub">${verifiedCatalog ? `Цены и наличие сверены с витринами магазинов ${new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeZone: "UTC" }).format(new Date(verifiedCatalog.checkedOn + "T00:00:00Z"))}` : "Сравнение цен по размерам, список желаемого и отзывы покупателей."}</p>
         </div>
         <div class="chips-row" style="margin-bottom:0;">
-          <button class="chip ${state.shopsMode === "catalog" ? "is-active" : ""}" type="button" data-shop-mode="catalog">Каталог (${DATA.products.length})</button>
+          <button class="chip ${state.shopsMode === "catalog" ? "is-active" : ""}" type="button" data-shop-mode="catalog">Каталог (${shopCatalogProducts.length})</button>
           <button class="chip ${state.shopsMode === "wishlist" ? "is-active" : ""}" type="button" data-shop-mode="wishlist">Список желаемого (${state.wishlist.length})</button>
         </div>
       </div>
