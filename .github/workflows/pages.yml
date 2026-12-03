@@ -30,6 +30,15 @@ jobs:
           mkdir public
           cp -r index.html styles.css app.js data.js assets public/
           python scripts/server.py --export-news public/assets/live-news.json --previous-feed https://dedwyshka.github.io/enduro-pulse-demo/assets/live-news.json
+      - name: Monitor merchant prices and availability
+        env:
+          CATALOG_URL: https://dedwyshka.github.io/enduro-pulse-demo/assets/shop-catalog.js
+        run: |
+          python -B -m unittest discover -s scripts -p test_shop_monitor.py
+          curl --fail --silent --show-error --retry 3 --max-time 15 "$CATALOG_URL" -o "$RUNNER_TEMP/previous-catalog.js"
+          force=()
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then force+=(--force); fi
+          python scripts/shop_monitor.py assets/shop-catalog.js public/assets/shop-catalog.js --previous "$RUNNER_TEMP/previous-catalog.js" "${force[@]}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

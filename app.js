@@ -17,6 +17,10 @@
     DATA.products = verifiedCatalog.products.concat(archived);
   }
   const shopCatalogProducts = DATA.products.filter((product) => !product.archived);
+  const shopMonitor = verifiedCatalog?.monitor;
+  const shopMonitorDate = new Intl.DateTimeFormat("ru-RU", {
+    dateStyle: "short", timeStyle: "short", timeZone: "Europe/Moscow",
+  });
 
   const THEME_STORAGE_KEY = "enduro_pulse_theme";
   const SESSION_STORAGE_KEY = "enduro_pulse_session";
@@ -3466,10 +3470,12 @@
                         ${o.inStock === true ? '<span class="pill pill-ok">В наличии</span>'
                           : o.inStock === false ? '<span class="pill pill-bad">Нет в наличии</span>'
                           : '<span class="pill pill-neutral">Уточнить в магазине</span>'}
+                        ${o.inStock != null && o.lastAttemptedAt && o.stockCheckedAt !== o.lastAttemptedAt ? '<small style="display:block;color:var(--text-muted);">Наличие с прошлой сверки</small>' : ""}
                       </td>
                       <td class="price-num" style="font-weight:700;">
                         ${o.oldPrice ? `<span class="old-price">${formatPrice(o.oldPrice)}</span>` : ""}
                         ${Number.isFinite(o.price) ? formatPrice(o.price) : "По запросу"}
+                        ${Number.isFinite(o.price) && o.lastAttemptedAt && o.priceCheckedAt !== o.lastAttemptedAt ? '<small style="display:block;color:var(--text-muted);">Цена с прошлой сверки</small>' : ""}
                       </td>
                       <td>
                         ${dropPct > 0 ? `<span class="pill pill-ok mono">−${dropPct}%</span>` : `<span style="color:var(--text-muted);">—</span>`}
@@ -3606,7 +3612,9 @@
       <div class="section-head">
         <div>
           <h1>Мотомагазины — сравнение цен</h1>
-          <p class="section-sub">${verifiedCatalog ? `Цены и наличие сверены с витринами магазинов ${new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeZone: "UTC" }).format(new Date(verifiedCatalog.checkedOn + "T00:00:00Z"))}` : "Сравнение цен по размерам, список желаемого и отзывы покупателей."}</p>
+          <p class="section-sub">${shopMonitor
+            ? `Автопроверка ${shopMonitorDate.format(new Date(shopMonitor.checkedAt))} МСК · Цены подтверждены у ${shopMonitor.prices} из ${shopMonitor.total} предложений, наличие у ${shopMonitor.stocks}`
+            : verifiedCatalog ? `Цены и наличие сверены с витринами магазинов ${new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeZone: "UTC" }).format(new Date(verifiedCatalog.checkedOn + "T00:00:00Z"))}` : "Сравнение цен по размерам, список желаемого и отзывы покупателей."}</p>
         </div>
         <div class="chips-row" style="margin-bottom:0;">
           <button class="chip ${state.shopsMode === "catalog" ? "is-active" : ""}" type="button" data-shop-mode="catalog">Каталог (${shopCatalogProducts.length})</button>
@@ -7164,6 +7172,15 @@
         const prod = DATA.products.find((p) => p.id === img.dataset.fallbackProduct);
         const parent = img.parentElement;
         if (prod && parent) {
+          if (parent.classList.contains("shop-photo-frame")) {
+            const nextIndex = Number(img.dataset.coverIndex || 0) + 1;
+            const nextPhoto = prod.images?.filter(Boolean)[nextIndex];
+            if (nextPhoto) {
+              img.dataset.coverIndex = nextIndex;
+              img.src = nextPhoto;
+              return;
+            }
+          }
           parent.classList.remove("is-photo", "is-zoom");
           parent.innerHTML = renderProductGallerySvg(prod, img.dataset.fallbackView || "side");
         }

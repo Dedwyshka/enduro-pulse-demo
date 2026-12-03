@@ -1,0 +1,100 @@
+import unittest
+from copy import deepcopy
+from datetime import datetime, timedelta
+from unittest.mock import patch
+
+from shop_monitor import apply_observation, catalog_offers, read_gallery, read_product, refresh
+
+
+URL = "https://shop.example/product/boots"
+NOW = "2026-12-03T19:00:00+00:00"
+
+
+class ShopMonitorTest(unittest.TestCase):
+    def test_graph_offer_and_schema_availability(self):
+        page = '''<script type="application/ld+json">{"@graph":[
+          {"@type":"Product","offers":{"@id":"#offer"}},
+          {"@type":"Offer","@id":"#offer","price":"9400.00",
+           "priceCurrency":"RUB","availability":"https://schema.org/OutOfStock"}]}
+          </script>'''
+        self.assertEqual(read_product(page, URL), (9400, False))
+
+    def test_open_graph_price_and_independent_availability(self):
+        page = '''<meta property="og:type" content="product">
+          <meta property="product:price:amount" content="9 400,50">
+          <meta property="product:price:currency" content="RUB">
+          <meta property="product:availability" content="in stock">'''
+        self.assertEqual(read_product(page, URL), (9400.50, True))
+        self.assertEqual(read_product(page, URL + "?oid=2"), (None, None))
+
+    def test_variant_offer_must_match(self):
+        page = '''<script type="application/ld+json">{"@type":"Product","offers":[
+          {"@type":"Offer","url":"?oid=1","price":100,"availability":"InStock"},
+          {"@type":"Offer","url":"?oid=2","price":200,"availability":"OutOfStock"}]}
+          </script>'''
+        self.assertEqual(read_product(page, URL + "?oid=2"), (200, False))
+        self.assertEqual(read_product(page, URL + "?oid=3"), (None, None))
+
+    def test_ignore_aggregate_and_multiple_products(self):
+        page = '''<script type="application/ld+json">[
+          {"@type":"Product","offers":{"@type":"AggregateOffer","lowPrice":500}},
+          {"@type":"Product","offers":{"@type":"Offer","price":900}}]</script>'''
+        self.assertEqual(read_product(page, URL), (None, None))
+
+    def test_price_stock_update_independently_and_keep_last_value(self):
+        offer = {"price": 10000, "inStock": True, "oldPrice": None}
+        apply_observation(offer, (9400, None), NOW)
+        self.assertEqual((offer["price"], offer["oldPrice"], offer["inStock"]), (9400, 10000, True))
+        self.assertEqual(offer["priceCheckedAt"], NOW)
+        self.assertNotIn("stockCheckedAt", offer)
+        apply_observation(offer, (None, False), NOW)
+        self.assertEqual((offer["price"], offer["oldPrice"], offer["inStock"]), (9400, 10000, False))
+        apply_observation(offer, (9600, None), NOW)
+        self.assertIsNone(offer["oldPrice"])
+
+    def test_gallery_uses_original_links_and_ignores_related_images(self):
+        url = "https://daysen.ru/product/boots/"
+        page = '''<meta property="og:url" content="/product/boots/">
+          <meta property="og:image" content="/images/front.jpg">
+          <link itemprop="image" href="/images/related.jpg">
+          <div class="product-detail-gallery">
+            <a href="/images/front.jpg"><img src="/images/150x150/front.jpg"></a>
+            <a href="/images/side.jpg"><img src="/images/150x150/side.jpg"></a>
+          </div><div class="recommendations"><img src="/images/other.jpg"></div>'''
+        self.assertEqual(read_gallery(page, url), [
+            "https://daysen.ru/images/front.jpg", "https://daysen.ru/images/side.jpg",
+        ])
+
+    def test_gallery_omits_non_product_open_graph_defaults(self):
+        page = '''<meta property="og:image" content="/include/ogimage.png">
+          <script type="application/ld+json">{"@type":"Product",
+          "image":[{"contentUrl":"/images/front.png"},"/images/side.webp"]}</script>'''
+        self.assertEqual(read_gallery(page, URL), [
+            "https://shop.example/images/front.png", "https://shop.example/images/side.webp",
+        ])
+
+    def test_scheduled_rebuild_keeps_previous_results_and_outages_do_not_clear_them(self):
+        baseline = {"products": [{"id": "boot", "images": [], "variants": [{"label": "42", "offers": [
+            {"store": "Shop", "url": URL, "price": 10000, "inStock": True, "oldPrice": None},
+        ]}]}]}
+        now = datetime.fromisoformat(NOW)
+        first = deepcopy(baseline)
+        with patch("shop_monitor.check_offer", return_value=(9400, False, [URL + "/front.jpg"])):
+            refresh(first, baseline, now)
+        second = deepcopy(baseline)
+        with patch("shop_monitor.check_offer") as check:
+            refresh(second, first, now + timedelta(minutes=20))
+            check.assert_not_called()
+        self.assertEqual(first, second)
+        failed = deepcopy(baseline)
+        with patch("shop_monitor.check_offer", return_value=(None, None, [])):
+            refresh(failed, first, now + timedelta(hours=2))
+        _, offer = next(catalog_offers(failed))
+        self.assertEqual((offer["price"], offer["inStock"], offer["oldPrice"]), (9400, False, 10000))
+        self.assertEqual(offer["stockCheckedAt"], NOW)
+        self.assertEqual(failed["products"][0]["images"], first["products"][0]["images"])
+        self.assertEqual((failed["monitor"]["prices"], failed["monitor"]["stocks"]), (0, 0))
+
+
+if __name__ == "__main__":
+    unittest.main()

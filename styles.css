@@ -2949,15 +2949,13 @@ tr:last-child td {
 }
 
 .shop-photo-frame {
-  position: relative;
-  height: 170px;
+  height: clamp(132px, 17vw, 196px);
   border-radius: 9px;
   background: #FFFFFF;
   border: 1px solid var(--border-subtle);
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 8px;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   overflow: hidden;
 }
 
@@ -2966,12 +2964,8 @@ tr:last-child td {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center;
   display: block;
-  transition: transform 0.2s ease;
-}
-
-.shop-photo-frame.is-zoom img {
-  transform: scale(1.36);
 }
 
 .shop-gallery-stage.is-photo {
