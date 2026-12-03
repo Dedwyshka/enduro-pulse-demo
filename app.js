@@ -2175,6 +2175,7 @@
   function loadMotoGlossary() {
     if (!motoGlossaryPromise) {
       motoGlossaryPromise = getNewsJson("./assets/news-glossary.json").then((rules) => ({
+        titleOverrides: rules.titleOverrides || {},
         motorcycleContext: new RegExp(rules.motorcycleContext, "iu"),
         bicycleContext: new RegExp(rules.bicycleContext, "iu"),
         replacements: rules.replacements.map(([pattern, replacement]) => [new RegExp(pattern, "giu"), replacement])
@@ -2310,15 +2311,16 @@
       const date = new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(rawDate) ? rawDate : rawDate + "Z");
       if (!rawTitle || !Number.isFinite(+date)) return null;
 
-      const title = await translateFeedText(prepareMotoTranslation(rawTitle.slice(0, 260), rawTitle, glossary), source.language);
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(item.link));
+      const key = Array.from(new Uint8Array(digest).slice(0, 10), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      const id = "live_" + source.slug + "_" + key;
+      const title = glossary.titleOverrides[id] || await translateFeedText(prepareMotoTranslation(rawTitle.slice(0, 260), rawTitle, glossary), source.language);
       if (!CYRILLIC_RE.test(title)) throw new Error("Russian translation unavailable");
       const description = prepareMotoTranslation(feedText(item.description).slice(0, 300), rawTitle, glossary);
       const summary = await translateFeedText(description, source.language).catch(() => "");
       const cover = image || (await coversRequest).get(link);
-      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(item.link));
-      const key = Array.from(new Uint8Array(digest).slice(0, 10), (byte) => byte.toString(16).padStart(2, "0")).join("");
       return {
-        id: "live_" + source.slug + "_" + key,
+        id,
         title,
         image: cover,
         publishedIso: date.toISOString(),
@@ -2354,11 +2356,16 @@
     const existingByUrl = new Map(DATA.news.flatMap((item) => (item.sources || [])
       .map((source) => [feedUrl(source.url), item]).filter(([url]) => url)));
 
+    const snapshotRequest = getNewsJson(publishedNewsFeed || "./api/live-news", publishedNewsFeed ? 6500 : 30000).catch(() => null);
+    const glossary = publishedNewsFeed ? await loadMotoGlossary().catch(() => null) : null;
+
     function add(item) {
+      item.title = glossary?.titleOverrides[item.id] || item.title;
       const title = item.title.trim().toLowerCase();
       const urls = (item.sources || []).map((source) => feedUrl(source.url)).filter(Boolean);
       const existing = existingById.get(item.id) || urls.map((url) => existingByUrl.get(url)).find(Boolean);
       if (existing) {
+        if (glossary?.titleOverrides[existing.id]) existing.title = glossary.titleOverrides[existing.id];
         if (!getEntityImages(existing).length && getEntityImages(item).length) {
           existing.image = item.image;
           existing.images = item.images || [item.image];
@@ -2375,7 +2382,7 @@
     }
 
     try {
-      const { items } = await getNewsJson(publishedNewsFeed || "./api/live-news", publishedNewsFeed ? 6500 : 30000);
+      const { items } = (await snapshotRequest) || {};
       if (Array.isArray(items)) {
         snapshotAvailable = true;
         for (const [index, raw] of items.entries()) {

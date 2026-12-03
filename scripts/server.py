@@ -22,6 +22,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent
 ASSETS = (ROOT if (ROOT / "assets").is_dir() else ROOT.parent) / "assets"
 _NEWS_GLOSSARY = json.loads((ASSETS / "news-glossary.json").read_text(encoding="utf-8"))
+_NEWS_TITLE_OVERRIDES = _NEWS_GLOSSARY.get("titleOverrides", {})
 _MOTORCYCLE_CONTEXT = re.compile(_NEWS_GLOSSARY["motorcycleContext"], re.IGNORECASE)
 _BICYCLE_CONTEXT = re.compile(_NEWS_GLOSSARY["bicycleContext"], re.IGNORECASE)
 _MOTO_TERMS = [
@@ -512,7 +513,7 @@ def _parse_publisher_posts(feed_name: str, feed_url: str, category: str, categor
 def _build_localized_news_item(raw: dict) -> dict | None:
     headline = raw["title_raw"]
     language = {"ADV Pulse": "en", "Enduro.de": "de"}.get(raw["feed_name"])
-    title_ru = translate_to_ru(_prepare_moto_translation(headline, headline), language)
+    title_ru = _NEWS_TITLE_OVERRIDES.get(raw["id"]) or translate_to_ru(_prepare_moto_translation(headline, headline), language)
     if not _CYRILLIC_RE.search(title_ru):
         return None
 
@@ -670,6 +671,9 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             item["images"] = old["images"]
         by_id[item["id"]] = item
     items = sorted(by_id.values(), key=lambda item: item["publishedIso"], reverse=True)[:40]
+    for item in items:
+        if item["id"] in _NEWS_TITLE_OVERRIDES:
+            item["title"] = _NEWS_TITLE_OVERRIDES[item["id"]]
     if previous_feed:
         covers = {item["image"] for item in items if item.get("image")}
         with ThreadPoolExecutor(max_workers=8) as pool:

@@ -1,6 +1,9 @@
 {
   "motorcycleContext": "\\b(?:enduro(?:cross|gp)?|motocross|motokross|supercross|mx[\\s-]+academy|motorcycles?|motorr(?:ad|äder|aeder))\\b",
   "bicycleContext": "\\b(?:bicycles?|cycling|mountain[\\s-]?bikes?|mtb|bmx|e[\\s-]?bikes?|fahrr(?:ad|äder|aeder))\\b|велосипед",
+  "titleOverrides": {
+    "live_endurode_3220c4992f96afd3e3ce": "IGE Enduro 2027: семь этапов 3-часового эндуро"
+  },
   "replacements": [
     ["\\bKTM[-‐‑]Bikes\\b", "KTM-Motorräder"],
     ["\\bKTM[-‐‑]Bike\\b", "KTM-Motorrad"],
