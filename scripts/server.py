@@ -515,14 +515,17 @@ def _parse_publisher_posts(feed_name: str, feed_url: str, category: str, categor
 
 
 class _Enduro21Index(HTMLParser):
+    NEWS_SECTIONS = {"Latest News & Results", "Industry News"}
+
     def __init__(self):
         super().__init__()
         self.sections = 0
-        self.latest_section = 0
+        self.news_section = 0
         self.heading = None
         self.text = []
         self.card = None
-        self.div_depth = 0
+        self.card_tag = ""
+        self.card_depth = 0
         self.href = ""
         self.cards = []
 
@@ -533,16 +536,17 @@ class _Enduro21Index(HTMLParser):
         if tag in {"h2", "h3", "h4"} and self.sections:
             self.heading, self.text = tag, []
         if self.card is not None:
-            if tag == "div":
-                self.div_depth += 1
-            elif tag == "a":
+            if tag == self.card_tag:
+                self.card_depth += 1
+            if tag == "a" and self.card_tag == "div":
                 self.href = attrs.get("href") or ""
             elif tag == "time":
                 self.card["published"] = attrs.get("datetime") or ""
             elif tag == "img" and not self.card.get("photo"):
                 self.card["photo"] = attrs.get("src")
-        elif tag == "div" and self.latest_section and "group" in (attrs.get("class") or "").split():
-            self.card, self.div_depth, self.href = {}, 1, ""
+        elif tag in {"div", "a"} and self.news_section and "group" in (attrs.get("class") or "").split():
+            self.card, self.card_tag, self.card_depth = {}, tag, 1
+            self.href = (attrs.get("href") or "") if tag == "a" else ""
 
     def handle_data(self, data):
         if self.heading:
@@ -551,19 +555,19 @@ class _Enduro21Index(HTMLParser):
     def handle_endtag(self, tag):
         if tag == self.heading:
             heading = _WS_RE.sub(" ", "".join(self.text)).strip()
-            if self.card is not None and tag == "h4":
+            if self.card is not None and tag in {"h3", "h4"}:
                 self.card.update(title=heading, url=self.href)
-            elif heading == "Latest News & Results":
-                self.latest_section = self.sections
+            elif self.card is None and heading in self.NEWS_SECTIONS:
+                self.news_section = self.sections
             self.heading = None
-        if tag == "div" and self.card is not None:
-            self.div_depth -= 1
-            if not self.div_depth:
+        if tag == self.card_tag and self.card is not None:
+            self.card_depth -= 1
+            if not self.card_depth:
                 self.cards.append(self.card)
                 self.card = None
         if tag == "section":
-            if self.latest_section == self.sections:
-                self.latest_section = 0
+            if self.news_section == self.sections:
+                self.news_section = 0
             self.sections = max(self.sections - 1, 0)
 
 
@@ -603,7 +607,7 @@ def _parse_enduro21_index(markup: str, url: str, feed_name: str, category: str, 
             "img_candidates": [image] if image else [],
         })
     if not items:
-        raise ValueError("Раздел последних новостей Enduro21 пуст или изменил разметку.")
+        raise ValueError("Новостные разделы Enduro21 пусты или изменили разметку.")
     return sorted(items.values(), key=lambda item: item["pub_raw"], reverse=True)[:8]
 
 

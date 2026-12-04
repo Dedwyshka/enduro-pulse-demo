@@ -41,6 +41,28 @@ class NewsSourcesTest(unittest.TestCase):
         self.assertEqual(results[0]["title_raw"], "Honda Test")
         self.assertEqual(results[0]["desc_text"], "Trail test.")
 
+    def test_enduro21_merges_industry_news_by_date_and_url(self):
+        path = "/en/news/x-grip-signs-up-manuel-lettenbichler-and-billy-bolt"
+        title = "X-GRIP signs up Manuel Lettenbichler and Billy Bolt"
+        industry_card = f'''
+            <article><a class="group flex" href="{path}?ref=industry">
+              <div><img src="/en/img/x-grip.jpg"></div>
+              <div><time datetime="2026-12-04T10:45:00+00:00">15m</time>
+              <h3>{title}</h3></div>
+            </a></article>'''
+        page = f'''
+            <section><h2>Latest News &amp; Results</h2>
+              <div class="group"><time datetime="2026-12-03T15:52:00+00:00">1d</time>
+              <a href="/en/news/older"><h4>Older story</h4></a></div>
+            </section>
+            <section><h2>Industry News</h2>{industry_card}{industry_card}</section>
+            <section><h2>Most Popular</h2>{industry_card.replace(path, '/en/news/popular')}</section>'''
+        results = server._parse_enduro21_index(page, "https://enduro21.com/en", "Enduro21", "new_bikes", "Новые байки")
+        self.assertEqual([item["title_raw"] for item in results], [title, "Older story"])
+        self.assertEqual(results[0]["link"], "https://enduro21.com" + path)
+        self.assertEqual(results[0]["pub_raw"], "2026-12-04T10:45:00+00:00")
+        self.assertEqual(results[0]["img_candidates"], ["https://enduro21.com/en/img/x-grip.jpg"])
+
 
 if __name__ == "__main__":
     unittest.main()
