@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from functools import partial
+from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
@@ -31,7 +32,7 @@ _MOTO_TERMS = [
 ]
 
 LIVE_NEWS_FEEDS = (
-    ("Enduro21", "https://enduro21.com/en/rss", "new_bikes", "Новые байки"),
+    ("Enduro21", "https://enduro21.com/en", "new_bikes", "Новые байки"),
     ("ADV Pulse", "https://www.advpulse.com/category/adv-news/feed/", "adv_tour", "Турэндуро"),
     ("Dirt Bike Magazine", "https://dirtbikemagazine.com/feed/", "new_bikes", "Новые байки"),
     ("Enduro.de", "https://www.enduro.de/feed/", "tournaments", "Турниры"),
@@ -42,11 +43,13 @@ RSS_BRIDGE_FEEDS = {"https://www.advpulse.com/category/adv-news/feed/", "https:/
 PUBLISHER_POSTS = {
     "Enduro.de": "https://www.enduro.de/wp-json/wp/v2/posts",
     "ADV Pulse": "https://www.advpulse.com/?rest_route=/wp/v2/posts",
+    "Dirt Bike Magazine": "https://dirtbikemagazine.com/wp-json/wp/v2/posts",
 }
 LIVE_NEWS_CACHE_TTL_SEC = 600
 IMG_CACHE_TTL_SEC = 3600
 IMG_CACHE_MAX_ITEMS = 200
 MIN_IMAGE_BYTES = 5120
+NEWS_CLIENT_UA = "EnduroPulse/1.0"
 BROWSER_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
@@ -478,7 +481,8 @@ def _parse_publisher_posts(feed_name: str, feed_url: str, category: str, categor
     endpoint = PUBLISHER_POSTS[feed_name]
     query = "per_page=8&_fields=date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url"
     endpoint += ("&" if "?" in endpoint else "?") + query
-    with urllib.request.urlopen(urllib.request.Request(endpoint, headers={"User-Agent": BROWSER_UA}), timeout=8) as response:
+    agent = NEWS_CLIENT_UA if feed_name == "Dirt Bike Magazine" else BROWSER_UA
+    with urllib.request.urlopen(urllib.request.Request(endpoint, headers={"User-Agent": agent, "Accept": "application/json"}), timeout=8) as response:
         posts = json.load(response)
     if not isinstance(posts, list):
         raise ValueError("Некорректный ответ API издателя.")
@@ -510,9 +514,109 @@ def _parse_publisher_posts(feed_name: str, feed_url: str, category: str, categor
     return items
 
 
+class _Enduro21Index(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.sections = 0
+        self.latest_section = 0
+        self.heading = None
+        self.text = []
+        self.card = None
+        self.div_depth = 0
+        self.href = ""
+        self.cards = []
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if tag == "section":
+            self.sections += 1
+        if tag in {"h2", "h3", "h4"} and self.sections:
+            self.heading, self.text = tag, []
+        if self.card is not None:
+            if tag == "div":
+                self.div_depth += 1
+            elif tag == "a":
+                self.href = attrs.get("href") or ""
+            elif tag == "time":
+                self.card["published"] = attrs.get("datetime") or ""
+            elif tag == "img" and not self.card.get("photo"):
+                self.card["photo"] = attrs.get("src")
+        elif tag == "div" and self.latest_section and "group" in (attrs.get("class") or "").split():
+            self.card, self.div_depth, self.href = {}, 1, ""
+
+    def handle_data(self, data):
+        if self.heading:
+            self.text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == self.heading:
+            heading = _WS_RE.sub(" ", "".join(self.text)).strip()
+            if self.card is not None and tag == "h4":
+                self.card.update(title=heading, url=self.href)
+            elif heading == "Latest News & Results":
+                self.latest_section = self.sections
+            self.heading = None
+        if tag == "div" and self.card is not None:
+            self.div_depth -= 1
+            if not self.div_depth:
+                self.cards.append(self.card)
+                self.card = None
+        if tag == "section":
+            if self.latest_section == self.sections:
+                self.latest_section = 0
+            self.sections = max(self.sections - 1, 0)
+
+
+def _parse_enduro21_index(markup: str, url: str, feed_name: str, category: str, category_label: str) -> list[dict]:
+    page = _Enduro21Index()
+    page.feed(markup)
+    items = {}
+    for card in page.cards:
+        title, path, published = (card.get(field) for field in ("title", "url", "published"))
+        if not title or not path or not published:
+            continue
+        parsed = urlsplit(urljoin(url, path))
+        if (
+            parsed.scheme != "https"
+            or parsed.netloc != urlsplit(url).netloc
+            or not re.fullmatch(r"/en/(?:news|bikes|features|racing|gear|videos)/[^/]+/?", parsed.path)
+        ):
+            continue
+        try:
+            date = datetime.fromisoformat(published)
+        except ValueError:
+            continue
+        if date.tzinfo is None:
+            continue
+        link = parsed._replace(query="", fragment="").geturl()
+        image = _normalize_image_url(card.get("photo"), link)
+        key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
+        items.setdefault(link, {
+            "id": f"live_enduro21_{key}",
+            "feed_name": feed_name,
+            "category": category,
+            "category_label": category_label,
+            "title_raw": title,
+            "link": link,
+            "pub_raw": date.astimezone(timezone.utc).isoformat(),
+            "desc_text": "",
+            "img_candidates": [image] if image else [],
+        })
+    if not items:
+        raise ValueError("Раздел последних новостей Enduro21 пуст или изменил разметку.")
+    return sorted(items.values(), key=lambda item: item["pub_raw"], reverse=True)[:8]
+
+
+def _load_enduro21(feed_name: str, feed_url: str, category: str, category_label: str) -> list[dict]:
+    req = urllib.request.Request(feed_url, headers={"User-Agent": NEWS_CLIENT_UA})
+    with urllib.request.urlopen(req, timeout=8) as response:
+        markup = response.read(2_000_000).decode("utf-8", errors="replace")
+    return _parse_enduro21_index(markup, feed_url, feed_name, category, category_label)
+
+
 def _build_localized_news_item(raw: dict) -> dict | None:
     headline = raw["title_raw"]
-    language = {"ADV Pulse": "en", "Enduro.de": "de"}.get(raw["feed_name"])
+    language = {"ADV Pulse": "en", "Dirt Bike Magazine": "en", "Enduro21": "en", "Enduro.de": "de"}.get(raw["feed_name"])
     title_ru = _NEWS_TITLE_OVERRIDES.get(raw["id"]) or translate_to_ru(_prepare_moto_translation(headline, headline), language)
     if not _CYRILLIC_RE.search(title_ru):
         return None
@@ -564,6 +668,10 @@ def fetch_live_news(force: bool = False, *, skip_ids: set[str] | None = None) ->
 
     def _load_feed(feed_tuple):
         try:
+            if feed_tuple[0] == "Enduro21":
+                items = _load_enduro21(*feed_tuple)
+                print(f"Сайт Enduro21: {len(items)} материалов", flush=True)
+                return items
             if feed_tuple[0] in PUBLISHER_POSTS:
                 try:
                     items = _parse_publisher_posts(*feed_tuple)

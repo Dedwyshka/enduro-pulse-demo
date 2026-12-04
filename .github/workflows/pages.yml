@@ -27,6 +27,7 @@ jobs:
           python-version: "3.12"
       - name: Build site and collect Russian-language news
         run: |
+          python -B -m unittest discover -s scripts -p test_news_sources.py
           mkdir public
           cp -r index.html styles.css app.js data.js assets public/
           python scripts/server.py --export-news public/assets/live-news.json --previous-feed https://dedwyshka.github.io/enduro-pulse-demo/assets/live-news.json
