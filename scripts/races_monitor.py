@@ -935,11 +935,23 @@ def fetch_tg_raceenduro(today: date) -> list[dict] | None:
     return parse_raceenduro_posts(parse_telegram_posts(html_text, "raceenduro"), today)
 
 
+_VSEENDURO_EVENT_RE = re.compile(
+    r"(?:гонк[аиуе]|прохват|кантри[\s-]?кросс|суперэндуро|эндуро[\s-]?спринт|соревнован|кубок|чемпионат|заезд|тренировк)",
+    re.I,
+)
+_VSEENDURO_NON_EVENT_RE = re.compile(
+    r"(?:фильм|обзор[аы]?|видео|ролик|подкаст|интервью|рубрик|рецепт|смотрел\s+обзор|готовят\s+революц|factory\s+edition|вредн)",
+    re.I,
+)
+
+
 def parse_vseenduro_feed(posts: list[dict]) -> list[dict]:
     feed: list[dict] = []
     for post in reversed(posts):
         text = (post.get("text") or "").strip()
-        if len(text) < 25 or _VSEENDURO_AD_RE.search(text):
+        if len(text) < 25 or _VSEENDURO_AD_RE.search(text) or _VSEENDURO_NON_EVENT_RE.search(text):
+            continue
+        if not _VSEENDURO_EVENT_RE.search(text):
             continue
         lines = [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("http")]
         if not lines:

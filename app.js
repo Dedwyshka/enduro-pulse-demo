@@ -7376,42 +7376,6 @@
     };
   }
 
-  function mapLocalFeedPostToEvent(post, existingById) {
-    const prev = existingById.get(post.id);
-    const dt = parseIsoDateParts(post.publishedAt);
-    const text = `${post.title || ""} ${post.summary || ""}`;
-    const isTraining = /тренир|школ|тренер|урок|навык/i.test(text);
-    const lvl = detectLiveEventLevel([], "", text);
-    const img = post.image ? String(post.image) : "";
-    return {
-      id: post.id,
-      image: img,
-      images: img ? [img] : [],
-      day: dt.day,
-      month: dt.month,
-      title: post.title || "Локальный выезд МО",
-      type: isTraining ? "Тренировка МО" : "Прохват МО",
-      level: lvl.level,
-      levelLabel: lvl.label,
-      location: post.area || "Москва и МО",
-      sourceName: post.sourceLabel || "Локальный канал",
-      url: post.url || "https://t.me/vseenduro",
-      motif: "trail",
-      accent: "#22C55E",
-      rating: prev ? prev.rating : 0,
-      reviewsCount: prev ? prev.reviewsCount : 0,
-      details: {
-        description: post.summary || post.title || "Свежий анонс из локального эндуро-сообщества МСК и МО.",
-        route: post.area || "Москва и Московская область",
-        requirements: "Подробности и запись — в источнике канала.",
-        schedule: post.publishedAt ? `Опубликовано: ${post.publishedAt.slice(0, 10)}` : "Актуально",
-        cost: "Уточняйте в источнике",
-        meetingPoint: post.area || "Москва и МО"
-      },
-      reviews: prev && Array.isArray(prev.reviews) ? prev.reviews : []
-    };
-  }
-
   function mapLocalDirectoryToChannel(entry) {
     const platformMap = { telegram: "Telegram", vk: "VK", site: "Web" };
     const platform = platformMap[String(entry.platform || "").toLowerCase()] || "Web";
@@ -7446,19 +7410,13 @@
       });
     }
 
-    if (localsPayload && Array.isArray(localsPayload.feed)) {
-      localsPayload.feed.forEach((post) => {
-        if (!post || !post.id || post.source !== "vseenduro") return;
-        if (seenEventIds.has(post.id)) return;
-        seenEventIds.add(post.id);
-        nextEvents.push(mapLocalFeedPostToEvent(post, existingById));
-      });
-    }
-
     if (nextEvents.length > 0) {
-      // Сохраняем мировые турниры из базового каталога, чтобы фильтр "Турнир Мир" не был пустым
+      // Сохраняем родные прохваты/тренировки МО и мировые турниры из data.js (никаких блог-постов и фильмов)
       BASE_EVENTS_SNAPSHOT.forEach((ev) => {
-        if (ev.type === "Турнир Мир" && !seenEventIds.has(ev.id)) {
+        if (
+          (ev.type === "Прохват МО" || ev.type === "Тренировка МО" || ev.type === "Турнир Мир") &&
+          !seenEventIds.has(ev.id)
+        ) {
           seenEventIds.add(ev.id);
           nextEvents.push(existingById.get(ev.id) || ev);
         }

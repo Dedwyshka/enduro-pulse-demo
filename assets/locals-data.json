@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-05T17:48:12Z",
-  "buildRunId": "local-live-sync",
+  "checkedAt": "2026-12-05T20:12:07Z",
+  "buildRunId": null,
   "directory": [
     {
       "id": "loc-endurorussia",
@@ -416,100 +416,12 @@
       "id": "local-ec-1283",
       "source": "enduro-club",
       "sourceLabel": "Enduro Club",
-      "publishedAt": "2026-12-05T17:48:12Z",
+      "publishedAt": "2026-12-05T20:12:07Z",
       "title": "Гонка снежный переполох в честь ДР клуба Эндуро ОпаНа (2026-12-12)",
       "summary": "Приглашаю на «Снежный переполох» 🎄🏍️ — вместе отмечаем день рождения клуба «Эндуро ОпаНа»!📅 12 декабря. Регистрация — в 9:30.🏁 Классы и формат:Хобби. Тайм-бар: 2 ч 30 мин. Максимум — 3 круга.Лайт. Тайм-бар: 1 ч 30 мин. Максимум — 2 круга.Питбайки. Максимум — 3 круга по 7 км.🛣 Трасса: кантрикросс…",
       "url": "https://enduro-club.ru/1283",
       "area": "г.Егорьевск д.Кукшево",
       "image": "./assets/live-races/ec-1283-b017cde4a2.webp"
-    },
-    {
-      "id": "tg-vseenduro-4678",
-      "source": "vseenduro",
-      "sourceLabel": "@vseenduro",
-      "publishedAt": "2026-12-04T16:43:50Z",
-      "title": "Назад дороги нет ! Пора возвращаться",
-      "summary": "Назад дороги нет ! Пора возвращаться",
-      "url": "https://t.me/vseenduro/4678",
-      "area": "Москва и МО",
-      "image": "./assets/live-races/tg-vseenduro-4678-c3ace6f772.jpg"
-    },
-    {
-      "id": "tg-vseenduro-4677",
-      "source": "vseenduro",
-      "sourceLabel": "@vseenduro",
-      "publishedAt": "2026-12-04T07:14:24Z",
-      "title": "Навыки мотокросса вредны в эндуро !",
-      "summary": "Согласны ? Продолжаем рубрику вопрос тренеру . Владислав Лужин @luzhinvl , тренер Ерино родео из новой Москвы .",
-      "url": "https://t.me/vseenduro/4677",
-      "area": "Новая Москва / МО",
-      "image": "./assets/live-races/tg-vseenduro-4677-0d4d7c8f58.jpg"
-    },
-    {
-      "id": "tg-vseenduro-4675",
-      "source": "vseenduro",
-      "sourceLabel": "@vseenduro",
-      "publishedAt": "2026-12-02T14:19:56Z",
-      "title": "Как обещал , фильм 🍿 о поездке в Краснодарский край , Небуг .",
-      "summary": "Открыл для себя новую эндуро локацию , Небуг ! 👍🏻 Тур Ерино родео - это живописные треки , рекордное количество гидов , команда , гонка на действующих хард эндуро треках и результаты в приложении Еnduro.Family.",
-      "url": "https://t.me/vseenduro/4675",
-      "area": "Новая Москва / МО",
-      "image": "./assets/live-races/tg-vseenduro-4675-9eb867d526.jpg"
-    },
-    {
-      "id": "tg-vseenduro-4674",
-      "source": "vseenduro",
-      "sourceLabel": "@vseenduro",
-      "publishedAt": "2026-12-02T11:37:46Z",
-      "title": "Эндуристы так не умеют ;)?",
-      "summary": "Эндуристы так не умеют ;)?",
-      "url": "https://t.me/vseenduro/4674",
-      "area": "Москва и МО",
-      "image": "./assets/live-races/tg-vseenduro-4674-8d3a63af31.jpg"
-    },
-    {
-      "id": "tg-vseenduro-4673",
-      "source": "vseenduro",
-      "sourceLabel": "@vseenduro",
-      "publishedAt": "2026-12-02T07:30:29Z",
-      "title": "Вчера смотрел обзоры 250 KTM",
-      "summary": "Вчера смотрел обзоры 250 KTM",
-      "url": "https://t.me/vseenduro/4673",
-      "area": "Москва и МО",
-      "image": "./assets/live-races/tg-vseenduro-4673-e2a928a651.jpg"
-    },
-    {
-      "id": "tg-vseenduro-4672",
-      "source": "vseenduro",
-      "sourceLabel": "@vseenduro",
-      "publishedAt": "2026-11-28T18:30:54Z",
-      "title": "Рецепт езды по снегу :",
-      "summary": "- Петрошина ( если нет , летняя тоже пойдёт 🤣 ) - Варежки на руль - Стельки грелки в мотоботы - Термо белье зимние - Друзья и хорошее настроение ☺️ Всем рекомендую , не унывать - газовать !",
-      "url": "https://t.me/vseenduro/4672",
-      "area": "Москва и МО",
-      "image": "./assets/live-races/tg-vseenduro-4672-13cc997b16.jpg"
-    },
-    {
-      "id": "tg-vseenduro-4669",
-      "source": "vseenduro",
-      "sourceLabel": "@vseenduro",
-      "publishedAt": "2026-11-26T17:53:02Z",
-      "title": "Скоро ! Противостояние двух философий мирового эндуро.",
-      "summary": "Скоро ! Противостояние двух философий мирового эндуро.",
-      "url": "https://t.me/vseenduro/4669",
-      "area": "Москва и МО",
-      "image": "./assets/live-races/tg-vseenduro-4669-576682da5e.jpg"
-    },
-    {
-      "id": "tg-vseenduro-4668",
-      "source": "vseenduro",
-      "sourceLabel": "@vseenduro",
-      "publishedAt": "2026-11-26T13:06:25Z",
-      "title": "Тренер Ерино Родео и технологии .",
-      "summary": "Приложение Enduro Family это : Запись трека в фоне. Автопауза и раздельные таймеры. Интеграция с часами. В ыезд в один тап. Учёт любой техники- Квадр, снегоход . Расчёт моточасов из поездок - рассчитает по треку .…",
-      "url": "https://t.me/vseenduro/4668",
-      "area": "Новая Москва / МО",
-      "image": "./assets/live-races/tg-vseenduro-4668-0879ef9b48.jpg"
     },
     {
       "id": "tg-vseenduro-4667",
@@ -521,39 +433,6 @@
       "url": "https://t.me/vseenduro/4667",
       "area": "Москва и МО",
       "image": "./assets/live-races/tg-vseenduro-4667-b6a6ca6c32.jpg"
-    },
-    {
-      "id": "tg-vseenduro-4666",
-      "source": "vseenduro",
-      "sourceLabel": "@vseenduro",
-      "publishedAt": "2026-11-23T08:13:01Z",
-      "title": "🔥 KTM 250 SX-F FACTORY EDITION 2027 — ПОХОЖЕ, Я НАШЁЛ ЗАМЕНУ СВОЕЙ YAMAHA 250!",
-      "summary": "KTM представила новую 250 SX-F Factory Edition 2027. И это не очередной рестайлинг с наклейками Red Bull, а серьёзно переработанный мотоцикл с новым двигателем, рамой и подвеской. Самое интересное — KTM заявляет о…",
-      "url": "https://t.me/vseenduro/4666",
-      "area": "Москва и МО",
-      "image": "./assets/live-races/tg-vseenduro-4666-038e1c44d5.jpg"
-    },
-    {
-      "id": "tg-vseenduro-4665",
-      "source": "vseenduro",
-      "sourceLabel": "@vseenduro",
-      "publishedAt": "2026-11-22T11:07:48Z",
-      "title": "🔥 KTM И WP ГОТОВЯТ РЕВОЛЮЦИЮ В ЭНДУРО!",
-      "summary": "На выставке EICMA представили новую электронную подвеску для внедорожных мотоциклов, которая самостоятельно регулирует сжатие и отбой прямо во время езды. ⚡️ Что умеет система? ▪️ Адаптируется к прыжкам, корням, камням…",
-      "url": "https://t.me/vseenduro/4665",
-      "area": "Москва и МО",
-      "image": "./assets/live-races/tg-vseenduro-4665-59e2cb06c3.jpg"
-    },
-    {
-      "id": "tg-vseenduro-4664",
-      "source": "vseenduro",
-      "sourceLabel": "@vseenduro",
-      "publishedAt": "2026-11-22T09:32:39Z",
-      "title": "Хард эндуро гонка под названием",
-      "summary": "Эндуро лабиринт, в Ярославской области полностью отвечает своему названию , был и ХАРД и ЛАБИРИНТ . Организаторы постарались от души ! 🙏🏻 Хард в классе золото - Очень удивил ! 😳 Уровень препятствий подъемов СТЕНОК…",
-      "url": "https://t.me/vseenduro/4664",
-      "area": "Москва и МО",
-      "image": "./assets/live-races/tg-vseenduro-4664-121dfc362b.jpg"
     },
     {
       "id": "local-ec-1275",

@@ -204,6 +204,12 @@ class RacesMonitorTest(unittest.TestCase):
           </div>
         </div>
         <div class="tgme_widget_message_wrap">
+          <div data-post="vseenduro/4675">
+            <div class="tgme_widget_message_text">Как обещал, фильм о поездке в Краснодарский край, Небуг.</div>
+            <time datetime="2026-12-03T15:52:52+00:00"></time>
+          </div>
+        </div>
+        <div class="tgme_widget_message_wrap">
           <div data-post="vseenduro/4676">
             <div class="tgme_widget_message_text"></div>
             <time datetime="2026-12-03T15:52:52+00:00"></time>
@@ -212,7 +218,7 @@ class RacesMonitorTest(unittest.TestCase):
         <div class="tgme_widget_message_wrap">
           <div data-post="vseenduro/4677">
             <a class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn.example/erino.jpg')"></a>
-            <div class="tgme_widget_message_text">Навыки мотокросса в эндуро!<br/>Владислав Лужин, тренер Ерино родео из новой Москвы.</div>
+            <div class="tgme_widget_message_text">Зимний кантри-кросс и тренировка в Ерино Родео, Новая Москва — запись открыта!</div>
             <time datetime="2026-12-04T07:14:24+00:00"></time>
           </div>
         </div>
