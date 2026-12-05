@@ -35,6 +35,18 @@ class ShopMonitorTest(unittest.TestCase):
         self.assertEqual(read_product(page, URL + "?oid=2"), (200, False))
         self.assertEqual(read_product(page, URL + "?oid=3"), (None, None))
 
+    def test_moto85_matches_sizes_sharing_one_card_url(self):
+        url = "https://moto85.ru/catalog/motoboty/boots/"
+        page = f'''<script type="application/ld+json">{{"@type":"Product","url":"{url}",
+          "offers":{{"@type":"AggregateOffer","offers":[
+            {{"@type":"Offer","url":"{url}","sku":"42","price":100,"availability":"InStock"}},
+            {{"@type":"Offer","url":"{url}","sku":"43","price":200,"availability":"OutOfStock"}},
+            {{"@type":"Offer","url":"/catalog/other/","sku":"43","price":300,"availability":"InStock"}}
+          ]}}}}</script>'''
+        self.assertEqual(read_product(page, url, "42"), (100, True))
+        self.assertEqual(read_product(page, url, "43"), (200, False))
+        self.assertEqual(read_product(page, url, "44"), (None, None))
+
     def test_rolling_moto_uses_only_the_exact_offer_in_main_card(self):
         url = "https://www.rollingmoto.ru/product/boots_23/?oid=2"
         page = '''<div class="product-info" id="bx_12_23">
@@ -136,6 +148,29 @@ class ShopMonitorTest(unittest.TestCase):
             refresh(source, previous, now)
         self.assertEqual(next(catalog_offers(source))[1]["price"], 10000)
         self.assertEqual(source["products"][0]["images"], [URL + "/full.jpg"])
+
+    def test_large_store_is_checked_in_oldest_first_batches(self):
+        urls = [f"{URL}/{index}" for index in range(14)]
+        baseline = {"products": [{
+            "id": "boots", "images": [],
+            "variants": [{"label": "42", "offers": [
+                {"store": "Shop", "url": url, "price": 10000, "oldPrice": None, "inStock": True}
+                for url in urls
+            ]}],
+        }]}
+        now = datetime.fromisoformat(NOW)
+        first = deepcopy(baseline)
+        with patch("shop_monitor.check_offer", return_value=(9400, True, [])) as check:
+            refresh(first, baseline, now)
+        first_batch = {call.args[0] for call in check.call_args_list}
+        self.assertLess(len(first_batch), len(urls))
+        self.assertEqual(first["monitor"]["total"], len(first_batch))
+
+        second = deepcopy(baseline)
+        with patch("shop_monitor.check_offer", return_value=(9400, True, [])) as check:
+            refresh(second, first, now + timedelta(minutes=20))
+        self.assertEqual({call.args[0] for call in check.call_args_list}, set(urls) - first_batch)
+        self.assertTrue(all(offer["price"] == 9400 for _, offer in catalog_offers(second)))
 
 
 if __name__ == "__main__":

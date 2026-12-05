@@ -16,6 +16,7 @@ PREFIX = "window.ENDURO_SHOP_CATALOG = "
 TIMEOUT = 8
 PAGE_LIMIT = 4_000_000
 INTERVAL = timedelta(hours=2)
+MAX_OFFERS_PER_STORE = 12
 RUB = {"", "RUB", "RUR", "₽"}
 TEXT_FIELDS = {
     "lkmoto.ru": {"product-price", "journal-stock"},
@@ -309,11 +310,15 @@ def read_product(html, url, label=None, *, page=None):
             if len(offer) == 1 and isinstance(reference, str):
                 offer = references.get(reference, offer)
             if schema_type(offer, "AggregateOffer"):
-                if host == "moto85.ru" and variant and canonical_match and label:
+                if host == "moto85.ru" and label and (canonical_match or product in matching):
                     offers.extend(
                         inner for inner in (offer.get("offers") or [])
                         if isinstance(inner, dict) and str(inner.get("sku")).casefold() == label.casefold()
-                        and product_url(urljoin(url, str(inner.get("url"))))[:2] == product_url(url)[:2]
+                        and (
+                            exact_url(inner.get("url"), url)
+                            or (variant and canonical_match
+                                and product_url(urljoin(url, str(inner.get("url"))))[:2] == product_url(url)[:2])
+                        )
                     )
                 if host == "bikeland.ru" and not variant and exact_url(offer.get("url"), url):
                     low = price_value(offer.get("lowPrice"), offer.get("priceCurrency"))
@@ -422,19 +427,30 @@ def refresh(catalog, previous, now, force=False):
     saved_photos = {product["id"]: product.get("images", []) for product in previous["products"]}
     new_photos = defaultdict(list)
     offers_by_host = defaultdict(dict)
-    known_keys = set()
     for key, offer in catalog_offers(catalog):
         url = offer["url"]
-        known_keys.add(key)
         previous_offer = saved_offers.get(key, {})
         keep_latest(offer, previous_offer)
         offers_by_host[product_url(url)[0]].setdefault((url, key[1]), []).append((key[0], offer))
-    if saved and not force and known_keys == saved_offers.keys():
-        if now - datetime.fromisoformat(saved["checkedAt"]) < INTERVAL:
-            for product in catalog["products"]:
-                keep_gallery(product, saved_photos.get(product["id"], []))
+
+    due_before = (now - INTERVAL).isoformat(timespec="seconds")
+
+    def oldest_attempt(matching_offers):
+        return min(offer.get("lastAttemptedAt", "") for _, offer in matching_offers)
+
+    stores_to_check = []
+    for urls in offers_by_host.values():
+        ordered = sorted(urls.items(), key=lambda item: oldest_attempt(item[1]))
+        due = [(key, offers) for key, offers in ordered if force or oldest_attempt(offers) <= due_before]
+        if due:
+            stores_to_check.append(dict(due[:MAX_OFFERS_PER_STORE]))
+
+    if not stores_to_check:
+        for product in catalog["products"]:
+            keep_gallery(product, saved_photos.get(product["id"], []))
+        if saved:
             catalog["monitor"] = saved
-            return
+        return
 
     def check_store(urls):
         return {key: check_offer(*key) for key in urls}
@@ -442,7 +458,7 @@ def refresh(catalog, previous, now, force=False):
     timestamp = now.isoformat(timespec="seconds")
     prices = stocks = total = 0
     with ThreadPoolExecutor(max_workers=8) as pool:
-        for urls, observed in zip(offers_by_host.values(), pool.map(check_store, offers_by_host.values())):
+        for urls, observed in zip(stores_to_check, pool.map(check_store, stores_to_check)):
             for url, matching_offers in urls.items():
                 price, stock, photos = observed[url]
                 for product_id, offer in matching_offers:

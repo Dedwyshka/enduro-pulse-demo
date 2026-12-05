@@ -17,6 +17,7 @@
     DATA.products = verifiedCatalog.products.concat(archived);
   }
   const shopCatalogProducts = DATA.products.filter((product) => !product.archived);
+  const SHOP_PAGE_SIZE = 24;
   const shopMonitor = verifiedCatalog?.monitor;
   const shopMonitorDate = new Intl.DateTimeFormat("ru-RU", {
     dateStyle: "short", timeStyle: "short", timeZone: "Europe/Moscow",
@@ -120,6 +121,7 @@
     selectedFromMap: false,
     shopsMode: "catalog", // "catalog" | "wishlist"
     shopsSelectedId: null,
+    shopVisibleCounts: new Map(),
     shopsFilter: {
       category: "all",
       subcategory: "all",
@@ -3566,6 +3568,7 @@
       .map((cat) => {
         const items = filteredProducts.filter((p) => p.category === cat.id);
         if (items.length === 0) return "";
+        const limit = state.shopVisibleCounts.get(`${cat.id}:${activeSubcat}`) || SHOP_PAGE_SIZE;
         return `
           <section class="shop-cat-section" data-shop-section="${esc(cat.id)}">
             <div class="shop-cat-head">
@@ -3573,7 +3576,7 @@
               <span class="pill pill-neutral mono">${items.length}</span>
             </div>
             <div class="shop-cat-grid">
-              ${items
+              ${items.slice(0, limit)
                 .map((p) => {
                   const minPrice = getProductMinInStock(p);
                   const offers = p.variants.flatMap((variant) => variant.offers);
@@ -3616,6 +3619,7 @@
                 })
                 .join("")}
             </div>
+            ${items.length > limit ? `<button class="btn btn-sm shop-more-btn" type="button" data-shop-show-more="${esc(cat.id)}">Показать ещё ${Math.min(SHOP_PAGE_SIZE, items.length - limit)}</button>` : ""}
           </section>
         `;
       })
@@ -3626,7 +3630,7 @@
         <div>
           <h1>Мотомагазины — сравнение цен</h1>
           <p class="section-sub">${shopMonitor
-            ? `Автопроверка ${shopMonitorDate.format(new Date(shopMonitor.checkedAt))} МСК · Цены подтверждены у ${shopMonitor.prices} из ${shopMonitor.total} предложений, наличие у ${shopMonitor.stocks}`
+            ? `Автопроверка ${shopMonitorDate.format(new Date(shopMonitor.checkedAt))} МСК · Из ${shopMonitor.total} проверенных предложений цены подтверждены у ${shopMonitor.prices}, наличие у ${shopMonitor.stocks}`
             : verifiedCatalog ? `Цены и наличие сверены с витринами магазинов ${new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeZone: "UTC" }).format(new Date(verifiedCatalog.checkedOn + "T00:00:00Z"))}` : "Сравнение цен по размерам, список желаемого и отзывы покупателей."}</p>
         </div>
         <div class="chips-row" style="margin-bottom:0;">
@@ -6156,6 +6160,18 @@
       } else {
         renderActiveView();
       }
+      return;
+    }
+
+    const shopMoreBtn = e.target.closest("[data-shop-show-more]");
+    if (shopMoreBtn) {
+      const category = shopMoreBtn.dataset.shopShowMore;
+      const group = `${category}:${state.shopsFilter.subcategory || "all"}`;
+      const previous = state.shopVisibleCounts.get(group) || SHOP_PAGE_SIZE;
+      state.shopVisibleCounts.set(group, previous + SHOP_PAGE_SIZE);
+      renderActiveView();
+      const section = viewRoot.querySelector(`[data-shop-section="${CSS.escape(category)}"]`);
+      section?.querySelectorAll("[data-select-product]")[previous]?.focus({ preventScroll: true });
       return;
     }
 

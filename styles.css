@@ -2925,6 +2925,10 @@ tr:last-child td {
   font-weight: 800;
 }
 
+.shop-more-btn {
+  align-self: flex-start;
+}
+
 .shop-cat-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

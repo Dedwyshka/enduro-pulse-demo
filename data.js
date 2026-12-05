@@ -2704,6 +2704,34 @@ window.ENDURO_DATA = {
       {
         "id": "rainwear",
         "label": "Дождевики"
+      },
+      {
+        "id": "base_layers",
+        "label": "Подшлемники и балаклавы"
+      },
+      {
+        "id": "goggle_parts",
+        "label": "Линзы и плёнки для очков"
+      },
+      {
+        "id": "helmet_parts",
+        "label": "Визоры и детали шлемов"
+      },
+      {
+        "id": "hydration",
+        "label": "Гидропаки и моторюкзаки"
+      },
+      {
+        "id": "socks",
+        "label": "Мотоноски и чулки"
+      },
+      {
+        "id": "suits",
+        "label": "Мотокомбинезоны"
+      },
+      {
+        "id": "boot_parts",
+        "label": "Комплектующие для мотобот"
       }
     ],
     "parts": [
@@ -2738,6 +2766,18 @@ window.ENDURO_DATA = {
       {
         "id": "wheels",
         "label": "Колёса и ступицы"
+      },
+      {
+        "id": "clutch",
+        "label": "Сцепление и коробка передач"
+      },
+      {
+        "id": "cooling",
+        "label": "Система охлаждения"
+      },
+      {
+        "id": "fasteners",
+        "label": "Крепёж"
       }
     ],
     "consumables": [
@@ -2794,6 +2834,58 @@ window.ENDURO_DATA = {
       {
         "id": "tools_mounts",
         "label": "Инструмент и крепления"
+      },
+      {
+        "id": "covers",
+        "label": "Чехлы для мотоцикла"
+      },
+      {
+        "id": "locks",
+        "label": "Замки и противоугонные тросы"
+      }
+    ],
+    "bike_protection": [
+      {
+        "id": "body_guards",
+        "label": "Защита двигателя и рамы"
+      },
+      {
+        "id": "hand_guards",
+        "label": "Защита рук"
+      },
+      {
+        "id": "part_guards",
+        "label": "Защита узлов мотоцикла"
+      }
+    ],
+    "chemistry": [
+      {
+        "id": "chemistry",
+        "label": "Очистители и средства ухода"
+      },
+      {
+        "id": "lubricants",
+        "label": "Смазки"
+      }
+    ],
+    "drivetrain": [
+      {
+        "id": "sprockets",
+        "label": "Звёзды"
+      }
+    ],
+    "tires": [
+      {
+        "id": "mousse",
+        "label": "Муссы и буксаторы"
+      },
+      {
+        "id": "tires",
+        "label": "Мотошины"
+      },
+      {
+        "id": "tubes",
+        "label": "Камеры"
       }
     ]
   },
