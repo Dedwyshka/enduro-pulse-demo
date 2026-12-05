@@ -117,7 +117,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Покрышка KINGSTONE 21\" 90/90-21 P195, 4PR TT",
       "category": "tires",
       "categoryLabel": "Шины и резина",
-      "subcategory": "",
+      "subcategory": "tires",
       "svgKind": "tires",
       "rating": 0,
       "reviewsCount": 0,
@@ -152,7 +152,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Покрышка BORILLI 18\" 140/80-18 7 DAYS ENDURO TT 70M",
       "category": "tires",
       "categoryLabel": "Шины и резина",
-      "subcategory": "",
+      "subcategory": "tires",
       "svgKind": "tires",
       "rating": 0,
       "reviewsCount": 0,
@@ -185,10 +185,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-d002345441e6bddf",
       "brand": "LAVR",
       "name": "Масло моторное LAVR MOTO GT OFF ROAD 4T 10W40 (синт) 1л Ln7723",
-      "category": "chemistry",
-      "categoryLabel": "Средства ухода и химия",
-      "subcategory": "",
-      "svgKind": "chemistry",
+      "category": "consumables",
+      "categoryLabel": "Расходники",
+      "subcategory": "oils",
+      "svgKind": "consumables",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -251,10 +251,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-150d745b1df6a57c",
       "brand": "",
       "name": "Защита рук для эндуро мотоцикла HP-14 (черная)",
-      "category": "accessories",
-      "categoryLabel": "Аксессуары",
-      "subcategory": "handguards",
-      "svgKind": "accessories",
+      "category": "bike_protection",
+      "categoryLabel": "Защита мотоцикла",
+      "subcategory": "hand_guards",
+      "svgKind": "bike_protection",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -346,7 +346,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Пропитка воздушного фильтра Maxima FFT Foam Filter Oil Treatment 947мл.",
       "category": "chemistry",
       "categoryLabel": "Средства ухода и химия",
-      "subcategory": "",
+      "subcategory": "chemistry",
       "svgKind": "chemistry",
       "rating": 0,
       "reviewsCount": 0,
@@ -375,7 +375,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Смазка цепи Maxima Chain Wax Chain Lube Large спрей 513мл.",
       "category": "chemistry",
       "categoryLabel": "Средства ухода и химия",
-      "subcategory": "",
+      "subcategory": "lubricants",
       "svgKind": "chemistry",
       "rating": 0,
       "reviewsCount": 0,
@@ -404,7 +404,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Защита мотора Hard Glide Avantis Enduro 250 Carb (PR250/172fmm-5) 8мм",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
-      "subcategory": "",
+      "subcategory": "body_guards",
       "svgKind": "bike_protection",
       "rating": 0,
       "reviewsCount": 0,
@@ -471,10 +471,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-91e9dce58011ac58",
       "brand": "Leatt",
       "name": "Leatt Рюкзак-гидропак Moto Lite 1.5 Hydration V26 Forge",
-      "category": "accessories",
-      "categoryLabel": "Аксессуары",
-      "subcategory": "luggage",
-      "svgKind": "accessories",
+      "category": "equip",
+      "categoryLabel": "Экипировка",
+      "subcategory": "hydration",
+      "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -699,7 +699,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Цепь 520 108",
       "category": "drivetrain",
       "categoryLabel": "Цепи и звёзды",
-      "subcategory": "",
+      "subcategory": "chains",
       "svgKind": "drivetrain",
       "rating": 0,
       "reviewsCount": 0,
@@ -728,7 +728,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Шина задняя мягкая X-GRIP SUPER ENDURO-R SOFT 140/80-18 (FIM)",
       "category": "tires",
       "categoryLabel": "Шины и резина",
-      "subcategory": "",
+      "subcategory": "tires",
       "svgKind": "tires",
       "rating": 0,
       "reviewsCount": 0,
@@ -761,7 +761,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Защита радиаторов алюминиевая черная (ONLY1) KTM EXC/EXC-F 24- / Husqvarna TE/FE 24- / GasGas EC/EC-F 24-",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
-      "subcategory": "",
+      "subcategory": "part_guards",
       "svgKind": "bike_protection",
       "rating": 0,
       "reviewsCount": 0,
@@ -923,7 +923,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Линза PROGRIP Series 3200,3201,3204,3301,3400,3450 Anti-Fog Orange",
       "category": "equip",
       "categoryLabel": "Экипировка",
-      "subcategory": "goggles",
+      "subcategory": "goggle_parts",
       "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
@@ -1266,7 +1266,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Покрышка Avantis All Terrain XY064 4.10-18",
       "category": "tires",
       "categoryLabel": "Шины и резина",
-      "subcategory": "",
+      "subcategory": "tires",
       "svgKind": "tires",
       "rating": 0,
       "reviewsCount": 0,
@@ -1295,7 +1295,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Покрышка Avantis Super Soft XY078/XY1002 140/80-18",
       "category": "tires",
       "categoryLabel": "Шины и резина",
-      "subcategory": "",
+      "subcategory": "tires",
       "svgKind": "tires",
       "rating": 0,
       "reviewsCount": 0,
@@ -1324,7 +1324,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Покрышка Avantis Super Soft XY057 80/100-21",
       "category": "tires",
       "categoryLabel": "Шины и резина",
-      "subcategory": "",
+      "subcategory": "tires",
       "svgKind": "tires",
       "rating": 0,
       "reviewsCount": 0,
@@ -1380,10 +1380,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-b6bcf2e940e46575",
       "brand": "",
       "name": "Защита рук MT250",
-      "category": "accessories",
-      "categoryLabel": "Аксессуары",
-      "subcategory": "handguards",
-      "svgKind": "accessories",
+      "category": "bike_protection",
+      "categoryLabel": "Защита мотоцикла",
+      "subcategory": "hand_guards",
+      "svgKind": "bike_protection",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -1590,8 +1590,7 @@ window.ENDURO_SHOP_CATALOG = {
         "https://bikeland.ru/upload/iblock/9c6/1szh243is6exoluhifbc5aw53b4gdts1/647f2493_eb82_11ee_a80e_00505697144c_16e96082_047e_11ef_a835_00505697144c.jpg",
         "https://bikeland.ru/upload/iblock/f8c/y5x1jmpk6435ev7cmg39y3wa3j4yvjej/647f2493_eb82_11ee_a80e_00505697144c_16e960b6_047e_11ef_a835_00505697144c.jpg",
         "https://bikeland.ru/upload/iblock/a56/172u4fo8slvzia22jpzxw3tp6lcivu32/647f2493_eb82_11ee_a80e_00505697144c_16e960ea_047e_11ef_a835_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/e39/qkg10sa1tr254zafl4s3k8k5cem0nmt1/647f2493_eb82_11ee_a80e_00505697144c_16e9611e_047e_11ef_a835_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/e39/qkg10sa1tr254zafl4s3k8k5cem0nmt1/647f2493_eb82_11ee_a80e_00505697144c_16e9611e_047e_11ef_a835_00505697144c.jpg"
       ],
       "variants": [
         {
@@ -1607,7 +1606,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-4b9767c86bd516ec",
@@ -1621,8 +1623,7 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://bikeland.ru/upload/iblock/515/ub8qoupi5rfc4cutvu3ft3g26f1xkfxl/77d3c88d_71c7_11eb_a378_00505697fbcd_30723311_c05d_11f0_aa8a_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/7ff/rvhc23hno4d8d8u4oddzztzx39gqssny/77d3c88d_71c7_11eb_a378_00505697fbcd_363d6b03_c05d_11f0_aa8a_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/7ff/rvhc23hno4d8d8u4oddzztzx39gqssny/77d3c88d_71c7_11eb_a378_00505697fbcd_363d6b03_c05d_11f0_aa8a_00505697144c.jpg"
       ],
       "variants": [
         {
@@ -1638,7 +1639,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-e7b3f74891737e00",
@@ -1652,8 +1656,7 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://bikeland.ru/upload/iblock/87a/5604b0bb_4bfb_11ea_a205_000c29be2b39_4d87518d_76c0_11ea_a220_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/a24/1cg1ki0ymq5sdmsi23uv91p7ezlift3y/5604b0bb_4bfb_11ea_a205_000c29be2b39_4d87518e_76c0_11ea_a220_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/a24/1cg1ki0ymq5sdmsi23uv91p7ezlift3y/5604b0bb_4bfb_11ea_a205_000c29be2b39_4d87518e_76c0_11ea_a220_000c29be2b39.jpg"
       ],
       "variants": [
         {
@@ -1669,7 +1672,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-fb2118952feede08",
@@ -1688,8 +1694,7 @@ window.ENDURO_SHOP_CATALOG = {
         "https://bikeland.ru/upload/iblock/c65/te15bztupajjkn2m9911bxh6mi0w7vnv/f1df79a3_1f4b_11ea_a1fe_000c29be2b39_98038b41_65f2_11ef_a8b3_00505697144c.jpg",
         "https://bikeland.ru/upload/iblock/08f/70r2fr3hw7vzs8uu1ec4hh0mgtvkdf3s/f1df79a3_1f4b_11ea_a1fe_000c29be2b39_98038bab_65f2_11ef_a8b3_00505697144c.jpg",
         "https://bikeland.ru/upload/iblock/81f/tsetq9hpi2t9fzzi7d7qc7115yez2h3o/f1df79a3_1f4b_11ea_a1fe_000c29be2b39_98038c39_65f2_11ef_a8b3_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/d3e/7fe330v205so0tt1dgfj3x7qxo9kho8d/f1df79a3_1f4b_11ea_a1fe_000c29be2b39_98038d21_65f2_11ef_a8b3_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/d3e/7fe330v205so0tt1dgfj3x7qxo9kho8d/f1df79a3_1f4b_11ea_a1fe_000c29be2b39_98038d21_65f2_11ef_a8b3_00505697144c.jpg"
       ],
       "variants": [
         {
@@ -1705,7 +1710,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-1d69483c34e5c060",
@@ -1719,8 +1727,7 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://bikeland.ru/upload/iblock/b61/3hs6ytqjnnjjzu9mcs5zpjr1k9dark4p/faeda29c_1f4e_11ea_a1fe_000c29be2b39_f4d04492_3829_11ea_a1ff_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/090/xssg3hoabt1fdm5g0i4bp4150g5c90nd/faeda29c_1f4e_11ea_a1fe_000c29be2b39_fb0107b3_3829_11ea_a1ff_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/090/xssg3hoabt1fdm5g0i4bp4150g5c90nd/faeda29c_1f4e_11ea_a1fe_000c29be2b39_fb0107b3_3829_11ea_a1ff_000c29be2b39.jpg"
       ],
       "variants": [
         {
@@ -1736,7 +1743,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-3a82c890733da2f6",
@@ -2112,10 +2122,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-5c3e8fc94a655fcc",
       "brand": "LAVR",
       "name": "Моторное масло для мотоциклов LAVR GT OFF ROAD 10W-40 4T 4 л Ln7724",
-      "category": "chemistry",
-      "categoryLabel": "Средства ухода и химия",
-      "subcategory": "",
-      "svgKind": "chemistry",
+      "category": "consumables",
+      "categoryLabel": "Расходники",
+      "subcategory": "oils",
+      "svgKind": "consumables",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -2350,7 +2360,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Мотошина 130/90-18 Regulmoto MT-080 (HX-080), hard tire",
       "category": "tires",
       "categoryLabel": "Шины и резина",
-      "subcategory": "",
+      "subcategory": "tires",
       "svgKind": "tires",
       "rating": 0,
       "reviewsCount": 0,
@@ -2381,7 +2391,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Мотошина 90/90-21 Regulmoto MT-080 (HX-080), hard tire",
       "category": "tires",
       "categoryLabel": "Шины и резина",
-      "subcategory": "",
+      "subcategory": "tires",
       "svgKind": "tires",
       "rating": 0,
       "reviewsCount": 0,
@@ -2444,7 +2454,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Кронштейн для Экспедиционной канистры (барашек)",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
-      "subcategory": "tools_mounts",
+      "subcategory": "fuel_cans",
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
@@ -2473,7 +2483,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Ловушка-фиксатор для переднего колеса мотоцикла, красная",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
-      "subcategory": "tools_mounts",
+      "subcategory": "stands",
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
@@ -2598,10 +2608,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-b4def7bc28b5e7c0",
       "brand": "ACERBIS",
       "name": "Защита рук ACERBIS RALLY PRO (GREEN)",
-      "category": "accessories",
-      "categoryLabel": "Аксессуары",
-      "subcategory": "handguards",
-      "svgKind": "accessories",
+      "category": "bike_protection",
+      "categoryLabel": "Защита мотоцикла",
+      "subcategory": "hand_guards",
+      "svgKind": "bike_protection",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -2629,7 +2639,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Багажник KAWASAKI SUPER SHERPA RALLY591",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
-      "subcategory": "luggage",
+      "subcategory": "racks",
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
@@ -2721,7 +2731,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Канистра ZUIMI 5 л, чёрная",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
-      "subcategory": "tools_mounts",
+      "subcategory": "fuel_cans",
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
@@ -2750,7 +2760,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Канистра GKA 20 л, красная",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
-      "subcategory": "tools_mounts",
+      "subcategory": "fuel_cans",
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
@@ -2989,7 +2999,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Цепь привода 219 KMC 126 звеньев BUTCH X2",
       "category": "drivetrain",
       "categoryLabel": "Цепи и звёзды",
-      "subcategory": "",
+      "subcategory": "chains",
       "svgKind": "drivetrain",
       "rating": 0,
       "reviewsCount": 0,
@@ -3280,7 +3290,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ATVARMOR",
-              "price": 7690.0,
+              "price": 7690,
               "oldPrice": null,
               "inStock": false,
               "url": "https://atvarmor.ru/product/ls2-ochki-krossovye-aura-goggle-s-hameleon-linzoj-cherno-zel-s-zel-linz-hameleon-aura_iridium_bl_g",
@@ -3314,7 +3324,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ATVARMOR",
-              "price": 4190.0,
+              "price": 4190,
               "oldPrice": null,
               "inStock": true,
               "url": "https://atvarmor.ru/product/ochki-dlya-motokrossa-oakley-l-frame-jet-sand-chernye-temno-seraya-oo7008-01-631-140306-604-6542",
@@ -3371,7 +3381,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://atvarmor.ru/wp-content/uploads/woocommerce-placeholder-600x600.png"
+        "https://cdn.smartparts.ru/images/05.11.2026/u0flrejubun7ja12gq2tl0tj0fvjkzixn3qvdloz19mulswllq.jpeg"
       ],
       "variants": [
         {
@@ -3379,7 +3389,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ATVARMOR",
-              "price": 1283.0,
+              "price": 1283,
               "oldPrice": null,
               "inStock": true,
               "url": "https://atvarmor.ru/product/nabor-instrumentov-4",
@@ -3390,7 +3400,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://atvarmor.ru/wp-content/uploads/woocommerce-placeholder-600x600.png"
+      ]
     },
     {
       "id": "shop-c4faff40b6877a5c",
@@ -3403,7 +3416,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://atvarmor.ru/wp-content/uploads/woocommerce-placeholder-600x600.png"
+        "https://cdn.insales-shop.ru/images/products/1/7466/229236010/7608.jpg"
       ],
       "variants": [
         {
@@ -3411,7 +3424,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ATVARMOR",
-              "price": 1905.0,
+              "price": 1905,
               "oldPrice": null,
               "inStock": false,
               "url": "https://atvarmor.ru/product/7608-liquimoly-sprej-dlya-privodnoj-czepi-motocz-motorrad-kettenspray-enduro-04l",
@@ -3422,7 +3435,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://atvarmor.ru/wp-content/uploads/woocommerce-placeholder-600x600.png"
+      ]
     },
     {
       "id": "shop-82be2b9121adcdf7",
@@ -3446,7 +3462,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ATVARMOR",
-              "price": 3500.0,
+              "price": 3500,
               "oldPrice": null,
               "inStock": true,
               "url": "https://atvarmor.ru/product/perchatki-enduro-blue-green",
@@ -3465,7 +3481,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Ботинки Sportsman 5198 Graphite",
       "category": "equip",
       "categoryLabel": "Экипировка",
-      "subcategory": "boots",
+      "subcategory": "wading_boots",
       "svgKind": "boots",
       "rating": 0,
       "reviewsCount": 0,
@@ -3514,7 +3530,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ATVARMOR",
-              "price": 9700.0,
+              "price": 9700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://atvarmor.ru/product/krossovyj-moto-shlem-base-sh-mx1-chernyj-salatovyj",
@@ -3546,7 +3562,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ATVARMOR",
-              "price": 8999.0,
+              "price": 8999,
               "oldPrice": null,
               "inStock": false,
               "url": "https://atvarmor.ru/product/germosumka-finntrail-expedition-40l-1719-red_n-1719_red_n",
@@ -3565,7 +3581,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "рычаг тормоза Kayo T4 T6.k6.BSE.Avantis регулируемый,складной 360 град,(черный ,140344-161-8238)",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "handlebars",
+      "subcategory": "brakes",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -3578,7 +3594,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ATVARMOR",
-              "price": 2924.0,
+              "price": 2924,
               "oldPrice": null,
               "inStock": false,
               "url": "https://atvarmor.ru/product/rychag-tormoza-kayo-t4-t6-k6-bse-avantis-reguliruemyjskladnoj-360-gradchernyj-140344-161-8238",
@@ -3610,7 +3626,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ATVARMOR",
-              "price": 5276.0,
+              "price": 5276,
               "oldPrice": null,
               "inStock": true,
               "url": "https://atvarmor.ru/product/podstavka-pod-krossovyj-motoczikl-sm-parts-s-liftom-do-160-kgvysota-30-41sm020232-803-6295",
@@ -4597,8 +4613,7 @@ window.ENDURO_SHOP_CATALOG = {
       "images": [
         "https://bikeland.ru/upload/iblock/e04/51h66r1aalomo8y5v9lavjr5xw310o2s/0803c565_9821_11ee_a7a1_00505697144c_f4f57974_3678_11f0_a9c5_00505697144c.jpg",
         "https://bikeland.ru/upload/iblock/5cf/8u3wsk3pk7vm92j737nw79hpv5a0pr4m/0803c565_9821_11ee_a7a1_00505697144c_66d0af79_ca8f_11ee_a7e4_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/aad/tb50625aohg4oo6vn2f33iakdg15lexa/0803c565_9821_11ee_a7a1_00505697144c_6aead13e_ca8f_11ee_a7e4_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/aad/tb50625aohg4oo6vn2f33iakdg15lexa/0803c565_9821_11ee_a7a1_00505697144c_6aead13e_ca8f_11ee_a7e4_00505697144c.jpg"
       ],
       "variants": [
         {
@@ -4606,7 +4621,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 3964.0,
+              "price": 3964,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bikeland.ru/catalog/motoekipirovka/povsednevnaya_odezhda/alpinestars-noski-mx-plus-socks/",
@@ -4617,7 +4632,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-47292572bbb3ba53",
@@ -4629,16 +4647,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://bikeland.ru/upload/iblock/2b9/xhscij1ybe8nevneg1yoijfg3j5w1pce/logo_arctic_cat.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 2290.0,
+              "price": 2290,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/prochie_zapchasti/arctic-cat-stupitsa_7/",
@@ -4649,7 +4665,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/2b9/xhscij1ybe8nevneg1yoijfg3j5w1pce/logo_arctic_cat.png"
+      ]
     },
     {
       "id": "shop-249cf110a9da295d",
@@ -4662,8 +4681,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/bbb/9e33ae07_1f4b_11ea_a1fe_000c29be2b39_162b1f8d_3941_11ea_a200_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/6b2/NGK.png"
+        "https://bikeland.ru/upload/iblock/bbb/9e33ae07_1f4b_11ea_a1fe_000c29be2b39_162b1f8d_3941_11ea_a200_000c29be2b39.jpg"
       ],
       "variants": [
         {
@@ -4671,7 +4689,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 390.0,
+              "price": 390,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/svechi_zazhiganiya/ngk-bkr5e-11-674-svecha-zazhiganiya-vl33/",
@@ -4682,7 +4700,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/6b2/NGK.png"
+      ]
     },
     {
       "id": "shop-613aa4f686993bc7",
@@ -4706,7 +4727,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 11061.0,
+              "price": 11061,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/motoekipirovka/dzhersi_i_futbolki/alpinestars-mayka-krossovaya-racer-tech-compass-jersey/",
@@ -4725,12 +4746,12 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Футболка T-Shirt MX Helmet CSF",
       "category": "equip",
       "categoryLabel": "Экипировка",
-      "subcategory": "helmets",
-      "svgKind": "helmets",
+      "subcategory": "casual",
+      "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/586/i9m40askr2w6ifs8xye4sdhqv5qesik8/98291fd3_80f3_11f1_ab80_00505697144c_87e3816d_9280_11f1_ab95_00505697144c.jpg"
       ],
       "variants": [
         {
@@ -4738,7 +4759,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 3373.0,
+              "price": 3373,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/motoekipirovka/povsednevnaya_odezhda/futbolka-t-shirt-mx-helmet-csf/",
@@ -4749,7 +4770,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-05344a8f7f30d6af",
@@ -4762,7 +4786,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/c69/f551ca36_6a0e_11eb_a361_000c29be2b39_d69d3933_71fa_11eb_a37a_00505697fbcd.jpg"
       ],
       "variants": [
         {
@@ -4770,7 +4794,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 19583.0,
+              "price": 19583,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bikeland.ru/catalog/motoekipirovka/motoshtany/alpinestars-motobryuki-krossovye-techstar-factory-pants_1/",
@@ -4781,7 +4805,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-6741b5b9f743b219",
@@ -4789,20 +4816,18 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "ACERBIS Облицовка радиатора КТМ кросс.",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "cooling",
+      "subcategory": "plastics",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://bikeland.ru/upload/iblock/a41/2rnjh6qfsu4fd6wczes3vagoibxw0whx/acerbis_logo.PNG"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 2670.0,
+              "price": 2670,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/tyuning_i_aksessuary/zashchitnye_aksessuary/acerbis-oblitsovka-radiatora-ktm-kross/",
@@ -4813,7 +4838,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/a41/2rnjh6qfsu4fd6wczes3vagoibxw0whx/acerbis_logo.PNG"
+      ]
     },
     {
       "id": "shop-e387c3eaf67e07fd",
@@ -4826,8 +4854,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/9d3/85957d67_1f50_11ea_a1fe_000c29be2b39_3dff4141_382a_11ea_a1ff_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/9d3/85957d67_1f50_11ea_a1fe_000c29be2b39_3dff4141_382a_11ea_a1ff_000c29be2b39.jpg"
       ],
       "variants": [
         {
@@ -4835,7 +4862,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 14990.0,
+              "price": 14990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/motoekipirovka/motozashchita/alpinestars-motozashchita-storm-mx-chest-protector/",
@@ -4846,7 +4873,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-43022a1381477204",
@@ -4859,8 +4889,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/df4/9942bc1f_1f4c_11ea_a1fe_000c29be2b39_dea66013_3833_11ea_a1ff_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/6c4/EBC.png"
+        "https://bikeland.ru/upload/iblock/df4/9942bc1f_1f4c_11ea_a1fe_000c29be2b39_dea66013_3833_11ea_a1ff_000c29be2b39.jpg"
       ],
       "variants": [
         {
@@ -4868,7 +4897,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 690.0,
+              "price": 690,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/kolodki_tormoznye/ebc-tormoznye-kolodki-dlya-enduro-i-krossa_6/",
@@ -4879,20 +4908,24 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/6c4/EBC.png"
+      ]
     },
     {
       "id": "shop-a5a41867097d177d",
       "brand": "ARCTIC CAT",
       "name": "ARCTIC CAT Перепускной клапан системы смазки",
-      "category": "chemistry",
-      "categoryLabel": "Средства ухода и химия",
-      "subcategory": "lubricants",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "engine",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/2b9/xhscij1ybe8nevneg1yoijfg3j5w1pce/logo_arctic_cat.png"
+        "https://atvstyle.ru/upload/iblock/71d/v40hz0znr1hn9wtmhy16nnm6eudiogl9/sf9nx45fx5.jpg",
+        "https://atvstyle.ru/upload/iblock/04b/ndw1lh264gl8lm7e4bd8lv5vuljd4w0g/78e3e1d03b575d84.jpg"
       ],
       "variants": [
         {
@@ -4900,7 +4933,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 9490.0,
+              "price": 9490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/prochie_zapchasti/arctic-cat-perepusknoy-klapan-sistemy-smazki/",
@@ -4911,7 +4944,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/2b9/xhscij1ybe8nevneg1yoijfg3j5w1pce/logo_arctic_cat.png"
+      ]
     },
     {
       "id": "shop-bb92ff95df1baf06",
@@ -4924,7 +4960,10 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/9a3/LS2.png"
+        "https://bikeland.ru/upload/webp/100/upload/resize-cache/iblock/046/r9aobw3r6dbb2sr4qxjzivs54n1hkf5t/e41e56100955000dcfcac73132a4e032/eb0a4d2e-0e79-11ed-a594-00505697fbcd-e676f827-1fac-11ed-a5aa-00505697fbcd.webp",
+        "https://bikeland.ru/upload/webp/100/upload/resize-cache/iblock/c15/36ymqoh3gfs3nku5znsddl4zuqkzndyp/e41e56100955000dcfcac73132a4e032/eb0a4d2e-0e79-11ed-a594-00505697fbcd-e676f85b-1fac-11ed-a5aa-00505697fbcd.webp",
+        "https://bikeland.ru/upload/webp/100/upload/resize-cache/iblock/011/8aqo13ewial8irj1yn1xbnhy0t01g3rc/e41e56100955000dcfcac73132a4e032/eb0a4d2e-0e79-11ed-a594-00505697fbcd-ef6725bb-1fac-11ed-a5aa-00505697fbcd.webp",
+        "https://bikeland.ru/upload/webp/100/upload/resize-cache/iblock/195/637l3o2edhqhsmygersycj38mke1ev80/e41e56100955000dcfcac73132a4e032/eb0a4d2e-0e79-11ed-a594-00505697fbcd-ef6725ef-1fac-11ed-a5aa-00505697fbcd.webp"
       ],
       "variants": [
         {
@@ -4932,7 +4971,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 11350.0,
+              "price": 11350,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bikeland.ru/catalog/motoshlemy/krossovye_ochki/ls2-ochki-kross-aura-goggle-s-khameleon-linzoy/",
@@ -4943,7 +4982,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/9a3/LS2.png"
+      ]
     },
     {
       "id": "shop-7862cde4acfcfce4",
@@ -4956,7 +4998,8 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/a3a/ohbese6xrewf9bqomijsuw4oxnr5av0a/04634070_2677_11ec_a468_00505697fbcd_f1a030d6_2682_11ec_a468_00505697fbcd.jpg",
+        "https://bikeland.ru/upload/iblock/fae/xhs6sri5a6ts0dgcfq0epk5ypkwjkazf/04634070_2677_11ec_a468_00505697fbcd_f1a030d7_2682_11ec_a468_00505697fbcd.jpg"
       ],
       "variants": [
         {
@@ -4964,7 +5007,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 15236.0,
+              "price": 15236,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bikeland.ru/catalog/motoekipirovka/motoshtany/alpinestars-motobryuki-krossovye-racer-flagship-pants_3/",
@@ -4975,7 +5018,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-2fcebe6efcb1fe42",
@@ -4988,8 +5034,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/3f8/23c083b7_1f4e_11ea_a1fe_000c29be2b39_9a3ecf36_393a_11ea_a200_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/2c0/BIKE_LIFT.png"
+        "https://bikeland.ru/upload/iblock/3f8/23c083b7_1f4e_11ea_a1fe_000c29be2b39_9a3ecf36_393a_11ea_a200_000c29be2b39.jpg"
       ],
       "variants": [
         {
@@ -4997,7 +5042,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 13520.0,
+              "price": 13520,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/tyuning_i_aksessuary/prochie_aksessuary/bike-lift-podstavka-pod-krossovyy-mototsikl-s-nozhnym-podemom/",
@@ -5008,7 +5053,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/2c0/BIKE_LIFT.png"
+      ]
     },
     {
       "id": "shop-fe31c04d9df9bb74",
@@ -5029,7 +5077,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 1108.0,
+              "price": 1108,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/zvezdy/bike-alert-zvezda-tsepnogo-privoda_1492/",
@@ -5064,7 +5112,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 5020.0,
+              "price": 5020,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/motoshlemy/krossovye_ochki/progrip-maska-ochki-krossovye-detskie-frame/",
@@ -5087,9 +5135,7 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://bikeland.ru/upload/iblock/a79/MCP.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -5105,7 +5151,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/a79/MCP.png"
+      ]
     },
     {
       "id": "shop-41134d227b137fff",
@@ -5129,7 +5178,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 8014.0,
+              "price": 8014,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bikeland.ru/catalog/motoekipirovka/dzhersi_i_futbolki/alpinestars-mayka-krossovaya-supertech-jersey_1/",
@@ -5153,7 +5202,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/be1/PROGRIP.png"
+        "https://www.poaracing.co.uk/cdn/shop/files/10644_source_1397146824_1024x.jpg?v=1683121808"
       ],
       "variants": [
         {
@@ -5161,7 +5210,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 2920.0,
+              "price": 2920,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/tyuning_i_aksessuary/ruchki_rulya_i_gripsy/progrip-ruchki-801-mm-22-25-gont-sh-58-15-grey-red-x1x10-off-road/",
@@ -5172,7 +5221,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/be1/PROGRIP.png"
+      ]
     },
     {
       "id": "shop-ead017748f6fb4e7",
@@ -5185,8 +5237,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/1bd/8473ce3f_1f4f_11ea_a1fe_000c29be2b39_a633cd3e_3942_11ea_a200_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/6c4/EBC.png"
+        "https://bikeland.ru/upload/iblock/1bd/8473ce3f_1f4f_11ea_a1fe_000c29be2b39_a633cd3e_3942_11ea_a200_000c29be2b39.jpg"
       ],
       "variants": [
         {
@@ -5194,7 +5245,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 6700.0,
+              "price": 6700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/diski_tormoznye/ebc-tormoznoy-disk_8/",
@@ -5205,7 +5256,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/6c4/EBC.png"
+      ]
     },
     {
       "id": "shop-eb1a3fc093e32923",
@@ -5219,8 +5273,7 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://bikeland.ru/upload/iblock/105/twif54giexnno99a01kty9ysagtz379d/f0c72390_47bb_11f0_a9dd_00505697144c_8f0fb8ae_78fd_11f0_aa24_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/221/0bo7alwwyxh52lvbrkkjkg9yl3xkmtp0/f0c72390_47bb_11f0_a9dd_00505697144c_8f639784_78fd_11f0_aa24_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/221/0bo7alwwyxh52lvbrkkjkg9yl3xkmtp0/f0c72390_47bb_11f0_a9dd_00505697144c_8f639784_78fd_11f0_aa24_00505697144c.jpg"
       ],
       "variants": [
         {
@@ -5228,7 +5281,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 13353.0,
+              "price": 13353,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bikeland.ru/catalog/motoekipirovka/motoperchatki/alpinestars-motoperchatki-gloves-sp-x-7-air/",
@@ -5239,7 +5292,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-26c174d4258f854f",
@@ -5252,8 +5308,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/23b/rqdg6ohbveg73ypmcg4jjvz6sy7f3pk8/231c81a8_1a73_11ee_a6fb_00505697144c_01f9441b_7ece_11ee_a780_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/e40/0ahz6jph6hy1bcl3qz1nc42wucxcr39f/Kage_Logo.png"
+        "https://bikeland.ru/upload/iblock/23b/rqdg6ohbveg73ypmcg4jjvz6sy7f3pk8/231c81a8_1a73_11ee_a6fb_00505697144c_01f9441b_7ece_11ee_a780_00505697144c.jpg"
       ],
       "variants": [
         {
@@ -5270,21 +5325,23 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e40/0ahz6jph6hy1bcl3qz1nc42wucxcr39f/Kage_Logo.png"
+      ]
     },
     {
       "id": "shop-ab871c6042e0c0e2",
       "brand": "PROGRIP",
       "name": "PROGRIP Запасной фильтр MULTILAYER 3252 SILVER",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "filters",
-      "svgKind": "parts",
+      "category": "equip",
+      "categoryLabel": "Экипировка",
+      "subcategory": "goggle_parts",
+      "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/a9e/6dacdca4_1f50_11ea_a1fe_000c29be2b39_32082858_382a_11ea_a1ff_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/be1/PROGRIP.png"
+        "https://bikeland.ru/upload/iblock/a9e/6dacdca4_1f50_11ea_a1fe_000c29be2b39_32082858_382a_11ea_a1ff_000c29be2b39.jpg"
       ],
       "variants": [
         {
@@ -5292,7 +5349,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 2484.0,
+              "price": 2484,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bikeland.ru/catalog/motoshlemy/krossovye_ochki/progrip-zapasnoy-filtr-multilayer-3252-silver/",
@@ -5303,7 +5360,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/be1/PROGRIP.png"
+      ]
     },
     {
       "id": "shop-e4dbb7eea6b6003e",
@@ -5315,16 +5375,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://bikeland.ru/upload/iblock/a41/2rnjh6qfsu4fd6wczes3vagoibxw0whx/acerbis_logo.PNG"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 1030.0,
+              "price": 1030,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/tyuning_i_aksessuary/zashchitnye_aksessuary/acerbis-krylo-pered-siniy/",
@@ -5335,7 +5393,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/a41/2rnjh6qfsu4fd6wczes3vagoibxw0whx/acerbis_logo.PNG"
+      ]
     },
     {
       "id": "shop-3bcac703a053cdd2",
@@ -5356,7 +5417,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 1420.0,
+              "price": 1420,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/prochie_zapchasti/ktm-montazhka-dlinnaya/",
@@ -5379,9 +5440,7 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://bikeland.ru/upload/iblock/260/obxmevdy5bccgj7hn6rhlxt76djypxdq/hyosung_logo.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -5397,20 +5456,23 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/260/obxmevdy5bccgj7hn6rhlxt76djypxdq/hyosung_logo.png"
+      ]
     },
     {
       "id": "shop-9cd904608cd5f651",
       "brand": "ATHENA",
       "name": "ATHENA Сальники вилки 41,7x55x10/10,5",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "oils",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "suspension",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/705/ATHENA.png"
+        "https://www.foks-moto.ru/components/com_jshopping/files/img_products/455064.jpg"
       ],
       "variants": [
         {
@@ -5418,7 +5480,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 430.0,
+              "price": 430,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/salniki_pylniki_vilki/athena-maslosemnyy-salnik-41-7x55x10-10-5/",
@@ -5429,7 +5491,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/705/ATHENA.png"
+      ]
     },
     {
       "id": "shop-0023993c160bfc78",
@@ -5453,7 +5518,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 13580.0,
+              "price": 13580,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/motoekipirovka/sumki_i_ryukzaki/alpinestars-ryukzak-city-hunter-backpack/",
@@ -5478,8 +5543,7 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://bikeland.ru/upload/iblock/bc8/2q95h23e7f2rv5b9rlswvn0533xvf2h9/bd8775b0_6461_11ef_a8b1_00505697144c_977ce410_3674_11f0_a9c5_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/d4f/17mcmjf29qmexzl7emv2f9l2a15240mf/bd8775b0_6461_11ef_a8b1_00505697144c_9dc5adf6_3674_11f0_a9c5_00505697144c.jpg",
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/d4f/17mcmjf29qmexzl7emv2f9l2a15240mf/bd8775b0_6461_11ef_a8b1_00505697144c_9dc5adf6_3674_11f0_a9c5_00505697144c.jpg"
       ],
       "variants": [
         {
@@ -5487,7 +5551,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 3646.0,
+              "price": 3646,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bikeland.ru/catalog/motoekipirovka/povsednevnaya_odezhda/alpinestars-noski-mx-plus-junior/",
@@ -5498,7 +5562,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-9816e6d69ef7b55f",
@@ -5512,8 +5579,7 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://bikeland.ru/upload/iblock/c51/68bb7cf7_1f51_11ea_a1fe_000c29be2b39_530c73d9_3831_11ea_a1ff_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/75c/9tjcgvg4dt8e0kiet423jspcie6u2pie/68bb7cf7_1f51_11ea_a1fe_000c29be2b39_d6f1aed4_3830_11ea_a1ff_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+        "https://bikeland.ru/upload/iblock/75c/9tjcgvg4dt8e0kiet423jspcie6u2pie/68bb7cf7_1f51_11ea_a1fe_000c29be2b39_d6f1aed4_3830_11ea_a1ff_000c29be2b39.jpg"
       ],
       "variants": [
         {
@@ -5521,7 +5587,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 16030.0,
+              "price": 16030,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/motoekipirovka/sumki_i_ryukzaki/alpinestars-sumka-holdall/",
@@ -5532,7 +5598,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
+      ]
     },
     {
       "id": "shop-25d9bdce0ef3637b",
@@ -5544,16 +5613,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://bikeland.ru/upload/iblock/a41/2rnjh6qfsu4fd6wczes3vagoibxw0whx/acerbis_logo.PNG"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 1320.0,
+              "price": 1320,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/tyuning_i_aksessuary/zashchitnye_aksessuary/acerbis-zashchita-vilki-cr-crf-krasnyy/",
@@ -5564,7 +5631,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/a41/2rnjh6qfsu4fd6wczes3vagoibxw0whx/acerbis_logo.PNG"
+      ]
     },
     {
       "id": "shop-443422f6306192de",
@@ -5576,16 +5646,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://bikeland.ru/upload/iblock/a41/2rnjh6qfsu4fd6wczes3vagoibxw0whx/acerbis_logo.PNG"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 1320.0,
+              "price": 1320,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/tyuning_i_aksessuary/zashchitnye_aksessuary/acerbis-zashchita-vilki-cr-crf-belyy/",
@@ -5596,7 +5664,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/a41/2rnjh6qfsu4fd6wczes3vagoibxw0whx/acerbis_logo.PNG"
+      ]
     },
     {
       "id": "shop-7a89864c5e578bad",
@@ -5609,8 +5680,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bikeland.ru/upload/iblock/8c9/6dacdc3e_1f50_11ea_a1fe_000c29be2b39_267ab545_8a05_11ea_a229_000c29be2b39.jpg",
-        "https://bikeland.ru/upload/iblock/ed0/PIRELLI.png"
+        "https://bikeland.ru/upload/iblock/8c9/6dacdc3e_1f50_11ea_a1fe_000c29be2b39_267ab545_8a05_11ea_a229_000c29be2b39.jpg"
       ],
       "variants": [
         {
@@ -5618,7 +5688,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Байк Ленд",
-              "price": 4160.0,
+              "price": 4160,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bikeland.ru/catalog/motorezina/motoshiny_i_motopokryshki/pirelli-80-100-12-nhs-50m-scorpion-mx-extra-j-r-vyp-2015/",
@@ -5629,7 +5699,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bikeland.ru/upload/iblock/ed0/PIRELLI.png"
+      ]
     },
     {
       "id": "shop-1c4f6b34f37479d0",
@@ -5651,7 +5724,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 18990.0,
+              "price": 18990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bvdshop.ru/motoekipirovka/motoboty-krossovye-acerbis-x-team-kid-jr",
@@ -5677,8 +5750,7 @@ window.ENDURO_SHOP_CATALOG = {
       "images": [
         "https://bvdshop.ru/assets/images/products/36622/6355.1693426375.jpeg",
         "https://bvdshop.ru/assets/images/products/36622/6356.1693426375.jpeg",
-        "https://bvdshop.ru/assets/images/products/36622/6357.1693426375.jpeg",
-        "https://bvdshop.ru/assets/images/products/36622/6358.1693426375.jpeg"
+        "https://bvdshop.ru/assets/images/products/36622/6357.1693426375.jpeg"
       ],
       "variants": [
         {
@@ -5686,7 +5758,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 3280.0,
+              "price": 3280,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bvdshop.ru/repair-parts/kolodki-diskovogo-tormoza-otom-enduro-250250pro-zad-usilennye-3274",
@@ -5697,7 +5769,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bvdshop.ru/assets/images/products/36622/6358.1693426375.jpeg"
+      ]
     },
     {
       "id": "shop-64aac4ee6c343b1b",
@@ -5718,7 +5793,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 8690.0,
+              "price": 8690,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bvdshop.ru/repair-parts/zvezda-vedomaya-520-52t-897-52-avantis-enduro-pro-ktm-3142",
@@ -5750,7 +5825,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 3990.0,
+              "price": 3990,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/aksessuary/chehol-dlya-hraneniya-uluchshennyj-enduro-kross-razmer-l-s-kofrom",
@@ -5766,10 +5841,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-05e601807301294c",
       "brand": "Motoland",
       "name": "Зашита спины MH-263",
-      "category": "bike_protection",
-      "categoryLabel": "Защита мотоцикла",
-      "subcategory": "body_guards",
-      "svgKind": "parts",
+      "category": "equip",
+      "categoryLabel": "Экипировка",
+      "subcategory": "protection",
+      "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -5781,7 +5856,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 3120.0,
+              "price": 3120,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/motoekipirovka/zashita-spiny-mh-263",
@@ -5804,8 +5879,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bvdshop.ru/assets/images/products/38419/9716.1693434599.jpeg",
-        "https://bvdshop.ru/assets/images/products/38419/9717.1693434599.jpeg"
+        "https://bvdshop.ru/assets/images/products/38419/9716.1693434599.jpeg"
       ],
       "variants": [
         {
@@ -5813,7 +5887,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 3610.0,
+              "price": 3610,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bvdshop.ru/repair-parts/komplekt-patrubkov-ohlazhdeniya-avantis-enduro-5071",
@@ -5824,7 +5898,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bvdshop.ru/assets/images/products/38419/9717.1693434599.jpeg"
+      ]
     },
     {
       "id": "shop-87c97b3bd2a26aa3",
@@ -5845,7 +5922,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 1660.0,
+              "price": 1660,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/motoekipirovka/ochki-motokross-hizer-7",
@@ -5876,7 +5953,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 5500.0,
+              "price": 5500,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/motoekipirovka/ryukzak-i-sumka-na-hvost-alpinestars",
@@ -5909,7 +5986,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 9840.0,
+              "price": 9840,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/motoekipirovka/nakolenniki-leatt-enduro-knee-guard",
@@ -5943,7 +6020,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 15590.0,
+              "price": 15590,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/motoekipirovka/shlem-krossovyj-acerbis-rider-junior-detskij",
@@ -5977,7 +6054,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 6200.0,
+              "price": 6200,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/motoekipirovka/dzhersi-acerbis-mx-j-windy-four-vented",
@@ -5995,7 +6072,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Комплект гетры кроссовые под наколенники и шорты Acerbis X-KNEE GECO",
       "category": "equip",
       "categoryLabel": "Экипировка",
-      "subcategory": "socks",
+      "subcategory": "protection",
       "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
@@ -6010,7 +6087,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 7500.0,
+              "price": 7500,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/motoekipirovka/komplekt-getry-krossovye-pod-nakolenniki-i-shorty-acerbis-x-knee-geco",
@@ -6044,7 +6121,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 6800.0,
+              "price": 6800,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bvdshop.ru/motoekipirovka/ochki-motokross-100-s-dopolnitelnoj-linzoj",
@@ -6079,7 +6156,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 4700.0,
+              "price": 4700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bvdshop.ru/motoekipirovka/dzhersi-acerbis-mx-j-kid-four-detskaya",
@@ -6111,7 +6188,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 1828.0,
+              "price": 1828,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bvdshop.ru/repair-parts/nabor-instrumenta-orbit50-orbit125-9358",
@@ -6143,7 +6220,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 4280.0,
+              "price": 4280,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bvdshop.ru/repair-parts/fara-perednyaya-avantis-enduro-250250pro-v-sbore-2800",
@@ -6178,7 +6255,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 12000.0,
+              "price": 12000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bvdshop.ru/motoekipirovka/motoshtany-acerbis-mx-track-kid-detskie",
@@ -6210,7 +6287,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 3990.0,
+              "price": 3990,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/aksessuary/chehol-dlya-hraneniya-uluchshennyj-enduro-kross-razmer-xl-s-kofrom",
@@ -6244,7 +6321,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 18000.0,
+              "price": 18000,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/motoekipirovka/motoboty-gtx-mx-3-detskie",
@@ -6275,7 +6352,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 7190.0,
+              "price": 7190,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/aksessuary/gsm/lavr-moto-motornoe-maslo-gt-off-road-4t-10w40-sm-4-l",
@@ -6309,7 +6386,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 5700.0,
+              "price": 5700,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/motoekipirovka/motoperchatki-acerbis-mx-wp-homologated",
@@ -6340,7 +6417,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 3250.0,
+              "price": 3250,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bvdshop.ru/motoekipirovka/chulki-leatt-knee-brace-sleeve",
@@ -6373,7 +6450,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 2080.0,
+              "price": 2080,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bvdshop.ru/repair-parts/svecha-zazhiganiya-4t-nibbi-r9iv-nc250-177mm-iridievaya-3710",
@@ -6408,7 +6485,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 33290.0,
+              "price": 33290,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/motoekipirovka/shlem-krossovyj-acerbis-airstrike-x",
@@ -6442,7 +6519,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 4100.0,
+              "price": 4100,
               "oldPrice": null,
               "inStock": true,
               "url": "https://bvdshop.ru/motoekipirovka/perchatki-acerbis-mx-x-h",
@@ -6468,8 +6545,7 @@ window.ENDURO_SHOP_CATALOG = {
       "images": [
         "https://bvdshop.ru/assets/images/products/36188/5557.1693424435.jpeg",
         "https://bvdshop.ru/assets/images/products/36188/5558.1693424435.jpeg",
-        "https://bvdshop.ru/assets/images/products/36188/5559.1693424435.jpeg",
-        "https://bvdshop.ru/assets/images/products/36188/5560.1693424435.jpeg"
+        "https://bvdshop.ru/assets/images/products/36188/5559.1693424435.jpeg"
       ],
       "variants": [
         {
@@ -6477,7 +6553,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 2870.0,
+              "price": 2870,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bvdshop.ru/repair-parts/korpus-pod-akkumulyatornuyu-batareyu-avantis-enduro-kt-2840",
@@ -6488,7 +6564,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bvdshop.ru/assets/images/products/36188/5560.1693424435.jpeg"
+      ]
     },
     {
       "id": "shop-70623eadc6eb642c",
@@ -6502,8 +6581,7 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://bvdshop.ru/assets/images/products/37893/8630.1693432240.jpeg",
-        "https://bvdshop.ru/assets/images/products/37893/8631.1693432240.jpeg",
-        "https://bvdshop.ru/assets/images/products/37893/8632.1693432240.jpeg"
+        "https://bvdshop.ru/assets/images/products/37893/8631.1693432240.jpeg"
       ],
       "variants": [
         {
@@ -6511,7 +6589,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 3040.0,
+              "price": 3040,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bvdshop.ru/repair-parts/korpus-pod-akkumulyatornuyu-batareyu-avantis-enduro-kt-2020-a8-4545",
@@ -6522,7 +6600,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bvdshop.ru/assets/images/products/37893/8632.1693432240.jpeg"
+      ]
     },
     {
       "id": "shop-181e628782605cd1",
@@ -6543,7 +6624,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 660.0,
+              "price": 660,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/aksessuary/gsm/lavr-moto-ochistitel-tekstilnoj-ekipirovki-310-ml",
@@ -6575,7 +6656,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 2330.0,
+              "price": 2330,
               "oldPrice": null,
               "inStock": null,
               "url": "https://bvdshop.ru/motoekipirovka/ochki-motokross-gtx-5027",
@@ -6598,8 +6679,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://bvdshop.ru/assets/images/products/36288/5727.1693424894.jpeg",
-        "https://bvdshop.ru/assets/images/products/36288/5728.1693424894.jpeg"
+        "https://bvdshop.ru/assets/images/products/36288/5727.1693424894.jpeg"
       ],
       "variants": [
         {
@@ -6607,7 +6687,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "BVDSHOP",
-              "price": 1040.0,
+              "price": 1040,
               "oldPrice": null,
               "inStock": false,
               "url": "https://bvdshop.ru/repair-parts/vtulka-krepleniya-progressii-k-amortizatoru-d-10-d-17-l-20-avantis-enduro-2940",
@@ -6618,7 +6698,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://bvdshop.ru/assets/images/products/36288/5728.1693424894.jpeg"
+      ]
     },
     {
       "id": "shop-b8ffa75a428578fe",
@@ -6639,7 +6722,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 4170.0,
+              "price": 4170,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/maski/leatt_linza_iriz_purple_78/",
@@ -6673,7 +6756,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 8060.0,
+              "price": 8060,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_ryukzak_s_gidropakom_acqua_logo_black_white_5_2_l/",
@@ -6706,7 +6789,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 12100.0,
+              "price": 12100,
               "oldPrice": null,
               "inStock": true,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_nakolenniki_3df_5_0_evo_knee_guard_v26_black/",
@@ -6741,7 +6824,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 6590.0,
+              "price": 6590,
               "oldPrice": null,
               "inStock": true,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_perchatki_tekstilnye_mx_wp_homologated_blue_blue/",
@@ -6776,7 +6859,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 22900.0,
+              "price": 22900,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_cherepakha_galaxy_white_black/",
@@ -6807,7 +6890,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 990.0,
+              "price": 990,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_noski_sport_black/",
@@ -6841,7 +6924,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 20900.0,
+              "price": 20900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/oneal_zashchita_shei_tron_shocker/",
@@ -6874,7 +6957,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 4100.0,
+              "price": 4100,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_maska_vizion_2_5s_small_royal_clear_90_vlt_v25/",
@@ -6908,7 +6991,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 35000.0,
+              "price": 35000,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_motoboty_adv_hydradri_7_5_short_boot_stealth/",
@@ -6942,7 +7025,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 6590.0,
+              "price": 6590,
               "oldPrice": null,
               "inStock": true,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_perchatki_tekstilnye_mx_wp_homologated_orange_grey/",
@@ -6977,7 +7060,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 6380.0,
+              "price": 6380,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_ryukzak_b_logo_grey_15_l/",
@@ -6993,10 +7076,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-642dea8df6a2a438",
       "brand": "Acerbis",
       "name": "Acerbis Защита поясницы Motobrand 2.0 Kidney Belt Black",
-      "category": "bike_protection",
-      "categoryLabel": "Защита мотоцикла",
-      "subcategory": "body_guards",
-      "svgKind": "parts",
+      "category": "equip",
+      "categoryLabel": "Экипировка",
+      "subcategory": "protection",
+      "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -7010,7 +7093,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 8900.0,
+              "price": 8900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_zashchita_poyasnitsy_motobrand_2_0_kidney_belt_black/",
@@ -7044,7 +7127,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 4000.0,
+              "price": 4000,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/sumki_dlya_ekipirovki/acerbis_sumka_na_poyas_dlya_instrumentov_ram_black_yellow_2_l/",
@@ -7075,7 +7158,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 8970.0,
+              "price": 8970,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_ochki_velocity_5_5_zebra_blue_blue_70/",
@@ -7155,7 +7238,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Leatt Маска Vizion 3.5 Roll-Off Orange Clear 90%",
       "category": "equip",
       "categoryLabel": "Экипировка",
-      "subcategory": "goggle_parts",
+      "subcategory": "goggles",
       "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
@@ -7169,7 +7252,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 10900.0,
+              "price": 10900,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_maska_vizion_3_5_roll_off_orange_clear_90/",
@@ -7200,7 +7283,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 7870.0,
+              "price": 7870,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_maska_velocity_4_0_mtb_flame_clear_83/",
@@ -7232,7 +7315,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 8910.0,
+              "price": 8910,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_zashchita_tela_pantsir_linear_black_white/",
@@ -7265,7 +7348,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 8490.0,
+              "price": 8490,
               "oldPrice": null,
               "inStock": true,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_nakolenniki_podrostkovye_3df_5_0_evo_black/",
@@ -7300,7 +7383,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 15790.0,
+              "price": 15790,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_zashchita_kolen_i_goleni_ext_black_2024/",
@@ -7334,7 +7417,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 29990.0,
+              "price": 29990,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_shlem_krossovyy_x_track_22_06_green_black/",
@@ -7367,7 +7450,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 8250.0,
+              "price": 8250,
               "oldPrice": null,
               "inStock": true,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_zashchita_spiny_blazar_level_2_black_yellow/",
@@ -7402,7 +7485,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 11200.0,
+              "price": 11200,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_ryukzak_s_gidropakom_x_storm_logo_black_white_14_5_3_l/",
@@ -7436,7 +7519,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 35200.0,
+              "price": 35200,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_motoboty_krossovye_4_5_enduro_v26_red/",
@@ -7503,7 +7586,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 7590.0,
+              "price": 7590,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_dzhersi_5_5_ultraweld_flame_2025/",
@@ -7534,7 +7617,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 3200.0,
+              "price": 3200,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/maski/leatt_linza_snx_iriz_red/",
@@ -7568,7 +7651,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 50390.0,
+              "price": 50390,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_motoboty_krossovye_5_5_flexlock_enduro_evo_v27_black_neon_yellow/",
@@ -7599,7 +7682,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 3000.0,
+              "price": 3000,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_noski_moto_socks_black_2026/",
@@ -7632,7 +7715,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 2990.0,
+              "price": 2990,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/detskiy_ekip/detskie_perchatki/leatt_detskie_perchatki_dlya_motokrossa_1_5_v26_white/",
@@ -7696,7 +7779,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 24310.0,
+              "price": 24310,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_sumka_dorozhnaya_na_kolyesakh_machine_black_grey_190_l/",
@@ -7712,10 +7795,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-ab9f80148bf355ee",
       "brand": "Acerbis",
       "name": "Acerbis Сумка на пояс DROMY DRINK Black/Yellow",
-      "category": "accessories",
-      "categoryLabel": "Аксессуары",
-      "subcategory": "luggage",
-      "svgKind": "accessories",
+      "category": "equip",
+      "categoryLabel": "Экипировка",
+      "subcategory": "hydration",
+      "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -7730,7 +7813,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "CrossEnduro",
-              "price": 9790.0,
+              "price": 9790,
               "oldPrice": null,
               "inStock": null,
               "url": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/sumki_dlya_ekipirovki/acerbis_sumka_na_poyas_dromy_drink_black_yellow/",
@@ -7746,9 +7829,9 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-d37288325c13c791",
       "brand": "",
       "name": "Корпус воздушного фильтра задний для эндуро мотоцикла с пластиком типа К8 (КТМ 2019-2023г.)",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "filters",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "air_intake",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -7761,7 +7844,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 1600.0,
+              "price": 1600,
               "oldPrice": null,
               "inStock": false,
               "url": "https://daysen.ru/catalog/zapchasti/plastik_nakleyki/plastik/korpus_vozdushnogo_filtra_zadniy_dlya_enduro_mototsikla_s_plastikom_tipa_k8_ktm_2019_2023g_/",
@@ -7793,7 +7876,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 650.0,
+              "price": 650,
               "oldPrice": null,
               "inStock": false,
               "url": "https://daysen.ru/catalog/zapchasti/privod/zvezdy_vedushchie/zvezda_vedushchaya_520_13_172fmm_174mn_regulmoto/",
@@ -7825,7 +7908,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 1200.0,
+              "price": 1200,
               "oldPrice": null,
               "inStock": false,
               "url": "https://daysen.ru/catalog/zapchasti/elektrika/svechi_zazhiganiya/svecha_zazhiganiya_zs177mm_iridievaya_nibbi/",
@@ -7857,7 +7940,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 850.0,
+              "price": 850,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/trosy/gaz/tros_gaza_nibbi_dlya_enduro_mototsikla_1190mm_chernyy/",
@@ -7889,7 +7972,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 1500.0,
+              "price": 1500,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/plastik_nakleyki/plastik/plastik_bokovina_perednyaya_pravaya_dlya_enduro_mototsikla_zuum_cx250_300_belaya/",
@@ -7939,7 +8022,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Защита резонатора Tracer 2T Custom Enduro",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
-      "subcategory": "body_guards",
+      "subcategory": "part_guards",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -7955,7 +8038,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 18000.0,
+              "price": 18000,
               "oldPrice": null,
               "inStock": false,
               "url": "https://daysen.ru/catalog/zapchasti/zashchity_na_mototsikl/zashchita_rezonatora_tracer_2t_custom_enduro/",
@@ -7987,7 +8070,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 1200.0,
+              "price": 1200,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/aksessuary/stropa_dlya_enduro_zadnyaya_aj1/",
@@ -8011,7 +8094,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
+        "https://www.agromast.ru/upload/iblock/632/tah5k04brqkt5v3jh0px21ckxyd5yy1s.jpeg"
       ],
       "variants": [
         {
@@ -8019,7 +8102,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 6800.0,
+              "price": 6800,
               "oldPrice": null,
               "inStock": false,
               "url": "https://daysen.ru/catalog/zapchasti/kolesa/pokryshki/kenda/pokryshka_kenda_k777f_90_90_21_4pr_54r_enduro_tt/",
@@ -8030,7 +8113,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
+      ]
     },
     {
       "id": "shop-788ca1d6dad26644",
@@ -8054,7 +8140,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 4500.0,
+              "price": 4500,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/ekipirovka/aksessuary_1/sumki/onlymygear/moto_ryukzak_myonlygear_s_gidratorom_belyy_3l/",
@@ -8086,7 +8172,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 5500.0,
+              "price": 5500,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/toplivnaya_sistema/karbyuratory_zhiklery/karbyurator_dlya_enduro_mototsikla_nibbi_pwk36/",
@@ -8118,7 +8204,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 2700.0,
+              "price": 2700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/elektrika/fary_lampy_fonari/fara_dlya_enduro_mototsikla_zuum_dx450_v_sbore/",
@@ -8150,7 +8236,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 2100.0,
+              "price": 2100,
               "oldPrice": null,
               "inStock": false,
               "url": "https://daysen.ru/catalog/zapchasti/sistema_smazki_i_okhlazhdeniya/sistema_okhlazhdeniya/komplekt_patrubkov_okhlazhdeniya_dlya_enduro_mototsikla_s_ramoy_tipa_k8_i_dvigatelem_zs177mm_nc250_3/",
@@ -8182,7 +8268,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 2600.0,
+              "price": 2600,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/tormoznaya_sistema/diski_tormoznye/disk_tormoznoy_zadniy_dlya_enduro_mototsikla_s_stupitsey_tipa_honda_240mm_aj1/",
@@ -8214,7 +8300,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 600.0,
+              "price": 600,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/trosy/stseplenie_1/tros_stsepleniya_dlya_enduro_mototsikla_nc_krasnyy_nibbi/",
@@ -8231,9 +8317,9 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-7f5a913c28b21663",
       "brand": "",
       "name": "Корпус аккумулятора K8",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "batteries",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "electrics",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -8246,7 +8332,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 1400.0,
+              "price": 1400,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/plastik_nakleyki/plastik/korpus_akkumulyatora_k8/",
@@ -8270,7 +8356,8 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
+        "https://efmsports.co.il/wp-content/uploads/2026/05/seven_RIVAL_Pant_Noise_Wht_Front.webp",
+        "https://efmsports.co.il/wp-content/uploads/2026/05/seven_RIVAL_Pant_Noise_Wht_Back.webp"
       ],
       "variants": [
         {
@@ -8288,7 +8375,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
+      ]
     },
     {
       "id": "shop-e7e9b28404103b05",
@@ -8309,7 +8399,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 1900.0,
+              "price": 1900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/tormoznaya_sistema/kolodki/kolodki_tormoznye_zadnie_dlya_enduro_mototsikla_k8_nc300_ktm_aj1/",
@@ -8341,7 +8431,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 4700.0,
+              "price": 4700,
               "oldPrice": null,
               "inStock": false,
               "url": "https://daysen.ru/catalog/zapchasti/aksessuary/podstavka_pod_enduro_mototsikl_universalnaya/",
@@ -8373,7 +8463,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 300.0,
+              "price": 300,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/salniki_pylniki_podshipniki/salniki/komplekt_salnikov_perednego_kolesa_dlya_enduro_mototsikla_s_ramoy_tipa_k5/",
@@ -8405,7 +8495,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 7100.0,
+              "price": 7100,
               "oldPrice": null,
               "inStock": false,
               "url": "https://daysen.ru/catalog/zapchasti/sistema_smazki_i_okhlazhdeniya/radiator/radiator_okhlazhdeniya_pravyy_dlya_enduro_mototsikla_s_ramoy_tipa_k7_cr300cbs_cr300nc/",
@@ -8437,7 +8527,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 650.0,
+              "price": 650,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/zashchity_na_mototsikl/zashchita_glushitelya_dlya_enduro_mototsikla_silikonovaya_krasnaya/",
@@ -8469,7 +8559,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 1500.0,
+              "price": 1500,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/podveska/progressiya/treugolnik_progressii_korpus_dlya_enduro_mototsikla_s_ramoy_tipa_k5/",
@@ -8504,7 +8594,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 4990.0,
+              "price": 4990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/ekipirovka/ochki/leatt/krossovye_motoochki_leatt_velocity_6_5_chyernyy/",
@@ -8536,7 +8626,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 1150.0,
+              "price": 1150,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/gsm/maslo_motornoe_nord_oil_moto_sport_10w50_syntf/",
@@ -8560,7 +8650,8 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
+        "https://dirtstore.co.uk/cdn/shop/files/2210022-800-RivalAdultAscentGlove_Orange_Image01.png?v=1737651559&width=1500",
+        "https://dirtstore.co.uk/cdn/shop/files/2210022-800-RivalAdultAscentGlove_Orange_Image02.png?v=1737651559&width=1214"
       ],
       "variants": [
         {
@@ -8568,7 +8659,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 3610.0,
+              "price": 3610,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/ekipirovka/perchatki/motokross_enduro/seven_5/motoperchatki_seven_rival_ascent_orange/",
@@ -8579,7 +8670,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
+      ]
     },
     {
       "id": "shop-581a6f3b5db1c9df",
@@ -8591,16 +8685,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "helmets",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Daysen",
-              "price": 7000.0,
+              "price": 7000,
               "oldPrice": null,
               "inStock": false,
               "url": "https://daysen.ru/catalog/ekipirovka/shlemy/motoshlem_krossovyy_shock_m1_yellow_pink_g2_/",
@@ -8611,7 +8703,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
+      ]
     },
     {
       "id": "shop-7880c247f4a7e9f7",
@@ -8624,7 +8719,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
+        "https://static.wixstatic.com/media/19b00f_38367099993b45b9bded214f46bbf2d0~mv2.jpg"
       ],
       "variants": [
         {
@@ -8632,7 +8727,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 3705.0,
+              "price": 3705,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/ekipirovka/dzhersi/detskie_dzhersi/seven_3/motodzhersi_detskoe_seven_rival_noise_sonic/",
@@ -8643,7 +8738,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
+      ]
     },
     {
       "id": "shop-d18d3e1360e7db57",
@@ -8664,7 +8762,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 6500.0,
+              "price": 6500,
               "oldPrice": null,
               "inStock": false,
               "url": "https://daysen.ru/catalog/zapchasti/aksessuary/podstavka_pod_mototsikl_s_liftom_universalnaya/",
@@ -8696,7 +8794,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 1250.0,
+              "price": 1250,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/toplivnaya_sistema/filtry_vozdushnye/filtr_vozdushnyy_dlya_enduro_mototsikla_s_ramoy_tipa_k8_ktm_aj1/",
@@ -8728,7 +8826,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 850.0,
+              "price": 850,
               "oldPrice": null,
               "inStock": true,
               "url": "https://daysen.ru/catalog/zapchasti/aksessuary/stropa_dlya_enduro_perednyaya_aj1_100_sm/",
@@ -8745,22 +8843,20 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-984c2a32cd5c3fc9",
       "brand": "",
       "name": "Колпак маслобака",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "oils",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "engine",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Daysen",
-              "price": 600.0,
+              "price": 600,
               "oldPrice": null,
               "inStock": false,
               "url": "https://daysen.ru/catalog/zapchasti/toplivnaya_sistema/baki_kryshki_krany/kolpak_maslobaka/",
@@ -8771,7 +8867,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
+      ]
     },
     {
       "id": "shop-aca62a75dbfb3f3d",
@@ -8823,7 +8922,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Daysen",
-              "price": 2450.0,
+              "price": 2450,
               "oldPrice": null,
               "inStock": false,
               "url": "https://daysen.ru/catalog/zapchasti/rama_navesnye_agregaty/osi_gayki_vtulki_podshipniki/os_zadnego_kolesa_dlya_enduro_mototsikla_s_ramoy_tipa_k7_cb_cbs_cx300/",
@@ -8840,10 +8939,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-d8b0b5d20b394e54",
       "brand": "",
       "name": "Жилет для охлаждение тела iXS Bodycool Dry Vest",
-      "category": "parts",
-      "categoryLabel": "Запчасти",
-      "subcategory": "cooling",
-      "svgKind": "parts",
+      "category": "equip",
+      "categoryLabel": "Экипировка",
+      "subcategory": "vests",
+      "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -8858,7 +8957,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 19950.0,
+              "price": 19950,
               "oldPrice": null,
               "inStock": false,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/tekstilnaya-motoekipirovka/zhilet-dlya-okhlazhdenie-tela-ixs-bodycool-dry-vest/",
@@ -8891,7 +8990,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 6650.0,
+              "price": 6650,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/perchatki/tekstilnye-perchatki/motoperchatki-krossovye-acerbis-mx-wp-homologated-orange-grey/",
@@ -8917,7 +9016,6 @@ window.ENDURO_SHOP_CATALOG = {
       "images": [
         "https://flipup.ru/upload/iblock/0a5/l1e8osgn7lh1t1iwmfi104co0w2s0v6c/63be8cd28a9a9335decc650e2b4e7c77.jpg",
         "https://flipup.ru/upload/iblock/da9/3m7v1nmmyyi7cy5hxua78b1zddkgcpz5/c1987929c79c4c883b08c1ee74578078.jpg",
-        "https://flipup.ru/upload/iblock/eab/043e7f14ix0pgenoluozhp4hdmo3u92f/63be8cd28a9a9335decc650e2b4e7c77.jpg",
         "https://flipup.ru/upload/iblock/ab4/mc83dd9z9q5npbq1sj6ae1ng4jfm2ush/873b1a8d2ef1eb0c10c91ddc6ae7ad03.jpg"
       ],
       "variants": [
@@ -8926,7 +9024,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 30280.0,
+              "price": 30280,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/motoshlemy/krossovye-motoshlemy/motoshlem-krossovyy-acerbis-x-track-22-06-black-fluo-yellow/",
@@ -8937,7 +9035,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://flipup.ru/upload/iblock/eab/043e7f14ix0pgenoluozhp4hdmo3u92f/63be8cd28a9a9335decc650e2b4e7c77.jpg"
+      ]
     },
     {
       "id": "shop-65850f325b39cba7",
@@ -8958,7 +9059,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 5200.0,
+              "price": 5200,
               "oldPrice": null,
               "inStock": false,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/noski-motocikletnye/noski-alpinestars-mx-pro-socks-bordovo-chernyy/",
@@ -8993,7 +9094,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 2615.0,
+              "price": 2615,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/aksessuary/smazka-tsepi-sportivnaya-lavr-650-ml/",
@@ -9028,7 +9129,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 1460.0,
+              "price": 1460,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/aksessuary/ochistitel-tsepi-lavr-1000-ml/",
@@ -9045,10 +9146,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-b207478e07822577",
       "brand": "",
       "name": "Крепление на руль мотоцикла SP Connect MOTO MOUNT LT",
-      "category": "parts",
-      "categoryLabel": "Запчасти",
-      "subcategory": "handlebars",
-      "svgKind": "parts",
+      "category": "accessories",
+      "categoryLabel": "Аксессуары",
+      "subcategory": "tools_mounts",
+      "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -9063,7 +9164,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 7500.0,
+              "price": 7500,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/bagazh/krepleniya-dlya-telefonov/kreplenie-na-rul-mototsikla-sp-connect-moto-mount-lt/",
@@ -9096,7 +9197,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 25935.0,
+              "price": 25935,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/zashhita/motozashchita-shei-alpinestars-youth-neck-support-cherno-zheltyy-155/",
@@ -9128,7 +9229,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 29400.0,
+              "price": 29400,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/brendy/alpinestars/zashchita-spiny-alpinestars-nucleon-kr-2-cherno-krasnyy/",
@@ -9160,7 +9261,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 15150.0,
+              "price": 15150,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/maski-dlya-motokrossa/maska-leatt-velocity-6-5-iriz-stealth-bronze-68/",
@@ -9184,8 +9285,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://flipup.ru/upload/iblock/387/1emzz3h3m9p20o05f7k9zi43ak8iwjy3/0535_010_A2.png",
-        "https://flipup.ru/upload/iblock/9a0/y8r5ahwogkigp6vzuv1uma42ey2o5ns8/0535_010_A2.png"
+        "https://flipup.ru/upload/iblock/387/1emzz3h3m9p20o05f7k9zi43ak8iwjy3/0535_010_A2.png"
       ],
       "variants": [
         {
@@ -9193,7 +9293,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 21100.0,
+              "price": 21100,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/zashhita/zashchita-shei-o-neal-tron-shocker/",
@@ -9204,7 +9304,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://flipup.ru/upload/iblock/9a0/y8r5ahwogkigp6vzuv1uma42ey2o5ns8/0535_010_A2.png"
+      ]
     },
     {
       "id": "shop-e80504b704d872d6",
@@ -9227,7 +9330,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 10923.0,
+              "price": 10923,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/zashchita-motokross/nalokotniki-leatt-reaflex-2024-black/",
@@ -9261,7 +9364,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 5700.0,
+              "price": 5700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/perchatki/perchatki-acerbis-x-enduro-ce-military-green/",
@@ -9295,7 +9398,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 23550.0,
+              "price": 23550,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/zashhita/cherepaxi/cherepakha-krossovaya-acerbis-x-fit/",
@@ -9327,7 +9430,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 4200.0,
+              "price": 4200,
               "oldPrice": null,
               "inStock": false,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/noski-motocikletnye/noski-alpinestars-mx-plus-1-socks-krasno-seryy/",
@@ -9359,7 +9462,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 1260.0,
+              "price": 1260,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/masla/maslo-motornoe-polusinteticheskoe-eni-i-ride-moto-15w50-1l/",
@@ -9392,7 +9495,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 17090.0,
+              "price": 17090,
               "oldPrice": null,
               "inStock": false,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/motoshtany/shtany-leatt-4-5-enduro-v24-blue/",
@@ -9418,7 +9521,6 @@ window.ENDURO_SHOP_CATALOG = {
       "images": [
         "https://flipup.ru/upload/iblock/c6b/2xckaq90ahv0gvi770hmpd7lgn7ywytc/LE5024080220_4_1800x1800.jpg",
         "https://flipup.ru/upload/iblock/9ca/gwls8zl9lq99kfi1dxcuaoyi0yt76rho/LE5024080220_1_1800x1800.jpg",
-        "https://flipup.ru/upload/iblock/2d6/se3w7bcjewgmyvafbw0wphx7d8biejod/LE5024080220_4_1800x1800.jpg",
         "https://flipup.ru/upload/iblock/5fe/qtk0exk0lvppxlarhvwoax90mgffj8hd/LE5024080220_2_1800x1800.jpg"
       ],
       "variants": [
@@ -9427,7 +9529,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 7300.0,
+              "price": 7300,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/dzhersi/dzhersi-leatt-moto-5-5-ultraweld-v24-rubystone/",
@@ -9438,7 +9540,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://flipup.ru/upload/iblock/2d6/se3w7bcjewgmyvafbw0wphx7d8biejod/LE5024080220_4_1800x1800.jpg"
+      ]
     },
     {
       "id": "shop-bf0f10a8173053eb",
@@ -9453,8 +9558,7 @@ window.ENDURO_SHOP_CATALOG = {
       "images": [
         "https://flipup.ru/upload/iblock/394/y5e32jq13p3l6n8ipzvw3x2cqe0ygwjl/0024735_293D.jpg",
         "https://flipup.ru/upload/iblock/af9/uqs1zkotg7pfdmkwr47qhslm2b4zokpb/0024735_293B.jpg",
-        "https://flipup.ru/upload/iblock/1e9/jzumyrzuo2wosri7k4vylrq4uttl21cv/0024735_293E.jpg",
-        "https://flipup.ru/upload/iblock/2ce/fe1wapgqs3kz8spdn8qr6cboqg1xybjt/0024735_293B.jpg"
+        "https://flipup.ru/upload/iblock/1e9/jzumyrzuo2wosri7k4vylrq4uttl21cv/0024735_293E.jpg"
       ],
       "variants": [
         {
@@ -9462,7 +9566,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 5400.0,
+              "price": 5400,
               "oldPrice": null,
               "inStock": false,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/dzhersi/dzhersi-acerbis-mx-j-windy-one-vented-grey-black/",
@@ -9473,16 +9577,19 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://flipup.ru/upload/iblock/2ce/fe1wapgqs3kz8spdn8qr6cboqg1xybjt/0024735_293B.jpg"
+      ]
     },
     {
       "id": "shop-c3d7857ffffe0775",
       "brand": "",
       "name": "Усилитель топлива Lavr присадка в бензин, 310мл",
-      "category": "parts",
-      "categoryLabel": "Запчасти",
-      "subcategory": "fuel_exhaust",
-      "svgKind": "parts",
+      "category": "chemistry",
+      "categoryLabel": "Средства ухода и химия",
+      "subcategory": "fuel_additives",
+      "svgKind": "chemistry",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -9497,7 +9604,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 2400.0,
+              "price": 2400,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/aksessuary/usilitel-topliva-lavr-prisadka-v-benzin-310ml/",
@@ -9529,7 +9636,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 8300.0,
+              "price": 8300,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/zashhita/koleni-i-lokti/motozashchita-kolena-alpinestars-bionic-plus-knee-pr/",
@@ -9561,7 +9668,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 2342.0,
+              "price": 2342,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/bagazh/krepleniya-dlya-telefonov/kreplenie-v-traversu-13-5-14-7-mm-dlya-derzhatelya-interphone/",
@@ -9596,7 +9703,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 5775.0,
+              "price": 5775,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/bagazh/ryukzaki-motocikletnye/motoryukzak-desment-enduro-2-0-s-gidratorom-2l-chernyy-belyy/",
@@ -9631,7 +9738,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 18680.0,
+              "price": 18680,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/motokurtki/motorubashka-desment-roadshell-women-green/",
@@ -9664,7 +9771,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 8080.0,
+              "price": 8080,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/maski-dlya-motokrossa/maska-leatt-velocity-4-0-mtb-lime-clear-83/",
@@ -9683,7 +9790,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Маска 100% Replica Triplle Красно-черная, линза прозрачная",
       "category": "equip",
       "categoryLabel": "Экипировка",
-      "subcategory": "goggle_parts",
+      "subcategory": "goggles",
       "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
@@ -9699,7 +9806,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 2490.0,
+              "price": 2490,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/maska-100-replica-triplle-krasno-chernaya-linza-prozrachnaya/",
@@ -9731,7 +9838,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 1000.0,
+              "price": 1000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/aksessuary-dlya-moto/podkaty-i-podstavki/podstavka-dlya-mototsikla-handyplate/",
@@ -9763,7 +9870,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 12120.0,
+              "price": 12120,
               "oldPrice": null,
               "inStock": false,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/shtany-leatt-3-5-jr-red-/",
@@ -9798,7 +9905,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 23835.0,
+              "price": 23835,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/bagazh/sumki/vodonepronitsaemye-sumki/sumka-dlya-ekipirovki-grom-grom-mx-louis-s-kolesami/",
@@ -9830,7 +9937,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 1800.0,
+              "price": 1800,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/aksessuary-dlya-moto/zashchitnaya-nakleyka-na-bak-mototsikla-frm-20-kh-13-12060-cherno-zelenaya/",
@@ -9865,7 +9972,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 19800.0,
+              "price": 19800,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/motokurtki/motorubashka-dragonfly-streetfighter-s-zashchitoy-2022-blue/",
@@ -9882,10 +9989,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-a9aec95b94f2b820",
       "brand": "",
       "name": "Экшн-камера Insta 360 X4",
-      "category": "tires",
-      "categoryLabel": "Шины и резина",
-      "subcategory": "tubes",
-      "svgKind": "tires",
+      "category": "accessories",
+      "categoryLabel": "Аксессуары",
+      "subcategory": "action_cameras",
+      "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -9900,7 +10007,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 66500.0,
+              "price": 66500,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/akcii/ekshn-kamera-insta-360-x4/",
@@ -9919,7 +10026,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Маска 100% Replica Striker (C-12) Черно-зеленая, линза синяя",
       "category": "equip",
       "categoryLabel": "Экипировка",
-      "subcategory": "goggle_parts",
+      "subcategory": "goggles",
       "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
@@ -9935,7 +10042,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 3930.0,
+              "price": 3930,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/maska-100-replica-striker-c-12-cherno-zelenaya-linza-sinyaya/",
@@ -9970,7 +10077,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 30900.0,
+              "price": 30900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/motokurtki/motokurtki-tekstil/motokurtka-zhenskaya-mcp-radiator-lady-grey-silver/",
@@ -10005,7 +10112,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 14200.0,
+              "price": 14200,
               "oldPrice": null,
               "inStock": false,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/motoshlemy/krossovye-motoshlemy/motoshlem-detskiy-krossovyy-acerbis-profile-junior-black-red/",
@@ -10040,7 +10147,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 23230.0,
+              "price": 23230,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/detskie/motoboty-detskie-krossovye-acerbis-x-team-jr-orange-white/",
@@ -10073,7 +10180,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "FlipUp",
-              "price": 1300.0,
+              "price": 1300,
               "oldPrice": null,
               "inStock": true,
               "url": "https://flipup.ru/shop/masla/maslo-lavr-off-road-4t-10w40-1l/",
@@ -10105,7 +10212,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 880.0,
+              "price": 880,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/svecha_zazhiganiya_iridievaya_nibbi_zs177mm_nc_250_nc_300.html",
@@ -10140,7 +10247,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 650.0,
+              "price": 650,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/gripsy_nibbi_racing_enduro_pro_red_1.html",
@@ -10172,7 +10279,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 1850.0,
+              "price": 1850,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/smazka_tsepi_ipone_x_trem_chain_off_road_0_75_l_1.html",
@@ -10206,7 +10313,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 620.0,
+              "price": 620,
               "oldPrice": null,
               "inStock": true,
               "url": "https://jazzmoto.ru/catalog/product/zashchita_glushitelya_enduro_kross_otom_sinyaya.html",
@@ -10238,7 +10345,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 3400.0,
+              "price": 3400,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/zashchita_ruk_dlya_pitbayka_i_enduro_mototsikla_hp15_22_28_mm_oranzhevaya.html",
@@ -10270,7 +10377,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 1990.0,
+              "price": 1990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://jazzmoto.ru/catalog/product/linza_leatt_enduro_jw_rose_ultra_contrast_lens_32.html",
@@ -10302,7 +10409,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 6408.0,
+              "price": 6408,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/akkumulyator_dlya_mototsikla_delta_ct_1220_1_181x77x167_mm.html",
@@ -10336,7 +10443,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 2090.0,
+              "price": 2090,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/filtr_vozdushnyy_nibbi_ktm_modeli_11_15_11_16_husqvarna_14_16_uvelichennaya_ploshchad_hff5018.html",
@@ -10388,7 +10495,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Багажник пластиковый универсальный Enduro",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
-      "subcategory": "luggage",
+      "subcategory": "racks",
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
@@ -10404,7 +10511,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 1490.0,
+              "price": 1490,
               "oldPrice": null,
               "inStock": true,
               "url": "https://jazzmoto.ru/catalog/product/bagazhnik_plastikovyy_universalnyy_enduro.html",
@@ -10436,7 +10543,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 4800.0,
+              "price": 4800,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/sumka_na_poyas_acerbis_impact_black_yellow.html",
@@ -10469,7 +10576,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 28990.0,
+              "price": 28990,
               "oldPrice": null,
               "inStock": null,
               "url": "https://jazzmoto.ru/catalog/product/motoboty_gaerne_gx_1_enduro_black.html",
@@ -10501,7 +10608,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 1800.0,
+              "price": 1800,
               "oldPrice": null,
               "inStock": true,
               "url": "https://jazzmoto.ru/catalog/product/zvezda_vedomaya_rival_enduro_520_43t_6kh150kh125_usilennaya_s_samoochistkoy.html",
@@ -10536,7 +10643,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 1690.0,
+              "price": 1690,
               "oldPrice": null,
               "inStock": true,
               "url": "https://jazzmoto.ru/catalog/product/stropa_zadnyaya_dlya_mototsikla_otom_enduro_krasnyy.html",
@@ -10599,7 +10706,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 900.0,
+              "price": 900,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/glavnyy_tormoznoy_tsilindr_zadniy_kayo_crf801_7l.html",
@@ -10631,7 +10738,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 10580.0,
+              "price": 10580,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/pokryshka_kross_kenda_k775_washougal_68m_tt_120_100_18_rear.html",
@@ -10663,7 +10770,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 1290.0,
+              "price": 1290,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/datchik_spidometra_dlya_pitbayka_jmc_150_enduro.html",
@@ -10695,7 +10802,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 830.0,
+              "price": 830,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/maslyanyy_nasos_dvigatelya_yx_166_fmm_cb250_kayo_k1.html",
@@ -10757,7 +10864,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 690.0,
+              "price": 690,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/kolodki_diskovye_pered_avantis_enduro_fx250_1.html",
@@ -10792,7 +10899,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 10900.0,
+              "price": 10900,
               "oldPrice": null,
               "inStock": null,
               "url": "https://jazzmoto.ru/catalog/product/motoshlem_krossovyy_detskiy_acerbis_steel_blue_grey_.html",
@@ -10823,7 +10930,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 2690.0,
+              "price": 2690,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/maslo_motornoe_motul_300v_sae_10w_50_4t_road_off_road_1l.html",
@@ -10856,7 +10963,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 1610.0,
+              "price": 1610,
               "oldPrice": null,
               "inStock": true,
               "url": "https://jazzmoto.ru/catalog/product/nozhka_lapka_zadnego_tormoza_jmc_mkh_enduro_v3_0_v_sbore.html",
@@ -10891,7 +10998,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 13990.0,
+              "price": 13990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/ryukzak_gidropak_leatt_dbx_enduro_lite_wp_2_0_black_blue_orange.html",
@@ -10926,7 +11033,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 4790.0,
+              "price": 4790,
               "oldPrice": null,
               "inStock": true,
               "url": "https://jazzmoto.ru/catalog/product/nakolenniki_sharnirnye_enduro_terra_dual_axis_black.html",
@@ -10958,7 +11065,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 7490.0,
+              "price": 7490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/ochki_leatt_velocity_6_5_enduro_graphene_clear_83.html",
@@ -10990,7 +11097,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 7800.0,
+              "price": 7800,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/nabor_instrumenta_cnic_218_predmetov_gw_b5218m_crv_1.html",
@@ -11023,7 +11130,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 5570.0,
+              "price": 5570,
               "oldPrice": null,
               "inStock": true,
               "url": "https://jazzmoto.ru/catalog/product/zashchita_dvigatelya_alyuminievaya_rival_dlya_avantis_enduro.html",
@@ -11058,7 +11165,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 8490.0,
+              "price": 8490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/podstavka_pod_krossovyy_mototsikl_s_dempferom_otom.html",
@@ -11090,7 +11197,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 6690.0,
+              "price": 6690,
               "oldPrice": null,
               "inStock": null,
               "url": "https://jazzmoto.ru/catalog/product/shtany_kross_acerbis_x_gear_mx_blue_red_.html",
@@ -11121,7 +11228,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 1350.0,
+              "price": 1350,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/krylo_zadnee_dlya_enduro_mototsikla_kayo_k1_brz_x5_bse_j1_gr1_jmc_250_fr.html",
@@ -11153,7 +11260,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 1870.0,
+              "price": 1870,
               "oldPrice": null,
               "inStock": true,
               "url": "https://jazzmoto.ru/catalog/product/fara_v_sbore_dlya_pitbayka_i_enduro_mototsikla_dvoynaya_black.html",
@@ -11188,7 +11295,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 650.0,
+              "price": 650,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/gripsy_nibbi_racing_enduro_pro_grey.html",
@@ -11220,7 +11327,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "JazzMoto (JMC)",
-              "price": 5950.0,
+              "price": 5950,
               "oldPrice": null,
               "inStock": false,
               "url": "https://jazzmoto.ru/catalog/product/koleso_kross_v_sbore_perednee_60_100_14_obod_dot_rezina_kenda_1.html",
@@ -11254,7 +11361,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ЛКМото",
-              "price": 42000.0,
+              "price": 42000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://lkmoto.ru/301128",
@@ -11289,7 +11396,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ЛКМото",
-              "price": 45000.0,
+              "price": 45000,
               "oldPrice": null,
               "inStock": null,
               "url": "https://lkmoto.ru/301138",
@@ -11322,7 +11429,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ЛКМото",
-              "price": 40000.0,
+              "price": 40000,
               "oldPrice": null,
               "inStock": null,
               "url": "https://lkmoto.ru/301046",
@@ -11355,7 +11462,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "ЛКМото",
-              "price": 41000.0,
+              "price": 41000,
               "oldPrice": null,
               "inStock": null,
               "url": "https://lkmoto.ru/200412",
@@ -11386,7 +11493,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 770.0,
+              "price": 770,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/115825.html",
@@ -11418,7 +11525,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 822.0,
+              "price": 822,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/7998.html",
@@ -11450,7 +11557,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 1070.0,
+              "price": 1070,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/7899.html",
@@ -11469,20 +11576,18 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Рычаг тормоза Honda CRF 250X 07-12 [MX-Pivot]",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "handlebars",
+      "subcategory": "brakes",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 970.0,
+              "price": 970,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/64305.html",
@@ -11493,7 +11598,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
+      ]
     },
     {
       "id": "shop-28f502c42fd44ab0",
@@ -11514,7 +11622,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 1260.0,
+              "price": 1260,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/8046.html",
@@ -11538,7 +11646,9 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto-hobby.ru/image_design/parts/4015.jpg"
+        "https://img.webike-cdn.net/catalogue/webike_images/0000/0000/0438/1955058_20250530171439512315.jpg",
+        "https://img.webike-cdn.net/catalogue/webike_images/0000/0000/0438/1955058_20250530171439509663.jpg",
+        "https://img.webike-cdn.net/catalogue/webike_images/0000/0000/0438/1955058_20250530171439512793.jpg"
       ],
       "variants": [
         {
@@ -11555,7 +11665,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto-hobby.ru/image_design/parts/4015.jpg"
+      ]
     },
     {
       "id": "shop-f90445fefe51ca50",
@@ -11576,7 +11689,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 762.0,
+              "price": 762,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/8014.html",
@@ -11608,7 +11721,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 3900.0,
+              "price": 3900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/138940.html",
@@ -11631,16 +11744,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 3360.0,
+              "price": 3360,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/10731.html",
@@ -11651,7 +11762,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
+      ]
     },
     {
       "id": "shop-4449bf4f3da0ae73",
@@ -11672,7 +11786,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 1750.0,
+              "price": 1750,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/129493.html",
@@ -11704,7 +11818,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 720.0,
+              "price": 720,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/129468.html",
@@ -11736,7 +11850,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 370.0,
+              "price": 370,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/8048.html",
@@ -11768,7 +11882,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 3900.0,
+              "price": 3900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/138939.html",
@@ -11800,7 +11914,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 3900.0,
+              "price": 3900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/138937.html",
@@ -11832,7 +11946,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 3100.0,
+              "price": 3100,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/12832.html",
@@ -11855,16 +11969,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 3360.0,
+              "price": 3360,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/105713.html",
@@ -11875,7 +11987,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
+      ]
     },
     {
       "id": "shop-20faac76b227e87c",
@@ -11896,7 +12011,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 5700.0,
+              "price": 5700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/170983.html",
@@ -11928,7 +12043,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 410.0,
+              "price": 410,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/9397.html",
@@ -11960,7 +12075,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 1150.0,
+              "price": 1150,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/120530.html",
@@ -11992,7 +12107,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 3600.0,
+              "price": 3600,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/173669.html",
@@ -12024,7 +12139,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 14560.0,
+              "price": 14560,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/3747.html",
@@ -12056,7 +12171,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 8300.0,
+              "price": 8300,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/121293.html",
@@ -12088,7 +12203,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 3900.0,
+              "price": 3900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/138938.html",
@@ -12120,7 +12235,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 400.0,
+              "price": 400,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/105717.html",
@@ -12152,7 +12267,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 2490.0,
+              "price": 2490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/104061.html",
@@ -12184,7 +12299,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 90.0,
+              "price": 90,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/9220.html",
@@ -12216,7 +12331,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 13600.0,
+              "price": 13600,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/3745.html",
@@ -12239,16 +12354,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 3360.0,
+              "price": 3360,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/10730.html",
@@ -12259,7 +12372,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
+      ]
     },
     {
       "id": "shop-4a2f166bf0a74cb6",
@@ -12280,7 +12396,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 964.0,
+              "price": 964,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/8024.html",
@@ -12303,16 +12419,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Moto-Hobby",
-              "price": 3360.0,
+              "price": 3360,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto-hobby.ru/ekipirovka-zapchasti/id/105698.html",
@@ -12323,7 +12437,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
+      ]
     },
     {
       "id": "shop-a08e4b1a3fd1c663",
@@ -12336,8 +12453,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/fa2/v2c5tn1vovnsq3buwg6we29pp0q15rpf.jpg",
-        "https://moto85.ru/upload/webp/iblock/fa2/v2c5tn1vovnsq3buwg6we29pp0q15rpf.webp"
+        "https://moto85.ru/upload/iblock/fa2/v2c5tn1vovnsq3buwg6we29pp0q15rpf.jpg"
       ],
       "variants": [
         {
@@ -12345,7 +12461,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 1788.0,
+              "price": 1788,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/zapchasti/podshipniki/all-balls-remkomplekt-nizhnego-podshipnika-zadnego-amortizatora-podveski-suzuki-rm85-04-rm85l-04-29-/",
@@ -12356,7 +12472,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/fa2/v2c5tn1vovnsq3buwg6we29pp0q15rpf.webp"
+      ]
     },
     {
       "id": "shop-dd0c64f6b22cf88f",
@@ -12370,7 +12489,6 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://moto85.ru/upload/iblock/5b9/mgjtw4ulncjhduxzfuqj5qzgqtnotqd5.jpg",
-        "https://moto85.ru/upload/webp/iblock/5b9/mgjtw4ulncjhduxzfuqj5qzgqtnotqd5.webp",
         "https://moto85.ru/upload/webp/iblock/2c6/gx6q4bb0ugepududvia9kajkl2vmsn3i.webp",
         "https://moto85.ru/upload/webp/iblock/2fd/nhs6wfroz0o0y4981erpib3mjh4e3xbm.webp"
       ],
@@ -12380,7 +12498,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 5210.0,
+              "price": 5210,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zapchasti/instrumenty_i_raskhodniki/polisport-podstavka-pod-mototsikl-krasnyy/",
@@ -12391,16 +12509,19 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/5b9/mgjtw4ulncjhduxzfuqj5qzgqtnotqd5.webp"
+      ]
     },
     {
       "id": "shop-0c10cc04d01dc92c",
       "brand": "Leatt",
       "name": "Leatt 5.5 защитная наклейка для системы перемотки (3шт), черный",
-      "category": "parts",
-      "categoryLabel": "Запчасти",
-      "subcategory": "plastics",
-      "svgKind": "parts",
+      "category": "equip",
+      "categoryLabel": "Экипировка",
+      "subcategory": "goggle_parts",
+      "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -12413,7 +12534,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 1290.0,
+              "price": 1290,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoochki/linzy_otryvniki_peremotki_prochee/leatt_5_5_zashchitnaya_nakleyka_dlya_sistemy_peremotki_chernyy/",
@@ -12438,7 +12559,6 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://moto85.ru/upload/iblock/7d8/wl8pc8ftg5zb7rqt8yyac82e2xvgtrj2.jpg",
-        "https://moto85.ru/upload/webp/iblock/7d8/wl8pc8ftg5zb7rqt8yyac82e2xvgtrj2.webp",
         "https://moto85.ru/upload/webp/iblock/cc1/poc37bfacm798ur1zdk3h804z061f3ta.webp"
       ],
       "variants": [
@@ -12447,7 +12567,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 4795.0,
+              "price": 4795,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/leatt-moto-4-5-lite-2024-red-motoperchatki/",
@@ -12462,7 +12582,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 4795.0,
+              "price": 4795,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/leatt-moto-4-5-lite-2024-red-motoperchatki/",
@@ -12477,7 +12597,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 4795.0,
+              "price": 4795,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/leatt-moto-4-5-lite-2024-red-motoperchatki/",
@@ -12492,7 +12612,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 4795.0,
+              "price": 4795,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/leatt-moto-4-5-lite-2024-red-motoperchatki/",
@@ -12507,7 +12627,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 4795.0,
+              "price": 4795,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/leatt-moto-4-5-lite-2024-red-motoperchatki/",
@@ -12518,7 +12638,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/7d8/wl8pc8ftg5zb7rqt8yyac82e2xvgtrj2.webp"
+      ]
     },
     {
       "id": "shop-4147070886eb2843",
@@ -12531,8 +12654,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/c47/8edarwjk3ogvtiehwpkgj63uj2oyjk9l.jpg",
-        "https://moto85.ru/upload/webp/iblock/c47/8edarwjk3ogvtiehwpkgj63uj2oyjk9l.webp"
+        "https://moto85.ru/upload/iblock/c47/8edarwjk3ogvtiehwpkgj63uj2oyjk9l.jpg"
       ],
       "variants": [
         {
@@ -12540,7 +12662,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 450.0,
+              "price": 450,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zapchasti/instrumenty_i_raskhodniki/shchupy-dlya-regulirovki-klapanov/",
@@ -12551,7 +12673,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/c47/8edarwjk3ogvtiehwpkgj63uj2oyjk9l.webp"
+      ]
     },
     {
       "id": "shop-1235c72ee6f609c3",
@@ -12572,7 +12697,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 3490.0,
+              "price": 3490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoochki/motoochki_kross_enduro/leatt_vizion_2_5_white_clear_90_motoochki/",
@@ -12597,7 +12722,6 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://moto85.ru/upload/iblock/5fc/ln72xyiy15q6b51v5alng4429bh9yzte.jpeg",
-        "https://moto85.ru/upload/webp/iblock/5fc/ln72xyiy15q6b51v5alng4429bh9yzte.webp",
         "https://moto85.ru/upload/webp/iblock/c25/6l32riy2d2vmikg0l20u0c9t17qu3jn3.webp",
         "https://moto85.ru/upload/webp/iblock/d12/s93zscl3yfrqmx4mbubl36vybwveirn3.webp"
       ],
@@ -12607,7 +12731,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 13990.0,
+              "price": 13990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/sumki_ryukzaki_i_kofry_dlya_mototsiklov/ryukzaki_sumki/leatt-dbx-enduro-lite-wp-2-0-ryukzak-gidropak-cherno-sine-oranzhevyy/",
@@ -12618,7 +12742,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/5fc/ln72xyiy15q6b51v5alng4429bh9yzte.webp"
+      ]
     },
     {
       "id": "shop-aeaa4f843299d388",
@@ -12631,8 +12758,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/0cc/d5akuvn22yme1a8xldl5n0cyze2unpcp.jpg",
-        "https://moto85.ru/upload/webp/iblock/0cc/d5akuvn22yme1a8xldl5n0cyze2unpcp.webp"
+        "https://moto85.ru/upload/iblock/0cc/d5akuvn22yme1a8xldl5n0cyze2unpcp.jpg"
       ],
       "variants": [
         {
@@ -12640,7 +12766,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 5690.0,
+              "price": 5690,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zashchita/nakolenniki/leatt-brace-3df-hybrid-enduro-nakolenniki-cherno-siniy/",
@@ -12655,7 +12781,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 5690.0,
+              "price": 5690,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zashchita/nakolenniki/leatt-brace-3df-hybrid-enduro-nakolenniki-cherno-siniy/",
@@ -12670,7 +12796,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 5690.0,
+              "price": 5690,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zashchita/nakolenniki/leatt-brace-3df-hybrid-enduro-nakolenniki-cherno-siniy/",
@@ -12681,7 +12807,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/0cc/d5akuvn22yme1a8xldl5n0cyze2unpcp.webp"
+      ]
     },
     {
       "id": "shop-334c67bbf9d00575",
@@ -12695,7 +12824,6 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://moto85.ru/upload/iblock/b3e/wnspmt0uce17jfu89uprhfm3oxsc9zy6.jpg",
-        "https://moto85.ru/upload/webp/iblock/b3e/wnspmt0uce17jfu89uprhfm3oxsc9zy6.webp",
         "https://moto85.ru/upload/webp/iblock/beb/yrclsiaa2equws3565b5niy8f4vjr5a6.webp"
       ],
       "variants": [
@@ -12704,7 +12832,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 600.0,
+              "price": 600,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zapchasti/instrumenty_i_raskhodniki/moto-montazhka/",
@@ -12715,7 +12843,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/b3e/wnspmt0uce17jfu89uprhfm3oxsc9zy6.webp"
+      ]
     },
     {
       "id": "shop-a8829b17d0a6f9a4",
@@ -12728,8 +12859,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/c0f/5nymg56tj0a0mvf1wwxp98a2bdeoad1m.jpg",
-        "https://moto85.ru/upload/webp/iblock/c0f/5nymg56tj0a0mvf1wwxp98a2bdeoad1m.webp"
+        "https://moto85.ru/upload/iblock/c0f/5nymg56tj0a0mvf1wwxp98a2bdeoad1m.jpg"
       ],
       "variants": [
         {
@@ -12737,7 +12867,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 1590.0,
+              "price": 1590,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zapchasti/aksessuary_na_rul/renthal-grips-mx-full-dia-soft-gripsy-na-rul-myagkie/",
@@ -12748,7 +12878,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/c0f/5nymg56tj0a0mvf1wwxp98a2bdeoad1m.webp"
+      ]
     },
     {
       "id": "shop-a50b29a7865bc43d",
@@ -12769,7 +12902,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 2200.0,
+              "price": 2200,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/ekip_detskiy/detskaya_odezhda_dlya_motokrossa/leatt_3_5_ride_junior_2025_black_dzhersi_podrostkovaya/",
@@ -12784,7 +12917,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 2200.0,
+              "price": 2200,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/ekip_detskiy/detskaya_odezhda_dlya_motokrossa/leatt_3_5_ride_junior_2025_black_dzhersi_podrostkovaya/",
@@ -12799,7 +12932,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 2200.0,
+              "price": 2200,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/ekip_detskiy/detskaya_odezhda_dlya_motokrossa/leatt_3_5_ride_junior_2025_black_dzhersi_podrostkovaya/",
@@ -12814,7 +12947,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 2200.0,
+              "price": 2200,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/ekip_detskiy/detskaya_odezhda_dlya_motokrossa/leatt_3_5_ride_junior_2025_black_dzhersi_podrostkovaya/",
@@ -12846,7 +12979,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 5170.0,
+              "price": 5170,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/motoochki/motoochki_kross_enduro/leatt_vizion_3_5_matcha_grey_50_motoochki/",
@@ -12863,15 +12996,14 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-49abab01dbb54ec6",
       "brand": "",
       "name": "Cycra Classic Enduro Щитки пластиковые, желтый",
-      "category": "parts",
-      "categoryLabel": "Запчасти",
-      "subcategory": "plastics",
-      "svgKind": "parts",
+      "category": "bike_protection",
+      "categoryLabel": "Защита мотоцикла",
+      "subcategory": "hand_guards",
+      "svgKind": "bike_protection",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/12c/3vcv1myhviypi57h0i20q8y1bhxp7j4d.jpg",
-        "https://moto85.ru/upload/webp/iblock/12c/3vcv1myhviypi57h0i20q8y1bhxp7j4d.webp"
+        "https://moto85.ru/upload/iblock/12c/3vcv1myhviypi57h0i20q8y1bhxp7j4d.jpg"
       ],
       "variants": [
         {
@@ -12879,7 +13011,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 1800.0,
+              "price": 1800,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zapchasti/aksessuary_na_rul/cycra-classic-enduro-shchitki-plastikovye-zheltyy/",
@@ -12890,7 +13022,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/12c/3vcv1myhviypi57h0i20q8y1bhxp7j4d.webp"
+      ]
     },
     {
       "id": "shop-9b73d99e44972406",
@@ -12911,7 +13046,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 840.0,
+              "price": 840,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/ekip_detskiy/motoaksessuary_detskie/fly-racing-mx-youth-thin-motonoski-podrostkovye-zheltyy/",
@@ -12943,7 +13078,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 17490.0,
+              "price": 17490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt-moto-5-5-enduro-2024-forge-motoshtany/",
@@ -12958,7 +13093,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 17490.0,
+              "price": 17490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt-moto-5-5-enduro-2024-forge-motoshtany/",
@@ -12973,7 +13108,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 17490.0,
+              "price": 17490,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt-moto-5-5-enduro-2024-forge-motoshtany/",
@@ -12988,7 +13123,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 17490.0,
+              "price": 17490,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt-moto-5-5-enduro-2024-forge-motoshtany/",
@@ -13003,7 +13138,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 17490.0,
+              "price": 17490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt-moto-5-5-enduro-2024-forge-motoshtany/",
@@ -13018,7 +13153,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 17490.0,
+              "price": 17490,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt-moto-5-5-enduro-2024-forge-motoshtany/",
@@ -13033,7 +13168,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 17490.0,
+              "price": 17490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt-moto-5-5-enduro-2024-forge-motoshtany/",
@@ -13048,7 +13183,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 17490.0,
+              "price": 17490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt-moto-5-5-enduro-2024-forge-motoshtany/",
@@ -13080,7 +13215,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 68290.0,
+              "price": 68290,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_kit_adv_8_5_hi_viz_v25_shlem_velocity_4_5_motoochki/",
@@ -13095,7 +13230,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 68290.0,
+              "price": 68290,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_kit_adv_8_5_hi_viz_v25_shlem_velocity_4_5_motoochki/",
@@ -13110,7 +13245,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 68290.0,
+              "price": 68290,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_kit_adv_8_5_hi_viz_v25_shlem_velocity_4_5_motoochki/",
@@ -13125,7 +13260,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 68290.0,
+              "price": 68290,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_kit_adv_8_5_hi_viz_v25_shlem_velocity_4_5_motoochki/",
@@ -13140,7 +13275,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 68290.0,
+              "price": 68290,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_kit_adv_8_5_hi_viz_v25_shlem_velocity_4_5_motoochki/",
@@ -13155,7 +13290,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 68290.0,
+              "price": 68290,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_kit_adv_8_5_hi_viz_v25_shlem_velocity_4_5_motoochki/",
@@ -13180,7 +13315,6 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://moto85.ru/upload/iblock/2ae/qrbo4m9emj9umx8gjl5cx1ymy6tlrm67.jpg",
-        "https://moto85.ru/upload/webp/iblock/2ae/qrbo4m9emj9umx8gjl5cx1ymy6tlrm67.webp",
         "https://moto85.ru/upload/webp/iblock/1ca/n9an5hr3ddpdszezgjp2z9bychsaey56.webp"
       ],
       "variants": [
@@ -13189,7 +13323,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 5990.0,
+              "price": 5990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/leatt-moto-4-5-lite-2024-forge-motoperchatki/",
@@ -13204,7 +13338,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 5990.0,
+              "price": 5990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/leatt-moto-4-5-lite-2024-forge-motoperchatki/",
@@ -13219,7 +13353,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 5990.0,
+              "price": 5990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/leatt-moto-4-5-lite-2024-forge-motoperchatki/",
@@ -13234,7 +13368,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 5990.0,
+              "price": 5990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/leatt-moto-4-5-lite-2024-forge-motoperchatki/",
@@ -13249,7 +13383,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 5990.0,
+              "price": 5990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/leatt-moto-4-5-lite-2024-forge-motoperchatki/",
@@ -13260,7 +13394,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/2ae/qrbo4m9emj9umx8gjl5cx1ymy6tlrm67.webp"
+      ]
     },
     {
       "id": "shop-0631e5f6429e0e24",
@@ -13268,7 +13405,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Leatt Velocity 5.5 Stealth / Light Grey 58% мотоочки, двойная линза",
       "category": "equip",
       "categoryLabel": "Экипировка",
-      "subcategory": "goggle_parts",
+      "subcategory": "goggles",
       "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
@@ -13281,7 +13418,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 8150.0,
+              "price": 8150,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoochki/motoochki_kross_enduro/leatt_velocity_5_5_stealth_light_grey_58_motoochki_dvoynaya_linza/",
@@ -13298,15 +13435,14 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-bbeb97be1b99e56a",
       "brand": "",
       "name": "Dice инструмент для смазки тросов cable oiler",
-      "category": "chemistry",
-      "categoryLabel": "Средства ухода и химия",
-      "subcategory": "lubricants",
-      "svgKind": "parts",
+      "category": "accessories",
+      "categoryLabel": "Аксессуары",
+      "subcategory": "tools_mounts",
+      "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/372/kzyxidja9jh6pinswj35k2xrorptip5m.jpg",
-        "https://moto85.ru/upload/webp/iblock/372/kzyxidja9jh6pinswj35k2xrorptip5m.webp"
+        "https://moto85.ru/upload/iblock/372/kzyxidja9jh6pinswj35k2xrorptip5m.jpg"
       ],
       "variants": [
         {
@@ -13314,7 +13450,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 1000.0,
+              "price": 1000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/zapchasti/instrumenty_i_raskhodniki/dice-instrument-dlya-smazki-trosov-cable-oiler/",
@@ -13325,7 +13461,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/372/kzyxidja9jh6pinswj35k2xrorptip5m.webp"
+      ]
     },
     {
       "id": "shop-de65fd4a6391479b",
@@ -13338,7 +13477,6 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/0e7/58lixqgarcga5sonp67n3fhw27bhejz9.jpg",
         "https://moto85.ru/upload/webp/iblock/b1c/857q570u4ug0t1id7tzaokkcrepqhl01.webp",
         "https://moto85.ru/upload/webp/iblock/9fd/5anitumc903c1au3vik5oqe1wwt8ay5o.webp"
       ],
@@ -13348,7 +13486,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12990.0,
+              "price": 12990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt_moto_5_5_i_k_s_2026_black_motoshtany/",
@@ -13363,7 +13501,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12990.0,
+              "price": 12990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt_moto_5_5_i_k_s_2026_black_motoshtany/",
@@ -13378,7 +13516,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12990.0,
+              "price": 12990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt_moto_5_5_i_k_s_2026_black_motoshtany/",
@@ -13393,7 +13531,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12990.0,
+              "price": 12990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt_moto_5_5_i_k_s_2026_black_motoshtany/",
@@ -13408,7 +13546,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12990.0,
+              "price": 12990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt_moto_5_5_i_k_s_2026_black_motoshtany/",
@@ -13423,7 +13561,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12990.0,
+              "price": 12990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt_moto_5_5_i_k_s_2026_black_motoshtany/",
@@ -13434,7 +13572,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/iblock/0e7/58lixqgarcga5sonp67n3fhw27bhejz9.jpg"
+      ]
     },
     {
       "id": "shop-5c5149e28dfe66f2",
@@ -13447,7 +13588,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/a3c/0tvjgr7218pzffcsgc8za3a8ftd025zf.jpg"
+        "https://www.oro2u.com/media/catalog/product/cache/4d128101b5885badeb0762cc38227fa4/s/r/sr209-55-ren-ow1.png"
       ],
       "variants": [
         {
@@ -13455,7 +13596,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 3000.0,
+              "price": 3000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/zapchasti/zvezdy/renthal-189u-420-55grsi-honda-ultralight-zvezda-zadnyaya-serebryanyy/",
@@ -13466,7 +13607,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/iblock/a3c/0tvjgr7218pzffcsgc8za3a8ftd025zf.jpg"
+      ]
     },
     {
       "id": "shop-011fb3bfbaf1e3b1",
@@ -13487,7 +13631,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 8990.0,
+              "price": 8990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zapchasti/aksessuary_na_rul/cycra-factory-probend-enduroshields-bar-pack-no-clamp-zashchita-ruk-belyy/",
@@ -13512,7 +13656,6 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://moto85.ru/upload/iblock/ff4/i3fzcx69jscv93cl7eicb1km5eutuw6u.png",
-        "https://moto85.ru/upload/webp/iblock/ff4/i3fzcx69jscv93cl7eicb1km5eutuw6u.webp",
         "https://moto85.ru/upload/webp/iblock/c40/l1hn1nq3rf5e0mbzrf8ohc5kjxwu2hes.webp",
         "https://moto85.ru/upload/webp/iblock/3ad/fn2rhfqk3vcvnut3lox5eyh20tg3vgkd.webp"
       ],
@@ -13522,7 +13665,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 8795.0,
+              "price": 8795,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/sumki_ryukzaki_i_kofry_dlya_mototsiklov/ryukzaki_sumki/leatt-mtb-enduro-race-1-5-titanium-ryukzak-gidropak/",
@@ -13533,7 +13676,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/ff4/i3fzcx69jscv93cl7eicb1km5eutuw6u.webp"
+      ]
     },
     {
       "id": "shop-c674670823f033a2",
@@ -13541,7 +13687,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Leatt Velocity 4.5 Iriz Acid Fuel / Bronze UC 68% мотоочки, двойная линза",
       "category": "equip",
       "categoryLabel": "Экипировка",
-      "subcategory": "goggle_parts",
+      "subcategory": "goggles",
       "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
@@ -13555,7 +13701,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 7650.0,
+              "price": 7650,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoochki/motoochki_kross_enduro/leatt_velocity_4_5_iriz_acid_fuel_bronze_uc_68_motoochki_dvoynaya_linza/",
@@ -13589,7 +13735,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 33490.0,
+              "price": 33490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/leatt-4-5-enduro-graphene-motoboty/",
@@ -13604,7 +13750,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 33490.0,
+              "price": 33490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/leatt-4-5-enduro-graphene-motoboty/",
@@ -13619,7 +13765,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 33490.0,
+              "price": 33490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/leatt-4-5-enduro-graphene-motoboty/",
@@ -13634,7 +13780,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 33490.0,
+              "price": 33490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/leatt-4-5-enduro-graphene-motoboty/",
@@ -13649,7 +13795,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 33490.0,
+              "price": 33490,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/leatt-4-5-enduro-graphene-motoboty/",
@@ -13664,7 +13810,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 33490.0,
+              "price": 33490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/leatt-4-5-enduro-graphene-motoboty/",
@@ -13679,7 +13825,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 33490.0,
+              "price": 33490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/leatt-4-5-enduro-graphene-motoboty/",
@@ -13694,7 +13840,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 33490.0,
+              "price": 33490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/leatt-4-5-enduro-graphene-motoboty/",
@@ -13709,7 +13855,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 33490.0,
+              "price": 33490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/leatt-4-5-enduro-graphene-motoboty/",
@@ -13726,10 +13872,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-91b6007ea0cd43e9",
       "brand": "",
       "name": "Учебная программа Базовая техника езды по песку от Жана-Клода Муссе",
-      "category": "tires",
-      "categoryLabel": "Шины и резина",
-      "subcategory": "mousse",
-      "svgKind": "tires",
+      "category": "accessories",
+      "categoryLabel": "Аксессуары",
+      "subcategory": "training",
+      "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -13741,7 +13887,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 450.0,
+              "price": 450,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/ostalnoe/videokursy/uchebnaya-programma-bazovaya-tekhnika-ezdy-po-pesku-ot-zhana-kloda-musse/",
@@ -13765,8 +13911,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/424/w39fuoskgqjp9w9t1a6i8lz8gbg9e69i.jpeg",
-        "https://moto85.ru/upload/webp/iblock/424/w39fuoskgqjp9w9t1a6i8lz8gbg9e69i.webp"
+        "https://moto85.ru/upload/iblock/424/w39fuoskgqjp9w9t1a6i8lz8gbg9e69i.jpeg"
       ],
       "variants": [
         {
@@ -13774,7 +13919,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 720.0,
+              "price": 720,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/zapchasti/svechi_zazhiganiya/ngk-cr8hsa-svecha-zazhiganiya/",
@@ -13785,7 +13930,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/424/w39fuoskgqjp9w9t1a6i8lz8gbg9e69i.webp"
+      ]
     },
     {
       "id": "shop-44887afadb74ee37",
@@ -13798,7 +13946,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/a3c/0tvjgr7218pzffcsgc8za3a8ftd025zf.jpg"
+        "https://cdn11.bigcommerce.com/s-fyuogvkv/images/stencil/500x500/products/495135/1296424/284036__82041.1761361955.jpg?c=2"
       ],
       "variants": [
         {
@@ -13806,7 +13954,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 3000.0,
+              "price": 3000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/zapchasti/zvezdy/renthal-408u-420-48gesi-kawasaki-suzuki-ultralight-zvezda-zadnyaya-serebryanyy/",
@@ -13817,21 +13965,23 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/iblock/a3c/0tvjgr7218pzffcsgc8za3a8ftd025zf.jpg"
+      ]
     },
     {
       "id": "shop-aaa05e77066c30af",
       "brand": "",
       "name": "Twin Air заглушка воздушного фильтра Yamaha YZ80/85 (160065)",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "filters",
-      "svgKind": "parts",
+      "category": "accessories",
+      "categoryLabel": "Аксессуары",
+      "subcategory": "tools_mounts",
+      "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/9d6/dhgkie8uqd75nivpb37jxt0ea9grlh2b.jpg",
-        "https://moto85.ru/upload/webp/iblock/9d6/dhgkie8uqd75nivpb37jxt0ea9grlh2b.webp"
+        "https://moto85.ru/upload/iblock/9d6/dhgkie8uqd75nivpb37jxt0ea9grlh2b.jpg"
       ],
       "variants": [
         {
@@ -13839,7 +13989,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 1300.0,
+              "price": 1300,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/zapchasti/filtry/twin-air-zaglushka-vozdushnogo-filtra-yamaha-yz80-85-160065/",
@@ -13850,7 +14000,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/9d6/dhgkie8uqd75nivpb37jxt0ea9grlh2b.webp"
+      ]
     },
     {
       "id": "shop-746d47ad2fb287b4",
@@ -13871,7 +14024,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12990.0,
+              "price": 12990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_moto_2_5_2025_royal_shlem_krossovyy/",
@@ -13886,7 +14039,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12990.0,
+              "price": 12990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_moto_2_5_2025_royal_shlem_krossovyy/",
@@ -13901,7 +14054,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12990.0,
+              "price": 12990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_moto_2_5_2025_royal_shlem_krossovyy/",
@@ -13916,7 +14069,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12990.0,
+              "price": 12990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_moto_2_5_2025_royal_shlem_krossovyy/",
@@ -13931,7 +14084,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12990.0,
+              "price": 12990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_moto_2_5_2025_royal_shlem_krossovyy/",
@@ -13946,7 +14099,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12990.0,
+              "price": 12990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_moto_2_5_2025_royal_shlem_krossovyy/",
@@ -13963,9 +14116,9 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-64c3b53555864272",
       "brand": "KTM",
       "name": "Athena сальники вилки KTM 125-990 02-18, Husqvarna 125-450 14-18 Fork Oil Seal P40FORK455141 (OEM 48601179, 48600399, 48600969)",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "oils",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "suspension",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -13978,7 +14131,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 2268.0,
+              "price": 2268,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zapchasti/prokladki_i_salniki/athena-salniki-vilki-ktm-125-990-02-18-husqvarna-125-450-14-18-fork-oil-seal-p40fork455141-oem-48601/",
@@ -13995,10 +14148,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-a3fb3482d7de6d0e",
       "brand": "Polisport",
       "name": "Polisport MX Plus Belt защита поясницы, серо-красный",
-      "category": "bike_protection",
-      "categoryLabel": "Защита мотоцикла",
-      "subcategory": "body_guards",
-      "svgKind": "parts",
+      "category": "equip",
+      "categoryLabel": "Экипировка",
+      "subcategory": "protection",
+      "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -14010,7 +14163,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 3230.0,
+              "price": 3230,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zashchita/motoshorty_zashchita_poyasnitsy/polisport-mx-plus-belt-zashchita-poyasnitsy-sero-krasnyy/",
@@ -14025,7 +14178,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 3230.0,
+              "price": 3230,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zashchita/motoshorty_zashchita_poyasnitsy/polisport-mx-plus-belt-zashchita-poyasnitsy-sero-krasnyy/",
@@ -14049,8 +14202,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://moto85.ru/upload/iblock/da4/2w7kl3ynd9zh43lkkpkh0eoi27ptxcv0.jpg",
-        "https://moto85.ru/upload/webp/iblock/da4/2w7kl3ynd9zh43lkkpkh0eoi27ptxcv0.webp"
+        "https://moto85.ru/upload/iblock/da4/2w7kl3ynd9zh43lkkpkh0eoi27ptxcv0.jpg"
       ],
       "variants": [
         {
@@ -14058,7 +14210,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 1417.0,
+              "price": 1417,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/zapchasti/aksessuary_na_rul/renthal-h-waff-green-gripsy-na-rul-kross-dvukhkomponentnye-zelenyy/",
@@ -14069,7 +14221,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://moto85.ru/upload/webp/iblock/da4/2w7kl3ynd9zh43lkkpkh0eoi27ptxcv0.webp"
+      ]
     },
     {
       "id": "shop-930801a66b62e7c3",
@@ -14090,7 +14245,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 12490.0,
+              "price": 12490,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/sumki_ryukzaki_i_kofry_dlya_mototsiklov/sumki_dorozhnye_i_dr_bagazh/grom-mx-gearbag-danger-sumka-dlya-ekipirovki/",
@@ -14107,10 +14262,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-1535207b4c8ab6c4",
       "brand": "",
       "name": "Школа мотокросса - Техника торможения в мотокроссе",
-      "category": "parts",
-      "categoryLabel": "Запчасти",
-      "subcategory": "brakes",
-      "svgKind": "parts",
+      "category": "accessories",
+      "categoryLabel": "Аксессуары",
+      "subcategory": "training",
+      "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -14122,7 +14277,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 600.0,
+              "price": 600,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/ostalnoe/videokursy/shkola-motokrossa-tekhnika-tormozheniya-v-motokrosse/",
@@ -14154,7 +14309,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 1990.0,
+              "price": 1990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/dzhersi_kross_enduro/leatt_3_5_ride_2024_white_dzhersi/",
@@ -14169,7 +14324,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 1990.0,
+              "price": 1990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/dzhersi_kross_enduro/leatt_3_5_ride_2024_white_dzhersi/",
@@ -14184,7 +14339,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 1990.0,
+              "price": 1990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/dzhersi_kross_enduro/leatt_3_5_ride_2024_white_dzhersi/",
@@ -14199,7 +14354,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 1990.0,
+              "price": 1990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/dzhersi_kross_enduro/leatt_3_5_ride_2024_white_dzhersi/",
@@ -14214,7 +14369,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 1990.0,
+              "price": 1990,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/dzhersi_shtany/dzhersi_kross_enduro/leatt_3_5_ride_2024_white_dzhersi/",
@@ -14246,7 +14401,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 27980.0,
+              "price": 27980,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/gaerne-gx1-evo-motoboty-cherno-belyy/",
@@ -14261,7 +14416,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 27980.0,
+              "price": 27980,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/gaerne-gx1-evo-motoboty-cherno-belyy/",
@@ -14276,7 +14431,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 27980.0,
+              "price": 27980,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/gaerne-gx1-evo-motoboty-cherno-belyy/",
@@ -14291,7 +14446,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 27980.0,
+              "price": 27980,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/gaerne-gx1-evo-motoboty-cherno-belyy/",
@@ -14306,7 +14461,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 27980.0,
+              "price": 27980,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/gaerne-gx1-evo-motoboty-cherno-belyy/",
@@ -14321,7 +14476,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 27980.0,
+              "price": 27980,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/gaerne-gx1-evo-motoboty-cherno-belyy/",
@@ -14336,7 +14491,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 27980.0,
+              "price": 27980,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/gaerne-gx1-evo-motoboty-cherno-belyy/",
@@ -14351,7 +14506,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 27980.0,
+              "price": 27980,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/gaerne-gx1-evo-motoboty-cherno-belyy/",
@@ -14366,7 +14521,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 27980.0,
+              "price": 27980,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/gaerne-gx1-evo-motoboty-cherno-belyy/",
@@ -14381,7 +14536,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 27980.0,
+              "price": 27980,
               "oldPrice": null,
               "inStock": false,
               "url": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/gaerne-gx1-evo-motoboty-cherno-belyy/",
@@ -14413,7 +14568,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 9490.0,
+              "price": 9490,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/zashchita/nakolenniki/leatt-enduro-nakolenniki-korotkie-chernyy/",
@@ -14428,7 +14583,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Moto85",
-              "price": 9490.0,
+              "price": 9490,
               "oldPrice": null,
               "inStock": true,
               "url": "https://moto85.ru/catalog/zashchita/nakolenniki/leatt-enduro-nakolenniki-korotkie-chernyy/",
@@ -14460,7 +14615,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 16490.0,
+              "price": 16490,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/equipment/pants/fxr-bryuki-clutch-off-road-pant-20-black-ops-1",
@@ -14482,16 +14637,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://motorrika.ru/image/cache/placeholder-84x84.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Motorrika",
-              "price": 6160.0,
+              "price": 6160,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-zvezda-2xj254402000",
@@ -14501,7 +14654,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+      ]
     },
     {
       "id": "shop-e98ef9b0db1d7af4",
@@ -14522,7 +14678,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 1790.0,
+              "price": 1790,
               "oldPrice": null,
               "inStock": true,
               "url": "https://motorrika.ru/consumables/lubricants/motul-smazka-tsepi-s3-chain-lube-off-road-0-4-l-1",
@@ -14554,7 +14710,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 10000.0,
+              "price": 10000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://motorrika.ru/tuning/guards/lightech-upor-dlya-podkata-na-natyazhitel-tsepi-fteya006sil-1",
@@ -14573,7 +14729,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Накладка на бак Carbonin для Yamaha YZF R1 09-12",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
-      "subcategory": "body_guards",
+      "subcategory": "part_guards",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -14586,7 +14742,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 13910.0,
+              "price": 13910,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/tuning/guards/carbonin-zaschita-benzobaka-karbon-yamaha-yzf-r1-09-12-gg",
@@ -14609,7 +14765,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+        "https://content.rozetka.com.ua/goods/images/big/582062262.jpg"
       ],
       "variants": [
         {
@@ -14617,7 +14773,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 950.0,
+              "price": 950,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-svecha-zazhiganiya-b6hs-9079q0415500",
@@ -14627,7 +14783,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+      ]
     },
     {
       "id": "shop-c6ce5186a406dc53",
@@ -14639,16 +14798,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://motorrika.ru/image/cache/placeholder-84x84.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Motorrika",
-              "price": 12010.0,
+              "price": 12010,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-kolodki-tormoznye-k-t-2-sht-2c0w00450000",
@@ -14658,7 +14815,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+      ]
     },
     {
       "id": "shop-e4fa79e80b364a29",
@@ -14666,7 +14826,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Наклейка на обод колеса Lightech Red Fluo",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "wheels",
+      "subcategory": "plastics",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -14679,7 +14839,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 1220.0,
+              "price": 1220,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/tuning/stickers/lightech-naklejka-na-obod-kolesa-stk052",
@@ -14695,14 +14855,14 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-f04660f19c1a4725",
       "brand": "",
       "name": "YAMAHA Кроштейн Держатель Рулевого Рычага 38V829130000",
-      "category": "accessories",
-      "categoryLabel": "Аксессуары",
-      "subcategory": "tools_mounts",
-      "svgKind": "accessories",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "handlebars",
+      "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+        "https://www.oemmotorparts.com/imgs/oem/prd/tGvlJizxQQCgOq5Zet7fLA/yamaha-holder-lever-lower-1-38v829130000-38v-82913-00.jpg"
       ],
       "variants": [
         {
@@ -14710,7 +14870,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 200.0,
+              "price": 200,
               "oldPrice": null,
               "inStock": true,
               "url": "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-kroshtejn-derzhatel-rulevogo-rychaga-38v829130000",
@@ -14721,7 +14881,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+      ]
     },
     {
       "id": "shop-343f0414f1304860",
@@ -14742,7 +14905,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 24690.0,
+              "price": 24690,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/equipment/accessories/dainese-ryukzak-d-mach-backpack-fluo-red-black--os-1",
@@ -14758,14 +14921,14 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-30d3d48a53d16cae",
       "brand": "",
       "name": "YAMAHA Пробка Заливки Масла 6ET153620000",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "oils",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "engine",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+        "https://cdn11.bigcommerce.com/s-pbby84oj4q/images/stencil/1280x1280/products/2542865/2607869/6ET-15362-00-00_1__10552.1725009999.jpg?c=2"
       ],
       "variants": [
         {
@@ -14773,7 +14936,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 5370.0,
+              "price": 5370,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-probka-zalivki-masla-6et153620000",
@@ -14783,7 +14946,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+      ]
     },
     {
       "id": "shop-2408540f88e6e55c",
@@ -14795,16 +14961,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://motorrika.ru/image/cache/placeholder-84x84.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Motorrika",
-              "price": 56880.0,
+              "price": 56880,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-rotor-generatora-2cr814500000",
@@ -14814,7 +14978,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+      ]
     },
     {
       "id": "shop-96e0b600d5542a20",
@@ -14822,20 +14989,18 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "YAMAHA Вилка Ведомая 22U175270100",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "suspension",
+      "subcategory": "final_drive",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://motorrika.ru/image/cache/placeholder-84x84.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Motorrika",
-              "price": 4810.0,
+              "price": 4810,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-vilka-vedomaya-22u175270100",
@@ -14845,7 +15010,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+      ]
     },
     {
       "id": "shop-a7a1d44f9dc469ed",
@@ -14857,16 +15025,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://motorrika.ru/image/cache/placeholder-84x84.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Motorrika",
-              "price": 31210.0,
+              "price": 31210,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-radiator-8gc124610000",
@@ -14876,7 +15042,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+      ]
     },
     {
       "id": "shop-755e77699485056a",
@@ -14897,7 +15066,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 4890.0,
+              "price": 4890,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/equipment/gloves/fxr-perchatki-clutch-strap-mx-glove-19-black-white-1",
@@ -14931,7 +15100,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 99900.0,
+              "price": 99900,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/equipment/overalls/rewin-motokombinezon-battery-muzhskoj-s-nakolennikami-kozha-kenguru--cherno-belyj",
@@ -14962,7 +15131,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 4390.0,
+              "price": 4390,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/equipment/jersey/fxr-futbolka-yth-clutch-mx-jersey-20-midnight-white-orange-1",
@@ -14980,20 +15149,18 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "YAMAHA Подшипник 93306003X600",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "wheels",
+      "subcategory": "engine",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://motorrika.ru/image/cache/placeholder-84x84.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Motorrika",
-              "price": 1300.0,
+              "price": 1300,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-podshipnik-93306003x600",
@@ -15003,16 +15170,19 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+      ]
     },
     {
       "id": "shop-a411d9f01d43b534",
       "brand": "",
       "name": "Выхлопная система Termognoni для Honda CRF-450 13",
-      "category": "equip",
-      "categoryLabel": "Экипировка",
-      "subcategory": "base_layers",
-      "svgKind": "equip",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "fuel_exhaust",
+      "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -15026,7 +15196,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 245333.0,
+              "price": 245333,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/tuning/exhaust/termignoni-komplekt-kollektor-titan--2-glushitelya---titan-honda-crf-450r-2013g--dlya-treka",
@@ -15087,7 +15257,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 9190.0,
+              "price": 9190,
               "oldPrice": null,
               "inStock": true,
               "url": "https://motorrika.ru/equipment/footwear/rpro-botinki-detskie-1",
@@ -15104,22 +15274,20 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-8a25590c6ba0e8ef",
       "brand": "",
       "name": "YAMAHA Кожух Аккумулятора 14B8212B0000",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "batteries",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "electrics",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://motorrika.ru/image/cache/placeholder-84x84.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Motorrika",
-              "price": 4200.0,
+              "price": 4200,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-kozhukh-akkumulyatora-14b8212b0000",
@@ -15129,7 +15297,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+      ]
     },
     {
       "id": "shop-00e37dbc31d6d97f",
@@ -15141,16 +15312,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://motorrika.ru/image/cache/placeholder-84x84.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Motorrika",
-              "price": 10200.0,
+              "price": 10200,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-filtr-toplivnyj-ya2286210610",
@@ -15160,7 +15329,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+      ]
     },
     {
       "id": "shop-20f0f48af018b90f",
@@ -15182,7 +15354,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 84690.0,
+              "price": 84690,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/equipment/helmets/arai-shlem-mx-v-barcia-frog-1",
@@ -15204,16 +15376,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://motorrika.ru/image/cache/placeholder-84x84.png"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Motorrika",
-              "price": 13060.0,
+              "price": 13060,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-fonar-zadnij-5rt847100000",
@@ -15223,7 +15393,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://motorrika.ru/image/cache/placeholder-84x84.png"
+      ]
     },
     {
       "id": "shop-16e5f932818ef389",
@@ -15244,7 +15417,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Motorrika",
-              "price": 6890.0,
+              "price": 6890,
               "oldPrice": null,
               "inStock": true,
               "url": "https://motorrika.ru/equipment/thermowear/sidi-noski-extra-long-off-road-black-yellow-fluo-1",
@@ -15367,7 +15540,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MotoStyle",
-              "price": 16600.0,
+              "price": 16600,
               "oldPrice": null,
               "inStock": false,
               "url": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/detskaya-ekipirovka-dlya-motokrossa/493939/",
@@ -15494,7 +15667,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MotoStyle",
-              "price": 10390.0,
+              "price": 10390,
               "oldPrice": null,
               "inStock": true,
               "url": "https://motostyles.ru/catalog/aksessuary/sumki-i-ryukzaki/491769/",
@@ -15541,10 +15714,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-6198c5031ca5c59e",
       "brand": "",
       "name": "Крепление на бачок сцепления/тормоза мотоцикла Quad Lock® - V2",
-      "category": "parts",
-      "categoryLabel": "Запчасти",
-      "subcategory": "clutch",
-      "svgKind": "parts",
+      "category": "accessories",
+      "categoryLabel": "Аксессуары",
+      "subcategory": "tools_mounts",
+      "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -15556,7 +15729,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MotoStyle",
-              "price": 4850.0,
+              "price": 4850,
               "oldPrice": null,
               "inStock": true,
               "url": "https://motostyles.ru/catalog/aksessuary/derzhateli-dlya-telefona/505135/",
@@ -15680,7 +15853,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MotoStyle",
-              "price": 13700.0,
+              "price": 13700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://motostyles.ru/catalog/motoboty/motokrossovki/507794/",
@@ -15743,7 +15916,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MotoStyle",
-              "price": 15400.0,
+              "price": 15400,
               "oldPrice": null,
               "inStock": null,
               "url": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/shlemy-dlya-motokrossa/493860/",
@@ -15774,7 +15947,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MotoStyle",
-              "price": 6300.0,
+              "price": 6300,
               "oldPrice": null,
               "inStock": false,
               "url": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/shtany-dlya-motokrossa/493898/",
@@ -15899,7 +16072,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MotoStyle",
-              "price": 3300.0,
+              "price": 3300,
               "oldPrice": null,
               "inStock": false,
               "url": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/perchatki-dlya-motokrossa/493900/",
@@ -15962,7 +16135,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MotoStyle",
-              "price": 14850.0,
+              "price": 14850,
               "oldPrice": null,
               "inStock": false,
               "url": "https://motostyles.ru/catalog/motoshlemy/krossovye_1/483569/",
@@ -16088,7 +16261,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MotoStyle",
-              "price": 4500.0,
+              "price": 4500,
               "oldPrice": null,
               "inStock": false,
               "url": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/dzhersi/494941/",
@@ -16213,7 +16386,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MotoStyle",
-              "price": 18500.0,
+              "price": 18500,
               "oldPrice": null,
               "inStock": false,
               "url": "https://motostyles.ru/catalog/motoshlemy/enduro-motard/483558/",
@@ -16263,7 +16436,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "REXWEAR Чехол Эндуро BMW R 1200 GS серый с боковыми кофрами",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
-      "subcategory": "luggage",
+      "subcategory": "covers",
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
@@ -16279,7 +16452,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 2870.0,
+              "price": 2870,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/aksessuary/chekhly_dlya_mototsikla/rexwear_chekhol_enduro_bmw_r_1200_gs_seryy_s_bokovymi_koframi/",
@@ -16312,7 +16485,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 5250.0,
+              "price": 5250,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motokross_i_enduro/dzhersi_macna_backyard_1_sero_cherno_salatovaya_l/",
@@ -16344,7 +16517,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 1010.0,
+              "price": 1010,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/vizory_i_detali_shlemov/acerbis_kozyrek_dlya_shlema_active_chernyy/",
@@ -16363,7 +16536,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "ACERBIS Защита руля X-OPEN желтая",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
-      "subcategory": "body_guards",
+      "subcategory": "hand_guards",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -16376,7 +16549,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 1250.0,
+              "price": 1250,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/aksessuary/zashchita/acerbis_zashchita_rulya_x_open_zheltaya/",
@@ -16395,7 +16568,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "TOURMAX Комплект рулевых подшипников SSY125 25*48*13,5 + 30*48*12,5",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "wheels",
+      "subcategory": "suspension",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -16408,7 +16581,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 3450.0,
+              "price": 3450,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motozapchasti/podshipniki/tourmax_komplekt_rulevykh_podshipnikov_ssy125_25_48_13_5_30_48_12_5/",
@@ -16440,7 +16613,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 2730.0,
+              "price": 2730,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/aksessuary/nakleyki/nakleyka_na_bak_789101_prozrachnaya/",
@@ -16472,7 +16645,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 2780.0,
+              "price": 2780,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motozapchasti/remkomplekty/tourmax_remkomplekt_master_tsilindra_msc_104/",
@@ -16504,7 +16677,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 2120.0,
+              "price": 2120,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motokhimiya/maslo_chetyrekhtaktnoe/maslo_ipone_4t_off_road_katana_10w60_1l_sinteticheskoe_x15_1/",
@@ -16539,7 +16712,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 13950.0,
+              "price": 13950,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motorezina/vnedorozhnaya_1/motoshina_michelin_120_90_18_enduro_medium_2_r_65r_tt/",
@@ -16558,8 +16731,8 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "ACERBIS комплект крепления стекла для шлема JET500",
       "category": "equip",
       "categoryLabel": "Экипировка",
-      "subcategory": "helmets",
-      "svgKind": "helmets",
+      "subcategory": "helmet_parts",
+      "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -16571,7 +16744,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 700.0,
+              "price": 700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/vizory_i_detali_shlemov/acerbis_komplekt_krepleniya_stekla_dlya_shlema_jet500/",
@@ -16604,7 +16777,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 13650.0,
+              "price": 13650,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motokross_i_enduro/motobryuki_macna_backyard_1_tkan_sero_cherno_salatovye_xxl/",
@@ -16637,7 +16810,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 7890.0,
+              "price": 7890,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motokross_i_enduro/ochki_krossovye_ariete_8k_ari_2_5_khaki/",
@@ -16669,7 +16842,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 890.0,
+              "price": 890,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motozapchasti/remkomplekty/tourmax_datchik_temperatury_wts_102/",
@@ -16701,7 +16874,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 1570.0,
+              "price": 1570,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motozapchasti/zvezdy/pbr_zvezda_perednyaya_580_17/",
@@ -16733,7 +16906,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 450.0,
+              "price": 450,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motozapchasti/filtry/champion_vozdushnyy_filtr_p206_cb250_92_02/",
@@ -16765,7 +16938,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 1320.0,
+              "price": 1320,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motozapchasti/remkomplekty/tourmax_remkomplekt_karbyuratora_cab_s14/",
@@ -16798,7 +16971,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 1205.0,
+              "price": 1205,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/aksessuary/gripsy/ariete_gripsy_rezinovye_off_road_mx_74_black/",
@@ -16831,7 +17004,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 5250.0,
+              "price": 5250,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motoperchatki/motoperchatki_krossovye_five_e3_evo_chernye_9_m/",
@@ -16864,7 +17037,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 13650.0,
+              "price": 13650,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motokross_i_enduro/motobryuki_macna_backyard_1_tkan_cherno_sero_sinie_xl/",
@@ -16896,7 +17069,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 1710.0,
+              "price": 1710,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motokross_i_enduro/ariete_smennaya_linza_blue_creek_8k_no_pins/",
@@ -16913,10 +17086,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-0b243c4ee88d65d7",
       "brand": "MACNA",
       "name": "Жилет охлаждающий MACNA EVO S-M",
-      "category": "parts",
-      "categoryLabel": "Запчасти",
-      "subcategory": "cooling",
-      "svgKind": "parts",
+      "category": "equip",
+      "categoryLabel": "Экипировка",
+      "subcategory": "vests",
+      "svgKind": "equip",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -16929,7 +17102,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 17850.0,
+              "price": 17850,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motozhilety/zhilet_okhlazhdayushchiy_macna_evo_s_m/",
@@ -16962,7 +17135,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 2730.0,
+              "price": 2730,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motoperchatki/motoperchatki_krossovye_five_mxf4_mono_fluo_yellow_10_l/",
@@ -16996,7 +17169,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 37490.0,
+              "price": 37490,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motoboty/krossovye_motoboty_forma_terra_evo_dry_brown_44/",
@@ -17031,7 +17204,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 2610.0,
+              "price": 2610,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motokhimiya/ukhod_za_mototsiklom/smazka_tsepi_ipone_x_trem_chain_off_road_750ml_x12_/",
@@ -17063,7 +17236,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 2600.0,
+              "price": 2600,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motozapchasti/svechi/ngk_svecha_lkar8a_9_12_14mm_/",
@@ -17095,7 +17268,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 4180.0,
+              "price": 4180,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/aksessuary/optika/acerbis_fara_led_vision_hp_zheltaya/",
@@ -17127,7 +17300,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 13470.0,
+              "price": 13470,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motozapchasti/amortizatory/yss_monoamortizator_zzr1100_93_02_mz506_345tr_02/",
@@ -17162,7 +17335,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 17700.0,
+              "price": 17700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motokurtki_1/starks_motorubashka_room_biker_air_chernyy_xxl/",
@@ -17194,7 +17367,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 9080.0,
+              "price": 9080,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motozapchasti/akkumulyatory/yuasa_akkumulyator_ytx5l_bs_s_elektrolitom/",
@@ -17229,7 +17402,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 9700.0,
+              "price": 9700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motozashchita/cherepakha_madbull_protection_scale_s/",
@@ -17261,7 +17434,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 260.0,
+              "price": 260,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/aksessuary/instrument/adapter_dlya_peredney_podstavki_profi_d24_5/",
@@ -17294,7 +17467,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 29770.0,
+              "price": 29770,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motoboty/krossovye_motoboty_forma_boulder_black_39/",
@@ -17326,7 +17499,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 4220.0,
+              "price": 4220,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motoekipirovka/motozashchita/cherepakha_madbull_protection_rise_m/",
@@ -17358,7 +17531,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Мистер Мото",
-              "price": 5570.0,
+              "price": 5570,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mr-moto.ru/catalog/motozapchasti/tormoznye_kolodki/tormoznye_kolodki_nissin_2p_289st/",
@@ -17377,7 +17550,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Крепежная система для боковых кофров Husqvarna 701 Enduro/Supermoto /17->",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
-      "subcategory": "luggage",
+      "subcategory": "racks",
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
@@ -17390,7 +17563,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 58200.0,
+              "price": 58200,
               "oldPrice": null,
               "inStock": false,
               "url": "https://mxbike.ru/product/krepejnaya-sistema-dlya-bokovyih-kofrov-husqvarna-701-endurosupermoto-17--id32890",
@@ -17437,9 +17610,9 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-81f070d61a691c05",
       "brand": "KTM",
       "name": "Провод свечной KTM EXC 150-300 TPI/TBI 18- / Husqvarna TE 150-300 TPI/TBI 18- / GasGas EC 250/300 TPI/TBI 21-",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "spark_plugs",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "electrics",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -17455,7 +17628,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 4550.0,
+              "price": 4550,
               "oldPrice": null,
               "inStock": null,
               "url": "https://mxbike.ru/product/provod-svechnoy-ktm-exc-150-300-tpitbi-18-husqvarna-te-150-300-tpitbi-18-gasgas-ec-250300-tpitbi-21--id9577",
@@ -17488,7 +17661,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 4900.0,
+              "price": 4900,
               "oldPrice": null,
               "inStock": false,
               "url": "https://mxbike.ru/product/perchatki-dlya-enduro-i-motokrossa-ktm-kini-red-bull-xl11-id140721",
@@ -17505,9 +17678,9 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-defa799f61bcaf55",
       "brand": "KTM",
       "name": "Шланг маслобака KTM EXC 250/300 TPI",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "oils",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "engine",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -17520,7 +17693,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 2800.0,
+              "price": 2800,
               "oldPrice": null,
               "inStock": null,
               "url": "https://mxbike.ru/product/shlang-maslobaka-ktm-exc-250300-tpi-id28026",
@@ -17554,7 +17727,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 64800.0,
+              "price": 64800,
               "oldPrice": null,
               "inStock": false,
               "url": "https://mxbike.ru/product/shlem-dlya-motokrossa-razmer-xl61-bellhusqvarna-moto-9-mips-gotland-id32880",
@@ -17588,7 +17761,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 3450.0,
+              "price": 3450,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mxbike.ru/product/stropa-buksirovochnaya-zadnyaya-ktm-sx-16-18-exc-17-19-husqvarna-tcfc-16-18-tefe-17-19-id9767",
@@ -17653,7 +17826,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 700.0,
+              "price": 700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mxbike.ru/product/prujina-muftyi-glushitelya-ktm-250sx-250300-exc-17-husqvarna-tc250-te250300-17-gasgas-ec250300-21-mc250-22--id10462",
@@ -17685,7 +17858,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 12950.0,
+              "price": 12950,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mxbike.ru/product/komplekt-plastika-oranjevyiy-ktm-sx-sxf125-520-525-01-03-sx-sxf250-2st-450-01-02-exc-excf-03--id19347",
@@ -17720,7 +17893,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 2950.0,
+              "price": 2950,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mxbike.ru/product/zvezda-perednyaya-14-zubov-ktm-exc250-300-18-exc-f250-500-17-husqvarna-te250-300-18-fe250-501-17--id10056",
@@ -17737,9 +17910,9 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-19443e91dfcd9f8a",
       "brand": "KTM",
       "name": "Подшипник хаба задней звезды KTM 690 07- ; 950/990/06-13; 1190/1290/1390 13- / Husqvarna 701 Enduro/Supermoto 16- ; 901 Norden 22-",
-      "category": "drivetrain",
-      "categoryLabel": "Цепи и звёзды",
-      "subcategory": "sprockets",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "wheels",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -17755,7 +17928,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 1950.0,
+              "price": 1950,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mxbike.ru/product/podshipnik-haba-zadney-zvezdyi-ktm-690-07-95099006-13-119012901390-13-husqvarna-701-endurosupermoto-16-901-norden-22--id30055",
@@ -17790,7 +17963,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 25300.0,
+              "price": 25300,
               "oldPrice": null,
               "inStock": false,
               "url": "https://mxbike.ru/product/ryukzak-ogio-s-gidropakom-na-2l-team-baja-ktm-id125587",
@@ -17809,7 +17982,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Боковины радиатора CRF-R450 02-04 красные",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "cooling",
+      "subcategory": "plastics",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -17822,7 +17995,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 5750.0,
+              "price": 5750,
               "oldPrice": null,
               "inStock": false,
               "url": "https://mxbike.ru/product/bokovinyi-radiatora-crf-r450-02-04-krasnyie-id1978",
@@ -17839,9 +18012,9 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-7d7a5dabcaabf794",
       "brand": "RTech",
       "name": "Боковина воздушного фильтра левая SX125 13-15 # SX250 13-16 # SXF 13-15 # EXC-EXCF 14-15 бело-черная",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "filters",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "air_intake",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -17854,7 +18027,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 2900.0,
+              "price": 2900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mxbike.ru/product/bokovina-vozdushnogo-filtra-levaya-sx125-13-15-sx250-13-16-sxf-13-15-exc-excf-14-15-belo-chernaya-id2092",
@@ -17887,7 +18060,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 51000.0,
+              "price": 51000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mxbike.ru/product/raspredval-v-sbore-ktm-690-dukeendurosmc-r-17-24-husqvarna-701-19-24-id45444",
@@ -17922,7 +18095,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 3550.0,
+              "price": 3550,
               "oldPrice": null,
               "inStock": true,
               "url": "https://mxbike.ru/product/termostat-70gr-ktm-exc-id35481",
@@ -17939,9 +18112,9 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-32d0e422b2b3a205",
       "brand": "RTech",
       "name": "Боковина воздушного фильтра левая черная KTM SX-SX-F 125-450 11-12 # EXC-EXC-F 125-500 12-13",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "filters",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "air_intake",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -17954,7 +18127,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 3150.0,
+              "price": 3150,
               "oldPrice": null,
               "inStock": false,
               "url": "https://mxbike.ru/product/bokovina-vozdushnogo-filtra-levaya-chernaya-ktm-sx-sx-f-125-450-11-12-exc-exc-f-125-500-12-13--id19715",
@@ -17987,7 +18160,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "MxBike",
-              "price": 2700.0,
+              "price": 2700,
               "oldPrice": null,
               "inStock": null,
               "url": "https://mxbike.ru/product/kryishka-bachka-mashinki-perednego-tormoza-anodirovannyiy-alyuminiy-ktm-690duke12-17-690-endurosmc16-10501090adv15--id33409",
@@ -18010,9 +18183,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/21/30/213064.jpg",
-        "https://pitbikeclub.ru/images/21/30/213063.jpg",
-        "https://pitbikeclub.ru/images/21/30/213065.jpg"
+        "https://pitbikeclub.ru/images/21/30/213064.jpg"
       ],
       "variants": [
         {
@@ -18020,7 +18191,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 190.0,
+              "price": 190,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/svecha-a7tc-motoland-dvigateli-50-160sm3-879.htm",
@@ -18030,7 +18201,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/21/30/213063.jpg",
+        "https://pitbikeclub.ru/images/21/30/213065.jpg"
+      ]
     },
     {
       "id": "shop-605d2517e37b0f27",
@@ -18043,9 +18218,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/26/35/263580.jpg",
-        "https://pitbikeclub.ru/images/26/35/263579.jpg",
-        "https://pitbikeclub.ru/images/26/35/263581.jpg"
+        "https://pitbikeclub.ru/images/26/35/263580.jpg"
       ],
       "variants": [
         {
@@ -18053,7 +18226,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 1590.0,
+              "price": 1590,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/linza-leatt-enduro-jw-clear-lens-83-8020100200-7734.htm",
@@ -18063,7 +18236,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/26/35/263579.jpg",
+        "https://pitbikeclub.ru/images/26/35/263581.jpg"
+      ]
     },
     {
       "id": "shop-0522f74087f98199",
@@ -18076,9 +18253,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/23/97/239774.jpg",
-        "https://pitbikeclub.ru/images/23/97/239773.jpg",
-        "https://pitbikeclub.ru/images/23/97/239775.jpg"
+        "https://pitbikeclub.ru/images/23/97/239774.jpg"
       ],
       "variants": [
         {
@@ -18086,7 +18261,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 1485.0,
+              "price": 1485,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/venec-zvezda-vedomaya-520-46-stal-zakalennye-zubya-kross-250-450-6h153h125-8725.htm",
@@ -18096,7 +18271,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/23/97/239773.jpg",
+        "https://pitbikeclub.ru/images/23/97/239775.jpg"
+      ]
     },
     {
       "id": "shop-f650d6ba471d70b9",
@@ -18109,8 +18288,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/17/36/173600.jpg",
-        "https://pitbikeclub.ru/images/17/36/173601.jpg"
+        "https://pitbikeclub.ru/images/17/36/173600.jpg"
       ],
       "variants": [
         {
@@ -18118,7 +18296,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 7620.0,
+              "price": 7620,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/motor-maslo-motul-300-v-4t-off-road-sae--5w40-4-l-5425.htm",
@@ -18128,22 +18306,23 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/17/36/173601.jpg"
+      ]
     },
     {
       "id": "shop-61835100fbda5bde",
       "brand": "KAYO",
       "name": "Каркас фильтрующего элемента KAYO K1, T2-MX",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "filters",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "air_intake",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/23/54/235409.jpg",
-        "https://pitbikeclub.ru/images/23/54/235408.jpg",
-        "https://pitbikeclub.ru/images/23/54/235410.jpg"
+        "https://pitbikeclub.ru/images/23/54/235409.jpg"
       ],
       "variants": [
         {
@@ -18151,7 +18330,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 365.0,
+              "price": 365,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/karkas-filtruyuschego-elementa-kayo-k1-t2-mx-3587.htm",
@@ -18161,7 +18340,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/23/54/235408.jpg",
+        "https://pitbikeclub.ru/images/23/54/235410.jpg"
+      ]
     },
     {
       "id": "shop-bc7d03803c6b3b02",
@@ -18174,8 +18357,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/22/97/229742.jpg",
-        "https://pitbikeclub.ru/images/22/97/229743.jpg"
+        "https://pitbikeclub.ru/images/22/97/229742.jpg"
       ],
       "variants": [
         {
@@ -18183,7 +18365,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 22990.0,
+              "price": 22990,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/motoboty-leatt-45-enduro-boot-orange-9-2022-3022060152-6207.htm",
@@ -18193,7 +18375,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/22/97/229743.jpg"
+      ]
     },
     {
       "id": "shop-366e3bef810b704b",
@@ -18206,8 +18391,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/60/81/60811.jpg",
-        "https://pitbikeclub.ru/images/60/81/60812.jpg"
+        "https://pitbikeclub.ru/images/60/81/60811.jpg"
       ],
       "variants": [
         {
@@ -18215,7 +18399,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 160.0,
+              "price": 160,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/prokladka-glushitelya-kayo-crf--744.htm",
@@ -18225,22 +18409,23 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/60/81/60812.jpg"
+      ]
     },
     {
       "id": "shop-a07a8ee76eb2370d",
       "brand": "",
       "name": "Держатель крышки панели управления",
-      "category": "accessories",
-      "categoryLabel": "Аксессуары",
-      "subcategory": "tools_mounts",
-      "svgKind": "accessories",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "plastics",
+      "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/11/23/112396.jpg",
-        "https://pitbikeclub.ru/images/11/23/112395.jpg",
-        "https://pitbikeclub.ru/images/11/23/112397.jpg"
+        "https://pitbikeclub.ru/images/11/23/112396.jpg"
       ],
       "variants": [
         {
@@ -18248,7 +18433,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 260.0,
+              "price": 260,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/derzhatel-kryshki-paneli-upravleniya-603.htm",
@@ -18258,7 +18443,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/11/23/112395.jpg",
+        "https://pitbikeclub.ru/images/11/23/112397.jpg"
+      ]
     },
     {
       "id": "shop-4c48ab6ad57e9c45",
@@ -18271,8 +18460,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/25/75/257568.jpg",
-        "https://pitbikeclub.ru/images/25/75/257569.jpg"
+        "https://pitbikeclub.ru/images/25/75/257568.jpg"
       ],
       "variants": [
         {
@@ -18280,7 +18468,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 12490.0,
+              "price": 12490,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/motoshtany-leatt-moto-55-enduro-pant-black-36-2023-5023030654-3428.htm",
@@ -18290,7 +18478,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/25/75/257569.jpg"
+      ]
     },
     {
       "id": "shop-f30fd21cd3b06647",
@@ -18303,9 +18494,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/26/31/263164.jpg",
-        "https://pitbikeclub.ru/images/26/31/263163.jpg",
-        "https://pitbikeclub.ru/images/26/31/263165.jpg"
+        "https://pitbikeclub.ru/images/26/31/263164.jpg"
       ],
       "variants": [
         {
@@ -18313,7 +18502,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 1510.0,
+              "price": 1510,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/pedal-tormoza-kayo-t2-enduro-t4-2020-9342.htm",
@@ -18323,7 +18512,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/26/31/263163.jpg",
+        "https://pitbikeclub.ru/images/26/31/263165.jpg"
+      ]
     },
     {
       "id": "shop-c917aa900bef4cb3",
@@ -18336,9 +18529,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/14/74/147447.jpg",
-        "https://pitbikeclub.ru/images/14/74/147446.jpg",
-        "https://pitbikeclub.ru/images/14/74/147448.jpg"
+        "https://pitbikeclub.ru/images/14/74/147447.jpg"
       ],
       "variants": [
         {
@@ -18346,7 +18537,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 5490.0,
+              "price": 5490,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/shlem-krossovyi-ataki-jk801-rampage-krasnyi-seryi-matovyi--xl-4369.htm",
@@ -18356,7 +18547,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/14/74/147446.jpg",
+        "https://pitbikeclub.ru/images/14/74/147448.jpg"
+      ]
     },
     {
       "id": "shop-ecad7410975e754e",
@@ -18369,9 +18564,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/20/52/205293.jpg",
-        "https://pitbikeclub.ru/images/20/52/205292.jpg",
-        "https://pitbikeclub.ru/images/20/52/205294.jpg"
+        "https://pitbikeclub.ru/images/20/52/205293.jpg"
       ],
       "variants": [
         {
@@ -18379,7 +18572,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 1860.0,
+              "price": 1860,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/glushitel-kayo-crf-mini-a--55.htm",
@@ -18389,7 +18582,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/20/52/205292.jpg",
+        "https://pitbikeclub.ru/images/20/52/205294.jpg"
+      ]
     },
     {
       "id": "shop-3059bb7f8cf609ba",
@@ -18397,14 +18594,12 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Багажник KAYO Т2 ENDURO (2020)",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
-      "subcategory": "luggage",
+      "subcategory": "racks",
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/21/10/211005.jpg",
-        "https://pitbikeclub.ru/images/21/10/211004.jpg",
-        "https://pitbikeclub.ru/images/21/10/211006.jpg"
+        "https://pitbikeclub.ru/images/21/10/211005.jpg"
       ],
       "variants": [
         {
@@ -18412,7 +18607,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 1435.0,
+              "price": 1435,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/bagazhnik--kayo-t2-enduro-2020-4345.htm",
@@ -18422,7 +18617,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/21/10/211004.jpg",
+        "https://pitbikeclub.ru/images/21/10/211006.jpg"
+      ]
     },
     {
       "id": "shop-121a953dafcb2c67",
@@ -18435,9 +18634,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/29/04/290447.jpg",
-        "https://pitbikeclub.ru/images/29/04/290446.jpg",
-        "https://pitbikeclub.ru/images/29/04/290448.jpg"
+        "https://pitbikeclub.ru/images/29/04/290447.jpg"
       ],
       "variants": [
         {
@@ -18445,7 +18642,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 1500.0,
+              "price": 1500,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/reshetki-zaschitnye-radiatora-para-kayo-t6-4857.htm",
@@ -18455,7 +18652,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/29/04/290446.jpg",
+        "https://pitbikeclub.ru/images/29/04/290448.jpg"
+      ]
     },
     {
       "id": "shop-729e3cdcdeba7d89",
@@ -18468,8 +18669,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/64/62/64628.jpg",
-        "https://pitbikeclub.ru/images/64/62/64629.jpg"
+        "https://pitbikeclub.ru/images/64/62/64628.jpg"
       ],
       "variants": [
         {
@@ -18477,7 +18677,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 6600.0,
+              "price": 6600,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/nakolenniki-leatt-enduro-knee-guard-black-sm--495.htm",
@@ -18487,7 +18687,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/64/62/64629.jpg"
+      ]
     },
     {
       "id": "shop-6911b4a50e36aa1e",
@@ -18500,8 +18703,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/25/72/257292.jpg",
-        "https://pitbikeclub.ru/images/25/72/257293.jpg"
+        "https://pitbikeclub.ru/images/25/72/257292.jpg"
       ],
       "variants": [
         {
@@ -18509,7 +18711,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 2970.0,
+              "price": 2970,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/motodzhersi-leatt-moto-45-enduro-jersey-blue-xxl-2023-5023031654-6093.htm",
@@ -18519,7 +18721,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/25/72/257293.jpg"
+      ]
     },
     {
       "id": "shop-1fef111597c561bd",
@@ -18532,9 +18737,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/23/27/232709.jpg",
-        "https://pitbikeclub.ru/images/23/27/232708.jpg",
-        "https://pitbikeclub.ru/images/23/27/232710.jpg"
+        "https://pitbikeclub.ru/images/23/27/232709.jpg"
       ],
       "variants": [
         {
@@ -18542,7 +18745,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 3260.0,
+              "price": 3260,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/traversa-v-sbore-kayo-crf-mini-w150156-4703.htm",
@@ -18552,7 +18755,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/23/27/232708.jpg",
+        "https://pitbikeclub.ru/images/23/27/232710.jpg"
+      ]
     },
     {
       "id": "shop-3ce3eb7ba45abcf3",
@@ -18565,8 +18772,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/12/45/124563.jpg",
-        "https://pitbikeclub.ru/images/12/45/124564.jpg"
+        "https://pitbikeclub.ru/images/12/45/124563.jpg"
       ],
       "variants": [
         {
@@ -18574,7 +18780,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 1850.0,
+              "price": 1850,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/dozhdevik-fox-fluid-mx-jacket-clear-m-10033-012-m-4655.htm",
@@ -18584,7 +18790,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/12/45/124564.jpg"
+      ]
     },
     {
       "id": "shop-00ceab76f5ecac6a",
@@ -18592,14 +18801,12 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Сидение KAYO CRF MINI-A",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "plastics",
+      "subcategory": "seats",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/24/32/243281.jpg",
-        "https://pitbikeclub.ru/images/24/32/243280.jpg",
-        "https://pitbikeclub.ru/images/24/32/243282.jpg"
+        "https://pitbikeclub.ru/images/24/32/243281.jpg"
       ],
       "variants": [
         {
@@ -18607,7 +18814,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 1497.0,
+              "price": 1497,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/sidenie-kayo-crf-mini-a-3805.htm",
@@ -18617,7 +18824,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/24/32/243280.jpg",
+        "https://pitbikeclub.ru/images/24/32/243282.jpg"
+      ]
     },
     {
       "id": "shop-91d9993a40d9d2c7",
@@ -18630,8 +18841,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/27/73/277379.jpg",
-        "https://pitbikeclub.ru/images/27/73/277380.jpg"
+        "https://pitbikeclub.ru/images/27/73/277379.jpg"
       ],
       "variants": [
         {
@@ -18639,7 +18849,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 2190.0,
+              "price": 2190,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/starks-perchatki-dlya-krossa-phoenix-v2-krasnyi-m-5638.htm",
@@ -18649,7 +18859,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/27/73/277380.jpg"
+      ]
     },
     {
       "id": "shop-3b7f30dca5860c93",
@@ -18662,8 +18875,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/29/84/298440.jpg",
-        "https://pitbikeclub.ru/images/29/84/298441.jpg"
+        "https://pitbikeclub.ru/images/29/84/298440.jpg"
       ],
       "variants": [
         {
@@ -18671,7 +18883,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 11327.0,
+              "price": 11327,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/podstavka-dlya-krossovogo-motocikla-plastikovaya-r-tech-r-do--kg-vysota--sm-krasnaya-707.htm",
@@ -18681,22 +18893,23 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/29/84/298441.jpg"
+      ]
     },
     {
       "id": "shop-65038f9e8ecec728",
       "brand": "KAYO",
       "name": "Звездочка привода распредвала KAYO двиг. ZS CB250 (вод.охл.) CN",
-      "category": "drivetrain",
-      "categoryLabel": "Цепи и звёзды",
-      "subcategory": "sprockets",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "engine",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/19/08/190821.jpg",
-        "https://pitbikeclub.ru/images/19/08/190820.jpg",
-        "https://pitbikeclub.ru/images/19/08/190822.jpg"
+        "https://pitbikeclub.ru/images/19/08/190821.jpg"
       ],
       "variants": [
         {
@@ -18704,7 +18917,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 440.0,
+              "price": 440,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/zvezdochka-privoda-raspredvala-kayo-dvig-zs-cb-vodohl--cn-79.htm",
@@ -18714,7 +18927,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/19/08/190820.jpg",
+        "https://pitbikeclub.ru/images/19/08/190822.jpg"
+      ]
     },
     {
       "id": "shop-0467254ceb9c3525",
@@ -18727,9 +18944,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/19/68/196843.jpg",
-        "https://pitbikeclub.ru/images/19/68/196842.jpg",
-        "https://pitbikeclub.ru/images/19/68/196844.jpg"
+        "https://pitbikeclub.ru/images/19/68/196843.jpg"
       ],
       "variants": [
         {
@@ -18737,7 +18952,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 370.0,
+              "price": 370,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/klapan-vypusknoy-kayo-dvig-zs-nc-vodohl-p-cn-504.htm",
@@ -18747,7 +18962,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/19/68/196842.jpg",
+        "https://pitbikeclub.ru/images/19/68/196844.jpg"
+      ]
     },
     {
       "id": "shop-2e4862337f6c05db",
@@ -18760,8 +18979,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/20/60/206051.jpg",
-        "https://pitbikeclub.ru/images/20/60/206052.jpg"
+        "https://pitbikeclub.ru/images/20/60/206051.jpg"
       ],
       "variants": [
         {
@@ -18769,7 +18987,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 6460.0,
+              "price": 6460,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/ochki-100-accuri-2-enduro-goggle-black---clear-dual-lens-50221-501-01-6151.htm",
@@ -18779,7 +18997,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/20/60/206052.jpg"
+      ]
     },
     {
       "id": "shop-65d5fc4d5ad6b364",
@@ -18792,9 +19013,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/29/85/298532.jpg",
-        "https://pitbikeclub.ru/images/29/85/298531.jpg",
-        "https://pitbikeclub.ru/images/29/85/298533.jpg"
+        "https://pitbikeclub.ru/images/29/85/298532.jpg"
       ],
       "variants": [
         {
@@ -18802,7 +19021,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 8265.0,
+              "price": 8265,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/fara-avtextreme-dlya-motocikla-kayo-dizain-wr2gen-chernaya-7787.htm",
@@ -18812,7 +19031,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/29/85/298531.jpg",
+        "https://pitbikeclub.ru/images/29/85/298533.jpg"
+      ]
     },
     {
       "id": "shop-7363354ec701456d",
@@ -18825,9 +19048,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/70/66/70667.jpg",
-        "https://pitbikeclub.ru/images/70/66/70666.jpg",
-        "https://pitbikeclub.ru/images/70/66/70668.jpg"
+        "https://pitbikeclub.ru/images/70/66/70667.jpg"
       ],
       "variants": [
         {
@@ -18835,7 +19056,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 2990.0,
+              "price": 2990,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/radiator-maslyanogo-ohlazhdeniya-kayo-crf-l-361.htm",
@@ -18845,7 +19066,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/70/66/70666.jpg",
+        "https://pitbikeclub.ru/images/70/66/70668.jpg"
+      ]
     },
     {
       "id": "shop-a1bb8468e245dcb1",
@@ -18858,9 +19083,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/83/20/83201.jpg",
-        "https://pitbikeclub.ru/images/83/20/83200.jpg",
-        "https://pitbikeclub.ru/images/83/20/83202.jpg"
+        "https://pitbikeclub.ru/images/83/20/83201.jpg"
       ],
       "variants": [
         {
@@ -18868,7 +19091,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 145.0,
+              "price": 145,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/gayka-shtoka-traversy-kayo-crf--9.htm",
@@ -18878,7 +19101,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/83/20/83200.jpg",
+        "https://pitbikeclub.ru/images/83/20/83202.jpg"
+      ]
     },
     {
       "id": "shop-1a8185bdc6c2dd55",
@@ -18891,9 +19118,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/17/34/173452.jpg",
-        "https://pitbikeclub.ru/images/17/34/173451.jpg",
-        "https://pitbikeclub.ru/images/17/34/173453.jpg"
+        "https://pitbikeclub.ru/images/17/34/173452.jpg"
       ],
       "variants": [
         {
@@ -18901,7 +19126,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 1050.0,
+              "price": 1050,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/gripsy-renthal-mx-original-full-diamond-soft-myagkie-3422.htm",
@@ -18911,22 +19136,24 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/17/34/173451.jpg",
+        "https://pitbikeclub.ru/images/17/34/173453.jpg"
+      ]
     },
     {
       "id": "shop-9a82b526c5065cab",
       "brand": "KAYO",
       "name": "Колесо 18\" заднее в сборе (диск стальной + покрышка кросс + тормозной диск + звездочка) KAYO",
-      "category": "drivetrain",
-      "categoryLabel": "Цепи и звёзды",
-      "subcategory": "sprockets",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "wheels",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/80/91/80911.jpg",
-        "https://pitbikeclub.ru/images/80/91/80910.jpg",
-        "https://pitbikeclub.ru/images/80/91/80912.jpg"
+        "https://pitbikeclub.ru/images/80/91/80911.jpg"
       ],
       "variants": [
         {
@@ -18934,7 +19161,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 12380.0,
+              "price": 12380,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/koleso-18-zadnee-v-sbore-disk-stalnoi--pokryshka-kross--torm-disk--zvezdochka-kayo-9295.htm",
@@ -18944,7 +19171,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/80/91/80910.jpg",
+        "https://pitbikeclub.ru/images/80/91/80912.jpg"
+      ]
     },
     {
       "id": "shop-bcb91f444b680fe7",
@@ -18952,14 +19183,12 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Рычаг тормоза KAYO CRF MINI-A (W450044)",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "handlebars",
+      "subcategory": "brakes",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/16/52/165217.jpg",
-        "https://pitbikeclub.ru/images/16/52/165216.jpg",
-        "https://pitbikeclub.ru/images/16/52/165218.jpg"
+        "https://pitbikeclub.ru/images/16/52/165217.jpg"
       ],
       "variants": [
         {
@@ -18967,7 +19196,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 626.0,
+              "price": 626,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/rychag-tormoza-kayo-crf-mini-a-w-877.htm",
@@ -18977,7 +19206,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/16/52/165216.jpg",
+        "https://pitbikeclub.ru/images/16/52/165218.jpg"
+      ]
     },
     {
       "id": "shop-55b8c8188c041ba9",
@@ -18990,8 +19223,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/81/98/81989.jpg",
-        "https://pitbikeclub.ru/images/81/99/81990.jpg"
+        "https://pitbikeclub.ru/images/81/98/81989.jpg"
       ],
       "variants": [
         {
@@ -18999,7 +19231,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 10575.0,
+              "price": 10575,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/zaschita-tela-fly-racing-revel-mx-chernaya-6049.htm",
@@ -19009,7 +19241,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/81/99/81990.jpg"
+      ]
     },
     {
       "id": "shop-29206016f72586b2",
@@ -19022,9 +19257,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/61/06/61066.jpg",
-        "https://pitbikeclub.ru/images/61/06/61065.jpg",
-        "https://pitbikeclub.ru/images/61/06/61067.jpg"
+        "https://pitbikeclub.ru/images/61/06/61066.jpg"
       ],
       "variants": [
         {
@@ -19032,7 +19265,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 1590.0,
+              "price": 1590,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/smazka-cepi-ipone-x-trem-chain-off-road---l--231.htm",
@@ -19042,22 +19275,24 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/61/06/61065.jpg",
+        "https://pitbikeclub.ru/images/61/06/61067.jpg"
+      ]
     },
     {
       "id": "shop-c8d446e4d7683ea4",
       "brand": "KAYO",
       "name": "Крепление для аккумулятора KAYO K6",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "batteries",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "electrics",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/15/11/151116.jpg",
-        "https://pitbikeclub.ru/images/15/11/151115.jpg",
-        "https://pitbikeclub.ru/images/15/11/151117.jpg"
+        "https://pitbikeclub.ru/images/15/11/151116.jpg"
       ],
       "variants": [
         {
@@ -19065,7 +19300,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 620.0,
+              "price": 620,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/kreplenie-dlya-akkumulyatora-kayo-k-177.htm",
@@ -19075,7 +19310,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/15/11/151115.jpg",
+        "https://pitbikeclub.ru/images/15/11/151117.jpg"
+      ]
     },
     {
       "id": "shop-6e8bac8c52a4c51f",
@@ -19088,9 +19327,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/81/59/81590.jpg",
-        "https://pitbikeclub.ru/images/81/58/81589.jpg",
-        "https://pitbikeclub.ru/images/81/59/81591.jpg"
+        "https://pitbikeclub.ru/images/81/59/81590.jpg"
       ],
       "variants": [
         {
@@ -19098,7 +19335,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 5850.0,
+              "price": 5850,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/obod-kross--kayo-t-s--goda-296.htm",
@@ -19108,22 +19345,24 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/81/58/81589.jpg",
+        "https://pitbikeclub.ru/images/81/59/81591.jpg"
+      ]
     },
     {
       "id": "shop-fdbd3c6e26552747",
       "brand": "KAYO",
       "name": "Брызговик задний пластиковый KAYO CRF (с 2014 года модели без АКБ)",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "batteries",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "plastics",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/92/76/92763.jpg",
-        "https://pitbikeclub.ru/images/92/76/92762.jpg",
-        "https://pitbikeclub.ru/images/92/76/92764.jpg"
+        "https://pitbikeclub.ru/images/92/76/92763.jpg"
       ],
       "variants": [
         {
@@ -19131,7 +19370,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 580.0,
+              "price": 580,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/bryzgovik-zadnii-plastikovyi-kayo-crf-s-2014-goda-modeli-bez-akb-2293.htm",
@@ -19141,7 +19380,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/92/76/92762.jpg",
+        "https://pitbikeclub.ru/images/92/76/92764.jpg"
+      ]
     },
     {
       "id": "shop-653cac19223645ba",
@@ -19154,9 +19397,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/23/56/235675.jpg",
-        "https://pitbikeclub.ru/images/23/56/235674.jpg",
-        "https://pitbikeclub.ru/images/23/56/235676.jpg"
+        "https://pitbikeclub.ru/images/23/56/235675.jpg"
       ],
       "variants": [
         {
@@ -19164,7 +19405,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 1800.0,
+              "price": 1800,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/filtr-vozdushnyi-nibbi-proline-honda-crf-250r-14-17-crf450r-13-16-hff1025-2011.htm",
@@ -19174,7 +19415,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/23/56/235674.jpg",
+        "https://pitbikeclub.ru/images/23/56/235676.jpg"
+      ]
     },
     {
       "id": "shop-fa317a26501f88fe",
@@ -19187,9 +19432,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/11/36/113678.jpg",
-        "https://pitbikeclub.ru/images/11/36/113677.jpg",
-        "https://pitbikeclub.ru/images/11/36/113679.jpg"
+        "https://pitbikeclub.ru/images/11/36/113678.jpg"
       ],
       "variants": [
         {
@@ -19197,7 +19440,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 1150.0,
+              "price": 1150,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/kolodki-tormoznye-perednie-kayo-t2-t4-t6-kross-765.htm",
@@ -19207,7 +19450,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/11/36/113677.jpg",
+        "https://pitbikeclub.ru/images/11/36/113679.jpg"
+      ]
     },
     {
       "id": "shop-33deaf80bf8f1eba",
@@ -19215,14 +19462,12 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Вал кикстартера в сборе KAYO двиг. ZS177MM (NC250) (вод.охл.) (P061299) CN",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "electrics",
+      "subcategory": "engine",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://pitbikeclub.ru/images/19/04/190478.jpg",
-        "https://pitbikeclub.ru/images/19/04/190477.jpg",
-        "https://pitbikeclub.ru/images/19/04/190479.jpg"
+        "https://pitbikeclub.ru/images/19/04/190478.jpg"
       ],
       "variants": [
         {
@@ -19230,7 +19475,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Pitbike Club",
-              "price": 2400.0,
+              "price": 2400,
               "oldPrice": null,
               "inStock": null,
               "url": "https://pitbikeclub.ru/goods/val-kikstartera-v-sbore-kayo-dvig-zs-nc-vodohl-p-cn-329.htm",
@@ -19240,7 +19485,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikeclub.ru/images/19/04/190477.jpg",
+        "https://pitbikeclub.ru/images/19/04/190479.jpg"
+      ]
     },
     {
       "id": "shop-79cd01393d8141ba",
@@ -19264,7 +19513,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 7500.0,
+              "price": 7500,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/traversy/traversa-v-sbore-dlya-enduro-mototskiala-kayo-t1",
@@ -19296,7 +19545,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 1307.0,
+              "price": 1307,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/diski-tormoznye/tormoznoy-disk-peredniy-kayo-klx-crf-w130005",
@@ -19328,7 +19577,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 6300.0,
+              "price": 6300,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/akb/akkumulyator-lp5-litiy-zhelezo-fosfatnyy-liyon-12-8v-25-6wh-200a-lifepo4-113x70x85",
@@ -19360,7 +19609,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 49800.0,
+              "price": 49800,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/shlemy-krossovye/shlem-acerbis-airstrike-c-orange-white-m",
@@ -19385,9 +19634,9 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://pitbikemarket.ru/uploads/product/image/19450/big_0017046_318_01-500x500.jpg",
-        "https://pitbikemarket.ru/uploads/productphoto/image/285656/big_0017046_318_02-500x500.jpg",
-        "https://pitbikemarket.ru/uploads/productphoto/image/285657/big_0017046_318_03-500x500.jpg",
-        "https://pitbikemarket.ru/uploads/productphoto/image/285659/big_0017046_318_04-500x500.jpg"
+        "https://simferopol.pitland.ru/upload/iblock/257/ynhvrvklr6ksn36wsmat4492oqxd3xtr.jpg",
+        "https://simferopol.pitland.ru/upload/iblock/567/8e3fasxx22ns1r8aqvrttajfrtq7w61a.jpg",
+        "https://simferopol.pitland.ru/upload/iblock/12a/6h51r22f1p4bifb76ti8l8me3pbd997u.jpg"
       ],
       "variants": [
         {
@@ -19395,7 +19644,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 4900.0,
+              "price": 4900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/ryukzaki/ryukzak-s-gidropakom-acerbis-h20-drink-black-yellow-10-2-l",
@@ -19406,7 +19655,12 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://pitbikemarket.ru/uploads/productphoto/image/285656/big_0017046_318_02-500x500.jpg",
+        "https://pitbikemarket.ru/uploads/productphoto/image/285657/big_0017046_318_03-500x500.jpg",
+        "https://pitbikemarket.ru/uploads/productphoto/image/285659/big_0017046_318_04-500x500.jpg"
+      ]
     },
     {
       "id": "shop-636b2e0e36cf5406",
@@ -19430,7 +19684,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 3900.0,
+              "price": 3900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/fary-lampy-fonari/fara-dlya-mototsikla-bse-z-seriya-tip-crf-halogen-belaya",
@@ -19449,7 +19703,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Рычаг переключения передач OTOM ZS 177 nc CNC Avantis Enduro 250Pro/ Kayo K6/ GR7 250 4t Pro синий",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "handlebars",
+      "subcategory": "clutch",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -19465,7 +19719,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 1950.0,
+              "price": 1950,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/lapki-kpp/rychag-pereklyucheniya-peredach-otom-zs-177-nc-cnc-avantis-enduro-250pro-kayo-k6-gr7-250-4t-pro-siniy",
@@ -19482,10 +19736,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-a29e4ac7c631646d",
       "brand": "OTOM",
       "name": "Защита ведущей звезды для эндуро алюм. ZS NC250/300S OTOM красная",
-      "category": "drivetrain",
-      "categoryLabel": "Цепи и звёзды",
-      "subcategory": "sprockets",
-      "svgKind": "parts",
+      "category": "bike_protection",
+      "categoryLabel": "Защита мотоцикла",
+      "subcategory": "part_guards",
+      "svgKind": "bike_protection",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -19499,7 +19753,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 1450.0,
+              "price": 1450,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/zaschity-kartera-i-radiatora/zaschita-veduschey-zvezdy-dlya-enduro-alyum-zs-nc250-300s-otom-krasnaya",
@@ -19518,7 +19772,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Защита перьев для эндуро мотоцикла под 48 вилку HTW/WP/MNT, синие (Рама К8)",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
-      "subcategory": "body_guards",
+      "subcategory": "part_guards",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -19534,7 +19788,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 990.0,
+              "price": 990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/zaschita-periev/zaschita-periev-dlya-enduro-mototsikla-pod-48-vilku-htw-wp-mnt-sinie-rama-k8",
@@ -19569,7 +19823,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 3100.0,
+              "price": 3100,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/futbolki-dzhersi/dzhersi-enduro-pro-2-0-forest-seryy-haki-1-s",
@@ -19601,7 +19855,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 1650.0,
+              "price": 1650,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/dlya-motora/motornoe-maslo-lavr-moto-gt-off-road-4t-10w-40-sintetika-1-l",
@@ -19633,7 +19887,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 1550.0,
+              "price": 1550,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/kommutatory-cdi/kommutator-dlya-enduro-mototsikla-cdi-nb300-otom",
@@ -19666,7 +19920,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 99.0,
+              "price": 99,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/spitsy-buksatory-osi-vtulki/gayka-perednego-kolesa-dlya-pitbayka-ataki-prime-kayo-crf",
@@ -19700,7 +19954,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 790.0,
+              "price": 790,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/kolodki/kolodki-dlya-mototsikla-zadnie-tip-fa-346-honda-crf-bse-m2-4-8-mednye",
@@ -19735,7 +19989,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 2200.0,
+              "price": 2200,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/starks/perchatki-dlya-krossa-phoenix-air-arrow-chernyy-belyy-xxl",
@@ -19769,7 +20023,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 655.0,
+              "price": 655,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/zapchasti-brzx7/prokladka-kryshki-zazhiganiya-ktm-250-exc-2017-2022-300-exc-2017-2022",
@@ -19802,7 +20056,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 986.0,
+              "price": 986,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/zvezdy-tsepi-natyazhiteli/tsep-grm-dvig-lf120-yx125-140-150-crf-oem",
@@ -19834,7 +20088,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 750.0,
+              "price": 750,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/svechi-zazhiganiya/svecha-ngk-br7hs",
@@ -19869,7 +20123,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 4900.0,
+              "price": 4900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/ochki/ochki-leatt-velocity-6-5-enduro-jw-red-clear-68",
@@ -19886,10 +20140,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-1f4ceeebba6a396b",
       "brand": "SY-PARTS",
       "name": "Защита ведущей звезды для эндуро алюм. ZS NC250/300S зеленый",
-      "category": "drivetrain",
-      "categoryLabel": "Цепи и звёзды",
-      "subcategory": "sprockets",
-      "svgKind": "parts",
+      "category": "bike_protection",
+      "categoryLabel": "Защита мотоцикла",
+      "subcategory": "part_guards",
+      "svgKind": "bike_protection",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -19904,7 +20158,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 990.0,
+              "price": 990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/zaschity-kartera-i-radiatora/zaschita-veduschey-zvezdy-dlya-enduro-alyum-zs-nc250-300s-zelenyy",
@@ -19937,7 +20191,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 12700.0,
+              "price": 12700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/zaschita-tela/zaschita-tela-cherepaha-acerbis-density-black-yellow-s-m",
@@ -19972,7 +20226,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 14000.0,
+              "price": 14000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/shtany-bryuki/shtany-enduro-pro-2-0-forest-seryy-haki-30",
@@ -20004,7 +20258,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 5650.0,
+              "price": 5650,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/dlya-motora/motornoe-maslo-lavr-moto-gt-off-road-4t-10w-40-4-l",
@@ -20036,7 +20290,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 1440.0,
+              "price": 1440,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/diski-tormoznye/disk-tormoznoy-peredniy-crf-250-kayo-k1-bse-j1-j2-220mm",
@@ -20071,7 +20325,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 6600.0,
+              "price": 6600,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/hranenie-i-perevozka/podstavka-pod-krossovyy-mototsikl-s-dempferom-usilennaya-do-160-kg-vysota-30-44-sm",
@@ -20104,7 +20358,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 11500.0,
+              "price": 11500,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/shtany-bryuki/shtany-kross-enduro-o-neal-element-racewear-v-25-muzhskoy-ie-chernyy-krasnyy-38-54",
@@ -20136,7 +20390,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 600.0,
+              "price": 600,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/komplektuyuschie-dlya-ochkov/linza-100-rc-ac-st-forecast-clear-51121-010-01",
@@ -20169,7 +20423,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 12700.0,
+              "price": 12700,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/zaschita-tela/zaschita-tela-cherepaha-acerbis-density-black-yellow-l-xl",
@@ -20186,10 +20440,10 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-e912422cc6e1ea03",
       "brand": "OTOM",
       "name": "Пробка глушителя для питбайка и эндуро мотоцикла / 2T-4Т (15-38мм) красная",
-      "category": "parts",
-      "categoryLabel": "Запчасти",
-      "subcategory": "fuel_exhaust",
-      "svgKind": "parts",
+      "category": "accessories",
+      "categoryLabel": "Аксессуары",
+      "subcategory": "transport",
+      "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -20201,7 +20455,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 300.0,
+              "price": 300,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/hranenie-i-perevozka/probka-glushitelya-dlya-pitbayka-i-enduro-mototsikla-2t-4t-15-38mm-krasnaya",
@@ -20234,7 +20488,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 12450.0,
+              "price": 12450,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/radiatory-i-shlangi/radiatory-komplekt-dlya-enduro-mototsikla-kews-k23-k10-frame-nb300-otom",
@@ -20269,7 +20523,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 27000.0,
+              "price": 27000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/motoboty-acerbis/motoboty-krossovye-acerbis-x-race-grey-yellow-r-42",
@@ -20301,7 +20555,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 990.0,
+              "price": 990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/dlya-tsepi/lavr-smazka-tsepi-belaya-520-ml",
@@ -20333,7 +20587,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 12500.0,
+              "price": 12500,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/pokryshki/pokryshka-mitas-90-90-21-terra-force-mx-54m-sm-tt",
@@ -20365,7 +20619,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 300.0,
+              "price": 300,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/nakleyki/nakleyki-na-mayatnik-dlya-enduro-mototsikla-kayo-k1-250-mx-para",
@@ -20400,7 +20654,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "PitBikeMarket",
-              "price": 1800.0,
+              "price": 1800,
               "oldPrice": null,
               "inStock": true,
               "url": "https://pitbikemarket.ru/catalog/zaschita-ruk/zaschita-ruk-enduro-mototsikla-pitbayka-hp03-22-28mm-armirovannye-para-otom-belye",
@@ -20468,7 +20722,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 27600.0,
+              "price": 27600,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_ufo_helmet_echus_red_blue_and_white/",
@@ -20501,7 +20755,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 4190.0,
+              "price": 4190,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoperchatki/motoperchatki_100_brisker_extreme_glove_black_fluo_yellow/",
@@ -20536,7 +20790,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 74990.0,
+              "price": 74990,
               "oldPrice": null,
               "inStock": null,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motozashchita/motonakolenniki_i_komplektuyushchie/motonakolenniki/nakolenniki_pod_k8_2_0_carbon_silver/",
@@ -20600,7 +20854,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 4800.0,
+              "price": 4800,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoperchatki/motoperchatki_troy_lee_designs_gambit_glove_solid_black/",
@@ -20635,7 +20889,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 79900.0,
+              "price": 79900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_troy_lee_designs_se5_ece_carbon_overspray_black_gold_2026/",
@@ -20670,7 +20924,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 91190.0,
+              "price": 91190,
               "oldPrice": null,
               "inStock": null,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_6d_atr_3_hex_gloss_neon_orange/",
@@ -20704,7 +20958,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 64990.0,
+              "price": 64990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoboty_i_komplektuyushchie/motoboty/motoboty_alpinestars_tech_7_black_red_fluo/",
@@ -20737,7 +20991,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 5990.0,
+              "price": 5990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoperchatki/motoperchatki_troy_lee_designs_swelter_plus_glove_mono_black/",
@@ -20772,7 +21026,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 13475.0,
+              "price": 13475,
               "oldPrice": null,
               "inStock": null,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_troy_lee_designs_gp_helmet_mono_blue/",
@@ -20806,7 +21060,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 89900.0,
+              "price": 89900,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoboty_i_komplektuyushchie/motoboty/motoboty_alpinestars_tech_10_supervented_white/",
@@ -20841,7 +21095,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 12420.0,
+              "price": 12420,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoochki_i_linzy/ochki_dlya_motosporta/ochki_eks_x_brand_lucid_goggle_signature_edition_kyle_chisholm_red_mirror_lens/",
@@ -20909,7 +21163,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 69000.0,
+              "price": 69000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoboty_i_komplektuyushchie/motoboty/motoboty_alpinestars_tech_7_enduro_black_anthracite_white/",
@@ -20977,7 +21231,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 31370.0,
+              "price": 31370,
               "oldPrice": null,
               "inStock": null,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_troy_lee_designs_se4_polyacrylite_helmet_w_mips_block_charcoal_navy/",
@@ -20995,7 +21249,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Чехол сидения универсальный ONEGRIPPER RIBBED, Light Grey/Light Grey/Neon Yellow",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "handlebars",
+      "subcategory": "seats",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -21008,7 +21262,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 9220.0,
+              "price": 9220,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/zapchasti/motosport/rama/sidenya_i_chekhly_na_sidenya/chekhly_na_sidene/chekhol_sideniya_universalnyy_onegripper_ribbed_light_grey_light_grey_neon_yellow/",
@@ -21075,7 +21329,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 74990.0,
+              "price": 74990,
               "oldPrice": null,
               "inStock": null,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motozashchita/motonakolenniki_i_komplektuyushchie/motonakolenniki/nakolenniki_pod_k8_3_0_carbon_graphite/",
@@ -21106,7 +21360,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 2480.0,
+              "price": 2480,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoochki_i_linzy/ochki_dlya_motosporta/ochki_podrostkovye_progrip_atzaki_3101_fl_kid_blue_fluo_matt_dual_mirror_yellow_lens/",
@@ -21139,7 +21393,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 22400.0,
+              "price": 22400,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/zapchasti/motosport/podstavki_i_aksessuary_k_mototsiklu/prochee_2/motozamok_na_tormoznoy_disk_abus_detecto_7000_rs1_frame_bk/",
@@ -21174,7 +21428,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 91190.0,
+              "price": 91190,
               "oldPrice": null,
               "inStock": null,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_6d_atr_3_reflex_gloss_black_2026/",
@@ -21208,7 +21462,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 49990.0,
+              "price": 49990,
               "oldPrice": null,
               "inStock": true,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motozashchita/motonakolenniki_i_komplektuyushchie/motonakolenniki/nakolenniki_pod_k4_3_0_stealth_grey/",
@@ -21274,7 +21528,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Ride100MX",
-              "price": 3600.0,
+              "price": 3600,
               "oldPrice": null,
               "inStock": null,
               "url": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoperchatki/motoperchatki_troy_lee_designs_air_overspray_white_violet/",
@@ -21305,7 +21559,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 1838.0,
+              "price": 1838,
               "oldPrice": null,
               "inStock": false,
               "url": "https://www.rollingmoto.ru/product/smazka-moto-tsepey-motorex-chainlube-racing-sprey-0-5l_68040/",
@@ -21329,7 +21583,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+        "https://www.rollingmoto.ru/upload/iblock/556/0tq6fnffsdbnaef7mu8s0eskz7j7gnjf.jpg"
       ],
       "variants": [
         {
@@ -21347,28 +21601,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-f3a020bc728739d9",
       "brand": "KAYO",
       "name": "Корпус воздушного фильтра KAYO T2, T4 ENDURO (2020)",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "filters",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "air_intake",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 1005.0,
+              "price": 1005,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/korpus-vozdushnogo-filtra-kayo-t2-t4-enduro-2020_1_134885/",
@@ -21379,7 +21634,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-592650090c18352c",
@@ -21387,20 +21645,18 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Багажник KAYO T2 MX 2022 / K1 (до 2018 года) / K2",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
-      "subcategory": "luggage",
+      "subcategory": "racks",
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 1352.0,
+              "price": 1352,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/bagazhnik-kayo-t2-mx-2022-k1-do-2018-goda-k2_1_132787/",
@@ -21411,7 +21667,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-1f9455f907adbe33",
@@ -21424,7 +21683,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+        "https://www.rollingmoto.ru/upload/iblock/332/bmlb7kqowsedhz856eyvx0r1qvuzzz9t.jpg"
       ],
       "variants": [
         {
@@ -21442,7 +21701,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-c0573d78d0a15d28",
@@ -21454,16 +21716,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 5450.0,
+              "price": 5450,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/glushitel-kayo-crf-mini-lf110_1_132819/",
@@ -21474,7 +21734,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-8a932f8cd82b95e4",
@@ -21482,7 +21745,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Облицовка заднего багажника KAYO AU125 (2022-)",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
-      "subcategory": "luggage",
+      "subcategory": "racks",
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
@@ -21495,7 +21758,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 1040.0,
+              "price": 1040,
               "oldPrice": null,
               "inStock": false,
               "url": "https://www.rollingmoto.ru/product/oblitsovka-zadnego-bagazhnika-kayo-au125-2022-_87304/",
@@ -21527,7 +21790,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 4320.0,
+              "price": 4320,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/linza-oakley-front-line-prizm-mx-zelenaya-iridium-odinarnaya-102-516-004_96487/",
@@ -21562,7 +21825,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 7390.0,
+              "price": 7390,
               "oldPrice": null,
               "inStock": false,
               "url": "https://www.rollingmoto.ru/product/bak-toplivnyy-kayo-k1-t2-mx-2022-chernyy_1_132328/",
@@ -21586,7 +21849,8 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+        "https://sklep.kayomoto.pl/12525-thickbox_default/regulator-napiecia-dirt-bike-k2-pro-kayo.jpg",
+        "https://sklep.kayomoto.pl/12526-thickbox_default/regulator-napiecia-dirt-bike-k2-pro-kayo.jpg"
       ],
       "variants": [
         {
@@ -21594,7 +21858,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 875.0,
+              "price": 875,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/regulyator-napryazheniya-kayo-k1-k2-t2-mx-4-kh-kontaktnyy_1_134085/",
@@ -21605,7 +21869,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-88ed7927b685cf28",
@@ -21617,16 +21884,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 3228.0,
+              "price": 3228,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/kryshka-pravogo-kartera-kayo-k1-j-150-mx-cb150_155261/",
@@ -21637,7 +21902,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-73cd563bede95041",
@@ -21650,7 +21918,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+        "https://www.rollingmoto.ru/upload/iblock/803/vv8twjt8at0wsyq9eh3hd1tod1z4xtrl.jpg"
       ],
       "variants": [
         {
@@ -21668,15 +21936,18 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-879a17a77ae00544",
       "brand": "KAYO",
       "name": "Комплект для установки фильтра AIRBOX KAYO CRF (для моделей 2014 года)",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "filters",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "air_intake",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -21689,7 +21960,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 21.0,
+              "price": 21,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/komplekt-dlya-ustanovki-filtra-airbox-kayo-crf-dlya-modeley-2014-goda_94213/",
@@ -21713,7 +21984,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+        "https://www.rollingmoto.ru/upload/iblock/c44/py4z3cyfrb2olyrb9wk48ef9ze5km3xt.jpg"
       ],
       "variants": [
         {
@@ -21731,7 +22002,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-4958f28728b6cd61",
@@ -21753,7 +22027,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 6053.0,
+              "price": 6053,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/maslo-lavr-moto-gt-off-road-4t-10w40-sint-4l_113312/",
@@ -21777,7 +22051,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+        "https://static.tildacdn.com/stor6139-6330-4262-b062-313165343865/16856988.png"
       ],
       "variants": [
         {
@@ -21785,7 +22059,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 6000.0,
+              "price": 6000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/maslo-motornoe-relynolli-mx-4t-moto-f-10w40-4-l_130911/",
@@ -21796,7 +22070,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-bcccf31450a4744a",
@@ -21808,16 +22085,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 59000.0,
+              "price": 59000,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/dvigatel-kayo-t1-300-enduro_133490/",
@@ -21828,7 +22103,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-97062e2b3d6202aa",
@@ -21841,7 +22119,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+        "https://www.rollingmoto.ru/upload/iblock/4fc/5ngf7c1b1b2cl36ukn22ob0os6n4ijuv.jpg"
       ],
       "variants": [
         {
@@ -21859,7 +22137,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-d365b4e89f6c075b",
@@ -21871,16 +22152,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 83.0,
+              "price": 83,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/korpus-ruchki-gaza-kayo-klx-crf-w090021_1_135903/",
@@ -21891,15 +22170,18 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-9d2ed54113360f59",
       "brand": "KAYO",
       "name": "Крепление аккумулятора KAYO AU200 (2023-)",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "batteries",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "electrics",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -21913,7 +22195,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 156.0,
+              "price": 156,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/kreplenie-akkumulyatora-kayo-au200-2023-_1_133761/",
@@ -21936,16 +22218,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 805.0,
+              "price": 805,
               "oldPrice": null,
               "inStock": false,
               "url": "https://www.rollingmoto.ru/product/fonar-osveshcheniya-nomernogo-znaka-kayo-t2-mx-2022-_1_134623/",
@@ -21956,7 +22236,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-0cebc44d884b21ad",
@@ -21968,16 +22251,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 16547.0,
+              "price": 16547,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/koleso-21-perednee-alyum-v-sbore-kayo-t4-enduro_125267/",
@@ -21988,7 +22269,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-88cffa014bb62a5e",
@@ -22000,16 +22284,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 5255.0,
+              "price": 5255,
               "oldPrice": null,
               "inStock": false,
               "url": "https://www.rollingmoto.ru/product/amortizator-peredniy-levyy-kayo-crf-mini-kmb-2022-540mm_122958/",
@@ -22020,16 +22302,19 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-90e753e8e192f121",
       "brand": "KTM",
       "name": "Сетка на радиаторы TWIN AIR KTM SX/SX-F 07-15 EX/EXC-/XC-F 08-16, Husqvarna TE/FE 14-16 (177759SL40)",
-      "category": "parts",
-      "categoryLabel": "Запчасти",
-      "subcategory": "cooling",
-      "svgKind": "parts",
+      "category": "bike_protection",
+      "categoryLabel": "Защита мотоцикла",
+      "subcategory": "part_guards",
+      "svgKind": "bike_protection",
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -22073,7 +22358,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 675.0,
+              "price": 675,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/napravlyayushchie-per-amortizatora-kayo-k1-t2-mx-t2-enduro_91922/",
@@ -22096,16 +22381,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 2035.0,
+              "price": 2035,
               "oldPrice": null,
               "inStock": false,
               "url": "https://www.rollingmoto.ru/product/zvezda-vedomaya-kayo-t1-250l-enduro_133549/",
@@ -22116,7 +22399,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-8b07bd011153da52",
@@ -22137,7 +22423,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 4800.0,
+              "price": 4800,
               "oldPrice": null,
               "inStock": false,
               "url": "https://www.rollingmoto.ru/product/pokryshka-regulmoto-18-140-80-18-super-soft-terra-xtreme-enduro-gummy-mt-215_127045/",
@@ -22154,22 +22440,20 @@ window.ENDURO_SHOP_CATALOG = {
       "id": "shop-f46d48b3ac93e1fe",
       "brand": "KAYO",
       "name": "Держатель аккумулятора KAYO EA,ES50/PRO",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "batteries",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "electrics",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 295.0,
+              "price": 295,
               "oldPrice": null,
               "inStock": false,
               "url": "https://www.rollingmoto.ru/product/derzhatel-akkumulyatora-kayo-ea-es50-pro_123438/",
@@ -22180,7 +22464,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-031498b1fc78669f",
@@ -22192,9 +22479,7 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "helmets",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -22211,7 +22496,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-b3cdc646b789c311",
@@ -22223,16 +22511,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 1480.0,
+              "price": 1480,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/tormoznoy-disk-peredniy-kayo-t1-250l-enduro_133478/",
@@ -22243,7 +22529,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-487710639c17b0ef",
@@ -22256,7 +22545,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+        "https://www.rollingmoto.ru/upload/iblock/aa9/nvo8jq1k4x48apf8mqdue0fshustuzvp.jpg"
       ],
       "variants": [
         {
@@ -22274,7 +22563,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-414e15b02df538bc",
@@ -22296,7 +22588,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 1291.0,
+              "price": 1291,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/tormoznoy-disk-peredniy-kayo-klx-crf-mini125-tt_1_134355/",
@@ -22320,7 +22612,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+        "https://www.rollingmoto.ru/upload/iblock/e56/o7ey1yjho1ygsbfwnyvsdek0kwc1pwbt.jpg"
       ],
       "variants": [
         {
@@ -22338,7 +22630,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-a104b942b16b13b8",
@@ -22351,7 +22646,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+        "https://www.rollingmoto.ru/upload/iblock/0dd/kkdi6px4ut7eoz5wp2or4jn98vbpblqa.jpg"
       ],
       "variants": [
         {
@@ -22369,15 +22664,18 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-1e73dfafb8a6ed79",
       "brand": "KAYO",
       "name": "Короб для аккумулятора KAYO MINI-A",
-      "category": "consumables",
-      "categoryLabel": "Расходники",
-      "subcategory": "batteries",
+      "category": "parts",
+      "categoryLabel": "Запчасти",
+      "subcategory": "electrics",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -22391,7 +22689,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 580.0,
+              "price": 580,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/korob-dlya-akkumulyatora-kayo-mini-a_92524/",
@@ -22424,7 +22722,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 907.0,
+              "price": 907,
               "oldPrice": null,
               "inStock": false,
               "url": "https://www.rollingmoto.ru/product/svecha-ngk-lkar8ai-9-ktm-450-exc-10-_51956/",
@@ -22447,16 +22745,14 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ],
+      "images": [],
       "variants": [
         {
           "label": "Как на странице магазина",
           "offers": [
             {
               "store": "Rolling Moto",
-              "price": 1020.0,
+              "price": 1020,
               "oldPrice": null,
               "inStock": true,
               "url": "https://www.rollingmoto.ru/product/krylo-perednee-kayo-t2-enduro-t4_1_133326/",
@@ -22467,7 +22763,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-4060622b8f6d7bee",
@@ -22480,7 +22779,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+        "https://www.rollingmoto.ru/upload/iblock/ee1/zmx8sykrtf1i2bmnn4mlqict1093h4p3.jpg"
       ],
       "variants": [
         {
@@ -22498,7 +22797,10 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
+      ]
     },
     {
       "id": "shop-2d46f00fa1339b48",
@@ -22553,7 +22855,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 2700.0,
+              "price": 2700,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Nalokotniki-Fox-Titan-Race-Elbow-Guard-S-M",
@@ -22584,7 +22886,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 6450.0,
+              "price": 6450,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Kofr-Coocase-Astra-48l-chernyj-matovyj",
@@ -22615,7 +22917,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 850.0,
+              "price": 850,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/HIFLO-FILTRO-filtr-maslyanyj-HF138C",
@@ -22646,7 +22948,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 5000.0,
+              "price": 5000,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Traversa-Lead",
@@ -22677,7 +22979,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 9150.0,
+              "price": 9150,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Motoshlem-Fox-Racing-V2-Race-Helmet-ECE-orange",
@@ -22708,7 +23010,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 4500.0,
+              "price": 4500,
               "oldPrice": null,
               "inStock": true,
               "url": "https://tempmoto.ru/goods/Kofr-JNLAN-923-bolshoj",
@@ -22740,7 +23042,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 3800.0,
+              "price": 3800,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Nakolenniki-Fox-Launch-Enduro-Knee-Pad-Grey-M",
@@ -22771,7 +23073,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 2450.0,
+              "price": 2450,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Dozhdevik-Fox-Fluid-MX-Jacket-Orange",
@@ -22802,7 +23104,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 9150.0,
+              "price": 9150,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Motoshlem-Fox-Racing-V2-Race-Helmet-ECE-red-yellow",
@@ -22833,7 +23135,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 2450.0,
+              "price": 2450,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Dozhdevik-Fox-Fluid-MX-Jacket-Yellow",
@@ -22864,7 +23166,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 8700.0,
+              "price": 8700,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Zashhita-pancir-Fox-Proframe-LC-Orange",
@@ -22895,7 +23197,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 5950.0,
+              "price": 5950,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Kofr-so-stop-signalom-Coocase-Urban-40l-chernyj-matovyj",
@@ -22926,7 +23228,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 4300.0,
+              "price": 4300,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/RST-kombinezon-dozhdevoj-Waterproof-Zheltyj-XL",
@@ -22957,7 +23259,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 8700.0,
+              "price": 8700,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Motoshlem-Fox-Racuing-V1-Race-Helmet-ECE-red",
@@ -22988,7 +23290,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 5080.0,
+              "price": 5080,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Zvezda-vedushhaya-HONDA-CB400SS",
@@ -23006,7 +23308,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Багажник SUZUKI VAN VAN 200 (Kijima)",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
-      "subcategory": "luggage",
+      "subcategory": "racks",
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
@@ -23019,7 +23321,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 19300.0,
+              "price": 19300,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Bagazhnik-SUZUKI-VAN-VAN-200-Kijima",
@@ -23050,7 +23352,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 2450.0,
+              "price": 2450,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Dozhdevik-Fox-Fluid-MX-Jacket-Clear",
@@ -23068,7 +23370,7 @@ window.ENDURO_SHOP_CATALOG = {
       "name": "Набор сцепления (бендикс эл. стартера) DJEBEL250XC",
       "category": "parts",
       "categoryLabel": "Запчасти",
-      "subcategory": "clutch",
+      "subcategory": "engine",
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
@@ -23081,7 +23383,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 18500.0,
+              "price": 18500,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Nabor-scepleniya-bendiks-jel-startera-DJEBEL250XC",
@@ -23112,7 +23414,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 8700.0,
+              "price": 8700,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Motoshlem-Fox-Racing-V1-Radeon-Helmet-ECE-green",
@@ -23143,7 +23445,7 @@ window.ENDURO_SHOP_CATALOG = {
           "offers": [
             {
               "store": "TEMPMOTO",
-              "price": 2200.0,
+              "price": 2200,
               "oldPrice": null,
               "inStock": null,
               "url": "https://tempmoto.ru/goods/Nalokotniki-Fox-Launch-Pro-Elbow-Guard-M",

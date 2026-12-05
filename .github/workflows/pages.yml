@@ -31,12 +31,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build site and collect Russian-language news
+      - name: Build site and collect Russian-language news and races
         run: |
           python -B -m unittest discover -s scripts -p test_news_sources.py
-          mkdir public
+          python -B -m unittest discover -s scripts -p test_races_monitor.py
+          mkdir -p public
           cp -r index.html styles.css app.js data.js assets public/
           python scripts/server.py --export-news public/assets/live-news.json --previous-feed https://dedwyshka.github.io/enduro-pulse-demo/assets/live-news.json
+          python scripts/races_monitor.py --export-races public/assets/live-races.json --export-locals public/assets/locals-data.json --media-dir public/assets/live-races --previous-races https://dedwyshka.github.io/enduro-pulse-demo/assets/live-races.json --previous-locals https://dedwyshka.github.io/enduro-pulse-demo/assets/locals-data.json --build-run-id "$GITHUB_RUN_ID"
       - name: Monitor merchant prices and availability
         env:
           CATALOG_URL: https://dedwyshka.github.io/enduro-pulse-demo/assets/shop-catalog.js

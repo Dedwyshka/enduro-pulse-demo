@@ -5,6 +5,11 @@
   if (!DATA) {
     throw new Error("ENDURO_DATA is not loaded");
   }
+  const FALLBACK_EVENTS = Array.isArray(DATA.events) ? DATA.events.map((ev) => ({ ...ev })) : [];
+  const FALLBACK_CHANNELS = Array.isArray(DATA.channels) ? DATA.channels.map((ch) => ({ ...ch })) : [];
+  const publishedRacesFeed = document.querySelector('meta[name="enduro-races-feed"]')?.content;
+  const publishedLocalsFeed = document.querySelector('meta[name="enduro-locals-feed"]')?.content;
+  let racesFeedReady = !publishedRacesFeed;
 
   const verifiedCatalog = window.ENDURO_SHOP_CATALOG;
   if (verifiedCatalog) {
@@ -131,10 +136,24 @@
     },
     openShopAlertKey: null,
     alertDraftMode: "discount",
+    eventsTab: "races",
     eventsFilter: {
-      level: "all",
-      type: "all"
+      region: "all",
+      status: "upcoming",
+      source: "all",
+      query: ""
     },
+    localsFilter: {
+      category: "all",
+      platform: "all",
+      query: ""
+    },
+    racesRefreshing: false,
+    racesLastCheckedAt: null,
+    racesSources: [],
+    racesUsingFallback: false,
+    localsLastCheckedAt: null,
+    pendingEventRouteId: null,
     expandedEventId: null,
     openEventReviewsIds: [],
     forumFilter: "all",
@@ -357,9 +376,10 @@
     const rentalIds = new Set(DATA.rentals.map((r) => r.id));
     const uniqValid = (arr, validSet) =>
       Array.from(new Set(Array.isArray(arr) ? arr : [])).filter((id) => validSet.has(id));
+    const rawEvents = Array.from(new Set(Array.isArray(state.favorites && state.favorites.events) ? state.favorites.events : []));
     return {
       shops: uniqValid(state.favorites && state.favorites.shops, shopIds),
-      events: uniqValid(state.favorites && state.favorites.events, eventIds),
+      events: racesFeedReady ? rawEvents.filter((id) => eventIds.has(id)) : rawEvents.filter(Boolean),
       rentals: uniqValid(state.favorites && state.favorites.rentals, rentalIds)
     };
   }
@@ -860,12 +880,17 @@
     return Boolean(product && Array.isArray(product.images) && product.images.some(Boolean));
   }
 
+  function renderProductPhotoFallback(product, view) {
+    if (!verifiedCatalog || product.archived) return renderProductGallerySvg(product, view);
+    return '<span style="background:#f1f5f9;color:#334155;padding:6px 10px;border-radius:6px;font-size:13px;font-weight:600;text-align:center;">Фото недоступно</span>';
+  }
+
   function renderProductPhotoHtml(product, photoIdx, fallbackView) {
     if (!product) return "";
     const imgs = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
     const view = fallbackView || "side";
     if (imgs.length === 0) {
-      return renderProductGallerySvg(product, view);
+      return renderProductPhotoFallback(product, view);
     }
     const idx = Math.max(0, Number(photoIdx || 0));
     const src = imgs[Math.min(idx, imgs.length - 1)];
@@ -1018,8 +1043,18 @@
         }
       } else if (route === "events") {
         state.activeTab = "events";
-        if (sub && DATA.events.some((e) => e.id === sub)) {
-          state.expandedEventId = sub;
+        if (sub === "locals") {
+          state.eventsTab = "locals";
+        } else if (sub) {
+          state.eventsTab = "races";
+          const targetEv = DATA.events.find((e) => e.id === sub);
+          if (targetEv) {
+            state.expandedEventId = sub;
+            state.pendingEventRouteId = null;
+            ensureEventVisibleInFilters(targetEv);
+          } else if (!racesFeedReady) {
+            state.pendingEventRouteId = sub;
+          }
         }
       } else if (route === "forum") {
         state.activeTab = "forum";
@@ -1118,7 +1153,11 @@
       state.shopsFilter.variantIdx = 0;
       state.shopsFilter.galleryIdx = 0;
     } else if (state.activeTab === "events") {
-      state.eventsFilter = { level: "all", type: "all" };
+      if (state.eventsTab === "locals") {
+        state.localsFilter = { category: "all", platform: "all", query: "" };
+      } else {
+        state.eventsFilter = { region: "all", status: getDefaultRaceStatus(), source: "all", query: "" };
+      }
     } else if (state.activeTab === "forum") {
       state.forumFilter = "all";
     }
@@ -1639,8 +1678,8 @@
       {
         id: "events",
         label: "Прохваты и турниры",
-        cta: `Перейти в раздел «Прохваты и турниры» (${DATA.events.length} событий)`,
-        keywords: ["прохват", "прохваты", "турнир", "турниры", "гонка", "гонки", "календарь", "выезд", "выезды"]
+        cta: `Перейти в раздел «Прохваты и турниры» (${DATA.events.length} гонок)`,
+        keywords: ["прохват", "прохваты", "турнир", "турниры", "гонка", "гонки", "календарь", "выезд", "выезды", "локалка", "локалки", "споты"]
       },
       {
         id: "forum",
@@ -1721,8 +1760,19 @@
         )
         .map((p) => ({ title: p.name, detail: p.categoryLabel, meta: getBestProductPrice(p), action: "data-open-shop-product", id: p.id })),
       events: DATA.events
-        .filter((ev) => matchesQuery([ev.title, ev.type, ev.levelLabel, ev.location, ev.sourceName], q))
-        .map((ev) => ({ title: ev.title, detail: ev.location, meta: `${ev.day} ${ev.month}`, action: "data-lk-open-event", id: ev.id })),
+        .filter((ev) =>
+          matchesQuery(
+            [ev.title, ev.city, ev.region, ev.location, ev.locationText, ev.sourceLabel, ev.sourceName, ev.discipline, ev.type, ev.summary, ...(ev.classes || [])],
+            q
+          )
+        )
+        .map((ev) => ({
+          title: ev.title,
+          detail: [ev.isMskMo ? "МСК/МО" : "", ev.city || ev.location, ev.sourceLabel || ev.sourceName].filter(Boolean).join(" · "),
+          meta: `${ev.day} ${ev.month}`,
+          action: "data-lk-open-event",
+          id: ev.id
+        })),
       news: getSortedNews()
         .filter((n) => matchesQuery([n.title, n.categoryLabel, n.region, ...(n.summary || []), ...(n.fullText || [])], q))
         .map((n) => ({ title: n.title, detail: n.categoryLabel, meta: n.published, action: "data-jump-news", id: n.id })),
@@ -1870,7 +1920,7 @@
 
   function renderHomeView() {
     const [leadNews, ...otherNews] = initialPublishedNewsPending ? [] : getSortedNews();
-    const events = DATA.events.slice(0, 6);
+    const events = getHomeEvents(6);
     const rentals = DATA.rentals.filter((r) => r.freshUpdate).slice(0, 6);
     const products = shopCatalogProducts.slice(0, 6);
     const discussions = DATA.forumPosts.slice(0, 6);
@@ -1945,15 +1995,22 @@
           </div>
           <div class="home-list-panel home-events-list">
             ${events
-              .map((ev) =>
-                renderHomeRow({
+              .map((ev) => {
+                const homeDetail = [
+                  ev.isMskMo ? "МСК/МО" : "",
+                  ev.city || ev.location,
+                  ev.registrationLabel || ev.sourceLabel || ""
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                return renderHomeRow({
                   title: ev.title,
-                  detail: ev.location,
+                  detail: homeDetail,
                   action: "data-lk-open-event",
                   id: ev.id,
                   aside: `<span class="home-date"><strong>${esc(ev.day)}</strong><small>${esc(ev.month)}</small></span>`
-                })
-              )
+                });
+              })
               .join("")}
           </div>
         </section>
@@ -2494,6 +2551,604 @@
         showToast(snapshotAvailable || checkedSources
           ? "Новых публикаций у источников пока нет"
           : "Не удалось обновить ленту. Попробуйте ещё раз.");
+      }
+    }
+  }
+
+  // Live Races & Locals Feed (Enduro Club, MarshalOne, TG @raceenduro + MSK/MO locals)
+  const RACES_CACHE_KEY = "enduro_pulse_live_races_v1";
+  const LOCALS_CACHE_KEY = "enduro_pulse_locals_v1";
+  const RACES_REFRESH_MS = 10 * 60 * 1000;
+  const RU_MONTH_SHORT = ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЙ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"];
+  const RU_MONTH_SHORT_LOWER = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+  const RACE_SOURCE_LABELS = {
+    "enduro-club": "Enduro Club",
+    marshalone: "MarshalOne",
+    "tg-raceenduro": "TG @raceenduro"
+  };
+  const LOCAL_CAT_LABELS = {
+    community: "Чаты и комьюнити",
+    spot: "Споты и прокаты",
+    organizer: "Орги и календари"
+  };
+  const LOCAL_PLATFORM_LABELS = {
+    telegram: "Telegram",
+    vk: "VK",
+    web: "Сайт"
+  };
+
+  let lastRacesRefreshAt = 0;
+  const localsState = { directory: [], feed: [], checkedAt: null, isLive: false };
+
+  function safeExternalUrl(value) {
+    try {
+      const url = new URL(String(value || "").trim());
+      return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function safeAssetOrExternalUrl(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    if (/^(?:\.\/|\/)?assets\/[A-Za-z0-9._/-]+$/.test(raw)) return raw;
+    return safeExternalUrl(raw);
+  }
+
+  function getTodayIsoMsk() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Moscow",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+      const get = (type) => parts.find((p) => p.type === type)?.value || "";
+      const iso = `${get("year")}-${get("month")}-${get("day")}`;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+    } catch (_) {
+      // fallback below
+    }
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function parseIsoDate(iso) {
+    const match = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return null;
+    const year = Number(match[1]);
+    const monthIdx = Number(match[2]) - 1;
+    const day = Number(match[3]);
+    if (monthIdx < 0 || monthIdx > 11 || day < 1 || day > 31) return null;
+    return {
+      iso: `${match[1]}-${match[2]}-${match[3]}`,
+      year,
+      monthIdx,
+      day,
+      dayStr: String(day).padStart(2, "0"),
+      monthShort: RU_MONTH_SHORT[monthIdx],
+      monthLower: RU_MONTH_SHORT_LOWER[monthIdx]
+    };
+  }
+
+  function formatRaceDateBadge(startIso, endIso) {
+    const start = parseIsoDate(startIso);
+    if (!start) return { day: "—", month: "ДАТА", year: "", rangeText: "Дата уточняется" };
+    const end = parseIsoDate(endIso);
+    if (!end || end.iso === start.iso || end.iso < start.iso) {
+      return {
+        day: start.dayStr,
+        month: start.monthShort,
+        year: String(start.year),
+        rangeText: `${start.day} ${RU_MONTH_GENITIVE[start.monthIdx]} ${start.year}`
+      };
+    }
+    if (start.monthIdx === end.monthIdx && start.year === end.year) {
+      return {
+        day: `${start.day}–${end.day}`,
+        month: start.monthShort,
+        year: String(start.year),
+        rangeText: `${start.day}–${end.day} ${RU_MONTH_GENITIVE[start.monthIdx]} ${start.year}`
+      };
+    }
+    return {
+      day: start.dayStr,
+      month: `${start.monthShort}–${end.monthShort}`,
+      year: String(start.year),
+      rangeText: `${start.day} ${start.monthLower} – ${end.day} ${end.monthLower} ${end.year}`
+    };
+  }
+
+  function formatCheckedClock(iso) {
+    const ts = Date.parse(String(iso || ""));
+    if (!Number.isFinite(ts)) return "";
+    try {
+      return new Intl.DateTimeFormat("ru-RU", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Europe/Moscow"
+      }).format(new Date(ts));
+    } catch (_) {
+      return new Date(ts).toTimeString().slice(0, 5);
+    }
+  }
+
+  function formatLocalFeedDate(iso) {
+    const ts = Date.parse(String(iso || ""));
+    if (!Number.isFinite(ts)) return "";
+    try {
+      return new Intl.DateTimeFormat("ru-RU", {
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Europe/Moscow"
+      }).format(new Date(ts));
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function normalizeRaceSource(raw) {
+    const val = String(raw || "").trim().toLowerCase();
+    if (val === "enduro-club" || val === "enduroclub" || val === "ec") return "enduro-club";
+    if (val === "marshalone" || val === "marshal-one" || val === "mo") return "marshalone";
+    if (val === "tg-raceenduro" || val === "raceenduro" || val === "telegram" || val === "tg") return "tg-raceenduro";
+    return val || "other";
+  }
+
+  function normalizeExtraUrls(rawList, primaryUrl) {
+    if (!Array.isArray(rawList)) return [];
+    const seen = new Set(primaryUrl ? [primaryUrl] : []);
+    const result = [];
+    rawList.forEach((entry) => {
+      const url = safeExternalUrl(typeof entry === "string" ? entry : entry && entry.url);
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      let label = typeof entry === "object" && entry ? String(entry.label || entry.title || entry.name || "").trim() : "";
+      if (!label) {
+        try {
+          const parsed = new URL(url);
+          label = parsed.hostname.replace(/^www\./, "") + (parsed.hostname === "t.me" ? parsed.pathname.slice(0, 28) : "");
+        } catch (_) {
+          label = "Ссылка";
+        }
+      }
+      result.push({ label, url });
+    });
+    return result;
+  }
+
+  function normalizeCoords(raw) {
+    if (!raw) return null;
+    if (Array.isArray(raw) && raw.length >= 2) {
+      const lat = Number(raw[0]);
+      const lng = Number(raw[1]);
+      if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+        return { lat, lng };
+      }
+    } else if (typeof raw === "object") {
+      const lat = Number(raw.lat ?? raw.latitude);
+      const lng = Number(raw.lng ?? raw.lon ?? raw.longitude);
+      if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+        return { lat, lng };
+      }
+    }
+    return null;
+  }
+
+  function defaultRegLabel(status) {
+    if (status === "open") return "Регистрация открыта";
+    if (status === "closed") return "Регистрация закрыта";
+    if (status === "finished") return "Завершена";
+    return "Анонс";
+  }
+
+  function cleanFeedSummary(raw) {
+    return String(raw || "")
+      .replace(/^id=["'][^"']*["']>\s*[\s\S]*?-->\s*/i, "")
+      .trim();
+  }
+
+  function normalizeLiveRaceItem(raw, prevById, todayIso) {
+    if (!raw || typeof raw !== "object") return null;
+    const id = String(raw.id || "").trim();
+    const title = String(raw.title || "").trim();
+    if (!id || !title) return null;
+
+    const source = normalizeRaceSource(raw.source);
+    const sourceLabel = String(raw.sourceLabel || RACE_SOURCE_LABELS[source] || raw.source || "Источник").trim();
+    const startDate = String(raw.startDate || "").trim().slice(0, 10);
+    const endDate = String(raw.endDate || startDate).trim().slice(0, 10);
+    const badge = formatRaceDateBadge(startDate, endDate);
+    const compareIso = /^\d{4}-\d{2}-\d{2}$/.test(endDate) ? endDate : startDate;
+    const rawStatus = String(raw.registrationStatus || "").trim().toLowerCase();
+    const isPast = rawStatus === "finished" || (/^\d{4}-\d{2}-\d{2}$/.test(compareIso) && compareIso < todayIso);
+    const registrationStatus = isPast
+      ? "finished"
+      : rawStatus === "open" || rawStatus === "closed" || rawStatus === "announced"
+      ? rawStatus
+      : "announced";
+    const registrationLabel = String(raw.registrationLabel || defaultRegLabel(registrationStatus)).trim();
+    const city = String(raw.city || "").trim();
+    const region = String(raw.region || "").trim();
+    const locationText = String(raw.locationText || [city, region].filter(Boolean).join(", ") || "Локация уточняется").trim();
+    const isMskMo = Boolean(raw.isMskMo);
+    const classes = Array.isArray(raw.classes)
+      ? Array.from(
+          new Set(
+            raw.classes
+              .map((c) => String(c || "").trim())
+              .filter((c) => /[A-Za-zА-Яа-яЁё0-9]/.test(c))
+          )
+        )
+      : [];
+    const competitorsCount = raw.competitorsCount != null && Number.isFinite(Number(raw.competitorsCount))
+      ? Number(raw.competitorsCount)
+      : null;
+    const maxCompetitors = raw.maxCompetitors != null && Number.isFinite(Number(raw.maxCompetitors)) && Number(raw.maxCompetitors) > 0
+      ? Number(raw.maxCompetitors)
+      : null;
+    const url = safeExternalUrl(raw.url);
+    const poster = safeAssetOrExternalUrl(raw.poster || raw.image);
+    const extraUrls = normalizeExtraUrls(raw.extraUrls, url);
+    const coords = normalizeCoords(raw.coords);
+    const prev = prevById.get(id);
+    const reviews = prev && Array.isArray(prev.reviews) ? prev.reviews : [];
+    const reviewsCount = reviews.length;
+    const rating = reviewsCount > 0 ? prev.rating : null;
+
+    return {
+      id,
+      isLive: true,
+      source,
+      sourceLabel,
+      sourceName: sourceLabel,
+      title,
+      startDate,
+      endDate,
+      day: badge.day,
+      month: badge.month,
+      year: badge.year,
+      dateRangeText: badge.rangeText,
+      isPast,
+      city,
+      region,
+      locationText,
+      location: locationText,
+      isMskMo,
+      discipline: String(raw.discipline || "").trim(),
+      classes,
+      levelLabel: classes.length ? classes.slice(0, 3).join(", ") : String(raw.discipline || sourceLabel),
+      type: String(raw.discipline || (isMskMo ? "МСК и МО" : "РФ")).trim(),
+      registrationStatus,
+      registrationLabel,
+      competitorsCount,
+      maxCompetitors,
+      feeText: String(raw.feeText || "").trim(),
+      summary: cleanFeedSummary(raw.summary),
+      url,
+      extraUrls,
+      poster,
+      image: poster,
+      images: poster ? [poster] : [],
+      coords,
+      motif: "race",
+      accent: registrationStatus === "open" ? "#22C55E" : "#FF5A1F",
+      rating,
+      reviewsCount,
+      reviews,
+      details: null
+    };
+  }
+
+  function normalizeFallbackEvent(ev) {
+    const loc = String(ev.location || "").trim();
+    const isMskMo = /москв|мо\b|подмосков|дмитров|истр|домодедов|егорьевск|балаших|подольск|тучков|ерино/i.test(
+      `${ev.type || ""} ${loc} ${ev.title || ""}`
+    );
+    return {
+      ...ev,
+      isLive: false,
+      source: "other",
+      sourceLabel: ev.sourceName || "Архив",
+      startDate: "",
+      endDate: "",
+      dateRangeText: `${ev.day || ""} ${ev.month || ""}`.trim(),
+      isPast: false,
+      city: "",
+      region: isMskMo ? "Московская область" : "",
+      locationText: loc,
+      isMskMo,
+      discipline: ev.type || "",
+      classes: ev.levelLabel ? [ev.levelLabel] : [],
+      registrationStatus: "announced",
+      registrationLabel: "Анонс",
+      competitorsCount: null,
+      maxCompetitors: null,
+      feeText: (ev.details && ev.details.cost) || "",
+      summary: (ev.details && ev.details.description) || "",
+      url: safeExternalUrl(ev.url),
+      extraUrls: [],
+      poster: safeAssetOrExternalUrl(ev.image),
+      coords: null,
+      reviews: Array.isArray(ev.reviews) ? ev.reviews : [],
+      reviewsCount: Number(ev.reviewsCount || (Array.isArray(ev.reviews) ? ev.reviews.length : 0))
+    };
+  }
+
+  function sortNormalizedRaces(items) {
+    const upcoming = items.filter((ev) => !ev.isPast);
+    const past = items.filter((ev) => ev.isPast);
+    upcoming.sort((a, b) => {
+      if (a.startDate && b.startDate && a.startDate !== b.startDate) return a.startDate.localeCompare(b.startDate);
+      if (a.startDate && !b.startDate) return -1;
+      if (!a.startDate && b.startDate) return 1;
+      return a.title.localeCompare(b.title, "ru");
+    });
+    past.sort((a, b) => {
+      if (a.startDate && b.startDate && a.startDate !== b.startDate) return b.startDate.localeCompare(a.startDate);
+      return a.title.localeCompare(b.title, "ru");
+    });
+    return upcoming.concat(past);
+  }
+
+  function normalizeLocalPlatform(raw) {
+    const val = String(raw || "").trim().toLowerCase();
+    if (val === "telegram" || val === "tg") return "telegram";
+    if (val === "vk" || val === "вк") return "vk";
+    return "web";
+  }
+
+  function normalizeLocalCategory(raw) {
+    const val = String(raw || "").trim().toLowerCase();
+    if (val === "community" || val === "spot" || val === "organizer") return val;
+    return "community";
+  }
+
+  function normalizeLocalDirItem(raw, idx) {
+    if (!raw || typeof raw !== "object") return null;
+    const name = String(raw.name || raw.title || "").trim();
+    const url = safeExternalUrl(raw.url);
+    if (!name || !url) return null;
+    const platform = normalizeLocalPlatform(raw.platform);
+    const category = normalizeLocalCategory(raw.category);
+    return {
+      id: String(raw.id || `loc-${idx}`),
+      name,
+      category,
+      categoryLabel: LOCAL_CAT_LABELS[category] || "Комьюнити",
+      platform,
+      platformLabel: LOCAL_PLATFORM_LABELS[platform] || "Сайт",
+      area: String(raw.area || raw.region || "МСК и МО").trim(),
+      description: String(raw.description || "").trim(),
+      url,
+      extraUrls: normalizeExtraUrls(raw.extraUrls, url),
+      tags: Array.isArray(raw.tags) ? raw.tags.map((t) => String(t || "").trim()).filter(Boolean) : []
+    };
+  }
+
+  function normalizeLocalFeedItem(raw, idx) {
+    if (!raw || typeof raw !== "object") return null;
+    const title = String(raw.title || "").trim();
+    const url = safeExternalUrl(raw.url);
+    if (!title || !url) return null;
+    const publishedAt = String(raw.publishedAt || "").trim();
+    return {
+      id: String(raw.id || `loc-feed-${idx}`),
+      source: String(raw.source || "").trim(),
+      sourceLabel: String(raw.sourceLabel || raw.source || "Канал МО").trim(),
+      publishedAt,
+      publishedText: formatLocalFeedDate(publishedAt),
+      title,
+      summary: cleanFeedSummary(raw.summary),
+      url,
+      area: String(raw.area || "").trim(),
+      image: safeAssetOrExternalUrl(raw.image)
+    };
+  }
+
+  function buildFallbackLocals() {
+    return {
+      directory: FALLBACK_CHANNELS.map((ch, idx) =>
+        normalizeLocalDirItem(
+          {
+            id: ch.id || `ch-${idx}`,
+            name: ch.title,
+            category: ch.platform === "Web" ? "organizer" : "community",
+            platform: ch.platform,
+            area: ch.region || "МСК и МО",
+            description: (ch.tags || []).join(" · "),
+            url: ch.url,
+            tags: ch.tags || []
+          },
+          idx
+        )
+      ).filter(Boolean),
+      feed: [],
+      checkedAt: null,
+      isLive: false
+    };
+  }
+
+  function applyRacesPayload(payload) {
+    if (!payload || !Array.isArray(payload.items) || payload.items.length === 0) return false;
+    const prevById = new Map(DATA.events.map((ev) => [ev.id, ev]));
+    const todayIso = getTodayIsoMsk();
+    const normalized = payload.items
+      .map((item) => normalizeLiveRaceItem(item, prevById, todayIso))
+      .filter(Boolean);
+    if (normalized.length === 0) return false;
+
+    DATA.events = sortNormalizedRaces(normalized);
+    state.racesLastCheckedAt = payload.checkedAt || new Date().toISOString();
+    state.racesSources = Array.isArray(payload.sources)
+      ? payload.sources.map((s) => normalizeRaceSource(s))
+      : Array.from(new Set(normalized.map((item) => item.source)));
+    state.racesUsingFallback = false;
+    racesFeedReady = true;
+    return true;
+  }
+
+  function applyLocalsPayload(payload) {
+    if (!payload || typeof payload !== "object") return false;
+    const dir = Array.isArray(payload.directory)
+      ? payload.directory.map((item, idx) => normalizeLocalDirItem(item, idx)).filter(Boolean)
+      : [];
+    const feed = Array.isArray(payload.feed)
+      ? payload.feed.map((item, idx) => normalizeLocalFeedItem(item, idx)).filter(Boolean)
+      : [];
+    if (dir.length === 0 && feed.length === 0) return false;
+
+    localsState.directory = dir;
+    localsState.feed = feed.sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
+    localsState.checkedAt = payload.checkedAt || new Date().toISOString();
+    localsState.isLive = true;
+    state.localsLastCheckedAt = localsState.checkedAt;
+    return true;
+  }
+
+  function hydrateRacesAndLocalsFromCache() {
+    let hydratedRaces = false;
+    try {
+      const rawRaces = window.localStorage.getItem(RACES_CACHE_KEY);
+      if (rawRaces) hydratedRaces = applyRacesPayload(JSON.parse(rawRaces));
+    } catch (_) {
+      // ignore storage errors
+    }
+    if (!hydratedRaces) {
+      DATA.events = FALLBACK_EVENTS.map(normalizeFallbackEvent);
+      state.racesUsingFallback = true;
+    }
+
+    let hydratedLocals = false;
+    try {
+      const rawLocals = window.localStorage.getItem(LOCALS_CACHE_KEY);
+      if (rawLocals) hydratedLocals = applyLocalsPayload(JSON.parse(rawLocals));
+    } catch (_) {
+      // ignore storage errors
+    }
+    if (!hydratedLocals) {
+      Object.assign(localsState, buildFallbackLocals());
+    }
+  }
+
+  function getDefaultRaceStatus() {
+    return DATA.events.some((ev) => !ev.isPast) ? "upcoming" : "all";
+  }
+
+  function ensureEventVisibleInFilters(ev) {
+    if (!ev) return;
+    const f = state.eventsFilter;
+    if (f.region === "msk_mo" && !ev.isMskMo) f.region = "all";
+    if (f.status === "upcoming" && ev.isPast) f.status = "all";
+    if (f.status === "past" && !ev.isPast) f.status = "all";
+    if (f.status === "open" && (ev.isPast || ev.registrationStatus !== "open")) f.status = "all";
+    if (f.source !== "all" && ev.source !== f.source) f.source = "all";
+    if (f.query && !matchesQuery([ev.title, ev.city, ev.region, ev.locationText, ev.sourceLabel, ...(ev.classes || [])], f.query)) {
+      f.query = "";
+    }
+  }
+
+  function getHomeEvents(limit) {
+    const upcoming = DATA.events.filter((ev) => !ev.isPast).slice().sort((a, b) => {
+      if (a.isMskMo !== b.isMskMo) return a.isMskMo ? -1 : 1;
+      if (a.startDate && b.startDate && a.startDate !== b.startDate) return a.startDate.localeCompare(b.startDate);
+      return a.title.localeCompare(b.title, "ru");
+    });
+    const past = DATA.events.filter((ev) => ev.isPast);
+    return upcoming.concat(past).slice(0, limit || 6);
+  }
+
+  function getRacesFreshnessText() {
+    if (state.racesUsingFallback && !state.racesLastCheckedAt) {
+      return "Резервные данные · нажмите «Обновить»";
+    }
+    const clock = formatCheckedClock(state.racesLastCheckedAt || state.localsLastCheckedAt);
+    const activeSources = new Set(state.racesSources.length ? state.racesSources : DATA.events.map((e) => e.source));
+    const labels = [];
+    if (activeSources.has("enduro-club")) labels.push("Enduro Club");
+    if (activeSources.has("marshalone")) labels.push("MarshalOne");
+    if (activeSources.has("tg-raceenduro")) labels.push("TG");
+    const sourceStr = labels.length ? labels.join(", ") : "Enduro Club, MarshalOne, TG";
+    return clock ? `Обновлено ${clock} · ${sourceStr}` : sourceStr;
+  }
+
+  async function refreshRacesAndLocals(manual) {
+    if (state.racesRefreshing) {
+      if (manual) showToast("Данные уже обновляются…");
+      return;
+    }
+    state.racesRefreshing = true;
+    lastRacesRefreshAt = Date.now();
+    const activeBtn = viewRoot.querySelector("[data-refresh-races]");
+    if (activeBtn) {
+      activeBtn.setAttribute("aria-busy", "true");
+      activeBtn.disabled = true;
+      activeBtn.textContent = "Обновляем…";
+    }
+
+    const [racesRes, localsRes] = await Promise.allSettled([
+      publishedRacesFeed ? getNewsJson(publishedRacesFeed, 7500) : Promise.reject(new Error("No races feed")),
+      publishedLocalsFeed ? getNewsJson(publishedLocalsFeed, 7500) : Promise.reject(new Error("No locals feed"))
+    ]);
+
+    let racesOk = false;
+    if (racesRes.status === "fulfilled" && applyRacesPayload(racesRes.value)) {
+      racesOk = true;
+      try {
+        window.localStorage.setItem(RACES_CACHE_KEY, JSON.stringify(racesRes.value));
+      } catch (_) {
+        // ignore quota errors
+      }
+    } else if (!racesFeedReady) {
+      racesFeedReady = true;
+    }
+
+    let localsOk = false;
+    if (localsRes.status === "fulfilled" && applyLocalsPayload(localsRes.value)) {
+      localsOk = true;
+      try {
+        window.localStorage.setItem(LOCALS_CACHE_KEY, JSON.stringify(localsRes.value));
+      } catch (_) {
+        // ignore quota errors
+      }
+    }
+
+    state.racesRefreshing = false;
+    state.favorites = getValidFavorites();
+
+    let scrollToEventId = null;
+    if (state.pendingEventRouteId) {
+      const found = DATA.events.find((e) => e.id === state.pendingEventRouteId);
+      if (found) {
+        state.eventsTab = "races";
+        state.expandedEventId = found.id;
+        ensureEventVisibleInFilters(found);
+        scrollToEventId = found.id;
+      }
+      state.pendingEventRouteId = null;
+    }
+
+    const shouldRefocus = Boolean(activeBtn && document.activeElement === activeBtn);
+    if (["events", "home", "search", "profile"].includes(state.activeTab)) {
+      renderActiveView();
+    }
+    if (state.lkOpen) renderLkPanel();
+    if (shouldRefocus) {
+      viewRoot.querySelector("[data-refresh-races]")?.focus({ preventScroll: true });
+    }
+    if (scrollToEventId && state.activeTab === "events") {
+      requestAnimationFrame(() => {
+        flashElement(viewRoot.querySelector(`[data-event-id="${CSS.escape(scrollToEventId)}"]`));
+      });
+    }
+
+    if (manual) {
+      if (racesOk || localsOk) {
+        showToast(`Обновлено · гонок: ${DATA.events.length}, локалок: ${localsState.directory.length}`);
+      } else {
+        showToast("Не удалось обновить данные — показана сохранённая копия");
       }
     }
   }
@@ -3697,234 +4352,604 @@
     `;
   }
 
-  // View 5: Events & Channels (Inline Event Details Expansion)
-  function renderEventsView() {
-    const levels = [
-      { id: "all", label: "Все уровни" },
-      { id: "beginner", label: "Новичок" },
-      { id: "light", label: "Лайт" },
-      { id: "hard", label: "Хард" },
-      { id: "pro", label: "Профи" }
-    ];
-    const types = [
-      { id: "all", label: "Все форматы" },
-      { id: "Прохват МО", label: "Прохват МО" },
-      { id: "Тренировка МО", label: "Тренировка МО" },
-      { id: "Турнир РФ", label: "Турнир РФ" },
-      { id: "Турнир Мир", label: "Турнир Мир" }
-    ];
-
-    const filteredEvents = DATA.events.filter((ev) => {
-      if (state.eventsFilter.level !== "all" && ev.level !== state.eventsFilter.level) return false;
-      if (state.eventsFilter.type !== "all" && ev.type !== state.eventsFilter.type) return false;
-      return matchesQuery([ev.title, ev.type, ev.levelLabel, ev.location, ev.sourceName], state.searchQuery);
-    });
-
-    const filteredChannels = DATA.channels.filter((ch) =>
-      matchesQuery([ch.title, ch.platform, ch.region, ...(ch.tags || [])], state.searchQuery)
-    );
+  // View 5: Events & Locals (Live Races + MSK/MO Locals)
+  function renderRaceCard(ev) {
+    const isFav = state.favorites.events.includes(ev.id);
+    const isExpanded = state.expandedEventId === ev.id;
+    const reviewsOpen = state.openEventReviewsIds.includes(ev.id);
+    const hasPoster = Boolean(ev.poster);
+    const regStatusClass =
+      ev.registrationStatus === "open"
+        ? "is-open"
+        : ev.registrationStatus === "closed"
+        ? "is-closed"
+        : ev.registrationStatus === "finished"
+        ? "is-finished"
+        : "is-announced";
+    const visibleClasses = isExpanded ? ev.classes : ev.classes.slice(0, 6);
+    const hiddenClassesCount = isExpanded ? 0 : Math.max(0, ev.classes.length - visibleClasses.length);
+    const competitorsText =
+      ev.competitorsCount != null
+        ? ev.maxCompetitors
+          ? `${ev.competitorsCount} / ${ev.maxCompetitors}`
+          : String(ev.competitorsCount)
+        : "";
+    const ctaLabel = ev.registrationStatus === "open" ? "Регистрация ↗" : "Страница гонки ↗";
+    const yandexMapUrl = ev.coords
+      ? `https://yandex.ru/maps/?pt=${encodeURIComponent(`${ev.coords.lng},${ev.coords.lat}`)}&z=13&l=map`
+      : "";
 
     return `
-      <div class="section-head">
-        <div>
-          <h1>Прохваты и турниры</h1>
-          <p class="section-sub">Календарь выездов и турниров с подробным описанием, отзывами участников и каталогом VK/TG-каналов.</p>
-        </div>
-        <span class="pill pill-neutral mono">СОБЫТИЙ: ${filteredEvents.length}</span>
-      </div>
-
-      <div class="chips-row" style="margin-bottom:10px;">
-        ${levels
-          .map(
-            (l) => `
-          <button class="chip ${state.eventsFilter.level === l.id ? "is-active" : ""}" type="button" data-event-level="${esc(l.id)}">
-            ${esc(l.label)}
-          </button>
-        `
-          )
-          .join("")}
-      </div>
-
-      <div class="chips-row">
-        ${types
-          .map(
-            (t) => `
-          <button class="chip ${state.eventsFilter.type === t.id ? "is-active" : ""}" type="button" data-event-type="${esc(t.id)}">
-            ${esc(t.label)}
-          </button>
-        `
-          )
-          .join("")}
-      </div>
-
-      <div class="events-grid">
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Календарь выездов и турниров</h2>
+      <article class="race-card ${isExpanded ? "is-expanded" : ""} ${hasPoster ? "" : "is-no-poster"} ${ev.isPast ? "is-past" : ""}" data-event-id="${esc(ev.id)}">
+        <div class="race-card-main">
+          <div class="race-date-rail ${regStatusClass}">
+            <strong class="mono">${esc(ev.day)}</strong>
+            <span class="mono">${esc(ev.month)}</span>
+            ${ev.year ? `<small class="mono">${esc(ev.year)}</small>` : ""}
           </div>
+
+          <div class="race-body">
+            <div class="race-top-meta">
+              <span class="race-status-badge ${regStatusClass}">${esc(ev.registrationLabel)}</span>
+              ${ev.isMskMo ? `<span class="pill pill-accent">МСК/МО</span>` : ""}
+              <span class="race-source-tag mono">${esc(ev.sourceLabel)}</span>
+              ${ev.discipline ? `<span class="race-discipline">· ${esc(ev.discipline)}</span>` : ""}
+            </div>
+
+            <h3 class="race-title">
+              <button class="race-title-btn" type="button" data-toggle-event-expand="${esc(ev.id)}" aria-expanded="${isExpanded}">
+                ${esc(ev.title)}
+              </button>
+            </h3>
+
+            <div class="race-location">
+              ${uiIcon("pin")}
+              <span>${esc(ev.locationText)}</span>
+            </div>
+
+            ${
+              visibleClasses.length > 0
+                ? `<div class="race-classes" aria-label="Классы участников">
+                    ${visibleClasses.map((cls) => `<span class="race-class-tag">${esc(cls)}</span>`).join("")}
+                    ${hiddenClassesCount > 0 ? `<span class="race-class-tag is-more mono">+${hiddenClassesCount}</span>` : ""}
+                  </div>`
+                : ""
+            }
+
+            ${
+              ev.feeText || competitorsText || ev.reviewsCount > 0
+                ? `<div class="race-facts mono">
+                    ${ev.feeText ? `<span>Взнос: <strong>${esc(ev.feeText)}</strong></span>` : ""}
+                    ${competitorsText ? `<span>Участников: <strong>${esc(competitorsText)}</strong></span>` : ""}
+                    ${ev.reviewsCount > 0 && ev.rating ? `<span>${renderStars(ev.rating, ev.reviewsCount)}</span>` : ""}
+                  </div>`
+                : ""
+            }
+
+            <div class="race-actions">
+              ${
+                ev.url
+                  ? `<a class="btn btn-primary btn-sm race-cta-link" href="${esc(ev.url)}" target="_blank" rel="noopener noreferrer">${esc(ctaLabel)}</a>`
+                  : ""
+              }
+              <button class="btn btn-sm" type="button" data-toggle-event-expand="${esc(ev.id)}" aria-expanded="${isExpanded}">
+                ${isExpanded ? "Свернуть ↑" : "Подробнее"}
+              </button>
+              <button class="btn btn-sm ${reviewsOpen ? "is-active-soft" : ""}" type="button" data-toggle-event-reviews="${esc(ev.id)}" aria-expanded="${reviewsOpen}">
+                Отзывы${ev.reviews.length ? ` (${ev.reviews.length})` : ""}
+              </button>
+              <button class="fav-btn race-fav-btn ${isFav ? "is-fav" : ""}" type="button" data-fav-event="${esc(ev.id)}" aria-pressed="${isFav}">
+                ${isFav ? "★ В избранном" : "☆ В избранное"}
+              </button>
+            </div>
+          </div>
+
           ${
-            filteredEvents.length === 0
-              ? renderEmptyState("Подходящих событий нет", "Попробуйте выбрать другой уровень катания или сбросить фильтры.")
-              : `
-          <div class="pulse-list" style="max-height:none; overflow:visible; padding-right:0;">
-            ${filteredEvents
-              .map((ev) => {
-                const isFav = state.favorites.events.includes(ev.id);
-                const isExpanded = state.expandedEventId === ev.id;
-                const reviewsOpen = state.openEventReviewsIds.includes(ev.id);
-                const d = ev.details || {};
-              const evImgs = getEntityImages(ev);
-              return `
-              <article class="event-card ${isExpanded ? "is-expanded" : ""}" data-event-id="${esc(ev.id)}">
-                <div class="event-cover ${evImgs.length > 0 ? "has-photo" : ""}" data-toggle-event-expand="${esc(ev.id)}" data-swipe-kind="events" data-swipe-id="${esc(ev.id)}" style="cursor:pointer;">
-                  ${renderEntityCarousel("events", ev, "event-cover-photo", renderEventCoverSvg(ev), `data-fallback-event="${esc(ev.id)}"`)}
-                  <div class="event-cover-badges">
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      <span class="pill pill-accent">${esc(ev.levelLabel)}</span>
-                      <span class="pill pill-neutral">${esc(ev.type)}</span>
-                    </div>
-                    <button class="fav-btn ${isFav ? "is-fav" : ""}" style="height:26px; padding:0 8px; font-size:11px;" type="button" data-fav-event="${esc(ev.id)}">
-                      ${isFav ? "★ В избранном" : "☆ В избранное"}
-                    </button>
-                  </div>
-                </div>
+            hasPoster
+              ? `<div class="race-poster-wrap">
+                  <img class="race-poster-img" src="${esc(ev.poster)}" alt="${esc(ev.title)}" loading="lazy" decoding="async" data-fallback-race-poster="${esc(ev.id)}" data-lightbox-src="${esc(ev.poster)}" data-lightbox-caption="${esc(ev.title)}">
+                </div>`
+              : ""
+          }
+        </div>
 
-                <div class="event-item">
-                  <div class="date-box">
-                    <strong>${esc(ev.day)}</strong>
-                    <span>${esc(ev.month)}</span>
-                  </div>
-                  <div>
-                    <div style="font-weight:700; font-size:15px; cursor:pointer;" data-toggle-event-expand="${esc(ev.id)}">${esc(ev.title)}</div>
-                    <div style="font-size:12px; color:var(--text-secondary); margin:3px 0 5px;">${esc(ev.location)} · ${esc(ev.sourceName)}</div>
-                    ${renderStars(ev.rating, ev.reviewsCount)}
-                  </div>
-                  <div class="event-cta" style="display:flex; flex-direction:column; gap:6px;">
-                    <button class="btn btn-sm ${isExpanded ? "btn-primary" : ""}" type="button" data-toggle-event-expand="${esc(ev.id)}">${isExpanded ? "Свернуть ↑" : "Подробнее"}</button>
-                    <button class="btn btn-sm ${reviewsOpen ? "btn-primary" : ""}" type="button" data-toggle-event-reviews="${esc(ev.id)}">Отзывы (${ev.reviews.length})</button>
-                  </div>
-                </div>
+        ${
+          isExpanded
+            ? `
+          <div class="race-details">
+            ${ev.summary ? `<p class="race-summary">${esc(ev.summary)}</p>` : ""}
+            <dl class="race-meta-dl">
+              <div class="race-meta-item">
+                <dt>Дата</dt>
+                <dd class="mono">${esc(ev.dateRangeText || `${ev.day} ${ev.month}`)}</dd>
+              </div>
+              <div class="race-meta-item">
+                <dt>Локация</dt>
+                <dd>${esc(ev.locationText)}</dd>
+              </div>
+              ${
+                ev.coords
+                  ? `<div class="race-meta-item">
+                      <dt>Координаты</dt>
+                      <dd class="mono">
+                        <a href="${esc(yandexMapUrl)}" target="_blank" rel="noopener noreferrer">
+                          ${ev.coords.lat.toFixed(5)}, ${ev.coords.lng.toFixed(5)} ↗
+                        </a>
+                      </dd>
+                    </div>`
+                  : ""
+              }
+              ${
+                ev.feeText
+                  ? `<div class="race-meta-item">
+                      <dt>Стартовый взнос</dt>
+                      <dd class="mono">${esc(ev.feeText)}</dd>
+                    </div>`
+                  : ""
+              }
+              ${
+                competitorsText
+                  ? `<div class="race-meta-item">
+                      <dt>Заявились</dt>
+                      <dd class="mono">${esc(competitorsText)}</dd>
+                    </div>`
+                  : ""
+              }
+              ${
+                ev.details && ev.details.route
+                  ? `<div class="race-meta-item">
+                      <dt>Маршрут</dt>
+                      <dd>${esc(ev.details.route)}</dd>
+                    </div>`
+                  : ""
+              }
+              ${
+                ev.details && ev.details.requirements
+                  ? `<div class="race-meta-item">
+                      <dt>Требования</dt>
+                      <dd>${esc(ev.details.requirements)}</dd>
+                    </div>`
+                  : ""
+              }
+              ${
+                ev.details && ev.details.schedule
+                  ? `<div class="race-meta-item">
+                      <dt>Тайминг</dt>
+                      <dd>${esc(ev.details.schedule)}</dd>
+                    </div>`
+                  : ""
+              }
+            </dl>
 
-                ${
-                  isExpanded
-                    ? `
-                  <div class="event-details-panel">
-                    <p style="margin:0; font-size:13.5px; line-height:1.5;">${esc(d.description || "")}</p>
-                    <div class="event-details-grid">
-                      <div class="event-detail-cell"><span>Маршрут</span>${esc(d.route || "—")}</div>
-                      <div class="event-detail-cell"><span>Требования</span>${esc(d.requirements || "—")}</div>
-                      <div class="event-detail-cell"><span>Тайминг</span>${esc(d.schedule || "—")}</div>
-                      <div class="event-detail-cell"><span>Стоимость</span>${esc(d.cost || "—")}</div>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--text-secondary);">
-                      <span><strong>Точка сбора:</strong> ${esc(d.meetingPoint || ev.location)}</span>
-                      <a class="source-link" href="${esc(ev.url)}" target="_blank" rel="noopener noreferrer">Источник (${esc(ev.sourceName)}) ↗</a>
-                    </div>
-                  </div>
-                `
-                    : ""
-                }
-
-                ${
-                  reviewsOpen
-                    ? `
-                  <div class="event-reviews-box">
-                    ${
-                      ev.reviews.length === 0
-                        ? `<p style="color:var(--text-muted); font-size:12.5px; margin:0 0 10px;">Отзывов участников пока нет — оставьте первый.</p>`
-                        : ev.reviews
-                            .map((rv) => {
-                              const rk = `event:${ev.id}:${rv.id}`;
-                              const rLiked = state.likedReviewKeys.includes(rk);
-                              return `
-                              <div class="comment-box">
-                                <div class="comment-head">
-                                  ${renderAuthorInline(rv.author)}
-                                  <div style="display:flex; align-items:center; gap:8px;">
-                                    ${renderStars(rv.rating)}
-                                    <span class="mono">${esc(rv.time)}</span>
-                                  </div>
-                                </div>
-                                ${rv.text ? `<div style="font-size:13px; margin:6px 0;">${esc(rv.text)}</div>` : ""}
-                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; ${rv.text ? "" : "margin-top:6px;"}">
-                                  <button class="action-stat-btn ${rLiked ? "is-liked" : ""}" style="height:24px; padding:0 8px; font-size:11px;" type="button" data-like-review="${esc(rk)}">
-                                    ${iconHeart(rLiked)}
-                                    <span>${rv.likes || 0}</span>
-                                  </button>
-                                  ${renderReportBtn(`review:${rk}`, rv.author)}
-                                </div>
-                              </div>
-                            `;
-                            })
-                            .join("")
-                    }
-                    <form class="event-review-form form-stack" data-event-id="${esc(ev.id)}" style="margin-top:8px;">
-                      <div class="form-grid">
-                        <div class="field">
-                          <label>Рейтинг</label>
-                          <select class="event-review-rating">
-                            <option value="5">5 — Топ выезд</option>
-                            <option value="4">4 — Хорошо</option>
-                            <option value="3">3 — Нормально</option>
-                            <option value="2">2 — Были накладки</option>
-                            <option value="1">1 — Плохо</option>
-                          </select>
-                        </div>
-                        <div class="field">
-                          <label>Описание (необязательно)</label>
-                          <input class="event-review-text" type="text" placeholder="Как трек, организация и компания? (необязательно)">
-                        </div>
-                      </div>
-                      <div>
-                        <button class="btn btn-primary btn-sm" type="submit">Добавить отзыв</button>
-                      </div>
-                    </form>
-                  </div>
-                `
-                    : ""
-                }
-              </article>
-            `;
-              })
-              .join("")}
+            <div class="race-links-row">
+              ${
+                ev.url
+                  ? `<a class="source-link" href="${esc(ev.url)}" target="_blank" rel="noopener noreferrer">Оригинал (${esc(ev.sourceLabel)}) ↗</a>`
+                  : ""
+              }
+              ${ev.extraUrls
+                .map(
+                  (link) =>
+                    `<a class="source-link" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)} ↗</a>`
+                )
+                .join("")}
+            </div>
           </div>
-          `
+        `
+            : ""
+        }
+
+        ${
+          reviewsOpen
+            ? `
+          <div class="event-reviews-box">
+            ${
+              ev.reviews.length === 0
+                ? `<p style="color:var(--text-muted); font-size:12.5px; margin:0 0 10px;">Отзывов участников пока нет — оставьте первый.</p>`
+                : ev.reviews
+                    .map((rv) => {
+                      const rk = `event:${ev.id}:${rv.id}`;
+                      const rLiked = state.likedReviewKeys.includes(rk);
+                      return `
+                      <div class="comment-box">
+                        <div class="comment-head">
+                          ${renderAuthorInline(rv.author)}
+                          <div style="display:flex; align-items:center; gap:8px;">
+                            ${renderStars(rv.rating)}
+                            <span class="mono">${esc(rv.time)}</span>
+                          </div>
+                        </div>
+                        ${rv.text ? `<div style="font-size:13px; margin:6px 0;">${esc(rv.text)}</div>` : ""}
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; ${rv.text ? "" : "margin-top:6px;"}">
+                          <button class="action-stat-btn ${rLiked ? "is-liked" : ""}" style="height:24px; padding:0 8px; font-size:11px;" type="button" data-like-review="${esc(rk)}">
+                            ${iconHeart(rLiked)}
+                            <span>${rv.likes || 0}</span>
+                          </button>
+                          ${renderReportBtn(`review:${rk}`, rv.author)}
+                        </div>
+                      </div>
+                    `;
+                    })
+                    .join("")
+            }
+            <form class="event-review-form form-stack" data-event-id="${esc(ev.id)}" style="margin-top:8px;">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Рейтинг</label>
+                  <select class="event-review-rating">
+                    <option value="5">5 — Топ выезд</option>
+                    <option value="4">4 — Хорошо</option>
+                    <option value="3">3 — Нормально</option>
+                    <option value="2">2 — Были накладки</option>
+                    <option value="1">1 — Плохо</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Описание (необязательно)</label>
+                  <input class="event-review-text" type="text" placeholder="Как трек, организация и компания? (необязательно)">
+                </div>
+              </div>
+              <div>
+                <button class="btn btn-primary btn-sm" type="submit">Добавить отзыв</button>
+              </div>
+            </form>
+          </div>
+        `
+            : ""
+        }
+      </article>
+    `;
+  }
+
+  function renderRacesTabPanel() {
+    const f = state.eventsFilter;
+    const regions = [
+      { id: "all", label: "Все регионы" },
+      { id: "msk_mo", label: "МСК и МО" }
+    ];
+    const statuses = [
+      { id: "upcoming", label: "Предстоящие" },
+      { id: "open", label: "Регистрация открыта" },
+      { id: "all", label: "Все" },
+      { id: "past", label: "Прошедшие" }
+    ];
+    const sources = [
+      { id: "all", label: "Все" },
+      { id: "enduro-club", label: "Enduro Club" },
+      { id: "marshalone", label: "MarshalOne" },
+      { id: "tg-raceenduro", label: "TG" }
+    ];
+
+    const queryCombined = (f.query || state.searchQuery || "").trim();
+    const filteredRaces = DATA.events.filter((ev) => {
+      if (f.region === "msk_mo" && !ev.isMskMo) return false;
+      if (f.status === "upcoming" && ev.isPast) return false;
+      if (f.status === "open" && (ev.isPast || ev.registrationStatus !== "open")) return false;
+      if (f.status === "past" && !ev.isPast) return false;
+      if (f.source !== "all" && ev.source !== f.source) return false;
+      return matchesQuery(
+        [ev.title, ev.city, ev.region, ev.locationText, ev.sourceLabel, ev.discipline, ev.summary, ...(ev.classes || [])],
+        queryCombined
+      );
+    });
+
+    const hasNonDefaultFilters =
+      f.region !== "all" || f.status !== getDefaultRaceStatus() || f.source !== "all" || Boolean(f.query);
+
+    return `
+      <div id="panel-events-races" class="events-tabpanel" role="tabpanel" aria-labelledby="tab-events-races">
+        <div class="events-filter-bar" aria-label="Фильтры анонсов гонок">
+          <div class="events-filter-group">
+            <span class="events-filter-label">Регион</span>
+            <div class="events-filter-chips">
+              ${regions
+                .map(
+                  (r) =>
+                    `<button class="chip chip-compact ${f.region === r.id ? "is-active" : ""}" type="button" data-race-region="${esc(r.id)}" aria-pressed="${f.region === r.id}">${esc(r.label)}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div class="events-filter-group">
+            <span class="events-filter-label">Статус</span>
+            <div class="events-filter-chips">
+              ${statuses
+                .map(
+                  (s) =>
+                    `<button class="chip chip-compact ${f.status === s.id ? "is-active" : ""}" type="button" data-race-status="${esc(s.id)}" aria-pressed="${f.status === s.id}">${esc(s.label)}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div class="events-filter-group">
+            <span class="events-filter-label">Источник</span>
+            <div class="events-filter-chips">
+              ${sources
+                .map(
+                  (src) =>
+                    `<button class="chip chip-compact ${f.source === src.id ? "is-active" : ""}" type="button" data-race-source="${esc(src.id)}" aria-pressed="${f.source === src.id}">${esc(src.label)}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div class="events-filter-search-wrap">
+            <label class="sr-only" for="racesInlineSearch">Поиск гонок по названию, городу или классу</label>
+            <input id="racesInlineSearch" class="events-inline-search" type="search" data-races-search="1" placeholder="Поиск: гонка, город, класс…" value="${esc(f.query)}" autocomplete="off">
+            ${f.query ? `<button class="events-search-clear" type="button" data-clear-races-search="1" aria-label="Очистить поиск">✕</button>` : ""}
+          </div>
+        </div>
+
+        <div class="events-results-bar">
+          <span class="mono" role="status">Показано ${filteredRaces.length} из ${DATA.events.length}</span>
+          ${hasNonDefaultFilters ? `<button class="link-btn" type="button" data-action="reset-races-filters">Сбросить фильтры</button>` : ""}
+        </div>
+
+        ${
+          filteredRaces.length === 0
+            ? `
+          <div class="empty-state">
+            <p style="margin:0 0 6px; font-weight:700; font-size:16px;">Подходящих гонок нет</p>
+            <p style="margin:0 0 14px; color:var(--text-secondary); font-size:13px;">Измените регион, статус, источник или сбросьте фильтры, чтобы увидеть весь календарь.</p>
+            <button class="btn btn-primary" type="button" data-action="reset-races-filters">Сбросить фильтры</button>
+          </div>
+        `
+            : `<div class="races-list">${filteredRaces.map(renderRaceCard).join("")}</div>`
+        }
+      </div>
+    `;
+  }
+
+  function renderLocalsTabPanel() {
+    const lf = state.localsFilter;
+    const dirAll = localsState.directory;
+    const feedAll = localsState.feed;
+    const queryCombined = (lf.query || state.searchQuery || "").trim();
+
+    const catCounts = {
+      all: dirAll.length,
+      community: dirAll.filter((d) => d.category === "community").length,
+      spot: dirAll.filter((d) => d.category === "spot").length,
+      organizer: dirAll.filter((d) => d.category === "organizer").length
+    };
+    const categories = [
+      { id: "all", label: `Все (${catCounts.all})` },
+      { id: "community", label: `Чаты и комьюнити (${catCounts.community})` },
+      { id: "spot", label: `Споты и прокаты (${catCounts.spot})` },
+      { id: "organizer", label: `Орги и календари (${catCounts.organizer})` }
+    ];
+    const platforms = [
+      { id: "all", label: "Все" },
+      { id: "telegram", label: "Telegram" },
+      { id: "vk", label: "VK" },
+      { id: "web", label: "Сайт" }
+    ];
+
+    const filteredDir = dirAll.filter((item) => {
+      if (lf.category !== "all" && item.category !== lf.category) return false;
+      if (lf.platform !== "all" && item.platform !== lf.platform) return false;
+      return matchesQuery([item.name, item.area, item.description, item.platformLabel, item.categoryLabel, ...(item.tags || [])], queryCombined);
+    });
+
+    const filteredFeed = feedAll.filter((post) =>
+      matchesQuery([post.title, post.summary, post.area, post.sourceLabel], queryCombined)
+    );
+    const hasLocalFilters = lf.category !== "all" || lf.platform !== "all" || Boolean(lf.query);
+
+    return `
+      <div id="panel-events-locals" class="events-tabpanel" role="tabpanel" aria-labelledby="tab-events-locals">
+        <section class="locals-section" aria-labelledby="localsFeedHeading">
+          <div class="locals-section-head">
+            <h2 id="localsFeedHeading" class="locals-section-title">Свежие локальные движухи</h2>
+            <span class="locals-section-note mono">@vseenduro и локальные анонсы МО · ${filteredFeed.length}</span>
+          </div>
+
+          ${
+            filteredFeed.length === 0
+              ? `<div class="locals-feed-empty">
+                  <span>${
+                    feedAll.length === 0
+                      ? "Свежие посты из локальных каналов подтянутся при следующем обновлении — ниже полный каталог проверенных чатов и спотов МСК/МО."
+                      : "По текущему запросу свежих локальных постов нет."
+                  }</span>
+                </div>`
+              : `<div class="locals-feed-grid">
+                  ${filteredFeed
+                    .slice(0, 16)
+                    .map(
+                      (post) => `
+                    <article class="local-feed-item">
+                      <div class="local-feed-meta">
+                        <span class="pill pill-accent">${esc(post.sourceLabel)}</span>
+                        ${post.area ? `<span class="pill pill-neutral">${esc(post.area)}</span>` : ""}
+                        ${post.publishedText ? `<span class="local-feed-time mono">${esc(post.publishedText)}</span>` : ""}
+                      </div>
+                      <div class="local-feed-body">
+                        <div class="local-feed-copy">
+                          <h3 class="local-feed-title">${esc(post.title)}</h3>
+                          ${
+                            post.summary && post.summary.toLowerCase() !== post.title.toLowerCase()
+                              ? `<p class="local-feed-summary">${esc(post.summary)}</p>`
+                              : ""
+                          }
+                        </div>
+                        ${
+                          post.image
+                            ? `<div class="local-feed-thumb">
+                                <img src="${esc(post.image)}" alt="" loading="lazy" decoding="async" data-fallback-local-img="1" data-lightbox-src="${esc(post.image)}" data-lightbox-caption="${esc(post.title)}">
+                              </div>`
+                            : ""
+                        }
+                      </div>
+                      <div class="local-feed-foot">
+                        <a class="link-btn" href="${esc(post.url)}" target="_blank" rel="noopener noreferrer">Открыть оригинал ↗</a>
+                      </div>
+                    </article>
+                  `
+                    )
+                    .join("")}
+                </div>`
           }
         </section>
 
-        <aside class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Проверенные каналы (VK / TG)</h2>
+        <section class="locals-section" aria-labelledby="localsDirHeading">
+          <div class="locals-section-head">
+            <h2 id="localsDirHeading" class="locals-section-title">Каталог локалок, чатов и спотов МСК/МО</h2>
+            <span class="locals-section-note mono">Показано ${filteredDir.length} из ${dirAll.length}</span>
           </div>
-          ${
-            filteredChannels.length === 0
-              ? renderEmptyState("Каналы не найдены", "Сбросьте поиск, чтобы увидеть полный каталог проверенных источников.")
-              : `
-          <div class="channel-list">
-            ${filteredChannels
-              .map(
-                (ch) => `
-              <div class="channel-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                  <span class="pill ${ch.platform === "Telegram" ? "pill-accent" : "pill-neutral"}">${esc(ch.platform)}</span>
-                  <span class="mono" style="font-size:11px; color:var(--text-muted);">${esc(ch.region)}</span>
-                </div>
-                <div style="font-weight:700; font-size:14px;">${esc(ch.title)}</div>
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    ${ch.tags.map((t) => `<span class="pill pill-neutral">${esc(t)}</span>`).join("")}
-                  </div>
-                  <a class="link-btn" href="${esc(ch.url)}" target="_blank" rel="noopener noreferrer">Открыть ↗</a>
-                </div>
+
+          <div class="events-filter-bar" aria-label="Фильтры каталога локалок">
+            <div class="events-filter-group">
+              <span class="events-filter-label">Категория</span>
+              <div class="events-filter-chips">
+                ${categories
+                  .map(
+                    (cat) =>
+                      `<button class="chip chip-compact ${lf.category === cat.id ? "is-active" : ""}" type="button" data-local-cat="${esc(cat.id)}" aria-pressed="${lf.category === cat.id}">${esc(cat.label)}</button>`
+                  )
+                  .join("")}
               </div>
-            `
-              )
-              .join("")}
+            </div>
+
+            <div class="events-filter-group">
+              <span class="events-filter-label">Платформа</span>
+              <div class="events-filter-chips">
+                ${platforms
+                  .map(
+                    (pl) =>
+                      `<button class="chip chip-compact ${lf.platform === pl.id ? "is-active" : ""}" type="button" data-local-platform="${esc(pl.id)}" aria-pressed="${lf.platform === pl.id}">${esc(pl.label)}</button>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <div class="events-filter-search-wrap">
+              <label class="sr-only" for="localsInlineSearch">Поиск по каталогу локалок МСК и МО</label>
+              <input id="localsInlineSearch" class="events-inline-search" type="search" data-locals-search="1" placeholder="Поиск: район, спот, чат, тег…" value="${esc(lf.query)}" autocomplete="off">
+              ${lf.query ? `<button class="events-search-clear" type="button" data-clear-locals-search="1" aria-label="Очистить поиск">✕</button>` : ""}
+            </div>
           </div>
-          `
+
+          ${
+            hasLocalFilters
+              ? `<div class="events-results-bar">
+                  <span class="mono" role="status">Найдено записей: ${filteredDir.length}</span>
+                  <button class="link-btn" type="button" data-action="reset-locals-filters">Сбросить фильтры</button>
+                </div>`
+              : ""
           }
-        </aside>
+
+          ${
+            filteredDir.length === 0
+              ? `
+            <div class="empty-state">
+              <p style="margin:0 0 6px; font-weight:700; font-size:16px;">Ничего не найдено в каталоге локалок</p>
+              <p style="margin:0 0 14px; color:var(--text-secondary); font-size:13px;">Сбросьте категорию, платформу или поисковый запрос.</p>
+              <button class="btn btn-primary" type="button" data-action="reset-locals-filters">Сбросить фильтры</button>
+            </div>
+          `
+              : `<div class="locals-dir-list">
+                  ${filteredDir
+                    .map((item) => {
+                      const platformClass =
+                        item.platform === "telegram" ? "pill-accent" : item.platform === "vk" ? "pill-ok" : "pill-neutral";
+                      return `
+                    <article class="local-dir-row">
+                      <div class="local-dir-main">
+                        <div class="local-dir-head">
+                          <h3 class="local-dir-name">${esc(item.name)}</h3>
+                          <span class="pill ${platformClass}">${esc(item.platformLabel)}</span>
+                          <span class="local-dir-cat">${esc(item.categoryLabel)}</span>
+                        </div>
+                        <div class="local-dir-area">
+                          ${uiIcon("pin")}
+                          <span>${esc(item.area)}</span>
+                        </div>
+                        ${item.description ? `<p class="local-dir-desc">${esc(item.description)}</p>` : ""}
+                        ${
+                          item.tags.length > 0
+                            ? `<div class="local-dir-tags">${item.tags.map((t) => `<span class="race-class-tag">${esc(t)}</span>`).join("")}</div>`
+                            : ""
+                        }
+                      </div>
+                      <div class="local-dir-action">
+                        <a class="btn btn-sm" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Открыть ↗</a>
+                        ${
+                          item.extraUrls && item.extraUrls.length > 0
+                            ? `<div class="local-dir-extras">
+                                ${item.extraUrls
+                                  .map(
+                                    (ex) =>
+                                      `<a class="link-btn" href="${esc(ex.url)}" target="_blank" rel="noopener noreferrer">${esc(ex.label)} ↗</a>`
+                                  )
+                                  .join("")}
+                              </div>`
+                            : ""
+                        }
+                      </div>
+                    </article>
+                  `;
+                    })
+                    .join("")}
+                </div>`
+          }
+        </section>
       </div>
+    `;
+  }
+
+  function renderEventsView() {
+    const upcomingCount = DATA.events.filter((ev) => !ev.isPast).length;
+    const racesCount = upcomingCount > 0 ? upcomingCount : DATA.events.length;
+    const localsCount = localsState.directory.length + localsState.feed.length;
+    const isRaces = state.eventsTab !== "locals";
+
+    return `
+      <div class="section-head events-head">
+        <div>
+          <h1>Прохваты и турниры</h1>
+          <p class="section-sub">Актуальные анонсы гонок по РФ и живые локалки, чаты и споты Москвы и Подмосковья.</p>
+        </div>
+        <div class="events-head-meta">
+          <span class="events-freshness mono" role="status">${esc(getRacesFreshnessText())}</span>
+          <button class="btn btn-sm events-refresh-btn" type="button" data-refresh-races="1" ${state.racesRefreshing ? 'disabled aria-busy="true"' : ""}>
+            ${state.racesRefreshing ? "Обновляем…" : "↻ Обновить"}
+          </button>
+        </div>
+      </div>
+
+      <div class="events-tablist" role="tablist" aria-label="Разделы прохватов и локалок">
+        <button
+          id="tab-events-races"
+          class="events-tab-btn ${isRaces ? "is-active" : ""}"
+          type="button"
+          role="tab"
+          aria-selected="${isRaces}"
+          aria-controls="panel-events-races"
+          tabindex="${isRaces ? "0" : "-1"}"
+          data-events-tab="races"
+        >
+          <span>Анонсы гонок</span>
+          <span class="events-tab-count mono">${racesCount}</span>
+        </button>
+        <button
+          id="tab-events-locals"
+          class="events-tab-btn ${!isRaces ? "is-active" : ""}"
+          type="button"
+          role="tab"
+          aria-selected="${!isRaces}"
+          aria-controls="panel-events-locals"
+          tabindex="${!isRaces ? "0" : "-1"}"
+          data-events-tab="locals"
+        >
+          <span>Локалки МСК и МО</span>
+          <span class="events-tab-count mono">${localsCount}</span>
+        </button>
+      </div>
+
+      ${isRaces ? renderRacesTabPanel() : renderLocalsTabPanel()}
     `;
   }
 
@@ -4896,7 +5921,7 @@
   function closeLightbox() {
     if (!lightboxOverlay) return;
     lightboxOverlay.classList.add("hidden");
-    if (lightboxImg) lightboxImg.src = "";
+    if (lightboxImg) lightboxImg.removeAttribute("src");
     if (lightboxCaption) lightboxCaption.textContent = "";
     setOverlayState();
   }
@@ -5290,7 +6315,8 @@
       state.newsFilter = "all";
       state.newsPage = 1;
     } else if (secId === "events") {
-      state.eventsFilter = { level: "all", type: "all" };
+      state.eventsTab = "races";
+      state.eventsFilter = { region: "all", status: "upcoming", source: "all", query: "" };
     } else if (secId === "forum") {
       state.forumFilter = "all";
     }
@@ -5503,7 +6529,8 @@
       state.pendingScrollSelector = "#shopDetailPanel";
       navigateTo(`#/shops/item/${encodeURIComponent(notif.targetId)}`);
     } else if (notif.nav === "events" && notif.targetId) {
-      state.eventsFilter = { level: "all", type: "all" };
+      state.eventsTab = "races";
+      state.eventsFilter = { region: "all", status: "all", source: "all", query: "" };
       if (notif.openReviews && !state.openEventReviewsIds.includes(notif.targetId)) {
         state.openEventReviewsIds.push(notif.targetId);
       }
@@ -5857,6 +6884,24 @@
     const refreshNewsBtn = e.target.closest("[data-refresh-news]");
     if (refreshNewsBtn) {
       refreshNewsFeed(true);
+      return;
+    }
+
+    const refreshRacesBtn = e.target.closest("[data-refresh-races]");
+    if (refreshRacesBtn) {
+      refreshRacesAndLocals(true);
+      return;
+    }
+
+    if (e.target.closest("[data-action='reset-races-filters']")) {
+      state.eventsFilter = { region: "all", status: getDefaultRaceStatus(), source: "all", query: "" };
+      renderActiveView();
+      return;
+    }
+
+    if (e.target.closest("[data-action='reset-locals-filters']")) {
+      state.localsFilter = { category: "all", platform: "all", query: "" };
+      renderActiveView();
       return;
     }
 
@@ -6215,18 +7260,63 @@
     const likeReviewBtn = e.target.closest("[data-like-review]");
     if (likeReviewBtn) return toggleReviewLike(likeReviewBtn.dataset.likeReview);
 
-    // Events
-    const eventLevelBtn = e.target.closest("[data-event-level]");
-    if (eventLevelBtn) {
-      state.eventsFilter.level = eventLevelBtn.dataset.eventLevel;
+    // Events & Locals
+    const eventsTabBtn = e.target.closest("[data-events-tab]");
+    if (eventsTabBtn) {
+      const nextTab = eventsTabBtn.dataset.eventsTab === "locals" ? "locals" : "races";
+      if (state.eventsTab !== nextTab) {
+        state.eventsTab = nextTab;
+        renderActiveView();
+      }
+      return;
+    }
+
+    const raceRegionBtn = e.target.closest("[data-race-region]");
+    if (raceRegionBtn) {
+      state.eventsFilter.region = raceRegionBtn.dataset.raceRegion;
       renderActiveView();
       return;
     }
 
-    const eventTypeBtn = e.target.closest("[data-event-type]");
-    if (eventTypeBtn) {
-      state.eventsFilter.type = eventTypeBtn.dataset.eventType;
+    const raceStatusBtn = e.target.closest("[data-race-status]");
+    if (raceStatusBtn) {
+      state.eventsFilter.status = raceStatusBtn.dataset.raceStatus;
       renderActiveView();
+      return;
+    }
+
+    const raceSourceBtn = e.target.closest("[data-race-source]");
+    if (raceSourceBtn) {
+      state.eventsFilter.source = raceSourceBtn.dataset.raceSource;
+      renderActiveView();
+      return;
+    }
+
+    if (e.target.closest("[data-clear-races-search]")) {
+      state.eventsFilter.query = "";
+      renderActiveView();
+      viewRoot.querySelector("[data-races-search]")?.focus({ preventScroll: true });
+      return;
+    }
+
+    const localCatBtn = e.target.closest("[data-local-cat]");
+    if (localCatBtn) {
+      state.localsFilter.category = localCatBtn.dataset.localCat;
+      renderActiveView();
+      return;
+    }
+
+    const localPlatformBtn = e.target.closest("[data-local-platform]");
+    if (localPlatformBtn) {
+      state.localsFilter.platform = localPlatformBtn.dataset.localPlatform;
+      renderActiveView();
+      return;
+    }
+
+    if (e.target.closest("[data-clear-locals-search]")) {
+      state.localsFilter.query = "";
+      renderActiveView();
+      viewRoot.querySelector("[data-locals-search]")?.focus({ preventScroll: true });
       return;
     }
 
@@ -7175,8 +8265,44 @@
     }
   });
 
+  // Inline search input in Events & Locals (preserve focus and caret)
+  viewRoot.addEventListener("input", (e) => {
+    const racesInput = e.target.closest("[data-races-search]");
+    if (racesInput) {
+      const pos = racesInput.selectionStart;
+      state.eventsFilter.query = racesInput.value;
+      renderActiveView();
+      const fresh = viewRoot.querySelector("[data-races-search]");
+      if (fresh) {
+        fresh.focus({ preventScroll: true });
+        if (typeof pos === "number") fresh.setSelectionRange(pos, pos);
+      }
+      return;
+    }
+    const localsInput = e.target.closest("[data-locals-search]");
+    if (localsInput) {
+      const pos = localsInput.selectionStart;
+      state.localsFilter.query = localsInput.value;
+      renderActiveView();
+      const fresh = viewRoot.querySelector("[data-locals-search]");
+      if (fresh) {
+        fresh.focus({ preventScroll: true });
+        if (typeof pos === "number") fresh.setSelectionRange(pos, pos);
+      }
+    }
+  });
+
   // Keyboard accessibility
   viewRoot.addEventListener("keydown", (e) => {
+    const tabBtn = e.target.closest("[role='tab'][data-events-tab]");
+    if (tabBtn && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      e.preventDefault();
+      const nextTab = state.eventsTab === "races" ? "locals" : "races";
+      state.eventsTab = nextTab;
+      renderActiveView();
+      viewRoot.querySelector(`[data-events-tab="${nextTab}"]`)?.focus({ preventScroll: true });
+      return;
+    }
     if (e.key !== "Enter" && e.key !== " ") return;
     const pin = e.target.closest("[data-pin-id]");
     if (pin) {
@@ -7211,7 +8337,7 @@
             }
           }
           parent.classList.remove("is-photo", "is-zoom");
-          parent.innerHTML = renderProductGallerySvg(prod, img.dataset.fallbackView || "side");
+          parent.innerHTML = renderProductPhotoFallback(prod, img.dataset.fallbackView || "side");
         }
       } else if (img.dataset.fallbackNews) {
         const mediaBox = img.closest(".news-vk-media");
@@ -7223,6 +8349,16 @@
           if (homeLead) homeLead.classList.add("is-no-media");
           img.remove();
         }
+      } else if (img.dataset.fallbackRacePoster) {
+        const card = img.closest(".race-card");
+        const wrap = img.closest(".race-poster-wrap");
+        if (card) card.classList.add("is-no-poster");
+        if (wrap) wrap.remove();
+        else img.remove();
+      } else if (img.dataset.fallbackLocalImg) {
+        const thumb = img.closest(".local-feed-thumb");
+        if (thumb) thumb.remove();
+        else img.remove();
       } else if (img.dataset.fallbackEvent) {
         const ev = DATA.events.find((x) => x.id === img.dataset.fallbackEvent);
         const parent = img.parentElement;
@@ -7292,6 +8428,7 @@
   );
 
   // Boot
+  hydrateRacesAndLocalsFromCache();
   sanitizeUserData();
   applyTheme(state.theme);
   updateAuthTopbar();
@@ -7302,4 +8439,13 @@
 
   refreshNewsFeed(false);
   setInterval(() => refreshNewsFeed(false), 45000);
+  refreshRacesAndLocals(false);
+  setInterval(() => {
+    if (document.visibilityState === "visible") refreshRacesAndLocals(false);
+  }, RACES_REFRESH_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && Date.now() - lastRacesRefreshAt >= RACES_REFRESH_MS) {
+      refreshRacesAndLocals(false);
+    }
+  });
 })();

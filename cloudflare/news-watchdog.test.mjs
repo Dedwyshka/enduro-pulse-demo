@@ -5,15 +5,26 @@ import { checkNewsAndDispatch } from "./news-watchdog.mjs";
 const now = Date.parse("2026-12-05T16:00:00Z");
 const env = {
   GITHUB_ACTIONS_TOKEN: "test-token",
-  NEWS_FEED_URL: "https://example.test/live-news.json",
+  NEWS_FEED_URL: "https://example.test/assets/live-news.json",
   GITHUB_REPOSITORY: "example/project",
 };
 
-function fakeNetwork({ checkedAt, runs = [], dispatchStatus = 204 }) {
+function fakeNetwork({
+  checkedAt,
+  racesCheckedAt = checkedAt,
+  racesStatus = 200,
+  runs = [],
+  dispatchStatus = 204,
+}) {
   const calls = [];
   const request = async (url, options) => {
-    calls.push({ url: new URL(url), options });
-    if (calls.at(-1).url.hostname === "example.test") {
+    const parsed = new URL(url);
+    calls.push({ url: parsed, options });
+    if (parsed.hostname === "example.test") {
+      if (parsed.pathname.endsWith("/live-races.json")) {
+        if (racesStatus !== 200) return new Response(null, { status: racesStatus });
+        return Response.json({ checkedAt: racesCheckedAt, items: [{ id: "ec-1283", startDate: "2026-12-12" }] });
+      }
       return Response.json({ checkedAt, items: [{ publishedIso: "2026-12-01T12:00:00Z" }] });
     }
     if (options.method === "POST") return new Response(null, { status: dispatchStatus });
@@ -22,19 +33,39 @@ function fakeNetwork({ checkedAt, runs = [], dispatchStatus = 204 }) {
   return { calls, request };
 }
 
-test("a recently checked feed skips GitHub even when the latest article is old", async () => {
+test("fresh news and races feeds skip GitHub even when articles are old", async () => {
   const { calls, request } = fakeNetwork({ checkedAt: "2026-12-05T15:40:00Z" });
-  assert.equal((await checkNewsAndDispatch(env, now, request)).action, "fresh");
-  assert.equal(calls.length, 1);
+  const result = await checkNewsAndDispatch(env, now, request);
+  assert.equal(result.action, "fresh");
+  assert.equal(calls.length, 2);
   assert.equal(calls[0].options.headers, undefined);
+  assert.equal(calls[1].url.pathname, "/assets/live-races.json");
 });
 
-test("a missed scheduled check kicks off the Pages workflow", async () => {
-  const { calls, request } = fakeNetwork({ checkedAt: "2026-12-05T15:29:59Z" });
-  assert.equal((await checkNewsAndDispatch(env, now, request)).action, "dispatched");
-  assert.match(calls[1].url.pathname, /\/actions\/workflows\/pages\.yml\/runs$/);
-  assert.match(calls[2].url.pathname, /\/actions\/workflows\/pages\.yml\/dispatches$/);
-  assert.deepEqual(JSON.parse(calls[2].options.body), { ref: "main", inputs: { cloudflare_watchdog: "true" } });
+test("a stale news feed kicks off the Pages workflow", async () => {
+  const { calls, request } = fakeNetwork({
+    checkedAt: "2026-12-05T15:29:59Z",
+    racesCheckedAt: "2026-12-05T15:45:00Z",
+  });
+  const result = await checkNewsAndDispatch(env, now, request);
+  assert.equal(result.action, "dispatched");
+  assert.deepEqual(result.staleFeeds, ["live-news"]);
+  assert.match(calls[2].url.pathname, /\/actions\/workflows\/pages\.yml\/runs$/);
+  assert.match(calls[3].url.pathname, /\/actions\/workflows\/pages\.yml\/dispatches$/);
+  assert.deepEqual(JSON.parse(calls[3].options.body), { ref: "main", inputs: { cloudflare_watchdog: "true" } });
+});
+
+test("a stale or missing races feed triggers dispatch even when news is fresh", async () => {
+  for (const opts of [
+    { checkedAt: "2026-12-05T15:45:00Z", racesCheckedAt: "2026-12-05T15:20:00Z" },
+    { checkedAt: "2026-12-05T15:45:00Z", racesStatus: 404 },
+  ]) {
+    const { calls, request } = fakeNetwork(opts);
+    const result = await checkNewsAndDispatch(env, now, request);
+    assert.equal(result.action, "dispatched");
+    assert.deepEqual(result.staleFeeds, ["live-races"]);
+    assert.match(calls.at(-1).url.pathname, /\/actions\/workflows\/pages\.yml\/dispatches$/);
+  }
 });
 
 test("an active or just completed run suppresses duplicate dispatch", async () => {
@@ -44,7 +75,7 @@ test("an active or just completed run suppresses duplicate dispatch", async () =
   ]) {
     const { calls, request } = fakeNetwork({ runs: [run] });
     assert.equal((await checkNewsAndDispatch(env, now, request)).action, action);
-    assert.equal(calls.length, 2);
+    assert.equal(calls.length, 3);
   }
 });
 

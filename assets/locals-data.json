@@ -1,0 +1,570 @@
+{
+  "checkedAt": "2026-12-05T17:48:12Z",
+  "buildRunId": "local-live-sync",
+  "directory": [
+    {
+      "id": "loc-endurorussia",
+      "name": "Enduro RUSSIA",
+      "category": "community",
+      "platform": "telegram",
+      "area": "МСК и МО / РФ",
+      "description": "Крупный общий ТГ-чат эндуристов (1200+ участников): железо, прохваты, поиск компании.",
+      "url": "https://t.me/endurorussia",
+      "tags": [
+        "Чат",
+        "Прохваты",
+        "Железо"
+      ]
+    },
+    {
+      "id": "loc-vseenduro",
+      "name": "Всё Эндуро",
+      "category": "community",
+      "platform": "telegram",
+      "area": "МСК и МО",
+      "description": "Живой канал эндуро-сообщества (6K+): тренировки, выезды в Ерино и МО, разборы техники.",
+      "url": "https://t.me/vseenduro",
+      "tags": [
+        "Канал",
+        "Тренировки",
+        "МО"
+      ]
+    },
+    {
+      "id": "loc-enduromoscow",
+      "name": "Эндуро Москва",
+      "category": "community",
+      "platform": "vk",
+      "area": "Москва и МО",
+      "description": "Сообщество столичных эндуристов во ВКонтакте: маршруты, совместные выезды и барахолка.",
+      "url": "https://vk.com/enduromoscow",
+      "tags": [
+        "Сообщество",
+        "Маршруты",
+        "Выезды"
+      ]
+    },
+    {
+      "id": "loc-motogon",
+      "name": "Motogon.ru форум",
+      "category": "community",
+      "platform": "site",
+      "area": "МСК и МО / РФ",
+      "description": "Классический внедорожный форум: трассы Подмосковья, настройка подвески и отчёты.",
+      "url": "https://motogon.ru/",
+      "tags": [
+        "Форум",
+        "Трассы",
+        "Техбаза"
+      ]
+    },
+    {
+      "id": "loc-endurodvor",
+      "name": "Эндуро Двор",
+      "category": "community",
+      "platform": "telegram",
+      "area": "Москва и МО",
+      "description": "Локальный контакт и тусовка эндуро-райдеров Московского региона.",
+      "url": "https://t.me/endurodvor",
+      "tags": [
+        "Контакт",
+        "Локалка",
+        "Тусовка"
+      ]
+    },
+    {
+      "id": "loc-raceenduro-tg",
+      "name": "Анонсы эндуро гонок",
+      "category": "organizer",
+      "platform": "telegram",
+      "area": "МСК и МО / РФ",
+      "description": "Ежедневный ТГ-агрегатор (17K+): анонсы гонок, классы, расписания и ссылки на регистрацию.",
+      "url": "https://t.me/raceenduro",
+      "tags": [
+        "Календарь",
+        "Анонсы",
+        "Регистрация"
+      ]
+    },
+    {
+      "id": "loc-raceenduro-vk",
+      "name": "Анонсы эндуро гонок (VK)",
+      "category": "organizer",
+      "platform": "vk",
+      "area": "МСК и МО / РФ",
+      "description": "Зеркало календаря и обсуждение предстоящих эндуро-стартов во ВКонтакте.",
+      "url": "https://vk.com/raceenduro",
+      "tags": [
+        "Календарь",
+        "Анонсы",
+        "VK"
+      ]
+    },
+    {
+      "id": "loc-bouiny-est",
+      "name": "Буйные есть?",
+      "category": "organizer",
+      "platform": "vk",
+      "area": "Москва и МО",
+      "description": "Подмосковные хард-прохваты, гонки и командные выезды по сложному рельефу.",
+      "url": "https://vk.com/bouiny_est",
+      "tags": [
+        "Хард-эндуро",
+        "Орги",
+        "МО"
+      ]
+    },
+    {
+      "id": "loc-enduro-club",
+      "name": "Enduro Club",
+      "category": "organizer",
+      "platform": "site",
+      "area": "МСК и МО / РФ",
+      "description": "Площадка регистрации на любительские и клубные гонки (Егорьевск, Павловский Посад и РФ).",
+      "url": "https://enduro-club.ru/",
+      "tags": [
+        "Регистрация",
+        "Тайминг",
+        "Старты"
+      ]
+    },
+    {
+      "id": "loc-endurist-rf",
+      "name": "ЭНДУРИСТ.РФ",
+      "category": "organizer",
+      "platform": "site",
+      "area": "МСК и МО / РФ",
+      "description": "Всероссийский портал и сводный календарь эндуро-соревнований.",
+      "url": "https://xn--d1ainnggd1f.xn--p1ai/",
+      "tags": [
+        "Календарь",
+        "Портал",
+        "Гонки"
+      ]
+    },
+    {
+      "id": "loc-marshalone",
+      "name": "MarshalOne",
+      "category": "organizer",
+      "platform": "site",
+      "area": "МСК и МО / РФ",
+      "description": "Система электронной регистрации, хронометража и стартовых протоколов мотоспорта.",
+      "url": "https://marshalone.ru/",
+      "tags": [
+        "Хронометраж",
+        "Протоколы",
+        "Регистрация"
+      ]
+    },
+    {
+      "id": "loc-mfr-enduro",
+      "name": "МФР Комиссия эндуро",
+      "category": "organizer",
+      "platform": "vk",
+      "area": "РФ / Официальный календарь",
+      "description": "Официальные регламенты, чемпионат и кубок России по эндуро под эгидой МФР.",
+      "url": "https://vk.com/mfr_enduro",
+      "tags": [
+        "МФР",
+        "Чемпионат",
+        "Регламент"
+      ]
+    },
+    {
+      "id": "loc-100enduro",
+      "name": "100% Enduro",
+      "category": "organizer",
+      "platform": "site",
+      "area": "МСК и МО / РФ",
+      "description": "Крупная серия эндуро-соревнований и тренировочных сборов.",
+      "url": "https://100enduro.ru/",
+      "tags": [
+        "Серия",
+        "Сборы",
+        "Гонки"
+      ]
+    },
+    {
+      "id": "loc-erinorodeo",
+      "name": "Ерино Родео",
+      "category": "spot",
+      "platform": "vk",
+      "area": "Новая Москва / Юг МО",
+      "description": "Популярный тренировочный спот и эндуро-стадион с тренерами, треками и клубными выездами.",
+      "url": "https://vk.com/erinorodeo",
+      "tags": [
+        "Спот",
+        "Тренировки",
+        "Новая Москва"
+      ]
+    },
+    {
+      "id": "loc-foxdrive",
+      "name": "Fox Drive — Орлово",
+      "category": "spot",
+      "platform": "site",
+      "area": "Юг МО / Орлово",
+      "description": "База проката и обучения эндуро на юге Подмосковья с маршрутами разной сложности.",
+      "url": "https://foxdrive.ru/",
+      "extraUrls": [
+        {
+          "label": "VK Fox Drive",
+          "url": "https://vk.com/foxdrive_msk"
+        },
+        {
+          "label": "Telegram-чат",
+          "url": "https://t.me/foxdrive_msk"
+        }
+      ],
+      "tags": [
+        "Прокат",
+        "Обучение",
+        "Юг МО"
+      ]
+    },
+    {
+      "id": "loc-foxdrive-tg",
+      "name": "Fox Drive Чат (Орлово)",
+      "category": "spot",
+      "platform": "telegram",
+      "area": "Юг МО / Орлово",
+      "description": "Открытый чат спота Fox Drive (500+ участников): совместные выезды и расписание каталок.",
+      "url": "https://t.me/foxdrive_msk",
+      "tags": [
+        "Чат",
+        "Спот",
+        "Юг МО"
+      ]
+    },
+    {
+      "id": "loc-prokat-domodedovo",
+      "name": "Прокат Домодедово",
+      "category": "spot",
+      "platform": "vk",
+      "area": "Юг МО / Домодедово",
+      "description": "Локальный прокат эндуро-мотоциклов и лесные маршруты в Домодедовском округе.",
+      "url": "https://vk.com/pro_kat.enduro",
+      "tags": [
+        "Прокат",
+        "Лесные треки",
+        "Домодедово"
+      ]
+    },
+    {
+      "id": "loc-crossmania",
+      "name": "Crossmania Club",
+      "category": "spot",
+      "platform": "site",
+      "area": "ЮВАО / Дзержинский",
+      "description": "Тренировочная база, прокат и песчаные карьеры в Дзержинском рядом со МКАД.",
+      "url": "https://crossmania.club/",
+      "tags": [
+        "Карьер",
+        "Прокат",
+        "Дзержинский"
+      ]
+    },
+    {
+      "id": "loc-pitbikegarage",
+      "name": "Питбайк Гараж",
+      "category": "spot",
+      "platform": "site",
+      "area": "ЮВАО / Дзержинский",
+      "description": "Прокат питбайков и эндуро в Дзержинском, маршруты для новичков и уверенных райдеров.",
+      "url": "https://pitbikegarage.ru/",
+      "tags": [
+        "Питбайки",
+        "Прокат",
+        "Дзержинский"
+      ]
+    },
+    {
+      "id": "loc-prokatenduro",
+      "name": "Мото Культура",
+      "category": "spot",
+      "platform": "site",
+      "area": "Восток и СЗ МО (Балашиха, Купавна, Зеленоград)",
+      "description": "Несколько эндуро-баз в Балашихе, Купавне и Зеленограде: прокат, экип и инструкторы.",
+      "url": "https://prokatenduro.ru/",
+      "tags": [
+        "Прокат",
+        "Балашиха",
+        "Зеленоград"
+      ]
+    },
+    {
+      "id": "loc-endurolider",
+      "name": "ЭндуроЛидер",
+      "category": "spot",
+      "platform": "site",
+      "area": "Восток МО / Балашиха",
+      "description": "Прокат и прохваты в Балашихе по лесным тропам, песку и рельефу востока МО.",
+      "url": "https://prokatenduromsk.ru/",
+      "extraUrls": [
+        {
+          "label": "Telegram ЭндуроЛидер",
+          "url": "https://t.me/ENDUROLIDER"
+        }
+      ],
+      "tags": [
+        "Прокат",
+        "Прохваты",
+        "Балашиха"
+      ]
+    },
+    {
+      "id": "loc-enduroquadro50",
+      "name": "ENDUROQUADRO50",
+      "category": "spot",
+      "platform": "vk",
+      "area": "Восток МО / Богородский округ",
+      "description": "Локальная эндуро- и квадробаза на востоке МО в Богородском округе.",
+      "url": "https://vk.com/enduroquadro50",
+      "tags": [
+        "Спот",
+        "Прокат",
+        "Богородский округ"
+      ]
+    },
+    {
+      "id": "loc-ridetour",
+      "name": "Ride Tour / СТК «СТАРТ»",
+      "category": "spot",
+      "platform": "telegram",
+      "area": "Запад МО / Тучково, Патриот",
+      "description": "Западное направление МО: тренировки, туры и треки в районе Тучково и парка Патриот.",
+      "url": "https://t.me/ridetourenduro",
+      "tags": [
+        "Спот",
+        "Треки",
+        "Запад МО"
+      ]
+    },
+    {
+      "id": "loc-motomitino",
+      "name": "MotoМитино",
+      "category": "spot",
+      "platform": "vk",
+      "area": "СЗАО / Митино",
+      "description": "Прокат и локальные эндуро-выезды на северо-западе Москвы и ближайшего Подмосковья.",
+      "url": "https://vk.com/motomitino",
+      "tags": [
+        "Прокат",
+        "СЗАО",
+        "Митино"
+      ]
+    },
+    {
+      "id": "loc-enduro-federation",
+      "name": "Эндуро Федерация",
+      "category": "spot",
+      "platform": "site",
+      "area": "МСК и МО (сеть баз)",
+      "description": "Сеть тренировочных баз и проката эндуро по разным направлениям Подмосковья.",
+      "url": "https://enduro.club/",
+      "tags": [
+        "Сеть баз",
+        "Прокат",
+        "Обучение"
+      ]
+    },
+    {
+      "id": "loc-endurent",
+      "name": "ЭндуРент",
+      "category": "spot",
+      "platform": "site",
+      "area": "МСК и МО (сеть баз)",
+      "description": "Прокат эндуро-техники и экипировки с выездами на трассы Москвы и МО.",
+      "url": "https://endurent.ru/",
+      "tags": [
+        "Сеть баз",
+        "Прокат",
+        "Экип"
+      ]
+    },
+    {
+      "id": "loc-pitbike24",
+      "name": "Питбайк 24",
+      "category": "spot",
+      "platform": "site",
+      "area": "МСК и МО (сеть баз)",
+      "description": "Прокат питбайков и эндуро на нескольких площадках Подмосковья.",
+      "url": "https://pitbike24.ru/",
+      "tags": [
+        "Питбайки",
+        "Сеть баз",
+        "Прокат"
+      ]
+    },
+    {
+      "id": "loc-prokatpit",
+      "name": "Prokatpit",
+      "category": "spot",
+      "platform": "site",
+      "area": "МСК и МО (сеть баз)",
+      "description": "Прокат эндуро и питбайков, групповые каталки и базовое обучение в МО.",
+      "url": "https://prokatpit.ru/",
+      "tags": [
+        "Прокат",
+        "Обучение",
+        "Сеть баз"
+      ]
+    }
+  ],
+  "feed": [
+    {
+      "id": "local-ec-1283",
+      "source": "enduro-club",
+      "sourceLabel": "Enduro Club",
+      "publishedAt": "2026-12-05T17:48:12Z",
+      "title": "Гонка снежный переполох в честь ДР клуба Эндуро ОпаНа (2026-12-12)",
+      "summary": "Приглашаю на «Снежный переполох» 🎄🏍️ — вместе отмечаем день рождения клуба «Эндуро ОпаНа»!📅 12 декабря. Регистрация — в 9:30.🏁 Классы и формат:Хобби. Тайм-бар: 2 ч 30 мин. Максимум — 3 круга.Лайт. Тайм-бар: 1 ч 30 мин. Максимум — 2 круга.Питбайки. Максимум — 3 круга по 7 км.🛣 Трасса: кантрикросс…",
+      "url": "https://enduro-club.ru/1283",
+      "area": "г.Егорьевск д.Кукшево",
+      "image": "./assets/live-races/ec-1283-b017cde4a2.webp"
+    },
+    {
+      "id": "tg-vseenduro-4678",
+      "source": "vseenduro",
+      "sourceLabel": "@vseenduro",
+      "publishedAt": "2026-12-04T16:43:50Z",
+      "title": "Назад дороги нет ! Пора возвращаться",
+      "summary": "Назад дороги нет ! Пора возвращаться",
+      "url": "https://t.me/vseenduro/4678",
+      "area": "Москва и МО",
+      "image": "./assets/live-races/tg-vseenduro-4678-c3ace6f772.jpg"
+    },
+    {
+      "id": "tg-vseenduro-4677",
+      "source": "vseenduro",
+      "sourceLabel": "@vseenduro",
+      "publishedAt": "2026-12-04T07:14:24Z",
+      "title": "Навыки мотокросса вредны в эндуро !",
+      "summary": "Согласны ? Продолжаем рубрику вопрос тренеру . Владислав Лужин @luzhinvl , тренер Ерино родео из новой Москвы .",
+      "url": "https://t.me/vseenduro/4677",
+      "area": "Новая Москва / МО",
+      "image": "./assets/live-races/tg-vseenduro-4677-0d4d7c8f58.jpg"
+    },
+    {
+      "id": "tg-vseenduro-4675",
+      "source": "vseenduro",
+      "sourceLabel": "@vseenduro",
+      "publishedAt": "2026-12-02T14:19:56Z",
+      "title": "Как обещал , фильм 🍿 о поездке в Краснодарский край , Небуг .",
+      "summary": "Открыл для себя новую эндуро локацию , Небуг ! 👍🏻 Тур Ерино родео - это живописные треки , рекордное количество гидов , команда , гонка на действующих хард эндуро треках и результаты в приложении Еnduro.Family.",
+      "url": "https://t.me/vseenduro/4675",
+      "area": "Новая Москва / МО",
+      "image": "./assets/live-races/tg-vseenduro-4675-9eb867d526.jpg"
+    },
+    {
+      "id": "tg-vseenduro-4674",
+      "source": "vseenduro",
+      "sourceLabel": "@vseenduro",
+      "publishedAt": "2026-12-02T11:37:46Z",
+      "title": "Эндуристы так не умеют ;)?",
+      "summary": "Эндуристы так не умеют ;)?",
+      "url": "https://t.me/vseenduro/4674",
+      "area": "Москва и МО",
+      "image": "./assets/live-races/tg-vseenduro-4674-8d3a63af31.jpg"
+    },
+    {
+      "id": "tg-vseenduro-4673",
+      "source": "vseenduro",
+      "sourceLabel": "@vseenduro",
+      "publishedAt": "2026-12-02T07:30:29Z",
+      "title": "Вчера смотрел обзоры 250 KTM",
+      "summary": "Вчера смотрел обзоры 250 KTM",
+      "url": "https://t.me/vseenduro/4673",
+      "area": "Москва и МО",
+      "image": "./assets/live-races/tg-vseenduro-4673-e2a928a651.jpg"
+    },
+    {
+      "id": "tg-vseenduro-4672",
+      "source": "vseenduro",
+      "sourceLabel": "@vseenduro",
+      "publishedAt": "2026-11-28T18:30:54Z",
+      "title": "Рецепт езды по снегу :",
+      "summary": "- Петрошина ( если нет , летняя тоже пойдёт 🤣 ) - Варежки на руль - Стельки грелки в мотоботы - Термо белье зимние - Друзья и хорошее настроение ☺️ Всем рекомендую , не унывать - газовать !",
+      "url": "https://t.me/vseenduro/4672",
+      "area": "Москва и МО",
+      "image": "./assets/live-races/tg-vseenduro-4672-13cc997b16.jpg"
+    },
+    {
+      "id": "tg-vseenduro-4669",
+      "source": "vseenduro",
+      "sourceLabel": "@vseenduro",
+      "publishedAt": "2026-11-26T17:53:02Z",
+      "title": "Скоро ! Противостояние двух философий мирового эндуро.",
+      "summary": "Скоро ! Противостояние двух философий мирового эндуро.",
+      "url": "https://t.me/vseenduro/4669",
+      "area": "Москва и МО",
+      "image": "./assets/live-races/tg-vseenduro-4669-576682da5e.jpg"
+    },
+    {
+      "id": "tg-vseenduro-4668",
+      "source": "vseenduro",
+      "sourceLabel": "@vseenduro",
+      "publishedAt": "2026-11-26T13:06:25Z",
+      "title": "Тренер Ерино Родео и технологии .",
+      "summary": "Приложение Enduro Family это : Запись трека в фоне. Автопауза и раздельные таймеры. Интеграция с часами. В ыезд в один тап. Учёт любой техники- Квадр, снегоход . Расчёт моточасов из поездок - рассчитает по треку .…",
+      "url": "https://t.me/vseenduro/4668",
+      "area": "Новая Москва / МО",
+      "image": "./assets/live-races/tg-vseenduro-4668-0879ef9b48.jpg"
+    },
+    {
+      "id": "tg-vseenduro-4667",
+      "source": "vseenduro",
+      "sourceLabel": "@vseenduro",
+      "publishedAt": "2026-11-24T12:43:31Z",
+      "title": "Ура 🎉 скоро зимний Кантри-кросс в Красных Крыльях .",
+      "summary": "\"Если твой эндуро мот стоит зимой на храненение до весны , продай мот и экип не мучай не себя не технику \" 🫣 😆 Настоящий эндуро Мэн - не закрывает сезон ! 💪🏻 Когда то моё знакомство с эндуро мотоциклами началось именно…",
+      "url": "https://t.me/vseenduro/4667",
+      "area": "Москва и МО",
+      "image": "./assets/live-races/tg-vseenduro-4667-b6a6ca6c32.jpg"
+    },
+    {
+      "id": "tg-vseenduro-4666",
+      "source": "vseenduro",
+      "sourceLabel": "@vseenduro",
+      "publishedAt": "2026-11-23T08:13:01Z",
+      "title": "🔥 KTM 250 SX-F FACTORY EDITION 2027 — ПОХОЖЕ, Я НАШЁЛ ЗАМЕНУ СВОЕЙ YAMAHA 250!",
+      "summary": "KTM представила новую 250 SX-F Factory Edition 2027. И это не очередной рестайлинг с наклейками Red Bull, а серьёзно переработанный мотоцикл с новым двигателем, рамой и подвеской. Самое интересное — KTM заявляет о…",
+      "url": "https://t.me/vseenduro/4666",
+      "area": "Москва и МО",
+      "image": "./assets/live-races/tg-vseenduro-4666-038e1c44d5.jpg"
+    },
+    {
+      "id": "tg-vseenduro-4665",
+      "source": "vseenduro",
+      "sourceLabel": "@vseenduro",
+      "publishedAt": "2026-11-22T11:07:48Z",
+      "title": "🔥 KTM И WP ГОТОВЯТ РЕВОЛЮЦИЮ В ЭНДУРО!",
+      "summary": "На выставке EICMA представили новую электронную подвеску для внедорожных мотоциклов, которая самостоятельно регулирует сжатие и отбой прямо во время езды. ⚡️ Что умеет система? ▪️ Адаптируется к прыжкам, корням, камням…",
+      "url": "https://t.me/vseenduro/4665",
+      "area": "Москва и МО",
+      "image": "./assets/live-races/tg-vseenduro-4665-59e2cb06c3.jpg"
+    },
+    {
+      "id": "tg-vseenduro-4664",
+      "source": "vseenduro",
+      "sourceLabel": "@vseenduro",
+      "publishedAt": "2026-11-22T09:32:39Z",
+      "title": "Хард эндуро гонка под названием",
+      "summary": "Эндуро лабиринт, в Ярославской области полностью отвечает своему названию , был и ХАРД и ЛАБИРИНТ . Организаторы постарались от души ! 🙏🏻 Хард в классе золото - Очень удивил ! 😳 Уровень препятствий подъемов СТЕНОК…",
+      "url": "https://t.me/vseenduro/4664",
+      "area": "Москва и МО",
+      "image": "./assets/live-races/tg-vseenduro-4664-121dfc362b.jpg"
+    },
+    {
+      "id": "local-ec-1275",
+      "source": "enduro-club",
+      "sourceLabel": "Enduro Club",
+      "publishedAt": "2026-11-21T09:00:00Z",
+      "title": "Карп, Лосось, Два Колеса (2026-11-21)",
+      "summary": "🚨 Внимание!!! 21.11. В Павловском Посаде намечается самая последняя гонка этого сезона \"Карп, Лосось, Два Колеса\" Что вас ждет: Локация: Карпятник Классы: питбайк до 14, питбайк 14+, воздушка, водянка Круг: 5–8 километров Длительность заезда: 60-90 минут Взнос: 700-1000р, за эти деньги Вы легально…",
+      "url": "https://enduro-club.ru/1275",
+      "area": "Павловский Посад",
+      "image": "./assets/live-races/ec-1275-523b79ac72.webp"
+    }
+  ]
+}

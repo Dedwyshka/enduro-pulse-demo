@@ -2732,6 +2732,18 @@ window.ENDURO_DATA = {
       {
         "id": "boot_parts",
         "label": "Комплектующие для мотобот"
+      },
+      {
+        "id": "wading_boots",
+        "label": "Забродные ботинки"
+      },
+      {
+        "id": "casual",
+        "label": "Повседневная одежда"
+      },
+      {
+        "id": "vests",
+        "label": "Мотожилеты"
       }
     ],
     "parts": [
@@ -2778,6 +2790,18 @@ window.ENDURO_DATA = {
       {
         "id": "fasteners",
         "label": "Крепёж"
+      },
+      {
+        "id": "air_intake",
+        "label": "Впуск и воздушный короб"
+      },
+      {
+        "id": "final_drive",
+        "label": "Карданная передача"
+      },
+      {
+        "id": "seats",
+        "label": "Сиденья и чехлы"
       }
     ],
     "consumables": [
@@ -2842,6 +2866,26 @@ window.ENDURO_DATA = {
       {
         "id": "locks",
         "label": "Замки и противоугонные тросы"
+      },
+      {
+        "id": "fuel_cans",
+        "label": "Канистры и крепления"
+      },
+      {
+        "id": "racks",
+        "label": "Багажники и крепления для кофров"
+      },
+      {
+        "id": "action_cameras",
+        "label": "Экшн-камеры"
+      },
+      {
+        "id": "training",
+        "label": "Видеокурсы и учебные материалы"
+      },
+      {
+        "id": "transport",
+        "label": "Хранение и перевозка"
       }
     ],
     "bike_protection": [
@@ -2866,12 +2910,20 @@ window.ENDURO_DATA = {
       {
         "id": "lubricants",
         "label": "Смазки"
+      },
+      {
+        "id": "fuel_additives",
+        "label": "Топливные присадки"
       }
     ],
     "drivetrain": [
       {
         "id": "sprockets",
         "label": "Звёзды"
+      },
+      {
+        "id": "chains",
+        "label": "Цепи"
       }
     ],
     "tires": [

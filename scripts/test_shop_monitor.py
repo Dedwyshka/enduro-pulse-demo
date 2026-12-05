@@ -103,6 +103,26 @@ class ShopMonitorTest(unittest.TestCase):
             "https://shop.example/images/front.png", "https://shop.example/images/side.webp",
         ])
 
+    def test_gallery_rejects_known_merchant_placeholders(self):
+        urls = [
+            "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg",
+            "https://motorrika.ru/image/cache/placeholder-84x84.png",
+            "https://motorrika.ru/image/cache/catalog/LogoMotorrika_main-300x300.png",
+            "https://atvarmor.ru/wp-content/uploads/woocommerce-placeholder-600x600.png",
+            "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png",
+            "https://bikeland.ru/upload/iblock/2b9/folder/logo_arctic_cat.png",
+            "https://bikeland.ru/upload/iblock/a41/folder/acerbis_logo.PNG",
+            "https://bikeland.ru/upload/iblock/e40/folder/Kage_Logo.png",
+            "https://bikeland.ru/upload/iblock/260/folder/hyosung_logo.png",
+            "https://bikeland.ru/upload/iblock/321/PROGRIP.png",
+            "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png",
+            "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg",
+        ]
+        baseline = {"products": [{"id": "boot", "images": [URL + "/front.jpg"], "variants": []}]}
+        previous = {"products": [{"id": "boot", "images": urls, "variants": []}]}
+        refresh(baseline, previous, datetime.fromisoformat(NOW))
+        self.assertEqual(baseline["products"][0]["images"], [URL + "/front.jpg"])
+
     def test_gallery_retains_ride100mx_extensionless_image(self):
         image = "https://ride100mx.ru/upload/iblock/1c1/photo/tmp." + "a" * 32
         url = "https://ride100mx.ru/product/lens"

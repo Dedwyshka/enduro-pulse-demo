@@ -38,6 +38,18 @@ GALLERY_FIELDS = {
     "rollingmoto.ru": {"product-detail-gallery"},
 }
 IMAGE_TYPES = re.compile(r"\.(avif|gif|jpe?g|png|webp)$", re.I)
+NON_PRODUCT_BASENAME = re.compile(
+    r"^(?:no[-_ ]?(?:image|photo)(?:[-_].*)?|(?:woocommerce[-_])?placeholder(?:[-_].*)?|ogimage(?:[-_].*)?)\.",
+    re.I,
+)
+BIKELAND_BRAND_IMAGES = {
+    "alpinestars.png", "acerbis_logo.png", "logo_arctic_cat.png", "kage_logo.png", "hyosung_logo.png",
+    "ebc.png", "progrip.png", "ngk.png", "ls2.png", "bike_lift.png", "mcp.png", "athena.png", "pirelli.png",
+}
+MERCHANT_GENERIC_IMAGES = {
+    "daysen.ru": {"l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"},
+    "moto-hobby.ru": {"richagi_motocross.jpg"},
+}
 VOID_TAGS = set("area base br col embed hr img input link meta param source track wbr".split())
 
 
@@ -173,12 +185,22 @@ def image_path(value):
     if address.scheme not in ("", "https"):
         return False
     path = address.path.lower()
+    filename = path.rsplit("/", 1)[-1]
+    host = (address.hostname or "").removeprefix("www.")
+    if NON_PRODUCT_BASENAME.match(filename):
+        return False
+    if host == "bikeland.ru" and filename in BIKELAND_BRAND_IMAGES:
+        return False
+    if host == "motorrika.ru" and filename.startswith("logomotorrika_"):
+        return False
+    if filename in MERCHANT_GENERIC_IMAGES.get(host, ()):
+        return False
     extensionless_catalog_photo = (
         address.hostname in (None, "ride100mx.ru", "www.ride100mx.ru")
         and re.fullmatch(r"/upload/iblock/[^/]+/[^/]+/tmp\.[0-9a-f]{32}", path)
     )
     return bool(IMAGE_TYPES.search(path) or extensionless_catalog_photo) and not re.search(
-        r"/(?:resize_cache|thumbs?|placeholders?)/|(?:[-_/]ogimage|placeholder|no[-_]?image)\.",
+        r"/(?:resize_cache|thumbs?|placeholders?)/|[-_]ogimage\.",
         path,
     )
 
