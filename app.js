@@ -2165,7 +2165,7 @@
     { name: "Enduro.de", rss: "https://www.enduro.de/feed/", slug: "endurode", category: "tournaments", label: "Турниры", postLookup: "include", language: "de" },
     { name: "ADV Pulse", rss: "https://www.advpulse.com/category/adv-news/feed/", slug: "advpulse", category: "adv_tour", label: "Турэндуро", postLookup: "slug", language: "en" },
     {
-      name: "Мотосалон №1", rss: "https://news.msn1.ru/rss.xml", slug: "newsmsn1ru", category: "ru_scene", label: "РФ-сцена", language: "ru",
+      name: "Мотосалон №1", rss: "https://news.msn1.ru/rss.xml", slug: "1", category: "ru_scene", label: "РФ-сцена", language: "ru",
       topic: /эндуро|мотокросс|суперкросс|supercross|motocross|\benduro\b|(?<![\p{L}\p{N}_])дакк?ар(?:а|у|ом|е)?(?![\p{L}\p{N}_])/iu
     }
   ];
