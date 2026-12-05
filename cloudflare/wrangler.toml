@@ -1,0 +1,15 @@
+name = "enduro-pulse-news-watchdog"
+main = "news-watchdog.mjs"
+compatibility_date = "2026-12-05"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+NEWS_FEED_URL = "https://dedwyshka.github.io/enduro-pulse-demo/assets/live-news.json"
+GITHUB_REPOSITORY = "Dedwyshka/enduro-pulse-demo"
+
+[observability]
+enabled = true

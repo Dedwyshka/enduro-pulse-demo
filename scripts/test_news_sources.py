@@ -1,12 +1,39 @@
 import io
 import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import server
 
 
 class NewsSourcesTest(unittest.TestCase):
+    def test_published_feed_records_success_when_there_are_no_new_articles(self):
+        previous = {"id": "existing", "title": "Сохранённая новость", "publishedIso": "2026-12-05T12:52:17Z"}
+        with TemporaryDirectory() as folder, \
+                patch.object(server, "_read_previous_news", return_value=[previous]), \
+                patch.object(server, "_load_enduro21", return_value=[]), \
+                patch.object(server, "_parse_publisher_posts", return_value=[]), \
+                patch.object(server, "_parse_rss_raw_entries", return_value=[]), \
+                patch.dict(server.os.environ, {"GITHUB_RUN_ID": "12345"}):
+            output = Path(folder) / "live-news.json"
+            server.export_news(output, "https://example.test/live-news.json")
+            snapshot = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(snapshot["items"], [previous])
+        self.assertEqual(snapshot["buildRunId"], "12345")
+        self.assertIn("checkedAt", snapshot)
+
+    def test_total_source_failure_does_not_publish_a_fresh_snapshot(self):
+        previous = {"id": "existing", "title": "Сохранённая новость", "publishedIso": "2026-12-05T12:52:17Z"}
+        with TemporaryDirectory() as folder, \
+                patch.object(server, "_read_previous_news", return_value=[previous]), \
+                patch.object(server.urllib.request, "urlopen", side_effect=OSError("Нет связи")):
+            output = Path(folder) / "live-news.json"
+            with self.assertRaises(SystemExit):
+                server.export_news(output, "https://example.test/live-news.json")
+            self.assertFalse(output.exists())
+
     def test_russian_rss_accepts_inflected_dakar_but_rejects_motogp(self):
         feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Мотосалон №1")
         kove_url = "https://news.msn1.ru/kove-350-rally-mototsikl-dlya-dakkara-na-kazhdyy-den-3079/"

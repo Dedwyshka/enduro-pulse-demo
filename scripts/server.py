@@ -662,7 +662,7 @@ def _build_localized_news_item(raw: dict) -> dict | None:
     }
 
 
-def fetch_live_news(force: bool = False, *, skip_ids: set[str] | None = None) -> list[dict]:
+def fetch_live_news(force: bool = False, *, skip_ids: set[str] | None = None, require_source: bool = False) -> list[dict]:
     now = time.monotonic()
     with _LIVE_NEWS_LOCK:
         if not force and _LIVE_NEWS_CACHE["items"] and (now - _LIVE_NEWS_CACHE["ts"]) < LIVE_NEWS_CACHE_TTL_SEC:
@@ -695,11 +695,17 @@ def fetch_live_news(force: bool = False, *, skip_ids: set[str] | None = None) ->
             return items
         except Exception as error:
             print(f"RSS {feed_tuple[0]}: {error}", file=sys.stderr, flush=True)
-            return []
+            return None
 
+    source_reached = False
     with ThreadPoolExecutor(max_workers=len(LIVE_NEWS_FEEDS)) as feed_pool:
         for batch in feed_pool.map(_load_feed, LIVE_NEWS_FEEDS):
+            if batch is None:
+                continue
+            source_reached = True
             raw_entries.extend(item for item in batch if not skip_ids or item["id"] not in skip_ids)
+    if require_source and not source_reached:
+        raise SystemExit("Все источники новостей недоступны. Публикация пропущена.")
 
     collected: list[dict] = []
     seen_titles: set[str] = set()
@@ -752,7 +758,8 @@ def _copy_previous_cover(previous_feed: str, image_dir: Path, image: str) -> Non
 
 def export_news(output: Path, previous_feed: str | None = None) -> None:
     previous = _read_previous_news(previous_feed) if previous_feed else []
-    items = [dict(item) for item in fetch_live_news(skip_ids={item["id"] for item in previous})]
+    items = [dict(item) for item in fetch_live_news(force=True, skip_ids={item["id"] for item in previous}, require_source=True)]
+    checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     if not items and not previous:
         raise SystemExit("Не удалось собрать новости на русском. Публикация пропущена.")
 
@@ -792,7 +799,8 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             for result in pool.map(lambda image: _copy_previous_cover(previous_feed, image_dir, image), covers):
                 pass
 
-    output.write_text(json.dumps({"items": items}, ensure_ascii=False), encoding="utf-8")
+    snapshot = {"checkedAt": checked_at, "buildRunId": os.environ.get("GITHUB_RUN_ID"), "items": items}
+    output.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
     print(f"Опубликовано новостей: {len(items)}", flush=True)
 
 
