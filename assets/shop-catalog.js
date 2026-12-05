@@ -4820,7 +4820,10 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://i.ebayimg.com/images/g/dUYAAOSwuh9oAsvl/s-l1600.webp",
+        "https://i.ebayimg.com/images/g/6rcAAOSwVQZoAsvh/s-l1600.webp"
+      ],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -11969,7 +11972,9 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://www.raymoto.ru/images/uploads/old-4355-0.jpg"
+      ],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -14637,7 +14642,9 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://images.cmsnl.com/img/products/gear-sprocket-wheel_big2XJ2544020-01_5bcd.jpg"
+      ],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -14798,7 +14805,10 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://i.ebayimg.com/images/g/3uwAAOSwiDtlcNbn/s-l1600.jpg",
+        "https://i.ebayimg.com/images/g/8-sAAOSwo9plcNbn/s-l1600.webp"
+      ],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -14961,7 +14971,10 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://i.ebayimg.com/images/g/8F0AAeSwnSNqD1cQ/s-l1600.webp",
+        "https://i.ebayimg.com/images/g/3xIAAeSwpB1qD1cQ/s-l1600.webp"
+      ],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -14993,7 +15006,10 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://images.cmsnl.com/img/products/cam-driven_big22U1752701-01_00fb.jpg",
+        "https://images.cmsnl.com/img/products/cam-driven_big22U1752701-02_7548.jpg"
+      ],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -15025,7 +15041,9 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://i.ebayimg.com/images/g/FykAAOSwrzFj2Glq/s-l1600.jpg"
+      ],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -15280,7 +15298,9 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://cdn11.bigcommerce.com/s-ty725isoc1/images/stencil/1280x1280/products/36739/203986/20220331_155239__60266.1649025227.jpg?c=2"
+      ],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -15376,7 +15396,10 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://i.ebayimg.com/images/g/jcwAAOSwjVVV0XaW/s-l1600.webp",
+        "https://i.ebayimg.com/images/g/7QYAAOSwT6pV0XaV/s-l1600.jpg"
+      ],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -21652,7 +21675,9 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "accessories",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://skybike.ua/wa-data/public/shop/products/69/54/5469/images/7310/7310.970.jpg"
+      ],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -22155,7 +22180,9 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "parts",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://quadziorek.pl/29310-large_default/p6606-rolgaz-tuba-pitbike-kayo-mrf-20-60-004-602012-0001.jpg"
+      ],
       "variants": [
         {
           "label": "Как на странице магазина",
@@ -22482,7 +22509,9 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "helmets",
       "rating": 0,
       "reviewsCount": 0,
-      "images": [],
+      "images": [
+        "https://azimut59.ru/images/SHLEMI/SC_18_Kayo_1.png"
+      ],
       "variants": [
         {
           "label": "Как на странице магазина",
