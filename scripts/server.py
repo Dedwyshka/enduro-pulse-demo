@@ -37,7 +37,7 @@ LIVE_NEWS_FEEDS = (
     ("Dirt Bike Magazine", "https://dirtbikemagazine.com/feed/", "new_bikes", "Новые байки"),
     ("Enduro.de", "https://www.enduro.de/feed/", "tournaments", "Турниры"),
     ("Мотосалон №1", "https://news.msn1.ru/rss.xml", "ru_scene", "РФ-сцена",
-     r"эндуро|мотокросс|суперкросс|supercross|motocross|\benduro\b|\bдакар\b"),
+     r"эндуро|мотокросс|суперкросс|supercross|motocross|\benduro\b|\bдакк?ар(?:а|у|ом|е)?\b"),
 )
 RSS_BRIDGE_FEEDS = {"https://www.advpulse.com/category/adv-news/feed/", "https://www.enduro.de/feed/"}
 PUBLISHER_POSTS = {

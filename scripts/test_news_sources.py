@@ -7,6 +7,23 @@ import server
 
 
 class NewsSourcesTest(unittest.TestCase):
+    def test_russian_rss_accepts_inflected_dakar_but_rejects_motogp(self):
+        feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Мотосалон №1")
+        kove_url = "https://news.msn1.ru/kove-350-rally-mototsikl-dlya-dakkara-na-kazhdyy-den-3079/"
+        rss = f"""<rss><channel>
+          <item><title>Финал MotoGP в Валенсии</title></item>
+          <item><title>KOVE 350 RALLY: мотоцикл для Даккара на каждый день?</title>
+            <link>{kove_url}</link><pubDate>Sat, 05 Dec 2026 12:52:17 +0000</pubDate>
+          </item>
+          <item><title>KOVE 350 RALLY: мотоцикл для Дакара на каждый день?</title>
+            <link>{kove_url}?variant=single-k</link>
+          </item>
+        </channel></rss>"""
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(rss.encode())):
+            results = server._parse_rss_raw_entries(*feed)
+        self.assertEqual([item["link"] for item in results], [kove_url, kove_url + "?variant=single-k"])
+        self.assertEqual(server._parse_pub_date(results[0]["pub_raw"])[0], "2026-12-05T12:52:17Z")
+
     def test_enduro21_reads_latest_cards_and_ignores_other_sections(self):
         card = '''
           <div class="group flex">

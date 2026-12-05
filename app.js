@@ -2159,10 +2159,15 @@
 
 
   let initialPublishedNewsPending = Boolean(publishedNewsFeed);
+  let nextPagesNewsCheckAt = 0;
   const publishedNewsCacheKey = "enduro-pulse-published-news-v1";
   const pagesNewsSources = [
     { name: "Enduro.de", rss: "https://www.enduro.de/feed/", slug: "endurode", category: "tournaments", label: "Турниры", postLookup: "include", language: "de" },
-    { name: "ADV Pulse", rss: "https://www.advpulse.com/category/adv-news/feed/", slug: "advpulse", category: "adv_tour", label: "Турэндуро", postLookup: "slug", language: "en" }
+    { name: "ADV Pulse", rss: "https://www.advpulse.com/category/adv-news/feed/", slug: "advpulse", category: "adv_tour", label: "Турэндуро", postLookup: "slug", language: "en" },
+    {
+      name: "Мотосалон №1", rss: "https://news.msn1.ru/rss.xml", slug: "newsmsn1ru", category: "ru_scene", label: "РФ-сцена", language: "ru",
+      topic: /эндуро|мотокросс|суперкросс|supercross|motocross|\benduro\b|(?<![\p{L}\p{N}_])дакк?ар(?:а|у|ом|е)?(?![\p{L}\p{N}_])/iu
+    }
   ];
 
   function feedText(html) {
@@ -2281,6 +2286,15 @@
   }
 
   async function fetchPublisherItems(source) {
+    async function fetchRssItems() {
+      const endpoint = new URL("https://api.rss2json.com/v1/api.json");
+      endpoint.searchParams.set("rss_url", source.rss);
+      const feed = await getNewsJson(endpoint);
+      if (feed.status !== "ok" || !Array.isArray(feed.items)) throw new Error("RSS unavailable");
+      return feed.items.filter((item) => !source.topic || source.topic.test(feedText(`${item.title || ""} ${item.content || item.description || ""}`))).slice(0, 5);
+    }
+
+    if (!source.postLookup) return fetchRssItems();
     const direct = publisherApi(source, "posts");
     direct.searchParams.set("per_page", "8");
     direct.searchParams.set("_fields", "date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url");
@@ -2296,11 +2310,7 @@
         thumbnail: post.yoast_head_json?.og_image?.[0]?.url || post.jetpack_featured_media_url
       }));
     } catch (_) {
-      const endpoint = new URL("https://api.rss2json.com/v1/api.json");
-      endpoint.searchParams.set("rss_url", source.rss);
-      const feed = await getNewsJson(endpoint);
-      if (feed.status !== "ok" || !Array.isArray(feed.items)) throw new Error("RSS unavailable");
-      return feed.items.slice(0, 5);
+      return fetchRssItems();
     }
   }
 
@@ -2314,8 +2324,9 @@
       const known = knownByUrl.get(link);
       return link && (!known || !getEntityImages(known).length);
     });
-    const coversRequest = fetchPublisherCovers(source, entries.filter(({ image }) => !image).map(({ link }) => link))
-      .catch(() => new Map());
+    const coversRequest = source.postLookup
+      ? fetchPublisherCovers(source, entries.filter(({ image }) => !image).map(({ link }) => link)).catch(() => new Map())
+      : Promise.resolve(new Map());
     const items = await Promise.allSettled(entries.map(async ({ item, link, image }) => {
       const known = knownByUrl.get(link);
       if (known) {
@@ -2330,10 +2341,11 @@
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(item.link));
       const key = Array.from(new Uint8Array(digest).slice(0, 10), (byte) => byte.toString(16).padStart(2, "0")).join("");
       const id = "live_" + source.slug + "_" + key;
-      const title = glossary.titleOverrides[id] || await translateFeedText(prepareMotoTranslation(rawTitle.slice(0, 260), rawTitle, glossary), source.language);
+      const originalRussian = source.language === "ru";
+      const title = glossary.titleOverrides[id] || (originalRussian ? rawTitle : await translateFeedText(prepareMotoTranslation(rawTitle.slice(0, 260), rawTitle, glossary), source.language));
       if (!CYRILLIC_RE.test(title)) throw new Error("Russian translation unavailable");
-      const description = prepareMotoTranslation(feedText(item.description).slice(0, 300), rawTitle, glossary);
-      const summary = await translateFeedText(description, source.language).catch(() => "");
+      const description = feedText(item.description).slice(0, 300);
+      const summary = originalRussian ? description : await translateFeedText(prepareMotoTranslation(description, rawTitle, glossary), source.language).catch(() => "");
       const cover = image || (await coversRequest).get(link);
       return {
         id,
@@ -2425,7 +2437,8 @@
       }
     }
 
-    if (publishedNewsFeed && (manual || initialLoad)) {
+    if (publishedNewsFeed && (manual || initialLoad || (!document.hidden && Date.now() >= nextPagesNewsCheckAt))) {
+      nextPagesNewsCheckAt = Date.now() + 20 * 60 * 1000;
       const results = await Promise.allSettled(pagesNewsSources.map((source) => fetchPagesNews(source, existingByUrl)));
       for (const result of results) {
         if (result.status === "rejected") {
