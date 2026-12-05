@@ -19634,9 +19634,9 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://pitbikemarket.ru/uploads/product/image/19450/big_0017046_318_01-500x500.jpg",
-        "https://simferopol.pitland.ru/upload/iblock/257/ynhvrvklr6ksn36wsmat4492oqxd3xtr.jpg",
-        "https://simferopol.pitland.ru/upload/iblock/567/8e3fasxx22ns1r8aqvrttajfrtq7w61a.jpg",
-        "https://simferopol.pitland.ru/upload/iblock/12a/6h51r22f1p4bifb76ti8l8me3pbd997u.jpg"
+        "https://rough-and-road.co.jp/img/ac-17046_2.jpg",
+        "https://moto365.ru/s3/2bde7dc604ed140ecf1896f6e8348d66-1773941438.73.jpg",
+        "https://moto365.ru/s3/48140f6c3724eab251cecd9183493a76-1773941438.5479.jpg"
       ],
       "variants": [
         {
@@ -19659,7 +19659,10 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikemarket.ru/uploads/productphoto/image/285656/big_0017046_318_02-500x500.jpg",
         "https://pitbikemarket.ru/uploads/productphoto/image/285657/big_0017046_318_03-500x500.jpg",
-        "https://pitbikemarket.ru/uploads/productphoto/image/285659/big_0017046_318_04-500x500.jpg"
+        "https://pitbikemarket.ru/uploads/productphoto/image/285659/big_0017046_318_04-500x500.jpg",
+        "https://simferopol.pitland.ru/upload/iblock/257/ynhvrvklr6ksn36wsmat4492oqxd3xtr.jpg",
+        "https://simferopol.pitland.ru/upload/iblock/567/8e3fasxx22ns1r8aqvrttajfrtq7w61a.jpg",
+        "https://simferopol.pitland.ru/upload/iblock/12a/6h51r22f1p4bifb76ti8l8me3pbd997u.jpg"
       ]
     },
     {
