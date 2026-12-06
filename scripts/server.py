@@ -41,7 +41,14 @@ LIVE_NEWS_FEEDS = (
     ("Zona Enduro", "https://zonaenduro.ro/feed/", "tournaments", "Турниры",
      r"superenduro|hard\s*enduro|extreme\s*enduro|endurogp|isde|rally|dakar|\benduro\b"),
     ("Мотосалон №1", "https://news.msn1.ru/rss.xml", "ru_scene", "РФ-сцена",
-     r"эндуро|мотокросс|суперкросс|supercross|motocross|\benduro\b|\bдакк?ар(?:а|у|ом|е)?\b"),
+     r"эндуро|турэндуро|хард[\s-]?эндуро|суперэндуро|мотокросс|суперкросс|кросс-?кантри|ралли-?рейд|внедорожн\w*\s+мотоцикл|supercross|motocross|\benduro\b|\bдакк?ар(?:а|у|ом|е)?\b"),
+    ("Hard-Enduro.ru", "https://hard-enduro.ru/feed/", "ru_scene", "РФ-сцена"),
+    ("All-Moto-MX", "https://all-moto-mx.ru/news/", "ru_scene", "РФ-сцена"),
+    ("Мотогонки.РУ", "https://motogonki.ru/mx/", "ru_scene", "РФ-сцена"),
+    ("RGP MX", "https://admin.rgpmx.ru/items/news", "ru_scene", "РФ-сцена"),
+    ("МФР", "https://t.me/s/mfr_ru_official", "ru_scene", "РФ-сцена"),
+    ("#vsevenduro", "https://t.me/s/vseenduro", "ru_scene", "РФ-сцена"),
+    ("Sukko-Enduro", "https://t.me/s/sukko_enduro", "ru_scene", "РФ-сцена"),
 )
 RSS_BRIDGE_FEEDS = {"https://www.advpulse.com/category/adv-news/feed/", "https://www.enduro.de/feed/"}
 PUBLISHER_POSTS = {
@@ -51,7 +58,15 @@ PUBLISHER_POSTS = {
     "SuperEnduro": "https://superenduro.org/wp-json/wp/v2/posts",
     "Dirt Hub": "https://www.dirthub.co.uk/wp-json/wp/v2/posts?categories=6",
     "Zona Enduro": "https://zonaenduro.ro/wp-json/wp/v2/posts?categories=3007,11,10,5,25",
+    "Hard-Enduro.ru": "https://hard-enduro.ru/wp-json/wp/v2/posts",
 }
+TELEGRAM_NEWS_CHANNELS = {
+    "МФР": {"channel": "mfr_ru_official", "min_chars": 180, "limit": 4},
+    "#vsevenduro": {"channel": "vseenduro", "min_chars": 200, "limit": 4},
+    "Sukko-Enduro": {"channel": "sukko_enduro", "min_chars": 220, "limit": 4},
+}
+EXPORT_NEWS_LIMIT = 40
+EXPORT_MIN_RU_NEWS = 16
 LIVE_NEWS_CACHE_TTL_SEC = 600
 IMG_CACHE_TTL_SEC = 3600
 IMG_CACHE_MAX_ITEMS = 200
@@ -78,6 +93,31 @@ _CYRILLIC_RE = re.compile(r"[А-Яа-яЁё]")
 _IMG_TAG_RE = re.compile(r"<img\b[^>]*>", re.I)
 _ATTR_RE = re.compile(r'([a-zA-Z0-9_:-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\')')
 _META_TAG_RE = re.compile(r"<meta\b[^>]*>", re.I)
+_RU_ROAD_EXCLUDE_RE = re.compile(r"\b(?:motogp|wsbk|worldsbk|sbk|moto2|moto3|шкмг)\b|шоссейно-кольцев", re.I)
+_ALL_MOTO_CARD_RE = re.compile(r'<article\b[^>]*class="[^"]*news-card[^"]*"[^>]*>([\s\S]*?)</article>', re.I)
+_MOTOGONKI_CARD_RE = re.compile(
+    r'<a\s+href="(/(?:mx|offroad)/(\d{2})-(\d{2})-(\d{4})_[^"]+\.html)"[^>]*title="([^"]*)"[^>]*>'
+    r"[\s\S]{0,600}?background-image:url\('([^']+)'\)"
+    r'[\s\S]{0,1200}?<p\s+class="titlenewstext23">([\s\S]*?)</p>',
+    re.I,
+)
+_TG_AD_RE = re.compile(
+    r"#реклама|\berid\b|рекламн\w*\s+(?:информац|интеграц|пост|блок|слот)|под\s+вашу\s+реклам|"
+    r"по\s+вопросам\s+реклам|свободное\s+место[^.\n]{0,45}реклам|\bпромокод\b|\bрозыгрыш\b|"
+    r"\bпродам\b|\bfor\s+sale\b|\bскидк[аиу]\b|автограф-сесси|анонимных\s+вопросов|восстановил\s+свою\s+работу",
+    re.I,
+)
+_TG_FLUFF_RE = re.compile(
+    r"поздравля(?:ет|ем)\s+(?:всех\s+)?с\s+дн[её]м|с\s+дн[её]м\s+(?:рождения|народного\s+единства|тренера)|мама\s*[—–-]\s*это",
+    re.I,
+)
+_TG_OFFTOPIC_RE = re.compile(r"шоссейно-кольцев|мотоджимхан|спидве[йя]|мотобол|\bmotogp\b|скутер", re.I)
+_TG_OFFROAD_GUARD_RE = re.compile(r"эндуро|мотокросс|суперкросс|кантри-?кросс|ралли-?рейд|enduro|motocross", re.I)
+_TG_CTA_LINE_RE = re.compile(
+    r"подписаться|подписывайтесь|наш\s+чат|ставьте\s+реакц|ссылка\s+в\s+коммент|перейти\s+в\s+чат",
+    re.I,
+)
+_EMOJI_RE = re.compile(r"[\U00010000-\U0010ffff\u2600-\u27bf\ufe0e\ufe0f\u200d]+")
 
 _SKIP_IMG_SUBSTRINGS = (
     "1x1",
@@ -206,6 +246,14 @@ def _prepare_moto_translation(text: str, headline: str) -> str:
     return text
 
 
+def _feed_slug(feed_name: str, feed_url: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "", feed_name.lower())
+    if slug:
+        return slug
+    host = re.sub(r"[^a-z0-9]+", "", (urlsplit(feed_url).hostname or "rss").lower())
+    return host or "rss"
+
+
 def _normalize_image_url(candidate: str | None, base_url: str = "") -> str | None:
     if not candidate:
         return None
@@ -223,6 +271,8 @@ def _normalize_image_url(candidate: str | None, base_url: str = "") -> str | Non
     host = (parsed.hostname or "").lower()
     if host in ("localhost", "127.0.0.1", "0.0.0.0", "::1"):
         return None
+    if any(ord(ch) > 127 or ch.isspace() for ch in parsed.path):
+        url = parsed._replace(path=quote(parsed.path, safe="/:@!$&'()*+,;=-._~%")).geturl()
     low = url.lower()
     if any(bad in low for bad in _SKIP_IMG_SUBSTRINGS):
         return None
@@ -406,7 +456,7 @@ def _parse_rss_raw_entries(
         nodes = root.findall(".//{http://www.w3.org/2005/Atom}entry")
         is_atom = True
 
-    slug = re.sub(r"[^a-z0-9]+", "", feed_name.lower()) or (urlsplit(feed_url).hostname or "rss").replace(".", "")
+    slug = _feed_slug(feed_name, feed_url)
     raw_entries = []
     for node in nodes[:50 if topic else limit]:
         if is_atom:
@@ -640,6 +690,325 @@ def _load_enduro21(feed_name: str, feed_url: str, category: str, category_label:
     return _parse_enduro21_index(markup, feed_url, feed_name, category, category_label)
 
 
+def _parse_all_moto_mx_index(
+    markup: str,
+    url: str,
+    feed_name: str,
+    category: str,
+    category_label: str,
+    limit: int = 6,
+) -> list[dict]:
+    slug = _feed_slug(feed_name, url)
+    items: list[dict] = []
+    seen_links: set[str] = set()
+    for match in _ALL_MOTO_CARD_RE.finditer(markup or ""):
+        card = match.group(1)
+        href_match = (
+            re.search(r'<a\b[^>]*class="[^"]*news-card-cover[^"]*"[^>]*href="([^"]+)"', card, re.I)
+            or re.search(r'<h2\b[^>]*class="[^"]*news-card-title[^"]*"[^>]*>[\s\S]*?<a\b[^>]*href="([^"]+)"', card, re.I)
+        )
+        title_match = re.search(r'<h2\b[^>]*class="[^"]*news-card-title[^"]*"[^>]*>([\s\S]*?)</h2>', card, re.I)
+        date_match = re.search(r'<time\b[^>]*datetime="([^"]+)"', card, re.I)
+        if not (href_match and title_match and date_match):
+            continue
+        link = urljoin(url, html.unescape(href_match.group(1)).strip())
+        parsed_link = urlsplit(link)
+        if parsed_link.scheme != "https" or parsed_link.netloc != urlsplit(url).netloc or link in seen_links:
+            continue
+        title = _clean_html_text(title_match.group(1))
+        meta_match = re.search(r'<div\b[^>]*class="[^"]*news-card-meta[^"]*"[^>]*>([\s\S]*?)</div>', card, re.I)
+        meta_text = _clean_html_text(meta_match.group(1)) if meta_match else ""
+        if not title or _RU_ROAD_EXCLUDE_RE.search(f"{title} {meta_text}"):
+            continue
+        lead_match = re.search(r'<p\b[^>]*class="[^"]*news-card-lead[^"]*"[^>]*>([\s\S]*?)</p>', card, re.I)
+        desc = _clean_html_text(lead_match.group(1)) if lead_match else ""
+        pub_raw = date_match.group(1).strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub_raw):
+            pub_raw += "T09:00:00Z"
+        image = _extract_img_from_html(card, link)
+        seen_links.add(link)
+        key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
+        items.append({
+            "id": f"live_{slug}_{key}",
+            "feed_name": feed_name,
+            "category": category,
+            "category_label": category_label,
+            "title_raw": title,
+            "link": link,
+            "pub_raw": pub_raw,
+            "desc_text": desc,
+            "img_candidates": [image] if image else [],
+        })
+        if len(items) >= limit:
+            break
+    if not items:
+        raise ValueError("Лента All-Moto-MX пуста или изменила разметку.")
+    return items
+
+
+def _load_all_moto_mx(feed_name: str, feed_url: str, category: str, category_label: str) -> list[dict]:
+    req = urllib.request.Request(feed_url, headers={"User-Agent": BROWSER_UA})
+    with urllib.request.urlopen(req, timeout=8) as response:
+        markup = response.read(2_000_000).decode("utf-8", errors="replace")
+    return _parse_all_moto_mx_index(markup, feed_url, feed_name, category, category_label)
+
+
+def _parse_motogonki_section(
+    markup: str,
+    section_url: str,
+    feed_name: str,
+    category: str,
+    category_label: str,
+) -> list[dict]:
+    slug = _feed_slug(feed_name, section_url)
+    items: list[dict] = []
+    seen_links: set[str] = set()
+    for path, dd, mm, yyyy, raw_title, raw_img, raw_lead in _MOTOGONKI_CARD_RE.findall(markup or ""):
+        try:
+            pub_dt = datetime(int(yyyy), int(mm), int(dd), 9, 0, tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        link = urljoin(section_url, path)
+        if link in seen_links:
+            continue
+        title = _clean_html_text(raw_title)
+        if not title or _RU_ROAD_EXCLUDE_RE.search(title):
+            continue
+        thumb = _normalize_image_url(raw_img, section_url)
+        img_candidates: list[str] = []
+        if thumb:
+            full_img = _normalize_image_url(thumb.replace("/images/news/thumbs/", "/images/news/"), section_url)
+            if full_img and full_img != thumb:
+                img_candidates.append(full_img)
+            img_candidates.append(thumb)
+        seen_links.add(link)
+        key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
+        items.append({
+            "id": f"live_{slug}_{key}",
+            "feed_name": feed_name,
+            "category": category,
+            "category_label": category_label,
+            "title_raw": title,
+            "link": link,
+            "pub_raw": pub_dt.isoformat(),
+            "desc_text": _clean_html_text(raw_lead),
+            "img_candidates": img_candidates,
+        })
+    return items
+
+
+def _load_motogonki(feed_name: str, feed_url: str, category: str, category_label: str) -> list[dict]:
+    sections = ("https://motogonki.ru/mx/", "https://motogonki.ru/offroad/")
+    by_link: dict[str, dict] = {}
+    last_error: Exception | None = None
+    for section_url in sections:
+        try:
+            req = urllib.request.Request(section_url, headers={"User-Agent": BROWSER_UA})
+            with urllib.request.urlopen(req, timeout=8) as response:
+                markup = response.read(2_000_000).decode("utf-8", errors="replace")
+            for item in _parse_motogonki_section(markup, section_url, feed_name, category, category_label):
+                by_link.setdefault(item["link"], item)
+        except Exception as error:
+            last_error = error
+    if not by_link:
+        raise ValueError(f"Лента Мотогонки.РУ недоступна: {last_error}") from last_error
+    return sorted(by_link.values(), key=lambda item: item["pub_raw"], reverse=True)[:6]
+
+
+def _parse_rgpmx_payload(
+    payload: dict,
+    feed_name: str,
+    category: str,
+    category_label: str,
+    limit: int = 5,
+) -> list[dict]:
+    rows = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError("Некорректный ответ API RGP MX.")
+    slug = _feed_slug(feed_name, "https://rgpmx.ru/news")
+    items: list[dict] = []
+    for entry in rows:
+        if not isinstance(entry, dict):
+            continue
+        item_id = entry.get("id")
+        title = _clean_html_text(entry.get("title"))
+        published = (entry.get("date_created") or "").strip()
+        if item_id is None or not title or not published:
+            continue
+        link = f"https://rgpmx.ru/news/{item_id}"
+        preview = (entry.get("preview") or "").strip()
+        image = _normalize_image_url(f"https://admin.rgpmx.ru/assets/{preview}?key=news-preview") if preview else None
+        key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
+        items.append({
+            "id": f"live_{slug}_{key}",
+            "feed_name": feed_name,
+            "category": category,
+            "category_label": category_label,
+            "title_raw": title,
+            "link": link,
+            "pub_raw": published,
+            "desc_text": _clean_html_text(entry.get("description")),
+            "img_candidates": [image] if image else [],
+        })
+        if len(items) >= limit:
+            break
+    if not items:
+        raise ValueError("API RGP MX вернул пустую ленту.")
+    return items
+
+
+def _load_rgpmx(feed_name: str, feed_url: str, category: str, category_label: str) -> list[dict]:
+    endpoint = (
+        f"{feed_url}?limit=8&sort=-date_created&filter[archived][_eq]=false"
+        "&fields=id,date_created,title,preview,description"
+    )
+    req = urllib.request.Request(endpoint, headers={"User-Agent": BROWSER_UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=8) as response:
+        payload = json.load(response)
+    return _parse_rgpmx_payload(payload, feed_name, category, category_label)
+
+
+def _extract_telegram_title_and_body(raw_html: str, min_chars: int) -> tuple[str, str] | None:
+    text_with_breaks = re.sub(r"<br\s*/?>", "\n", raw_html or "", flags=re.I)
+    raw_text = html.unescape(_TAG_RE.sub("", text_with_breaks))
+    if not raw_text or _TG_AD_RE.search(raw_text) or _TG_FLUFF_RE.search(raw_text):
+        return None
+    if _TG_OFFTOPIC_RE.search(raw_text) and not _TG_OFFROAD_GUARD_RE.search(raw_text):
+        return None
+
+    clean_lines: list[str] = []
+    for line in raw_text.splitlines():
+        line = _EMOJI_RE.sub(" ", line)
+        line = _WS_RE.sub(" ", line).strip()
+        if not line:
+            continue
+        if re.fullmatch(r"https?://\S+", line, re.I):
+            continue
+        if re.fullmatch(r"(?:[#@]\S+\s*)+", line):
+            continue
+        if _TG_CTA_LINE_RE.search(line):
+            continue
+        line = re.sub(r"\s+([,.;:!?])", r"\1", line)
+        line = line.strip("•·|-–— ")
+        if line:
+            clean_lines.append(line)
+
+    if not clean_lines:
+        return None
+    full_clean = " ".join(clean_lines)
+    if len(full_clean) < min_chars or not _CYRILLIC_RE.search(full_clean):
+        return None
+
+    title_line = clean_lines[0].rstrip(":;-–— ")
+    body_start = 1
+    if (len(title_line) < 18 or (len(title_line) < 30 and title_line.endswith("?"))) and len(clean_lines) > 1:
+        sep = " " if title_line.endswith(("?", "!")) else ": "
+        title_line = f"{title_line}{sep}{clean_lines[1].rstrip(':;-–— ')}"
+        body_start = 2
+
+    title_line = re.sub(r"(?:^|\s)#[A-Za-zА-Яа-яЁё0-9_]+", "", title_line)
+    title_line = re.sub(r"@([A-Za-z0-9_]+)", r"\1", title_line)
+    title_line = _WS_RE.sub(" ", title_line).strip()
+
+    body_prefix: list[str] = []
+    if len(title_line) > 115:
+        sentence = re.search(r"^(.{28,115}?[.!?])(?:\s|$)", title_line)
+        if sentence:
+            title = sentence.group(1).strip()
+            tail = title_line[len(title):].strip()
+            if tail:
+                body_prefix.append(tail)
+        else:
+            title = title_line[:112].rsplit(" ", 1)[0].rstrip(" ,.;:!?-–—") + "…"
+            body_prefix.append(clean_lines[body_start - 1] if body_start > 1 else title_line)
+    else:
+        title = title_line
+
+    if len(title) < 12 or not _CYRILLIC_RE.search(title):
+        return None
+
+    body_lines = body_prefix + clean_lines[body_start:]
+    if not body_lines:
+        body_lines = clean_lines
+    body = " ".join(body_lines)
+    body = re.sub(r"(?:^|\s)[#@][A-Za-zА-Яа-яЁё0-9_]+", "", body)
+    body = _WS_RE.sub(" ", body).strip()
+    if len(body) < 40:
+        body = re.sub(r"(?:^|\s)[#@][A-Za-zА-Яа-яЁё0-9_]+", "", full_clean)
+        body = _WS_RE.sub(" ", body).strip()
+    return title, body
+
+
+def _parse_telegram_channel(
+    markup: str,
+    channel: str,
+    feed_name: str,
+    category: str,
+    category_label: str,
+    min_chars: int = 180,
+    limit: int = 5,
+) -> list[dict]:
+    wraps = (markup or "").split("tgme_widget_message_wrap")[1:]
+    slug = "tg" + re.sub(r"[^a-z0-9_]+", "", channel.lower())
+    items: list[dict] = []
+    seen_links: set[str] = set()
+    for wrap in reversed(wraps):
+        post_match = re.search(r'data-post="([^"]+)"', wrap)
+        dt_match = re.search(r'datetime="([^"]+)"', wrap)
+        text_match = re.search(r'class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)</div>', wrap)
+        if not (post_match and dt_match and text_match):
+            continue
+        img_match = (
+            re.search(r"tgme_widget_message_photo_wrap[^>]*background-image:url\('([^']+)'\)", wrap)
+            or re.search(r"tgme_widget_message_video_thumb[^>]*background-image:url\('([^']+)'\)", wrap)
+            or re.search(r"link_preview_image[^>]*background-image:url\('([^']+)'\)", wrap)
+        )
+        img_url = _normalize_image_url(img_match.group(1)) if img_match else None
+        if not img_url:
+            continue
+
+        extracted = _extract_telegram_title_and_body(text_match.group(1), min_chars)
+        if not extracted:
+            continue
+        title, body = extracted
+        post_ref = post_match.group(1).strip("/")
+        link = f"https://t.me/{post_ref}"
+        if link in seen_links:
+            continue
+        seen_links.add(link)
+        key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
+        items.append({
+            "id": f"live_{slug}_{key}",
+            "feed_name": feed_name,
+            "category": category,
+            "category_label": category_label,
+            "title_raw": title,
+            "link": link,
+            "pub_raw": dt_match.group(1).strip(),
+            "desc_text": body,
+            "img_candidates": [img_url],
+        })
+        if len(items) >= limit:
+            break
+    return items
+
+
+def _load_telegram_channel(feed_name: str, feed_url: str, category: str, category_label: str) -> list[dict]:
+    cfg = TELEGRAM_NEWS_CHANNELS[feed_name]
+    req = urllib.request.Request(feed_url, headers={"User-Agent": BROWSER_UA})
+    with urllib.request.urlopen(req, timeout=8) as response:
+        markup = response.read(2_000_000).decode("utf-8", errors="replace")
+    return _parse_telegram_channel(
+        markup,
+        cfg["channel"],
+        feed_name,
+        category,
+        category_label,
+        min_chars=cfg["min_chars"],
+        limit=cfg["limit"],
+    )
+
+
 def _build_localized_news_item(raw: dict) -> dict | None:
     headline = raw["title_raw"]
     language = {
@@ -681,7 +1050,7 @@ def _build_localized_news_item(raw: dict) -> dict | None:
         "title": title_ru,
         "category": raw["category"],
         "categoryLabel": raw["category_label"],
-        "region": "Мир",
+        "region": "РФ" if raw["category"] == "ru_scene" else "Мир",
         "published": published_ru,
         "publishedIso": published_iso,
         "image": proxied_img,
@@ -702,33 +1071,50 @@ def fetch_live_news(force: bool = False, *, skip_ids: set[str] | None = None, re
 
     def _load_feed(feed_tuple):
         try:
-            if feed_tuple[0] == "Enduro21":
+            feed_name = feed_tuple[0]
+            if feed_name == "Enduro21":
                 items = _load_enduro21(*feed_tuple)
                 print(f"Сайт Enduro21: {len(items)} материалов", flush=True)
                 return items
-            if feed_tuple[0] in PUBLISHER_POSTS:
+            if feed_name == "All-Moto-MX":
+                items = _load_all_moto_mx(*feed_tuple)
+                print(f"Сайт All-Moto-MX: {len(items)} материалов", flush=True)
+                return items
+            if feed_name == "Мотогонки.РУ":
+                items = _load_motogonki(*feed_tuple)
+                print(f"Сайт Мотогонки.РУ: {len(items)} материалов", flush=True)
+                return items
+            if feed_name == "RGP MX":
+                items = _load_rgpmx(*feed_tuple)
+                print(f"API RGP MX: {len(items)} материалов", flush=True)
+                return items
+            if feed_name in TELEGRAM_NEWS_CHANNELS:
+                items = _load_telegram_channel(*feed_tuple)
+                print(f"Telegram {feed_name}: {len(items)} материалов", flush=True)
+                return items
+            if feed_name in PUBLISHER_POSTS:
                 try:
                     items = _parse_publisher_posts(*feed_tuple)
-                    print(f"API {feed_tuple[0]}: {len(items)} материалов", flush=True)
+                    print(f"API {feed_name}: {len(items)} материалов", flush=True)
                     return items
                 except (OSError, ValueError) as error:
-                    print(f"API {feed_tuple[0]}: {error}", file=sys.stderr, flush=True)
+                    print(f"API {feed_name}: {error}", file=sys.stderr, flush=True)
             if feed_tuple[1] in RSS_BRIDGE_FEEDS:
                 try:
                     items = _parse_rss_bridge(*feed_tuple)
                 except (OSError, ValueError) as error:
-                    print(f"RSS {feed_tuple[0]} (JSON): {error}", file=sys.stderr, flush=True)
+                    print(f"RSS {feed_name} (JSON): {error}", file=sys.stderr, flush=True)
                     items = _parse_rss_raw_entries(*feed_tuple)
             else:
                 items = _parse_rss_raw_entries(*feed_tuple)
-            print(f"RSS {feed_tuple[0]}: {len(items)} материалов", flush=True)
+            print(f"RSS {feed_name}: {len(items)} материалов", flush=True)
             return items
         except Exception as error:
             print(f"RSS {feed_tuple[0]}: {error}", file=sys.stderr, flush=True)
             return None
 
     source_reached = False
-    with ThreadPoolExecutor(max_workers=len(LIVE_NEWS_FEEDS)) as feed_pool:
+    with ThreadPoolExecutor(max_workers=min(len(LIVE_NEWS_FEEDS), 10)) as feed_pool:
         for batch in feed_pool.map(_load_feed, LIVE_NEWS_FEEDS):
             if batch is None:
                 continue
@@ -786,6 +1172,29 @@ def _copy_previous_cover(previous_feed: str, image_dir: Path, image: str) -> Non
     asset.write_bytes(data)
 
 
+def _select_balanced_news(
+    items: list[dict],
+    limit: int = EXPORT_NEWS_LIMIT,
+    min_ru: int = EXPORT_MIN_RU_NEWS,
+) -> list[dict]:
+    ordered = sorted(items, key=lambda item: item.get("publishedIso", ""), reverse=True)
+    selected = ordered[:limit]
+    ru_in_selected = sum(1 for item in selected if item.get("category") == "ru_scene")
+    if ru_in_selected < min_ru:
+        needed = min_ru - ru_in_selected
+        extra_ru = [item for item in ordered[limit:] if item.get("category") == "ru_scene"][:needed]
+        if extra_ru:
+            to_drop = len(extra_ru)
+            kept: list[dict] = []
+            for item in reversed(selected):
+                if to_drop > 0 and item.get("category") != "ru_scene":
+                    to_drop -= 1
+                    continue
+                kept.append(item)
+            selected = sorted(kept + extra_ru, key=lambda item: item.get("publishedIso", ""), reverse=True)
+    return selected
+
+
 def export_news(output: Path, previous_feed: str | None = None) -> None:
     previous = _read_previous_news(previous_feed) if previous_feed else []
     items = [dict(item) for item in fetch_live_news(force=True, skip_ids={item["id"] for item in previous}, require_source=True)]
@@ -796,33 +1205,54 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     image_dir = output.parent / "live-news"
     extensions = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}
-    for item in items:
-        url = (parse_qs(urlsplit(item["image"]).query).get("url") or [""])[0]
-        result = fetch_proxied_image(url) if url else None
-        image = ""
-        if result:
-            data = result[1]
-            extension = extensions.get(_sniff_image_mime(data))
-            if extension:
-                digest = hashlib.sha256(data).hexdigest()[:12]
-                name = f"{item['id']}-{digest}.{extension}"
-                image_dir.mkdir(exist_ok=True)
-                (image_dir / name).write_bytes(data)
-                image = f"./assets/live-news/{name}"
-        item["image"] = image
-        item["images"] = [image] if image else []
 
-    by_id = {item["id"]: item for item in previous}
+    by_id = {item["id"]: dict(item) for item in previous}
+    seen_titles = {(item.get("title") or "").strip().lower() for item in by_id.values()}
+    seen_urls = {
+        src.get("url")
+        for item in by_id.values()
+        for src in (item.get("sources") or [])
+        if isinstance(src, dict) and src.get("url")
+    }
     for item in items:
         old = by_id.get(item["id"])
-        if old and old.get("image") and not item["image"]:
+        item_title = (item.get("title") or "").strip().lower()
+        item_urls = {
+            src.get("url")
+            for src in (item.get("sources") or [])
+            if isinstance(src, dict) and src.get("url")
+        }
+        if not old and (item_title in seen_titles or (item_urls & seen_urls)):
+            continue
+        if old and old.get("image") and not item.get("image"):
             item["image"] = old["image"]
             item["images"] = old["images"]
         by_id[item["id"]] = item
-    items = sorted(by_id.values(), key=lambda item: item["publishedIso"], reverse=True)[:40]
+        seen_titles.add(item_title)
+        seen_urls.update(item_urls)
+
+    items = _select_balanced_news(list(by_id.values()))
     for item in items:
+        raw_image = item.get("image") or ""
+        if raw_image.startswith("./api/img?"):
+            url = (parse_qs(urlsplit(raw_image).query).get("url") or [""])[0]
+            result = fetch_proxied_image(url) if url else None
+            image = ""
+            if result:
+                data = result[1]
+                extension = extensions.get(_sniff_image_mime(data))
+                if extension:
+                    digest = hashlib.sha256(data).hexdigest()[:12]
+                    name = f"{item['id']}-{digest}.{extension}"
+                    image_dir.mkdir(exist_ok=True)
+                    (image_dir / name).write_bytes(data)
+                    image = f"./assets/live-news/{name}"
+            item["image"] = image
+            item["images"] = [image] if image else []
         if item["id"] in _NEWS_TITLE_OVERRIDES:
             item["title"] = _NEWS_TITLE_OVERRIDES[item["id"]]
+        if item.get("category") == "ru_scene":
+            item["region"] = "РФ"
     if previous_feed:
         covers = {item["image"] for item in items if item.get("image")}
         with ThreadPoolExecutor(max_workers=8) as pool:

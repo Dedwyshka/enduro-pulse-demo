@@ -14,6 +14,10 @@ class NewsSourcesTest(unittest.TestCase):
         with TemporaryDirectory() as folder, \
                 patch.object(server, "_read_previous_news", return_value=[previous]), \
                 patch.object(server, "_load_enduro21", return_value=[]), \
+                patch.object(server, "_load_all_moto_mx", return_value=[]), \
+                patch.object(server, "_load_motogonki", return_value=[]), \
+                patch.object(server, "_load_rgpmx", return_value=[]), \
+                patch.object(server, "_load_telegram_channel", return_value=[]), \
                 patch.object(server, "_parse_publisher_posts", return_value=[]), \
                 patch.object(server, "_parse_rss_raw_entries", return_value=[]), \
                 patch.dict(server.os.environ, {"GITHUB_RUN_ID": "12345"}):
@@ -154,6 +158,183 @@ class NewsSourcesTest(unittest.TestCase):
         with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(rss.encode())):
             results = server._parse_rss_raw_entries(*feed)
         self.assertEqual([item["link"] for item in results], ["https://zonaenduro.ro/billy-bolt-wins-superenduro-opener/"])
+
+    def test_hard_enduro_ru_uses_wp_api_and_sets_rf_region(self):
+        feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Hard-Enduro.ru")
+        post = {
+            "link": "https://hard-enduro.ru/enduro-labirint-yaroslavl/",
+            "date_gmt": "2026-11-09T05:58:55",
+            "title": {"rendered": "«Эндуро Лабиринт» под Ярославлем"},
+            "excerpt": {"rendered": "<p>9 км леса и новый стадион для хард-эндуро.</p>"},
+            "_embedded": {
+                "wp:featuredmedia": [
+                    {"source_url": "https://hard-enduro.ru/wp-content/uploads/2026/11/cover.webp"}
+                ]
+            },
+        }
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(json.dumps([post]).encode())) as open_url:
+            results = server._parse_publisher_posts(*feed)
+        self.assertTrue(open_url.call_args.args[0].full_url.startswith("https://hard-enduro.ru/wp-json/wp/v2/posts?"))
+        self.assertRegex(results[0]["id"], r"^live_hardenduroru_[a-f0-9]{20}$")
+        with patch.object(server, "_resolve_verified_image_url", return_value="https://hard-enduro.ru/wp-content/uploads/2026/11/cover.webp"):
+            localized = server._build_localized_news_item(results[0])
+        self.assertIsNotNone(localized)
+        self.assertEqual(localized["region"], "РФ")
+        self.assertEqual(localized["category"], "ru_scene")
+
+    def test_all_moto_mx_parses_cards_and_filters_motogp(self):
+        page = '''
+          <article class="news-card">
+            <a class="news-card-cover" href="/news/fim-enduro-2027/"><img src="/assets/news/fim.webp"/></a>
+            <div class="news-card-meta"><time dateTime="2026-12-02">2 декабря</time><span>Эндуро</span></div>
+            <h2 class="news-card-title"><a href="/news/fim-enduro-2027/">FIM опубликовала регламент эндуро на 2027 год</a></h2>
+            <p class="news-card-lead">Обновлённые правила для SuperEnduro и HardEnduro.</p>
+          </article>
+          <article class="news-card">
+            <a class="news-card-cover" href="/news/motogp-portimao/"><img src="/assets/news/gp.webp"/></a>
+            <div class="news-card-meta"><time dateTime="2026-12-01">1 декабря</time><span>MotoGP</span></div>
+            <h2 class="news-card-title"><a href="/news/motogp-portimao/">Гран-при Португалии MotoGP</a></h2>
+            <p class="news-card-lead">Шоссейно-кольцевая гонка.</p>
+          </article>'''
+        results = server._parse_all_moto_mx_index(page, "https://all-moto-mx.ru/news/", "All-Moto-MX", "ru_scene", "РФ-сцена")
+        self.assertEqual(len(results), 1)
+        self.assertRegex(results[0]["id"], r"^live_allmotomx_[a-f0-9]{20}$")
+        self.assertEqual(results[0]["link"], "https://all-moto-mx.ru/news/fim-enduro-2027/")
+        self.assertEqual(results[0]["pub_raw"], "2026-12-02T09:00:00Z")
+        self.assertEqual(results[0]["img_candidates"], ["https://all-moto-mx.ru/assets/news/fim.webp"])
+
+    def test_motogonki_parses_date_and_upgrades_thumb_to_full_image(self):
+        page = '''
+          <a href="/offroad/25-10-2026_ralli_dakar_2027.html" title="Ралли Дакар 2027: подробности">
+            <div style="background-image:url('//motogonki.ru/images/news/thumbs/25-10-2026_dakar.jpg');"></div>
+          </a>
+          <p class="titlenewstext23">Подробности маршрута главного ралли-рейда планеты.</p>'''
+        results = server._parse_motogonki_section(page, "https://motogonki.ru/offroad/", "Мотогонки.РУ", "ru_scene", "РФ-сцена")
+        self.assertEqual(len(results), 1)
+        self.assertRegex(results[0]["id"], r"^live_motogonkiru_[a-f0-9]{20}$")
+        self.assertEqual(results[0]["pub_raw"], "2026-10-25T09:00:00+00:00")
+        self.assertEqual(results[0]["img_candidates"], [
+            "https://motogonki.ru/images/news/25-10-2026_dakar.jpg",
+            "https://motogonki.ru/images/news/thumbs/25-10-2026_dakar.jpg",
+        ])
+
+    def test_rgpmx_parses_directus_json_payload(self):
+        payload = {
+            "data": [{
+                "id": 314,
+                "date_created": "2026-11-30T08:11:00.000Z",
+                "title": "Сборная Свердловской области по мотокроссу",
+                "preview": "abc-123",
+                "description": "<p>Итоги сезона чемпионата России по мотокроссу.</p>",
+            }]
+        }
+        results = server._parse_rgpmx_payload(payload, "RGP MX", "ru_scene", "РФ-сцена")
+        self.assertEqual(len(results), 1)
+        self.assertRegex(results[0]["id"], r"^live_rgpmx_[a-f0-9]{20}$")
+        self.assertEqual(results[0]["link"], "https://rgpmx.ru/news/314")
+        self.assertEqual(results[0]["img_candidates"], ["https://admin.rgpmx.ru/assets/abc-123?key=news-preview"])
+
+    def test_telegram_channel_filters_ads_fluff_and_extracts_clean_title(self):
+        markup = '''
+          <div class="tgme_widget_message_wrap">
+            <div data-post="vseenduro/100">
+              <a class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn4.telesco.pe/file/ad.jpg')"></a>
+              <div class="tgme_widget_message_text">#реклама erid: 12345 Покупайте наш экип со скидкой! ''' + ("Очень длинный рекламный текст для проверки фильтра. " * 6) + '''</div>
+              <time datetime="2026-12-06T12:00:00+00:00"></time>
+            </div>
+          </div>
+          <div class="tgme_widget_message_wrap">
+            <div data-post="vseenduro/101">
+              <a class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn4.telesco.pe/file/road.jpg')"></a>
+              <div class="tgme_widget_message_text">Новость про шоссейно-кольцевые гонки MotoGP в Испании без единого слова про бездорожье. ''' + ("Детали асфальтового уикенда на треке. " * 6) + '''</div>
+              <time datetime="2026-12-06T12:10:00+00:00"></time>
+            </div>
+          </div>
+          <div class="tgme_widget_message_wrap">
+            <div data-post="vseenduro/102">
+              <a class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn4.telesco.pe/file/ktm.jpg')"></a>
+              <div class="tgme_widget_message_text">https://vk.ru/wall-1_1<br/>🔥 KTM VS RIEJU<br/>Когда градусник показывает −7, маркетинг заканчивается!<br/>Инжектор на зимней трассе эндуро прошёл полную проверку в лесу без провалов и проблем на холодном пуске.<br/>Подписаться на наш чат<br/>#эндуро @vseenduro</div>
+              <time datetime="2026-12-06T12:44:42+00:00"></time>
+            </div>
+          </div>'''
+        results = server._parse_telegram_channel(markup, "vseenduro", "#vsevenduro", "ru_scene", "РФ-сцена", min_chars=150)
+        self.assertEqual(len(results), 1)
+        self.assertRegex(results[0]["id"], r"^live_tgvseenduro_[a-f0-9]{20}$")
+        self.assertEqual(results[0]["link"], "https://t.me/vseenduro/102")
+        self.assertEqual(results[0]["title_raw"], "KTM VS RIEJU: Когда градусник показывает −7, маркетинг заканчивается!")
+        self.assertNotIn("Подписаться", results[0]["desc_text"])
+        self.assertNotIn("#эндуро", results[0]["desc_text"])
+
+    def test_telegram_preserves_tail_when_long_paragraph_is_truncated(self):
+        markup = '''
+          <div class="tgme_widget_message_wrap">
+            <div data-post="sukko_enduro/886">
+              <a class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn4.telesco.pe/file/p1.jpg')"></a>
+              <div class="tgme_widget_message_text">Приехали на фабрику, где собирают моторки BS — и там как раз новое сцепление: диски смыкаются конусным приводом, а не пружинами. Чем выше обороты, тем сильнее центробежная сила.<br/>Нам установили это сцепление для теста.</div>
+              <time datetime="2026-12-05T14:27:50+00:00"></time>
+            </div>
+          </div>
+          <div class="tgme_widget_message_wrap">
+            <div data-post="sukko_enduro/885">
+              <a class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn4.telesco.pe/file/p2.jpg')"></a>
+              <div class="tgme_widget_message_text">Как оно было на самом деле?<br/>Изначально планировали в горах снимать слоумо, прыжки не большие, прохождение камней и бревен на трассе хард-эндуро. Но всё получилось на просёлочной дороге.<br/>Потому что большинство клиентов ездят именно так.</div>
+              <time datetime="2026-12-05T07:04:22+00:00"></time>
+            </div>
+          </div>
+          <div class="tgme_widget_message_wrap">
+            <div data-post="mfr_ru_official/3696">
+              <a class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn4.telesco.pe/file/p3.jpg')"></a>
+              <div class="tgme_widget_message_text">В Москве прошёл образовательный семинар «Архитектура победы» от МФР. Тренеры и спортсмены эндуро обсудили подготовку к сезону 2027 года и регламент соревнований.<br/>Участники обменялись опытом на практических сессиях.</div>
+              <time datetime="2026-11-26T10:03:00+00:00"></time>
+            </div>
+          </div>'''
+        results = server._parse_telegram_channel(markup, "sukko_enduro", "Sukko-Enduro", "ru_scene", "РФ-сцена", min_chars=150)
+        by_link = {item["link"]: item for item in results}
+
+        p886 = by_link["https://t.me/sukko_enduro/886"]
+        self.assertTrue(p886["title_raw"].endswith("…"))
+        self.assertIn("конусным приводом, а не пружинами", p886["desc_text"])
+        self.assertIn("Нам установили это сцепление для теста.", p886["desc_text"])
+
+        p885 = by_link["https://t.me/sukko_enduro/885"]
+        self.assertTrue(p885["title_raw"].endswith("…"))
+        self.assertIn("Изначально планировали в горах снимать слоумо", p885["desc_text"])
+        self.assertIn("Потому что большинство клиентов ездят именно так.", p885["desc_text"])
+
+        p3696 = by_link["https://t.me/mfr_ru_official/3696"]
+        self.assertEqual(p3696["title_raw"], "В Москве прошёл образовательный семинар «Архитектура победы» от МФР.")
+        self.assertIn("Тренеры и спортсмены эндуро обсудили подготовку к сезону 2027 года", p3696["desc_text"])
+        self.assertIn("Участники обменялись опытом", p3696["desc_text"])
+
+    def test_select_balanced_news_reserves_ru_scene_representation(self):
+        foreign = [
+            {"id": f"live_endurode_{i:020d}", "category": "tournaments", "publishedIso": f"2026-12-06T{i % 24:02d}:00:00Z"}
+            for i in range(40)
+        ]
+        russian = [
+            {"id": f"live_allmotomx_{i:020d}", "category": "ru_scene", "publishedIso": f"2026-11-{10 + i:02d}T10:00:00Z"}
+            for i in range(18)
+        ]
+        selected = server._select_balanced_news(foreign + russian, limit=40, min_ru=16)
+        self.assertEqual(len(selected), 40)
+        self.assertEqual(sum(1 for item in selected if item["category"] == "ru_scene"), 16)
+        self.assertEqual(selected, sorted(selected, key=lambda x: x["publishedIso"], reverse=True))
+
+    def test_normalize_image_url_encodes_cyrillic_and_spaces(self):
+        url = server._normalize_image_url("/upload/номера 2027.webp", "https://www.mfr.ru/news/")
+        self.assertEqual(url, "https://www.mfr.ru/upload/%D0%BD%D0%BE%D0%BC%D0%B5%D1%80%D0%B0%202027.webp")
+
+    def test_russian_rss_accepts_offroad_motorcycles_phrase(self):
+        feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Мотосалон №1")
+        rss = """<rss><channel>
+          <item><title>Zero отзывает тысячи внедорожных мотоциклов из-за ошибки ПО</title>
+            <link>https://news.msn1.ru/zero-offroad-recall/</link>
+            <pubDate>Fri, 05 Dec 2026 10:00:00 +0000</pubDate></item>
+        </channel></rss>"""
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(rss.encode())):
+            results = server._parse_rss_raw_entries(*feed)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["link"], "https://news.msn1.ru/zero-offroad-recall/")
 
 
 if __name__ == "__main__":
