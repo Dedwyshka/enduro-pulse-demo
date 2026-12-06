@@ -105,6 +105,8 @@
     newsFilter: "all",
     newsPage: 1,
     newsRefreshing: false,
+    searchSectionFilter: "all",
+    searchLastQuery: "",
     rentalsFilter: {
       district: "all",
       bikeClass: "all",
@@ -1882,7 +1884,25 @@
             q
           )
         )
-        .map((r) => ({ title: r.name, detail: r.district || r.address || "", meta: formatRentalMinPrice(r), action: "data-open-rental", id: r.id })),
+        .map((r) => {
+          const ratingStr = Number.isFinite(Number(r.rating)) ? `★ ${Number(r.rating).toFixed(1)}` : "";
+          const priceStr = formatRentalMinPrice(r);
+          const fleetSnippet = (r.fleet && r.fleet.length ? `Техника: ${r.fleet.slice(0, 4).join(", ")}` : "");
+          return {
+            sectionKey: "rentals",
+            sectionLabel: "Прокаты",
+            title: r.name,
+            detail: r.district || r.address || "",
+            meta: [ratingStr, priceStr].filter(Boolean).join(" · "),
+            action: "data-open-rental",
+            id: r.id,
+            photo: r.photo || getEntityImages(r)[0] || "",
+            isProduct: false,
+            snippet: r.description || (r.freshUpdate && r.freshUpdate.text) || fleetSnippet || r.address || "",
+            cta: "Открыть прокат",
+            raw: r
+          };
+        }),
       products: shopCatalogProducts
         .filter((p) =>
           matchesQuery(
@@ -1896,16 +1916,81 @@
             q
           )
         )
-        .map((p) => ({ title: p.name, detail: p.categoryLabel, meta: getBestProductPrice(p), action: "data-open-shop-product", id: p.id })),
+        .map((p) => {
+          const imgs = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+          const stores = [...new Set((p.variants || []).flatMap((v) => (v.offers || []).map((o) => o.store)).filter(Boolean))];
+          const variantsCount = (p.variants || []).length;
+          const snippetParts = [
+            p.brand ? `Бренд: ${p.brand}` : "",
+            variantsCount ? `Вариантов: ${variantsCount}` : "",
+            stores.length ? `Магазины: ${stores.slice(0, 3).join(", ")}` : ""
+          ].filter(Boolean);
+          return {
+            sectionKey: "products",
+            sectionLabel: "Магазины",
+            title: p.name,
+            detail: [p.categoryLabel, p.brand].filter(Boolean).join(" · "),
+            meta: getBestProductPrice(p),
+            action: "data-open-shop-product",
+            id: p.id,
+            photo: imgs[0] || "",
+            isProduct: true,
+            snippet: snippetParts.join(" · "),
+            cta: "Открыть товар",
+            raw: p
+          };
+        }),
       events: DATA.events
         .filter((ev) => matchesQuery([ev.title, ev.type, ev.levelLabel, ev.location, ev.sourceName], q))
-        .map((ev) => ({ title: ev.title, detail: ev.location, meta: `${ev.day} ${ev.month}`, action: "data-lk-open-event", id: ev.id })),
+        .map((ev) => ({
+          sectionKey: "events",
+          sectionLabel: "Прохваты и турниры",
+          title: ev.title,
+          detail: [ev.location, ev.levelLabel].filter(Boolean).join(" · "),
+          meta: `${ev.day} ${ev.month}`,
+          action: "data-lk-open-event",
+          id: ev.id,
+          photo: getEntityImages(ev)[0] || "",
+          isProduct: false,
+          snippet: [ev.type, ev.levelLabel, ev.location, ev.sourceName].filter(Boolean).join(" · "),
+          cta: "Открыть событие",
+          raw: ev
+        })),
       news: getSortedNews()
         .filter((n) => matchesQuery([n.title, n.categoryLabel, n.region, ...(n.summary || []), ...(n.fullText || [])], q))
-        .map((n) => ({ title: n.title, detail: n.categoryLabel, meta: n.published, action: "data-jump-news", id: n.id })),
+        .map((n) => ({
+          sectionKey: "news",
+          sectionLabel: "Новости",
+          title: n.title,
+          detail: [n.categoryLabel, n.region].filter(Boolean).join(" · "),
+          meta: n.published,
+          action: "data-jump-news",
+          id: n.id,
+          photo: getEntityImages(n)[0] || "",
+          isProduct: false,
+          snippet: (Array.isArray(n.summary) && n.summary[0]) || (Array.isArray(n.fullText) && n.fullText[0]) || "",
+          cta: "Читать новость",
+          raw: n
+        })),
       forum: DATA.forumPosts
         .filter((p) => matchesQuery([p.author, p.tag, p.text, ...(p.replies || []).map((r) => r.text)], q))
-        .map((p) => ({ title: p.text, detail: `${p.author} · ${p.tag}`, meta: p.time, action: "data-jump-forum", id: p.id }))
+        .map((p) => {
+          const repliesCount = Array.isArray(p.replies) ? p.replies.length : 0;
+          return {
+            sectionKey: "forum",
+            sectionLabel: "Форум",
+            title: p.text,
+            detail: `${p.author} · ${p.tag}`,
+            meta: repliesCount ? `${repliesCount} отв.` : p.time,
+            action: "data-jump-forum",
+            id: p.id,
+            photo: p.photo || getEntityImages(p)[0] || "",
+            isProduct: false,
+            snippet: p.text,
+            cta: "Перейти в обсуждение",
+            raw: p
+          };
+        })
     };
   }
 
@@ -1975,18 +2060,198 @@
     if (globalSearchInput) globalSearchInput.setAttribute("aria-expanded", "true");
   }
 
+  let lastGlobalSearchItems = [];
+  let lastGlobalSearchQuery = "";
+  let lastGlobalSearchActiveIdx = 0;
+
+  function highlightSearchMatch(text, query) {
+    const raw = String(text || "");
+    const q = String(query || "").trim();
+    if (!q) return esc(raw);
+    const terms = q
+      .split(/\s+/)
+      .filter((t) => t.length >= 2)
+      .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    if (!terms.length) return esc(raw);
+    const re = new RegExp(`(${terms.join("|")})`, "gi");
+    const parts = raw.split(re);
+    return parts
+      .map((part, i) => (i % 2 === 1 ? `<mark class="search-hl">${esc(part)}</mark>` : esc(part)))
+      .join("");
+  }
+
+  function renderSearchSectionIcon(key) {
+    const common = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+    if (key === "products") {
+      return `<svg ${common}><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
+    }
+    if (key === "rentals") {
+      return `<svg ${common}><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>`;
+    }
+    if (key === "news") {
+      return `<svg ${common}><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8"/><path d="M10 10h8"/><path d="M10 14h5"/></svg>`;
+    }
+    if (key === "events") {
+      return `<svg ${common}><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>`;
+    }
+    return `<svg ${common}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>`;
+  }
+
+  function renderSearchPreviewMedia(item) {
+    if (!item) return "";
+    if (item.photo) {
+      const fbAttr =
+        item.sectionKey === "products"
+          ? ` data-fallback-product="${esc(item.id)}" data-fallback-view="side"`
+          : item.sectionKey === "news"
+          ? ` data-fallback-news="${esc(item.id)}"`
+          : "";
+      return `<img src="${esc(item.photo)}" alt="${esc(item.title)}" loading="eager" decoding="async"${fbAttr}>`;
+    }
+    if (item.sectionKey === "products" && item.raw) {
+      return renderProductPhotoFallback(item.raw, "side");
+    }
+    if (item.sectionKey === "events" && item.raw) {
+      return renderEventCoverSvg(item.raw);
+    }
+    return `
+      <div class="search-preview-fallback">
+        ${renderSearchSectionIcon(item.sectionKey)}
+        <span>${esc(item.sectionLabel)}</span>
+      </div>`;
+  }
+
+  function renderSearchPreviewCardInner(item, query) {
+    if (!item) return "";
+    const mediaClass = `search-preview-media${item.isProduct && item.photo ? " is-product" : ""}`;
+    return `
+      <div class="${mediaClass}">
+        ${renderSearchPreviewMedia(item)}
+      </div>
+      <div class="search-preview-body">
+        <div class="search-preview-top">
+          <span class="search-preview-badge">${esc(item.sectionLabel)}</span>
+          ${item.meta ? `<span class="search-preview-meta">${esc(item.meta)}</span>` : ""}
+        </div>
+        <h3 class="search-preview-title">${highlightSearchMatch(item.title, query)}</h3>
+        ${item.detail ? `<div class="search-preview-sub">${highlightSearchMatch(item.detail, query)}</div>` : ""}
+        ${item.snippet && item.snippet !== item.title ? `<p class="search-preview-snippet">${highlightSearchMatch(item.snippet, query)}</p>` : ""}
+        <button class="btn btn-primary btn-sm search-preview-cta" type="button" ${item.action}="${esc(item.id)}">${esc(item.cta || "Открыть")} →</button>
+      </div>
+    `;
+  }
+
+  function setActiveSearchPreview(idx) {
+    if (!Number.isInteger(idx) || idx < 0 || idx >= lastGlobalSearchItems.length) return;
+    if (idx === lastGlobalSearchActiveIdx) return;
+    lastGlobalSearchActiveIdx = idx;
+    const prev = viewRoot.querySelector(".search-feed-row.is-active");
+    if (prev) prev.classList.remove("is-active");
+    const nextRow = viewRoot.querySelector(`.search-feed-row[data-search-idx="${idx}"]`);
+    if (nextRow) nextRow.classList.add("is-active");
+    const card = viewRoot.querySelector("#searchPreviewCard");
+    if (card) {
+      card.innerHTML = renderSearchPreviewCardInner(lastGlobalSearchItems[idx], lastGlobalSearchQuery);
+    }
+  }
+
   function renderGlobalSearchView(query) {
     const q = (query || "").trim();
+    if (state.searchLastQuery !== q) {
+      state.searchLastQuery = q;
+      state.searchSectionFilter = "all";
+    }
     const secMatches = matchSearchSections(q);
     const res = collectGlobalSearchMatches(q);
-    const groups = [res.rentals, res.products, res.events, res.news, res.forum];
-    const count = groups.reduce((total, group) => total + group.length, 0);
+    const orderedSections = [
+      { key: "products", label: "Магазины", items: res.products },
+      { key: "rentals", label: "Прокаты", items: res.rentals },
+      { key: "news", label: "Новости", items: res.news },
+      { key: "events", label: "Прохваты и турниры", items: res.events },
+      { key: "forum", label: "Форум", items: res.forum }
+    ].filter((s) => s.items.length > 0);
+
+    const totalCount = orderedSections.reduce((sum, s) => sum + s.items.length, 0);
+    const activeFilter =
+      state.searchSectionFilter !== "all" && orderedSections.some((s) => s.key === state.searchSectionFilter)
+        ? state.searchSectionFilter
+        : "all";
+    const visibleSections = activeFilter === "all" ? orderedSections : orderedSections.filter((s) => s.key === activeFilter);
+    const PER_SECTION_LIMIT = 8;
+
+    lastGlobalSearchItems = [];
+    lastGlobalSearchQuery = q;
+    lastGlobalSearchActiveIdx = 0;
+
+    const sectionsHtml = visibleSections
+      .map((sec) => {
+        const limit = activeFilter === "all" ? PER_SECTION_LIMIT : sec.items.length;
+        const shown = sec.items.slice(0, limit);
+        const rowsHtml = shown
+          .map((item) => {
+            const idx = lastGlobalSearchItems.length;
+            lastGlobalSearchItems.push(item);
+            const isAct = idx === 0;
+            const thumbHtml = item.photo
+              ? `<span class="search-row-mobile-thumb${item.isProduct ? " is-product" : ""}"><img src="${esc(item.photo)}" alt="" loading="lazy" decoding="async"></span>`
+              : "";
+            return `
+              <button class="search-feed-row${isAct ? " is-active" : ""}" type="button" ${item.action}="${esc(item.id)}" data-search-idx="${idx}">
+                <span class="search-feed-copy">
+                  <span class="search-feed-title">${highlightSearchMatch(item.title, q)}</span>
+                  ${item.detail ? `<span class="search-feed-sub">${highlightSearchMatch(item.detail, q)}</span>` : ""}
+                </span>
+                <span class="search-feed-right">
+                  ${item.meta ? `<span class="search-feed-meta">${esc(item.meta)}</span>` : ""}
+                  ${thumbHtml}
+                  <svg class="search-feed-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </span>
+              </button>`;
+          })
+          .join("");
+
+        const moreBtn =
+          activeFilter === "all" && sec.items.length > limit
+            ? `<button class="search-feed-more" type="button" data-search-filter="${esc(sec.key)}">Показать все ${sec.items.length} в разделе «${esc(sec.label)}» →</button>`
+            : "";
+
+        return `
+          <section class="search-feed-section" data-search-section="${esc(sec.key)}">
+            <div class="search-feed-head">
+              <h2 class="search-feed-head-title">${renderSearchSectionIcon(sec.key)}<span>${esc(sec.label)}</span></h2>
+              <span class="search-feed-head-count">${sec.items.length}</span>
+            </div>
+            <div class="search-feed-list">${rowsHtml}</div>
+            ${moreBtn}
+          </section>`;
+      })
+      .join("");
+
+    const filterBarHtml =
+      totalCount > 0
+        ? `
+          <div class="search-filter-bar" role="tablist" aria-label="Разделы поиска">
+            <button type="button" class="search-filter-pill${activeFilter === "all" ? " is-active" : ""}" data-search-filter="all" role="tab" aria-selected="${activeFilter === "all" ? "true" : "false"}">
+              <span>Все</span><span class="search-filter-pill-count">${totalCount}</span>
+            </button>
+            ${orderedSections
+              .map(
+                (sec) => `
+              <button type="button" class="search-filter-pill${activeFilter === sec.key ? " is-active" : ""}" data-search-filter="${esc(sec.key)}" role="tab" aria-selected="${activeFilter === sec.key ? "true" : "false"}">
+                <span>${esc(sec.label)}</span><span class="search-filter-pill-count">${sec.items.length}</span>
+              </button>`
+              )
+              .join("")}
+          </div>`
+        : "";
+
+    const firstItem = lastGlobalSearchItems[0] || null;
 
     return `
       <div class="section-head">
         <div>
           <h1>Глобальный поиск${q ? `: «${esc(q)}»` : ""}</h1>
-          <p class="section-sub" role="status">${q ? `Найдено по всем разделам: ${count}` : "Введите запрос в строке поиска сверху."}</p>
+          <p class="section-sub" role="status">${q ? `Найдено по всем разделам: ${totalCount}` : "Введите запрос в строке поиска сверху."}</p>
         </div>
         <button class="btn" type="button" data-action="reset-filters">На главную</button>
       </div>
@@ -2000,21 +2265,18 @@
               .join("")}</div>`
           : ""
       }
+      ${filterBarHtml}
       ${
-        count
-          ? `<div class="home-secondary-grid">
-        ${groups
-          .map((group, index) =>
-            group.length
-              ? `
-          <section class="panel home-list-panel">
-            <div class="panel-head"><h2 class="panel-title search-section-title">${HOME_SECTIONS[index]} (${group.length})</h2></div>
-            <div class="home-secondary-scroll">${group.map(renderHomeRow).join("")}</div>
-          </section>`
-              : ""
-          )
-          .join("")}
-      </div>`
+        totalCount
+          ? `
+        <div class="search-spotlight">
+          <div class="search-feed">${sectionsHtml}</div>
+          <aside class="search-preview-pane" aria-label="Предпросмотр выбранного результата">
+            <div class="search-preview-card" id="searchPreviewCard">
+              ${renderSearchPreviewCardInner(firstItem, q)}
+            </div>
+          </aside>
+        </div>`
           : renderEmptyState("Ничего не найдено", "Попробуйте название мотоцикла, магазина, бренда экипировки или населённого пункта.")
       }
     `;
@@ -8260,8 +8522,15 @@
     return racesRefreshInFlight;
   }
 
-  // Delegated handlers for Star Rating Picker, Price Stepper & Custom Monochrome Selects
+  // Delegated handlers for Star Rating Picker, Price Stepper, Search Spotlight & Custom Monochrome Selects
   document.addEventListener("click", (e) => {
+    const searchFilterBtn = e.target.closest("[data-search-filter]");
+    if (searchFilterBtn) {
+      state.searchSectionFilter = searchFilterBtn.dataset.searchFilter || "all";
+      renderActiveView();
+      return;
+    }
+
     const priceStep = e.target.closest("[data-price-step]");
     if (priceStep) {
       const wrap = priceStep.closest("[data-threshold-field]");
@@ -8362,10 +8631,23 @@
   });
 
   document.addEventListener("mouseover", (e) => {
+    const searchRow = e.target.closest(".search-feed-row[data-search-idx]");
+    if (searchRow) {
+      setActiveSearchPreview(Number(searchRow.dataset.searchIdx));
+      return;
+    }
+
     const starBtn = e.target.closest(".star-btn[data-star-val]");
     if (!starBtn) return;
     const picker = starBtn.closest("[data-star-picker]");
     updateStarPickerVisual(picker, Number(starBtn.dataset.starVal), false);
+  });
+
+  document.addEventListener("focusin", (e) => {
+    const searchRow = e.target.closest(".search-feed-row[data-search-idx]");
+    if (searchRow) {
+      setActiveSearchPreview(Number(searchRow.dataset.searchIdx));
+    }
   });
 
   document.addEventListener("mouseout", (e) => {
