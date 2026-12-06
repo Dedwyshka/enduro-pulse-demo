@@ -150,6 +150,7 @@
     showPass: { login: false, reg: false, regConfirm: false, forgot: false },
     authDraftAvatarPreset: "helmet",
     authDraftAvatarUrl: null,
+    settingsTab: "profile", // "profile" | "appearance" | "privacy"
     settingsDraftAvatarPreset: null,
     settingsDraftAvatarUrl: null,
     settingsDraftBannerPreset: null,
@@ -183,6 +184,7 @@
   const topbarNick = document.getElementById("topbarNick");
   const profileDropdown = document.getElementById("profileDropdown");
   const modalOverlay = document.getElementById("modalOverlay");
+  const modalShell = modalOverlay ? modalOverlay.querySelector(".modal-shell") : null;
   const modalBody = document.getElementById("modalBody");
   const modalCloseBtn = document.getElementById("modalClose");
   const wishlistPopoverRoot = document.getElementById("wishlistPopoverRoot");
@@ -554,22 +556,53 @@
     return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>`;
   }
 
+  function iconSettingsProfile() {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.8" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 19.5v-1.2a5.5 5.5 0 0 1 5.5-5.5h4a5.5 5.5 0 0 1 5.5 5.5v1.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  }
+
+  function iconSettingsAppearance() {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 17.5L10.5 12.5L14.5 16L17 13.5L20 16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  function iconSettingsPrivacy() {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2L5 6.2V11.8C5 16.2 8 19.8 12 21C16 19.8 19 16.2 19 11.8V6.2L12 3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 12.2L11.3 14L14.8 10.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  function iconSettingsUpload() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4M12 4L7.5 8.5M12 4L16.5 8.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16.5V18.5C4 19.6 4.9 20.5 6 20.5H18C19.1 20.5 20 19.6 20 18.5V16.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`;
+  }
+
+  function iconSettingsCheck() {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  function renderAvatarPresetIcon(preset, sizeAttrs = 'width="65%" height="65%"') {
+    if (preset === "helmet") {
+      return `<svg ${sizeAttrs} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 15.5C4 10 7.5 5.5 12.8 5.5C16.3 5.5 18.7 7.4 19.5 10.2L18.6 13.2L20.8 14.8C21.2 15.2 21 16.4 20.2 17L15.5 18.5L7.5 18.2C5.6 18 4.6 17 4.5 15.5Z" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/><path d="M14.2 5.7L21.2 6.8L19.2 8.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.2 10.2H18.9L18.1 13.4H12.6C11.7 13.4 11.2 12.6 11.4 11.6C11.5 10.8 11.8 10.2 12.2 10.2Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg>`;
+    }
+    if (preset === "wheel") {
+      return `<svg ${sizeAttrs} viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5V9.5M12 14.5V20.5M3.5 12H9.5M14.5 12H20.5M6 6L10.2 10.2M13.8 13.8L18 18M18 6L13.8 10.2M10.2 13.8L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+    }
+    if (preset === "mountain") {
+      return `<svg ${sizeAttrs} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 18.5L9.5 6.5L14.2 14L17 10L21 18.5H3Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M7.3 10.6L9.5 12L11.5 10.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    if (preset === "flag") {
+      return `<svg ${sizeAttrs} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4V20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 5H19L16.5 9.5L19 14H5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="6.5" width="3" height="2.8" fill="currentColor"/><rect x="13" y="6.5" width="3" height="2.8" fill="currentColor"/><rect x="10" y="9.5" width="3" height="2.8" fill="currentColor"/></svg>`;
+    }
+    if (preset === "spark") {
+      return `<svg ${sizeAttrs} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.2 2.5L5.5 13.5H11.8L10.8 21.5L18.5 10.5H12.2L13.2 2.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>`;
+    }
+    return "";
+  }
+
   function renderAvatarInner(user) {
     if (user && user.avatarUrl) {
       return `<img src="${esc(user.avatarUrl)}" alt="${esc(user.nick)}">`;
     }
     const preset = user && user.avatarPreset;
-    if (preset === "wheel") {
-      return `<svg width="65%" height="65%" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 4V9.5M12 14.5V20M4 12H9.5M14.5 12H20" stroke="currentColor" stroke-width="1.6"/></svg>`;
-    }
-    if (preset === "mountain") {
-      return `<svg width="65%" height="65%" viewBox="0 0 24 24" fill="none"><path d="M3 18L9 8L14 14L17 10L21 18H3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
-    }
-    if (preset === "flag") {
-      return `<svg width="65%" height="65%" viewBox="0 0 24 24" fill="none"><path d="M5 4V20M5 5H18L15 9.5L18 14H5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    }
-    if (preset === "spark") {
-      return `<svg width="65%" height="65%" viewBox="0 0 24 24" fill="none"><path d="M13 2L5 14H12L11 22L19 10H12L13 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    const presetSvg = renderAvatarPresetIcon(preset, 'width="65%" height="65%"');
+    if (presetSvg) {
+      return presetSvg;
     }
     return esc((user && user.initials) || getInitials(user && user.nick));
   }
@@ -4696,6 +4729,7 @@
       state.showPass = { login: false, reg: false, regConfirm: false, forgot: false };
     } else if (type === "settings") {
       const u = getCurrentUser();
+      state.settingsTab = "profile";
       if (u) {
         state.settingsDraftAvatarPreset = u.avatarPreset || "helmet";
         state.settingsDraftAvatarUrl = u.avatarUrl || null;
@@ -4703,6 +4737,7 @@
         state.settingsDraftBannerUrl = u.bannerUrl || null;
       }
     }
+    if (modalShell) modalShell.classList.toggle("is-settings-modal", type === "settings");
     renderModalContent();
     modalOverlay.classList.remove("hidden");
     if (type === "auth") {
@@ -4720,6 +4755,7 @@
     const wasRental = state.modal.type === "rental";
     const wasAuth = state.modal.type === "auth";
     state.modal = { type: null, id: null, meta: null };
+    if (modalShell) modalShell.classList.remove("is-settings-modal");
     modalOverlay.classList.add("hidden");
     modalBody.innerHTML = "";
     if (wasAuth) endAuthFocus();
@@ -5072,101 +5108,227 @@
       const user = getCurrentUser();
       if (!user) return;
       const priv = user.privacy || { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true };
+      const activeSettingsTab = state.settingsTab || "profile";
+      const previewUser = {
+        nick: user.nick,
+        initials: getInitials(user.nick),
+        avatarPreset: state.settingsDraftAvatarPreset || user.avatarPreset || "helmet",
+        avatarUrl: state.settingsDraftAvatarUrl || null,
+        bannerPreset: state.settingsDraftBannerPreset || user.bannerPreset || "rally",
+        bannerUrl: state.settingsDraftBannerUrl || null
+      };
       modalBody.innerHTML = `
-        <div class="modal-meta-row">
-          <span class="pill pill-neutral">Аккаунт и приватность</span>
-        </div>
-        <h2 id="modalTitle" class="modal-title">Настройки профиля</h2>
+        <form id="accountSettingsForm" class="settings-modal" novalidate>
+          <aside class="settings-sidebar" aria-label="Разделы настроек">
+            <div class="settings-sidebar-head">
+              <span class="settings-kicker">Аккаунт</span>
+              <h2 id="modalTitle" class="settings-sidebar-title">Настройки</h2>
+            </div>
+            <nav class="settings-nav" role="tablist" aria-label="Разделы настроек профиля">
+              <button
+                type="button"
+                role="tab"
+                class="settings-nav-btn ${activeSettingsTab === "profile" ? "is-active" : ""}"
+                data-settings-tab="profile"
+                aria-selected="${activeSettingsTab === "profile" ? "true" : "false"}"
+                aria-controls="settingsPanel-profile"
+              >
+                ${iconSettingsProfile()}
+                <span>Профиль</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="settings-nav-btn ${activeSettingsTab === "appearance" ? "is-active" : ""}"
+                data-settings-tab="appearance"
+                aria-selected="${activeSettingsTab === "appearance" ? "true" : "false"}"
+                aria-controls="settingsPanel-appearance"
+              >
+                ${iconSettingsAppearance()}
+                <span>Внешний вид</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="settings-nav-btn ${activeSettingsTab === "privacy" ? "is-active" : ""}"
+                data-settings-tab="privacy"
+                aria-selected="${activeSettingsTab === "privacy" ? "true" : "false"}"
+                aria-controls="settingsPanel-privacy"
+              >
+                ${iconSettingsPrivacy()}
+                <span>Приватность</span>
+              </button>
+            </nav>
+          </aside>
 
-        <form id="accountSettingsForm" class="form-stack">
-          <div class="form-grid">
-            <div class="field">
-              <label for="setNick">Никнейм</label>
-              <input id="setNick" type="text" value="${esc(user.nick)}" maxlength="32" required>
-            </div>
-            <div class="field">
-              <label for="setEmail">Почта (Email)</label>
-              <input id="setEmail" type="email" value="${esc(user.email || "")}" placeholder="rider@enduro.ru">
-            </div>
-          </div>
+          <div class="settings-main">
+            <div class="settings-body">
+              <section id="settingsPanel-profile" class="settings-panel ${activeSettingsTab === "profile" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="profile">
+                <div class="settings-panel-head">
+                  <h3 class="settings-panel-title">Профиль</h3>
+                  <p class="settings-panel-desc">Основные данные райдера, контакты и техника</p>
+                </div>
 
-          <div class="form-grid">
-            <div class="field">
-              <label for="setPhone">Номер телефона</label>
-              <input id="setPhone" type="tel" value="${esc(user.phone || "")}" placeholder="+7 916 000-00-00">
-            </div>
-            <div class="field">
-              <label for="setBirthday">Дата рождения</label>
-              <input id="setBirthday" type="date" value="${esc(user.birthday || "")}">
-            </div>
-          </div>
+                <div class="settings-fields-grid">
+                  <div class="field">
+                    <label for="setNick">Никнейм</label>
+                    <input id="setNick" type="text" value="${esc(user.nick)}" maxlength="32" required>
+                  </div>
+                  <div class="field">
+                    <label for="setEmail">Почта (Email)</label>
+                    <input id="setEmail" type="email" value="${esc(user.email || "")}" placeholder="rider@enduro.ru">
+                  </div>
+                  <div class="field">
+                    <label for="setPhone">Номер телефона</label>
+                    <input id="setPhone" type="tel" value="${esc(user.phone || "")}" placeholder="+7 916 000-00-00">
+                  </div>
+                  <div class="field">
+                    <label for="setBirthday">Дата рождения</label>
+                    <input id="setBirthday" class="settings-date-input" type="date" value="${esc(user.birthday || "")}">
+                  </div>
+                  <div class="field">
+                    <label for="setBike">Мотоцикл</label>
+                    <input id="setBike" type="text" value="${esc(user.bike || "")}" placeholder="Например, KTM 300 EXC">
+                  </div>
+                  <div class="field">
+                    <label for="setCity">Город / Локация</label>
+                    <input id="setCity" type="text" value="${esc(user.city || "")}" placeholder="Москва / МО">
+                  </div>
+                </div>
+              </section>
 
-          <div class="form-grid">
-            <div class="field">
-              <label for="setBike">Мотоцикл</label>
-              <input id="setBike" type="text" value="${esc(user.bike || "")}" placeholder="Например, KTM 300 EXC">
-            </div>
-            <div class="field">
-              <label for="setCity">Город / Локация</label>
-              <input id="setCity" type="text" value="${esc(user.city || "")}" placeholder="Москва / МО">
-            </div>
-          </div>
+              <section id="settingsPanel-appearance" class="settings-panel ${activeSettingsTab === "appearance" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="appearance">
+                <div class="settings-panel-head">
+                  <h3 class="settings-panel-title">Внешний вид</h3>
+                  <p class="settings-panel-desc">Аватар и баннер в шапке вашего профиля</p>
+                </div>
 
-          <div class="field">
-            <label>Аватар</label>
-            <div class="preset-row" style="align-items:center;">
-              ${AVATAR_PRESETS.map(
-                (ap) => `<button class="preset-swatch ${!state.settingsDraftAvatarUrl && state.settingsDraftAvatarPreset === ap.id ? "is-active" : ""}" type="button" data-set-avatar-preset="${esc(ap.id)}">${esc(ap.label)}</button>`
-              ).join("")}
-              <label class="btn btn-sm" style="cursor:pointer;">
-                <span>${state.settingsDraftAvatarUrl ? "Своё фото ✓" : "Загрузить фото"}</span>
-                <input id="setAvatarFile" type="file" accept="image/*" class="hidden">
-              </label>
-            </div>
-          </div>
+                <div class="settings-preview-card" id="settingsPreviewCard">
+                  <div class="settings-preview-banner">
+                    <div class="settings-preview-banner-art" id="settingsPreviewBannerArt">${renderBannerArtwork(previewUser)}</div>
+                    <div class="settings-preview-banner-actions">
+                      <label class="settings-preview-action-btn" for="setBannerFile" title="Загрузить свой фон">
+                        ${iconSettingsUpload()}
+                        <span>Фон</span>
+                      </label>
+                      <label class="settings-preview-action-btn" for="setAvatarFile" title="Загрузить своё фото">
+                        ${iconSettingsUpload()}
+                        <span>Фото</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="settings-preview-identity">
+                    <div class="settings-preview-avatar" id="settingsPreviewAvatar">${renderAvatarInner(previewUser)}</div>
+                    <div class="settings-preview-meta">
+                      <strong class="settings-preview-nick" id="settingsPreviewNick">${esc(user.nick)}</strong>
+                      <span class="settings-preview-bike" id="settingsPreviewBike">${esc(user.bike || "Эндуро райдер")}</span>
+                    </div>
+                  </div>
+                </div>
 
-          <div class="field">
-            <label>Фон (баннер) профиля</label>
-            <div class="preset-row" style="align-items:center;">
-              ${BANNER_PRESETS.map(
-                (bp) => `<button class="preset-swatch ${!state.settingsDraftBannerUrl && state.settingsDraftBannerPreset === bp.id ? "is-active" : ""}" type="button" data-set-banner-draft="${esc(bp.id)}">${esc(bp.label)}</button>`
-              ).join("")}
-              <label class="btn btn-sm" style="cursor:pointer;">
-                <span>${state.settingsDraftBannerUrl ? "Свой фон ✓" : "Загрузить фон"}</span>
-                <input id="setBannerFile" type="file" accept="image/*" class="hidden">
-              </label>
-            </div>
-          </div>
+                <div class="settings-group">
+                  <div class="settings-group-head">
+                    <span class="settings-group-label">Аватар</span>
+                    <label class="settings-upload-btn ${state.settingsDraftAvatarUrl ? "is-uploaded" : ""}" id="setAvatarUploadLabel">
+                      <span class="settings-upload-icon" data-upload-icon="avatar">${state.settingsDraftAvatarUrl ? iconSettingsCheck() : iconSettingsUpload()}</span>
+                      <span data-upload-label="avatar">${state.settingsDraftAvatarUrl ? "Своё фото загружено" : "Загрузить фото"}</span>
+                      <input id="setAvatarFile" type="file" accept="image/*" class="hidden">
+                    </label>
+                  </div>
+                  <div class="settings-avatar-grid">
+                    ${AVATAR_PRESETS.map(
+                      (ap) => `
+                        <button
+                          class="settings-avatar-tile ${!state.settingsDraftAvatarUrl && state.settingsDraftAvatarPreset === ap.id ? "is-active" : ""}"
+                          type="button"
+                          data-set-avatar-preset="${esc(ap.id)}"
+                          aria-pressed="${!state.settingsDraftAvatarUrl && state.settingsDraftAvatarPreset === ap.id ? "true" : "false"}"
+                        >
+                          <span class="settings-avatar-tile-icon">${renderAvatarPresetIcon(ap.id, 'width="22" height="22"')}</span>
+                          <span class="settings-avatar-tile-name">${esc(ap.label)}</span>
+                        </button>
+                      `
+                    ).join("")}
+                  </div>
+                </div>
 
-          <div class="modal-section" style="margin-top:6px;">
-            <h3>Конфиденциальность</h3>
-            <div class="form-stack">
-              <label class="check-label">
-                <input id="privPublic" type="checkbox" ${priv.profilePublic !== false ? "checked" : ""}>
-                <span>Профиль виден другим участникам клуба</span>
-              </label>
-              <label class="check-label">
-                <input id="privEmail" type="checkbox" ${priv.showEmail ? "checked" : ""}>
-                <span>Показывать почту в профиле</span>
-              </label>
-              <label class="check-label">
-                <input id="privPhone" type="checkbox" ${priv.showPhone ? "checked" : ""}>
-                <span>Показывать номер телефона в профиле</span>
-              </label>
-              <label class="check-label">
-                <input id="privBirthday" type="checkbox" ${priv.showBirthday ? "checked" : ""}>
-                <span>Показывать дату рождения в профиле</span>
-              </label>
-              <label class="check-label">
-                <input id="privLiked" type="checkbox" ${priv.showLiked !== false ? "checked" : ""}>
-                <span>Показывать понравившиеся и избранное</span>
-              </label>
-            </div>
-          </div>
+                <div class="settings-group">
+                  <div class="settings-group-head">
+                    <span class="settings-group-label">Фон (баннер) профиля</span>
+                    <label class="settings-upload-btn ${state.settingsDraftBannerUrl ? "is-uploaded" : ""}" id="setBannerUploadLabel">
+                      <span class="settings-upload-icon" data-upload-icon="banner">${state.settingsDraftBannerUrl ? iconSettingsCheck() : iconSettingsUpload()}</span>
+                      <span data-upload-label="banner">${state.settingsDraftBannerUrl ? "Свой фон загружен" : "Загрузить фон"}</span>
+                      <input id="setBannerFile" type="file" accept="image/*" class="hidden">
+                    </label>
+                  </div>
+                  <div class="settings-banner-grid">
+                    ${BANNER_PRESETS.map(
+                      (bp) => `
+                        <button
+                          class="settings-banner-tile ${!state.settingsDraftBannerUrl && state.settingsDraftBannerPreset === bp.id ? "is-active" : ""}"
+                          type="button"
+                          data-set-banner-draft="${esc(bp.id)}"
+                          aria-pressed="${!state.settingsDraftBannerUrl && state.settingsDraftBannerPreset === bp.id ? "true" : "false"}"
+                        >
+                          <span class="settings-banner-swatch" style="background: linear-gradient(135deg, ${esc(bp.c1)} 0%, ${esc(bp.c2)} 68%, #0E1012 100%);"></span>
+                          <span class="settings-banner-tile-name">${esc(bp.label)}</span>
+                        </button>
+                      `
+                    ).join("")}
+                  </div>
+                </div>
+              </section>
 
-          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
-            <button class="btn" type="button" data-close-modal="1">Отмена</button>
-            <button class="btn btn-primary" type="submit">Сохранить настройки</button>
+              <section id="settingsPanel-privacy" class="settings-panel ${activeSettingsTab === "privacy" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="privacy">
+                <div class="settings-panel-head">
+                  <h3 class="settings-panel-title">Приватность</h3>
+                  <p class="settings-panel-desc">Видимость профиля, контактов и активности для участников клуба</p>
+                </div>
+
+                <div class="settings-privacy-list">
+                  <label class="settings-privacy-row" for="privPublic">
+                    <span class="settings-privacy-copy">
+                      <span class="settings-privacy-title">Публичный профиль</span>
+                      <span class="settings-privacy-sub">Профиль виден другим участникам клуба</span>
+                    </span>
+                    <input id="privPublic" class="settings-switch" type="checkbox" ${priv.profilePublic !== false ? "checked" : ""}>
+                  </label>
+                  <label class="settings-privacy-row" for="privEmail">
+                    <span class="settings-privacy-copy">
+                      <span class="settings-privacy-title">Показывать почту</span>
+                      <span class="settings-privacy-sub">Отображать email в карточке профиля</span>
+                    </span>
+                    <input id="privEmail" class="settings-switch" type="checkbox" ${priv.showEmail ? "checked" : ""}>
+                  </label>
+                  <label class="settings-privacy-row" for="privPhone">
+                    <span class="settings-privacy-copy">
+                      <span class="settings-privacy-title">Показывать номер телефона</span>
+                      <span class="settings-privacy-sub">Сделать телефон видимым для связи по прохватам</span>
+                    </span>
+                    <input id="privPhone" class="settings-switch" type="checkbox" ${priv.showPhone ? "checked" : ""}>
+                  </label>
+                  <label class="settings-privacy-row" for="privBirthday">
+                    <span class="settings-privacy-copy">
+                      <span class="settings-privacy-title">Показывать дату рождения</span>
+                      <span class="settings-privacy-sub">Отображать дату рождения на странице профиля</span>
+                    </span>
+                    <input id="privBirthday" class="settings-switch" type="checkbox" ${priv.showBirthday ? "checked" : ""}>
+                  </label>
+                  <label class="settings-privacy-row" for="privLiked">
+                    <span class="settings-privacy-copy">
+                      <span class="settings-privacy-title">Понравившиеся и избранное</span>
+                      <span class="settings-privacy-sub">Показывать другим ваши лайки и избранные позиции</span>
+                    </span>
+                    <input id="privLiked" class="settings-switch" type="checkbox" ${priv.showLiked !== false ? "checked" : ""}>
+                  </label>
+                </div>
+              </section>
+            </div>
+
+            <div class="settings-footer">
+              <button class="btn" type="button" data-close-modal="1">Отмена</button>
+              <button class="btn btn-primary" type="submit">Сохранить настройки</button>
+            </div>
           </div>
         </form>
       `;
@@ -7202,12 +7364,75 @@
       return;
     }
 
+    function switchSettingsTab(tabId) {
+      state.settingsTab = tabId;
+      modalBody.querySelectorAll("[data-settings-tab]").forEach((btn) => {
+        const active = btn.dataset.settingsTab === tabId;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      modalBody.querySelectorAll("[data-settings-panel]").forEach((panel) => {
+        const active = panel.dataset.settingsPanel === tabId;
+        panel.classList.toggle("is-active", active);
+        panel.classList.toggle("hidden", !active);
+      });
+      const body = modalBody.querySelector(".settings-body");
+      if (body) body.scrollTop = 0;
+    }
+
+    function updateSettingsUploadBadge(kind, uploaded, labelText) {
+      const labelEl = document.getElementById(kind === "avatar" ? "setAvatarUploadLabel" : "setBannerUploadLabel");
+      if (!labelEl) return;
+      labelEl.classList.toggle("is-uploaded", Boolean(uploaded));
+      const iconSlot = labelEl.querySelector(`[data-upload-icon="${kind}"]`);
+      if (iconSlot) iconSlot.innerHTML = uploaded ? iconSettingsCheck() : iconSettingsUpload();
+      const textSlot = labelEl.querySelector(`[data-upload-label="${kind}"]`);
+      if (textSlot && labelText) textSlot.textContent = labelText;
+    }
+
+    function updateSettingsLivePreview() {
+      if (state.modal.type !== "settings") return;
+      const user = getCurrentUser();
+      if (!user) return;
+      const nickInput = document.getElementById("setNick");
+      const bikeInput = document.getElementById("setBike");
+      const nickVal = (nickInput ? nickInput.value.trim() : "") || user.nick;
+      const bikeVal = (bikeInput ? bikeInput.value.trim() : "") || "Эндуро райдер";
+      const previewUser = {
+        nick: nickVal,
+        initials: getInitials(nickVal),
+        avatarPreset: state.settingsDraftAvatarPreset || "helmet",
+        avatarUrl: state.settingsDraftAvatarUrl || null,
+        bannerPreset: state.settingsDraftBannerPreset || "rally",
+        bannerUrl: state.settingsDraftBannerUrl || null
+      };
+
+      const bannerArt = document.getElementById("settingsPreviewBannerArt");
+      if (bannerArt) bannerArt.innerHTML = renderBannerArtwork(previewUser);
+      const avatarEl = document.getElementById("settingsPreviewAvatar");
+      if (avatarEl) avatarEl.innerHTML = renderAvatarInner(previewUser);
+      const nickEl = document.getElementById("settingsPreviewNick");
+      if (nickEl) nickEl.textContent = nickVal;
+      const bikeEl = document.getElementById("settingsPreviewBike");
+      if (bikeEl) bikeEl.textContent = bikeVal;
+    }
+
+    const settingsTabBtn = e.target.closest("[data-settings-tab]");
+    if (settingsTabBtn) {
+      switchSettingsTab(settingsTabBtn.dataset.settingsTab);
+      return;
+    }
+
     function updatePresetSwatches(attrName, activeVal, fileInputId, fileBtnText) {
       modalBody.querySelectorAll(`[${attrName}]`).forEach((btn) => {
-        btn.classList.toggle("is-active", activeVal !== null && btn.getAttribute(attrName) === activeVal);
+        const isActive = activeVal !== null && btn.getAttribute(attrName) === activeVal;
+        btn.classList.toggle("is-active", isActive);
+        if (btn.hasAttribute("aria-pressed")) {
+          btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        }
       });
       const fileInput = fileInputId ? document.getElementById(fileInputId) : null;
-      const labelSpan = fileInput && fileInput.parentElement ? fileInput.parentElement.querySelector("span") : null;
+      const labelSpan = fileInput && fileInput.parentElement ? fileInput.parentElement.querySelector("span:not(.settings-upload-icon)") : null;
       if (labelSpan && fileBtnText) {
         labelSpan.textContent = fileBtnText;
       }
@@ -7226,6 +7451,8 @@
       state.settingsDraftAvatarPreset = setAvPreset.dataset.setAvatarPreset;
       state.settingsDraftAvatarUrl = null;
       updatePresetSwatches("data-set-avatar-preset", state.settingsDraftAvatarPreset, "setAvatarFile", "Загрузить фото");
+      updateSettingsUploadBadge("avatar", false, "Загрузить фото");
+      updateSettingsLivePreview();
       return;
     }
 
@@ -7234,6 +7461,8 @@
       state.settingsDraftBannerPreset = setBnPreset.dataset.setBannerDraft;
       state.settingsDraftBannerUrl = null;
       updatePresetSwatches("data-set-banner-draft", state.settingsDraftBannerPreset, "setBannerFile", "Загрузить фон");
+      updateSettingsUploadBadge("banner", false, "Загрузить фон");
+      updateSettingsLivePreview();
       return;
     }
 
@@ -7252,10 +7481,49 @@
 
   modalBody.addEventListener("change", (e) => {
     function markFileUploaded(attrName, fileInputId, text) {
-      modalBody.querySelectorAll(`[${attrName}]`).forEach((btn) => btn.classList.remove("is-active"));
+      modalBody.querySelectorAll(`[${attrName}]`).forEach((btn) => {
+        btn.classList.remove("is-active");
+        if (btn.hasAttribute("aria-pressed")) btn.setAttribute("aria-pressed", "false");
+      });
       const fileInput = document.getElementById(fileInputId);
-      const labelSpan = fileInput && fileInput.parentElement ? fileInput.parentElement.querySelector("span") : null;
+      const labelSpan = fileInput && fileInput.parentElement ? fileInput.parentElement.querySelector("span:not(.settings-upload-icon)") : null;
       if (labelSpan) labelSpan.textContent = text;
+    }
+
+    function syncSettingsPreviewAfterUpload() {
+      if (state.modal.type !== "settings") return;
+      const user = getCurrentUser();
+      if (!user) return;
+      const nickInput = document.getElementById("setNick");
+      const bikeInput = document.getElementById("setBike");
+      const nickVal = (nickInput ? nickInput.value.trim() : "") || user.nick;
+      const bikeVal = (bikeInput ? bikeInput.value.trim() : "") || "Эндуро райдер";
+      const previewUser = {
+        nick: nickVal,
+        initials: getInitials(nickVal),
+        avatarPreset: state.settingsDraftAvatarPreset || "helmet",
+        avatarUrl: state.settingsDraftAvatarUrl || null,
+        bannerPreset: state.settingsDraftBannerPreset || "rally",
+        bannerUrl: state.settingsDraftBannerUrl || null
+      };
+      const bannerArt = document.getElementById("settingsPreviewBannerArt");
+      if (bannerArt) bannerArt.innerHTML = renderBannerArtwork(previewUser);
+      const avatarEl = document.getElementById("settingsPreviewAvatar");
+      if (avatarEl) avatarEl.innerHTML = renderAvatarInner(previewUser);
+      const nickEl = document.getElementById("settingsPreviewNick");
+      if (nickEl) nickEl.textContent = nickVal;
+      const bikeEl = document.getElementById("settingsPreviewBike");
+      if (bikeEl) bikeEl.textContent = bikeVal;
+    }
+
+    function markSettingsUploadState(kind, labelText) {
+      const labelEl = document.getElementById(kind === "avatar" ? "setAvatarUploadLabel" : "setBannerUploadLabel");
+      if (!labelEl) return;
+      labelEl.classList.add("is-uploaded");
+      const iconSlot = labelEl.querySelector(`[data-upload-icon="${kind}"]`);
+      if (iconSlot) iconSlot.innerHTML = iconSettingsCheck();
+      const textSlot = labelEl.querySelector(`[data-upload-label="${kind}"]`);
+      if (textSlot) textSlot.textContent = labelText;
     }
 
     if (e.target.id === "regAvatarFile") {
@@ -7263,7 +7531,7 @@
       if (file) {
         readImageFile(file, (url) => {
           state.authDraftAvatarUrl = url;
-          markFileUploaded("data-reg-avatar-preset", "regAvatarFile", "Фото загружено ✓");
+          markFileUploaded("data-reg-avatar-preset", "regAvatarFile", "Фото загружено");
         });
       }
     } else if (e.target.id === "setAvatarFile") {
@@ -7271,7 +7539,9 @@
       if (file) {
         readImageFile(file, (url) => {
           state.settingsDraftAvatarUrl = url;
-          markFileUploaded("data-set-avatar-preset", "setAvatarFile", "Своё фото ✓");
+          markFileUploaded("data-set-avatar-preset", "setAvatarFile", "Своё фото загружено");
+          markSettingsUploadState("avatar", "Своё фото загружено");
+          syncSettingsPreviewAfterUpload();
         });
       }
     } else if (e.target.name === "reportReason") {
@@ -7287,7 +7557,9 @@
       if (file) {
         readImageFile(file, (url) => {
           state.settingsDraftBannerUrl = url;
-          markFileUploaded("data-set-banner-draft", "setBannerFile", "Свой фон ✓");
+          markFileUploaded("data-set-banner-draft", "setBannerFile", "Свой фон загружен");
+          markSettingsUploadState("banner", "Свой фон загружен");
+          syncSettingsPreviewAfterUpload();
         });
       }
     }
@@ -7357,6 +7629,19 @@
 
       setInlineFieldError("regPassError", pass && pass.length < 6 ? "Пароль должен быть от 6 символов" : "");
       setInlineFieldError("regConfirmError", conf && conf !== pass ? "Пароли не совпадают" : "");
+      return;
+    }
+
+    if (id === "setNick" || id === "setBike") {
+      const user = getCurrentUser();
+      const nickInput = document.getElementById("setNick");
+      const bikeInput = document.getElementById("setBike");
+      const nickVal = (nickInput ? nickInput.value.trim() : "") || (user ? user.nick : "");
+      const bikeVal = (bikeInput ? bikeInput.value.trim() : "") || "Эндуро райдер";
+      const nickEl = document.getElementById("settingsPreviewNick");
+      if (nickEl) nickEl.textContent = nickVal;
+      const bikeEl = document.getElementById("settingsPreviewBike");
+      if (bikeEl) bikeEl.textContent = bikeVal;
       return;
     }
 
@@ -7552,8 +7837,27 @@
       e.preventDefault();
       const user = getCurrentUser();
       if (!user) return;
+      const nickInput = document.getElementById("setNick");
+      const emailInput = document.getElementById("setEmail");
+      const emailVal = emailInput ? emailInput.value.trim() : "";
+      if (emailVal && !isValidEmail(emailVal)) {
+        state.settingsTab = "profile";
+        modalBody.querySelectorAll("[data-settings-tab]").forEach((btn) => {
+          const active = btn.dataset.settingsTab === "profile";
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        modalBody.querySelectorAll("[data-settings-panel]").forEach((panel) => {
+          const active = panel.dataset.settingsPanel === "profile";
+          panel.classList.toggle("is-active", active);
+          panel.classList.toggle("hidden", !active);
+        });
+        emailInput.focus();
+        showToast("Проверьте формат электронной почты");
+        return;
+      }
       const oldNick = user.nick;
-      const newNick = document.getElementById("setNick").value.trim() || oldNick;
+      const newNick = (nickInput ? nickInput.value.trim() : "") || oldNick;
 
       user.nick = newNick;
       user.initials = getInitials(newNick);
