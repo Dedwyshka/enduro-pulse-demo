@@ -15,8 +15,9 @@ from urllib.request import Request, urlopen
 PREFIX = "window.ENDURO_SHOP_CATALOG = "
 TIMEOUT = 8
 PAGE_LIMIT = 4_000_000
-INTERVAL = timedelta(hours=2)
-MAX_OFFERS_PER_STORE = 12
+INTERVAL = timedelta(hours=12)
+MAX_OFFERS_PER_STORE = 25
+MAX_WORKERS = 12
 RUB = {"", "RUB", "RUR", "₽"}
 TEXT_FIELDS = {
     "lkmoto.ru": {"product-price", "journal-stock"},
@@ -479,7 +480,7 @@ def refresh(catalog, previous, now, force=False):
 
     timestamp = now.isoformat(timespec="seconds")
     prices = stocks = total = 0
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
         for urls, observed in zip(stores_to_check, pool.map(check_store, stores_to_check)):
             for url, matching_offers in urls.items():
                 price, stock, photos = observed[url]
@@ -510,7 +511,7 @@ def main():
         previous = read_catalog(Path(args.previous).read_text(encoding="utf-8"))
     refresh(catalog, previous, datetime.now(timezone.utc), args.force)
     args.output.write_text(PREFIX + json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-    print(json.dumps(catalog["monitor"]))
+    print(json.dumps(catalog.get("monitor")))
 
 
 if __name__ == "__main__":

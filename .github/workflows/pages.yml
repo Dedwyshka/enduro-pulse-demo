@@ -1,11 +1,12 @@
 name: Publish Enduro Pulse
-run-name: ${{ inputs.cloudflare_watchdog && 'Резервное обновление новостей Cloudflare' || 'Publish Enduro Pulse' }}
+run-name: ${{ inputs.cloudflare_watchdog && 'Резервное обновление новостей Cloudflare' || (github.event_name == 'schedule' && github.event.schedule == '0 6,18 * * *' && 'Сверка цен и наличия (2 раза в сутки)') || 'Publish Enduro Pulse' }}
 
 on:
   push:
     branches: [main]
   schedule:
     - cron: "11,31,51 * * * *"
+    - cron: "0 6,18 * * *"
   workflow_dispatch:
     inputs:
       cloudflare_watchdog:
@@ -23,7 +24,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,11 +44,14 @@ jobs:
         env:
           CATALOG_URL: https://dedwyshka.github.io/enduro-pulse-demo/assets/shop-catalog.js
           CLOUDFLARE_WATCHDOG: ${{ inputs.cloudflare_watchdog }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
         run: |
           python -B -m unittest discover -s scripts -p test_shop_monitor.py
           curl --fail --silent --show-error --retry 3 --max-time 15 "$CATALOG_URL" -o "$RUNNER_TEMP/previous-catalog.js"
           force=()
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$CLOUDFLARE_WATCHDOG" != "true" ]]; then force+=(--force); fi
+          if [[ ( "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$CLOUDFLARE_WATCHDOG" != "true" ) || ( "$GITHUB_EVENT_NAME" == "schedule" && "$SCHEDULE_CRON" == "0 6,18 * * *" ) ]]; then
+            force+=(--force)
+          fi
           python scripts/shop_monitor.py assets/shop-catalog.js public/assets/shop-catalog.js --previous "$RUNNER_TEMP/previous-catalog.js" "${force[@]}"
       - uses: actions/upload-pages-artifact@v3
         with:

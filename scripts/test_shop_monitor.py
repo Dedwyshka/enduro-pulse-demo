@@ -3,7 +3,15 @@ from copy import deepcopy
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
-from shop_monitor import apply_observation, catalog_offers, read_gallery, read_product, refresh
+from shop_monitor import (
+    INTERVAL,
+    MAX_OFFERS_PER_STORE,
+    apply_observation,
+    catalog_offers,
+    read_gallery,
+    read_product,
+    refresh,
+)
 
 
 URL = "https://shop.example/product/boots"
@@ -142,9 +150,14 @@ class ShopMonitorTest(unittest.TestCase):
             refresh(second, first, now + timedelta(minutes=20))
             check.assert_not_called()
         self.assertEqual(first, second)
+        still_fresh = deepcopy(baseline)
+        with patch("shop_monitor.check_offer") as check:
+            refresh(still_fresh, first, now + INTERVAL - timedelta(minutes=1))
+            check.assert_not_called()
+        self.assertEqual(first, still_fresh)
         failed = deepcopy(baseline)
         with patch("shop_monitor.check_offer", return_value=(None, None, [])):
-            refresh(failed, first, now + timedelta(hours=2))
+            refresh(failed, first, now + INTERVAL)
         _, offer = next(catalog_offers(failed))
         self.assertEqual((offer["price"], offer["inStock"], offer["oldPrice"]), (9400, False, 10000))
         self.assertEqual(offer["stockCheckedAt"], NOW)
@@ -170,7 +183,7 @@ class ShopMonitorTest(unittest.TestCase):
         self.assertEqual(source["products"][0]["images"], [URL + "/full.jpg"])
 
     def test_large_store_is_checked_in_oldest_first_batches(self):
-        urls = [f"{URL}/{index}" for index in range(14)]
+        urls = [f"{URL}/{index}" for index in range(MAX_OFFERS_PER_STORE + 2)]
         baseline = {"products": [{
             "id": "boots", "images": [],
             "variants": [{"label": "42", "offers": [
@@ -183,6 +196,7 @@ class ShopMonitorTest(unittest.TestCase):
         with patch("shop_monitor.check_offer", return_value=(9400, True, [])) as check:
             refresh(first, baseline, now)
         first_batch = {call.args[0] for call in check.call_args_list}
+        self.assertEqual(len(first_batch), MAX_OFFERS_PER_STORE)
         self.assertLess(len(first_batch), len(urls))
         self.assertEqual(first["monitor"]["total"], len(first_batch))
 
@@ -191,6 +205,31 @@ class ShopMonitorTest(unittest.TestCase):
             refresh(second, first, now + timedelta(minutes=20))
         self.assertEqual({call.args[0] for call in check.call_args_list}, set(urls) - first_batch)
         self.assertTrue(all(offer["price"] == 9400 for _, offer in catalog_offers(second)))
+
+    def test_twice_daily_interval_and_force_refresh_handles_cron_jitter(self):
+        self.assertEqual(INTERVAL, timedelta(hours=12))
+        morning = datetime.fromisoformat("2026-12-06T06:02:00+00:00")
+        baseline = {"products": [{"id": "boot", "images": [], "variants": [{"label": "42", "offers": [
+            {"store": "Shop", "url": URL, "price": 10000, "inStock": True, "oldPrice": None},
+        ]}]}]}
+        first = deepcopy(baseline)
+        with patch("shop_monitor.check_offer", return_value=(9500, True, [])):
+            refresh(first, baseline, morning)
+
+        # Before 12h elapses, a normal run skips the offer
+        midday = deepcopy(baseline)
+        with patch("shop_monitor.check_offer") as check:
+            refresh(midday, first, datetime.fromisoformat("2026-12-06T18:00:00+00:00"))
+            check.assert_not_called()
+
+        # On the scheduled 0 6,18 * * * trigger (--force), 2-minute jitter does not skip the check
+        evening_forced = deepcopy(baseline)
+        with patch("shop_monitor.check_offer", return_value=(9200, False, [])) as check:
+            refresh(evening_forced, first, datetime.fromisoformat("2026-12-06T18:00:00+00:00"), force=True)
+            check.assert_called_once()
+        _, offer = next(catalog_offers(evening_forced))
+        self.assertEqual((offer["price"], offer["oldPrice"], offer["inStock"]), (9200, 9500, False))
+        self.assertEqual(offer["lastAttemptedAt"], "2026-12-06T18:00:00+00:00")
 
 
 if __name__ == "__main__":
