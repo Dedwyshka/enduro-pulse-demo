@@ -1250,6 +1250,119 @@
     });
   }
 
+  function renderStarRatingField({ id = "", inputClass = "", labels = {}, value = 5 } = {}) {
+    const defLabels = {
+      1: labels[1] || "1 — Плохо",
+      2: labels[2] || "2 — Слабо",
+      3: labels[3] || "3 — Нормально",
+      4: labels[4] || "4 — Хорошо",
+      5: labels[5] || "5 — Отлично"
+    };
+    const safeVal = Math.min(5, Math.max(1, Number(value) || 5));
+    const idAttr = id ? ` id="${esc(id)}"` : "";
+    const clsAttr = inputClass ? ` class="${esc(inputClass)}"` : "";
+    return `
+      <div class="star-picker" data-star-picker="1" data-value="${safeVal}" data-labels="${esc(JSON.stringify(defLabels))}">
+        <input type="hidden"${idAttr}${clsAttr} value="${safeVal}">
+        <div class="star-picker-row" role="radiogroup" aria-label="Оценка от 1 до 5">
+          ${[1, 2, 3, 4, 5]
+            .map(
+              (n) => `
+              <button type="button" class="star-btn ${n <= safeVal ? "is-lit" : ""}" data-star-val="${n}" role="radio" aria-checked="${n === safeVal ? "true" : "false"}" aria-label="${esc(defLabels[n])}" title="${esc(defLabels[n])}">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.3l2.35 4.76 5.25.76-3.8 3.7.9 5.23L10 14.28 5.3 16.75l.9-5.23-3.8-3.7 5.25-.76L10 2.3z"/></svg>
+              </button>`
+            )
+            .join("")}
+        </div>
+        <span class="star-picker-label" data-star-label="1">${esc(defLabels[safeVal])}</span>
+      </div>
+    `;
+  }
+
+  function updateStarPickerVisual(picker, shownVal, commitVal) {
+    if (!picker) return;
+    let labels = {};
+    try {
+      labels = JSON.parse(picker.dataset.labels || "{}");
+    } catch (_) {
+      labels = {};
+    }
+    const target = Math.min(5, Math.max(1, Number(shownVal) || 5));
+    if (commitVal) {
+      picker.dataset.value = String(target);
+      const hidden = picker.querySelector('input[type="hidden"]');
+      if (hidden) hidden.value = String(target);
+    }
+    const committed = Math.min(5, Math.max(1, Number(picker.dataset.value) || 5));
+    picker.querySelectorAll(".star-btn").forEach((btn) => {
+      const n = Number(btn.dataset.starVal);
+      btn.classList.toggle("is-lit", n <= target);
+      btn.setAttribute("aria-checked", n === committed ? "true" : "false");
+    });
+    const lbl = picker.querySelector("[data-star-label]");
+    if (lbl) lbl.textContent = labels[target] || `${target} / 5`;
+  }
+
+  function closeAllCustomSelects(exceptWrap) {
+    document.querySelectorAll(".cselect-wrap.is-open").forEach((w) => {
+      if (w === exceptWrap) return;
+      w.classList.remove("is-open");
+      const trig = w.querySelector(".cselect-trigger");
+      if (trig) trig.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function enhanceCustomSelects(root) {
+    if (!root) return;
+    root.querySelectorAll("select:not(.cselect-native)").forEach((sel) => {
+      if (sel.closest(".cselect-wrap")) return;
+      const wrap = document.createElement("div");
+      wrap.className = "cselect-wrap";
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      sel.classList.add("cselect-native");
+      sel.tabIndex = -1;
+      sel.setAttribute("aria-hidden", "true");
+
+      const currentOpt = sel.options[sel.selectedIndex] || sel.options[0];
+      const currentText = currentOpt ? currentOpt.textContent : "";
+
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "cselect-trigger";
+      trigger.setAttribute("aria-haspopup", "listbox");
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.innerHTML = `
+        <span class="cselect-value">${esc(currentText)}</span>
+        <svg class="cselect-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+
+      const menu = document.createElement("div");
+      menu.className = "cselect-menu";
+      menu.setAttribute("role", "listbox");
+      Array.from(sel.options).forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cselect-opt${opt.selected ? " is-selected" : ""}`;
+        btn.dataset.cselectValue = opt.value;
+        btn.setAttribute("role", "option");
+        btn.setAttribute("aria-selected", opt.selected ? "true" : "false");
+        btn.innerHTML = `
+          <span>${esc(opt.textContent)}</span>
+          <svg class="cselect-check" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2.3 6.2L4.9 8.7L9.7 3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `;
+        menu.appendChild(btn);
+      });
+
+      wrap.appendChild(trigger);
+      wrap.appendChild(menu);
+    });
+  }
+
   const pendingBulkUndo = new Map();
   let bulkUndoTimer;
   let bulkUndoScope;
@@ -3426,11 +3539,11 @@
               </div>
 
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--border-subtle);">
-                <select class="wishlist-mode-select" data-wl-mode-id="${esc(w.id)}" style="padding:5px 8px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-canvas); font-size:12px;">
-                  <option value="discount" ${w.mode === "discount" ? "selected" : ""}>Оповещение о скидке</option>
-                  <option value="below" ${w.mode === "below" ? "selected" : ""}>Снижение ниже порога</option>
-                  <option value="instock" ${w.mode === "instock" ? "selected" : ""}>Появление в наличии</option>
-                </select>
+                <div class="seg-control" role="radiogroup" aria-label="Условие оповещения">
+                  <button type="button" class="seg-btn ${w.mode === "discount" ? "is-active" : ""}" data-wl-mode-btn="1" data-wl-mode-id="${esc(w.id)}" data-wl-mode="discount" role="radio" aria-checked="${w.mode === "discount" ? "true" : "false"}">Скидка</button>
+                  <button type="button" class="seg-btn ${w.mode === "below" ? "is-active" : ""}" data-wl-mode-btn="1" data-wl-mode-id="${esc(w.id)}" data-wl-mode="below" role="radio" aria-checked="${w.mode === "below" ? "true" : "false"}">Порог цены</button>
+                  <button type="button" class="seg-btn ${w.mode === "instock" ? "is-active" : ""}" data-wl-mode-btn="1" data-wl-mode-id="${esc(w.id)}" data-wl-mode="instock" role="radio" aria-checked="${w.mode === "instock" ? "true" : "false"}">В наличии</button>
+                </div>
                 <div style="display:flex; gap:6px;">
                   <button class="btn btn-sm" type="button" data-open-shop-product="${esc(w.productId)}">К товару</button>
                   <button class="btn btn-sm" type="button" data-remove-wishlist="${esc(w.id)}" style="color:var(--bad);">Удалить</button>
@@ -3717,13 +3830,16 @@
               <div class="form-grid">
                 <div class="field">
                   <label for="shopReviewRating">Оценка</label>
-                  <select id="shopReviewRating">
-                    <option value="5">5 — Отлично</option>
-                    <option value="4">4 — Хорошо</option>
-                    <option value="3">3 — Нормально</option>
-                    <option value="2">2 — Слабо</option>
-                    <option value="1">1 — Плохо</option>
-                  </select>
+                  ${renderStarRatingField({
+                    id: "shopReviewRating",
+                    labels: {
+                      5: "5 — Отлично",
+                      4: "4 — Хорошо",
+                      3: "3 — Нормально",
+                      2: "2 — Слабо",
+                      1: "1 — Плохо"
+                    }
+                  })}
                 </div>
                 <div class="field">
                   <label for="shopReviewText">Описание отзыва (необязательно)</label>
@@ -4037,13 +4153,16 @@
                       <div class="form-grid">
                         <div class="field">
                           <label>Рейтинг</label>
-                          <select class="event-review-rating">
-                            <option value="5">5 — Топ выезд</option>
-                            <option value="4">4 — Хорошо</option>
-                            <option value="3">3 — Нормально</option>
-                            <option value="2">2 — Были накладки</option>
-                            <option value="1">1 — Плохо</option>
-                          </select>
+                          ${renderStarRatingField({
+                            inputClass: "event-review-rating",
+                            labels: {
+                              5: "5 — Топ выезд",
+                              4: "4 — Хорошо",
+                              3: "3 — Нормально",
+                              2: "2 — Были накладки",
+                              1: "1 — Плохо"
+                            }
+                          })}
                         </div>
                         <div class="field">
                           <label>Описание (необязательно)</label>
@@ -4722,13 +4841,16 @@
             <div class="form-grid">
               <div class="field">
                 <label for="reviewRating">Оценка</label>
-                <select id="reviewRating">
-                  <option value="5">5 — Отлично</option>
-                  <option value="4">4 — Хорошо</option>
-                  <option value="3">3 — Нормально</option>
-                  <option value="2">2 — Есть вопросы</option>
-                  <option value="1">1 — Плохо</option>
-                </select>
+                ${renderStarRatingField({
+                  id: "reviewRating",
+                  labels: {
+                    5: "5 — Отлично",
+                    4: "4 — Хорошо",
+                    3: "3 — Нормально",
+                    2: "2 — Есть вопросы",
+                    1: "1 — Плохо"
+                  }
+                })}
               </div>
               <div class="field">
                 <label for="reviewText">Описание (необязательно)</label>
@@ -5083,6 +5205,7 @@
         </form>
       `;
     }
+    enhanceCustomSelects(modalBody);
   }
 
   // Fullscreen Lightbox
@@ -5399,6 +5522,7 @@
       viewRoot.innerHTML = renderProfileView();
       syncBulkIndeterminate(viewRoot);
     }
+    enhanceCustomSelects(viewRoot);
   }
 
   // Toggle Actions (guarded by Auth!)
@@ -6413,6 +6537,20 @@
     const shopModeBtn = e.target.closest("[data-shop-mode]");
     if (shopModeBtn) {
       navigateTo(shopModeBtn.dataset.shopMode === "wishlist" ? "#/shops/wishlist" : "#/shops");
+      return;
+    }
+
+    const wlModeBtn = e.target.closest("[data-wl-mode-btn]");
+    if (wlModeBtn) {
+      if (!requireAuth()) return;
+      const wl = state.wishlist.find((w) => w.id === wlModeBtn.dataset.wlModeId);
+      const nextMode = wlModeBtn.dataset.wlMode;
+      if (wl && nextMode && wl.mode !== nextMode) {
+        wl.mode = nextMode;
+        saveUserData();
+        renderActiveView();
+        showToast("Условие оповещения обновлено");
+      }
       return;
     }
 
@@ -7818,6 +7956,103 @@
     })();
     return racesRefreshInFlight;
   }
+
+  // Delegated handlers for Star Rating Picker & Custom Monochrome Selects
+  document.addEventListener("click", (e) => {
+    const starBtn = e.target.closest(".star-btn[data-star-val]");
+    if (starBtn) {
+      const picker = starBtn.closest("[data-star-picker]");
+      updateStarPickerVisual(picker, Number(starBtn.dataset.starVal), true);
+      return;
+    }
+
+    const cTrigger = e.target.closest(".cselect-trigger");
+    if (cTrigger) {
+      const wrap = cTrigger.closest(".cselect-wrap");
+      const willOpen = !wrap.classList.contains("is-open");
+      closeAllCustomSelects(wrap);
+      wrap.classList.toggle("is-open", willOpen);
+      cTrigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      if (willOpen) {
+        const menu = wrap.querySelector(".cselect-menu");
+        if (menu) {
+          menu.style.left = "0";
+          menu.style.right = "auto";
+          const rect = menu.getBoundingClientRect();
+          if (rect.right > window.innerWidth - 12) {
+            menu.style.left = "auto";
+            menu.style.right = "0";
+          }
+        }
+      }
+      return;
+    }
+
+    const cOpt = e.target.closest(".cselect-opt");
+    if (cOpt) {
+      const wrap = cOpt.closest(".cselect-wrap");
+      const sel = wrap && wrap.querySelector("select.cselect-native");
+      if (sel) {
+        const val = cOpt.dataset.cselectValue;
+        const changed = sel.value !== val;
+        sel.value = val;
+        const valSpan = wrap.querySelector(".cselect-value");
+        const labelSpan = cOpt.querySelector("span");
+        if (valSpan && labelSpan) valSpan.textContent = labelSpan.textContent;
+        wrap.querySelectorAll(".cselect-opt").forEach((o) => {
+          const isSel = o === cOpt;
+          o.classList.toggle("is-selected", isSel);
+          o.setAttribute("aria-selected", isSel ? "true" : "false");
+        });
+        closeAllCustomSelects();
+        const trig = wrap.querySelector(".cselect-trigger");
+        if (trig) trig.focus();
+        if (changed) sel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return;
+    }
+
+    if (!e.target.closest(".cselect-wrap")) {
+      closeAllCustomSelects();
+    }
+  });
+
+  document.addEventListener("mouseover", (e) => {
+    const starBtn = e.target.closest(".star-btn[data-star-val]");
+    if (!starBtn) return;
+    const picker = starBtn.closest("[data-star-picker]");
+    updateStarPickerVisual(picker, Number(starBtn.dataset.starVal), false);
+  });
+
+  document.addEventListener("mouseout", (e) => {
+    const row = e.target.closest(".star-picker-row");
+    if (!row) return;
+    if (e.relatedTarget && row.contains(e.relatedTarget)) return;
+    const picker = row.closest("[data-star-picker]");
+    if (picker) updateStarPickerVisual(picker, Number(picker.dataset.value) || 5, false);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeAllCustomSelects();
+      return;
+    }
+    const starBtn = e.target.closest(".star-btn[data-star-val]");
+    if (starBtn) {
+      const picker = starBtn.closest("[data-star-picker]");
+      const cur = Number(picker?.dataset.value) || 5;
+      let next = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") next = Math.min(5, cur + 1);
+      else if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = Math.max(1, cur - 1);
+      else if (/^[1-5]$/.test(e.key)) next = Number(e.key);
+      if (next !== null) {
+        e.preventDefault();
+        updateStarPickerVisual(picker, next, true);
+        const nextBtn = picker.querySelector(`.star-btn[data-star-val="${next}"]`);
+        if (nextBtn) nextBtn.focus();
+      }
+    }
+  });
 
   // Boot
   hydrateCachedRacesAndLocals();
