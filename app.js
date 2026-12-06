@@ -2311,7 +2311,58 @@
 
   let initialPublishedNewsPending = Boolean(publishedNewsFeed);
   let nextPagesNewsCheckAt = 0;
-  const publishedNewsCacheKey = "enduro-pulse-published-news-v1";
+  const publishedNewsCacheKey = "enduro-pulse-published-news-v2";
+  const PROMO_NEWS_URL_RE = /\/enduro-de-|streckenfinder|merchandise-kollektion|enduro-tour-[a-z0-9-]+-powerride|gift-ideas|holiday-gift|dirt-bike-gifts|black-friday|cyber-monday|sweepstakes/i;
+  const PROMO_NEWS_TEXT_RE = /\b(?:enduro\.de\s+merchandise|verzeichnis\s+von\s+enduro\.de|angebote\s+auf\s+enduro\.de|offroad-wochenendplaner\s+auf\s+enduro\.de|neu\s+im\s+streckenfinder|im\s+enduro-streckenfinder|enduro-reisen\s+finden|enduro-training\s+finden|enduro-modellübersicht\s*[–—-]\s*wie\s+man|enduro-zeitenrechner)\b|в\s+каталоге\s+enduro\.de|предложения\s+на\s+enduro\.de|мерч\p{L}*\s+enduro\.de|поиск\s+эндуро-путешествий|найдите\s+обучение\s+эндуро|обзор\s+моделей\s+эндуро\s*[–—-]\s*как\s+найти|(?:geführte\s+touren|туры\s+с\s+гидом)[\s\S]{0,120}(?:leihmotorrad|mietenduro|аренда\s+(?:эндуро|мотоцикл)|прокат\p{L}*\s+мотоцикл|nächte|ночей)|enduro-tour\s+in\s+brasilien\s+mit\s+powerride|эндуро-тур\s+по\s+бразилии\s+с\s+powerride|\b(?:holiday\s+gift\s+guide|gift\s+ideas\s+for|gifts\s+(?:for\s+the\s+\d{4}\s+holiday|riders\s+will)|black\s+friday\s+sale|cyber\s+monday\s+sale|\d+%\s+off\s+in-stock|sweepstakes|left\s+to\s+win)\b|идеи\s+подарков|подарки\s+для\s+райдер|чёрн\p{L}+\s+пятниц/iu;
+  const PROMO_TG_TEXT_RE = /#реклама|\berid\b|рекламн\p{L}*\s+(?:информац|интеграц|пост|блок|слот)|под\s+вашу\s+реклам|по\s+вопросам\s+реклам|\bпромокод\b|\bрозыгрыш\b|\bпродам\b|\bfor\s+sale\b|\bскидк[аиу]\b|приложени[еяи]\s+(?:enduro[\s.]?family|еnduro[\s.]?family)|тур\s+(?:с\s+)?ерино\s+родео|запись\s+по\s+телефону|выпуск[а]?\s+рилсов|как\s+оно\s+было\s+на\s+самом\s+деле/iu;
+  const WP_RESIZE_SUFFIX_RE = /-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp|gif)$)/i;
+
+  function isPromoNews(url, title, text) {
+    const cleanUrl = String(url || "");
+    if (cleanUrl && PROMO_NEWS_URL_RE.test(cleanUrl)) return true;
+    const combined = `${title || ""} ${text || ""}`.trim();
+    if (!combined) return false;
+    if (PROMO_NEWS_TEXT_RE.test(combined)) return true;
+    if (/t\.me\//i.test(cleanUrl) && PROMO_TG_TEXT_RE.test(combined)) return true;
+    return false;
+  }
+
+  function isPromoNormalizedNews(item) {
+    if (!item || typeof item !== "object") return false;
+    const urls = (item.sources || []).map((source) => source?.url || "").filter(Boolean);
+    const summaryText = Array.isArray(item.summary) ? item.summary.join(" ") : String(item.summary || "");
+    const fullText = Array.isArray(item.fullText) ? item.fullText.join(" ") : String(item.fullText || "");
+    const combined = `${summaryText} ${fullText}`.trim();
+    if (urls.length) return urls.some((url) => isPromoNews(url, item.title, combined));
+    return isPromoNews("", item.title, combined);
+  }
+
+  function pickHdPublisherCover(post) {
+    const og = post?.yoast_head_json?.og_image?.[0];
+    let ogUrl = "";
+    if (og && og.url) {
+      const w = Number(og.width);
+      const h = Number(og.height);
+      const hasDims = Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0;
+      if (!hasDims || (w >= 640 && h >= 360 && w / h >= 0.72)) {
+        ogUrl = feedUrl(og.url);
+      }
+    }
+    const embeddedUrl = feedUrl(post?._embedded?.["wp:featuredmedia"]?.[0]?.source_url);
+    const jetpackUrl = feedUrl(post?.jetpack_featured_media_url);
+    const chosen = embeddedUrl || ogUrl || jetpackUrl;
+    if (!chosen) return "";
+    try {
+      const parsed = new URL(chosen);
+      if (WP_RESIZE_SUFFIX_RE.test(parsed.pathname)) {
+        parsed.pathname = parsed.pathname.replace(WP_RESIZE_SUFFIX_RE, "");
+        return parsed.href;
+      }
+    } catch (_) {
+      // keep original URL
+    }
+    return chosen;
+  }
   const pagesNewsSources = [
     { name: "Enduro.de", rss: "https://www.enduro.de/feed/", slug: "endurode", category: "tournaments", label: "Турниры", postLookup: "include", language: "de" },
     { name: "ADV Pulse", rss: "https://www.advpulse.com/category/adv-news/feed/", slug: "advpulse", category: "adv_tour", label: "Турэндуро", postLookup: "slug", language: "en" },
@@ -2332,7 +2383,7 @@
 
   function feedText(html) {
     const decoder = document.createElement("textarea");
-    decoder.innerHTML = String(html || "").replace(/<[^>]*>/g, " ");
+    decoder.innerHTML = String(html || "").replace(/<[^>]*>/g, " ").replace(/\[\/?vc_[^\]]*\]/gi, " ");
     return decoder.value.replace(/\s+/g, " ").trim();
   }
 
@@ -2424,7 +2475,7 @@
     for (const post of posts) {
       const link = keys.get(String(lookup === "include" ? post.id : post.slug));
       if (!link) continue;
-      const cover = feedUrl(post.yoast_head_json?.og_image?.[0]?.url) || feedUrl(post.jetpack_featured_media_url);
+      const cover = pickHdPublisherCover(post);
       if (cover) covers.set(link, cover);
       else if (Number.isSafeInteger(post.featured_media) && post.featured_media > 0) {
         const articles = mediaLinks.get(post.featured_media) || [];
@@ -2452,26 +2503,35 @@
       endpoint.searchParams.set("rss_url", source.rss);
       const feed = await getNewsJson(endpoint);
       if (feed.status !== "ok" || !Array.isArray(feed.items)) throw new Error("RSS unavailable");
-      return feed.items.filter((item) => !source.topic || source.topic.test(feedText(`${item.title || ""} ${item.content || item.description || ""}`))).slice(0, 5);
+      return feed.items
+        .filter((item) => {
+          const title = feedText(item.title);
+          const desc = feedText(item.content || item.description || "");
+          if (isPromoNews(item.link, title, desc)) return false;
+          return !source.topic || source.topic.test(`${title} ${desc}`);
+        })
+        .slice(0, 8);
     }
 
     if (!source.postLookup) return fetchRssItems();
     const direct = publisherApi(source, "posts");
     if (source.categories) direct.searchParams.set("categories", source.categories);
-    direct.searchParams.set("per_page", "8");
+    direct.searchParams.set("per_page", "12");
     direct.searchParams.set("_embed", "wp:featuredmedia");
     direct.searchParams.set("_fields", "date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url,_embedded,_links");
 
     try {
       const posts = await getNewsJson(direct);
       if (!Array.isArray(posts) || !posts.length) throw new Error("Publisher feed unavailable");
-      return posts.map((post) => ({
-        title: post.title?.rendered,
-        description: post.excerpt?.rendered,
-        pubDate: post.date_gmt,
-        link: post.link,
-        thumbnail: post.yoast_head_json?.og_image?.[0]?.url || post.jetpack_featured_media_url || post._embedded?.["wp:featuredmedia"]?.[0]?.source_url
-      }));
+      return posts
+        .filter((post) => !isPromoNews(post.link, feedText(post.title?.rendered), feedText(post.excerpt?.rendered)))
+        .map((post) => ({
+          title: post.title?.rendered,
+          description: post.excerpt?.rendered,
+          pubDate: post.date_gmt,
+          link: post.link,
+          thumbnail: pickHdPublisherCover(post)
+        }));
     } catch (_) {
       return fetchRssItems();
     }
@@ -2483,9 +2543,10 @@
       item,
       link: feedUrl(item.link),
       image: feedUrl(item.enclosure?.link) || feedUrl(item.thumbnail)
-    })).filter(({ link }) => {
+    })).filter(({ item, link }) => {
+      if (!link || isPromoNews(link, feedText(item.title), feedText(item.description))) return false;
       const known = knownByUrl.get(link);
-      return link && (!known || !getEntityImages(known).length);
+      return !known || !getEntityImages(known).length;
     });
     const coversRequest = source.postLookup
       ? fetchPublisherCovers(source, entries.filter(({ image }) => !image).map(({ link }) => link)).catch(() => new Map())
@@ -2497,6 +2558,8 @@
         return cover ? { id: known.id, title: known.title, image: cover, sources: known.sources } : null;
       }
       const rawTitle = feedText(item.title);
+      const rawDesc = feedText(item.description);
+      if (isPromoNews(link, rawTitle, rawDesc)) return null;
       const rawDate = String(item.pubDate || "").replace(" ", "T");
       const date = new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(rawDate) ? rawDate : rawDate + "Z");
       if (!rawTitle || !Number.isFinite(+date)) return null;
@@ -2507,9 +2570,11 @@
       const originalRussian = source.language === "ru";
       const title = glossary.titleOverrides[id] || (originalRussian ? rawTitle : await translateFeedText(prepareMotoTranslation(rawTitle.slice(0, 260), rawTitle, glossary), source.language));
       if (!CYRILLIC_RE.test(title)) throw new Error("Russian translation unavailable");
-      const description = feedText(item.description).slice(0, 300);
+      const description = rawDesc.slice(0, 300);
       const summary = originalRussian ? description : await translateFeedText(prepareMotoTranslation(description, rawTitle, glossary), source.language).catch(() => "");
+      if (isPromoNews(link, title, summary)) return null;
       const cover = image || (await coversRequest).get(link);
+      if (!cover) return null;
       return {
         id,
         title,
@@ -2552,6 +2617,7 @@
     const glossary = publishedNewsFeed ? await loadMotoGlossary().catch(() => null) : null;
 
     function add(item) {
+      if (isPromoNormalizedNews(item)) return;
       item.title = glossary?.titleOverrides[item.id] || item.title;
       const title = item.title.trim().toLowerCase();
       const urls = (item.sources || []).map((source) => feedUrl(source.url)).filter(Boolean);

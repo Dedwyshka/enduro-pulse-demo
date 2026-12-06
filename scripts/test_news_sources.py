@@ -1,11 +1,52 @@
+import base64
+import hashlib
 import io
 import json
+import struct
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import server
+
+
+def _make_png(width: int, height: int, min_bytes: int = 20000) -> bytes:
+    header = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0) + b"\x00\x00\x00\x00"
+    pad = max(0, min_bytes - len(header))
+    return header + (b"\x00" * pad)
+
+
+def _make_jpeg(width: int, height: int, min_bytes: int = 20000) -> bytes:
+    sof0 = b"\xff\xc0" + struct.pack(">HBHHB", 11, 8, height, width, 1) + b"\x01\x11\x00"
+    header = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00" + sof0 + b"\xff\xda\x00\x08\x01\x01\x00\x00?\x00"
+    pad = max(0, min_bytes - len(header) - 2)
+    return header + (b"\x00" * pad) + b"\xff\xd9"
+
+
+def _make_webp_vp8x(width: int, height: int, min_bytes: int = 20000) -> bytes:
+    payload = b"\x00\x00\x00\x00" + (width - 1).to_bytes(3, "little") + (height - 1).to_bytes(3, "little")
+    body = b"WEBP" + b"VP8X" + struct.pack("<I", len(payload)) + payload
+    pad = max(0, min_bytes - len(body) - 8)
+    body += b"\x00" * pad
+    return b"RIFF" + struct.pack("<I", len(body)) + body
+
+
+def _make_webp_vp8l(width: int, height: int) -> bytes:
+    bits = ((width - 1) & 0x3FFF) | (((height - 1) & 0x3FFF) << 14)
+    payload = b"\x2f" + struct.pack("<I", bits)
+    body = b"WEBP" + b"VP8L" + struct.pack("<I", len(payload)) + payload
+    return b"RIFF" + struct.pack("<I", len(body)) + body
+
+
+def _make_webp_vp8(width: int, height: int) -> bytes:
+    payload = b"\x00\x00\x00\x9d\x01\x2a" + struct.pack("<HH", width, height)
+    body = b"WEBP" + b"VP8 " + struct.pack("<I", len(payload)) + payload
+    return b"RIFF" + struct.pack("<I", len(body)) + body
+
+
+def _make_gif(width: int, height: int) -> bytes:
+    return b"GIF89a" + struct.pack("<HH", width, height) + b"\x00\x00\x00"
 
 
 class NewsSourcesTest(unittest.TestCase):
@@ -232,7 +273,10 @@ class NewsSourcesTest(unittest.TestCase):
         self.assertEqual(len(results), 1)
         self.assertRegex(results[0]["id"], r"^live_rgpmx_[a-f0-9]{20}$")
         self.assertEqual(results[0]["link"], "https://rgpmx.ru/news/314")
-        self.assertEqual(results[0]["img_candidates"], ["https://admin.rgpmx.ru/assets/abc-123?key=news-preview"])
+        self.assertEqual(results[0]["img_candidates"], [
+            "https://admin.rgpmx.ru/assets/abc-123?width=1200&quality=82&format=webp",
+            "https://admin.rgpmx.ru/assets/abc-123?width=1200&quality=82&format=jpg",
+        ])
 
     def test_telegram_channel_filters_ads_fluff_and_extracts_clean_title(self):
         markup = '''
@@ -277,7 +321,7 @@ class NewsSourcesTest(unittest.TestCase):
           <div class="tgme_widget_message_wrap">
             <div data-post="sukko_enduro/885">
               <a class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn4.telesco.pe/file/p2.jpg')"></a>
-              <div class="tgme_widget_message_text">Как оно было на самом деле?<br/>Изначально планировали в горах снимать слоумо, прыжки не большие, прохождение камней и бревен на трассе хард-эндуро. Но всё получилось на просёлочной дороге.<br/>Потому что большинство клиентов ездят именно так.</div>
+              <div class="tgme_widget_message_text">Как прошла эта гонка?<br/>Изначально планировали в горах снимать слоумо, прыжки не большие, прохождение камней и бревен на трассе хард-эндуро. Но всё получилось на просёлочной дороге.<br/>Потому что большинство клиентов ездят именно так.</div>
               <time datetime="2026-12-05T07:04:22+00:00"></time>
             </div>
           </div>
@@ -335,6 +379,172 @@ class NewsSourcesTest(unittest.TestCase):
             results = server._parse_rss_raw_entries(*feed)
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["link"], "https://news.msn1.ru/zero-offroad-recall/")
+
+    def test_get_image_dimensions_supports_jpeg_png_webp_and_gif(self):
+        self.assertEqual(server._get_image_dimensions(_make_jpeg(1200, 800)), (1200, 800))
+        self.assertEqual(server._get_image_dimensions(_make_png(1024, 682)), (1024, 682))
+        self.assertEqual(server._get_image_dimensions(_make_webp_vp8x(1280, 720)), (1280, 720))
+        self.assertEqual(server._get_image_dimensions(_make_webp_vp8l(960, 540)), (960, 540))
+        self.assertEqual(server._get_image_dimensions(_make_webp_vp8(800, 533)), (800, 533))
+        self.assertEqual(server._get_image_dimensions(_make_gif(640, 480)), (640, 480))
+        self.assertIsNone(server._get_image_dimensions(b"not an image"))
+
+    def test_is_acceptable_image_enforces_hd_dimensions_bytes_and_aspect_ratio(self):
+        self.assertTrue(server._is_acceptable_image(_make_jpeg(1200, 800, 30000)))
+        self.assertTrue(server._is_acceptable_image(_make_png(690, 517, 25000)))
+        self.assertTrue(server._is_acceptable_image(_make_jpeg(640, 800, 25000)))  # AR=0.80 OK
+        self.assertFalse(server._is_acceptable_image(_make_jpeg(1200, 800, 8000)))  # <15KB
+        self.assertFalse(server._is_acceptable_image(_make_webp_vp8x(400, 300, 29000)))  # width < 640
+        self.assertFalse(server._is_acceptable_image(_make_webp_vp8x(550, 380, 40000)))  # RGP preview
+        self.assertFalse(server._is_acceptable_image(_make_jpeg(640, 320, 25000)))  # height < 360
+        self.assertFalse(server._is_acceptable_image(_make_jpeg(180, 320, 20000)))  # TG video thumb
+        self.assertFalse(server._is_acceptable_image(_make_jpeg(566, 800, 30000)))  # portrait < 640 & AR<0.72
+
+    def test_image_upgrades_decode_enduro21_cloudfront_and_strip_wp_resize_suffix(self):
+        token = base64.urlsafe_b64encode(b"s3_public/images/2026/superenduro-2026-(2)-2.jpg").decode("ascii").rstrip("=")
+        glide = f"https://enduro21.com/en/img/asset/{token}/superenduro-2026-(2)-2.jpg?p=grid_item&s=abc"
+        candidates = server._expand_image_candidates([glide])
+        self.assertEqual(candidates[0], "https://d2bwdw1gayom4d.cloudfront.net/images/2026/superenduro-2026-(2)-2.jpg")
+        self.assertEqual(candidates[1], glide)
+
+        wp_thumb = "https://www.enduro.de/wp-content/uploads/2026/12/race-400x300.jpg"
+        wp_candidates = server._expand_image_candidates([wp_thumb])
+        self.assertEqual(wp_candidates, [
+            "https://www.enduro.de/wp-content/uploads/2026/12/race.jpg",
+            wp_thumb,
+        ])
+
+    def test_telegram_rejects_video_thumbs_and_app_tour_promos(self):
+        long_body = "Длинный подробный разбор подвески эндуро-мотоцикла перед зимним сезоном в лесу и горах. " * 3
+        markup = f'''
+          <div class="tgme_widget_message_wrap">
+            <div data-post="sukko_enduro/886">
+              <i class="tgme_widget_message_video_thumb" style="background-image:url('https://cdn4.telesco.pe/file/thumb.jpg')"></i>
+              <div class="tgme_widget_message_text">{long_body}</div>
+              <time datetime="2026-12-06T12:00:00+00:00"></time>
+            </div>
+          </div>
+          <div class="tgme_widget_message_wrap">
+            <div data-post="vseenduro/4675">
+              <a class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn4.telesco.pe/file/tour.jpg')"></a>
+              <div class="tgme_widget_message_text">Фильм о поездке в Небуг. Тур Ерино родео доступен в приложении Еnduro.Family. {long_body}</div>
+              <time datetime="2026-12-06T12:10:00+00:00"></time>
+            </div>
+          </div>
+          <div class="tgme_widget_message_wrap">
+            <div data-post="mfr_ru_official/3700">
+              <a class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn4.telesco.pe/file/clean.jpg')"></a>
+              <div class="tgme_widget_message_text">Календарь чемпионата России по хард-эндуро на 2027 год утверждён комиссией МФР. {long_body}</div>
+              <time datetime="2026-12-06T12:20:00+00:00"></time>
+            </div>
+          </div>'''
+        results = server._parse_telegram_channel(markup, "mfr_ru_official", "МФР", "ru_scene", "РФ-сцена", min_chars=150)
+        self.assertEqual([item["link"] for item in results], ["https://t.me/mfr_ru_official/3700"])
+
+    def test_promo_filters_reject_enduro_de_guides_tours_and_gift_guides(self):
+        feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Enduro.de")
+        posts = [
+            {
+                "link": "https://www.enduro.de/enduro-de-enduro-reisen-touren-finden-100199/",
+                "date_gmt": "2026-12-06T10:00:00",
+                "title": {"rendered": "Enduro-Reisen finden – so vergleichst du geführte Touren"},
+                "excerpt": {"rendered": "<p>Angebote auf Enduro.de.</p>"},
+            },
+            {
+                "link": "https://www.enduro.de/enduro-tour-brasilien-powerride-brazil-jungle-enduro-2027-101093/",
+                "date_gmt": "2026-12-06T09:00:00",
+                "title": {"rendered": "Enduro-Tour in Brasilien mit Powerride: Brazil Jungle Enduro 2027"},
+                "excerpt": {"rendered": "<p>Fünf geführte Touren, KTM-Mietenduro, sieben Nächte.</p>"},
+            },
+            {
+                "link": "https://www.enduro.de/superenduro-wm-2026-2027-billy-bolt-siegt-101120/",
+                "date_gmt": "2026-12-06T08:00:00",
+                "title": {"rendered": "SuperEnduro WM 2026/2027: Billy Bolt siegt zum Auftakt"},
+                "excerpt": {"rendered": "<p>[vc_row][vc_column_text]Auftaktsieg in Polen.[/vc_column_text][/vc_row]</p>"},
+                "_embedded": {"wp:featuredmedia": [{"source_url": "https://www.enduro.de/wp-content/uploads/bolt.jpg"}]},
+            },
+        ]
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(json.dumps(posts).encode())):
+            results = server._parse_publisher_posts(*feed)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["link"], "https://www.enduro.de/superenduro-wm-2026-2027-billy-bolt-siegt-101120/")
+        self.assertEqual(results[0]["desc_text"], "Auftaktsieg in Polen.")
+
+        self.assertTrue(server._is_promo_or_ad(
+            "https://www.advpulse.com/adv-news/gift-ideas-for-adventure-riders-2026/",
+            "10 Great Adventure Rider Gifts For The 2026 Holiday Season",
+            "",
+        ))
+        self.assertTrue(server._is_promo_or_ad(
+            "https://dirtbikemagazine.com/works-connection-black-friday-sale-30-off-in-stock-parts/",
+            "Works Connection Black Friday Sale: 30% Off In-Stock Parts",
+            "",
+        ))
+        self.assertFalse(server._is_promo_or_ad(
+            "https://www.advpulse.com/adv-news/yamaha-tenere-700-rally-2027/",
+            "Yamaha Unveils 2027 Tenere 700 Rally Edition",
+            "Long-travel suspension and upgraded rally navigation tower.",
+        ))
+
+    def test_export_news_purges_previous_promos_and_low_res_covers(self):
+        hd_bytes = _make_jpeg(1200, 800, 30000)
+        hd_digest = hashlib.sha256(hd_bytes).hexdigest()[:12]
+        hd_cover = f"./assets/live-news/live_enduro21_00000000000000000001-{hd_digest}.jpg"
+
+        low_bytes = _make_jpeg(180, 320, 20000)
+        low_digest = hashlib.sha256(low_bytes).hexdigest()[:12]
+        low_cover = f"./assets/live-news/live_tgsukko_00000000000000000002-{low_digest}.jpg"
+
+        previous = [
+            {
+                "id": "live_enduro21_00000000000000000001",
+                "title": "Чистая HD-новость",
+                "category": "new_bikes",
+                "publishedIso": "2026-12-06T12:00:00Z",
+                "image": hd_cover,
+                "images": [hd_cover],
+                "sources": [{"name": "Enduro21", "url": "https://enduro21.com/en/news/clean-hd"}],
+            },
+            {
+                "id": "live_endurode_00000000000000000099",
+                "title": "Поиск эндуро-путешествий — как сравнить туры с гидом",
+                "category": "tournaments",
+                "publishedIso": "2026-12-06T11:00:00Z",
+                "image": hd_cover,
+                "images": [hd_cover],
+                "sources": [{"name": "Enduro.de", "url": "https://www.enduro.de/enduro-de-enduro-reisen-touren-finden-100199/"}],
+            },
+            {
+                "id": "live_tgsukko_00000000000000000002",
+                "title": "Мыльная карточка из видео",
+                "category": "ru_scene",
+                "publishedIso": "2026-12-06T10:00:00Z",
+                "image": low_cover,
+                "images": [low_cover],
+                "sources": [{"name": "Sukko-Enduro", "url": "https://t.me/sukko_enduro/886"}],
+            },
+        ]
+
+        def fake_urlopen(url, timeout=8):
+            target = url.full_url if hasattr(url, "full_url") else str(url)
+            if hd_digest in target:
+                return io.BytesIO(hd_bytes)
+            if low_digest in target:
+                return io.BytesIO(low_bytes)
+            raise OSError(f"unexpected url: {target}")
+
+        with TemporaryDirectory() as folder, \
+                patch.object(server, "_read_previous_news", return_value=previous), \
+                patch.object(server.urllib.request, "urlopen", side_effect=fake_urlopen), \
+                patch.object(server, "fetch_live_news", return_value=[]) as mocked_fetch:
+            output = Path(folder) / "live-news.json"
+            server.export_news(output, "https://example.test/assets/live-news.json")
+            snapshot = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual([item["id"] for item in snapshot["items"]], ["live_enduro21_00000000000000000001"])
+            # Only the surviving HD item is in skip_ids; dropped low-res/promo IDs can be re-fetched if upgraded.
+            self.assertEqual(mocked_fetch.call_args.kwargs["skip_ids"], {"live_enduro21_00000000000000000001"})
+            written_files = [p.name for p in (Path(folder) / "live-news").iterdir()]
+            self.assertEqual(written_files, [f"live_enduro21_00000000000000000001-{hd_digest}.jpg"])
 
 
 if __name__ == "__main__":

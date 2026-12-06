@@ -9,11 +9,13 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
 import argparse
+import base64
 import hashlib
 import html
 import json
 import os
 import re
+import struct
 import sys
 import threading
 import time
@@ -69,8 +71,12 @@ EXPORT_NEWS_LIMIT = 40
 EXPORT_MIN_RU_NEWS = 16
 LIVE_NEWS_CACHE_TTL_SEC = 600
 IMG_CACHE_TTL_SEC = 3600
-IMG_CACHE_MAX_ITEMS = 200
-MIN_IMAGE_BYTES = 5120
+IMG_CACHE_MAX_ITEMS = 400
+MIN_IMAGE_BYTES = 15360
+MAX_IMAGE_BYTES = 6 * 1024 * 1024
+MIN_IMAGE_WIDTH = 640
+MIN_IMAGE_HEIGHT = 360
+MIN_IMAGE_ASPECT_RATIO = 0.72
 NEWS_CLIENT_UA = "EnduroPulse/1.0"
 BROWSER_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -88,12 +94,36 @@ _IMG_LOCK = threading.Lock()
 _IMG_CACHE: dict[str, tuple[float, str, bytes]] = {}
 
 _TAG_RE = re.compile(r"<[^>]+>")
+_VC_SHORTCODE_RE = re.compile(r"\[/?vc_[^\]]*\]", re.I)
 _WS_RE = re.compile(r"\s+")
 _CYRILLIC_RE = re.compile(r"[А-Яа-яЁё]")
 _IMG_TAG_RE = re.compile(r"<img\b[^>]*>", re.I)
 _ATTR_RE = re.compile(r'([a-zA-Z0-9_:-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\')')
 _META_TAG_RE = re.compile(r"<meta\b[^>]*>", re.I)
+_WP_RESIZE_SUFFIX_RE = re.compile(r"-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp|gif)$)", re.I)
+_ENDURO21_GLIDE_PATH_RE = re.compile(r"^/(?:en/)?img/asset/([A-Za-z0-9_-]+)/", re.I)
 _RU_ROAD_EXCLUDE_RE = re.compile(r"\b(?:motogp|wsbk|worldsbk|sbk|moto2|moto3|шкмг)\b|шоссейно-кольцев", re.I)
+_PROMO_URL_RE = re.compile(
+    r"/enduro-de-|streckenfinder|merchandise-kollektion|"
+    r"enduro-tour-[a-z0-9-]+-powerride|"
+    r"gift-ideas|holiday-gift|dirt-bike-gifts|black-friday|cyber-monday|sweepstakes",
+    re.I,
+)
+_PROMO_TEXT_RE = re.compile(
+    r"\b(?:enduro\.de\s+merchandise|verzeichnis\s+von\s+enduro\.de|angebote\s+auf\s+enduro\.de|"
+    r"offroad-wochenendplaner\s+auf\s+enduro\.de|neu\s+im\s+streckenfinder|im\s+enduro-streckenfinder|"
+    r"enduro-reisen\s+finden|enduro-training\s+finden|enduro-modellübersicht\s*[–—-]\s*wie\s+man|"
+    r"enduro-zeitenrechner)\b|"
+    r"в\s+каталоге\s+enduro\.de|предложения\s+на\s+enduro\.de|мерч\w*\s+enduro\.de|"
+    r"поиск\s+эндуро-путешествий|найдите\s+обучение\s+эндуро|"
+    r"обзор\s+моделей\s+эндуро\s*[–—-]\s*как\s+найти|"
+    r"(?:geführte\s+touren|туры\s+с\s+гидом).{0,120}(?:leihmotorrad|mietenduro|аренда\s+(?:эндуро|мотоцикл)|прокат\w*\s+мотоцикл|nächte|ночей)|"
+    r"enduro-tour\s+in\s+brasilien\s+mit\s+powerride|эндуро-тур\s+по\s+бразилии\s+с\s+powerride|"
+    r"\b(?:holiday\s+gift\s+guide|gift\s+ideas\s+for|gifts\s+(?:for\s+the\s+\d{4}\s+holiday|riders\s+will)|"
+    r"black\s+friday\s+sale|cyber\s+monday\s+sale|\d+%\s+off\s+in-stock|sweepstakes|left\s+to\s+win)\b|"
+    r"идеи\s+подарков|подарки\s+для\s+райдер|чёрн\w+\s+пятниц",
+    re.I | re.S,
+)
 _ALL_MOTO_CARD_RE = re.compile(r'<article\b[^>]*class="[^"]*news-card[^"]*"[^>]*>([\s\S]*?)</article>', re.I)
 _MOTOGONKI_CARD_RE = re.compile(
     r'<a\s+href="(/(?:mx|offroad)/(\d{2})-(\d{2})-(\d{4})_[^"]+\.html)"[^>]*title="([^"]*)"[^>]*>'
@@ -104,7 +134,10 @@ _MOTOGONKI_CARD_RE = re.compile(
 _TG_AD_RE = re.compile(
     r"#реклама|\berid\b|рекламн\w*\s+(?:информац|интеграц|пост|блок|слот)|под\s+вашу\s+реклам|"
     r"по\s+вопросам\s+реклам|свободное\s+место[^.\n]{0,45}реклам|\bпромокод\b|\bрозыгрыш\b|"
-    r"\bпродам\b|\bfor\s+sale\b|\bскидк[аиу]\b|автограф-сесси|анонимных\s+вопросов|восстановил\s+свою\s+работу",
+    r"\bпродам\b|\bfor\s+sale\b|\bскидк[аиу]\b|автограф-сесси|анонимных\s+вопросов|восстановил\s+свою\s+работу|"
+    r"приложени[еяи]\s+(?:enduro[\s.]?family|еnduro[\s.]?family)|"
+    r"тур\s+(?:с\s+)?ерино\s+родео|запись\s+по\s+телефону|"
+    r"выпуск[а]?\s+рилсов|как\s+оно\s+было\s+на\s+самом\s+деле",
     re.I,
 )
 _TG_FLUFF_RE = re.compile(
@@ -156,7 +189,41 @@ def _clean_html_text(raw: str | None) -> str:
     if not raw:
         return ""
     text = html.unescape(_TAG_RE.sub(" ", raw))
+    text = _VC_SHORTCODE_RE.sub(" ", text)
     return _WS_RE.sub(" ", text).strip()
+
+
+def _is_promo_or_ad(url: str = "", title: str = "", text: str = "") -> bool:
+    if url and _PROMO_URL_RE.search(url):
+        return True
+    combined = f"{title or ''} {text or ''}".strip()
+    if not combined:
+        return False
+    if _PROMO_TEXT_RE.search(combined):
+        return True
+    if url and "t.me/" in url.lower() and _TG_AD_RE.search(combined):
+        return True
+    return False
+
+
+def _is_item_promo_or_ad(item: dict) -> bool:
+    urls = [
+        src.get("url") or ""
+        for src in (item.get("sources") or [])
+        if isinstance(src, dict)
+    ]
+    title = item.get("title") or ""
+    parts: list[str] = []
+    for field in ("summary", "fullText"):
+        val = item.get(field)
+        if isinstance(val, list):
+            parts.extend(str(part) for part in val if part)
+        elif isinstance(val, str):
+            parts.append(val)
+    text = " ".join(parts)
+    if urls:
+        return any(_is_promo_or_ad(url, title, text) for url in urls)
+    return _is_promo_or_ad("", title, text)
 
 
 def _parse_pub_date(raw: str | None) -> tuple[str, str]:
@@ -336,15 +403,59 @@ def _fetch_og_image(article_url: str) -> str | None:
     return fallback_twitter
 
 
-def _extract_image_candidates(item: ET.Element, description_raw: str, link: str) -> list[str]:
+def _upgrade_wp_image_url(url: str) -> str | None:
+    parsed = urlsplit(url)
+    if not _WP_RESIZE_SUFFIX_RE.search(parsed.path):
+        return None
+    upgraded_path = _WP_RESIZE_SUFFIX_RE.sub("", parsed.path)
+    return _normalize_image_url(parsed._replace(path=upgraded_path).geturl())
+
+
+def _upgrade_enduro21_image_url(url: str) -> str | None:
+    parsed = urlsplit(url)
+    host = (parsed.hostname or "").lower()
+    if not (host == "enduro21.com" or host.endswith(".enduro21.com")):
+        return None
+    match = _ENDURO21_GLIDE_PATH_RE.match(parsed.path)
+    if not match:
+        return None
+    token = match.group(1)
+    padded = token + "=" * (-len(token) % 4)
+    try:
+        decoded = base64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8")
+    except (ValueError, UnicodeDecodeError):
+        return None
+    rel_path = decoded.lstrip("/")
+    if rel_path.startswith("s3_public/"):
+        rel_path = rel_path[len("s3_public/"):]
+    if not rel_path or ".." in rel_path.split("/"):
+        return None
+    if not re.search(r"\.(?:jpe?g|png|webp|gif)$", rel_path, re.I):
+        return None
+    return _normalize_image_url("https://d2bwdw1gayom4d.cloudfront.net/" + rel_path)
+
+
+def _expand_image_candidates(raw_urls: list[str | None], base_url: str = "") -> list[str]:
     candidates: list[str] = []
     seen: set[str] = set()
 
-    def _add(raw_url: str | None) -> None:
-        norm = _normalize_image_url(raw_url, link)
-        if norm and norm not in seen:
-            seen.add(norm)
-            candidates.append(norm)
+    def _add(url: str | None) -> None:
+        if url and url not in seen:
+            seen.add(url)
+            candidates.append(url)
+
+    for raw_url in raw_urls:
+        norm = _normalize_image_url(raw_url, base_url)
+        if not norm:
+            continue
+        _add(_upgrade_enduro21_image_url(norm))
+        _add(_upgrade_wp_image_url(norm))
+        _add(norm)
+    return candidates
+
+
+def _extract_image_candidates(item: ET.Element, description_raw: str, link: str) -> list[str]:
+    raw_urls: list[str | None] = []
 
     # a) <media:content> / <media:thumbnail> (any namespace, incl. mrss)
     for elem in item.iter():
@@ -353,7 +464,7 @@ def _extract_image_candidates(item: ET.Element, description_raw: str, link: str)
             medium = (elem.attrib.get("medium") or "").lower()
             mime = (elem.attrib.get("type") or "").lower()
             if (not medium or medium == "image") and (not mime or mime.startswith("image/")):
-                _add(elem.attrib.get("url"))
+                raw_urls.append(elem.attrib.get("url"))
 
     # b) <enclosure url="..." type="image/...">
     for elem in item.iter():
@@ -361,11 +472,11 @@ def _extract_image_candidates(item: ET.Element, description_raw: str, link: str)
         if tag.endswith("}enclosure") or tag == "enclosure":
             mime = (elem.attrib.get("type") or "").lower()
             if not mime or mime.startswith("image/"):
-                _add(elem.attrib.get("url"))
+                raw_urls.append(elem.attrib.get("url"))
 
     # c) first valid <img src="..."> in content:encoded or description
-    _add(_extract_img_from_html(description_raw, link))
-    return candidates
+    raw_urls.append(_extract_img_from_html(description_raw, link))
+    return _expand_image_candidates(raw_urls, link)
 
 
 def _sniff_image_mime(data: bytes) -> str | None:
@@ -378,6 +489,83 @@ def _sniff_image_mime(data: bytes) -> str | None:
     if data.startswith((b"GIF87a", b"GIF89a")):
         return "image/gif"
     return None
+
+
+def _get_image_dimensions(data: bytes) -> tuple[int, int] | None:
+    if not data or len(data) < 10:
+        return None
+    if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24 and data[12:16] == b"IHDR":
+        w, h = struct.unpack(">II", data[16:24])
+        return (w, h) if w > 0 and h > 0 else None
+    if data.startswith((b"GIF87a", b"GIF89a")):
+        w, h = struct.unpack("<HH", data[6:10])
+        return (w, h) if w > 0 and h > 0 else None
+    if data.startswith(b"RIFF") and data[8:12] == b"WEBP":
+        pos = 12
+        n = len(data)
+        while pos + 8 <= n:
+            chunk = data[pos:pos + 4]
+            size = struct.unpack("<I", data[pos + 4:pos + 8])[0]
+            payload_start = pos + 8
+            if chunk == b"VP8X" and payload_start + 10 <= n:
+                w = 1 + int.from_bytes(data[payload_start + 4:payload_start + 7], "little")
+                h = 1 + int.from_bytes(data[payload_start + 7:payload_start + 10], "little")
+                return (w, h) if w > 0 and h > 0 else None
+            if chunk == b"VP8L" and payload_start + 5 <= n and data[payload_start] == 0x2F:
+                bits = struct.unpack("<I", data[payload_start + 1:payload_start + 5])[0]
+                w = (bits & 0x3FFF) + 1
+                h = ((bits >> 14) & 0x3FFF) + 1
+                return (w, h) if w > 0 and h > 0 else None
+            if chunk == b"VP8 " and payload_start + 10 <= n and data[payload_start + 3:payload_start + 6] == b"\x9d\x01\x2a":
+                w, h = struct.unpack("<HH", data[payload_start + 6:payload_start + 10])
+                w &= 0x3FFF
+                h &= 0x3FFF
+                return (w, h) if w > 0 and h > 0 else None
+            pos = payload_start + size + (size & 1)
+        return None
+    if data.startswith(b"\xff\xd8"):
+        pos = 2
+        n = len(data)
+        while pos < n:
+            while pos < n and data[pos] == 0xFF:
+                pos += 1
+            if pos >= n:
+                break
+            marker = data[pos]
+            pos += 1
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                continue
+            if marker in (0xD9, 0xDA):
+                break
+            if pos + 2 > n:
+                break
+            seg_len = struct.unpack(">H", data[pos:pos + 2])[0]
+            if seg_len < 2 or pos + seg_len > n:
+                break
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                if seg_len >= 7:
+                    h, w = struct.unpack(">HH", data[pos + 3:pos + 7])
+                    return (w, h) if w > 0 and h > 0 else None
+                return None
+            pos += seg_len
+        return None
+    return None
+
+
+def _is_acceptable_image(data: bytes) -> bool:
+    if not data or len(data) < MIN_IMAGE_BYTES or len(data) > MAX_IMAGE_BYTES:
+        return False
+    if not _sniff_image_mime(data):
+        return False
+    dims = _get_image_dimensions(data)
+    if not dims:
+        return False
+    w, h = dims
+    if w < MIN_IMAGE_WIDTH or h < MIN_IMAGE_HEIGHT:
+        return False
+    if (w / h) < MIN_IMAGE_ASPECT_RATIO:
+        return False
+    return True
 
 
 def fetch_proxied_image(raw_url: str) -> tuple[str, bytes] | None:
@@ -395,25 +583,23 @@ def fetch_proxied_image(raw_url: str) -> tuple[str, bytes] | None:
         norm,
         headers={
             "User-Agent": BROWSER_UA,
-            "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+            "Accept": "image/webp,image/jpeg,image/png,image/*,*/*;q=0.8",
         },
     )
     try:
         with urllib.request.urlopen(req, timeout=4) as resp:
             ctype = (resp.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
-            data = resp.read(6 * 1024 * 1024)
+            data = resp.read(MAX_IMAGE_BYTES + 1)
     except Exception:
         return None
 
-    if len(data) < MIN_IMAGE_BYTES:
+    if not _is_acceptable_image(data):
         return None
     sniffed = _sniff_image_mime(data)
-    if not ctype.startswith("image/"):
-        if not sniffed:
-            return None
-        ctype = sniffed
-    elif ctype == "image/svg+xml":
+    if not sniffed or ctype == "image/svg+xml":
         return None
+    if not ctype.startswith("image/"):
+        ctype = sniffed
 
     with _IMG_LOCK:
         if len(_IMG_CACHE) >= IMG_CACHE_MAX_ITEMS:
@@ -424,13 +610,15 @@ def fetch_proxied_image(raw_url: str) -> tuple[str, bytes] | None:
 
 
 def _resolve_verified_image_url(candidates: list[str], article_link: str) -> str | None:
-    for url in candidates:
+    expanded = _expand_image_candidates(candidates, article_link)
+    for url in expanded:
         if fetch_proxied_image(url) is not None:
             return url
     og_url = _fetch_og_image(article_link)
-    if og_url and og_url not in candidates:
-        if fetch_proxied_image(og_url) is not None:
-            return og_url
+    if og_url:
+        for url in _expand_image_candidates([og_url], article_link):
+            if url not in expanded and fetch_proxied_image(url) is not None:
+                return url
     return None
 
 
@@ -440,7 +628,7 @@ def _parse_rss_raw_entries(
     category: str,
     category_label: str,
     topic: str | None = None,
-    limit: int = 5,
+    limit: int = 8,
 ) -> list[dict]:
     req = urllib.request.Request(
         feed_url,
@@ -458,7 +646,7 @@ def _parse_rss_raw_entries(
 
     slug = _feed_slug(feed_name, feed_url)
     raw_entries = []
-    for node in nodes[:50 if topic else limit]:
+    for node in nodes[:50 if topic else max(limit * 3, 20)]:
         if is_atom:
             ns = "{http://www.w3.org/2005/Atom}"
             title = _clean_html_text(node.findtext(f"{ns}title"))
@@ -479,6 +667,8 @@ def _parse_rss_raw_entries(
 
         description = _clean_html_text(desc_raw)
         if not title or re.fullmatch(r"\d{1,2}\s+[а-яё]+\s+\d{4}", title, re.IGNORECASE):
+            continue
+        if _is_promo_or_ad(link, title, description):
             continue
         if topic and not re.search(topic, f"{title} {description}", re.IGNORECASE):
             continue
@@ -512,10 +702,13 @@ def _parse_rss_bridge(feed_name: str, feed_url: str, category: str, category_lab
 
     slug = re.sub(r"[^a-z0-9]+", "", feed_name.lower())
     items = []
-    for entry in payload["items"][:5]:
+    for entry in payload["items"][:12]:
         title = _clean_html_text(entry.get("title"))
         link = entry.get("link") or ""
+        desc_text = _clean_html_text(entry.get("description"))
         if not title or urlsplit(link).scheme != "https" or not entry.get("pubDate"):
+            continue
+        if _is_promo_or_ad(link, title, desc_text):
             continue
         enclosure = entry.get("enclosure")
         images = [entry.get("thumbnail"), enclosure.get("link") if isinstance(enclosure, dict) else None]
@@ -528,9 +721,11 @@ def _parse_rss_bridge(feed_name: str, feed_url: str, category: str, category_lab
             "title_raw": title,
             "link": link,
             "pub_raw": entry["pubDate"],
-            "desc_text": _clean_html_text(entry.get("description")),
-            "img_candidates": [url for image in images if (url := _normalize_image_url(image, link))],
+            "desc_text": desc_text,
+            "img_candidates": _expand_image_candidates(images, link),
         })
+        if len(items) >= 8:
+            break
     return items
 
 
@@ -543,7 +738,7 @@ def _parse_publisher_posts(
 ) -> list[dict]:
     endpoint = PUBLISHER_POSTS[feed_name]
     query = (
-        "per_page=8&_embed=wp:featuredmedia"
+        "per_page=12&_embed=wp:featuredmedia"
         "&_fields=date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url,_embedded,_links"
     )
     endpoint += ("&" if "?" in endpoint else "?") + query
@@ -558,17 +753,23 @@ def _parse_publisher_posts(
         link = post.get("link") or ""
         title = _clean_html_text((post.get("title") or {}).get("rendered"))
         published = post.get("date_gmt")
+        desc_text = _clean_html_text((post.get("excerpt") or {}).get("rendered"))
         if not title or not published or urlsplit(link).netloc != urlsplit(feed_url).netloc:
             continue
+        if _is_promo_or_ad(link, title, desc_text):
+            continue
         meta = (post.get("yoast_head_json") or {}).get("og_image") or []
+        meta_url = meta[0].get("url") if meta and isinstance(meta[0], dict) else None
         embedded_media = (post.get("_embedded") or {}).get("wp:featuredmedia") or []
         embedded_url = (
             embedded_media[0].get("source_url")
             if embedded_media and isinstance(embedded_media[0], dict)
             else None
         )
-        photo = (meta[0].get("url") if meta else None) or post.get("jetpack_featured_media_url") or embedded_url
-        image = _normalize_image_url(photo, link)
+        img_candidates = _expand_image_candidates(
+            [embedded_url, meta_url, post.get("jetpack_featured_media_url")],
+            link,
+        )
         key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
         items.append({
             "id": f"live_{slug}_{key}",
@@ -578,8 +779,8 @@ def _parse_publisher_posts(
             "title_raw": title,
             "link": link,
             "pub_raw": published,
-            "desc_text": _clean_html_text((post.get("excerpt") or {}).get("rendered")),
-            "img_candidates": [image] if image else [],
+            "desc_text": desc_text,
+            "img_candidates": img_candidates,
         })
     if not items:
         raise ValueError("API издателя вернул пустую ленту.")
@@ -665,7 +866,9 @@ def _parse_enduro21_index(markup: str, url: str, feed_name: str, category: str, 
         if date.tzinfo is None:
             continue
         link = parsed._replace(query="", fragment="").geturl()
-        image = _normalize_image_url(card.get("photo"), link)
+        if _is_promo_or_ad(link, title):
+            continue
+        img_candidates = _expand_image_candidates([card.get("photo")], link)
         key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
         items.setdefault(link, {
             "id": f"live_enduro21_{key}",
@@ -676,11 +879,11 @@ def _parse_enduro21_index(markup: str, url: str, feed_name: str, category: str, 
             "link": link,
             "pub_raw": date.astimezone(timezone.utc).isoformat(),
             "desc_text": "",
-            "img_candidates": [image] if image else [],
+            "img_candidates": img_candidates,
         })
     if not items:
         raise ValueError("Новостные разделы Enduro21 пусты или изменили разметку.")
-    return sorted(items.values(), key=lambda item: item["pub_raw"], reverse=True)[:8]
+    return sorted(items.values(), key=lambda item: item["pub_raw"], reverse=True)[:12]
 
 
 def _load_enduro21(feed_name: str, feed_url: str, category: str, category_label: str) -> list[dict]:
@@ -696,7 +899,7 @@ def _parse_all_moto_mx_index(
     feed_name: str,
     category: str,
     category_label: str,
-    limit: int = 6,
+    limit: int = 8,
 ) -> list[dict]:
     slug = _feed_slug(feed_name, url)
     items: list[dict] = []
@@ -722,6 +925,8 @@ def _parse_all_moto_mx_index(
             continue
         lead_match = re.search(r'<p\b[^>]*class="[^"]*news-card-lead[^"]*"[^>]*>([\s\S]*?)</p>', card, re.I)
         desc = _clean_html_text(lead_match.group(1)) if lead_match else ""
+        if _is_promo_or_ad(link, title, desc):
+            continue
         pub_raw = date_match.group(1).strip()
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub_raw):
             pub_raw += "T09:00:00Z"
@@ -772,7 +977,8 @@ def _parse_motogonki_section(
         if link in seen_links:
             continue
         title = _clean_html_text(raw_title)
-        if not title or _RU_ROAD_EXCLUDE_RE.search(title):
+        lead = _clean_html_text(raw_lead)
+        if not title or _RU_ROAD_EXCLUDE_RE.search(title) or _is_promo_or_ad(link, title, lead):
             continue
         thumb = _normalize_image_url(raw_img, section_url)
         img_candidates: list[str] = []
@@ -791,7 +997,7 @@ def _parse_motogonki_section(
             "title_raw": title,
             "link": link,
             "pub_raw": pub_dt.isoformat(),
-            "desc_text": _clean_html_text(raw_lead),
+            "desc_text": lead,
             "img_candidates": img_candidates,
         })
     return items
@@ -812,7 +1018,7 @@ def _load_motogonki(feed_name: str, feed_url: str, category: str, category_label
             last_error = error
     if not by_link:
         raise ValueError(f"Лента Мотогонки.РУ недоступна: {last_error}") from last_error
-    return sorted(by_link.values(), key=lambda item: item["pub_raw"], reverse=True)[:6]
+    return sorted(by_link.values(), key=lambda item: item["pub_raw"], reverse=True)[:8]
 
 
 def _parse_rgpmx_payload(
@@ -820,7 +1026,7 @@ def _parse_rgpmx_payload(
     feed_name: str,
     category: str,
     category_label: str,
-    limit: int = 5,
+    limit: int = 8,
 ) -> list[dict]:
     rows = payload.get("data") if isinstance(payload, dict) else None
     if not isinstance(rows, list):
@@ -833,11 +1039,21 @@ def _parse_rgpmx_payload(
         item_id = entry.get("id")
         title = _clean_html_text(entry.get("title"))
         published = (entry.get("date_created") or "").strip()
+        desc_text = _clean_html_text(entry.get("description"))
         if item_id is None or not title or not published:
             continue
         link = f"https://rgpmx.ru/news/{item_id}"
+        if _is_promo_or_ad(link, title, desc_text):
+            continue
         preview = (entry.get("preview") or "").strip()
-        image = _normalize_image_url(f"https://admin.rgpmx.ru/assets/{preview}?key=news-preview") if preview else None
+        img_candidates: list[str] = []
+        if preview:
+            for fmt in ("webp", "jpg"):
+                candidate = _normalize_image_url(
+                    f"https://admin.rgpmx.ru/assets/{preview}?width=1200&quality=82&format={fmt}"
+                )
+                if candidate:
+                    img_candidates.append(candidate)
         key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
         items.append({
             "id": f"live_{slug}_{key}",
@@ -847,8 +1063,8 @@ def _parse_rgpmx_payload(
             "title_raw": title,
             "link": link,
             "pub_raw": published,
-            "desc_text": _clean_html_text(entry.get("description")),
-            "img_candidates": [image] if image else [],
+            "desc_text": desc_text,
+            "img_candidates": img_candidates,
         })
         if len(items) >= limit:
             break
@@ -960,7 +1176,6 @@ def _parse_telegram_channel(
             continue
         img_match = (
             re.search(r"tgme_widget_message_photo_wrap[^>]*background-image:url\('([^']+)'\)", wrap)
-            or re.search(r"tgme_widget_message_video_thumb[^>]*background-image:url\('([^']+)'\)", wrap)
             or re.search(r"link_preview_image[^>]*background-image:url\('([^']+)'\)", wrap)
         )
         img_url = _normalize_image_url(img_match.group(1)) if img_match else None
@@ -973,6 +1188,8 @@ def _parse_telegram_channel(
         title, body = extracted
         post_ref = post_match.group(1).strip("/")
         link = f"https://t.me/{post_ref}"
+        if _is_promo_or_ad(link, title, body):
+            continue
         if link in seen_links:
             continue
         seen_links.add(link)
@@ -1011,6 +1228,9 @@ def _load_telegram_channel(feed_name: str, feed_url: str, category: str, categor
 
 def _build_localized_news_item(raw: dict) -> dict | None:
     headline = raw["title_raw"]
+    desc_text = raw["desc_text"]
+    if _is_promo_or_ad(raw.get("link") or "", headline, desc_text):
+        return None
     language = {
         "ADV Pulse": "en",
         "Dirt Bike Magazine": "en",
@@ -1024,7 +1244,6 @@ def _build_localized_news_item(raw: dict) -> dict | None:
     if not _CYRILLIC_RE.search(title_ru):
         return None
 
-    desc_text = raw["desc_text"]
     short_raw = desc_text[:260].rstrip(" ,.;:") + ("..." if len(desc_text) > 260 else "")
     full_raw = desc_text[:760].rstrip(" ,.;:") + ("..." if len(desc_text) > 760 else "")
 
@@ -1036,14 +1255,15 @@ def _build_localized_news_item(raw: dict) -> dict | None:
     if not _CYRILLIC_RE.search(full_ru):
         full_ru = summary_ru
 
+    if _is_promo_or_ad(raw.get("link") or "", title_ru, f"{summary_ru} {full_ru}"):
+        return None
+
     published_iso, published_ru = _parse_pub_date(raw["pub_raw"])
     verified_img = _resolve_verified_image_url(raw["img_candidates"], raw["link"])
-    if verified_img:
-        proxied_img = "./api/img?url=" + quote(verified_img, safe="")
-        images_list = [proxied_img]
-    else:
-        proxied_img = ""
-        images_list = []
+    if not verified_img:
+        return None
+    proxied_img = "./api/img?url=" + quote(verified_img, safe="")
+    images_list = [proxied_img]
 
     return {
         "id": raw["id"],
@@ -1156,20 +1376,38 @@ def _read_previous_news(previous_feed: str) -> list[dict]:
     return items
 
 
+def _load_verified_previous_cover(previous_feed: str, image_dir: Path, image: str) -> bytes | None:
+    match = re.fullmatch(r"\./assets/live-news/(live_[a-z0-9_]+-([a-f0-9]{12})\.(?:jpg|png|webp|gif))", image)
+    if not match:
+        return None
+    asset = image_dir / match[1]
+    try:
+        if asset.is_file():
+            data = asset.read_bytes()
+        else:
+            url = urljoin(previous_feed, "live-news/" + match[1])
+            with urllib.request.urlopen(url, timeout=8) as response:
+                data = response.read(MAX_IMAGE_BYTES + 1)
+    except OSError:
+        return None
+    if hashlib.sha256(data).hexdigest()[:12] != match[2]:
+        return None
+    if not _is_acceptable_image(data):
+        return None
+    return data
+
+
 def _copy_previous_cover(previous_feed: str, image_dir: Path, image: str) -> None:
     match = re.fullmatch(r"\./assets/live-news/(live_[a-z0-9_]+-([a-f0-9]{12})\.(?:jpg|png|webp|gif))", image)
     if not match:
         raise SystemExit(f"Некорректный путь к обложке предыдущего выпуска: {image}")
-    asset = image_dir / match[1]
-    if asset.is_file():
-        return
-    url = urljoin(previous_feed, "live-news/" + match[1])
-    with urllib.request.urlopen(url, timeout=8) as response:
-        data = response.read(6 * 1024 * 1024 + 1)
-    if not _sniff_image_mime(data) or hashlib.sha256(data).hexdigest()[:12] != match[2]:
+    data = _load_verified_previous_cover(previous_feed, image_dir, image)
+    if data is None:
         raise SystemExit(f"Обложка предыдущего выпуска не прошла проверку: {image}")
-    image_dir.mkdir(parents=True, exist_ok=True)
-    asset.write_bytes(data)
+    asset = image_dir / match[1]
+    if not asset.is_file():
+        image_dir.mkdir(parents=True, exist_ok=True)
+        asset.write_bytes(data)
 
 
 def _select_balanced_news(
@@ -1196,15 +1434,48 @@ def _select_balanced_news(
 
 
 def export_news(output: Path, previous_feed: str | None = None) -> None:
-    previous = _read_previous_news(previous_feed) if previous_feed else []
+    image_dir = output.parent / "live-news"
+    raw_previous = _read_previous_news(previous_feed) if previous_feed else []
+    non_promo_previous = [
+        dict(item)
+        for item in raw_previous
+        if isinstance(item, dict) and item.get("id") and not _is_item_promo_or_ad(item)
+    ]
+
+    verified_prev_covers: dict[str, bytes] = {}
+    if previous_feed:
+        prev_cover_paths = sorted({
+            item["image"]
+            for item in non_promo_previous
+            if isinstance(item.get("image"), str) and item["image"].strip()
+        })
+        if prev_cover_paths:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                for cover_path, data in zip(
+                    prev_cover_paths,
+                    pool.map(lambda img: _load_verified_previous_cover(previous_feed, image_dir, img), prev_cover_paths),
+                ):
+                    if data is not None:
+                        verified_prev_covers[cover_path] = data
+
+    previous: list[dict] = []
+    for item in non_promo_previous:
+        img = item.get("image")
+        if isinstance(img, str) and img.strip():
+            if img not in verified_prev_covers:
+                continue
+        elif "image" in item:
+            continue
+        previous.append(item)
+
     items = [dict(item) for item in fetch_live_news(force=True, skip_ids={item["id"] for item in previous}, require_source=True)]
     checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     if not items and not previous:
         raise SystemExit("Не удалось собрать новости на русском. Публикация пропущена.")
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    image_dir = output.parent / "live-news"
     extensions = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}
+    pending_files: dict[str, bytes] = {}
 
     by_id = {item["id"]: dict(item) for item in previous}
     seen_titles = {(item.get("title") or "").strip().lower() for item in by_id.values()}
@@ -1215,6 +1486,8 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
         if isinstance(src, dict) and src.get("url")
     }
     for item in items:
+        if _is_item_promo_or_ad(item):
+            continue
         old = by_id.get(item["id"])
         item_title = (item.get("title") or "").strip().lower()
         item_urls = {
@@ -1224,15 +1497,6 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
         }
         if not old and (item_title in seen_titles or (item_urls & seen_urls)):
             continue
-        if old and old.get("image") and not item.get("image"):
-            item["image"] = old["image"]
-            item["images"] = old["images"]
-        by_id[item["id"]] = item
-        seen_titles.add(item_title)
-        seen_urls.update(item_urls)
-
-    items = _select_balanced_news(list(by_id.values()))
-    for item in items:
         raw_image = item.get("image") or ""
         if raw_image.startswith("./api/img?"):
             url = (parse_qs(urlsplit(raw_image).query).get("url") or [""])[0]
@@ -1241,23 +1505,42 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             if result:
                 data = result[1]
                 extension = extensions.get(_sniff_image_mime(data))
-                if extension:
+                if extension and _is_acceptable_image(data):
                     digest = hashlib.sha256(data).hexdigest()[:12]
                     name = f"{item['id']}-{digest}.{extension}"
-                    image_dir.mkdir(exist_ok=True)
-                    (image_dir / name).write_bytes(data)
                     image = f"./assets/live-news/{name}"
+                    pending_files[name] = data
             item["image"] = image
             item["images"] = [image] if image else []
+        if not item.get("image"):
+            if old and old.get("image") and old["image"] in verified_prev_covers:
+                item["image"] = old["image"]
+                item["images"] = old["images"]
+            else:
+                continue
+        by_id[item["id"]] = item
+        seen_titles.add(item_title)
+        seen_urls.update(item_urls)
+
+    items = _select_balanced_news(list(by_id.values()))
+    for item in items:
         if item["id"] in _NEWS_TITLE_OVERRIDES:
             item["title"] = _NEWS_TITLE_OVERRIDES[item["id"]]
         if item.get("category") == "ru_scene":
             item["region"] = "РФ"
-    if previous_feed:
-        covers = {item["image"] for item in items if item.get("image")}
-        with ThreadPoolExecutor(max_workers=8) as pool:
-            for result in pool.map(lambda image: _copy_previous_cover(previous_feed, image_dir, image), covers):
-                pass
+        for field in ("summary", "fullText"):
+            if isinstance(item.get(field), list):
+                cleaned_parts = [_WS_RE.sub(" ", _VC_SHORTCODE_RE.sub(" ", str(p))).strip() for p in item[field]]
+                item[field] = [p for p in cleaned_parts if p] or [item["title"]]
+        img = item.get("image") or ""
+        if img.startswith("./assets/live-news/"):
+            name = img.removeprefix("./assets/live-news/")
+            data = pending_files.get(name) or verified_prev_covers.get(img)
+            if data is not None:
+                image_dir.mkdir(parents=True, exist_ok=True)
+                asset = image_dir / name
+                if not asset.is_file():
+                    asset.write_bytes(data)
 
     snapshot = {"checkedAt": checked_at, "buildRunId": os.environ.get("GITHUB_RUN_ID"), "items": items}
     output.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
