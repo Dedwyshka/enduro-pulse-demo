@@ -13874,38 +13874,6 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": []
     },
     {
-      "id": "shop-91b6007ea0cd43e9",
-      "brand": "",
-      "name": "Учебная программа Базовая техника езды по песку от Жана-Клода Муссе",
-      "category": "accessories",
-      "categoryLabel": "Аксессуары",
-      "subcategory": "training",
-      "svgKind": "accessories",
-      "rating": 0,
-      "reviewsCount": 0,
-      "images": [
-        "https://moto85.ru/upload/iblock/4c3/csmfcwx1pb3b2nvuxgqypz4zjt3z99rl.jpg"
-      ],
-      "variants": [
-        {
-          "label": "Без размера",
-          "offers": [
-            {
-              "store": "Moto85",
-              "price": 450,
-              "oldPrice": null,
-              "inStock": false,
-              "url": "https://moto85.ru/catalog/ostalnoe/videokursy/uchebnaya-programma-bazovaya-tekhnika-ezdy-po-pesku-ot-zhana-kloda-musse/",
-              "lastAttemptedAt": "2026-12-05T17:18:15+00:00",
-              "priceCheckedAt": "2026-12-05T17:18:15+00:00",
-              "stockCheckedAt": "2026-12-05T17:18:15+00:00"
-            }
-          ]
-        }
-      ],
-      "reviews": []
-    },
-    {
       "id": "shop-5b9c6c4b66602981",
       "brand": "NGK",
       "name": "NGK CR8HSA свеча зажигания",
@@ -14257,38 +14225,6 @@ window.ENDURO_SHOP_CATALOG = {
               "lastAttemptedAt": "2026-12-05T17:18:11+00:00",
               "priceCheckedAt": "2026-12-05T17:18:11+00:00",
               "stockCheckedAt": "2026-12-05T17:18:11+00:00"
-            }
-          ]
-        }
-      ],
-      "reviews": []
-    },
-    {
-      "id": "shop-1535207b4c8ab6c4",
-      "brand": "",
-      "name": "Школа мотокросса - Техника торможения в мотокроссе",
-      "category": "accessories",
-      "categoryLabel": "Аксессуары",
-      "subcategory": "training",
-      "svgKind": "accessories",
-      "rating": 0,
-      "reviewsCount": 0,
-      "images": [
-        "https://moto85.ru/upload/iblock/0d5/ql5zmispnnvv1a7cw0dl5fi082p9h94d.jpg"
-      ],
-      "variants": [
-        {
-          "label": "Без размера",
-          "offers": [
-            {
-              "store": "Moto85",
-              "price": 600,
-              "oldPrice": null,
-              "inStock": true,
-              "url": "https://moto85.ru/catalog/ostalnoe/videokursy/shkola-motokrossa-tekhnika-tormozheniya-v-motokrosse/",
-              "lastAttemptedAt": "2026-12-05T17:18:13+00:00",
-              "priceCheckedAt": "2026-12-05T17:18:13+00:00",
-              "stockCheckedAt": "2026-12-05T17:18:13+00:00"
             }
           ]
         }

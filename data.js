@@ -3969,10 +3969,6 @@ window.ENDURO_DATA = {
         "label": "Экшн-камеры"
       },
       {
-        "id": "training",
-        "label": "Видеокурсы и учебные материалы"
-      },
-      {
         "id": "transport",
         "label": "Хранение и перевозка"
       }
