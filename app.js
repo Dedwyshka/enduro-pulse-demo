@@ -2189,6 +2189,12 @@
   const pagesNewsSources = [
     { name: "Enduro.de", rss: "https://www.enduro.de/feed/", slug: "endurode", category: "tournaments", label: "Турниры", postLookup: "include", language: "de" },
     { name: "ADV Pulse", rss: "https://www.advpulse.com/category/adv-news/feed/", slug: "advpulse", category: "adv_tour", label: "Турэндуро", postLookup: "slug", language: "en" },
+    { name: "SuperEnduro", rss: "https://superenduro.org/feed/", slug: "superenduro", category: "tournaments", label: "Турниры", postLookup: "wp", language: "en" },
+    { name: "Dirt Hub", rss: "https://www.dirthub.co.uk/category/enduro/feed/", slug: "dirthub", category: "tournaments", label: "Турниры", postLookup: "wp", categories: "6", language: "en" },
+    {
+      name: "Zona Enduro", rss: "https://zonaenduro.ro/feed/", slug: "zonaenduro", category: "tournaments", label: "Турниры", postLookup: "wp", categories: "3007,11,10,5,25", language: "en",
+      topic: /superenduro|hard\s*enduro|extreme\s*enduro|endurogp|isde|rally|dakar|\benduro\b/i
+    },
     {
       name: "Мотосалон №1", rss: "https://news.msn1.ru/rss.xml", slug: "1", category: "ru_scene", label: "РФ-сцена", language: "ru",
       topic: /эндуро|мотокросс|суперкросс|supercross|motocross|\benduro\b|(?<![\p{L}\p{N}_])дакк?ар(?:а|у|ом|е)?(?![\p{L}\p{N}_])/iu
@@ -2270,23 +2276,24 @@
 
   async function fetchPublisherCovers(source, links) {
     const endpoint = publisherApi(source, "posts");
+    const lookup = source.postLookup === "wp" ? "slug" : source.postLookup;
     const keys = new Map();
     for (const link of links) {
       const article = new URL(link);
       if (article.origin !== endpoint.origin) continue;
       const slug = article.pathname.split("/").filter(Boolean).at(-1) || "";
-      const key = source.postLookup === "include" ? slug.match(/-(\d+)$/)?.[1] : slug;
+      const key = lookup === "include" ? slug.match(/-(\d+)$/)?.[1] : slug;
       if (key && /^[a-z0-9-]+$/i.test(key)) keys.set(key, link);
     }
     if (!keys.size) return new Map();
 
-    endpoint.searchParams.set(source.postLookup, [...keys.keys()].join(","));
+    endpoint.searchParams.set(lookup, [...keys.keys()].join(","));
     endpoint.searchParams.set("_fields", "id,slug,featured_media,yoast_head_json.og_image,jetpack_featured_media_url");
     const posts = await getNewsJson(endpoint, 9000);
     const covers = new Map();
     const mediaLinks = new Map();
     for (const post of posts) {
-      const link = keys.get(String(source.postLookup === "include" ? post.id : post.slug));
+      const link = keys.get(String(lookup === "include" ? post.id : post.slug));
       if (!link) continue;
       const cover = feedUrl(post.yoast_head_json?.og_image?.[0]?.url) || feedUrl(post.jetpack_featured_media_url);
       if (cover) covers.set(link, cover);
@@ -2321,8 +2328,10 @@
 
     if (!source.postLookup) return fetchRssItems();
     const direct = publisherApi(source, "posts");
+    if (source.categories) direct.searchParams.set("categories", source.categories);
     direct.searchParams.set("per_page", "8");
-    direct.searchParams.set("_fields", "date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url");
+    direct.searchParams.set("_embed", "wp:featuredmedia");
+    direct.searchParams.set("_fields", "date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url,_embedded,_links");
 
     try {
       const posts = await getNewsJson(direct);
@@ -2332,7 +2341,7 @@
         description: post.excerpt?.rendered,
         pubDate: post.date_gmt,
         link: post.link,
-        thumbnail: post.yoast_head_json?.og_image?.[0]?.url || post.jetpack_featured_media_url
+        thumbnail: post.yoast_head_json?.og_image?.[0]?.url || post.jetpack_featured_media_url || post._embedded?.["wp:featuredmedia"]?.[0]?.source_url
       }));
     } catch (_) {
       return fetchRssItems();

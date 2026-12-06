@@ -36,6 +36,10 @@ LIVE_NEWS_FEEDS = (
     ("ADV Pulse", "https://www.advpulse.com/category/adv-news/feed/", "adv_tour", "Турэндуро"),
     ("Dirt Bike Magazine", "https://dirtbikemagazine.com/feed/", "new_bikes", "Новые байки"),
     ("Enduro.de", "https://www.enduro.de/feed/", "tournaments", "Турниры"),
+    ("SuperEnduro", "https://superenduro.org/feed/", "tournaments", "Турниры"),
+    ("Dirt Hub", "https://www.dirthub.co.uk/category/enduro/feed/", "tournaments", "Турниры"),
+    ("Zona Enduro", "https://zonaenduro.ro/feed/", "tournaments", "Турниры",
+     r"superenduro|hard\s*enduro|extreme\s*enduro|endurogp|isde|rally|dakar|\benduro\b"),
     ("Мотосалон №1", "https://news.msn1.ru/rss.xml", "ru_scene", "РФ-сцена",
      r"эндуро|мотокросс|суперкросс|supercross|motocross|\benduro\b|\bдакк?ар(?:а|у|ом|е)?\b"),
 )
@@ -44,6 +48,9 @@ PUBLISHER_POSTS = {
     "Enduro.de": "https://www.enduro.de/wp-json/wp/v2/posts",
     "ADV Pulse": "https://www.advpulse.com/?rest_route=/wp/v2/posts",
     "Dirt Bike Magazine": "https://dirtbikemagazine.com/wp-json/wp/v2/posts",
+    "SuperEnduro": "https://superenduro.org/wp-json/wp/v2/posts",
+    "Dirt Hub": "https://www.dirthub.co.uk/wp-json/wp/v2/posts?categories=6",
+    "Zona Enduro": "https://zonaenduro.ro/wp-json/wp/v2/posts?categories=3007,11,10,5,25",
 }
 LIVE_NEWS_CACHE_TTL_SEC = 600
 IMG_CACHE_TTL_SEC = 3600
@@ -477,9 +484,18 @@ def _parse_rss_bridge(feed_name: str, feed_url: str, category: str, category_lab
     return items
 
 
-def _parse_publisher_posts(feed_name: str, feed_url: str, category: str, category_label: str) -> list[dict]:
+def _parse_publisher_posts(
+    feed_name: str,
+    feed_url: str,
+    category: str,
+    category_label: str,
+    *_extra,
+) -> list[dict]:
     endpoint = PUBLISHER_POSTS[feed_name]
-    query = "per_page=8&_fields=date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url"
+    query = (
+        "per_page=8&_embed=wp:featuredmedia"
+        "&_fields=date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url,_embedded,_links"
+    )
     endpoint += ("&" if "?" in endpoint else "?") + query
     agent = NEWS_CLIENT_UA if feed_name == "Dirt Bike Magazine" else BROWSER_UA
     with urllib.request.urlopen(urllib.request.Request(endpoint, headers={"User-Agent": agent, "Accept": "application/json"}), timeout=8) as response:
@@ -495,7 +511,13 @@ def _parse_publisher_posts(feed_name: str, feed_url: str, category: str, categor
         if not title or not published or urlsplit(link).netloc != urlsplit(feed_url).netloc:
             continue
         meta = (post.get("yoast_head_json") or {}).get("og_image") or []
-        photo = (meta[0].get("url") if meta else None) or post.get("jetpack_featured_media_url")
+        embedded_media = (post.get("_embedded") or {}).get("wp:featuredmedia") or []
+        embedded_url = (
+            embedded_media[0].get("source_url")
+            if embedded_media and isinstance(embedded_media[0], dict)
+            else None
+        )
+        photo = (meta[0].get("url") if meta else None) or post.get("jetpack_featured_media_url") or embedded_url
         image = _normalize_image_url(photo, link)
         key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
         items.append({
@@ -620,7 +642,15 @@ def _load_enduro21(feed_name: str, feed_url: str, category: str, category_label:
 
 def _build_localized_news_item(raw: dict) -> dict | None:
     headline = raw["title_raw"]
-    language = {"ADV Pulse": "en", "Dirt Bike Magazine": "en", "Enduro21": "en", "Enduro.de": "de"}.get(raw["feed_name"])
+    language = {
+        "ADV Pulse": "en",
+        "Dirt Bike Magazine": "en",
+        "Dirt Hub": "en",
+        "Enduro21": "en",
+        "Enduro.de": "de",
+        "SuperEnduro": "en",
+        "Zona Enduro": "en",
+    }.get(raw["feed_name"])
     title_ru = _NEWS_TITLE_OVERRIDES.get(raw["id"]) or translate_to_ru(_prepare_moto_translation(headline, headline), language)
     if not _CYRILLIC_RE.search(title_ru):
         return None

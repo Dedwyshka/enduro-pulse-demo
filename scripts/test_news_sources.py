@@ -107,6 +107,54 @@ class NewsSourcesTest(unittest.TestCase):
         self.assertEqual(results[0]["pub_raw"], "2026-12-04T10:45:00+00:00")
         self.assertEqual(results[0]["img_candidates"], ["https://enduro21.com/en/img/x-grip.jpg"])
 
+    def test_superenduro_and_zona_enduro_extract_embedded_featured_media(self):
+        zona_feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Zona Enduro")
+        post = {
+            "link": "https://zonaenduro.ro/billy-bolt-wins-superenduro-opener/",
+            "date_gmt": "2026-12-06T06:39:07",
+            "title": {"rendered": "Billy  Bolt  Wins SuperEnduro Opener"},
+            "excerpt": {"rendered": "<p>Bolt won round one in Poland.</p>"},
+            "_embedded": {
+                "wp:featuredmedia": [
+                    {"source_url": "https://zonaenduro.ro/wp-content/uploads/2026/12/bolt.webp"}
+                ]
+            },
+        }
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(json.dumps([post]).encode())) as open_url:
+            results = server._parse_publisher_posts(*zona_feed)
+        req_url = open_url.call_args.args[0].full_url
+        self.assertIn("categories=3007,11,10,5,25", req_url)
+        self.assertIn("_embed=wp:featuredmedia", req_url)
+        self.assertEqual(results[0]["title_raw"], "Billy Bolt Wins SuperEnduro Opener")
+        self.assertEqual(results[0]["img_candidates"], ["https://zonaenduro.ro/wp-content/uploads/2026/12/bolt.webp"])
+
+    def test_dirthub_queries_enduro_category_only(self):
+        feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Dirt Hub")
+        post = {
+            "link": "https://www.dirthub.co.uk/billy-bolt-targets-seventh-title/",
+            "date_gmt": "2026-12-05T10:00:36",
+            "title": {"rendered": "Billy Bolt targets seventh title"},
+            "excerpt": {"rendered": "<p>SuperEnduro preview.</p>"},
+            "yoast_head_json": {"og_image": [{"url": "https://www.dirthub.co.uk/wp-content/uploads/bolt.jpg"}]},
+        }
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(json.dumps([post]).encode())) as open_url:
+            results = server._parse_publisher_posts(*feed)
+        self.assertTrue(open_url.call_args.args[0].full_url.startswith("https://www.dirthub.co.uk/wp-json/wp/v2/posts?categories=6&"))
+        self.assertEqual(results[0]["img_candidates"], ["https://www.dirthub.co.uk/wp-content/uploads/bolt.jpg"])
+
+    def test_zona_enduro_rss_fallback_filters_non_enduro_promos(self):
+        feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Zona Enduro")
+        rss = """<rss><channel>
+          <item><title>Calendarul Advent NordicaMoto – 25 de premii</title>
+            <link>https://zonaenduro.ro/calendarul-advent/</link></item>
+          <item><title>Billy Bolt Wins SuperEnduro Opener</title>
+            <link>https://zonaenduro.ro/billy-bolt-wins-superenduro-opener/</link>
+            <pubDate>Sun, 06 Dec 2026 06:39:07 +0000</pubDate></item>
+        </channel></rss>"""
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(rss.encode())):
+            results = server._parse_rss_raw_entries(*feed)
+        self.assertEqual([item["link"] for item in results], ["https://zonaenduro.ro/billy-bolt-wins-superenduro-opener/"])
+
 
 if __name__ == "__main__":
     unittest.main()
