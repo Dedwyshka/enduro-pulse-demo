@@ -1214,7 +1214,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Сайт клуба",
-          "url": "https://endurotrailhouse.ru/"
+          "url": "https://endurotrailhouse.ru/",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -1232,7 +1233,10 @@ window.ENDURO_DATA = {
       "lat": 56.1668,
       "lng": 37.5172,
       "photo": "./assets/rentals/r1.jpg",
-      "mapNum": 1
+      "mapNum": 1,
+      "website": "https://endurotrailhouse.ru/",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r2",
@@ -1299,7 +1303,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Сайт ПИТБАЙК 24",
-          "url": "https://pitbike24.ru/"
+          "url": "https://pitbike24.ru",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -1312,13 +1317,16 @@ window.ENDURO_DATA = {
       "lat": 55.9105,
       "lng": 36.8104,
       "photo": "./assets/rentals/r2.jpg",
-      "mapNum": 2
+      "mapNum": 2,
+      "website": "https://pitbike24.ru",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r3",
-      "name": "Pitbikegarage — Лыткарино",
+      "name": "Питбайк Гараж (Pitbikegarage) — Дзержинский / Лыткарино",
       "district": "Юго-Восток / Новорязанское ш.",
-      "address": "г. Лыткарино / г. Дзержинский, Волкушинский карьер",
+      "address": "г. Дзержинский (ЮВАО) / г. Лыткарино, Волкушинский карьер",
       "mapX": 73,
       "mapY": 63,
       "classes": [
@@ -1378,8 +1386,9 @@ window.ENDURO_DATA = {
       ],
       "sources": [
         {
-          "label": "Сайт Pitbikegarage",
-          "url": "https://pitbikegarage.ru/"
+          "label": "Сайт Питбайк Гараж",
+          "url": "https://pitbikegarage.ru",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -1392,7 +1401,11 @@ window.ENDURO_DATA = {
       "lat": 55.6219,
       "lng": 37.8828,
       "photo": "./assets/rentals/r3.jpg",
-      "mapNum": 3
+      "mapNum": 3,
+      "phone": "+7 (995) 115-21-31",
+      "website": "https://pitbikegarage.ru",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r4",
@@ -1459,7 +1472,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Сайт ПИТБАЙК 24",
-          "url": "https://pitbike24.ru/"
+          "url": "https://pitbike24.ru",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -1472,7 +1486,10 @@ window.ENDURO_DATA = {
       "lat": 55.3466,
       "lng": 37.9178,
       "photo": "./assets/rentals/r4.webp",
-      "mapNum": 4
+      "mapNum": 4,
+      "website": "https://pitbike24.ru",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r5",
@@ -1537,7 +1554,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Сайт KrossMoto Пушкино",
-          "url": "https://pushkino.krossmoto.ru/"
+          "url": "https://pushkino.krossmoto.ru/",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -1550,7 +1568,10 @@ window.ENDURO_DATA = {
       "lat": 56.011,
       "lng": 37.847,
       "photo": "./assets/rentals/r5.jpg",
-      "mapNum": 5
+      "mapNum": 5,
+      "website": "https://pushkino.krossmoto.ru/",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r6",
@@ -1615,7 +1636,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Сайт AktivMoto",
-          "url": "https://aktivmoto.ru/"
+          "url": "https://aktivmoto.ru/",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -1628,13 +1650,16 @@ window.ENDURO_DATA = {
       "lat": 55.6762,
       "lng": 37.2654,
       "photo": "./assets/rentals/r6.jpg",
-      "mapNum": 6
+      "mapNum": 6,
+      "website": "https://aktivmoto.ru/",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r7",
       "name": "Crossmania Club",
       "district": "Юг / Симферопольское ш.",
-      "address": "Южное направление МО (Дзержинский / Томилинский лес — Подольский вектор)",
+      "address": "г. Дзержинский (Томилинский лес) + выездной прокат по МО и д. Григорчиково",
       "mapX": 46,
       "mapY": 81,
       "classes": [
@@ -1694,8 +1719,9 @@ window.ENDURO_DATA = {
       ],
       "sources": [
         {
-          "label": "Сайт Crossmania",
-          "url": "https://crossmania.club/"
+          "label": "Сайт Crossmania Club",
+          "url": "https://crossmania.club",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -1708,7 +1734,10 @@ window.ENDURO_DATA = {
       "lat": 55.6268,
       "lng": 37.8428,
       "photo": "./assets/rentals/r7.png",
-      "mapNum": 7
+      "mapNum": 7,
+      "website": "https://crossmania.club",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r8",
@@ -1775,7 +1804,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Сайт Epic Moto",
-          "url": "https://epicmoto.ru/"
+          "url": "https://epicmoto.ru/",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -1788,7 +1818,10 @@ window.ENDURO_DATA = {
       "lat": 55.9242,
       "lng": 38.0154,
       "photo": "./assets/rentals/r8.png",
-      "mapNum": 8
+      "mapNum": 8,
+      "website": "https://epicmoto.ru/",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r9",
@@ -1855,7 +1888,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Сайт MotoAcademy",
-          "url": "https://motoacademy.ru/"
+          "url": "https://motoacademy.ru/",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -1868,7 +1902,10 @@ window.ENDURO_DATA = {
       "lat": 55.9265,
       "lng": 37.2338,
       "photo": "./assets/rentals/r9.webp",
-      "mapNum": 9
+      "mapNum": 9,
+      "website": "https://motoacademy.ru/",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r10",
@@ -1933,7 +1970,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Группа ВК Точка.Эндуро",
-          "url": "https://vk.com/tochka_enduro"
+          "url": "https://vk.com/tochka_enduro",
+          "type": "vk"
         }
       ],
       "reviews": [
@@ -1946,13 +1984,16 @@ window.ENDURO_DATA = {
       "lat": 55.839,
       "lng": 38.419,
       "photo": "./assets/rentals/r10.jpg",
-      "mapNum": 10
+      "mapNum": 10,
+      "website": null,
+      "vk": "https://vk.com/tochka_enduro",
+      "telegram": null
     },
     {
       "id": "r11",
-      "name": "Хайп Эндуро — Поярково (Химки)",
+      "name": "MotoМитино / Хайп Эндуро — Поярково (Химки)",
       "district": "Север / Ленинградское ш.",
-      "address": "г.о. Химки, д. Поярково, Клушинская ул., уч. 3 (20 км от МКАД)",
+      "address": "г.о. Химки, д. Поярково, Клушинская ул., уч. 3 (удобно из Митино и Зеленограда)",
       "lat": 56.0492,
       "lng": 37.3396,
       "mapX": 39,
@@ -2013,8 +2054,14 @@ window.ENDURO_DATA = {
       ],
       "sources": [
         {
-          "label": "Сайт Хайп Эндуро",
-          "url": "https://moto-mitino.ru/"
+          "label": "Сайт MotoМитино / Хайп Эндуро",
+          "url": "https://moto-mitino.ru/",
+          "type": "website"
+        },
+        {
+          "label": "VK MotoМитино",
+          "url": "https://vk.com/motomitino",
+          "type": "vk"
         }
       ],
       "reviews": [
@@ -2029,7 +2076,11 @@ window.ENDURO_DATA = {
           "text": "Чистый экип, вменяемый инструктор, маршруты и по полю, и в лесу."
         }
       ],
-      "mapNum": 11
+      "mapNum": 11,
+      "phone": "+7 (977) 803-96-61",
+      "website": "https://moto-mitino.ru/",
+      "vk": "https://vk.com/motomitino",
+      "telegram": null
     },
     {
       "id": "r12",
@@ -2097,7 +2148,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Сайт KrossMoto Звенигород",
-          "url": "https://zvenigorod.krossmoto.ru/"
+          "url": "https://zvenigorod.krossmoto.ru/",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -2112,13 +2164,16 @@ window.ENDURO_DATA = {
           "text": "Очень красивые лесные тропы вокруг Звенигорода."
         }
       ],
-      "mapNum": 12
+      "mapNum": 12,
+      "website": "https://zvenigorod.krossmoto.ru/",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r13",
-      "name": "Мото Культура — Балашиха",
+      "name": "Мото Культура — Балашиха (Купавна) / Зеленоград",
       "district": "Восток / Носовихинское ш.",
-      "address": "г.о. Балашиха, мкр. Купавна, ул. Цветочная, д. 33",
+      "address": "г.о. Балашиха, мкр. Купавна, ул. Цветочная, д. 33 (также база в Зеленограде)",
       "lat": 55.7928,
       "lng": 38.1225,
       "mapX": 79,
@@ -2182,7 +2237,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Сайт Мото Культура",
-          "url": "https://prokatenduro.ru/"
+          "url": "https://prokatenduro.ru",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -2197,7 +2253,10 @@ window.ENDURO_DATA = {
           "text": "Попробовал Voge 300 Rally перед покупкой — идеально объяснили стойку."
         }
       ],
-      "mapNum": 13
+      "mapNum": 13,
+      "website": "https://prokatenduro.ru",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r14",
@@ -2265,7 +2324,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Сайт МотоБайкЛэнд",
-          "url": "https://motorbikeland.ru/"
+          "url": "https://motorbikeland.ru/",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -2280,7 +2340,10 @@ window.ENDURO_DATA = {
           "text": "Брали подарочный сертификат — всё чётко по времени."
         }
       ],
-      "mapNum": 14
+      "mapNum": 14,
+      "website": "https://motorbikeland.ru/",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r15",
@@ -2362,7 +2425,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Сайт Project 18",
-          "url": "https://motoproject18.ru/"
+          "url": "https://motoproject18.ru/",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -2377,7 +2441,10 @@ window.ENDURO_DATA = {
           "text": "Лучший в Москве профильный парк среднекубатурных турэндуро."
         }
       ],
-      "mapNum": 15
+      "mapNum": 15,
+      "website": "https://motoproject18.ru/",
+      "vk": null,
+      "telegram": null
     },
     {
       "id": "r16",
@@ -2443,7 +2510,8 @@ window.ENDURO_DATA = {
       "sources": [
         {
           "label": "Сайт Adventure Rent",
-          "url": "https://www.adventurerent.ru/"
+          "url": "https://www.adventurerent.ru/",
+          "type": "website"
         }
       ],
       "reviews": [
@@ -2458,7 +2526,1028 @@ window.ENDURO_DATA = {
           "text": "Честные условия без скрытых доплат за кофры."
         }
       ],
-      "mapNum": 16
+      "mapNum": 16,
+      "website": "https://www.adventurerent.ru/",
+      "vk": null,
+      "telegram": null
+    },
+    {
+      "id": "r17",
+      "mapNum": 17,
+      "name": "Эндуропрокат.Москва — Петрово-Дальнее",
+      "district": "Запад / Новорижское ш.",
+      "address": "г.о. Красногорск, с. Петрово-Дальнее (Новая Рига / направление Митино)",
+      "lat": 55.7475,
+      "lng": 37.1715,
+      "mapX": 31,
+      "mapY": 50,
+      "phone": "+7 (993) 256-25-64",
+      "website": "https://enduroprokat.moscow",
+      "vk": null,
+      "telegram": null,
+      "photo": "./assets/rentals/r17.jpg",
+      "classes": [
+        "pitbike",
+        "soft_enduro",
+        "hard_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро",
+        "Хард-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 7000,
+      "priceNote": "от 7 000 ₽ / 2 часа чистого катания с гидом и полным экипом",
+      "rating": 4.9,
+      "reviewsCount": 28,
+      "freshUpdate": {
+        "date": "2 дня назад",
+        "text": "В парке свежие Kayo K1/K5/K6 300 и электроэндуро; на базе тёплая раздевалка, душ и парковка"
+      },
+      "bikes": [
+        {
+          "name": "Kayo K1 250 MX",
+          "price": "7 000 ₽ / 2 ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "223 см³, 4T",
+            "power": "19 л.с.",
+            "weight": "105 кг",
+            "suspension": "KKE 41 мм",
+            "color": "#FF5A1F",
+            "livery": "Kayo Orange"
+          }
+        },
+        {
+          "name": "Kayo T4 Enduro 300",
+          "price": "8 500 ₽ / 2 ч",
+          "isNew": true,
+          "spec": {
+            "cls": "Хард-эндуро",
+            "engine": "279 см³, 4T",
+            "power": "26 л.с.",
+            "weight": "114 кг",
+            "suspension": "FastAce 48 мм",
+            "color": "#EF4444",
+            "livery": "Kayo Racing"
+          }
+        },
+        {
+          "name": "Kayo 125 Basic",
+          "price": "7 000 ₽ / 2 ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Питбайк",
+            "engine": "125 см³, 4T",
+            "power": "9 л.с.",
+            "weight": "71 кг",
+            "suspension": "17/14 классика",
+            "color": "#F59E0B",
+            "livery": "Kayo Classic"
+          }
+        }
+      ],
+      "fleet": [
+        "Kayo T4 / K5 / K6 300 (NEW) — 8 500 ₽ / 2 ч",
+        "Kayo K1 250 MX и питбайки Kayo 125 — от 7 000 ₽ / 2 ч",
+        "Полный экип, раздевалка, душ, 2 часа чистого времени с запуска двигателя"
+      ],
+      "sources": [
+        {
+          "label": "Сайт Эндуропрокат.Москва",
+          "url": "https://enduroprokat.moscow",
+          "type": "website"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "KoveRider_MSK",
+          "rating": 5,
+          "text": "Удобный заезд с Новой Риги, честные 2 часа в седле и отличная раздевалка с душем."
+        }
+      ]
+    },
+    {
+      "id": "r18",
+      "mapNum": 18,
+      "name": "Эндуро Федерация — Дзержинский",
+      "district": "Юго-Восток / Новорязанское ш.",
+      "address": "г. Дзержинский, ул. Лесная, 37 (несколько площадок и маршрутов по МСК и МО)",
+      "lat": 55.6295,
+      "lng": 37.874,
+      "mapX": 65,
+      "mapY": 56,
+      "phone": null,
+      "website": "https://enduro.club",
+      "vk": null,
+      "telegram": null,
+      "photo": "./assets/rentals/r18.jpg",
+      "classes": [
+        "pitbike",
+        "soft_enduro",
+        "hard_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро",
+        "Хард-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 5000,
+      "priceNote": "от 5 000 ₽ / час (2 ч — 8 000 ₽, эндуро 300 водянка — от 6 000 ₽ / ч)",
+      "rating": 4.9,
+      "reviewsCount": 47,
+      "freshUpdate": {
+        "date": "Вчера",
+        "text": "Более 40 байков GR7/GR8, BSE и Kayo в строю, зимой вся техника на шипах Mitas"
+      },
+      "bikes": [
+        {
+          "name": "GR8 300 4T (водянка)",
+          "price": "6 000 ₽ / ч (10 000 ₽ / 2 ч)",
+          "isNew": true,
+          "spec": {
+            "cls": "Хард-эндуро",
+            "engine": "298 см³, 4T жидкостный",
+            "power": "30 л.с.",
+            "weight": "116 кг",
+            "suspension": "SZC Pro 48 мм",
+            "color": "#EF4444",
+            "livery": "GR Factory"
+          }
+        },
+        {
+          "name": "GR7 250 / BSE Z5",
+          "price": "5 000 ₽ / ч (8 000 ₽ / 2 ч)",
+          "isNew": false,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "249 см³, 4T",
+            "power": "21 л.с.",
+            "weight": "114 кг",
+            "suspension": "SZC 41 мм",
+            "color": "#F59E0B",
+            "livery": "Enduro Club"
+          }
+        },
+        {
+          "name": "Kayo 140 Питбайк",
+          "price": "5 000 ₽ / ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Питбайк",
+            "engine": "140 см³, 4T",
+            "power": "11 л.с.",
+            "weight": "73 кг",
+            "suspension": "17/14 классика",
+            "color": "#22C55E",
+            "livery": "Kayo Green"
+          }
+        }
+      ],
+      "fleet": [
+        "GR8 300 с водяным охлаждением (NEW) — 6 000 ₽ / ч",
+        "GR7 250, BSE Z5, Avantis и питбайки 125–150сс — от 5 000 ₽ / ч",
+        "Более 40 единиц техники, полная защита, учебная площадка и лесные карьеры"
+      ],
+      "sources": [
+        {
+          "label": "Сайт Эндуро Федерация",
+          "url": "https://enduro.club",
+          "type": "website"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Вовка_ЮВАО",
+          "rating": 5,
+          "text": "Огромный выбор живых байков под любой рост, от МКАД ехать буквально 10 минут."
+        }
+      ]
+    },
+    {
+      "id": "r19",
+      "mapNum": 19,
+      "name": "ЭндуРент — Дедовск (Истра)",
+      "district": "Запад / Новорижское ш.",
+      "address": "г.о. Истра, г. Дедовск, ГК «Вокзальный» (лесные трассы и песчаные карьеры)",
+      "lat": 55.8645,
+      "lng": 37.1185,
+      "mapX": 29,
+      "mapY": 41,
+      "phone": "+7 (993) 290-47-04",
+      "website": "https://endurent.ru",
+      "vk": null,
+      "telegram": null,
+      "photo": "./assets/rentals/r19.jpg",
+      "classes": [
+        "pitbike",
+        "soft_enduro",
+        "hard_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро",
+        "Хард-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 4000,
+      "priceNote": "от 4 000 ₽ / ч (электроэндуро) · от 7 400 ₽ / 2 часа (бензин, без штрафов с гидом)",
+      "rating": 4.9,
+      "reviewsCount": 33,
+      "freshUpdate": {
+        "date": "3 дня назад",
+        "text": "Свежий парк эндуро 2025 года, абонементы от 20 000 ₽ и аренда техники под гонки «под ключ»"
+      },
+      "bikes": [
+        {
+          "name": "Avantis Enduro 300",
+          "price": "7 400 ₽ / 2 ч",
+          "isNew": true,
+          "spec": {
+            "cls": "Хард-эндуро",
+            "engine": "279 см³, 4T",
+            "power": "27 л.с.",
+            "weight": "116 кг",
+            "suspension": "ARS Pro 48 мм",
+            "color": "#0EA5E9",
+            "livery": "EnduRent Pro"
+          }
+        },
+        {
+          "name": "BSE Z6 250",
+          "price": "7 400 ₽ / 2 ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "250 см³, 4T",
+            "power": "24 л.с.",
+            "weight": "113 кг",
+            "suspension": "Mojo 43 мм",
+            "color": "#FF5A1F",
+            "livery": "BSE Orange"
+          }
+        }
+      ],
+      "fleet": [
+        "Avantis Enduro 300 / свежие 250–300сс (NEW) — от 7 400 ₽ / 2 ч",
+        "Электроэндуро (без сцепления и КПП) — 4 000 ₽ / час",
+        "Экипировка бесплатно, маршруты «Сказочный лес» и карьеры, GoPro по запросу"
+      ],
+      "sources": [
+        {
+          "label": "Сайт ЭндуРент",
+          "url": "https://endurent.ru",
+          "type": "website"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Денис_ADV",
+          "rating": 5,
+          "text": "Понравилось отсутствие штрафов за падения с инструктором и шикарный лесной рельеф под Дедовском."
+        }
+      ]
+    },
+    {
+      "id": "r20",
+      "mapNum": 20,
+      "name": "Fox Drive — Орлово (Парк «Русь»)",
+      "district": "Юг / Каширское ш.",
+      "address": "Ленинский г.о., д. Орлово, территория НКП «Русь» (16 км от МКАД)",
+      "lat": 55.5444,
+      "lng": 37.8718,
+      "mapX": 66,
+      "mapY": 67,
+      "phone": "+7 (999) 966-36-57",
+      "website": "https://foxdrive.ru",
+      "vk": "https://vk.com/foxdrive_msk",
+      "telegram": "https://t.me/foxdrive_msk",
+      "photo": "./assets/rentals/r20.jpg",
+      "classes": [
+        "pitbike",
+        "soft_enduro",
+        "hard_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро",
+        "Хард-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 4500,
+      "priceNote": "от 4 500 ₽ / час · 1.5 ч обучение — 7 000 ₽ · 2 ч маршруты — 7 000–10 000 ₽",
+      "rating": 4.9,
+      "reviewsCount": 54,
+      "freshUpdate": {
+        "date": "Вчера",
+        "text": "Открыта запись на обучение с нуля и маршруты «Практичный Лис» / «Суровый Лис» в парке «Русь»"
+      },
+      "bikes": [
+        {
+          "name": "BSE Z10 300",
+          "price": "8 500 ₽ / 2 ч",
+          "isNew": true,
+          "spec": {
+            "cls": "Хард-эндуро",
+            "engine": "279 см³, 4T",
+            "power": "28 л.с.",
+            "weight": "116 кг",
+            "suspension": "Mojo Pro 48 мм",
+            "color": "#FF5A1F",
+            "livery": "Fox Orange"
+          }
+        },
+        {
+          "name": "Kayo T2 250 Enduro",
+          "price": "7 000 ₽ / 1.5–2 ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "249 см³, 4T",
+            "power": "21 л.с.",
+            "weight": "112 кг",
+            "suspension": "FastAce 41 мм",
+            "color": "#F97316",
+            "livery": "Kayo Enduro"
+          }
+        },
+        {
+          "name": "Kayo Basic 140",
+          "price": "4 500 ₽ / ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Питбайк",
+            "engine": "140 см³, 4T",
+            "power": "11 л.с.",
+            "weight": "73 кг",
+            "suspension": "17/14 классика",
+            "color": "#EA580C",
+            "livery": "Fox Pit"
+          }
+        }
+      ],
+      "fleet": [
+        "BSE Z10 300 (NEW) — 8 500 ₽ / 2 ч",
+        "Kayo T2 250 и питбайки 125–140сс — от 4 500 ₽ / ч",
+        "Обучение с нуля, полная защита, тёплая раздевалка, душ и парковка на территории парка «Русь»"
+      ],
+      "sources": [
+        {
+          "label": "Сайт Fox Drive",
+          "url": "https://foxdrive.ru",
+          "type": "website"
+        },
+        {
+          "label": "VK Fox Drive",
+          "url": "https://vk.com/foxdrive_msk",
+          "type": "vk"
+        },
+        {
+          "label": "Telegram @foxdrive_msk",
+          "url": "https://t.me/foxdrive_msk",
+          "type": "telegram"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Sergey_KTM",
+          "rating": 5,
+          "text": "Очень цивильная база в парке «Русь», грамотное обучение с нуля и бодрые маршруты на 2 часа."
+        }
+      ]
+    },
+    {
+      "id": "r21",
+      "mapNum": 21,
+      "name": "ЭндуроЛидер — Балашиха (Салтыковка)",
+      "district": "Восток / Носовихинское ш.",
+      "address": "г. Балашиха, мкр. Салтыковка, ул. Октябрьская, 79Б (3 км от МКАД, рядом МЦД Салтыковская)",
+      "lat": 55.7569,
+      "lng": 37.9426,
+      "mapX": 68,
+      "mapY": 49,
+      "phone": "+7 (980) 133-06-66",
+      "website": "https://prokatenduromsk.ru",
+      "vk": null,
+      "telegram": "https://t.me/ENDUROLIDER",
+      "photo": "./assets/rentals/r21.jpg",
+      "classes": [
+        "pitbike",
+        "soft_enduro",
+        "hard_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро",
+        "Хард-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 3500,
+      "priceNote": "от 3 500 ₽ / час (эндуро и питбайки с экипом и инструктором, обучение — 5 000 ₽ / ч)",
+      "rating": 5.0,
+      "reviewsCount": 41,
+      "freshUpdate": {
+        "date": "Сегодня",
+        "text": "В парке новые эндуро 2025–2026 года (JHL LX3 PR300 / Z1), работаем ежедневно 09:00–23:00"
+      },
+      "bikes": [
+        {
+          "name": "GR8 / JHL LX3 PR300",
+          "price": "3 500 ₽ / ч",
+          "isNew": true,
+          "spec": {
+            "cls": "Хард-эндуро",
+            "engine": "298 см³, 4T PR300",
+            "power": "26 л.с.",
+            "weight": "116 кг",
+            "suspension": "KKE 48 мм",
+            "color": "#EF4444",
+            "livery": "Lider Pro"
+          }
+        },
+        {
+          "name": "Kayo K1 / JHL Z1 250",
+          "price": "3 500 ₽ / ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "250 см³, 4T",
+            "power": "21 л.с.",
+            "weight": "109 кг",
+            "suspension": "Телескоп 41 мм",
+            "color": "#2563EB",
+            "livery": "Lider Blue"
+          }
+        },
+        {
+          "name": "Kayo 125 Питбайк",
+          "price": "3 500 ₽ / ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Питбайк",
+            "engine": "125 см³, 4T",
+            "power": "9 л.с.",
+            "weight": "72 кг",
+            "suspension": "17/14 классика",
+            "color": "#22C55E",
+            "livery": "Pit Junior"
+          }
+        }
+      ],
+      "fleet": [
+        "JHL LX3 PR300 / GR8 300 (NEW) — от 3 500 ₽ / ч",
+        "JHL Z1 250 и питбайки для новичков и детей — от 3 500 ₽ / ч",
+        "3 км от МКАД, маршруты «Начинающий», «Прогулочный», «Вызов», полная экипировка включена"
+      ],
+      "sources": [
+        {
+          "label": "Сайт ЭндуроЛидер",
+          "url": "https://prokatenduromsk.ru",
+          "type": "website"
+        },
+        {
+          "label": "Telegram @ENDUROLIDER",
+          "url": "https://t.me/ENDUROLIDER",
+          "type": "telegram"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Антон_250",
+          "rating": 5,
+          "text": "Супер близко к МКАД, можно доехать даже на МЦД до Салтыковской. Байки свежие и обслуженные."
+        }
+      ]
+    },
+    {
+      "id": "r22",
+      "mapNum": 22,
+      "name": "Prokatpit — Дзержинский (Карьер)",
+      "district": "Юго-Восток / Новорязанское ш.",
+      "address": "г. Дзержинский, ул. Лесная, 36 (Дзержинский карьер, 50+ км лесных и песчаных трасс)",
+      "lat": 55.6165,
+      "lng": 37.8685,
+      "mapX": 62,
+      "mapY": 61,
+      "phone": "+7 (964) 111-25-30",
+      "website": "https://prokatpit.ru",
+      "vk": null,
+      "telegram": null,
+      "photo": "./assets/rentals/r22.jpg",
+      "classes": [
+        "pitbike",
+        "soft_enduro",
+        "hard_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро",
+        "Хард-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 4000,
+      "priceNote": "от 4 000 ₽ / час (питбайки 50–190сс и эндуро 190–300сс с экипом и инструктором)",
+      "rating": 4.8,
+      "reviewsCount": 25,
+      "freshUpdate": {
+        "date": "3 дня назад",
+        "text": "Открыты песчаные маршруты по Дзержинскому карьеру, есть автоматы и полуавтоматы для новичков"
+      },
+      "bikes": [
+        {
+          "name": "Regulmoto Sport-003 300",
+          "price": "5 500 ₽ / ч",
+          "isNew": true,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "271 см³, 4T",
+            "power": "25 л.с.",
+            "weight": "115 кг",
+            "suspension": "Телескоп 41 мм",
+            "color": "#F59E0B",
+            "livery": "Prokatpit Enduro"
+          }
+        },
+        {
+          "name": "Kayo 140 / полуавтомат 125",
+          "price": "4 000 ₽ / ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Питбайк",
+            "engine": "125–140 см³, 4T",
+            "power": "11 л.с.",
+            "weight": "73 кг",
+            "suspension": "17/14 классика",
+            "color": "#EF4444",
+            "livery": "Kayo Pit"
+          }
+        }
+      ],
+      "fleet": [
+        "Эндуро 190–300сс Regulmoto / Kayo (NEW) — от 5 500 ₽ / ч",
+        "Питбайки 50–190сс (механика, полуавтомат, автомат) — от 4 000 ₽ / ч",
+        "Базовый комплект экипировки, инструктаж, топливо и более 50 км трасс у карьера"
+      ],
+      "sources": [
+        {
+          "label": "Сайт Prokatpit",
+          "url": "https://prokatpit.ru",
+          "type": "website"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Олег_Новичок",
+          "rating": 5,
+          "text": "Брал питбайк на полуавтомате на первый выезд — трасса вдоль карьера просто огонь."
+        }
+      ]
+    },
+    {
+      "id": "r23",
+      "mapNum": 23,
+      "name": "Ерино Родео — Новая Москва",
+      "district": "Юг / Симферопольское ш.",
+      "address": "г. Москва, НАО, р-н Щербинка, квартал № 82 (пос. Ерино / Подольск)",
+      "lat": 55.461,
+      "lng": 37.4976,
+      "mapX": 47,
+      "mapY": 72,
+      "phone": "+7 (916) 916-01-88",
+      "website": "https://erinorodeo.ru",
+      "vk": "https://vk.com/erinorodeo",
+      "telegram": null,
+      "photo": "./assets/rentals/r23.jpg",
+      "classes": [
+        "pitbike",
+        "soft_enduro",
+        "hard_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро",
+        "Хард-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 8000,
+      "priceNote": "от 8 000 ₽ / 2 часа (эндуро) · от 12 000 ₽ / 2 ч (KTM / Husqvarna / GasGas)",
+      "rating": 4.9,
+      "reviewsCount": 38,
+      "freshUpdate": {
+        "date": "2 дня назад",
+        "text": "В прокате австрийские KTM / Husqvarna / GasGas, тёплые раздевалки, душ и зона отдыха"
+      },
+      "bikes": [
+        {
+          "name": "KTM 300 EXC / Husqvarna TE 300",
+          "price": "12 000 ₽ / 2 ч",
+          "isNew": true,
+          "spec": {
+            "cls": "Хард-эндуро",
+            "engine": "293 см³, 2T",
+            "power": "51 л.с.",
+            "weight": "104 кг",
+            "suspension": "WP XPLOR / XACT 48 мм",
+            "color": "#FF5A1F",
+            "livery": "Rodeo Factory"
+          }
+        },
+        {
+          "name": "BSE Z5 / Kayo T2 250",
+          "price": "8 000 ₽ / 2 ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "250 см³, 4T",
+            "power": "21 л.с.",
+            "weight": "114 кг",
+            "suspension": "Mojo 41 мм",
+            "color": "#22C55E",
+            "livery": "Erino Trail"
+          }
+        }
+      ],
+      "fleet": [
+        "KTM 300 EXC / Husqvarna TE 300 / GasGas (NEW) — от 12 000 ₽ / 2 ч",
+        "Стандартные эндуро 250сс и питбайки — от 8 000 ₽ / 2 ч",
+        "Тёплые раздевалки, душ, эндуро-стадион, трассы Новой Москвы и обучение"
+      ],
+      "sources": [
+        {
+          "label": "VK Ерино Родео",
+          "url": "https://vk.com/erinorodeo",
+          "type": "vk"
+        },
+        {
+          "label": "Сайт Ерино Родео",
+          "url": "https://erinorodeo.ru",
+          "type": "website"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Сергей_300",
+          "rating": 5,
+          "text": "Топовая база в Новой Москве: есть европейские 2Т байки, чистые душевые и отличный рельеф."
+        }
+      ]
+    },
+    {
+      "id": "r24",
+      "mapNum": 24,
+      "name": "ENDUROQUADRO50 — Балашиха / Богородский",
+      "district": "Восток / Носовихинское ш.",
+      "address": "Богородский г.о. (р-н Балашихи / Новая Купавна), СНТ «Луч», уч. 15/38",
+      "lat": 55.8009,
+      "lng": 38.1124,
+      "mapX": 76,
+      "mapY": 44,
+      "phone": "+7 (968) 044-07-94",
+      "website": "https://enduroquadro50.ru",
+      "vk": "https://vk.com/enduroquadro50",
+      "telegram": null,
+      "photo": "./assets/rentals/r24.webp",
+      "classes": [
+        "pitbike",
+        "soft_enduro",
+        "hard_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро",
+        "Хард-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 5000,
+      "priceNote": "от 5 000 ₽ / час (лесные маршруты «Лайт» и «Хард», экип включён)",
+      "rating": 4.8,
+      "reviewsCount": 21,
+      "freshUpdate": {
+        "date": "4 дня назад",
+        "text": "Открыта запись на лесные маршруты Богородского округа: форматы «Лайт», «Хард» и индивидуальные заезды"
+      },
+      "bikes": [
+        {
+          "name": "Progasi Super Max 250",
+          "price": "5 000 ₽ / ч",
+          "isNew": true,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "250 см³, 4T",
+            "power": "21 л.с.",
+            "weight": "108 кг",
+            "suspension": "KYB-тип 41 мм",
+            "color": "#EF4444",
+            "livery": "EQ50 Red"
+          }
+        },
+        {
+          "name": "GR8 300 Enduro",
+          "price": "6 000 ₽ / ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Хард-эндуро",
+            "engine": "298 см³, 4T",
+            "power": "28 л.с.",
+            "weight": "116 кг",
+            "suspension": "SZC 48 мм",
+            "color": "#22C55E",
+            "livery": "EQ50 Forest"
+          }
+        }
+      ],
+      "fleet": [
+        "Эндуро 250–300сс (Progasi / GR8) — от 5 000 ₽ / ч",
+        "Маршруты «Лайт», «Хард» и квадро/багги для смешанных компаний",
+        "Полная защита (шлем, черепаха, боты, перчатки) и сопровождение инструктора"
+      ],
+      "sources": [
+        {
+          "label": "VK ENDUROQUADRO50",
+          "url": "https://vk.com/enduroquadro50",
+          "type": "vk"
+        },
+        {
+          "label": "Сайт ENDUROQUADRO50",
+          "url": "https://enduroquadro50.ru",
+          "type": "website"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Артём_Beta",
+          "rating": 5,
+          "text": "Классные лесные дорожки на границе Балашихи и Ногинского района, можно кататься компанией."
+        }
+      ]
+    },
+    {
+      "id": "r25",
+      "mapNum": 25,
+      "name": "Прокат эндуро Домодедово (Pro_kat.enduro)",
+      "district": "Юг / Каширское ш.",
+      "address": "г.о. Домодедово — эндуро-стадион, песчаные карьеры и лесные овраги (старт по записи)",
+      "lat": 55.424,
+      "lng": 37.715,
+      "mapX": 55,
+      "mapY": 74,
+      "phone": "+7 (925) 046-78-53",
+      "website": null,
+      "vk": "https://vk.com/pro_kat.enduro",
+      "telegram": null,
+      "photo": "./assets/rentals/r25.jpg",
+      "classes": [
+        "pitbike",
+        "soft_enduro",
+        "hard_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро",
+        "Хард-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 8000,
+      "priceNote": "от 8 000 ₽ / длительный индивидуальный выезд (стадион + карьеры + лес)",
+      "rating": 4.9,
+      "reviewsCount": 19,
+      "freshUpdate": {
+        "date": "5 дней назад",
+        "text": "Открыта запись на индивидуальные тренировки на эндуро-стадионе и 5-часовые выезды по карьерам"
+      },
+      "bikes": [
+        {
+          "name": "BSE Z6 / Avantis Enduro 300",
+          "price": "8 000 ₽ / выезд",
+          "isNew": true,
+          "spec": {
+            "cls": "Хард-эндуро",
+            "engine": "279 см³, 4T",
+            "power": "27 л.с.",
+            "weight": "115 кг",
+            "suspension": "ARS / Mojo 48 мм",
+            "color": "#F59E0B",
+            "livery": "DMD Trail"
+          }
+        },
+        {
+          "name": "Kayo T2 250 Enduro",
+          "price": "8 000 ₽ / обучение",
+          "isNew": false,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "249 см³, 4T",
+            "power": "21 л.с.",
+            "weight": "112 кг",
+            "suspension": "FastAce 41 мм",
+            "color": "#FF5A1F",
+            "livery": "Kayo DMD"
+          }
+        }
+      ],
+      "fleet": [
+        "Эндуро 250–300сс под уровень райдера — от 8 000 ₽ за выезд",
+        "Собственный эндуро-стадион, кроссовая трасса, карьеры и лесные овраги",
+        "Индивидуальные форматы на 1–2 человека и повышение техники езды"
+      ],
+      "sources": [
+        {
+          "label": "VK Прокат эндуро Домодедово",
+          "url": "https://vk.com/pro_kat.enduro",
+          "type": "vk"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Sanya_Bot",
+          "rating": 5,
+          "text": "Крутой стадион в Домодедово и реально долгие выезды по оврагам и карьерам, а не круги вокруг парковки."
+        }
+      ]
+    },
+    {
+      "id": "r26",
+      "mapNum": 26,
+      "name": "Эндуро Москва — сообщество и прокаты МСК/МО",
+      "district": "Москва / Запад (Крылатское)",
+      "address": "г. Москва, р-н Крылатское (сборы на покатушки, попутчики и партнёрские прокаты по МСК/МО)",
+      "lat": 55.7585,
+      "lng": 37.4315,
+      "mapX": 43,
+      "mapY": 49,
+      "phone": null,
+      "website": null,
+      "vk": "https://vk.com/enduromoscow",
+      "telegram": null,
+      "photo": "./assets/rentals/r26.jpg",
+      "classes": [
+        "pitbike",
+        "soft_enduro",
+        "hard_enduro",
+        "adv_tour"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро",
+        "Хард-эндуро",
+        "Турэндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 4000,
+      "priceNote": "от 4 000 ₽ / совместные выезды, поиск попутчиков и проверенные прокаты МСК/МО",
+      "rating": 4.8,
+      "reviewsCount": 63,
+      "freshUpdate": {
+        "date": "Сегодня",
+        "text": "Еженедельные сборы на прохваты по Подмосковью, обмен треками и подборка активных прокатов"
+      },
+      "bikes": [
+        {
+          "name": "Husqvarna TE 300 / KTM 300 EXC",
+          "price": "по тарифам партнёров",
+          "isNew": true,
+          "spec": {
+            "cls": "Хард-эндуро",
+            "engine": "293 см³, 2T",
+            "power": "51 л.с.",
+            "weight": "105 кг",
+            "suspension": "WP XACT / XPLOR",
+            "color": "#38BDF8",
+            "livery": "MSK Community"
+          }
+        },
+        {
+          "name": "Kayo K1 / BSE Z5 250",
+          "price": "от 4 000 ₽ / выезд",
+          "isNew": false,
+          "spec": {
+            "cls": "Софт-эндуро",
+            "engine": "250 см³, 4T",
+            "power": "21 л.с.",
+            "weight": "112 кг",
+            "suspension": "KKE / Mojo",
+            "color": "#22C55E",
+            "livery": "Trail Pack"
+          }
+        }
+      ],
+      "fleet": [
+        "Крупнейшее VK-сообщество райдеров Москвы и МО: покатушки, попутчики, маршруты",
+        "Сборные выезды от новичков на питбайках до хард-эндуро и турэндуро",
+        "Актуальные анонсы прокатов, треков и выходных прохватов по всем направлениям МО"
+      ],
+      "sources": [
+        {
+          "label": "VK Эндуро Москва",
+          "url": "https://vk.com/enduromoscow",
+          "type": "vk"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Михаил_МСК",
+          "rating": 5,
+          "text": "Через группу быстро нашёл компанию на выходные прохваты и пару отличных прокатов на западе."
+        }
+      ]
+    },
+    {
+      "id": "r27",
+      "mapNum": 27,
+      "name": "Ride Tour Enduro / СТК «СТАРТ» — Тучково",
+      "district": "Запад / Минское ш.",
+      "address": "Рузский г.о., р.п. Тучково, Технологический пр-д, вл. 30А (СТК «СТАРТ», р-н парка «Патриот»)",
+      "lat": 55.6083,
+      "lng": 36.467,
+      "mapX": 10,
+      "mapY": 60,
+      "phone": "+7 (916) 121-05-40",
+      "website": null,
+      "vk": null,
+      "telegram": "https://t.me/ridetourenduro",
+      "photo": "./assets/rentals/r27.jpg",
+      "classes": [
+        "pitbike",
+        "soft_enduro",
+        "hard_enduro"
+      ],
+      "classLabels": [
+        "Питбайк",
+        "Софт-эндуро",
+        "Хард-эндуро"
+      ],
+      "hasGear": true,
+      "hasGuide": true,
+      "minPrice": 4500,
+      "priceNote": "от 4 500 ₽ / 2 часа (питбайк) · от 6 000 ₽ / 2 часа (эндуро 300сс, трассы СТК «СТАРТ»)",
+      "rating": 4.9,
+      "reviewsCount": 29,
+      "freshUpdate": {
+        "date": "2 дня назад",
+        "text": "Открыты заезды на трассе СТК «СТАРТ» в Тучково: лесные участки, песок, брёвна и парк KEWS PR300"
+      },
+      "bikes": [
+        {
+          "name": "GR8 / KEWS PR300 Enduro",
+          "price": "6 000 ₽ / 2 ч",
+          "isNew": true,
+          "spec": {
+            "cls": "Хард-эндуро",
+            "engine": "298 см³, 4T PR300 (6 передач)",
+            "power": "26 л.с.",
+            "weight": "116 кг",
+            "suspension": "ARS 48 мм",
+            "color": "#EF4444",
+            "livery": "Ride Tour Red"
+          }
+        },
+        {
+          "name": "Kayo Basic 140 (17/14 и 14/12)",
+          "price": "4 500 ₽ / 2 ч",
+          "isNew": false,
+          "spec": {
+            "cls": "Питбайк",
+            "engine": "140 см³, 4T",
+            "power": "11 л.с.",
+            "weight": "73 кг",
+            "suspension": "Телескоп 17/14",
+            "color": "#F97316",
+            "livery": "Start Pit"
+          }
+        }
+      ],
+      "fleet": [
+        "KEWS PR300 / GR8 300 (NEW) — 6 000 ₽ / 2 ч",
+        "Питбайки 17/14 и 14/12 — 4 500 ₽ / 2 ч",
+        "Мотодром СТК «СТАРТ»: эндуро-трасса, песок, препятствия, лес и туры в районе Тучково"
+      ],
+      "sources": [
+        {
+          "label": "Telegram Ride Tour Enduro",
+          "url": "https://t.me/ridetourenduro",
+          "type": "telegram"
+        }
+      ],
+      "reviews": [
+        {
+          "author": "Андрей_Одинцово",
+          "rating": 5,
+          "text": "Отличная трасса СТК «СТАРТ» в Тучково — есть и искусственные препятствия, и выезд в лес."
+        }
+      ]
     }
   ],
 
@@ -4644,6 +5733,19 @@ window.ENDURO_DATA = {
       ],
       "autoParse": true,
       "url": "https://www.advpulse.com/"
+    },
+    {
+      "id": "c9",
+      "platform": "VK",
+      "title": "Эндуро Москва (VK)",
+      "region": "МСК/МО",
+      "tags": [
+        "Прохваты",
+        "Попутчики",
+        "Прокаты"
+      ],
+      "autoParse": true,
+      "url": "https://vk.com/enduromoscow"
     }
   ],
 

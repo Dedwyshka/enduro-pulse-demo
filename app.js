@@ -204,6 +204,7 @@
   let yandexMarkersById = {};
   let yandexMapContainer = null;
   let yandexLastFilterKey = "";
+  let yandexPopupSeq = 0;
 
   // Storage Helpers
   function loadSavedTheme() {
@@ -1038,12 +1039,7 @@
       }
     }
 
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      const active = btn.dataset.nav === state.activeTab;
-      btn.classList.toggle("is-active", active);
-      if (active) btn.setAttribute("aria-current", "page");
-      else btn.removeAttribute("aria-current");
-    });
+    syncNavActiveState();
 
     renderActiveView();
 
@@ -1066,6 +1062,15 @@
         flashElement(viewRoot.querySelector(`[data-forum-id="${CSS.escape(sub)}"]`));
       });
     }
+  }
+
+  function syncNavActiveState() {
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      const active = btn.dataset.nav === state.activeTab;
+      btn.classList.toggle("is-active", active);
+      if (active) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+    });
   }
 
   // Auth Guard & Account Topbar
@@ -1709,8 +1714,21 @@
     if (!q) return { rentals: [], products: [], events: [], news: [], forum: [] };
     return {
       rentals: DATA.rentals
-        .filter((r) => matchesQuery([r.name, r.district, r.address, ...(r.fleet || []), ...(r.classLabels || [])], q))
-        .map((r) => ({ title: r.name, detail: r.district, meta: `от ${formatPrice(r.minPrice)}`, action: "data-open-rental", id: r.id })),
+        .filter((r) =>
+          matchesQuery(
+            [
+              r.name,
+              r.district,
+              r.address,
+              r.description,
+              ...(r.fleet || []),
+              ...(r.classLabels || []),
+              ...(r.bikes || []).map((b) => b && b.name)
+            ],
+            q
+          )
+        )
+        .map((r) => ({ title: r.name, detail: r.district || r.address || "", meta: formatRentalMinPrice(r), action: "data-open-rental", id: r.id })),
       products: shopCatalogProducts
         .filter((p) =>
           matchesQuery(
@@ -2737,17 +2755,116 @@
   }
 
   // View 3: Rentals
+  function detectRentalLinkType(url, explicitType) {
+    if (explicitType === "website" || explicitType === "vk" || explicitType === "telegram") {
+      return explicitType;
+    }
+    const lower = String(url || "").toLowerCase();
+    if (/(?:^|\/\/)(?:www\.|m\.)?vk\.com\b/.test(lower)) return "vk";
+    if (/(?:^|\/\/)(?:t\.me|telegram\.me|telegram\.dog)\b/.test(lower)) return "telegram";
+    return "website";
+  }
+
+  function defaultRentalLinkLabel(type) {
+    if (type === "vk") return "VK";
+    if (type === "telegram") return "Telegram";
+    return "Сайт";
+  }
+
+  function getRentalLinks(rental) {
+    if (!rental) return [];
+    const result = [];
+    const seen = new Set();
+
+    const addLink = (url, label, explicitType) => {
+      const raw = String(url || "").trim();
+      if (!/^https?:\/\//i.test(raw)) return;
+      const norm = raw.toLowerCase().replace(/\/+$/, "");
+      if (seen.has(norm)) return;
+      seen.add(norm);
+      const type = detectRentalLinkType(raw, explicitType);
+      const shortLabel = defaultRentalLinkLabel(type);
+      const finalLabel = String(label || "").trim() || shortLabel;
+      result.push({ label: finalLabel, shortLabel, url: raw, type });
+    };
+
+    if (Array.isArray(rental.sources)) {
+      rental.sources.forEach((s) => {
+        if (s && s.url) addLink(s.url, s.label, s.type);
+      });
+    }
+    if (rental.website) addLink(rental.website, "Сайт", "website");
+    if (rental.url) addLink(rental.url, "Сайт", "website");
+    if (rental.vk) addLink(rental.vk, "VK", "vk");
+    if (rental.telegram) addLink(rental.telegram, "Telegram", "telegram");
+
+    if (Array.isArray(rental.socials)) {
+      rental.socials.forEach((s) => {
+        if (s && s.url) addLink(s.url, s.label, s.type);
+      });
+    } else if (rental.socials && typeof rental.socials === "object") {
+      if (rental.socials.website) addLink(rental.socials.website, "Сайт", "website");
+      if (rental.socials.vk) addLink(rental.socials.vk, "VK", "vk");
+      if (rental.socials.telegram) addLink(rental.socials.telegram, "Telegram", "telegram");
+    }
+
+    return result;
+  }
+
+  function formatRentalMinPrice(rental) {
+    const val = rental ? Number(rental.minPrice) : NaN;
+    return Number.isFinite(val) && val > 0 ? `от ${formatPrice(val)}` : "По запросу";
+  }
+
+  function getRentalReviewsCount(rental) {
+    if (!rental) return 0;
+    if (typeof rental.reviewsCount === "number" && Number.isFinite(rental.reviewsCount)) {
+      return rental.reviewsCount;
+    }
+    return Array.isArray(rental.reviews) ? rental.reviews.length : 0;
+  }
+
+  function getRentalMapXY(rental) {
+    const mx = rental ? Number(rental.mapX) : NaN;
+    const my = rental ? Number(rental.mapY) : NaN;
+    if (Number.isFinite(mx) && Number.isFinite(my)) {
+      return { x: Math.max(4, Math.min(96, mx)), y: Math.max(4, Math.min(96, my)) };
+    }
+    const lat = rental ? Number(rental.lat) : NaN;
+    const lng = rental ? Number(rental.lng) : NaN;
+    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+      const x = Math.round(50 + ((lng - 37.6176) / 1.1) * 42);
+      const y = Math.round(51 - ((lat - 55.7558) / 0.6) * 42);
+      return { x: Math.max(6, Math.min(94, x)), y: Math.max(6, Math.min(94, y)) };
+    }
+    return { x: 50, y: 50 };
+  }
+
   function getFilteredRentals() {
     const f = state.rentalsFilter;
     return DATA.rentals.filter((r) => {
       if (f.district !== "all" && r.district !== f.district) return false;
-      if (f.bikeClass !== "all" && !r.classes.includes(f.bikeClass)) return false;
-      if (f.maxBudget !== "all" && r.minPrice > Number(f.maxBudget)) return false;
+      if (f.bikeClass !== "all" && (!Array.isArray(r.classes) || !r.classes.includes(f.bikeClass))) return false;
+      if (f.maxBudget !== "all") {
+        const price = Number(r.minPrice);
+        if (!Number.isFinite(price) || price <= 0 || price > Number(f.maxBudget)) return false;
+      }
       if (f.onlyGear && !r.hasGear) return false;
       if (f.onlyGuide && !r.hasGuide) return false;
       if (f.onlyFresh && !r.freshUpdate) return false;
       return matchesQuery(
-        [r.name, r.district, r.address, ...r.classLabels, ...r.fleet, r.freshUpdate ? r.freshUpdate.text : ""],
+        [
+          r.name,
+          r.district,
+          r.address,
+          r.description,
+          r.priceNote,
+          ...(r.classLabels || []),
+          ...(r.fleet || []),
+          ...(r.bikes || []).map((b) => b && b.name),
+          ...getRentalLinks(r).map((l) => `${l.label} ${l.url}`),
+          r.freshUpdate ? r.freshUpdate.text : ""
+        ],
         state.searchQuery
       );
     });
@@ -2761,15 +2878,19 @@
 
     const pins = rentals
       .map((r) => {
-        const px = Math.round((r.mapX / 100) * w);
-        const py = Math.round((r.mapY / 100) * h);
+        const xy = getRentalMapXY(r);
+        const px = Math.round((xy.x / 100) * w);
+        const py = Math.round((xy.y / 100) * h);
         const isActive = state.selectedRentalId === r.id;
         const hasFresh = Boolean(r.freshUpdate);
         const coreColor = hasFresh ? "var(--accent)" : "var(--text-primary)";
-        const shortPrice = `${(r.minPrice / 1000).toFixed(1).replace(".0", "")}к ₽`;
+        const priceNum = Number(r.minPrice);
+        const shortPrice = Number.isFinite(priceNum) && priceNum > 0
+          ? `${(priceNum / 1000).toFixed(1).replace(".0", "")}к ₽`
+          : `#${getRentalNum(r)}`;
 
         return `
-          <g class="map-pin ${isActive ? "is-active" : ""}" data-pin-id="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.name)} — от ${formatPrice(r.minPrice)}">
+          <g class="map-pin ${isActive ? "is-active" : ""}" data-pin-id="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.name)} — ${esc(formatRentalMinPrice(r))}">
             <circle class="pin-ring" cx="${px}" cy="${py}" r="${isActive ? 15 : 12}" fill="var(--bg-surface)" stroke="${isActive ? "var(--accent)" : "var(--border-strong)"}" stroke-width="${isActive ? 2.5 : 1.5}"/>
             <circle class="pin-core" cx="${px}" cy="${py}" r="6.5" fill="${coreColor}"/>
             <g transform="translate(${px > 290 ? px - 74 : px + 14}, ${py - 11})">
@@ -2861,7 +2982,7 @@
   }
 
   function renderRentalsView() {
-    const districts = Array.from(new Set(DATA.rentals.map((r) => r.district)));
+    const districts = Array.from(new Set(DATA.rentals.map((r) => r.district).filter(Boolean)));
     const filtered = getFilteredRentals();
     const f = state.rentalsFilter;
     const filterCount = [f.district !== "all", f.bikeClass !== "all", f.maxBudget !== "all", f.onlyGear, f.onlyGuide, f.onlyFresh]
@@ -2955,6 +3076,11 @@
               const isFav = state.favorites.rentals.includes(r.id);
               const num = getRentalNum(r);
               const isSelected = state.selectedRentalId === r.id;
+              const links = getRentalLinks(r);
+              const bikes = Array.isArray(r.bikes) ? r.bikes : [];
+              const classLabels = Array.isArray(r.classLabels) ? r.classLabels : [];
+              const reviewsCount = getRentalReviewsCount(r);
+              const locText = [r.district, r.address].filter(Boolean).join(" · ");
               return `
             <article class="rental-card ${isSelected ? "is-highlighted is-selected" : ""}" data-rental-card="${esc(r.id)}" data-select-rental="${esc(r.id)}" tabindex="0" role="button">
               <div class="rental-top">
@@ -2966,17 +3092,17 @@
                       <h3>${esc(r.name)}</h3>
                       ${isSelected ? `<span class="pill pill-accent mono">${state.selectedFromMap ? "Выбрано на карте" : "На карте"}</span>` : ""}
                     </div>
-                    <div class="rental-loc">${esc(r.district)} · ${esc(r.address)}</div>
+                    <div class="rental-loc">${esc(locText)}</div>
                   </div>
                 </div>
                 <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
-                  <div class="rental-price price-num">от ${formatPrice(r.minPrice)}</div>
-                  ${renderStars(r.rating, r.reviewsCount)}
+                  <div class="rental-price price-num">${esc(formatRentalMinPrice(r))}</div>
+                  ${Number.isFinite(Number(r.rating)) ? renderStars(r.rating, reviewsCount) : ""}
                 </div>
               </div>
 
               <div class="rental-tags">
-                ${r.classLabels.map((lbl) => `<span class="pill pill-neutral">${esc(lbl)}</span>`).join("")}
+                ${classLabels.map((lbl) => `<span class="pill pill-neutral">${esc(lbl)}</span>`).join("")}
                 ${r.hasGear ? `<span class="pill pill-ok">Экип включён</span>` : ""}
                 ${r.hasGuide ? `<span class="pill pill-neutral">Гид</span>` : `<span class="pill pill-warn">Без гида / стадион</span>`}
                 <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
@@ -2987,8 +3113,11 @@
                 </div>
               </div>
 
+              ${
+                bikes.length > 0
+                  ? `
               <div class="bike-list-compact" aria-label="Мотоциклы парка">
-                ${(r.bikes || [])
+                ${bikes
                   .map(
                     (b, bIdx) => `
                   <span class="bike-chip" data-bike-hover="1" data-rental-id="${esc(r.id)}" data-bike-idx="${bIdx}" tabindex="0">
@@ -2999,10 +3128,25 @@
                   )
                   .join("")}
               </div>
+              `
+                  : ""
+              }
 
               ${
-                r.freshUpdate
-                  ? `<div class="rental-fresh"><strong style="color:var(--accent);">NEW · ${esc(r.freshUpdate.date)}:</strong> ${esc(r.freshUpdate.text)}</div>`
+                r.freshUpdate && r.freshUpdate.text
+                  ? `<div class="rental-fresh"><strong style="color:var(--accent);">NEW${r.freshUpdate.date ? ` · ${esc(r.freshUpdate.date)}` : ""}:</strong> ${esc(r.freshUpdate.text)}</div>`
+                  : ""
+              }
+
+              ${
+                links.length > 0 && !isSelected
+                  ? `
+                <div class="sources-row">
+                  ${links
+                    .map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`)
+                    .join("")}
+                </div>
+              `
                   : ""
               }
 
@@ -3011,15 +3155,15 @@
                   ? `
                 <div class="rental-inline-details">
                   <div style="font-size:12px; color:var(--text-secondary);">
-                    <strong>Тариф и парк:</strong> <span class="price-num">${esc(r.priceNote)}</span> · Наведите на любой байк выше, чтобы увидеть фото и ТТХ.
+                    <strong>Тариф и парк:</strong> <span class="price-num">${esc(r.priceNote || formatRentalMinPrice(r))}</span>${bikes.length > 0 ? " · Наведите на любой байк выше, чтобы увидеть фото и ТТХ." : ""}
                   </div>
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                     <div class="sources-row">
-                      ${(r.sources || [])
+                      ${links
                         .map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`)
                         .join("")}
                     </div>
-                    <button class="btn btn-primary btn-sm" type="button" data-open-rental="${esc(r.id)}">Отзывы и прайс (${r.reviewsCount})</button>
+                    <button class="btn btn-primary btn-sm" type="button" data-open-rental="${esc(r.id)}">Отзывы и прайс (${reviewsCount})</button>
                   </div>
                 </div>
               `
@@ -3055,8 +3199,8 @@
             <div class="map-selected-card">
               <div>
                 <div style="font-weight:800; font-size:14px;"><span class="mono" style="color:var(--accent);">#${getRentalNum(selectedRental)}</span> ${esc(selectedRental.name)}</div>
-                <div style="font-size:12px; color:var(--text-secondary); margin:2px 0;">${esc(selectedRental.district)} · <span class="price-num">от ${formatPrice(selectedRental.minPrice)}</span></div>
-                ${renderStars(selectedRental.rating, selectedRental.reviewsCount)}
+                <div style="font-size:12px; color:var(--text-secondary); margin:2px 0;">${esc(selectedRental.district || selectedRental.address || "")} · <span class="price-num">${esc(formatRentalMinPrice(selectedRental))}</span></div>
+                ${Number.isFinite(Number(selectedRental.rating)) ? renderStars(selectedRental.rating, getRentalReviewsCount(selectedRental)) : ""}
               </div>
               <div style="display:flex; gap:6px; flex-shrink:0;">
                 <button class="btn btn-sm" type="button" data-focus-rental-map="${esc(selectedRental.id)}">На карте</button>
@@ -3100,8 +3244,10 @@
 
     const sp = bike.spec || {};
     const photoUrl = bike.photo || resolveBikePhoto(bike.name);
+    const isFullBleedPhoto = Boolean(photoUrl && /(hengjian-z300|voge-300-rally)/i.test(photoUrl));
+    const previewClass = photoUrl ? (isFullBleedPhoto ? "bike-tooltip-svg is-cover" : "bike-tooltip-svg is-photo") : "bike-tooltip-svg";
     bikeTooltip.innerHTML = `
-      <div class="bike-tooltip-svg">
+      <div class="${previewClass}">
         ${
           photoUrl
             ? `<img class="bike-tooltip-photo" src="${esc(photoUrl)}" alt="${esc(bike.name)}" data-fallback-bike-rental="${esc(rId)}" data-fallback-bike-idx="${bIdx}">`
@@ -4437,23 +4583,30 @@
       const rental = DATA.rentals.find((r) => r.id === state.modal.id);
       if (!rental) return;
       const isFav = state.favorites.rentals.includes(rental.id);
+      const links = getRentalLinks(rental);
+      const classLabels = Array.isArray(rental.classLabels) ? rental.classLabels : [];
+      const bikes = Array.isArray(rental.bikes) ? rental.bikes : [];
+      const fleet = Array.isArray(rental.fleet) ? rental.fleet : [];
+      const reviews = Array.isArray(rental.reviews) ? rental.reviews : [];
+      const reviewsCount = getRentalReviewsCount(rental);
+      const hasCoords = Number.isFinite(Number(rental.lat)) && Number.isFinite(Number(rental.lng));
 
       modalBody.innerHTML = `
         <div class="modal-meta-row">
           <span class="rental-num-badge">#${getRentalNum(rental)}</span>
-          <span class="pill pill-neutral">${esc(rental.district)}</span>
-          ${renderStars(rental.rating, rental.reviewsCount)}
+          ${rental.district ? `<span class="pill pill-neutral">${esc(rental.district)}</span>` : ""}
+          ${Number.isFinite(Number(rental.rating)) ? renderStars(rental.rating, reviewsCount) : ""}
         </div>
         <div class="rental-head-left" style="margin:6px 0 8px; align-items:center;">
           ${renderRentalAvatarHtml(rental, true)}
           <div style="min-width:0; flex:1;">
             <h2 id="modalTitle" class="modal-title" style="margin:0 0 4px;">${esc(rental.name)}</h2>
-            <p style="margin:0; color:var(--text-secondary); font-size:13px;">${esc(rental.address)} · <span class="price-num" style="color:var(--accent); font-weight:700;">${esc(rental.priceNote)}</span></p>
+            <p style="margin:0; color:var(--text-secondary); font-size:13px;">${esc(rental.address || rental.district || "")} · <span class="price-num" style="color:var(--accent); font-weight:700;">${esc(rental.priceNote || formatRentalMinPrice(rental))}</span></p>
           </div>
         </div>
 
         <div class="rental-tags">
-          ${rental.classLabels.map((lbl) => `<span class="pill pill-neutral">${esc(lbl)}</span>`).join("")}
+          ${classLabels.map((lbl) => `<span class="pill pill-neutral">${esc(lbl)}</span>`).join("")}
           ${rental.hasGear ? `<span class="pill pill-ok">Экип включён</span>` : ""}
           ${rental.hasGuide ? `<span class="pill pill-neutral">Выезд с гидом</span>` : `<span class="pill pill-warn">Без гида / стадион</span>`}
           <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
@@ -4465,15 +4618,18 @@
         </div>
 
         ${
-          rental.freshUpdate
-            ? `<div class="rental-fresh" style="margin-top:12px;"><strong style="color:var(--accent);">Свежий завоз (${esc(rental.freshUpdate.date)}):</strong> ${esc(rental.freshUpdate.text)}</div>`
+          rental.freshUpdate && rental.freshUpdate.text
+            ? `<div class="rental-fresh" style="margin-top:12px;"><strong style="color:var(--accent);">Свежий завоз${rental.freshUpdate.date ? ` (${esc(rental.freshUpdate.date)})` : ""}:</strong> ${esc(rental.freshUpdate.text)}</div>`
             : ""
         }
 
+        ${
+          bikes.length > 0
+            ? `
         <div class="modal-section">
           <h3>Парк техники и тарифы (наведите на байк)</h3>
           <ul class="fleet-list">
-            ${(rental.bikes || [])
+            ${bikes
               .map(
                 (b, bIdx) => `
               <li class="fleet-item bike-chip" style="border-radius:7px;" data-bike-hover="1" data-rental-id="${esc(rental.id)}" data-bike-idx="${bIdx}" tabindex="0">
@@ -4481,29 +4637,46 @@
                   <strong>${esc(b.name)}</strong>
                   ${b.isNew ? `<span class="pill pill-accent" style="margin-left:6px;">NEW</span>` : ""}
                 </span>
-                <span class="price-num" style="font-weight:700; color:var(--accent);">${esc(b.price)}</span>
+                <span class="price-num" style="font-weight:700; color:var(--accent);">${esc(b.price || "")}</span>
               </li>
             `
               )
               .join("")}
           </ul>
         </div>
+        `
+            : fleet.length > 0
+            ? `
+        <div class="modal-section">
+          <h3>Парк техники и условия</h3>
+          <ul class="fleet-list">
+            ${fleet.map((item) => `<li class="fleet-item">${esc(item)}</li>`).join("")}
+          </ul>
+        </div>
+        `
+            : ""
+        }
 
         <div class="modal-section">
           <h3>Ссылки и запись</h3>
           <div class="sources-row">
-            ${rental.sources
+            ${links
               .map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`)
               .join("")}
+            ${
+              hasCoords
+                ? `<a class="source-link" href="https://yandex.ru/maps/?rtext=~${encodeURIComponent(rental.lat)},${encodeURIComponent(rental.lng)}" target="_blank" rel="noopener noreferrer">Маршрут в Яндекс.Картах ↗</a>`
+                : ""
+            }
           </div>
         </div>
 
         <div id="rentalReviewsSection" class="modal-section">
-          <h3>Отзывы райдеров (${rental.reviews.length})</h3>
+          <h3>Отзывы райдеров (${reviews.length})</h3>
           ${
-            rental.reviews.length === 0
+            reviews.length === 0
               ? `<p style="color:var(--text-muted); font-size:13px; margin:0 0 12px;">Текстовых отзывов пока нет — оставьте первый.</p>`
-              : rental.reviews
+              : reviews
                   .map(
                     (rv, idx) => `
                   <div class="comment-box">
@@ -4925,7 +5098,24 @@
   function buildYandexPopupHtml(r) {
     const num = getRentalNum(r);
     const imgHtml = r.photo
-      ? `<img class="ymap-popup-img" src="${esc(r.photo)}" alt="${esc(r.name)}">`
+      ? `<img class="ymap-popup-img" src="${esc(r.photo)}" alt="${esc(r.name)}" onerror="this.style.display='none'">`
+      : "";
+    const links = getRentalLinks(r);
+    const linksHtml = links.length
+      ? `
+        <div class="sources-row ymap-popup-links">
+          ${links
+            .map(
+              (s) =>
+                `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.shortLabel || s.label)} ↗</a>`
+            )
+            .join("")}
+        </div>
+      `
+      : "";
+    const hasCoords = Number.isFinite(Number(r.lat)) && Number.isFinite(Number(r.lng));
+    const routeHtml = hasCoords
+      ? `<a class="btn btn-sm" href="https://yandex.ru/maps/?rtext=~${encodeURIComponent(r.lat)},${encodeURIComponent(r.lng)}" target="_blank" rel="noopener noreferrer">Маршрут ↗</a>`
       : "";
     return `
       <div class="ymap-popup">
@@ -4933,16 +5123,17 @@
           ${imgHtml}
           <div style="min-width:0; flex:1;">
             <div style="font-weight:800; font-size:13.5px; line-height:1.25;">#${num} ${esc(r.name)}</div>
-            <div style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">${esc(r.address)}</div>
+            <div style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">${esc(r.address || r.district || "")}</div>
           </div>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <span class="price-num" style="font-weight:800; color:var(--accent); font-size:13px;">от ${formatPrice(r.minPrice)}</span>
-          <span style="font-size:12px; font-weight:700;">★ ${Number(r.rating || 5).toFixed(1)}</span>
+          <span class="price-num" style="font-weight:800; color:var(--accent); font-size:13px;">${esc(formatRentalMinPrice(r))}</span>
+          ${Number.isFinite(Number(r.rating)) ? `<span style="font-size:12px; font-weight:700;">★ ${Number(r.rating).toFixed(1)}</span>` : ""}
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${linksHtml}
+        <div class="ymap-popup-actions">
           <button class="btn btn-primary btn-sm" type="button" data-popup-open-rental="${esc(r.id)}">Парк и отзывы</button>
-          <a class="btn btn-sm" href="https://yandex.ru/maps/?rtext=~${encodeURIComponent(r.lat)},${encodeURIComponent(r.lng)}" target="_blank" rel="noopener noreferrer">Маршрут ↗</a>
+          ${routeHtml}
         </div>
       </div>
     `;
@@ -4953,9 +5144,13 @@
     state.focusedRentalId = rentalId;
     state.selectedFromMap = true;
     renderActiveView({ openPopupId: rentalId });
-    const card = viewRoot.querySelector(`[data-rental-card="${CSS.escape(rentalId)}"]`);
-    if (card && typeof card.scrollIntoView === "function") {
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    const listEl = viewRoot.querySelector(".rentals-list");
+    const isListVisible = listEl && !listEl.classList.contains("mobile-hidden") && listEl.offsetParent !== null;
+    if (isListVisible) {
+      const card = viewRoot.querySelector(`[data-rental-card="${CSS.escape(rentalId)}"]`);
+      if (card && typeof card.scrollIntoView === "function") {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     }
   }
 
@@ -4967,6 +5162,67 @@
       iconSize: [34, 28],
       iconAnchor: [17, 14]
     });
+  }
+
+  function getYandexPopupOptions() {
+    const mapWidth = yandexMapContainer ? yandexMapContainer.clientWidth : 480;
+    const isNarrow = mapWidth > 0 && mapWidth < 430;
+    const maxWidth = isNarrow ? Math.max(190, Math.min(236, mapWidth - 102)) : 260;
+    return {
+      maxWidth,
+      autoPan: true,
+      autoPanPaddingTopLeft: L.point(52, 12),
+      autoPanPaddingBottomRight: L.point(12, 12)
+    };
+  }
+
+  function openRentalMarkerPopup(marker, opts) {
+    if (!yandexLeafletMap || !marker) return;
+    const popupOpts = getYandexPopupOptions();
+    const popup = marker.getPopup();
+    if (popup) {
+      popup.options.maxWidth = popupOpts.maxWidth;
+      popup.options.autoPan = true;
+      popup.options.autoPanPaddingTopLeft = popupOpts.autoPanPaddingTopLeft;
+      popup.options.autoPanPaddingBottomRight = popupOpts.autoPanPaddingBottomRight;
+    }
+    yandexLeafletMap.invalidateSize(false);
+    if (marker.isPopupOpen()) {
+      marker.closePopup();
+    }
+    marker.openPopup();
+    const openedPopup = marker.getPopup();
+    if (openedPopup && typeof openedPopup.update === "function") {
+      openedPopup.update();
+    }
+    if (opts && opts.ensureVisible) {
+      requestAnimationFrame(() => {
+        if (!yandexLeafletMap || !marker.isPopupOpen()) return;
+        const popEl = yandexMapContainer && yandexMapContainer.querySelector(".leaflet-popup-content-wrapper");
+        const mapRect = yandexMapContainer && yandexMapContainer.getBoundingClientRect();
+        if (!popEl || !mapRect || mapRect.width === 0 || mapRect.height === 0) return;
+        const popRect = popEl.getBoundingClientRect();
+        let dx = 0;
+        let dy = 0;
+        const padLeft = 52;
+        const padTop = 12;
+        const padRight = 12;
+        const padBottom = 12;
+        if (popRect.top < mapRect.top + padTop) {
+          dy = popRect.top - (mapRect.top + padTop);
+        } else if (popRect.bottom > mapRect.bottom - padBottom) {
+          dy = popRect.bottom - (mapRect.bottom - padBottom);
+        }
+        if (popRect.left < mapRect.left + padLeft) {
+          dx = popRect.left - (mapRect.left + padLeft);
+        } else if (popRect.right > mapRect.right - padRight) {
+          dx = popRect.right - (mapRect.right - padRight);
+        }
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+          yandexLeafletMap.panBy([Math.round(dx), Math.round(dy)], { animate: false });
+        }
+      });
+    }
   }
 
   function syncYandexLeafletMap(filtered, options) {
@@ -5016,19 +5272,22 @@
     const withCoords = (filtered || []).filter(
       (r) => Number.isFinite(Number(r.lat)) && Number.isFinite(Number(r.lng))
     );
-    const filterKey = withCoords.map((r) => r.id).join(",");
+    const filterKey = withCoords.map((r) => `${r.id}:${getRentalNum(r)}`).join(",");
+
+    yandexLeafletMap.invalidateSize(false);
 
     if (filterKey !== yandexLastFilterKey) {
       yandexMarkersLayer.clearLayers();
       yandexMarkersById = {};
+      const popupOpts = getYandexPopupOptions();
       withCoords.forEach((r) => {
         const isSel = state.selectedRentalId === r.id;
         const marker = L.marker([Number(r.lat), Number(r.lng)], {
           icon: makeYandexPinIcon(r, isSel),
           zIndexOffset: isSel ? 500 : 0
         });
-        marker.bindTooltip(`${r.name} · от ${formatPrice(r.minPrice)}`, { direction: "top", offset: [0, -14] });
-        marker.bindPopup(buildYandexPopupHtml(r), { maxWidth: 280 });
+        marker.bindTooltip(`${r.name} · ${formatRentalMinPrice(r)}`, { direction: "top", offset: [0, -14] });
+        marker.bindPopup(buildYandexPopupHtml(r), popupOpts);
         marker.on("click", () => selectRentalFromMap(r.id));
         marker.addTo(yandexMarkersLayer);
         yandexMarkersById[r.id] = marker;
@@ -5045,9 +5304,14 @@
           const isSel = state.selectedRentalId === r.id;
           marker.setIcon(makeYandexPinIcon(r, isSel));
           marker.setZIndexOffset(isSel ? 500 : 0);
+          if (!marker.isPopupOpen()) {
+            marker.setPopupContent(buildYandexPopupHtml(r));
+          }
         }
       });
     }
+
+    const reqSeq = ++yandexPopupSeq;
 
     if (opts.fitAll && withCoords.length > 0) {
       yandexLeafletMap.closePopup();
@@ -5056,16 +5320,33 @@
     } else if (opts.flyToId && yandexMarkersById[opts.flyToId]) {
       const target = withCoords.find((r) => r.id === opts.flyToId);
       if (target) {
-        yandexLeafletMap.flyTo([Number(target.lat), Number(target.lng)], 12, { duration: 0.5 });
-        yandexMarkersById[target.id].openPopup();
+        const marker = yandexMarkersById[target.id];
+        const targetZoom = 12;
+        const mapSize = yandexLeafletMap.getSize();
+        const pt = yandexLeafletMap.project([Number(target.lat), Number(target.lng)], targetZoom);
+        const yOffset = Math.round(Math.min(110, Math.max(70, mapSize.y * 0.28)));
+        const xOffset = mapSize.x > 0 && mapSize.x < 430 ? -24 : 0;
+        const shiftedCenter = yandexLeafletMap.unproject(L.point(pt.x + xOffset, pt.y - yOffset), targetZoom);
+
+        let opened = false;
+        const finishOpen = () => {
+          if (opened || reqSeq !== yandexPopupSeq || !yandexLeafletMap) return;
+          opened = true;
+          openRentalMarkerPopup(marker, { ensureVisible: true });
+        };
+
+        yandexLeafletMap.closePopup();
+        yandexLeafletMap.once("moveend", finishOpen);
+        yandexLeafletMap.flyTo(shiftedCenter, targetZoom, { duration: 0.35 });
+        setTimeout(finishOpen, 420);
       }
     } else if (opts.openPopupId && yandexMarkersById[opts.openPopupId]) {
-      yandexMarkersById[opts.openPopupId].openPopup();
+      openRentalMarkerPopup(yandexMarkersById[opts.openPopupId], { ensureVisible: true });
     }
 
     setTimeout(() => {
-      if (yandexLeafletMap) yandexLeafletMap.invalidateSize();
-    }, 60);
+      if (yandexLeafletMap) yandexLeafletMap.invalidateSize(false);
+    }, 80);
   }
 
   // Main View Switch
@@ -6063,9 +6344,12 @@
     const rentalsMobileBtn = e.target.closest("[data-rentals-mobile]");
     if (rentalsMobileBtn) {
       state.rentalsMobileView = rentalsMobileBtn.dataset.rentalsMobile;
-      renderActiveView();
+      const mapOpts = state.rentalsMobileView === "map"
+        ? (state.selectedRentalId ? { flyToId: state.selectedRentalId, openPopupId: state.selectedRentalId } : { fitAll: true })
+        : undefined;
+      renderActiveView(mapOpts);
       if (state.rentalsMobileView === "map" && yandexLeafletMap) {
-        setTimeout(() => yandexLeafletMap.invalidateSize(), 60);
+        setTimeout(() => yandexLeafletMap.invalidateSize(false), 80);
       }
       return;
     }
@@ -6376,22 +6660,28 @@
     const id = e.target.id;
     if (id === "rentalDistrict") {
       state.rentalsFilter.district = e.target.value;
-      renderActiveView();
+      state.focusedRentalId = null;
+      renderActiveView({ fitAll: true });
     } else if (id === "rentalClass") {
       state.rentalsFilter.bikeClass = e.target.value;
-      renderActiveView();
+      state.focusedRentalId = null;
+      renderActiveView({ fitAll: true });
     } else if (id === "rentalBudget") {
       state.rentalsFilter.maxBudget = e.target.value;
-      renderActiveView();
+      state.focusedRentalId = null;
+      renderActiveView({ fitAll: true });
     } else if (id === "rentalOnlyGear") {
       state.rentalsFilter.onlyGear = e.target.checked;
-      renderActiveView();
+      state.focusedRentalId = null;
+      renderActiveView({ fitAll: true });
     } else if (id === "rentalOnlyGuide") {
       state.rentalsFilter.onlyGuide = e.target.checked;
-      renderActiveView();
+      state.focusedRentalId = null;
+      renderActiveView({ fitAll: true });
     } else if (id === "rentalOnlyFresh") {
       state.rentalsFilter.onlyFresh = e.target.checked;
-      renderActiveView();
+      state.focusedRentalId = null;
+      renderActiveView({ fitAll: true });
     } else if (e.target.classList.contains("wishlist-mode-select")) {
       const wl = state.wishlist.find((w) => w.id === e.target.dataset.wlModeId);
       if (wl) {
@@ -6629,11 +6919,16 @@
     const focusMapBtn = e.target.closest("[data-focus-rental-map]");
     if (focusMapBtn) {
       const targetId = focusMapBtn.dataset.focusRentalMap;
+      state.activeTab = "rentals";
+      syncNavActiveState();
       if (targetId === "all") {
         state.focusedRentalId = null;
         state.selectedRentalId = null;
         state.selectedFromMap = false;
-        closeModal();
+        closeModal(true);
+        if (window.location.hash !== "#/rentals") {
+          window.history.replaceState(null, "", "#/rentals");
+        }
         renderActiveView({ fitAll: true });
       } else {
         state.focusedRentalId = targetId;
@@ -6641,7 +6936,10 @@
         state.selectedFromMap = false;
         state.rentalsMapMode = "yandex";
         state.rentalsMobileView = "map";
-        closeModal();
+        closeModal(true);
+        if (window.location.hash !== "#/rentals") {
+          window.history.replaceState(null, "", "#/rentals");
+        }
         renderActiveView({ flyToId: targetId, openPopupId: targetId });
         const mapEl = viewRoot.querySelector(".map-panel");
         if (mapEl && typeof mapEl.scrollIntoView === "function") {
@@ -6929,7 +7227,8 @@
       const rating = Number(document.getElementById("reviewRating").value);
       const text = document.getElementById("reviewText").value.trim();
 
-      const prevCount = rental.reviewsCount || 0;
+      if (!Array.isArray(rental.reviews)) rental.reviews = [];
+      const prevCount = getRentalReviewsCount(rental);
       const nextCount = prevCount + 1;
       rental.rating = Math.round((((rental.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
       rental.reviewsCount = nextCount;
