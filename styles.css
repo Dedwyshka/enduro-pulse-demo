@@ -4706,3 +4706,140 @@ select.cselect-native {
 .cselect-opt.is-selected .cselect-check {
   opacity: 1;
 }
+
+/* Remove native white spin buttons on number inputs */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Price Threshold Stepper & Quick Discount Presets */
+.price-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.price-field-now {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.price-stepper {
+  display: flex;
+  align-items: stretch;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  overflow: hidden;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.price-stepper:hover {
+  border-color: var(--border-strong);
+}
+
+.price-stepper:focus-within {
+  border-color: var(--cb-checked-border);
+  box-shadow: 0 0 0 2px var(--cb-focus-ring);
+}
+
+.price-stepper input[type="number"] {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 8px 6px 8px 10px !important;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.price-stepper-unit {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.price-stepper-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  width: 34px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+
+.price-stepper-btn:first-child {
+  border-right: 1px solid var(--border-subtle);
+}
+
+.price-stepper-btn:last-child {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.price-stepper-btn:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.price-stepper-btn:active {
+  background: var(--cb-row-selected-bg);
+}
+
+.price-presets {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.price-preset-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 130ms ease;
+}
+
+.price-preset-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.price-preset-btn.is-active {
+  background: var(--cb-checked-bg);
+  border-color: var(--cb-checked-border);
+  color: var(--cb-checked-fg);
+  font-weight: 700;
+}

@@ -115,7 +115,6 @@
     },
     rentalsMobileView: "list",
     rentalsFiltersOpen: false,
-    rentalsMapMode: "yandex", // "yandex" | "schema"
     focusedRentalId: null,
     selectedRentalId: null,
     selectedFromMap: false,
@@ -3075,74 +3074,6 @@
     });
   }
 
-  function renderMoMapSvg(rentals) {
-    const w = 400;
-    const h = 340;
-    const cx = 200;
-    const cy = 175;
-
-    const pins = rentals
-      .map((r) => {
-        const xy = getRentalMapXY(r);
-        const px = Math.round((xy.x / 100) * w);
-        const py = Math.round((xy.y / 100) * h);
-        const isActive = state.selectedRentalId === r.id;
-        const hasFresh = Boolean(r.freshUpdate);
-        const coreColor = hasFresh ? "var(--accent)" : "var(--text-primary)";
-        const priceNum = Number(r.minPrice);
-        const shortPrice = Number.isFinite(priceNum) && priceNum > 0
-          ? `${(priceNum / 1000).toFixed(1).replace(".0", "")}к ₽`
-          : `#${getRentalNum(r)}`;
-
-        return `
-          <g class="map-pin ${isActive ? "is-active" : ""}" data-pin-id="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.name)} — ${esc(formatRentalMinPrice(r))}">
-            <circle class="pin-ring" cx="${px}" cy="${py}" r="${isActive ? 15 : 12}" fill="var(--bg-surface)" stroke="${isActive ? "var(--accent)" : "var(--border-strong)"}" stroke-width="${isActive ? 2.5 : 1.5}"/>
-            <circle class="pin-core" cx="${px}" cy="${py}" r="6.5" fill="${coreColor}"/>
-            <g transform="translate(${px > 290 ? px - 74 : px + 14}, ${py - 11})">
-              <rect width="60" height="20" rx="5" fill="var(--bg-elevated)" stroke="${isActive ? "var(--accent)" : "var(--border-strong)"}" stroke-width="1"/>
-              <text x="30" y="13.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="var(--text-primary)">${esc(shortPrice)}</text>
-            </g>
-          </g>
-        `;
-      })
-      .join("");
-
-    return `
-      <svg class="mo-map" viewBox="0 0 ${w} ${h}" role="img" aria-label="Интерактивная карта прокатов">
-        <defs>
-          <pattern id="mo-grid" width="25" height="25" patternUnits="userSpaceOnUse">
-            <path d="M 25 0 L 0 0 0 25" fill="none" stroke="var(--border-subtle)" stroke-opacity="0.45" stroke-width="0.8"/>
-          </pattern>
-        </defs>
-        <rect width="${w}" height="${h}" fill="url(#mo-grid)"/>
-        <g stroke="var(--map-road)" stroke-width="2" stroke-linecap="round">
-          <line x1="${cx}" y1="${cy}" x2="215" y2="12"/>
-          <line x1="${cx}" y1="${cy}" x2="310" y2="28"/>
-          <line x1="${cx}" y1="${cy}" x2="386" y2="165"/>
-          <line x1="${cx}" y1="${cy}" x2="345" y2="295"/>
-          <line x1="${cx}" y1="${cy}" x2="225" y2="332"/>
-          <line x1="${cx}" y1="${cy}" x2="115" y2="325"/>
-          <line x1="${cx}" y1="${cy}" x2="18" y2="185"/>
-          <line x1="${cx}" y1="${cy}" x2="55" y2="62"/>
-          <line x1="${cx}" y1="${cy}" x2="128" y2="16"/>
-        </g>
-        <ellipse cx="${cx}" cy="${cy}" rx="154" ry="132" fill="none" stroke="var(--map-ring)" stroke-width="1.6" stroke-dasharray="6 4"/>
-        <ellipse cx="${cx}" cy="${cy}" rx="64" ry="54" fill="var(--bg-surface)" fill-opacity="0.45" stroke="var(--map-ring)" stroke-width="2.2"/>
-        <g font-family="JetBrains Mono, monospace" font-size="9" fill="var(--text-muted)">
-          <text x="${cx}" y="16" text-anchor="middle">С · Дмитров</text>
-          <text x="${cx}" y="${h - 8}" text-anchor="middle">Ю · Домодедово</text>
-          <text x="10" y="${cy - 4}">З · Новая Рига</text>
-          <text x="${w - 10}" y="${cy - 4}" text-anchor="end">В · Лыткарино</text>
-          <text x="${cx}" y="${cy - 59}" text-anchor="middle" font-weight="700">МКАД</text>
-          <text x="${cx}" y="${cy - 137}" text-anchor="middle" font-weight="700">ЦКАД</text>
-        </g>
-        <circle cx="${cx}" cy="${cy}" r="7" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.5"/>
-        <text x="${cx}" y="${cy + 18}" text-anchor="middle" font-family="Manrope, sans-serif" font-size="10" font-weight="800" fill="var(--text-secondary)">МОСКВА</text>
-        ${pins}
-      </svg>
-    `;
-  }
-
   function getRentalNum(rental) {
     if (!rental) return 1;
     if (typeof rental.mapNum === "number") return rental.mapNum;
@@ -3383,21 +3314,11 @@
         <aside class="map-panel ${state.rentalsMobileView === "list" ? "mobile-hidden" : ""}">
           <div class="map-caption">
             <div class="map-mode-tabs">
-              <button class="btn btn-sm ${state.rentalsMapMode === "yandex" ? "btn-primary" : ""}" type="button" data-map-mode="yandex">Яндекс.Карта</button>
-              <button class="btn btn-sm ${state.rentalsMapMode === "schema" ? "btn-primary" : ""}" type="button" data-map-mode="schema">Схема</button>
               <button class="btn btn-sm" type="button" data-focus-rental-map="all">Все базы (${filtered.length})</button>
             </div>
             <a class="link-btn" href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer">Открыть в Яндекс.Картах ↗</a>
           </div>
-          ${
-            state.rentalsMapMode === "yandex"
-              ? `<div id="yandexLeafletSlot"></div>`
-              : `${renderMoMapSvg(filtered)}
-                 <div class="map-legend">
-                   <span><span class="legend-dot" style="background:var(--accent);"></span>Есть свежий завоз</span>
-                   <span><span class="legend-dot" style="background:var(--text-primary);"></span>Обычный статус</span>
-                 </div>`
-          }
+          <div id="yandexLeafletSlot"></div>
           ${
             selectedRental
               ? `
@@ -3518,7 +3439,19 @@
   function openWishlistPopover(triggerEl, product, variantLabel, alertKey, bestInStockPrice) {
     if (!wishlistPopoverRoot || !triggerEl || !product) return;
     state.openShopAlertKey = alertKey;
-    const suggestedPrice = Number.isFinite(bestInStockPrice) ? Math.max(1000, bestInStockPrice - 2000) : 35000;
+    const hasBasePrice = Number.isFinite(bestInStockPrice) && bestInStockPrice > 0;
+    const suggestedPrice = hasBasePrice
+      ? Math.max(500, Math.round((bestInStockPrice * 0.9) / 100) * 100)
+      : 35000;
+    const presetPcts = hasBasePrice ? [5, 10, 15, 20] : [];
+    const presetsHtml = presetPcts.length
+      ? `<div class="price-presets">${presetPcts
+          .map((pct) => {
+            const val = Math.max(500, Math.round((bestInStockPrice * (100 - pct) / 100) / 100) * 100);
+            return `<button type="button" class="price-preset-btn ${val === suggestedPrice ? "is-active" : ""}" data-price-preset="${val}">−${pct}%</button>`;
+          })
+          .join("")}</div>`
+      : "";
     wishlistPopoverRoot.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
         <strong style="font-size:12.5px;">В желаемое: ${esc(product.brand)} (${esc(variantLabel)})</strong>
@@ -3534,8 +3467,17 @@
           <span>Снижение цены ниже порога</span>
         </label>
         <div class="field ${state.alertDraftMode === "below" ? "" : "hidden"}" data-threshold-field="1">
-          <label for="inlineAlertPrice">Порог цены (₽)</label>
-          <input id="inlineAlertPrice" type="number" min="500" step="100" value="${suggestedPrice}">
+          <div class="price-field-head">
+            <label for="inlineAlertPrice">Порог цены</label>
+            ${hasBasePrice ? `<span class="price-field-now">Сейчас ${formatPrice(bestInStockPrice)}</span>` : ""}
+          </div>
+          <div class="price-stepper">
+            <button type="button" class="price-stepper-btn" data-price-step="-500" aria-label="Уменьшить на 500 ₽">−</button>
+            <input id="inlineAlertPrice" type="number" min="500" step="500" value="${suggestedPrice}">
+            <span class="price-stepper-unit">₽</span>
+            <button type="button" class="price-stepper-btn" data-price-step="500" aria-label="Увеличить на 500 ₽">+</button>
+          </div>
+          ${presetsHtml}
         </div>
         <label class="alert-option ${state.alertDraftMode === "instock" ? "is-selected" : ""}">
           <input type="radio" name="alertMode" value="instock" ${state.alertDraftMode === "instock" ? "checked" : ""}>
@@ -5446,7 +5388,7 @@
       return;
     }
     if (typeof L === "undefined") {
-      slot.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13px;">Карта загружается... Используйте вкладку «Схема».</div>`;
+      slot.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13px;">Карта загружается...</div>`;
       return;
     }
 
@@ -6525,13 +6467,6 @@
     }
 
     // Rentals
-    const mapModeBtn = e.target.closest("[data-map-mode]");
-    if (mapModeBtn) {
-      state.rentalsMapMode = mapModeBtn.dataset.mapMode;
-      renderActiveView();
-      return;
-    }
-
     const focusMapBtn = e.target.closest("[data-focus-rental-map]");
     if (focusMapBtn) {
       e.stopPropagation();
@@ -6545,7 +6480,6 @@
         state.focusedRentalId = targetId;
         state.selectedRentalId = targetId;
         state.selectedFromMap = false;
-        state.rentalsMapMode = "yandex";
         state.rentalsMobileView = "map";
         renderActiveView({ flyToId: targetId, openPopupId: targetId });
         const mapEl = viewRoot.querySelector(".map-panel");
@@ -7163,7 +7097,6 @@
         state.focusedRentalId = targetId;
         state.selectedRentalId = targetId;
         state.selectedFromMap = false;
-        state.rentalsMapMode = "yandex";
         state.rentalsMobileView = "map";
         closeModal(true);
         if (window.location.hash !== "#/rentals") {
@@ -8023,8 +7956,37 @@
     return racesRefreshInFlight;
   }
 
-  // Delegated handlers for Star Rating Picker & Custom Monochrome Selects
+  // Delegated handlers for Star Rating Picker, Price Stepper & Custom Monochrome Selects
   document.addEventListener("click", (e) => {
+    const priceStep = e.target.closest("[data-price-step]");
+    if (priceStep) {
+      const wrap = priceStep.closest("[data-threshold-field]");
+      const inp = wrap && wrap.querySelector("#inlineAlertPrice");
+      if (inp) {
+        const cur = Number(inp.value) || 0;
+        const next = Math.max(500, Math.round((cur + Number(priceStep.dataset.priceStep)) / 100) * 100);
+        inp.value = String(next);
+        wrap.querySelectorAll(".price-preset-btn").forEach((b) => {
+          b.classList.toggle("is-active", Number(b.dataset.pricePreset) === next);
+        });
+      }
+      return;
+    }
+
+    const pricePreset = e.target.closest("[data-price-preset]");
+    if (pricePreset) {
+      const wrap = pricePreset.closest("[data-threshold-field]");
+      const inp = wrap && wrap.querySelector("#inlineAlertPrice");
+      if (inp) {
+        const next = Number(pricePreset.dataset.pricePreset);
+        inp.value = String(next);
+        wrap.querySelectorAll(".price-preset-btn").forEach((b) => {
+          b.classList.toggle("is-active", b === pricePreset);
+        });
+      }
+      return;
+    }
+
     const starBtn = e.target.closest(".star-btn[data-star-val]");
     if (starBtn) {
       const picker = starBtn.closest("[data-star-picker]");
@@ -8080,6 +8042,18 @@
 
     if (!e.target.closest(".cselect-wrap")) {
       closeAllCustomSelects();
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.id === "inlineAlertPrice") {
+      const wrap = e.target.closest("[data-threshold-field]");
+      const val = Number(e.target.value);
+      if (wrap) {
+        wrap.querySelectorAll(".price-preset-btn").forEach((b) => {
+          b.classList.toggle("is-active", Number(b.dataset.pricePreset) === val);
+        });
+      }
     }
   });
 
