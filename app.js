@@ -1229,10 +1229,11 @@
     if (!visibleKeys || visibleKeys.length === 0) return "";
     const selectedCount = visibleKeys.filter((k) => selectedSet.has(k)).length;
     const allSelected = selectedCount > 0 && selectedCount === visibleKeys.length;
+    const isIndeterminate = selectedCount > 0 && !allSelected;
     return `
       <div class="lk-bulk-bar" data-bulk-scope="${esc(scope)}">
         <label class="lk-bulk-all">
-          <input type="checkbox" class="lk-select-check" data-bulk-toggle-all="${esc(scope)}" ${allSelected ? "checked" : ""}>
+          <input type="checkbox" class="lk-select-check" data-bulk-toggle-all="${esc(scope)}" ${allSelected ? "checked" : ""} data-indeterminate="${isIndeterminate ? "1" : "0"}">
           <span>${allSelected ? "Снять выбор" : "Выбрать все"}</span>
         </label>
         <button class="btn btn-sm lk-bulk-delete" type="button" data-bulk-delete="${esc(scope)}" ${selectedCount === 0 ? "disabled" : ""}>
@@ -1240,6 +1241,13 @@
         </button>
       </div>
     `;
+  }
+
+  function syncBulkIndeterminate(root) {
+    if (!root) return;
+    root.querySelectorAll("[data-bulk-toggle-all]").forEach((master) => {
+      master.indeterminate = master.dataset.indeterminate === "1";
+    });
   }
 
   const pendingBulkUndo = new Map();
@@ -1415,13 +1423,13 @@
                   const bk = `fav:shops:${p.id}`;
                   return `
                 <div class="garage-row">
-                  <div class="garage-row-left">
+                  <label class="garage-row-left">
                     <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(p.name)}">
-                    <div style="min-width:0;">
-                      <div style="font-weight:700; font-size:13px;">${esc(p.name)}</div>
-                      <div style="font-size:11px; color:var(--text-muted);">${esc(p.categoryLabel)} · ${esc(p.brand)}</div>
-                    </div>
-                  </div>
+                    <span style="display:block; min-width:0;">
+                      <span style="display:block; font-weight:700; font-size:13px;">${esc(p.name)}</span>
+                      <span style="display:block; font-size:11px; color:var(--text-muted);">${esc(p.categoryLabel)} · ${esc(p.brand)}</span>
+                    </span>
+                  </label>
                   <div style="display:flex; gap:6px; flex-shrink:0;">
                     <button class="btn btn-sm" type="button" data-lk-open-shop="${esc(p.id)}">Открыть</button>
                     <button class="btn btn-sm" type="button" data-fav-shop="${esc(p.id)}">✕</button>
@@ -1439,13 +1447,13 @@
                   const bk = `fav:events:${ev.id}`;
                   return `
                 <div class="garage-row">
-                  <div class="garage-row-left">
+                  <label class="garage-row-left">
                     <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(ev.title)}">
-                    <div style="min-width:0;">
-                      <div style="font-weight:700; font-size:13px;">${esc(ev.title)}</div>
-                      <div style="font-size:11px; color:var(--text-muted);">${esc(ev.day)} ${esc(ev.month)} · ${esc(ev.levelLabel)}</div>
-                    </div>
-                  </div>
+                    <span style="display:block; min-width:0;">
+                      <span style="display:block; font-weight:700; font-size:13px;">${esc(ev.title)}</span>
+                      <span style="display:block; font-size:11px; color:var(--text-muted);">${esc(ev.day)} ${esc(ev.month)} · ${esc(ev.levelLabel)}</span>
+                    </span>
+                  </label>
                   <div style="display:flex; gap:6px; flex-shrink:0;">
                     <button class="btn btn-sm" type="button" data-lk-open-event="${esc(ev.id)}">Открыть</button>
                     <button class="btn btn-sm" type="button" data-fav-event="${esc(ev.id)}">✕</button>
@@ -1463,13 +1471,13 @@
                   const bk = `fav:rentals:${r.id}`;
                   return `
                 <div class="garage-row">
-                  <div class="garage-row-left">
+                  <label class="garage-row-left">
                     <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(r.name)}">
-                    <div style="min-width:0;">
-                      <div style="font-weight:700; font-size:13px;">${esc(r.name)}</div>
-                      <div style="font-size:11px; color:var(--text-muted);">${esc(r.district)} · от ${formatPrice(r.minPrice)}</div>
-                    </div>
-                  </div>
+                    <span style="display:block; min-width:0;">
+                      <span style="display:block; font-weight:700; font-size:13px;">${esc(r.name)}</span>
+                      <span style="display:block; font-size:11px; color:var(--text-muted);">${esc(r.district)} · от ${formatPrice(r.minPrice)}</span>
+                    </span>
+                  </label>
                   <div style="display:flex; gap:6px; flex-shrink:0;">
                     <button class="btn btn-sm" type="button" data-lk-open-rental="${esc(r.id)}">Открыть</button>
                     <button class="btn btn-sm" type="button" data-fav-rental="${esc(r.id)}">✕</button>
@@ -1502,13 +1510,13 @@
                     const bk = `like:news:${n.id}`;
                     return `
                 <div class="garage-row">
-                  <div class="garage-row-left">
+                  <label class="garage-row-left">
                     <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(n.title)}">
-                    <div style="min-width:0;">
-                      <div style="font-weight:700; font-size:12.5px;">${esc(n.title)}</div>
-                      <div style="font-size:11px; color:var(--text-muted);">${esc(n.categoryLabel)} · ♥ ${n.likes}</div>
-                    </div>
-                  </div>
+                    <span style="display:block; min-width:0;">
+                      <span style="display:block; font-weight:700; font-size:12.5px;">${esc(n.title)}</span>
+                      <span style="display:block; font-size:11px; color:var(--text-muted);">${esc(n.categoryLabel)} · ♥ ${n.likes}</span>
+                    </span>
+                  </label>
                   <div style="display:flex; gap:6px; flex-shrink:0;">
                     <button class="btn btn-sm" type="button" data-jump-news="${esc(n.id)}">Открыть</button>
                     <button class="btn btn-sm" type="button" data-like-news="${esc(n.id)}">✕</button>
@@ -1530,13 +1538,13 @@
                     const bk = `like:comment:${item.key}`;
                     return `
                   <div class="garage-row">
-                    <div class="garage-row-left">
+                    <label class="garage-row-left">
                       <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать комментарий">
-                      <div style="min-width:0;">
-                        <div style="font-weight:700; font-size:12px;">${esc(item.comment.author)}: «${esc(item.comment.text)}»</div>
-                        <div style="font-size:11px; color:var(--text-muted);">${esc(item.newsTitle)}</div>
-                      </div>
-                    </div>
+                      <span style="display:block; min-width:0;">
+                        <span style="display:block; font-weight:700; font-size:12px;">${esc(item.comment.author)}: «${esc(item.comment.text)}»</span>
+                        <span style="display:block; font-size:11px; color:var(--text-muted);">${esc(item.newsTitle)}</span>
+                      </span>
+                    </label>
                     <div style="display:flex; gap:6px; flex-shrink:0;">
                       <button class="btn btn-sm" type="button" data-jump-news="${esc(item.newsId)}" data-open-comments="1">К ветке</button>
                       <button class="btn btn-sm" type="button" data-like-comment="${esc(item.key)}">✕</button>
@@ -1550,13 +1558,13 @@
                     const bk = `like:forum:${fp.id}`;
                     return `
                   <div class="garage-row">
-                    <div class="garage-row-left">
+                    <label class="garage-row-left">
                       <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать пост форума">
-                      <div style="min-width:0;">
-                        <div style="font-weight:700; font-size:12px;">Форум · ${esc(fp.author)}</div>
-                        <div style="font-size:11px; color:var(--text-muted);">${esc(fp.text.slice(0, 64))}...</div>
-                      </div>
-                    </div>
+                      <span style="display:block; min-width:0;">
+                        <span style="display:block; font-weight:700; font-size:12px;">Форум · ${esc(fp.author)}</span>
+                        <span style="display:block; font-size:11px; color:var(--text-muted);">${esc(fp.text.slice(0, 64))}...</span>
+                      </span>
+                    </label>
                     <div style="display:flex; gap:6px; flex-shrink:0;">
                       <button class="btn btn-sm" type="button" data-jump-forum="${esc(fp.id)}">Открыть</button>
                       <button class="btn btn-sm" type="button" data-like-forum="${esc(fp.id)}">✕</button>
@@ -1623,6 +1631,7 @@
         <button class="btn btn-sm" type="button" data-logout="1" style="color:var(--bad);">Выйти</button>
       </div>
     `;
+    syncBulkIndeterminate(profileDropdown);
   }
 
   // View 1: Главная — Roadbook Cover + Editorial & Scrollable Pulse Lists & Global Search
@@ -4398,7 +4407,7 @@
                 : likedNews
                     .map((n) => {
                       const bk = `like:news:${n.id}`;
-                      return `<div class="garage-row"><div class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(n.title)}"><span>${esc(n.title)}</span></div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-jump-news="${esc(n.id)}">Открыть</button><button class="btn btn-sm" type="button" data-like-news="${esc(n.id)}">✕</button></div></div>`;
+                      return `<div class="garage-row"><label class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(n.title)}"><span>${esc(n.title)}</span></label><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-jump-news="${esc(n.id)}">Открыть</button><button class="btn btn-sm" type="button" data-like-news="${esc(n.id)}">✕</button></div></div>`;
                     })
                     .join("")
             }
@@ -4411,15 +4420,15 @@
                 : [
                     ...favShops.map((p) => {
                       const bk = `fav:shops:${p.id}`;
-                      return `<div class="garage-row"><div class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(p.name)}"><span>🛒 ${esc(p.name)}</span></div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-open-shop-product="${esc(p.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-shop="${esc(p.id)}">✕</button></div></div>`;
+                      return `<div class="garage-row"><label class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(p.name)}"><span>🛒 ${esc(p.name)}</span></label><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-open-shop-product="${esc(p.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-shop="${esc(p.id)}">✕</button></div></div>`;
                     }),
                     ...favEvents.map((ev) => {
                       const bk = `fav:events:${ev.id}`;
-                      return `<div class="garage-row"><div class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(ev.title)}"><span>🏁 ${esc(ev.title)}</span></div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-lk-open-event="${esc(ev.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-event="${esc(ev.id)}">✕</button></div></div>`;
+                      return `<div class="garage-row"><label class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(ev.title)}"><span>🏁 ${esc(ev.title)}</span></label><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-lk-open-event="${esc(ev.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-event="${esc(ev.id)}">✕</button></div></div>`;
                     }),
                     ...favRentals.map((r) => {
                       const bk = `fav:rentals:${r.id}`;
-                      return `<div class="garage-row"><div class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(r.name)}"><span>📍 ${esc(r.name)}</span></div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-open-rental="${esc(r.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-rental="${esc(r.id)}">✕</button></div></div>`;
+                      return `<div class="garage-row"><label class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(r.name)}"><span>📍 ${esc(r.name)}</span></label><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-open-rental="${esc(r.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-rental="${esc(r.id)}">✕</button></div></div>`;
                     })
                   ].join("")
             }
@@ -5382,6 +5391,7 @@
       viewRoot.innerHTML = renderForumView();
     } else if (state.activeTab === "profile") {
       viewRoot.innerHTML = renderProfileView();
+      syncBulkIndeterminate(viewRoot);
     }
   }
 
