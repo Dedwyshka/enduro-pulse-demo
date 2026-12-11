@@ -12,6 +12,12 @@ const env = {
   ADMIN_SESSION_SECRET: "server-only-test-secret",
 };
 const request = (path, options) => new Request(origin + path, options);
+const sqliteAdapter = db => ({
+  exec: (statement, ...params) => {
+    const rows = db.prepare(statement).all(...params);
+    return { toArray: () => rows };
+  },
+});
 const login = (password = "test-password", from = origin) => request("/login", {
   method: "POST",
   headers: { Origin: from },
@@ -125,13 +131,60 @@ test("the verified owner email signs in to the linked account", async () => {
   assert.deepEqual(await restored.json(), { account, expiresAt });
 });
 
+test("only the signed-in owner can bind the main site browser, and the exchange code is single-use", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    const object = new CoverHistory({ storage: { sql: sqliteAdapter(db) } });
+    const connectedEnv = { ...env, COVER_HISTORY: { getByName: () => object } };
+    const main = "https://dedwyshka.github.io";
+    const verifier = "a".repeat(64);
+    const challenge = createHash("sha256").update(verifier).digest("hex");
+    const connect = (cookie = "") => handleAdminRequest(request("/connect-site?challenge=" + challenge, { headers: { cookie } }), connectedEnv);
+    const browser = (path = "", options = {}) => handleAdminRequest(request("/api/admin/browser-session" + path, {
+      ...options, headers: { Origin: main, ...options.headers },
+    }), connectedEnv);
+    const signedIn = await handleAdminRequest(login(), connectedEnv);
+    const adminCookie = signedIn.headers.get("set-cookie").split(";")[0];
+    const guest = await connect();
+    assert.equal(guest.status, 303);
+    assert.equal(new URL(guest.headers.get("location")).hash, "#admin-connect=unavailable");
+    assert.equal((await browser()).status, 401);
+
+    const redirect = await connect(adminCookie);
+    const callback = new URL(redirect.headers.get("location"));
+    assert.equal(callback.origin, main);
+    assert.equal(callback.pathname, "/enduro-pulse-demo/");
+    const code = new URLSearchParams(callback.hash.slice(1)).get("admin-connect");
+    const exchange = (attempt, allowedOrigin = main) => browser("", {
+      method: "POST", headers: { Origin: allowedOrigin }, body: new URLSearchParams({ code, verifier: attempt }),
+    });
+    assert.equal((await exchange(verifier, "https://elsewhere.example")).status, 403);
+    assert.equal((await exchange("b".repeat(64))).status, 401);
+    const granted = await exchange(verifier);
+    assert.equal(granted.status, 200);
+    assert.equal(granted.headers.get("access-control-allow-credentials"), "true");
+    const cookie = granted.headers.get("set-cookie");
+    assert.match(cookie, /^__Host-enduro-site-admin=browser\./);
+    assert.match(cookie, /Max-Age=7776000; Path=\/; HttpOnly; Secure; SameSite=None; Partitioned/);
+    assert.equal((await exchange(verifier)).status, 401);
+
+    const savedCookie = cookie.split(";")[0];
+    const restored = await browser("", { headers: { Cookie: savedCookie } });
+    assert.equal(restored.status, 200);
+    assert.equal((await restored.json()).account.nick, env.ADMIN_USERNAME);
+    assert.equal((await browser("", { headers: { Cookie: adminCookie } })).status, 401);
+    assert.equal((await handleAdminRequest(request("/app.js", { headers: { Cookie: savedCookie } }), connectedEnv)).status, 401);
+    const signOut = await browser("/logout", { method: "POST" });
+    assert.match(signOut.headers.get("set-cookie"), /Max-Age=0;.*Partitioned/);
+  } finally {
+    db.close();
+  }
+});
+
 test("cover history survives a new session, rejects guests and deduplicates retried writes", async () => {
   const db = new DatabaseSync(":memory:");
   try {
-    const state = { storage: { sql: { exec: (statement, ...params) => {
-      const rows = db.prepare(statement).all(...params);
-      return { toArray: () => rows };
-    } } } };
+    const state = { storage: { sql: sqliteAdapter(db) } };
     const historyEnv = { ...env, COVER_HISTORY: { getByName: () => new CoverHistory(state) } };
     const siteOrigin = "https://dedwyshka.github.io";
     const path = "/api/admin/cover-history";

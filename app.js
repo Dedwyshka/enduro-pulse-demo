@@ -3116,6 +3116,9 @@
   const publishedNewsFeed = document.querySelector('meta[name="enduro-news-feed"]')?.content;
   const dedicatedNewsAdmin = document.querySelector('meta[name="enduro-admin"]')?.content === "1";
   const NEWS_ADMIN_SESSION_URL = "https://enduro-pulse-admin.enduro-pulse-ops-95eb.workers.dev/api/admin/session";
+  const NEWS_ADMIN_BROWSER_URL = new URL("/api/admin/browser-session", NEWS_ADMIN_SESSION_URL).href;
+  const NEWS_ADMIN_BROWSER_KEY = "enduro-pulse-admin-browser";
+  const NEWS_ADMIN_CONNECT_KEY = "enduro-pulse-admin-connect";
   const NEWS_ADMIN_SESSION_KEY = "enduro-pulse-news-admin";
   const NEWS_OWNER_EMAIL_DIGEST = "3c4351758a1e3498c4c87606c885b3c32572c3d10b8cb6cc0e0c8417b7e8457e";
   const NEWS_COVER_HISTORY_URL = new URL("/api/admin/cover-history", NEWS_ADMIN_SESSION_URL).href;
@@ -3156,19 +3159,105 @@
     if (render && state.activeTab === "news") renderActiveView();
   }
 
-  function setSiteAdminSession(token, expiresAt, account) {
+  function setSiteAdminSession(token, expiresAt, account, linkedBrowser = false) {
     if (typeof token !== "string" || !token || !Number.isFinite(expiresAt) || expiresAt <= Date.now() || !account?.email) return false;
     newsAdminToken = token;
     newsAdminEmail = account.email;
     newsAdminExpiry = expiresAt;
     try { sessionStorage.setItem(NEWS_ADMIN_SESSION_KEY, token); } catch (_) {}
     clearTimeout(newsAdminExpiryTimer);
-    newsAdminExpiryTimer = setTimeout(clearSiteAdminSession, expiresAt - Date.now());
+    newsAdminExpiryTimer = setTimeout(() => {
+      if (linkedBrowser) void restoreBrowserAdminSession().then((restored) => {
+        if (!restored && newsAdminExpiry <= Date.now()) clearSiteAdminSession();
+      });
+      else clearSiteAdminSession();
+    }, expiresAt - Date.now());
     return true;
+  }
+
+  function disconnectSiteAdminBrowser() {
+    try {
+      if (localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked") return;
+      localStorage.removeItem(NEWS_ADMIN_BROWSER_KEY);
+    } catch (_) { return; }
+    void fetch(NEWS_ADMIN_BROWSER_URL + "/logout", { method: "POST", credentials: "include", keepalive: true }).catch(() => {});
+  }
+
+  async function restoreBrowserAdminSession() {
+    try {
+      if (localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked") return false;
+      const response = await fetch(NEWS_ADMIN_BROWSER_URL, {
+        credentials: "include", cache: "no-store", signal: AbortSignal.timeout(6000),
+      });
+      if (!response.ok) return false;
+      const { token, expiresAt, account } = await response.json();
+      const wasAdmin = canViewNewsCoverLog();
+      if (localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked" || !setSiteAdminSession(token, expiresAt, account, true)) return false;
+      if (!canViewNewsCoverLog()) {
+        state.rememberMe = true;
+        completeLogin(getLinkedOwnerProfile(loadAccounts(), account), null, true);
+      } else if (!wasAdmin && state.activeTab === "news") {
+        renderActiveView();
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function connectAdminBrowser() {
+    if (location.origin !== "https://dedwyshka.github.io") return false;
+    const currentUrl = new URL(location.href);
+    if (currentUrl.searchParams.get("connect-admin") === "1") {
+      currentUrl.searchParams.delete("connect-admin");
+      history.replaceState(history.state, "", currentUrl);
+      try {
+        const bytes = crypto.getRandomValues(new Uint8Array(32));
+        const verifier = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+        const challenge = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+        sessionStorage.setItem(NEWS_ADMIN_CONNECT_KEY, JSON.stringify({ verifier, hash: currentUrl.hash }));
+        const connectUrl = new URL("/connect-site", NEWS_ADMIN_SESSION_URL);
+        connectUrl.searchParams.set("challenge", challenge);
+        location.replace(connectUrl);
+        return true;
+      } catch (_) {
+        showToast("Не удалось привязать этот браузер.");
+      }
+    }
+    if (currentUrl.hash.startsWith("#admin-connect=")) {
+      const code = new URLSearchParams(currentUrl.hash.slice(1)).get("admin-connect") || "";
+      const connection = JSON.parse(sessionStorage.getItem(NEWS_ADMIN_CONNECT_KEY) || "null");
+      sessionStorage.removeItem(NEWS_ADMIN_CONNECT_KEY);
+      currentUrl.hash = connection?.hash?.startsWith("#/") ? connection.hash : "#/news";
+      history.replaceState(history.state, "", currentUrl);
+      syncFromHash();
+      if (!connection) return false;
+      if (code === "unavailable") {
+        showToast("Сессия админки истекла. Войди в админку и повтори привязку.");
+        return false;
+      }
+      try {
+        const response = await fetch(NEWS_ADMIN_BROWSER_URL, {
+          method: "POST", body: new URLSearchParams({ code, verifier: connection.verifier }),
+          credentials: "include", signal: AbortSignal.timeout(10000),
+        });
+        if (response.ok) {
+          localStorage.setItem(NEWS_ADMIN_BROWSER_KEY, "linked");
+          if (await restoreBrowserAdminSession()) return false;
+          localStorage.removeItem(NEWS_ADMIN_BROWSER_KEY);
+        }
+      } catch (_) {
+        // Без подтверждённой сессии действующие права не меняются.
+      }
+      showToast("Не удалось привязать этот браузер.");
+    }
+    return false;
   }
 
   async function restoreSiteAdminSession() {
     if (dedicatedNewsAdmin) return;
+    if (await restoreBrowserAdminSession()) return;
     try {
       const token = sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY);
       if (!token || !state.session?.serverOwner) {
@@ -7463,7 +7552,10 @@
   }
 
   function completeLogin(userProfile, toastMsg, serverOwner = false) {
-    if (!serverOwner && newsAdminToken) clearSiteAdminSession(false);
+    if (!serverOwner) {
+      disconnectSiteAdminBrowser();
+      if (newsAdminToken) clearSiteAdminSession(false);
+    }
     DATA.users[userProfile.nick] = userProfile;
     state.session = serverOwner ? { nick: userProfile.nick, serverOwner: true } : { nick: userProfile.nick };
     saveSession();
@@ -7471,7 +7563,7 @@
     updateAuthTopbar();
     closeModal(true);
     renderActiveView();
-    showToast(toastMsg || `Добро пожаловать, ${userProfile.nick}`);
+    if (toastMsg !== null) showToast(toastMsg || `Добро пожаловать, ${userProfile.nick}`);
   }
 
   function readImageFile(file, callback) {
@@ -7779,6 +7871,7 @@
 
     if (e.target.closest("[data-logout]")) {
       clearBulkUndo();
+      disconnectSiteAdminBrowser();
       state.session = null;
       clearSiteAdminSession(false);
       saveSession();
@@ -8034,6 +8127,7 @@
 
     if (e.target.closest("[data-logout]")) {
       clearBulkUndo();
+      disconnectSiteAdminBrowser();
       state.session = null;
       clearSiteAdminSession(false);
       saveSession();
@@ -10228,7 +10322,9 @@
   }
   syncFromHash();
 
-  restoreSiteAdminSession().then(() => {
+  (dedicatedNewsAdmin ? Promise.resolve(false) : connectAdminBrowser().catch(() => false)).then(async (redirecting) => {
+    if (redirecting) return;
+    if (!newsAdminExpiry) await restoreSiteAdminSession();
     openNewsCoverHistory();
     return refreshNewsFeed(false);
   });

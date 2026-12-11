@@ -1,11 +1,14 @@
 const site = "https://dedwyshka.github.io/enduro-pulse-demo";
 const siteOrigin = new URL(site).origin;
 const cookieName = "__Host-enduro-admin";
+const browserCookieName = "__Host-enduro-site-admin";
 const sessionSeconds = 90 * 24 * 60 * 60;
 const sessionRenewalMs = 14 * 24 * 60 * 60 * 1000;
 const siteSessionSeconds = 60 * 60;
 const encoder = new TextEncoder();
 const cookieAttributes = "Path=/; HttpOnly; Secure; SameSite=Lax";
+const browserCookieAttributes = "Path=/; HttpOnly; Secure; SameSite=None; Partitioned";
+const browserProofPattern = /^[a-f0-9]{64}$/;
 
 function hex(bytes) {
   return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -129,10 +132,63 @@ function bearerToken(request) {
   return authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
 }
 
-function cookieToken(request) {
-  const prefix = cookieName + "=";
+function cookieToken(request, name = cookieName) {
+  const prefix = name + "=";
   const cookie = (request.headers.get("cookie") || "").split(/;\s*/).find((entry) => entry.startsWith(prefix));
   return cookie?.slice(prefix.length) || "";
+}
+
+async function connectSite(request, url, secret) {
+  const challenge = url.searchParams.get("challenge") || "";
+  if (!browserProofPattern.test(challenge)) return new Response(null, { status: 400, headers: headers() });
+  const expiresAt = await getSessionExpiry(cookieToken(request), secret);
+  const code = expiresAt ? (await createSession(secret, 90, `connect.${challenge}.`)).token : "unavailable";
+  return new Response(null, { status: 303, headers: headers({
+    Location: `${site}/#admin-connect=${code}`, "Referrer-Policy": "no-referrer",
+  }) });
+}
+
+async function handleBrowserSession(request, url, env, account, secret) {
+  if (request.headers.get("origin") !== siteOrigin) return new Response(null, { status: 403, headers: headers() });
+  const responseHeaders = { ...siteApiHeaders(), "Access-Control-Allow-Credentials": "true" };
+  if (request.method === "OPTIONS") return siteApiPreflight(responseHeaders);
+  if (url.pathname.endsWith("/logout")) {
+    if (request.method !== "POST") return new Response(null, { status: 405, headers: responseHeaders });
+    responseHeaders["Set-Cookie"] = `${browserCookieName}=; Max-Age=0; ${browserCookieAttributes}`;
+    return new Response(null, { status: 204, headers: responseHeaders });
+  }
+  let expiresAt = 0;
+  if (request.method === "GET") {
+    expiresAt = await getSessionExpiry(cookieToken(request, browserCookieName), secret, "browser.");
+  } else if (request.method === "POST") {
+    const body = await readRequestText(request, 2048);
+    if (body === null) return new Response(null, { status: 413, headers: responseHeaders });
+    const form = new URLSearchParams(body);
+    const verifier = form.get("verifier") || "";
+    if (browserProofPattern.test(verifier)) {
+      const challenge = hex(await crypto.subtle.digest("SHA-256", encoder.encode(verifier)));
+      const code = form.get("code") || "";
+      expiresAt = await getSessionExpiry(code, secret, `connect.${challenge}.`);
+      if (expiresAt) {
+        if (!env.COVER_HISTORY) return new Response(null, { status: 503, headers: responseHeaders });
+        const digest = hex(await crypto.subtle.digest("SHA-256", encoder.encode(code)));
+        const redemption = await env.COVER_HISTORY.getByName("site-admin-connections").fetch(
+          new Request("https://internal/redeem-site-connection", {
+            method: "POST", body: JSON.stringify({ digest, expiresAt }),
+          }),
+        );
+        if (!redemption.ok) expiresAt = 0;
+      }
+    }
+  } else {
+    return new Response(null, { status: 405, headers: responseHeaders });
+  }
+  if (!expiresAt) return new Response(null, { status: 401, headers: responseHeaders });
+  if (expiresAt - Date.now() <= sessionRenewalMs) {
+    const { token } = await createSession(secret, sessionSeconds, "browser.");
+    responseHeaders["Set-Cookie"] = `${browserCookieName}=${token}; Max-Age=${sessionSeconds}; ${browserCookieAttributes}`;
+  }
+  return Response.json({ ...await createSession(secret, siteSessionSeconds, "news."), account }, { headers: responseHeaders });
 }
 
 async function handleSiteSession(request, account, passwordDigest, secret) {
@@ -186,6 +242,20 @@ export class CoverHistory {
   }
 
   async fetch(request) {
+    if (new URL(request.url).pathname === "/redeem-site-connection" && request.method === "POST") {
+      const { digest, expiresAt } = await request.json();
+      const now = Date.now();
+      if (!browserProofPattern.test(digest) || !Number.isSafeInteger(expiresAt) || expiresAt <= now) {
+        return new Response(null, { status: 400 });
+      }
+      this.sql.exec("CREATE TABLE IF NOT EXISTS redeemed_connections (digest TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)");
+      this.sql.exec("DELETE FROM redeemed_connections WHERE expires_at <= ?", now);
+      const consumed = this.sql.exec(
+        "INSERT OR IGNORE INTO redeemed_connections (digest, expires_at) VALUES (?, ?) RETURNING digest",
+        digest, expiresAt,
+      ).toArray();
+      return new Response(null, { status: consumed.length ? 204 : 409 });
+    }
     const parseRow = (row) => ({ ...row, entries: JSON.parse(row.entries) });
     if (request.method === "GET") {
       const before = new URL(request.url).searchParams.get("before");
@@ -239,6 +309,10 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   }
   const account = { nick: username, email: email.trim().toLowerCase() };
   const url = new URL(request.url);
+  if (request.method === "GET" && url.pathname === "/connect-site") return connectSite(request, url, secret);
+  if (["/api/admin/browser-session", "/api/admin/browser-session/logout"].includes(url.pathname)) {
+    return handleBrowserSession(request, url, env, account, secret);
+  }
   if (url.pathname === "/api/admin/session") return handleSiteSession(request, account, passwordDigest, secret);
   if (url.pathname === "/api/admin/cover-history") return serveCoverHistory(request, url, env, secret);
   const isPage = url.pathname === "/" || url.pathname === "/index.html";
