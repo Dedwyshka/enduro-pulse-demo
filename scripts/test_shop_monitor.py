@@ -8,6 +8,7 @@ from shop_monitor import (
     MAX_OFFERS_PER_STORE,
     apply_observation,
     catalog_offers,
+    read_details,
     read_gallery,
     read_product,
     refresh,
@@ -19,6 +20,98 @@ NOW = "2026-12-03T19:00:00+00:00"
 
 
 class ShopMonitorTest(unittest.TestCase):
+    def test_details_use_only_the_matching_product_and_explicit_size_chart(self):
+        page = f'''<script type="application/ld+json">[
+          {{"@type":"Product","url":"/product/other","description":"Другой товар"}},
+          {{"@type":"Product","url":"{URL}","description":"Лёгкие <b>мотоботы</b>",
+            "additionalProperty":[{{"@type":"PropertyValue","name":"Материал","value":"кожа"}}]}}
+          ]</script>
+          <table><tr><th>Магазин</th></tr><tr><td>Не размер</td></tr></table>
+          <table id="size-chart"><tr><th>Размер</th><th>Стопа, см</th></tr>
+          <tr><td>42</td><td>27</td></tr><tr><td>43</td><td>28</td></tr></table>'''
+        self.assertEqual(read_details(page, URL), {
+            "description": "Лёгкие мотоботы",
+            "specifications": [{"label": "Материал", "value": "кожа"}],
+            "sourceUrl": URL,
+            "sizeChart": {
+                "columns": ["Размер", "Стопа, см"],
+                "rows": [["42", "27"], ["43", "28"]],
+                "sourceUrl": URL,
+            },
+        })
+        self.assertIsNone(read_details(page, "https://shop.example/product/another"))
+
+    def test_details_do_not_treat_offered_sizes_as_measurements(self):
+        page = f'''<meta property="og:type" content="product"><meta property="og:url" content="{URL}">
+          <meta property="og:description" content="Описание модели">
+          <script type="application/ld+json">{{"@type":"Product","url":"{URL}","size":["42","43"]}}</script>
+          <table><caption>Наличие размеров</caption><tr><th>Размер</th><th>Наличие</th></tr>
+          <tr><td>42</td><td>Есть</td></tr></table>'''
+        self.assertEqual(read_details(page, URL), {"description": "Описание модели", "sourceUrl": URL})
+
+    def test_details_omit_store_marketing_and_a_repeated_product_name(self):
+        for description in ("Мотоботы", "Мотоботы можно купить с примеркой или онлайн"):
+            with self.subTest(description=description):
+                page = f'''<script type="application/ld+json">{{"@type":"Product","url":"{URL}",
+                  "name":"Мотоботы","description":"{description}"}}</script>'''
+                self.assertIsNone(read_details(page, URL))
+
+    def test_details_use_merchant_spec_table_and_reject_conflicting_size_charts(self):
+        page = f'''<meta property="og:type" content="product"><meta property="og:url" content="{URL}">
+          <table class="product-characteristics"><tr><th>Параметр</th><th>Значение</th></tr>
+          <tr><td>Материал верха</td><td>Микрофибра</td></tr></table>
+          <table id="size-chart"><tr><th>Размер</th><th>Стопа, см</th></tr>
+          <tr><td>42</td><td>27</td></tr></table>
+          <table id="other-size-chart"><tr><th>Размер</th><th>Стопа, см</th></tr>
+          <tr><td>42</td><td>31</td></tr></table>'''
+        self.assertEqual(read_details(page, URL), {
+            "specifications": [{"label": "Материал верха", "value": "Микрофибра"}],
+            "sourceUrl": URL,
+        })
+
+    def test_aspro_product_description_and_properties_do_not_use_recommendations(self):
+        url = "https://daysen.ru/catalog/boots/"
+        page = f'''<meta property="og:type" content="website"><meta property="og:url" content="{url}">
+          <div itemscope itemtype="https://schema.org/Product">
+            <meta itemprop="description" content="Мотоботы">
+            <div class="detail-text-wrap"><div>Мотоботы с защитой голени.<br>Для эндуро.</div></div>
+            <div class="js-prop-replace"><div class="js-prop-title">Подошва</div>
+              <div class="js-prop-value">Резина</div></div>
+            <div class="js-prop-replace"><span class="js-prop-title">Цвет</span>
+              <span class="js-prop-value">Чёрный</span></div>
+          </div>
+          <span class="js-prop-title">Вес другого товара</span><span class="js-prop-value">9 кг</span>'''
+        self.assertEqual(read_details(page, url), {
+            "description": "Мотоботы с защитой голени. Для эндуро.",
+            "specifications": [{"label": "Подошва", "value": "Резина"}],
+            "sourceUrl": url,
+        })
+
+    def test_refresh_preserves_verified_details_and_cached_merchant_details(self):
+        baseline = {"products": [{"id": "boot", "images": [], "variants": [{"label": "42", "offers": [
+            {"store": "Shop", "url": URL, "price": 10000, "inStock": True},
+        ]}]}]}
+        previous = deepcopy(baseline)
+        previous["products"][0]["details"] = {"description": "Проверено ранее", "sourceUrl": URL}
+        now = datetime.fromisoformat(NOW)
+        with patch("shop_monitor.check_offer", return_value=(None, None, [], None)):
+            refresh(baseline, previous, now)
+        self.assertEqual(baseline["products"][0]["details"], previous["products"][0]["details"])
+
+        fresh = deepcopy(baseline)
+        del fresh["products"][0]["details"]
+        previous["products"][0]["details"]["specifications"] = [{"label": "Вес", "value": "800 г"}]
+        with patch("shop_monitor.check_offer", return_value=(
+            None, None, [], {"description": "Другой магазин", "sourceUrl": "https://another.example/boots"},
+        )):
+            refresh(fresh, previous, now, force=True)
+        self.assertEqual(fresh["products"][0]["details"], previous["products"][0]["details"])
+
+        baseline["products"][0]["details"] = {"description": "От производителя", "sourceUrl": "https://brand.example/boots"}
+        with patch("shop_monitor.check_offer", return_value=(None, None, [], {"description": "От магазина", "sourceUrl": URL})):
+            refresh(baseline, previous, now, force=True)
+        self.assertEqual(baseline["products"][0]["details"]["description"], "От производителя")
+
     def test_graph_offer_and_schema_availability(self):
         page = '''<script type="application/ld+json">{"@graph":[
           {"@type":"Product","offers":{"@id":"#offer"}},
@@ -143,7 +236,7 @@ class ShopMonitorTest(unittest.TestCase):
         ]}]}]}
         now = datetime.fromisoformat(NOW)
         first = deepcopy(baseline)
-        with patch("shop_monitor.check_offer", return_value=(9400, False, [URL + "/front.jpg"])):
+        with patch("shop_monitor.check_offer", return_value=(9400, False, [URL + "/front.jpg"], None)):
             refresh(first, baseline, now)
         second = deepcopy(baseline)
         with patch("shop_monitor.check_offer") as check:
@@ -156,7 +249,7 @@ class ShopMonitorTest(unittest.TestCase):
             check.assert_not_called()
         self.assertEqual(first, still_fresh)
         failed = deepcopy(baseline)
-        with patch("shop_monitor.check_offer", return_value=(None, None, [])):
+        with patch("shop_monitor.check_offer", return_value=(None, None, [], None)):
             refresh(failed, first, now + INTERVAL)
         _, offer = next(catalog_offers(failed))
         self.assertEqual((offer["price"], offer["inStock"], offer["oldPrice"]), (9400, False, 10000))
@@ -177,7 +270,7 @@ class ShopMonitorTest(unittest.TestCase):
         previous_offer["priceCheckedAt"] = "2026-12-03T18:00:00+00:00"
         previous_offer["lastAttemptedAt"] = previous_offer["priceCheckedAt"]
         now = datetime.fromisoformat(NOW)
-        with patch("shop_monitor.check_offer", return_value=(None, None, [URL + "/cropped.jpg"])):
+        with patch("shop_monitor.check_offer", return_value=(None, None, [URL + "/cropped.jpg"], None)):
             refresh(source, previous, now)
         self.assertEqual(next(catalog_offers(source))[1]["price"], 10000)
         self.assertEqual(source["products"][0]["images"], [URL + "/full.jpg"])
@@ -193,7 +286,7 @@ class ShopMonitorTest(unittest.TestCase):
         }]}
         now = datetime.fromisoformat(NOW)
         first = deepcopy(baseline)
-        with patch("shop_monitor.check_offer", return_value=(9400, True, [])) as check:
+        with patch("shop_monitor.check_offer", return_value=(9400, True, [], None)) as check:
             refresh(first, baseline, now)
         first_batch = {call.args[0] for call in check.call_args_list}
         self.assertEqual(len(first_batch), MAX_OFFERS_PER_STORE)
@@ -201,7 +294,7 @@ class ShopMonitorTest(unittest.TestCase):
         self.assertEqual(first["monitor"]["total"], len(first_batch))
 
         second = deepcopy(baseline)
-        with patch("shop_monitor.check_offer", return_value=(9400, True, [])) as check:
+        with patch("shop_monitor.check_offer", return_value=(9400, True, [], None)) as check:
             refresh(second, first, now + timedelta(minutes=20))
         self.assertEqual({call.args[0] for call in check.call_args_list}, set(urls) - first_batch)
         self.assertTrue(all(offer["price"] == 9400 for _, offer in catalog_offers(second)))
@@ -213,7 +306,7 @@ class ShopMonitorTest(unittest.TestCase):
             {"store": "Shop", "url": URL, "price": 10000, "inStock": True, "oldPrice": None},
         ]}]}]}
         first = deepcopy(baseline)
-        with patch("shop_monitor.check_offer", return_value=(9500, True, [])):
+        with patch("shop_monitor.check_offer", return_value=(9500, True, [], None)):
             refresh(first, baseline, morning)
 
         # Before 12h elapses, a normal run skips the offer
@@ -224,7 +317,7 @@ class ShopMonitorTest(unittest.TestCase):
 
         # On the scheduled 0 6,18 * * * trigger (--force), 2-minute jitter does not skip the check
         evening_forced = deepcopy(baseline)
-        with patch("shop_monitor.check_offer", return_value=(9200, False, [])) as check:
+        with patch("shop_monitor.check_offer", return_value=(9200, False, [], None)) as check:
             refresh(evening_forced, first, datetime.fromisoformat("2026-12-06T18:00:00+00:00"), force=True)
             check.assert_called_once()
         _, offer = next(catalog_offers(evening_forced))

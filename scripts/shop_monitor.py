@@ -1,9 +1,10 @@
-"""Refresh the published offers using data on the known merchant product pages."""
+"""Refresh offers and product details from known merchant product pages."""
 
 import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from html import unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -24,6 +25,9 @@ TEXT_FIELDS = {
     "pitbikeclub.ru": {"item--in-stock", "item--out-of-stock"},
     "motorrika.ru": {"in-stock", "out-of-stock"},
 }
+ASPRO_PRODUCT_HOSTS = {"crossenduro.ru", "daysen.ru", "rollingmoto.ru"}
+ASPRO_DETAIL_FIELDS = {"detail-text-wrap", "js-prop-replace", "js-prop-title", "js-prop-value"}
+ASPRO_PROPERTY_FIELDS = {"js-prop-title", "js-prop-value"}
 GALLERY_FIELDS = {
     "atvarmor.ru": {"woocommerce-product-gallery__wrapper"},
     "bikeland.ru": {"catalog-element__gallery"},
@@ -52,6 +56,13 @@ MERCHANT_GENERIC_IMAGES = {
     "moto-hobby.ru": {"richagi_motocross.jpg"},
 }
 VOID_TAGS = set("area base br col embed hr img input link meta param source track wbr".split())
+SIZE_CHART = re.compile(r"\b(?:siz(?:e|ing)[ _-]+(?:chart|guide)|размерная\s+(?:сетка|таблица)|таблица\s+размеров)\b", re.I)
+SPECIFICATIONS = re.compile(r"\b(?:product[ _-]+(?:specifications|characteristics)|характеристики)\b", re.I)
+SALES_DESCRIPTION = re.compile(
+    r"(?:^купите\b|^предлагаем\s+приобрести\b|\bможно\s+купить\s+с\s+примеркой\b|"
+    r"\bкупить\s+в\s+байк\s+ленд\b|\bв\s+интернет-магазине\b.{0,30}:\s*купить\b)",
+    re.I,
+)
 
 
 class ProductPage(HTMLParser):
@@ -70,6 +81,49 @@ class ProductPage(HTMLParser):
         self.rolling_id = rolling_id
         self.rolling_stack = []
         self.rolling_offers = []
+        self.tables = []
+        self.table = None
+        self.table_depth = 0
+        self.table_row = None
+        self.table_cell = None
+        self.table_caption = False
+        self.property_pairs = []
+
+    def start_table_element(self, tag, attrs):
+        if tag == "table":
+            self.table_depth += 1
+            if self.table_depth == 1:
+                labels = " ".join(attrs.get(key) or "" for key in ("class", "id", "aria-label"))
+                self.table = {
+                    "sizeChart": "data-size-chart" in attrs or bool(SIZE_CHART.search(labels)),
+                    "specifications": "data-product-specifications" in attrs or bool(SPECIFICATIONS.search(labels)),
+                    "caption": [],
+                    "rows": [],
+                }
+        elif self.table_depth == 1:
+            if tag == "caption":
+                self.table_caption = True
+            elif tag == "tr":
+                self.table_row = []
+            elif tag in ("th", "td") and self.table_row is not None:
+                self.table_cell = []
+
+    def end_table_element(self, tag):
+        if self.table_depth == 1:
+            if tag == "caption":
+                self.table_caption = False
+            elif tag in ("th", "td") and self.table_cell is not None:
+                self.table_row.append(clean_text(" ".join(self.table_cell)))
+                self.table_cell = None
+            elif tag == "tr" and self.table_row:
+                self.table["rows"].append(self.table_row)
+                self.table_row = None
+            elif tag == "table":
+                self.tables.append(self.table)
+                self.table = self.table_row = self.table_cell = None
+                self.table_caption = False
+        if tag == "table" and self.table_depth:
+            self.table_depth -= 1
 
     def capture_rolling_offer(self, tag, attrs, key, value):
         if self.rolling_stack:
@@ -103,6 +157,7 @@ class ProductPage(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         self.capture_gallery(tag, attrs)
+        self.start_table_element(tag, attrs)
         if tag == "script" and attrs.get("type") == "application/ld+json":
             self.script = []
         if (attrs.get("itemtype") or "").rstrip("/").endswith("/Product"):
@@ -113,10 +168,14 @@ class ProductPage(HTMLParser):
             self.capture_rolling_offer(tag, attrs, key, value)
         if key and value and (tag == "meta" or attrs.get("itemprop")):
             self.meta[key].append(value)
+        if tag == "br" and self.capture and "detail-text-wrap" in self.capture[-1][1]:
+            self.capture[-1][2].append(" ")
         if tag not in VOID_TAGS:
             classes = self.fields.intersection((attrs.get("class") or "").split())
+            if classes & ASPRO_PROPERTY_FIELDS and not any("js-prop-replace" in record[1] for record in self.capture):
+                classes -= ASPRO_PROPERTY_FIELDS
             if classes:
-                self.capture.append([tag, classes, [], 0])
+                self.capture.append([tag, classes, [], 0, {}])
             elif self.capture and self.capture[-1][0] == tag:
                 self.capture[-1][3] += 1
 
@@ -125,8 +184,13 @@ class ProductPage(HTMLParser):
             self.script.append(data)
         if self.capture:
             self.capture[-1][2].append(data)
+        if self.table_depth == 1 and self.table_caption:
+            self.table["caption"].append(data)
+        if self.table_depth == 1 and self.table_cell is not None:
+            self.table_cell.append(data)
 
     def handle_endtag(self, tag):
+        self.end_table_element(tag)
         for index in range(len(self.rolling_stack) - 1, -1, -1):
             if self.rolling_stack[index][0] == tag:
                 del self.rolling_stack[index:]
@@ -147,8 +211,17 @@ class ProductPage(HTMLParser):
                 record[3] -= 1
             else:
                 self.capture.pop()
+                value = " ".join("".join(record[2]).split())
                 for field in record[1]:
-                    self.text[field].append(" ".join("".join(record[2]).split()))
+                    if field in ASPRO_PROPERTY_FIELDS:
+                        for parent in reversed(self.capture):
+                            if "js-prop-replace" in parent[1]:
+                                parent[4][field] = value
+                                break
+                    elif field == "js-prop-replace":
+                        self.property_pairs.append((record[4].get("js-prop-title", ""), record[4].get("js-prop-value", "")))
+                    else:
+                        self.text[field].append(value)
 
 
 def objects(value):
@@ -233,7 +306,10 @@ def schema_images(value):
 def parse_page(html, url):
     host, path, _ = product_url(url)
     rolling = re.fullmatch(r"/product/[^/]+_(\d+)", path) if host == "rollingmoto.ru" else None
-    page = ProductPage(TEXT_FIELDS.get(host, ()), GALLERY_FIELDS.get(host, ()), rolling.group(1) if rolling else None)
+    fields = set(TEXT_FIELDS.get(host, ()))
+    if host in ASPRO_PRODUCT_HOSTS:
+        fields.update(ASPRO_DETAIL_FIELDS)
+    page = ProductPage(fields, GALLERY_FIELDS.get(host, ()), rolling.group(1) if rolling else None)
     page.feed(html)
     return page
 
@@ -252,6 +328,103 @@ def read_gallery(html, url, *, page=None):
             metadata.extend(page.meta["image"][:1])
     addresses = (urljoin(url, image) for image in metadata + page.gallery if image_path(image))
     return list(unique_photos(addresses))
+
+
+def clean_text(value):
+    if not isinstance(value, str):
+        return ""
+    value = re.sub(r"<(script|style)\b[^>]*>.*?</\1\s*>", "", unescape(value), flags=re.I | re.S)
+    return " ".join(re.sub(r"<[^>]*>", " ", value).split())
+
+
+def description_excerpt(value, title=""):
+    if not value or SALES_DESCRIPTION.search(value) or value.casefold() == title.casefold():
+        return ""
+    words = value.split()
+    return " ".join(words[:24]).rstrip(",;:") + ("…" if len(words) > 24 else "")
+
+
+def read_size_chart(tables, url):
+    chart = None
+    for table in tables:
+        rows = table["rows"]
+        if not (table["sizeChart"] or SIZE_CHART.search(" ".join(table["caption"]))):
+            continue
+        if len(rows) < 2 or not 2 <= len(rows[0]) <= 6 or not all(rows[0]):
+            continue
+        if not any(re.search(r"размер|\bsize\b|\b(?:EU|US|UK)\b", header, re.I) for header in rows[0]):
+            continue
+        values = [
+            row for row in rows[1:]
+            if len(row) == len(rows[0]) and all(row) and any(re.search(r"\d", cell) for cell in row[1:])
+        ]
+        if values:
+            candidate = {"columns": rows[0], "rows": values[:40], "sourceUrl": url}
+            if chart and chart != candidate:
+                return None
+            chart = candidate
+    return chart
+
+
+def read_specification_pairs(node, tables):
+    properties = node.get("additionalProperty")
+    if isinstance(properties, dict):
+        properties = [properties]
+    for item in properties if isinstance(properties, list) else ():
+        if isinstance(item, dict):
+            value = item.get("value")
+            if isinstance(value, (str, int, float)) and not isinstance(value, bool):
+                value = clean_text(str(value))
+                unit = clean_text(item.get("unitText"))
+                yield clean_text(item.get("name")), " ".join(filter(None, (value, unit)))
+    for table in tables:
+        if table["specifications"] or SPECIFICATIONS.search(" ".join(table["caption"])):
+            for row in table["rows"]:
+                if len(row) == 2 and row[0].casefold() not in {"параметр", "характеристика", "specification", "property"}:
+                    yield tuple(row)
+
+
+def read_details(html, url, *, page=None):
+    page = page if page is not None else parse_page(html, url)
+    products = [node for node in objects(page.data) if schema_type(node, "Product")]
+    candidates = [node for node in products if exact_url(node.get("url"), url)]
+    if not candidates:
+        candidates = [
+            node for node in products
+            if isinstance(node.get("url"), str) and exact_url(node.get("url"), url.split("?", 1)[0])
+        ]
+    if not candidates and len(products) == 1 and not products[0].get("url"):
+        candidates = products
+    canonical = any(product_url(urljoin(url, value))[:2] == product_url(url)[:2] for value in page.meta["og:url"])
+    aspro = canonical and product_url(url)[0] in ASPRO_PRODUCT_HOSTS and page.product_scope
+    if len(candidates) != 1 and not (canonical and ("product" in page.meta["og:type"] or aspro)):
+        return None
+    node = candidates[0] if len(candidates) == 1 else {}
+    description = clean_text(node.get("description"))
+    if not description and aspro:
+        description = unanimous(filter(None, map(clean_text, page.text["detail-text-wrap"]))) or ""
+    if not description and canonical:
+        description = next(filter(None, map(clean_text, page.meta["og:description"])), "")
+    details = {}
+    title = clean_text(node.get("name")) or clean_text(next(iter(page.meta["og:title"]), ""))
+    if excerpt := description_excerpt(description, title):
+        details["description"] = excerpt
+
+    specifications = {}
+    pairs = list(read_specification_pairs(node, page.tables))
+    if aspro:
+        pairs.extend((label, value) for label, value in page.property_pairs
+                     if label.casefold() not in {"цвет", "размер", "артикул"})
+    for label, value in pairs:
+        if label and value and len(label) <= 100 and len(value) <= 180:
+            specifications.setdefault(label, value)
+    if specifications:
+        details["specifications"] = [{"label": label, "value": value} for label, value in list(specifications.items())[:20]]
+    if chart := read_size_chart(page.tables, url):
+        details["sizeChart"] = chart
+    if details:
+        details["sourceUrl"] = url
+    return details or None
 
 
 def price_value(value, currency=None):
@@ -389,10 +562,10 @@ def check_offer(url, label):
         if product_url(url) == product_url(final_url):
             page = parse_page(html, url)
             price, stock = read_product(html, url, label, page=page)
-            return price, stock, read_gallery(html, url, page=page)
+            return price, stock, read_gallery(html, url, page=page), read_details(html, url, page=page)
     except (OSError, ValueError) as error:
         print(f"{urlsplit(url).hostname}: {error}")
-    return None, None, []
+    return None, None, [], None
 
 
 def apply_observation(offer, observation, timestamp):
@@ -444,11 +617,36 @@ def keep_gallery(product, additional):
     product["images"] = list(unique_photos(url for url in combined if url not in excluded))
 
 
+def keep_details(product, *observations):
+    baseline = product.get("details") or {}
+    observations = list(filter(None, observations))
+    fields = ("description", "specifications")
+
+    def richness(details):
+        return sum(bool(details.get(key)) for key in fields)
+
+    preferred = baseline if richness(baseline) else max(observations, key=richness, default=baseline)
+    details = dict(preferred)
+    for observation in observations:
+        if details.get("sourceUrl") == observation.get("sourceUrl"):
+            for key in fields:
+                if observation.get(key):
+                    details.setdefault(key, observation[key])
+    sources = (baseline, preferred, *observations)
+    chart = next((observation["sizeChart"] for observation in sources if observation.get("sizeChart")), None)
+    if chart:
+        details["sizeChart"] = chart
+    if details:
+        product["details"] = details
+
+
 def refresh(catalog, previous, now, force=False):
     saved = previous.get("monitor")
     saved_offers = dict(catalog_offers(previous))
     saved_photos = {product["id"]: product.get("images", []) for product in previous["products"]}
+    saved_details = {product["id"]: product.get("details") for product in previous["products"]}
     new_photos = defaultdict(list)
+    new_details = defaultdict(list)
     offers_by_host = defaultdict(dict)
     for key, offer in catalog_offers(catalog):
         url = offer["url"]
@@ -471,6 +669,7 @@ def refresh(catalog, previous, now, force=False):
     if not stores_to_check:
         for product in catalog["products"]:
             keep_gallery(product, saved_photos.get(product["id"], []))
+            keep_details(product, saved_details.get(product["id"]))
         if saved:
             catalog["monitor"] = saved
         return
@@ -483,17 +682,20 @@ def refresh(catalog, previous, now, force=False):
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
         for urls, observed in zip(stores_to_check, pool.map(check_store, stores_to_check)):
             for url, matching_offers in urls.items():
-                price, stock, photos = observed[url]
+                price, stock, photos, details = observed[url]
                 for product_id, offer in matching_offers:
                     apply_observation(offer, (price, stock), timestamp)
                     prices += price is not None
                     stocks += stock is not None
                     total += 1
                     new_photos[product_id].extend(photos)
+                    if details:
+                        new_details[product_id].append(details)
     for product in catalog["products"]:
         identifier = product["id"]
         gallery = new_photos[identifier] or saved_photos.get(identifier, [])
         keep_gallery(product, gallery)
+        keep_details(product, *new_details[identifier], saved_details.get(identifier))
     catalog["monitor"] = {"checkedAt": timestamp, "total": total, "prices": prices, "stocks": stocks}
 
 

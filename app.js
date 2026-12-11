@@ -184,9 +184,16 @@
     shopsMode: "catalog", // "catalog" | "wishlist"
     shopsSelectedId: null,
     shopVisibleCounts: new Map(),
+    shopsCatalogView: loadShopsCatalogView(),
+    shopsFiltersOpen: false,
     shopsFilter: {
       category: "all",
       subcategory: "all",
+      query: "",
+      brand: "",
+      size: "",
+      maxPrice: "",
+      sort: "default",
       productId: DATA.products[0] ? DATA.products[0].id : null,
       variantIdx: 0,
       galleryIdx: 0
@@ -5283,6 +5290,166 @@
     return found ? found.label : "";
   }
 
+  function loadShopsCatalogView() {
+    try {
+      return localStorage.getItem("enduro.shops.catalogView") === "list" ? "list" : "grid";
+    } catch {
+      return "grid";
+    }
+  }
+
+  function renderShopSource(url, label) {
+    if (!url) return "";
+    try {
+      const target = new URL(url);
+      if (target.protocol === "https:" || target.protocol === "http:") {
+        return `<a href="${esc(target.href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      }
+    } catch {
+      // Invalid source links are omitted.
+    }
+    return "";
+  }
+
+  function renderShopProductDetails(product) {
+    const { description, specifications = [], sourceUrl, sizeChart } = product.details || {};
+    return `
+      <section class="shop-product-facts" aria-label="Информация о товаре">
+        ${description ? `<h3>Описание</h3><p>${esc(description)}</p>` : ""}
+        ${specifications.length ? `
+          <h3>Характеристики</h3>
+          <dl>${specifications.map(({ label, value }) =>
+            `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : ""}
+        ${description || specifications.length ? renderShopSource(sourceUrl, "Источник описания и характеристик")
+          : "<p>Описание и характеристики пока не подтверждены.</p>"}
+        ${sizeChart?.columns?.length && sizeChart.rows?.length ? `
+          <h3>Размерная сетка</h3>
+          ${sizeChart.note ? `<p>${esc(sizeChart.note)}</p>` : ""}
+          <div class="table-wrap shop-size-scroll" role="region" tabindex="0" aria-label="Таблица размеров">
+            <table class="shop-size-table" aria-label="Размерная сетка">
+              <thead><tr>${sizeChart.columns.map((heading) => `<th scope="col">${esc(heading)}</th>`).join("")}</tr></thead>
+              <tbody>${sizeChart.rows.map((row) => `<tr>${row.map((cell, index) => index
+                ? `<td>${esc(cell)}</td>` : `<th scope="row">${esc(cell)}</th>`).join("")}</tr>`).join("")}</tbody>
+            </table>
+          </div>
+          ${renderShopSource(sizeChart.sourceUrl || sourceUrl, "Источник размерной сетки")}`
+          : "<p>Размерная сетка пока не подтверждена. Размеры и версии у продавцов указаны выше.</p>"}
+      </section>`;
+  }
+
+  function renderShopCatalogSidebar(categories, products) {
+    const filter = state.shopsFilter;
+    const options = {
+      brand: products.map((product) => product.brand),
+      size: products.flatMap((product) => product.variants.map((variant) => variant.label))
+    };
+    return `
+      <aside id="shop-catalog-sidebar" class="shop-catalog-sidebar${state.shopsFiltersOpen ? " is-open" : ""}">
+        <nav aria-label="Категории каталога">
+          <h2>Категории</h2>
+          ${categories.map((category) => `
+            <button type="button" data-shop-cat="${esc(category.id)}" aria-pressed="${filter.category === category.id}">
+              ${esc(category.label)}
+            </button>`).join("")}
+        </nav>
+        <form class="shop-catalog-filters" data-shop-filter-form>
+          ${[["brand", "Бренд", "Все бренды"], ["size", "Размер / версия", "Все варианты"]].map(([name, label, placeholder]) => `
+            <label>${label}
+              <select name="${name}">
+                <option value="">${placeholder}</option>
+                ${[...new Set(options[name].filter(Boolean))].sort((a, b) => a.localeCompare(b, "ru", { numeric: true }))
+                  .map((value) => `<option value="${esc(value)}" ${filter[name] === value ? "selected" : ""}>${esc(value)}</option>`).join("")}
+              </select>
+            </label>`).join("")}
+          <label>Цена до, ₽<input type="number" min="1" step="1" inputmode="numeric" name="maxPrice" value="${esc(filter.maxPrice)}"></label>
+          <button type="submit" class="btn btn-sm">Применить</button>
+          ${filter.brand || filter.size || filter.maxPrice || filter.query
+            ? '<button type="button" class="link-btn" data-shop-reset>Сбросить фильтры</button>' : ""}
+        </form>
+      </aside>`;
+  }
+
+  function renderShopCatalogToolbar() {
+    const filter = state.shopsFilter;
+    return `
+      <div class="shop-catalog-toolbar">
+        <form class="shop-catalog-search" role="search" aria-label="Поиск товаров" data-shop-search-form>
+          <input name="query" type="search" aria-label="Поиск по каталогу" placeholder="Поиск по каталогу" value="${esc(filter.query)}">
+          <button type="submit" class="btn btn-sm">Найти</button>
+        </form>
+        <select aria-label="Сортировка в категории" data-shop-sort>
+          ${[["default", "По умолчанию"], ["price-asc", "Сначала дешевле"], ["price-desc", "Сначала дороже"]]
+            .map(([value, label]) => `<option value="${value}" ${filter.sort === value ? "selected" : ""}>${label}</option>`).join("")}
+        </select>
+        <div class="shop-view-switch" role="group" aria-label="Вид каталога">
+          ${[["grid", "Плитка"], ["list", "Список"]].map(([value, label]) => `
+            <button class="chip${state.shopsCatalogView === value ? " is-active" : ""}" type="button" data-shop-view="${value}"
+              aria-pressed="${state.shopsCatalogView === value}">${label}</button>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  function renderShopSubcategories(subcategories, products, active) {
+    const items = [{ id: "all", label: "Все подразделы", count: products.length }, ...subcategories.map((item) => ({
+      ...item, count: products.filter((product) => product.subcategory === item.id).length
+    }))];
+    return `
+      <select class="shop-subcat-select" aria-label="Подраздел экипировки и запчастей" data-shop-subcat-select>
+        ${items.map(({ id, label, count }) => `
+          <option value="${esc(id)}" ${id === active ? "selected" : ""}>${esc(label)} (${count})</option>`).join("")}
+      </select>
+      <div class="subcat-chips-row shop-subcat-chips" role="group" aria-label="Подразделы категории">
+        ${items.map(({ id, label, count }) => `
+          <button class="subcat-chip${id === active ? " is-active" : ""}" type="button" data-shop-subcat="${esc(id)}" aria-pressed="${id === active}">
+            ${esc(label)} <span class="subcat-chip-count">(${count})</span>
+          </button>`).join("")}
+      </div>`;
+  }
+
+  function setShopSubcategory(value) {
+    Object.assign(state.shopsFilter, { subcategory: value || "all", brand: "", size: "", variantIdx: 0, galleryIdx: 0 });
+    state.shopVisibleCounts.clear();
+    state.openShopAlertKey = null;
+    renderActiveView();
+  }
+
+  function renderShopCatalogCard(product, size) {
+    const variants = size ? product.variants.filter((variant) => variant.label === size) : product.variants;
+    const offers = variants.flatMap((variant) => variant.offers);
+    const price = getProductMinInStock(product, size);
+    const unclear = offers.some((offer) => offer.inStock == null || (offer.inStock && !Number.isFinite(offer.price)));
+    const sellers = [...new Set(offers.map((offer) => offer.store).filter(Boolean))];
+    const isFav = state.favorites.shops.includes(product.id);
+    const inWishlist = state.wishlist.some((entry) => entry.productId === product.id);
+    const discount = offers.some((offer) => offer.inStock && offer.oldPrice > offer.price);
+    const id = esc(product.id);
+    const variant = variants[0];
+    const variantIndex = Math.max(0, product.variants.indexOf(variant));
+    const favLabel = isFav ? "Убрать из избранного" : "В избранное";
+    const wishLabel = inWishlist ? "Настроить уведомление" : "В желаемое";
+    return `
+      <article class="shop-item-card" data-shop-card="${id}" data-variant-idx="${variantIndex}" data-price="${price ?? ""}">
+        <div class="shop-photo-frame">${renderProductPhotoHtml(product, 0, "side")}</div>
+        <div class="shop-card-name">
+          <span>${esc(getSubcategoryLabel(product.category, product.subcategory) || product.brand)}</span>
+          <h3>${esc(product.name)}</h3>
+          ${product.reviewsCount ? renderStars(product.rating, product.reviewsCount) : ""}
+        </div>
+        <div class="shop-card-price">
+          <strong class="price-num">${price === null ? unclear ? "Уточнить у продавца" : "Нет в наличии" : `от ${formatPrice(price)}`}</strong>
+          ${discount ? '<span class="shop-card-discount">Скидка</span>' : ""}
+        </div>
+        <span class="shop-card-store">${sellers.length === 1 ? esc(sellers[0]) : sellers.length ? `Магазинов: ${sellers.length}` : ""}</span>
+        <div class="shop-card-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-select-product="${id}" data-variant-idx="${variantIndex}">Смотреть цены</button>
+          <div class="shop-card-shortcuts">
+            <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" data-fav-shop="${id}" aria-pressed="${isFav}" aria-label="${favLabel}" title="${favLabel}">${iconHeart(isFav)}</button>
+            <button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" type="button" data-open-alert-menu="card:${id}" data-alert-product="${id}" data-alert-variant="${esc(variant?.label || "")}" data-alert-best="${price ?? ""}" aria-label="${wishLabel}" title="${wishLabel}">${iconBell()}</button>
+          </div>
+        </div>
+      </article>`;
+  }
+
   function renderShopsView() {
     const categories = [{ id: "all", label: "Все категории" }, ...(DATA.shopCategories || [])];
     const activeCat = state.shopsFilter.category;
@@ -5297,9 +5464,16 @@
       return true;
     });
 
-    const filteredProducts = categoryProducts.filter((p) => {
-      if (subcats.length > 0 && activeSubcat !== "all" && p.subcategory !== activeSubcat) return false;
-      return true;
+    const filter = state.shopsFilter;
+    const subcategoryProducts = categoryProducts.filter((product) => activeSubcat === "all" || product.subcategory === activeSubcat);
+    const filteredProducts = subcategoryProducts.filter((product) => {
+      if (filter.brand && product.brand !== filter.brand) return false;
+      if (filter.size && !product.variants.some((variant) => variant.label === filter.size)) return false;
+      if (filter.maxPrice) {
+        const price = getProductMinInStock(product, filter.size);
+        if (price === null || price > Number(filter.maxPrice)) return false;
+      }
+      return matchesQuery([product.name, product.brand, product.categoryLabel, getSubcategoryLabel(product.category, product.subcategory)], filter.query);
     });
 
     const activeProduct = state.shopsSelectedId
@@ -5426,7 +5600,7 @@
               </div>
 
               <div>
-                <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Выберите размер / версию</div>
+                <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Размеры и версии у продавцов</div>
                 <div class="chips-row" style="margin-bottom:0;">
                   ${activeProduct.variants
                     .map(
@@ -5514,6 +5688,8 @@
             </table>
           </div>
 
+          ${renderShopProductDetails(activeProduct)}
+
           <div class="modal-section">
             <h3>Отзывы покупателей (${activeProduct.reviews.length})</h3>
             ${
@@ -5575,71 +5751,39 @@
       `;
     }
 
+    const listMode = state.shopsCatalogView === "list";
     const catSectionsHtml = (DATA.shopCategories || [])
-      .map((cat) => {
-        const items = filteredProducts.filter((p) => p.category === cat.id);
-        if (items.length === 0) return "";
-        const limit = state.shopVisibleCounts.get(`${cat.id}:${activeSubcat}`) || SHOP_PAGE_SIZE;
+      .map((category) => {
+        let items = filteredProducts.filter((product) => product.category === category.id);
+        if (!items.length) return "";
+        if (filter.sort !== "default") {
+          items = items.map((product) => ({ product, price: getProductMinInStock(product, filter.size) }))
+            .sort((a, b) => {
+              if (a.price === null) return b.price === null ? 0 : 1;
+              if (b.price === null) return -1;
+              return filter.sort === "price-asc" ? a.price - b.price : b.price - a.price;
+            }).map(({ product }) => product);
+        }
+        const limit = state.shopVisibleCounts.get(`${category.id}:${activeSubcat}`) || SHOP_PAGE_SIZE;
         return `
-          <section class="shop-cat-section" data-shop-section="${esc(cat.id)}">
+          <section class="shop-cat-section" data-shop-section="${esc(category.id)}">
             <div class="shop-cat-head">
-              <h2>${esc(cat.label)}</h2>
-              <span class="pill pill-neutral mono">${items.length}</span>
+              <h2>${esc(category.label)}</h2>
+              <span>Товаров: ${items.length}</span>
             </div>
-            <div class="shop-cat-grid">
-              ${items.slice(0, limit)
-                .map((p) => {
-                  const minPrice = getProductMinInStock(p);
-                  const offers = p.variants.flatMap((variant) => variant.offers);
-                  const hasUnclearPrice = offers.some((offer) => offer.inStock == null || (offer.inStock && !Number.isFinite(offer.price)));
-                  const sellers = [...new Set(offers.map((offer) => offer.store))];
-                  const isFav = state.favorites.shops.includes(p.id);
-                  const inWishlist = state.wishlist.some((w) => w.productId === p.id);
-                  const firstVariantLabel = p.variants[0] ? p.variants[0].label : "";
-                  const cardAlertKey = `card:${p.id}`;
-                  const hasDiscount = p.variants.some((v) => v.offers.some((o) => o.inStock && o.oldPrice && o.oldPrice > o.price));
-                  return `
-                  <article class="shop-item-card" data-select-product="${esc(p.id)}" role="button" tabindex="0">
-                    <div class="shop-photo-frame">
-                      ${renderProductPhotoHtml(p, 0, "side")}
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                      <span style="font-size:11px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">${esc(p.brand)}</span>
-                      ${p.reviewsCount ? renderStars(p.rating, p.reviewsCount) : ""}
-                    </div>
-                    <div style="font-weight:800; font-size:14.5px; line-height:1.3;">${esc(p.name)}</div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto;">
-                      <span class="price-num" style="font-size:15px; font-weight:800; color:${minPrice ? "var(--ok)" : "var(--text-secondary)"};">
-                        ${minPrice ? `от ${formatPrice(minPrice)}` : hasUnclearPrice ? "Уточнить у продавца" : "Нет в наличии"}
-                      </span>
-                      ${hasDiscount ? `<span class="pill pill-ok mono">Скидка</span>` : `<span class="pill pill-neutral mono">${sellers.length === 1 ? esc(sellers[0]) : p.variants.length + " вар."}</span>`}
-                    </div>
-                    <div class="product-pick-actions">
-                      <button class="fav-btn ${isFav ? "is-fav" : ""}" style="height:28px; padding:0 8px; font-size:11px;" type="button" data-fav-shop="${esc(p.id)}">
-                        ${isFav ? "★ Избранное" : "☆ Избранное"}
-                      </button>
-                      <div class="shop-alert-wrap" style="margin-left:auto;">
-                        <button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" style="height:28px; padding:0 8px; font-size:11px;" type="button" data-open-alert-menu="${esc(cardAlertKey)}" data-alert-product="${esc(p.id)}" data-alert-variant="${esc(firstVariantLabel)}" data-alert-best="${minPrice || ""}">
-                          ${iconBell()}
-                          <span>${inWishlist ? "В желаемом ✓" : "В желаемое"}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                `;
-                })
-                .join("")}
+            ${listMode ? '<div class="shop-list-head" aria-hidden="true"><span></span><span>Товар</span><span>Цена</span><span>Магазин</span><span>Действия</span></div>' : ""}
+            <div class="${listMode ? "shop-cat-list" : "shop-cat-grid"}">
+              ${items.slice(0, limit).map((product) => renderShopCatalogCard(product, filter.size)).join("")}
             </div>
-            ${items.length > limit ? `<button class="btn btn-sm shop-more-btn" type="button" data-shop-show-more="${esc(cat.id)}">Показать ещё ${Math.min(SHOP_PAGE_SIZE, items.length - limit)}</button>` : ""}
-          </section>
-        `;
+            ${items.length > limit ? `<button class="btn btn-sm shop-more-btn" type="button" data-shop-show-more="${esc(category.id)}">Показать ещё ${Math.min(SHOP_PAGE_SIZE, items.length - limit)}</button>` : ""}
+          </section>`;
       })
       .join("");
 
     return `
       <div class="section-head">
         <div>
-          <h1>Мотомагазины — сравнение цен</h1>
+          <h1>Мотомагазины</h1>
           <p class="section-sub">${shopMonitor
             ? `Автопроверка ${shopMonitorDate.format(new Date(shopMonitor.checkedAt))} МСК · Из ${shopMonitor.total} проверенных предложений цены подтверждены у ${shopMonitor.prices}, наличие у ${shopMonitor.stocks}`
             : verifiedCatalog ? `Цены и наличие сверены с витринами магазинов ${new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeZone: "UTC" }).format(new Date(verifiedCatalog.checkedOn + "T00:00:00Z"))}` : "Сравнение цен по размерам, список желаемого и отзывы покупателей."}</p>
@@ -5650,61 +5794,22 @@
         </div>
       </div>
 
-      ${
-        state.shopsMode === "wishlist"
-          ? renderShopsWishlistSubView()
-          : `
-      <div class="chips-row">
-        ${categories
-          .map(
-            (c) => `
-          <button class="chip ${state.shopsFilter.category === c.id ? "is-active" : ""}" type="button" data-shop-cat="${esc(c.id)}">
-            ${esc(c.label)}
-          </button>
-        `
-          )
-          .join("")}
-      </div>
-
-      ${
-        subcats.length > 0 && !activeProduct
-          ? `
-      <div class="subcat-chips-row" role="tablist" aria-label="Подразделы категории">
-        <button class="subcat-chip ${activeSubcat === "all" ? "is-active" : ""}" type="button" data-shop-subcat="all">
-          Все<span class="subcat-chip-count">(${categoryProducts.length})</span>
-        </button>
-        ${subcats
-          .map((sc) => {
-            const cnt = categoryProducts.filter((p) => p.subcategory === sc.id).length;
-            return `
-          <button class="subcat-chip ${activeSubcat === sc.id ? "is-active" : ""}" type="button" data-shop-subcat="${esc(sc.id)}">
-            ${esc(sc.label)}${cnt > 0 ? `<span class="subcat-chip-count">(${cnt})</span>` : ""}
-          </button>
-        `;
-          })
-          .join("")}
-      </div>
-      `
-          : ""
-      }
-
-      ${
-        activeProduct
-          ? detailHtml
-          : filteredProducts.length === 0
-          ? activeSubcat !== "all" && subcats.length > 0
-            ? `
-            <div class="empty-state">
-              <h3>В подразделе пока нет позиций в наличии</h3>
-              <p>Подберите товар в соседнем подразделе или откройте всю категорию «${esc((DATA.shopCategories.find((c) => c.id === activeCat) || {}).label || "")}».</p>
-              <button class="btn btn-primary" type="button" data-shop-subcat="all">Показать всю категорию</button>
-            </div>
-            `
-            : renderEmptyState("Товары не найдены", "Сбросьте категорию, чтобы увидеть каталог магазинов.")
-          : `<div class="shop-category-blocks">${catSectionsHtml}</div>`
-      }
-      `
-      }
+      ${state.shopsMode === "wishlist" ? renderShopsWishlistSubView() : activeProduct ? detailHtml : `
+        <div class="shop-catalog-layout">
+          <button class="btn shop-mobile-filters" type="button" data-shop-toggle-filters
+            aria-expanded="${state.shopsFiltersOpen}" aria-controls="shop-catalog-sidebar">Категории и фильтры</button>
+          ${renderShopCatalogSidebar(categories, subcategoryProducts)}
+          <div class="shop-catalog-main">
+            ${renderShopCatalogToolbar()}
+            ${subcats.length ? renderShopSubcategories(subcats, categoryProducts, activeSubcat) : ""}
+            ${catSectionsHtml ? `<div class="shop-category-blocks">${catSectionsHtml}</div>` : `
+              <div class="empty-state">
+                <h3>Товары не найдены</h3>
+                <p>Попробуй изменить поиск или выбрать другую категорию.</p>
+                <button class="btn btn-primary" type="button" data-shop-reset>Сбросить фильтры</button>
+              </div>`}
+          </div>
+        </div>`}
     `;
   }
 
@@ -8502,10 +8607,43 @@
       return;
     }
 
+    const shopViewBtn = e.target.closest("[data-shop-view]");
+    if (shopViewBtn) {
+      state.shopsCatalogView = shopViewBtn.dataset.shopView === "list" ? "list" : "grid";
+      try {
+        localStorage.setItem("enduro.shops.catalogView", state.shopsCatalogView);
+      } catch {
+        // The current view still works if storage is unavailable.
+      }
+      renderActiveView();
+      viewRoot.querySelector('[data-shop-view][aria-pressed="true"]')?.focus({ preventScroll: true });
+      return;
+    }
+
+    const filterToggle = e.target.closest("[data-shop-toggle-filters]");
+    if (filterToggle) {
+      state.shopsFiltersOpen = !state.shopsFiltersOpen;
+      filterToggle.setAttribute("aria-expanded", String(state.shopsFiltersOpen));
+      viewRoot.querySelector(".shop-catalog-sidebar")?.classList.toggle("is-open", state.shopsFiltersOpen);
+      return;
+    }
+
+    if (e.target.closest("[data-shop-reset]")) {
+      Object.assign(state.shopsFilter, { brand: "", size: "", maxPrice: "", query: "", subcategory: "all" });
+      state.shopVisibleCounts.clear();
+      renderActiveView();
+      viewRoot.querySelector("[data-shop-search-form] input")?.focus({ preventScroll: true });
+      return;
+    }
+
     const shopCatBtn = e.target.closest("[data-shop-cat]");
     if (shopCatBtn) {
       state.shopsFilter.category = shopCatBtn.dataset.shopCat;
       state.shopsFilter.subcategory = shopCatBtn.dataset.shopSubcatJump || "all";
+      state.shopsFilter.brand = "";
+      state.shopsFilter.size = "";
+      state.shopsFiltersOpen = false;
+      state.shopVisibleCounts.clear();
       state.shopsFilter.variantIdx = 0;
       state.shopsFilter.galleryIdx = 0;
       state.openShopAlertKey = null;
@@ -8531,20 +8669,17 @@
 
     const shopSubcatBtn = e.target.closest("[data-shop-subcat]");
     if (shopSubcatBtn) {
-      state.shopsFilter.subcategory = shopSubcatBtn.dataset.shopSubcat || "all";
-      state.shopsFilter.variantIdx = 0;
-      state.shopsFilter.galleryIdx = 0;
-      state.openShopAlertKey = null;
-      renderActiveView();
+      setShopSubcategory(shopSubcatBtn.dataset.shopSubcat);
+      viewRoot.querySelector('[data-shop-subcat][aria-pressed="true"]')?.focus({ preventScroll: true });
       return;
     }
 
-    const selectProductBtn = e.target.closest("[data-select-product]");
+    const selectProductBtn = e.target.closest("[data-select-product], [data-shop-card]");
     if (selectProductBtn) {
-      const targetId = selectProductBtn.dataset.selectProduct;
+      const targetId = selectProductBtn.dataset.selectProduct || selectProductBtn.dataset.shopCard;
       state.shopsSelectedId = targetId;
       state.shopsFilter.productId = targetId;
-      state.shopsFilter.variantIdx = 0;
+      state.shopsFilter.variantIdx = Math.max(0, Number(selectProductBtn.dataset.variantIdx) || 0);
       state.shopsFilter.galleryIdx = 0;
       state.openShopAlertKey = null;
       navigateTo(`#/shops/item/${encodeURIComponent(targetId)}`);
@@ -8701,6 +8836,19 @@
 
   // viewRoot change events (filters, wishlist mode, profile file uploads, profile bulk checkboxes)
   viewRoot.addEventListener("change", (e) => {
+    if (e.target.matches("[data-shop-subcat-select]")) {
+      setShopSubcategory(e.target.value);
+      viewRoot.querySelector("[data-shop-subcat-select]")?.focus({ preventScroll: true });
+      return;
+    }
+    if (e.target.matches("[data-shop-sort]")) {
+      state.shopsFilter.sort = e.target.value;
+      state.shopVisibleCounts.clear();
+      renderActiveView();
+      viewRoot.querySelector("[data-shop-sort]")?.focus({ preventScroll: true });
+      return;
+    }
+
     const profToggleAll = e.target.closest("[data-bulk-toggle-all='profile']");
     if (profToggleAll) {
       const visible = getProfileLikedVisibleKeys();
@@ -8783,6 +8931,21 @@
 
   // viewRoot submit events (News comment, Wishlist save, Shop review, Event review, Forum post, Forum reply)
   viewRoot.addEventListener("submit", (e) => {
+    if (e.target.matches("[data-shop-search-form], [data-shop-filter-form]")) {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      if (form.has("query")) {
+        state.shopsFilter.query = form.get("query").trim();
+      } else {
+        for (const name of ["brand", "size", "maxPrice"]) state.shopsFilter[name] = form.get(name);
+        state.shopsFiltersOpen = false;
+      }
+      state.shopVisibleCounts.clear();
+      renderActiveView();
+      viewRoot.querySelector("[data-shop-search-form] input")?.focus({ preventScroll: true });
+      return;
+    }
+
     if (e.target.classList.contains("news-comment-form")) {
       e.preventDefault();
       if (!requireAuth("Войдите, чтобы оставлять комментарии к новостям.")) return;

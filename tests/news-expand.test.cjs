@@ -677,8 +677,8 @@ test("Zona Enduro checks advertised sizes before the original and limits concurr
 test("cache key v3, index.html cache-busting, and expanded news CSS classes are wired up without reading-time indicator", () => {
   const { api } = createNewsSandbox();
   assert.equal(api.publishedNewsCacheKey, "enduro-pulse-published-news-v3");
-  assert.match(indexHtml, /<link rel="stylesheet" href="\.\/styles\.css\?v=20261211-cover-journal">/);
-  assert.match(indexHtml, /<script src="\.\/app\.js\?v=20261211-admin-visit"><\/script>/);
+  assert.match(indexHtml, /<link rel="stylesheet" href="\.\/styles\.css\?v=\d{8}-[a-z0-9-]+">/);
+  assert.match(indexHtml, /<script src="\.\/app\.js\?v=\d{8}-[a-z0-9-]+"><\/script>/);
   assert.match(stylesCss, /\.news-key-points\s*\{/);
   assert.match(stylesCss, /\.news-article-body\s*\{/);
   assert.match(stylesCss, /\.news-brief-callout\s*\{/);

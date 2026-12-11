@@ -9,6 +9,78 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "boots",
       "svgKind": "boots",
+      "details": {
+        "description": "Мотокроссовые боты для юных райдеров. Система ATP ограничивает переразгибание, сохраняя подвижность стопы, а верхние застёжки позволяют подогнать боты под наколенники.",
+        "specifications": [
+          {
+            "label": "Защита",
+            "value": "Щиток голени из полиуретана, усиленный носок и пятка"
+          },
+          {
+            "label": "Застёжки",
+            "value": "4 сменные пряжки и верхняя липучка"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 13634:2017"
+          },
+          {
+            "label": "Производство",
+            "value": "Италия"
+          }
+        ],
+        "sourceUrl": "https://gaerne.com/gxj-black-blue/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US"
+          ],
+          "rows": [
+            [
+              "33",
+              "1"
+            ],
+            [
+              "34",
+              "2"
+            ],
+            [
+              "35",
+              "2,5"
+            ],
+            [
+              "36",
+              "3"
+            ],
+            [
+              "37",
+              "4"
+            ],
+            [
+              "38",
+              "5"
+            ],
+            [
+              "39",
+              "5,5"
+            ],
+            [
+              "39,5",
+              "6"
+            ],
+            [
+              "40",
+              "6,5"
+            ],
+            [
+              "41",
+              "7"
+            ]
+          ],
+          "sourceUrl": "https://gaerne.com/gxj-black-blue/",
+          "note": "Соответствие размеров по данным Gaerne. Наличие смотри в предложениях магазинов."
+        }
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -43,6 +115,54 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "protection",
       "svgKind": "equip",
+      "details": {
+        "description": "Шарнирные наколенники защищают колено и голень. Тонкий щиток помещается под голенищем мотобота, а отверстия в корпусе пропускают воздух.",
+        "specifications": [
+          {
+            "label": "Конструкция",
+            "value": "Жёсткая оболочка с двухосевым шарниром"
+          },
+          {
+            "label": "Внутренний слой",
+            "value": "Вентилируемая пена 3DF"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 1621-1, уровень 1"
+          },
+          {
+            "label": "Вес пары",
+            "value": "От 850 г"
+          }
+        ],
+        "sourceUrl": "https://us.leatt.com/products/knee-shin-guard-dual-axis",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "XXL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://www.revzilla.com/assets/0007/4275/Knee_and_Shin_Guard_Dual_Axis_Manual.pdf#page=11",
+          "note": "Измеряй обхват ноги стоя, на 13 см выше и ниже колена."
+        }
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -80,6 +200,54 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "protection",
       "svgKind": "equip",
+      "details": {
+        "description": "Защита колена и голени с зубчатым шарниром, который повторяет движение колена. Прорезиненная вставка со стороны мотоцикла улучшает сцепление, а узкий щиток помещается в мотобот.",
+        "specifications": [
+          {
+            "label": "Конструкция",
+            "value": "Жёсткая оболочка и зубчатый шарнир"
+          },
+          {
+            "label": "Вентиляция",
+            "value": "Отверстия в корпусе"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 1621-1, уровень 1"
+          },
+          {
+            "label": "Вес пары",
+            "value": "740 г"
+          }
+        ],
+        "sourceUrl": "https://us.leatt.com/products/knee-shin-guard-dual-axis-pro",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "XXL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://www.revzilla.com/assets/0007/4273/Knee_and_Shin_Guard_Dual_Axis_Pro_MI_Tag_V7.pdf#page=1",
+          "note": "Измеряй обхват ноги стоя, на 13 см выше и ниже колена."
+        }
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -224,6 +392,24 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "helmets",
       "svgKind": "helmets",
+      "details": {
+        "description": "Шлем для мотокросса и эндуро с композитной оболочкой, регулируемой вентиляцией и съёмными внутренними вставками.",
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Композит"
+          },
+          {
+            "label": "Вес по данным магазина",
+            "value": "Около 1 кг"
+          },
+          {
+            "label": "Размер предложения",
+            "value": "S, обхват головы 55–56 см"
+          }
+        ],
+        "sourceUrl": "https://daysen.ru/catalog/ekipirovka/shlemy/faseed/motoshlem_faseed_fs_610_fiber_dfzs_white_blue_s_55_56/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -284,6 +470,54 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "gloves",
       "svgKind": "equip",
+      "details": {
+        "description": "Лёгкие мотокроссовые перчатки с эластичным верхом и тонкой ладонью из Clarino. Большой и указательный пальцы подходят для работы с сенсорным экраном.",
+        "specifications": [
+          {
+            "label": "Ладонь",
+            "value": "Однослойный Clarino"
+          },
+          {
+            "label": "Манжета",
+            "value": "Airprene с регулируемой липучкой"
+          },
+          {
+            "label": "Артикул расцветки",
+            "value": "2210014-801"
+          }
+        ],
+        "sourceUrl": "https://jsaccessories.co.uk/product/seven-annex-7-dot-mx-gloves-flo-orange-59948",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Длина по таблице, дюймы"
+          ],
+          "rows": [
+            [
+              "S",
+              "7 ⅛"
+            ],
+            [
+              "M",
+              "7 ½"
+            ],
+            [
+              "L",
+              "7 ⅞"
+            ],
+            [
+              "XL",
+              "8 ⅛"
+            ],
+            [
+              "2XL",
+              "8 ½"
+            ]
+          ],
+          "sourceUrl": "https://em-moto.com/en/motocross-gloves-seven-mx-annex-7-dot-black.html",
+          "note": "Таблица для взрослых перчаток Seven Annex 7 Dot от магазина EM MOTO."
+        }
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -319,6 +553,70 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "gloves",
       "svgKind": "equip",
+      "details": {
+        "description": "Кроссовые перчатки STARKS с тонкой ладонью, силиконовыми вставками для хвата и сеткой между пальцами.",
+        "specifications": [
+          {
+            "label": "Ладонь",
+            "value": "Искусственная замша Clarino"
+          },
+          {
+            "label": "Вентиляция",
+            "value": "Сетка Coolmax"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Липучка"
+          }
+        ],
+        "sourceUrl": "https://starks-wear.ru/catalog/ef56_perchatki_dlya_krossa_phoenix_air_hi_viz_chernyy/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Длина ладони, см",
+            "Обхват ладони, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "17–18",
+              "18–19"
+            ],
+            [
+              "S",
+              "18–19",
+              "18,5–20,5"
+            ],
+            [
+              "M",
+              "19–20",
+              "19,5–21,5"
+            ],
+            [
+              "L",
+              "20–21",
+              "20,5–22,5"
+            ],
+            [
+              "XL",
+              "21–22",
+              "21,5–23,5"
+            ],
+            [
+              "XXL",
+              "22–23",
+              "22,5–24,5"
+            ],
+            [
+              "XXXL",
+              "23–24",
+              "23,5–25,5"
+            ]
+          ],
+          "sourceUrl": "https://moto-bazar61.ru/catalog/perchatki_starks/perchatki_starks_ef56_phoenix_air_arrow_blk_wh_lc0296_m/",
+          "note": "Это ориентиры для мотоперчаток STARKS. Обхват ладони измеряют рядом с большим пальцем."
+        }
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -438,6 +736,78 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "boots",
       "svgKind": "boots",
+      "details": {
+        "description": "Эндуро-боты Gaerne с двухступенчатым шарниром голеностопа и рельефной подошвой для бездорожья.",
+        "specifications": [
+          {
+            "label": "Шарнир",
+            "value": "Dual Stage Pivot System"
+          },
+          {
+            "label": "Застёжки",
+            "value": "4 сменные пряжки и верхняя липучка"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 13634:2017"
+          },
+          {
+            "label": "Производство",
+            "value": "Италия"
+          }
+        ],
+        "sourceUrl": "https://gaerne.com/sg12-enduro-black/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US"
+          ],
+          "rows": [
+            [
+              "41",
+              "7"
+            ],
+            [
+              "42",
+              "8"
+            ],
+            [
+              "43",
+              "9"
+            ],
+            [
+              "44",
+              "9,5"
+            ],
+            [
+              "44,5",
+              "10"
+            ],
+            [
+              "45",
+              "10,5"
+            ],
+            [
+              "46",
+              "11"
+            ],
+            [
+              "47",
+              "12"
+            ],
+            [
+              "48",
+              "13"
+            ],
+            [
+              "49",
+              "14"
+            ]
+          ],
+          "sourceUrl": "https://gaerne.com/sg12-enduro-black/",
+          "note": "Соответствие размеров по данным Gaerne. Наличие смотри в предложениях магазинов."
+        }
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -475,6 +845,24 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "hydration",
       "svgKind": "equip",
+      "details": {
+        "description": "Рюкзак для эндуро с питьевой системой. Шланг можно вывести поверх плеча или под рукой, а грудная подвеска удерживает рюкзак на спине.",
+        "specifications": [
+          {
+            "label": "Резервуар",
+            "value": "1,5 л"
+          },
+          {
+            "label": "Отделение для вещей",
+            "value": "10 л"
+          },
+          {
+            "label": "Спинка",
+            "value": "Вентиляция AirLine"
+          }
+        ],
+        "sourceUrl": "https://us.leatt.com/products/hydration-moto-lite-1-5-sale-my26?variant=44600676745263"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -507,6 +895,54 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "protection",
       "svgKind": "equip",
+      "details": {
+        "description": "Шарнирные наколенники защищают колено и голень. Тонкий щиток помещается под голенищем мотобота, а отверстия в корпусе пропускают воздух.",
+        "specifications": [
+          {
+            "label": "Конструкция",
+            "value": "Жёсткая оболочка с двухосевым шарниром"
+          },
+          {
+            "label": "Внутренний слой",
+            "value": "Вентилируемая пена 3DF"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 1621-1, уровень 1"
+          },
+          {
+            "label": "Вес пары",
+            "value": "От 850 г"
+          }
+        ],
+        "sourceUrl": "https://us.leatt.com/products/knee-shin-guard-dual-axis",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "XXL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://www.revzilla.com/assets/0007/4275/Knee_and_Shin_Guard_Dual_Axis_Manual.pdf#page=11",
+          "note": "Измеряй обхват ноги стоя, на 13 см выше и ниже колена."
+        }
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -541,6 +977,16 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "boots",
       "svgKind": "boots",
+      "details": {
+        "description": "Gaerne Мотоботы SG-12 Кроссовые мотоботы Gaerne SG-12 задали новую планку качества в мире мотокросса. Эта модель предоставляет совершенную защиту и позволяет преодолевать трассы любой…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Мужские"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/gaerne_motoboty_sg_12_black_yellow_grey/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -576,6 +1022,16 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "boots",
       "svgKind": "boots",
+      "details": {
+        "description": "Gaerne Мотоботы G-Adventure Aquatech Очень легкие и прочные, мотоботы G-ADVENTURE станут прекрасным приобретением для любого приключения на бездорожье. Мембрана Gaerne DRYTECH позволяет ноге оставаться…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Мужские"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/gaerne_motoboty_g_adventure_aquatech_black/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -611,6 +1067,24 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "gloves",
       "svgKind": "equip",
+      "details": {
+        "description": "Перчатки для эндуро и мотокросса KTM KINI Red Bull Размер (M/9) Легкие внедорожные перчатки Силиконовый принт для лучшего сцепления Слегка изогнутые пальцы Ластовицы из…",
+        "specifications": [
+          {
+            "label": "Группа",
+            "value": "Экипировка"
+          },
+          {
+            "label": "Категория",
+            "value": "Экипировка"
+          },
+          {
+            "label": "Тип товара",
+            "value": "Перчатки"
+          }
+        ],
+        "sourceUrl": "https://mxbike.ru/product/perchatki-dlya-enduro-i-motokrossa-ktm-kini-red-bull-m9-id140719"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -864,6 +1338,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "goggles",
       "svgKind": "equip",
+      "details": {
+        "description": "Очки GASGAS Velocity 6.5 Goggles, Black OS (3GG250014100): защита и чёткость взгляда на любой трассе Когда пыль взлетает столбом, а скорость стирает границы, ваши…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoochki_i_linzy/ochki_dlya_motosporta/ochki_gasgas_velocity_4_5_goggles_black_os/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -896,6 +1374,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "goggles",
       "svgKind": "equip",
+      "details": {
+        "description": "Очки Strata 2 в магазине RIDE100MX — яркий пример того, что «бюджетно» вовсе не значит «проще». Это следующее поколение модели, которое ломает стереотипы: при…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoochki_i_linzy/ochki_dlya_motosporta/ochki_100_strata_2_black_grey_clear_lens/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -6714,6 +7196,16 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "goggle_parts",
       "svgKind": "equip",
+      "details": {
+        "description": "Leatt Линза Iriz/Purple 78% Специально разработанные зеркальные линзы изготовлены из 2,7-мм пуленепробиваемого материала с покрытием против царапин и запотевания. Доступны в разных цветах с…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Унисекс"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/maski/leatt_linza_iriz_purple_78/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -6745,6 +7237,20 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "hydration",
       "svgKind": "equip",
+      "details": {
+        "description": "Acerbis Рюкзак с гидропаком Acqua Logo Acerbis ACQUA LOGO — это лёгкий и продуманный рюкзак с гидропаком, объёмом 5 литров, созданный специально для внедорожных…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Унисекс"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_ryukzak_s_gidropakom_acqua_logo_black_white_5_2_l/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -6779,6 +7285,20 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "protection",
       "svgKind": "equip",
+      "details": {
+        "description": "Leatt Наколенники 3DF 5.0 Evo Knee Guard 2025 Наколенники 3DF 5.0 Knee Guard EVO обеспечивает максимальную защиту колена. Изготовленный по технологии Deflextion, наколенник отличается…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Женские, Мужские"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_nakolenniki_3df_5_0_evo_knee_guard_v26_black/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -6813,6 +7333,28 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "gloves",
       "svgKind": "equip",
+      "details": {
+        "description": "Acerbis Перчатки текстильные MX-WP Homologated Blue/Blue СЕРТИФИЦИРОВАННЫЕ ПЕРЧАТКИ EN 13594:2015 Перчатка с экстремальным предварительным изгибом и удобной посадкой без швов на кончиках пальцев Регулировка…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Мужские"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          },
+          {
+            "label": "Состав",
+            "value": "57% Полиэстер, 40% Полиуретан, 3% Нейлон"
+          },
+          {
+            "label": "Сезон",
+            "value": "Демисезон"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_perchatki_tekstilnye_mx_wp_homologated_blue_blue/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -6848,6 +7390,20 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "protection",
       "svgKind": "equip",
+      "details": {
+        "description": "Acerbis Черепаха Galaxy White/Black Особенности: Отлитая в инновационную конструкцию с текстурой гнезда для увеличения вентиляции и защиты при одновременном снижении веса Пластиковые пластины, которые…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Мужские"
+          },
+          {
+            "label": "Материал",
+            "value": "Пластик, Пена"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_cherepakha_galaxy_white_black/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -6882,6 +7438,20 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "socks",
       "svgKind": "equip",
+      "details": {
+        "description": "Acerbis Носки SPORT Black - Короткие технические носки -носок и холмик контрастного цвета -разработаны с использованием полиамида Skinlife, который гарантирует естественный баланс кожи на…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Унисекс"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_noski_sport_black/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -6913,6 +7483,20 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "protection",
       "svgKind": "equip",
+      "details": {
+        "description": "Oneal Защита шеи Tron Shocker Уникальный дизайн с использованием новой технологией O`Neal MOVEO Concept II с добавлением новой задней секции нижнего бокового профиля лучшей…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Женские, Мужские"
+          },
+          {
+            "label": "Материал",
+            "value": "Термопластик"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/oneal_zashchita_shei_tron_shocker/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -6948,6 +7532,16 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "goggles",
       "svgKind": "equip",
+      "details": {
+        "description": "Leatt Маска Vizion 2.5s V25 Маска кросс Leatt Vizion 2.5s — это отличный выбор для любителей активного отдыха и спорта. Благодаря антизапотевающему покрытию и…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Женские, Мужские"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_maska_vizion_2_5s_small_royal_clear_90_vlt_v25/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -6980,6 +7574,16 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "boots",
       "svgKind": "boots",
+      "details": {
+        "description": "Leatt Мотоботы ADV HydraDri 7.5 2025 Мотоботинки ADV HydraDri 7.5 обеспечивают долговечность, безопасность и комфортную посадку для любых приключений. Благодаря водонепроницаемой и дышащей мембране…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Мужские"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_motoboty_adv_hydradri_7_5_short_boot_stealth/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -7014,6 +7618,28 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "gloves",
       "svgKind": "equip",
+      "details": {
+        "description": "Acerbis Перчатки текстильные MX-WP Homologated Orange/Grey СЕРТИФИЦИРОВАННЫЕ ПЕРЧАТКИ EN 13594:2015 Перчатка с экстремальным предварительным изгибом и удобной посадкой без швов на кончиках пальцев Регулировка…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Мужские"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          },
+          {
+            "label": "Состав",
+            "value": "57% Полиэстер, 40% Полиуретан, 3% Нейлон"
+          },
+          {
+            "label": "Сезон",
+            "value": "Демисезон"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_perchatki_tekstilnye_mx_wp_homologated_orange_grey/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -7049,6 +7675,20 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "hydration",
       "svgKind": "equip",
+      "details": {
+        "description": "Acerbis Рюкзак B-Logo Размеры 31 х 17 х 44 см. Объем 15 л. Вес 0,550 кг. Мягкий карман для планшета или ноутбука до 14…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Унисекс"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_ryukzak_b_logo_grey_15_l/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -7083,6 +7723,20 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "protection",
       "svgKind": "equip",
+      "details": {
+        "description": "Acerbis Защита поясницы Motobrand 2.0 Belt Black Представляем профессиональный и ультрасовременный защитный пояс, который обеспечит Вам высочайший комфорт в использовании. Гипоаллергенный эластичный пояс с…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Мужские"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/acerbis_zashchita_poyasnitsy_motobrand_2_0_kidney_belt_black/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -7150,6 +7804,16 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "goggles",
       "svgKind": "equip",
+      "details": {
+        "description": "Leatt Очки Velocity 5.5 Zebra Blue Blue 70% Да, очки Leatt пуленепробиваемы! Они защищают от ударов, имеют безупречную посадку и стильный внешний вид, что…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Женские, Мужские"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_ochki_velocity_5_5_zebra_blue_blue_70/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -7181,6 +7845,20 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "socks",
       "svgKind": "equip",
+      "details": {
+        "description": "Leatt Носки SunDown Наши высокие носки для мотокросса удобного кроя с использованием COOLMAX® — материала, который впитывает и отводит влагу наружу.Секции лодыжки, пятки и…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Мужские"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_noski_sundown/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -7211,6 +7889,20 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "jerseys",
       "svgKind": "equip",
+      "details": {
+        "description": "Leatt Джерси женская 4.5 Lite V26 Женская джерси Leatt 4.5 Lite создана с учетом особенностей женской фигуры, обеспечивая утонченный, но при этом комфортный и…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Женские"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_dzhersi_zhenskaya_4_5_lite_v26_coral_pink/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -8129,6 +8821,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "hydration",
       "svgKind": "equip",
+      "details": {
+        "description": "Прочный влагостойкий материал, большой внутренний карман и маленький съемный, магниты для фиксации трубки гидратора. Дышащий материал спинки, надежные и регулируемые лямки, прочное крепление. Цвет…",
+        "sourceUrl": "https://daysen.ru/catalog/ekipirovka/aksessuary_1/sumki/onlymygear/moto_ryukzak_myonlygear_s_gidratorom_belyy_3l/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -8356,6 +9052,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "pants",
       "svgKind": "equip",
+      "details": {
+        "description": "Почему стоит выбрать именно Мотоштаны Seven Rival Noise White Gray? Ниже представлен ряд особенностей, после которых у вас не будет других вариантов. Во-первых, они…",
+        "sourceUrl": "https://daysen.ru/catalog/ekipirovka/bryuki/enduro_shtany/seven_1/motoshtany_seven_rival_noise_white_gray/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -8583,6 +9283,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "goggles",
       "svgKind": "equip",
+      "details": {
+        "description": "Поставляются с темной линзой с двойным стеклом, прозрачная линза в комплекте, так же с двойным стеклом и нанесением покрытия Anti-fog, ризинка имеет силиконовые противоскользящие…",
+        "sourceUrl": "https://daysen.ru/catalog/ekipirovka/ochki/leatt/krossovye_motoochki_leatt_velocity_6_5_chyernyy/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -8650,6 +9354,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "gloves",
       "svgKind": "equip",
+      "details": {
+        "description": "Мотоперчатки Seven Rival Ascent Black маленькая, но неотъемлемая деталь в экипировке спортсмена. Мотоперчатки изготовлены из стрейчевого материала, благодаря чему и обеспечивается комфорт. Двухслойная ладонь…",
+        "sourceUrl": "https://daysen.ru/catalog/ekipirovka/perchatki/motokross_enduro/seven_5/motoperchatki_seven_rival_ascent_orange/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -8719,6 +9427,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "jerseys",
       "svgKind": "equip",
+      "details": {
+        "description": "Ключевое преимущество Мотоджерси детское Seven Rival Noise Sonic - адаптированная спортивная подгонка. В нем вы будете чувствовать только свободу, уверенность, защиту и никакого дискомфорта!…",
+        "sourceUrl": "https://daysen.ru/catalog/ekipirovka/dzhersi/detskie_dzhersi/seven_3/motodzhersi_detskoe_seven_rival_noise_sonic/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -8883,6 +9595,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "goggles",
       "svgKind": "equip",
+      "details": {
+        "description": "Кроссовые очки EF56 BASE сочетают в себе практичность, премиальный комфорт и доступность. Они имеют современный дизайн и обеспечивают отличную защиту и удобство при использовании.…",
+        "sourceUrl": "https://daysen.ru/catalog/ekipirovka/ochki/starks_13/krossovye_ochki_101_base_s_dvoynoy_linzoy/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -17607,6 +18323,24 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "gloves",
       "svgKind": "equip",
+      "details": {
+        "description": "Перчатки для эндуро и мотокросса KTM KINI Red Bull Размер (XL/10) Легкие внедорожные перчатки Силиконовый принт для лучшего сцепления Слегка изогнутые пальцы Ластовицы из…",
+        "specifications": [
+          {
+            "label": "Группа",
+            "value": "Экипировка"
+          },
+          {
+            "label": "Категория",
+            "value": "Экипировка"
+          },
+          {
+            "label": "Тип товара",
+            "value": "Перчатки"
+          }
+        ],
+        "sourceUrl": "https://mxbike.ru/product/perchatki-dlya-enduro-i-motokrossa-ktm-kini-red-bull-xl11-id140721"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -17741,6 +18475,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "jerseys",
       "svgKind": "equip",
+      "details": {
+        "description": "Перфорированные зоны вентиляции Сетчатые вставки Оптимальная посадка в положении верхом (спереди короткая, сзади длинная) Устойчивые к ультрафиолетовому излучению и выцветанию сублимационные принты Манжеты рукавов…",
+        "sourceUrl": "https://mxbike.ru/product/djersi-s-dlinnyim-rukavom-g-enduro-s-id41205"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -17908,6 +18646,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "hydration",
       "svgKind": "equip",
+      "details": {
+        "description": "Включает резервуар объемом 2 литра",
+        "sourceUrl": "https://mxbike.ru/product/ryukzak-ogio-s-gidropakom-na-2l-team-baja-ktm-id125587"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -21542,6 +22284,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "hydration",
       "svgKind": "equip",
+      "details": {
+        "description": "Рюкзак KAYO имеет множество внутренних отделений для удобной организации хранения. Общий объём рюкзака 20 литров. Выполнен из износостойкого водоотталкивающего материала. Имеет отделения для планшета…",
+        "sourceUrl": "https://www.rollingmoto.ru/product/ryukzak-kayo_47261/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -21644,6 +22390,16 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "goggles",
       "svgKind": "equip",
+      "details": {
+        "description": "Очки для мотокросса FLY RACING Zone Youth разработаны специально для юных райдеров и учитывают все особенности, предоставляя им полноценную защиту от широкого спектра внешних…",
+        "specifications": [
+          {
+            "label": "Тип",
+            "value": "Очки для мотокросса"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/ochki-dlya-motokrossa-detskie-fly-racing-zone-2021_96583/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -21743,6 +22499,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "goggle_parts",
       "svgKind": "equip",
+      "details": {
+        "description": "Линза для очков от самого известного, высокотехнологичного и передового производителя оптики для экстремальных видов спорта OAKLEY, который уже несколько десятилетий производит оптику не только…",
+        "sourceUrl": "https://www.rollingmoto.ru/product/linza-oakley-front-line-prizm-mx-zelenaya-iridium-odinarnaya-102-516-004_96487/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -21879,6 +22639,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "protection",
       "svgKind": "equip",
+      "details": {
+        "description": "Защита тела для мотокросса NM-664 обеспечивает высокий уровень безопасности при занятиях экстремальными видами спорта. Конструкция состоит из защиты груди, спины и плеч. Внешняя часть…",
+        "sourceUrl": "https://www.rollingmoto.ru/product/zashchita-tela-dlya-motokrossa-nm-664_61894/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -21945,6 +22709,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "jerseys",
       "svgKind": "equip",
+      "details": {
+        "description": "Детское джерси KAYO Evolution – незаменимый элемент экипировки юного райдера при занятиях мотокроссом и эндуро от легендарного бренда KAYO. Имеет эластичные манжеты и мягкий…",
+        "sourceUrl": "https://www.rollingmoto.ru/product/dzhersi-kayo-evolution-detskaya_100506/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -22080,6 +22848,10 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "rainwear",
       "svgKind": "equip",
+      "details": {
+        "description": "Дождевой комплект ACERBIS X-Thunder от итальянской компании ACERBIS эффективно защитит от непогоды как в процессе катания, так и во время обычных прогулок. Данная модель…",
+        "sourceUrl": "https://www.rollingmoto.ru/product/dozhdevik-razdelnyy-acerbis-x-thunder_41866/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -22510,6 +23282,16 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "gloves",
       "svgKind": "equip",
+      "details": {
+        "description": "Перчатки 100% Sling MX обеспечивают хорошую вентиляцию, отличную посадку и надёжное сцепление с грипсами руля. Обладают прочной износостойкой конструкцией с высокими показателями прочности на…",
+        "specifications": [
+          {
+            "label": "Тип",
+            "value": "Перчатки"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/perchatki-100-sling-mx-2021_41580/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -22744,6 +23526,16 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "boots",
       "svgKind": "boots",
+      "details": {
+        "description": "Мотоботы GAERNE Fastback Enduro обеспечивают надёжную защиту и высокий уровень комфорта даже во время длительных заездов. Верх мотобот искусно изготовлен из высококачественной натуральной кожи.…",
+        "specifications": [
+          {
+            "label": "Тип",
+            "value": "Мотоботы"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/motoboty-gaerne-fastback-enduro-_107634/"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
@@ -22778,6 +23570,16 @@ window.ENDURO_SHOP_CATALOG = {
       "categoryLabel": "Экипировка",
       "subcategory": "pants",
       "svgKind": "equip",
+      "details": {
+        "description": "Мотокроссовые брюки KAYO – идеальный выбор для всех, кто занимается внедорожным экстримом и хочет получить непревзойдённую защиту, комфорт, а также выглядеть стильно. Изготовлены их…",
+        "specifications": [
+          {
+            "label": "Тип",
+            "value": "Брюки для мотокросса"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/bryuki-dlya-motokrossa-kayo_98838/?oid=98911"
+      },
       "rating": 0,
       "reviewsCount": 0,
       "images": [
