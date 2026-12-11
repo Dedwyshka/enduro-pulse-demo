@@ -38,6 +38,7 @@
   --bg-elevated: #252525;
   --bg-hover: #303030;
   --glass-bar: rgba(16, 16, 16, 0.94);
+  --glass-profile: rgba(16, 16, 16, 0.74);
   --border-subtle: #414141;
   --border-strong: #737373;
   --text-primary: #fafafa;
@@ -73,6 +74,7 @@
   --bg-elevated: #eeeae9;
   --bg-hover: #e6e1e0;
   --glass-bar: rgba(247, 245, 244, 0.94);
+  --glass-profile: rgba(247, 245, 244, 0.82);
   --border-subtle: #cec9c8;
   --border-strong: #978e8c;
   --text-primary: #151515;
@@ -3264,10 +3266,38 @@ body {
   outline: none;
 }
 
-.topbar, .popover-panel, .lk-panel, .modal-shell, .wishlist-popover-root {
+.topbar {
+  background: transparent;
+}
+
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.topbar::before, .popover-panel, .modal-shell, .wishlist-popover-root {
   background: var(--glass-bar);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .lk-panel {
+    background: var(--glass-profile);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lk-panel {
+    background: var(--bg-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .topbar-inner, .container, .site-footer {
