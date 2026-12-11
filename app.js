@@ -2664,6 +2664,7 @@
   function createNewsCoverValidator(onRejected) {
     const checks = new Map();
     const reported = new Set();
+    const timeoutMs = 10000;
     const loadError = "Не удалось загрузить или декодировать изображение";
     return async (url, article) => {
       if (!url) return false;
@@ -2674,9 +2675,9 @@
           img.referrerPolicy = referrerPolicy;
           img.src = src;
           const timeout = setTimeout(() => {
-            resolve("Изображение не загрузилось за 5 секунд");
+            resolve(`Изображение не загрузилось за ${timeoutMs / 1000} секунд`);
             img.removeAttribute("src");
-          }, 5000);
+          }, timeoutMs);
           img.decode().then(() => hasNewsCoverDimensions(img)
             ? ""
             : `${img.naturalWidth}×${img.naturalHeight} пикселей при минимуме 640×360`, () => loadError).then((reason) => {

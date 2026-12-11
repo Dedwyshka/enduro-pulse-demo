@@ -96,6 +96,7 @@ test("validates decoded cover dimensions, retries on a new refresh and reuses re
   const good = "./assets/live-news/cover.jpg";
   const requests = [];
   const rejected = [];
+  const scheduledTimeouts = [];
   let broken = true;
   class TestImage {
     decode() {
@@ -117,7 +118,10 @@ test("validates decoded cover dimensions, retries on a new refresh and reuses re
   ].join("\n"), {
     URL,
     Image: TestImage,
-    setTimeout: callback => setTimeout(callback, 20),
+    setTimeout: (callback, milliseconds) => {
+      scheduledTimeouts.push(milliseconds);
+      return setTimeout(callback, 20);
+    },
     clearTimeout,
   });
   const verify = checkCover(entry => rejected.push(entry));
@@ -137,7 +141,8 @@ test("validates decoded cover dimensions, retries on a new refresh and reuses re
   assert.match(rejected.find(entry => entry.url === invalid[0]).reason, /639×360/);
   assert.match(rejected.find(entry => entry.url === invalid[1]).reason, /640×359/);
   assert.match(rejected.find(entry => entry.url === invalid[2]).reason, /загрузить или декодировать/);
-  assert.match(rejected.find(entry => entry.url === invalid[3]).reason, /5 секунд/);
+  assert.match(rejected.find(entry => entry.url === invalid[3]).reason, /10 секунд/);
+  assert.deepEqual([...new Set(scheduledTimeouts)], [10000]);
   broken = false;
   assert.equal(await checkCover()(invalid[2]), true);
 });
