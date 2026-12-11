@@ -32,20 +32,60 @@
     return (DATA.initialNotifications || []).map((n) => ({ ...n }));
   }
 
+  const AVATAR_RINGS = ["#F2F4F7", "#FF5A1F", "#E6F02A", "#22C55E", "#38BDF8"];
+
+  const AVATAR_PLATE_PRESETS = [
+    { id: "plate:ktm", label: "KTM", bg: "#FF5A1F", fg: "#0E1012", stripe: "#14171A" },
+    { id: "plate:husky", label: "Husky", bg: "#E6F02A", fg: "#0E1012", stripe: "#1B3B6F" },
+    { id: "plate:pro", label: "Pro", bg: "#F2F4F7", fg: "#0E1012", stripe: "#FF5A1F" },
+    { id: "plate:carbon", label: "Карбон", bg: "#161A20", fg: "#F2F4F7", stripe: "#FF5A1F" },
+    { id: "plate:red", label: "Factory", bg: "#DC2626", fg: "#FFFFFF", stripe: "#0E1012" }
+  ];
+
+  const AVATAR_PHOTO_PRESETS = [
+    { id: "photo:trail", label: "Трейл", src: "./assets/profile/avatar-trail.webp" },
+    { id: "photo:start", label: "Старт", src: "./assets/profile/avatar-start.webp" },
+    { id: "photo:hard", label: "Хард", src: "./assets/profile/avatar-hard.webp" },
+    { id: "photo:jump", label: "Прыжок", src: "./assets/profile/avatar-jump.webp" },
+    { id: "photo:helmet", label: "Шлем", src: "./assets/profile/avatar-helmet.webp" }
+  ];
+
+  const AVATAR_EMBLEM_PRESETS = [
+    { id: "emblem:shield", label: "Щит" },
+    { id: "emblem:visor", label: "Шлем Pro" },
+    { id: "emblem:sprocket", label: "Звезда" },
+    { id: "emblem:piston", label: "2T Поршень" },
+    { id: "emblem:checkered", label: "Финиш" }
+  ];
+
+  const BANNER_PHOTO_PRESETS = [
+    { id: "photo:forest", label: "Лес", src: "./assets/profile/banner-forest.webp" },
+    { id: "photo:arena", label: "Арена", src: "./assets/profile/banner-arena.webp" },
+    { id: "photo:hard", label: "Хард", src: "./assets/profile/banner-hard.webp" },
+    { id: "photo:jump", label: "Прыжок", src: "./assets/profile/banner-jump.webp" },
+    { id: "photo:hangar", label: "Ангар", src: "./assets/profile/banner-hangar.webp" }
+  ];
+
+  const BANNER_GFX_PRESETS = [
+    { id: "gfx:topo", label: "Топо-карта" },
+    { id: "gfx:carbon", label: "Карбон" },
+    { id: "gfx:tread", label: "Протектор" },
+    { id: "gfx:telemetry", label: "Телеметрия" },
+    { id: "gfx:monolith", label: "Тармак" }
+  ];
+
   const AVATAR_PRESETS = [
-    { id: "helmet", label: "Шлем" },
-    { id: "wheel", label: "Колесо" },
-    { id: "mountain", label: "Горы" },
-    { id: "flag", label: "Финиш" },
-    { id: "spark", label: "Искра" }
+    { id: "plate:ktm", label: "Номер #77" },
+    { id: "photo:trail", label: "Трейл" },
+    { id: "emblem:visor", label: "Шлем Pro" },
+    { id: "emblem:shield", label: "Щит" },
+    { id: "emblem:sprocket", label: "Звезда" }
   ];
 
   const BANNER_PRESETS = [
-    { id: "rally", label: "Ралли", c1: "#FF5A1F", c2: "#1E2329" },
-    { id: "forest", label: "Лес", c1: "#22C55E", c2: "#132119" },
-    { id: "alpine", label: "Горы", c1: "#38BDF8", c2: "#14202B" },
-    { id: "sunset", label: "Закат", c1: "#F59E0B", c2: "#261812" },
-    { id: "tarmac", label: "Тармак", c1: "#A855F7", c2: "#1C1826" }
+    ...BANNER_PHOTO_PRESETS,
+    BANNER_GFX_PRESETS[0],
+    BANNER_GFX_PRESETS[1]
   ];
 
   const FORUM_TAGS = ["#ремонт", "#выборбайка", "#маршруты", "#экип", "#барахолка"];
@@ -150,13 +190,17 @@
     tgStep: 1,
     tgDraftNick: "@enduro_pilot",
     showPass: { login: false, reg: false, regConfirm: false, forgot: false },
-    authDraftAvatarPreset: "helmet",
+    authDraftAvatarPreset: "plate:ktm",
     authDraftAvatarUrl: null,
     settingsTab: "profile", // "profile" | "appearance" | "privacy"
     settingsDraftAvatarPreset: null,
     settingsDraftAvatarUrl: null,
     settingsDraftBannerPreset: null,
     settingsDraftBannerUrl: null,
+    settingsDraftRiderNumber: "77",
+    settingsDraftAvatarRing: "#F2F4F7",
+    settingsStudioBannerTab: "photo", // "photo" | "gfx"
+    settingsStudioAvatarTab: "plate", // "plate" | "photo" | "emblem"
     modal: {
       type: null, // "rental" | "auth" | "settings" | "report"
       id: null,
@@ -578,60 +622,213 @@
     return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
 
-  function renderAvatarPresetIcon(preset, sizeAttrs = 'width="65%" height="65%"') {
-    if (preset === "helmet") {
-      return `<svg ${sizeAttrs} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 15.5C4 10 7.5 5.5 12.8 5.5C16.3 5.5 18.7 7.4 19.5 10.2L18.6 13.2L20.8 14.8C21.2 15.2 21 16.4 20.2 17L15.5 18.5L7.5 18.2C5.6 18 4.6 17 4.5 15.5Z" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/><path d="M14.2 5.7L21.2 6.8L19.2 8.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.2 10.2H18.9L18.1 13.4H12.6C11.7 13.4 11.2 12.6 11.4 11.6C11.5 10.8 11.8 10.2 12.2 10.2Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg>`;
+  function normalizeAvatarPreset(id) {
+    const legacy = {
+      helmet: "emblem:visor",
+      wheel: "emblem:sprocket",
+      mountain: "emblem:shield",
+      flag: "emblem:checkered",
+      spark: "emblem:piston"
+    };
+    const mapped = legacy[id] || id;
+    if (
+      AVATAR_PLATE_PRESETS.some((p) => p.id === mapped) ||
+      AVATAR_PHOTO_PRESETS.some((p) => p.id === mapped) ||
+      AVATAR_EMBLEM_PRESETS.some((p) => p.id === mapped)
+    ) {
+      return mapped;
     }
-    if (preset === "wheel") {
-      return `<svg ${sizeAttrs} viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5V9.5M12 14.5V20.5M3.5 12H9.5M14.5 12H20.5M6 6L10.2 10.2M13.8 13.8L18 18M18 6L13.8 10.2M10.2 13.8L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+    return "plate:ktm";
+  }
+
+  function normalizeBannerPreset(id) {
+    const legacy = {
+      rally: "photo:forest",
+      forest: "photo:forest",
+      alpine: "gfx:topo",
+      sunset: "photo:jump",
+      tarmac: "gfx:monolith"
+    };
+    const mapped = legacy[id] || id;
+    if (BANNER_PHOTO_PRESETS.some((b) => b.id === mapped) || BANNER_GFX_PRESETS.some((b) => b.id === mapped)) {
+      return mapped;
     }
-    if (preset === "mountain") {
-      return `<svg ${sizeAttrs} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 18.5L9.5 6.5L14.2 14L17 10L21 18.5H3Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M7.3 10.6L9.5 12L11.5 10.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return "photo:forest";
+  }
+
+  function getAvatarCategory(id) {
+    const norm = normalizeAvatarPreset(id);
+    if (norm.startsWith("photo:")) return "photo";
+    if (norm.startsWith("emblem:")) return "emblem";
+    return "plate";
+  }
+
+  function getBannerCategory(id) {
+    const norm = normalizeBannerPreset(id);
+    return norm.startsWith("gfx:") ? "gfx" : "photo";
+  }
+
+  function renderRacePlateSvg(plate, riderNumber) {
+    const safeNum = esc(String(riderNumber || "77").replace(/[^0-9A-Za-z]/g, "").slice(0, 3) || "77");
+    const fontSize = safeNum.length > 2 ? 24 : 29;
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" fill="${plate.bg}"/>
+      <polygon points="0,0 64,0 64,14 0,22" fill="${plate.stripe}" fill-opacity="0.9"/>
+      <polygon points="0,55 64,49 64,64 0,64" fill="${plate.stripe}" fill-opacity="0.22"/>
+      <text x="32" y="45" text-anchor="middle" fill="${plate.fg}" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-style="italic" font-size="${fontSize}" letter-spacing="-1">${safeNum}</text>
+    </svg>`;
+  }
+
+  function renderEmblemSvg(emblemId, initials) {
+    const safeInit = esc(String(initials || "EP").slice(0, 2).toUpperCase());
+    if (emblemId === "emblem:visor") {
+      return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#16191F"/><path d="M13 38C13 21 22 12 35 12C46 12 53 19 53 29L43 32L51 39L46 49H24L13 38Z" fill="#F2F4F7"/><path d="M33 21L52 24L49 32L31 30Z" fill="#FF5A1F"/><path d="M21 40H37" stroke="#0E1012" stroke-width="3" stroke-linecap="round"/></svg>`;
     }
-    if (preset === "flag") {
-      return `<svg ${sizeAttrs} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4V20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 5H19L16.5 9.5L19 14H5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="6.5" width="3" height="2.8" fill="currentColor"/><rect x="13" y="6.5" width="3" height="2.8" fill="currentColor"/><rect x="10" y="9.5" width="3" height="2.8" fill="currentColor"/></svg>`;
+    if (emblemId === "emblem:sprocket") {
+      return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#111418"/><circle cx="32" cy="32" r="21" fill="none" stroke="#F2F4F7" stroke-width="4" stroke-dasharray="5 3.5"/><circle cx="32" cy="32" r="13" fill="#1C212A" stroke="#FF5A1F" stroke-width="2.5"/><circle cx="32" cy="32" r="5" fill="#F2F4F7"/></svg>`;
     }
-    if (preset === "spark") {
-      return `<svg ${sizeAttrs} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.2 2.5L5.5 13.5H11.8L10.8 21.5L18.5 10.5H12.2L13.2 2.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>`;
+    if (emblemId === "emblem:piston") {
+      return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#171210"/><rect x="17" y="13" width="30" height="22" rx="4" fill="#F2F4F7"/><line x1="19" y1="19" x2="45" y2="19" stroke="#FF5A1F" stroke-width="2.5"/><line x1="19" y1="24" x2="45" y2="24" stroke="#0E1012" stroke-width="2"/><rect x="28" y="35" width="8" height="14" rx="2" fill="#9AA3B0"/><circle cx="32" cy="51" r="6" fill="none" stroke="#FF5A1F" stroke-width="3"/></svg>`;
     }
-    return "";
+    if (emblemId === "emblem:checkered") {
+      return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#0E1012"/><g transform="rotate(-12 32 32)"><rect x="10" y="14" width="11" height="11" fill="#F2F4F7"/><rect x="32" y="14" width="11" height="11" fill="#F2F4F7"/><rect x="21" y="25" width="11" height="11" fill="#F2F4F7"/><rect x="43" y="25" width="11" height="11" fill="#F2F4F7"/><rect x="10" y="36" width="11" height="11" fill="#F2F4F7"/><rect x="32" y="36" width="11" height="11" fill="#F2F4F7"/><rect x="21" y="14" width="11" height="11" fill="#FF5A1F"/><rect x="43" y="36" width="11" height="11" fill="#FF5A1F"/></g></svg>`;
+    }
+    return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#12151A"/><path d="M32 7L53 15V31C53 45 43 54 32 58C21 54 11 45 11 31V15L32 7Z" fill="#1D222B" stroke="#F2F4F7" stroke-width="2.5"/><path d="M16 19L48 19" stroke="#FF5A1F" stroke-width="3"/><text x="32" y="40" text-anchor="middle" fill="#F2F4F7" font-family="system-ui, sans-serif" font-weight="900" font-size="18" letter-spacing="1">${safeInit}</text></svg>`;
+  }
+
+  function renderAvatarPresetVisual(presetId, riderNumber, initials) {
+    const norm = normalizeAvatarPreset(presetId);
+    const plate = AVATAR_PLATE_PRESETS.find((p) => p.id === norm);
+    if (plate) return renderRacePlateSvg(plate, riderNumber);
+    const photo = AVATAR_PHOTO_PRESETS.find((p) => p.id === norm);
+    if (photo) return `<img src="${esc(photo.src)}" alt="${esc(photo.label)}" loading="lazy" decoding="async">`;
+    return renderEmblemSvg(norm, initials);
   }
 
   function renderAvatarInner(user) {
     if (user && user.avatarUrl) {
       return `<img src="${esc(user.avatarUrl)}" alt="${esc(user.nick)}">`;
     }
-    const preset = user && user.avatarPreset;
-    const presetSvg = renderAvatarPresetIcon(preset, 'width="65%" height="65%"');
-    if (presetSvg) {
-      return presetSvg;
+    const initials = (user && user.initials) || getInitials(user && user.nick);
+    const riderNum = (user && user.riderNumber) || "77";
+    if (user && user.avatarPreset) {
+      return renderAvatarPresetVisual(user.avatarPreset, riderNum, initials);
     }
-    return esc((user && user.initials) || getInitials(user && user.nick));
+    return esc(initials);
+  }
+
+  function renderGraphicBannerSvg(gfxId) {
+    const pid = `gbn-${++svgCounter}`;
+    if (gfxId === "gfx:carbon") {
+      return `<svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><pattern id="${pid}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#101216"/><rect width="6" height="6" fill="#181C22"/><rect x="6" y="6" width="6" height="6" fill="#181C22"/><path d="M0 6h6M6 12h6" stroke="#232830" stroke-width="1"/></pattern></defs>
+        <rect width="480" height="140" fill="url(#${pid})"/>
+        <polygon points="300,0 356,0 296,140 240,140" fill="#FF5A1F" fill-opacity="0.9"/>
+        <polygon points="368,0 388,0 328,140 308,140" fill="#F2F4F7" fill-opacity="0.9"/>
+        <polygon points="396,0 404,0 344,140 336,140" fill="#FF5A1F" fill-opacity="0.45"/>
+        <text x="466" y="24" text-anchor="end" fill="#8B94A3" font-family="monospace" font-weight="700" font-size="11">FACTORY SPEC // 300 2T</text>
+      </svg>`;
+    }
+    if (gfxId === "gfx:tread") {
+      const blocks = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        .map(
+          (i) =>
+            `<rect x="${20 + i * 48}" y="12" width="26" height="18" rx="3" transform="skewX(-18)"/><rect x="${44 + i * 48}" y="44" width="32" height="20" rx="3" transform="skewX(-18)"/><rect x="${26 + i * 48}" y="78" width="26" height="18" rx="3" transform="skewX(-18)"/>`
+        )
+        .join("");
+      return `<svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="${pid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0D1013" stop-opacity="0.9"/><stop offset="55%" stop-color="#FF5A1F" stop-opacity="0.18"/><stop offset="100%" stop-color="#0D1013" stop-opacity="0.86"/></linearGradient></defs>
+        <rect width="480" height="140" fill="#0D1013"/>
+        <g fill="#1C2129" stroke="#2C3440" stroke-width="1">${blocks}</g>
+        <rect width="480" height="140" fill="url(#${pid})"/>
+      </svg>`;
+    }
+    if (gfxId === "gfx:telemetry") {
+      return `<svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="480" height="140" fill="#0B0E12"/>
+        <g stroke="#1B222C" stroke-width="1"><line x1="0" y1="28" x2="480" y2="28"/><line x1="0" y1="56" x2="480" y2="56"/><line x1="0" y1="84" x2="480" y2="84"/><line x1="0" y1="112" x2="480" y2="112"/><line x1="80" y1="0" x2="80" y2="140"/><line x1="160" y1="0" x2="160" y2="140"/><line x1="240" y1="0" x2="240" y2="140"/><line x1="320" y1="0" x2="320" y2="140"/><line x1="400" y1="0" x2="400" y2="140"/></g>
+        <path d="M0,104 L55,96 L95,70 L145,84 L205,40 L260,62 L320,26 L385,48 L435,34 L480,52 L480,140 L0,140 Z" fill="#22C55E" fill-opacity="0.14"/>
+        <path d="M0,104 L55,96 L95,70 L145,84 L205,40 L260,62 L320,26 L385,48 L435,34 L480,52" fill="none" stroke="#22C55E" stroke-width="2.2"/>
+        <circle cx="320" cy="26" r="4" fill="#22C55E"/>
+        <text x="330" y="29" fill="#86EFAC" font-family="monospace" font-size="10" font-weight="700">MAX 94 KM/H · 11 400 RPM</text>
+      </svg>`;
+    }
+    if (gfxId === "gfx:monolith") {
+      return `<svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="${pid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1D2128"/><stop offset="100%" stop-color="#0A0C0E"/></linearGradient></defs>
+        <rect width="480" height="140" fill="url(#${pid})"/>
+        <line x1="0" y1="118" x2="480" y2="18" stroke="#F2F4F7" stroke-opacity="0.18" stroke-width="1.5"/>
+        <line x1="0" y1="126" x2="480" y2="26" stroke="#FF5A1F" stroke-opacity="0.65" stroke-width="2"/>
+        <text x="464" y="122" text-anchor="end" fill="#525B68" font-family="monospace" font-weight="800" font-size="22" letter-spacing="4">ENDURO.PULSE</text>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="${pid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14191F"/><stop offset="100%" stop-color="#0B0D10"/></linearGradient></defs>
+      <rect width="480" height="140" fill="url(#${pid})"/>
+      <g fill="none" stroke="#2C3542" stroke-width="1.2">
+        <path d="M-20,120 C60,70 110,115 180,68 C250,20 320,82 410,35 C450,15 480,28 500,20"/>
+        <path d="M-20,96 C55,48 115,92 185,48 C255,4 325,62 415,16 C455,-2 480,10 500,4"/>
+        <path d="M-20,142 C70,92 120,132 195,88 C265,42 335,102 425,58 C460,40 485,50 500,45"/>
+        <ellipse cx="355" cy="52" rx="68" ry="28" stroke="#354152"/>
+        <ellipse cx="355" cy="52" rx="40" ry="15" stroke="#425066"/>
+        <ellipse cx="115" cy="36" rx="54" ry="20"/>
+      </g>
+      <path d="M35,112 C95,95 140,68 205,74 C265,80 305,40 365,48 C405,53 435,30 462,22" fill="none" stroke="#FF5A1F" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <circle cx="365" cy="48" r="4.5" fill="#FF5A1F"/>
+      <circle cx="365" cy="48" r="10" fill="#FF5A1F" fill-opacity="0.22"/>
+      <text x="466" y="18" text-anchor="end" fill="#6B7687" font-family="monospace" font-size="10">55.9105° N · 36.8104° E · +240M</text>
+    </svg>`;
+  }
+
+  function renderBannerPresetVisual(presetId, altText) {
+    const norm = normalizeBannerPreset(presetId);
+    const photo = BANNER_PHOTO_PRESETS.find((b) => b.id === norm);
+    if (photo) {
+      return `<img src="${esc(photo.src)}" alt="${esc(altText || photo.label)}" loading="lazy" decoding="async">`;
+    }
+    return renderGraphicBannerSvg(norm);
   }
 
   function renderBannerArtwork(user) {
     if (user && user.bannerUrl) {
       return `<img src="${esc(user.bannerUrl)}" alt="Баннер ${esc(user.nick)}">`;
     }
-    const preset = BANNER_PRESETS.find((b) => b.id === (user && user.bannerPreset)) || BANNER_PRESETS[0];
-    const pid = `bn-${++svgCounter}`;
-    return `
-      <svg viewBox="0 0 960 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="${pid}-g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${preset.c2}"/>
-            <stop offset="100%" stop-color="#0E1012"/>
-          </linearGradient>
-          <pattern id="${pid}-p" width="28" height="28" patternUnits="userSpaceOnUse">
-            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="${preset.c1}" stroke-opacity="0.14" stroke-width="1"/>
-          </pattern>
-        </defs>
-        <rect width="960" height="180" fill="url(#${pid}-g)"/>
-        <rect width="960" height="180" fill="url(#${pid}-p)"/>
-        <path d="M0 160 L180 78 L330 132 L520 52 L710 128 L850 66 L960 120 L960 180 L0 180 Z" fill="${preset.c1}" fill-opacity="0.18"/>
-        <path d="M0 154 C240 112, 460 158, 720 104 T960 128" fill="none" stroke="${preset.c1}" stroke-width="2.5" stroke-opacity="0.65"/>
-      </svg>
-    `;
+    return renderBannerPresetVisual(user && user.bannerPreset, user ? `Баннер ${user.nick}` : "Баннер профиля");
+  }
+
+  function renderStudioBannerTiles(tab, activePreset, hasCustomUrl) {
+    const list = tab === "gfx" ? BANNER_GFX_PRESETS : BANNER_PHOTO_PRESETS;
+    const normActive = normalizeBannerPreset(activePreset);
+    return list
+      .map((bp) => {
+        const isActive = !hasCustomUrl && normActive === bp.id;
+        return `
+          <button class="settings-banner-tile ${isActive ? "is-active" : ""}" type="button" data-set-banner-draft="${esc(bp.id)}" aria-pressed="${isActive ? "true" : "false"}">
+            <span class="settings-banner-thumb">${renderBannerPresetVisual(bp.id, bp.label)}</span>
+            <span class="settings-banner-tile-name">${esc(bp.label)}</span>
+          </button>`;
+      })
+      .join("");
+  }
+
+  function renderStudioAvatarTiles(tab, activePreset, hasCustomUrl, riderNumber, initials) {
+    const list =
+      tab === "photo"
+        ? AVATAR_PHOTO_PRESETS
+        : tab === "emblem"
+        ? AVATAR_EMBLEM_PRESETS
+        : AVATAR_PLATE_PRESETS;
+    const normActive = normalizeAvatarPreset(activePreset);
+    return list
+      .map((ap) => {
+        const isActive = !hasCustomUrl && normActive === ap.id;
+        return `
+          <button class="settings-avatar-tile ${isActive ? "is-active" : ""}" type="button" data-set-avatar-preset="${esc(ap.id)}" aria-pressed="${isActive ? "true" : "false"}">
+            <span class="settings-avatar-tile-icon">${renderAvatarPresetVisual(ap.id, riderNumber, initials)}</span>
+            <span class="settings-avatar-tile-name">${esc(ap.label)}</span>
+          </button>`;
+      })
+      .join("");
   }
 
   function renderAuthorInline(nick) {
@@ -1118,6 +1315,7 @@
       authOpenBtn.classList.add("hidden");
       profileBtn.classList.remove("hidden");
       topbarAvatar.innerHTML = renderAvatarInner(user);
+      topbarAvatar.style.borderColor = user.avatarRing || "";
       topbarNick.textContent = user.nick;
     }
     renderNotifications();
@@ -5082,7 +5280,7 @@
 
           <div class="profile-identity-bar">
             <div style="display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;">
-              <div class="profile-avatar-xl">${renderAvatarInner(profile)}</div>
+              <div class="profile-avatar-xl" style="${profile.avatarRing ? `border-color:${esc(profile.avatarRing)};` : ""}">${renderAvatarInner(profile)}</div>
               <div style="padding-top:8px;">
                 <h1 style="margin:0; font-size:24px; font-weight:800;">${esc(profile.nick)}</h1>
                 <div style="font-size:13px; color:var(--text-secondary);">${esc(profile.status || "Райдер ENDURO.PULSE")}</div>
@@ -5182,10 +5380,14 @@
       const u = getCurrentUser();
       state.settingsTab = "profile";
       if (u) {
-        state.settingsDraftAvatarPreset = u.avatarPreset || "helmet";
+        state.settingsDraftAvatarPreset = normalizeAvatarPreset(u.avatarPreset || "plate:ktm");
         state.settingsDraftAvatarUrl = u.avatarUrl || null;
-        state.settingsDraftBannerPreset = u.bannerPreset || "rally";
+        state.settingsDraftBannerPreset = normalizeBannerPreset(u.bannerPreset || "photo:forest");
         state.settingsDraftBannerUrl = u.bannerUrl || null;
+        state.settingsDraftRiderNumber = u.riderNumber || "77";
+        state.settingsDraftAvatarRing = u.avatarRing || "#F2F4F7";
+        state.settingsStudioAvatarTab = getAvatarCategory(state.settingsDraftAvatarPreset);
+        state.settingsStudioBannerTab = getBannerCategory(state.settingsDraftBannerPreset);
       }
     }
     if (modalShell) modalShell.classList.toggle("is-settings-modal", type === "settings");
@@ -5577,12 +5779,20 @@
       if (!user) return;
       const priv = user.privacy || { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true };
       const activeSettingsTab = state.settingsTab || "profile";
+      const draftAvPreset = normalizeAvatarPreset(state.settingsDraftAvatarPreset || user.avatarPreset || "plate:ktm");
+      const draftBnPreset = normalizeBannerPreset(state.settingsDraftBannerPreset || user.bannerPreset || "photo:forest");
+      const draftNum = state.settingsDraftRiderNumber || user.riderNumber || "77";
+      const draftRing = state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7";
+      const studioBannerTab = state.settingsStudioBannerTab || getBannerCategory(draftBnPreset);
+      const studioAvatarTab = state.settingsStudioAvatarTab || getAvatarCategory(draftAvPreset);
       const previewUser = {
         nick: user.nick,
         initials: getInitials(user.nick),
-        avatarPreset: state.settingsDraftAvatarPreset || user.avatarPreset || "helmet",
+        riderNumber: draftNum,
+        avatarRing: draftRing,
+        avatarPreset: draftAvPreset,
         avatarUrl: state.settingsDraftAvatarUrl || null,
-        bannerPreset: state.settingsDraftBannerPreset || user.bannerPreset || "rally",
+        bannerPreset: draftBnPreset,
         bannerUrl: state.settingsDraftBannerUrl || null
       };
       modalBody.innerHTML = `
@@ -5686,63 +5896,68 @@
                     </div>
                   </div>
                   <div class="settings-preview-identity">
-                    <div class="settings-preview-avatar" id="settingsPreviewAvatar">${renderAvatarInner(previewUser)}</div>
+                    <div class="settings-preview-avatar" id="settingsPreviewAvatar" style="--avatar-ring:${esc(draftRing)};">${renderAvatarInner(previewUser)}</div>
                     <div class="settings-preview-meta">
-                      <strong class="settings-preview-nick" id="settingsPreviewNick">${esc(user.nick)}</strong>
-                      <span class="settings-preview-bike" id="settingsPreviewBike">${esc(user.bike || "Эндуро райдер")}</span>
+                      <div class="settings-preview-nick-row">
+                        <strong class="settings-preview-nick" id="settingsPreviewNick">${esc(user.nick)}</strong>
+                        <span class="settings-preview-num-badge" id="settingsPreviewNum">#${esc(draftNum)}</span>
+                      </div>
+                      <span class="settings-preview-bike" id="settingsPreviewBike">${esc([user.bike || "Эндуро райдер", user.city].filter(Boolean).join(" · "))}</span>
                     </div>
                   </div>
                 </div>
 
                 <div class="settings-group">
                   <div class="settings-group-head">
-                    <span class="settings-group-label">Аватар</span>
-                    <label class="settings-upload-btn ${state.settingsDraftAvatarUrl ? "is-uploaded" : ""}" id="setAvatarUploadLabel">
-                      <span class="settings-upload-icon" data-upload-icon="avatar">${state.settingsDraftAvatarUrl ? iconSettingsCheck() : iconSettingsUpload()}</span>
-                      <span data-upload-label="avatar">${state.settingsDraftAvatarUrl ? "Своё фото загружено" : "Загрузить фото"}</span>
-                      <input id="setAvatarFile" type="file" accept="image/*" class="hidden">
-                    </label>
-                  </div>
-                  <div class="settings-avatar-grid">
-                    ${AVATAR_PRESETS.map(
-                      (ap) => `
-                        <button
-                          class="settings-avatar-tile ${!state.settingsDraftAvatarUrl && state.settingsDraftAvatarPreset === ap.id ? "is-active" : ""}"
-                          type="button"
-                          data-set-avatar-preset="${esc(ap.id)}"
-                          aria-pressed="${!state.settingsDraftAvatarUrl && state.settingsDraftAvatarPreset === ap.id ? "true" : "false"}"
-                        >
-                          <span class="settings-avatar-tile-icon">${renderAvatarPresetIcon(ap.id, 'width="22" height="22"')}</span>
-                          <span class="settings-avatar-tile-name">${esc(ap.label)}</span>
-                        </button>
-                      `
-                    ).join("")}
-                  </div>
-                </div>
-
-                <div class="settings-group">
-                  <div class="settings-group-head">
-                    <span class="settings-group-label">Фон (баннер) профиля</span>
+                    <div class="studio-controls-row">
+                      <span class="settings-group-label">Баннер</span>
+                      <div class="studio-seg" role="tablist" aria-label="Тип баннера">
+                        <button type="button" class="studio-seg-btn ${studioBannerTab === "photo" ? "is-active" : ""}" data-studio-banner-tab="photo" role="tab" aria-selected="${studioBannerTab === "photo" ? "true" : "false"}">Фото</button>
+                        <button type="button" class="studio-seg-btn ${studioBannerTab === "gfx" ? "is-active" : ""}" data-studio-banner-tab="gfx" role="tab" aria-selected="${studioBannerTab === "gfx" ? "true" : "false"}">Графика</button>
+                      </div>
+                    </div>
                     <label class="settings-upload-btn ${state.settingsDraftBannerUrl ? "is-uploaded" : ""}" id="setBannerUploadLabel">
                       <span class="settings-upload-icon" data-upload-icon="banner">${state.settingsDraftBannerUrl ? iconSettingsCheck() : iconSettingsUpload()}</span>
                       <span data-upload-label="banner">${state.settingsDraftBannerUrl ? "Свой фон загружен" : "Загрузить фон"}</span>
                       <input id="setBannerFile" type="file" accept="image/*" class="hidden">
                     </label>
                   </div>
-                  <div class="settings-banner-grid">
-                    ${BANNER_PRESETS.map(
-                      (bp) => `
-                        <button
-                          class="settings-banner-tile ${!state.settingsDraftBannerUrl && state.settingsDraftBannerPreset === bp.id ? "is-active" : ""}"
-                          type="button"
-                          data-set-banner-draft="${esc(bp.id)}"
-                          aria-pressed="${!state.settingsDraftBannerUrl && state.settingsDraftBannerPreset === bp.id ? "true" : "false"}"
-                        >
-                          <span class="settings-banner-swatch" style="background: linear-gradient(135deg, ${esc(bp.c1)} 0%, ${esc(bp.c2)} 68%, #0E1012 100%);"></span>
-                          <span class="settings-banner-tile-name">${esc(bp.label)}</span>
-                        </button>
-                      `
-                    ).join("")}
+                  <div class="settings-banner-grid" id="settingsBannerGrid">
+                    ${renderStudioBannerTiles(studioBannerTab, draftBnPreset, Boolean(state.settingsDraftBannerUrl))}
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <div class="settings-group-head">
+                    <div class="studio-controls-row">
+                      <div class="studio-seg" role="tablist" aria-label="Тип аватара">
+                        <button type="button" class="studio-seg-btn ${studioAvatarTab === "plate" ? "is-active" : ""}" data-studio-avatar-tab="plate" role="tab" aria-selected="${studioAvatarTab === "plate" ? "true" : "false"}">Номер</button>
+                        <button type="button" class="studio-seg-btn ${studioAvatarTab === "photo" ? "is-active" : ""}" data-studio-avatar-tab="photo" role="tab" aria-selected="${studioAvatarTab === "photo" ? "true" : "false"}">Фото</button>
+                        <button type="button" class="studio-seg-btn ${studioAvatarTab === "emblem" ? "is-active" : ""}" data-studio-avatar-tab="emblem" role="tab" aria-selected="${studioAvatarTab === "emblem" ? "true" : "false"}">Шеврон</button>
+                      </div>
+                      <div class="studio-ring-dots" role="group" aria-label="Цвет ободка аватара">
+                        <span class="studio-ring-label">Ободок</span>
+                        ${AVATAR_RINGS.map(
+                          (color) =>
+                            `<button type="button" class="studio-ring-dot ${draftRing.toLowerCase() === color.toLowerCase() ? "is-active" : ""}" data-set-avatar-ring="${esc(color)}" style="background:${esc(color)};" aria-label="Цвет ободка ${esc(color)}" aria-pressed="${draftRing.toLowerCase() === color.toLowerCase() ? "true" : "false"}"></button>`
+                        ).join("")}
+                      </div>
+                    </div>
+                    <label class="settings-upload-btn ${state.settingsDraftAvatarUrl ? "is-uploaded" : ""}" id="setAvatarUploadLabel">
+                      <span class="settings-upload-icon" data-upload-icon="avatar">${state.settingsDraftAvatarUrl ? iconSettingsCheck() : iconSettingsUpload()}</span>
+                      <span data-upload-label="avatar">${state.settingsDraftAvatarUrl ? "Своё фото загружено" : "Загрузить фото"}</span>
+                      <input id="setAvatarFile" type="file" accept="image/*" class="hidden">
+                    </label>
+                  </div>
+                  <div class="studio-num-bar ${studioAvatarTab === "plate" ? "" : "hidden"}" id="studioNumberBar">
+                    <span class="studio-num-hint">Стартовый номер на щитке</span>
+                    <label class="studio-num-input-wrap" for="setRiderNumber">
+                      <span>#</span>
+                      <input id="setRiderNumber" class="studio-num-input" type="text" maxlength="3" value="${esc(draftNum)}" autocomplete="off">
+                    </label>
+                  </div>
+                  <div class="settings-avatar-grid" id="settingsAvatarGrid">
+                    ${renderStudioAvatarTiles(studioAvatarTab, draftAvPreset, Boolean(state.settingsDraftAvatarUrl), draftNum, previewUser.initials)}
                   </div>
                 </div>
               </section>
@@ -7879,25 +8094,94 @@
       if (!user) return;
       const nickInput = document.getElementById("setNick");
       const bikeInput = document.getElementById("setBike");
+      const cityInput = document.getElementById("setCity");
+      const numInput = document.getElementById("setRiderNumber");
       const nickVal = (nickInput ? nickInput.value.trim() : "") || user.nick;
       const bikeVal = (bikeInput ? bikeInput.value.trim() : "") || "Эндуро райдер";
+      const cityVal = cityInput ? cityInput.value.trim() : user.city || "";
+      const numVal = (numInput ? numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3) : "") || state.settingsDraftRiderNumber || "77";
+      const ringVal = state.settingsDraftAvatarRing || "#F2F4F7";
       const previewUser = {
         nick: nickVal,
         initials: getInitials(nickVal),
-        avatarPreset: state.settingsDraftAvatarPreset || "helmet",
+        riderNumber: numVal,
+        avatarRing: ringVal,
+        avatarPreset: normalizeAvatarPreset(state.settingsDraftAvatarPreset || "plate:ktm"),
         avatarUrl: state.settingsDraftAvatarUrl || null,
-        bannerPreset: state.settingsDraftBannerPreset || "rally",
+        bannerPreset: normalizeBannerPreset(state.settingsDraftBannerPreset || "photo:forest"),
         bannerUrl: state.settingsDraftBannerUrl || null
       };
 
       const bannerArt = document.getElementById("settingsPreviewBannerArt");
       if (bannerArt) bannerArt.innerHTML = renderBannerArtwork(previewUser);
       const avatarEl = document.getElementById("settingsPreviewAvatar");
-      if (avatarEl) avatarEl.innerHTML = renderAvatarInner(previewUser);
+      if (avatarEl) {
+        avatarEl.innerHTML = renderAvatarInner(previewUser);
+        avatarEl.style.setProperty("--avatar-ring", ringVal);
+      }
       const nickEl = document.getElementById("settingsPreviewNick");
       if (nickEl) nickEl.textContent = nickVal;
+      const numEl = document.getElementById("settingsPreviewNum");
+      if (numEl) numEl.textContent = `#${numVal}`;
       const bikeEl = document.getElementById("settingsPreviewBike");
-      if (bikeEl) bikeEl.textContent = bikeVal;
+      if (bikeEl) bikeEl.textContent = [bikeVal, cityVal].filter(Boolean).join(" · ");
+    }
+
+    const studioBannerTabBtn = e.target.closest("[data-studio-banner-tab]");
+    if (studioBannerTabBtn) {
+      const nextTab = studioBannerTabBtn.dataset.studioBannerTab === "gfx" ? "gfx" : "photo";
+      state.settingsStudioBannerTab = nextTab;
+      modalBody.querySelectorAll("[data-studio-banner-tab]").forEach((btn) => {
+        const active = btn.dataset.studioBannerTab === nextTab;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      const grid = document.getElementById("settingsBannerGrid");
+      if (grid) {
+        grid.innerHTML = renderStudioBannerTiles(nextTab, state.settingsDraftBannerPreset, Boolean(state.settingsDraftBannerUrl));
+      }
+      return;
+    }
+
+    const studioAvatarTabBtn = e.target.closest("[data-studio-avatar-tab]");
+    if (studioAvatarTabBtn) {
+      const nextTab = studioAvatarTabBtn.dataset.studioAvatarTab;
+      if (nextTab === "plate" || nextTab === "photo" || nextTab === "emblem") {
+        state.settingsStudioAvatarTab = nextTab;
+        modalBody.querySelectorAll("[data-studio-avatar-tab]").forEach((btn) => {
+          const active = btn.dataset.studioAvatarTab === nextTab;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        const numBar = document.getElementById("studioNumberBar");
+        if (numBar) numBar.classList.toggle("hidden", nextTab !== "plate");
+        const nickInput = document.getElementById("setNick");
+        const user = getCurrentUser();
+        const initials = getInitials((nickInput ? nickInput.value.trim() : "") || (user ? user.nick : ""));
+        const grid = document.getElementById("settingsAvatarGrid");
+        if (grid) {
+          grid.innerHTML = renderStudioAvatarTiles(
+            nextTab,
+            state.settingsDraftAvatarPreset,
+            Boolean(state.settingsDraftAvatarUrl),
+            state.settingsDraftRiderNumber || "77",
+            initials
+          );
+        }
+      }
+      return;
+    }
+
+    const ringBtn = e.target.closest("[data-set-avatar-ring]");
+    if (ringBtn) {
+      state.settingsDraftAvatarRing = ringBtn.dataset.setAvatarRing;
+      modalBody.querySelectorAll("[data-set-avatar-ring]").forEach((btn) => {
+        const active = btn === ringBtn;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      updateSettingsLivePreview();
+      return;
     }
 
     const settingsTabBtn = e.target.closest("[data-settings-tab]");
@@ -7979,24 +8263,32 @@
       if (!user) return;
       const nickInput = document.getElementById("setNick");
       const bikeInput = document.getElementById("setBike");
+      const cityInput = document.getElementById("setCity");
       const nickVal = (nickInput ? nickInput.value.trim() : "") || user.nick;
       const bikeVal = (bikeInput ? bikeInput.value.trim() : "") || "Эндуро райдер";
+      const cityVal = cityInput ? cityInput.value.trim() : user.city || "";
+      const ringVal = state.settingsDraftAvatarRing || "#F2F4F7";
       const previewUser = {
         nick: nickVal,
         initials: getInitials(nickVal),
-        avatarPreset: state.settingsDraftAvatarPreset || "helmet",
+        riderNumber: state.settingsDraftRiderNumber || "77",
+        avatarRing: ringVal,
+        avatarPreset: normalizeAvatarPreset(state.settingsDraftAvatarPreset || "plate:ktm"),
         avatarUrl: state.settingsDraftAvatarUrl || null,
-        bannerPreset: state.settingsDraftBannerPreset || "rally",
+        bannerPreset: normalizeBannerPreset(state.settingsDraftBannerPreset || "photo:forest"),
         bannerUrl: state.settingsDraftBannerUrl || null
       };
       const bannerArt = document.getElementById("settingsPreviewBannerArt");
       if (bannerArt) bannerArt.innerHTML = renderBannerArtwork(previewUser);
       const avatarEl = document.getElementById("settingsPreviewAvatar");
-      if (avatarEl) avatarEl.innerHTML = renderAvatarInner(previewUser);
+      if (avatarEl) {
+        avatarEl.innerHTML = renderAvatarInner(previewUser);
+        avatarEl.style.setProperty("--avatar-ring", ringVal);
+      }
       const nickEl = document.getElementById("settingsPreviewNick");
       if (nickEl) nickEl.textContent = nickVal;
       const bikeEl = document.getElementById("settingsPreviewBike");
-      if (bikeEl) bikeEl.textContent = bikeVal;
+      if (bikeEl) bikeEl.textContent = [bikeVal, cityVal].filter(Boolean).join(" · ");
     }
 
     function markSettingsUploadState(kind, labelText) {
@@ -8115,16 +8407,44 @@
       return;
     }
 
-    if (id === "setNick" || id === "setBike") {
+    if (id === "setNick" || id === "setBike" || id === "setCity" || id === "setRiderNumber") {
       const user = getCurrentUser();
       const nickInput = document.getElementById("setNick");
       const bikeInput = document.getElementById("setBike");
+      const cityInput = document.getElementById("setCity");
+      const numInput = document.getElementById("setRiderNumber");
       const nickVal = (nickInput ? nickInput.value.trim() : "") || (user ? user.nick : "");
       const bikeVal = (bikeInput ? bikeInput.value.trim() : "") || "Эндуро райдер";
+      const cityVal = cityInput ? cityInput.value.trim() : (user && user.city) || "";
+      if (id === "setRiderNumber" && numInput) {
+        const cleanNum = numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3);
+        if (cleanNum !== numInput.value) numInput.value = cleanNum;
+        state.settingsDraftRiderNumber = cleanNum || "77";
+      }
+      const numVal = state.settingsDraftRiderNumber || "77";
+      const initials = getInitials(nickVal);
       const nickEl = document.getElementById("settingsPreviewNick");
       if (nickEl) nickEl.textContent = nickVal;
+      const numEl = document.getElementById("settingsPreviewNum");
+      if (numEl) numEl.textContent = `#${numVal}`;
       const bikeEl = document.getElementById("settingsPreviewBike");
-      if (bikeEl) bikeEl.textContent = bikeVal;
+      if (bikeEl) bikeEl.textContent = [bikeVal, cityVal].filter(Boolean).join(" · ");
+      const avatarEl = document.getElementById("settingsPreviewAvatar");
+      if (avatarEl && !state.settingsDraftAvatarUrl) {
+        avatarEl.innerHTML = renderAvatarPresetVisual(state.settingsDraftAvatarPreset || "plate:ktm", numVal, initials);
+      }
+      if ((id === "setRiderNumber" && state.settingsStudioAvatarTab === "plate") || (id === "setNick" && state.settingsStudioAvatarTab === "emblem")) {
+        const grid = document.getElementById("settingsAvatarGrid");
+        if (grid) {
+          grid.innerHTML = renderStudioAvatarTiles(
+            state.settingsStudioAvatarTab,
+            state.settingsDraftAvatarPreset,
+            Boolean(state.settingsDraftAvatarUrl),
+            numVal,
+            initials
+          );
+        }
+      }
       return;
     }
 
@@ -8354,10 +8674,13 @@
       user.birthday = document.getElementById("setBirthday").value;
       user.bike = document.getElementById("setBike").value.trim();
       user.city = document.getElementById("setCity").value.trim();
-      user.avatarPreset = state.settingsDraftAvatarPreset || user.avatarPreset;
+      user.avatarPreset = normalizeAvatarPreset(state.settingsDraftAvatarPreset || user.avatarPreset);
       user.avatarUrl = state.settingsDraftAvatarUrl;
-      user.bannerPreset = state.settingsDraftBannerPreset || user.bannerPreset;
+      user.bannerPreset = normalizeBannerPreset(state.settingsDraftBannerPreset || user.bannerPreset);
       user.bannerUrl = state.settingsDraftBannerUrl;
+      const numInput = document.getElementById("setRiderNumber");
+      user.riderNumber = (numInput ? numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3) : "") || state.settingsDraftRiderNumber || user.riderNumber || "77";
+      user.avatarRing = state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7";
       user.privacy = {
         profilePublic: document.getElementById("privPublic").checked,
         showEmail: document.getElementById("privEmail").checked,
