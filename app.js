@@ -3330,8 +3330,9 @@
 
   function loadMotoGlossary() {
     if (!motoGlossaryPromise) {
-      motoGlossaryPromise = getNewsJson("./assets/news-glossary.json").then((rules) => ({
+      motoGlossaryPromise = getNewsJson("./assets/news-glossary.json?v=20261211-adventure").then((rules) => ({
         titleOverrides: rules.titleOverrides || {},
+        summaryOverrides: rules.summaryOverrides || {},
         motorcycleContext: new RegExp(rules.motorcycleContext, "iu"),
         bicycleContext: new RegExp(rules.bicycleContext, "iu"),
         replacements: rules.replacements.map(([pattern, replacement]) => [new RegExp(pattern, "giu"), replacement])
@@ -3341,6 +3342,23 @@
       });
     }
     return motoGlossaryPromise;
+  }
+
+  function applyNewsTextOverrides(item, glossary) {
+    const title = glossary?.titleOverrides[item.id];
+    const summary = glossary?.summaryOverrides[item.id];
+    let changed = false;
+    if (title && title !== item.title) {
+      item.title = title;
+      changed = true;
+    }
+    if (summary && (item.summary?.length !== 1 || item.summary[0] !== summary
+      || item.fullText?.length !== 1 || item.fullText[0] !== summary)) {
+      item.summary = [summary];
+      item.fullText = [summary];
+      changed = true;
+    }
+    return changed;
   }
 
   function prepareMotoTranslation(text, headline, glossary) {
@@ -3501,7 +3519,8 @@
       const title = glossary.titleOverrides[id] || (originalRussian ? rawTitle : await translateFeedText(prepareMotoTranslation(rawTitle.slice(0, 260), rawTitle, glossary), source.language));
       if (!CYRILLIC_RE.test(title)) throw new Error("Russian translation unavailable");
       const description = rawDesc.slice(0, 300);
-      const summary = originalRussian ? description : await translateFeedText(prepareMotoTranslation(description, rawTitle, glossary), source.language).catch(() => "");
+      const summary = glossary.summaryOverrides[id] || (originalRussian ? description
+        : await translateFeedText(prepareMotoTranslation(description, rawTitle, glossary), source.language).catch(() => ""));
       if (isPromoNews(link, title, summary)) return null;
       return {
         id,
@@ -3533,6 +3552,7 @@
     if (button) button.setAttribute("aria-busy", "true");
     let addedCount = 0;
     let updatedCovers = 0;
+    let updatedText = false;
     let snapshotAvailable = false;
     let checkedSources = 0;
     let incomplete = false;
@@ -3548,12 +3568,12 @@
 
     function add(item) {
       if (isPromoNormalizedNews(item)) return;
-      item.title = glossary?.titleOverrides[item.id] || item.title;
+      applyNewsTextOverrides(item, glossary);
       const title = item.title.trim().toLowerCase();
       const urls = (item.sources || []).map((source) => feedUrl(source.url)).filter(Boolean);
       const existing = existingById.get(item.id) || urls.map((url) => existingByUrl.get(url)).find(Boolean);
       if (existing) {
-        if (glossary?.titleOverrides[existing.id]) existing.title = glossary.titleOverrides[existing.id];
+        if (applyNewsTextOverrides(existing, glossary)) updatedText = true;
         if (!getEntityImages(existing).length && getEntityImages(item).length) {
           existing.image = item.image;
           existing.images = item.images || [item.image];
@@ -3617,7 +3637,7 @@
       }
     }
 
-    if (publishedNewsFeed && (addedCount || updatedCovers)) {
+    if (publishedNewsFeed && (addedCount || updatedCovers || updatedText)) {
       try {
         const recent = getSortedNews().filter((item) => /^live_[a-z0-9_]+$/.test(item.id)).slice(0, 40);
         localStorage.setItem(publishedNewsCacheKey, JSON.stringify(recent));
@@ -3643,7 +3663,7 @@
       rememberPendingNewsCoverHistory(newsCoverHistory);
       void saveNewsCoverHistory();
     }
-    if (initialLoad || addedCount > 0 || updatedCovers > 0 || (coverRejections.length && state.activeTab === "news")) {
+    if (initialLoad || addedCount > 0 || updatedCovers > 0 || updatedText || (coverRejections.length && state.activeTab === "news")) {
       const refocus = button && document.activeElement === button;
       if (manual && addedCount > 0 && state.activeTab === "news") {
         state.newsFilter = "all";

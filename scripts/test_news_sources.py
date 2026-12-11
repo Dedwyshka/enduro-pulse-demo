@@ -50,6 +50,37 @@ def _make_gif(width: int, height: int) -> bytes:
 
 
 class NewsSourcesTest(unittest.TestCase):
+    def test_adventure_bikes_are_motorcycles_in_hard_enduro(self):
+        title = "Adventure bikes join the Hard Enduro World Championship"
+        self.assertEqual(
+            server._prepare_moto_translation(title, title),
+            "Adventure motorcycles join the Hard Enduro World Championship",
+        )
+        cycling = "Adventure bikes for cycling and mountain biking"
+        self.assertEqual(server._prepare_moto_translation(cycling, cycling), cycling)
+
+    def test_export_corrects_archived_adventure_world_cup_translation(self):
+        previous = {
+            "id": "live_enduro21_f83c3c07ea3a7e39e539",
+            "title": "Приключенческие велосипеды присоединяются к чемпионату мира",
+            "publishedIso": "2026-12-11T10:39:00Z",
+            "summary": ["Приключенческие велосипеды"],
+            "fullText": ["Приключенческие велосипеды"],
+        }
+        with TemporaryDirectory() as folder, \
+                patch.object(server, "_read_previous_news", return_value=[previous]), \
+                patch.object(server, "fetch_live_news", return_value=[]):
+            output = Path(folder) / "live-news.json"
+            server.export_news(output, "https://example.test/assets/live-news.json")
+            [article] = json.loads(output.read_text(encoding="utf-8"))["items"]
+        self.assertEqual(article["id"], previous["id"])
+        self.assertEqual(article["publishedIso"], previous["publishedIso"])
+        self.assertIn("Кубок мира для турэндуро", article["title"])
+        self.assertIn("четыре этапа", article["summary"][0])
+        self.assertEqual(article["fullText"], article["summary"])
+        self.assertNotIn("велосипед", str(article).lower())
+
+
     def test_published_feed_records_success_when_there_are_no_new_articles(self):
         previous = {"id": "existing", "title": "Сохранённая новость", "publishedIso": "2026-12-05T12:52:17Z"}
         with TemporaryDirectory() as folder, \

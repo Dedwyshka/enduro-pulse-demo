@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent
 ASSETS = (ROOT if (ROOT / "assets").is_dir() else ROOT.parent) / "assets"
 _NEWS_GLOSSARY = json.loads((ASSETS / "news-glossary.json").read_text(encoding="utf-8"))
 _NEWS_TITLE_OVERRIDES = _NEWS_GLOSSARY.get("titleOverrides", {})
+_NEWS_SUMMARY_OVERRIDES = _NEWS_GLOSSARY.get("summaryOverrides", {})
 _MOTORCYCLE_CONTEXT = re.compile(_NEWS_GLOSSARY["motorcycleContext"], re.IGNORECASE)
 _BICYCLE_CONTEXT = re.compile(_NEWS_GLOSSARY["bicycleContext"], re.IGNORECASE)
 _MOTO_TERMS = [
@@ -1247,11 +1248,12 @@ def _build_localized_news_item(raw: dict) -> dict | None:
     short_raw = desc_text[:260].rstrip(" ,.;:") + ("..." if len(desc_text) > 260 else "")
     full_raw = desc_text[:760].rstrip(" ,.;:") + ("..." if len(desc_text) > 760 else "")
 
-    summary_ru = translate_to_ru(_prepare_moto_translation(short_raw, headline), language) if short_raw else ""
+    body_override = _NEWS_SUMMARY_OVERRIDES.get(raw["id"])
+    summary_ru = body_override or (translate_to_ru(_prepare_moto_translation(short_raw, headline), language) if short_raw else "")
     if not _CYRILLIC_RE.search(summary_ru):
         summary_ru = f"Свежий материал из ленты {raw['feed_name']}: {title_ru}."
 
-    full_ru = translate_to_ru(_prepare_moto_translation(full_raw, headline), language) if full_raw else summary_ru
+    full_ru = body_override or (translate_to_ru(_prepare_moto_translation(full_raw, headline), language) if full_raw else summary_ru)
     if not _CYRILLIC_RE.search(full_ru):
         full_ru = summary_ru
 
@@ -1528,8 +1530,11 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             item["title"] = _NEWS_TITLE_OVERRIDES[item["id"]]
         if item.get("category") == "ru_scene":
             item["region"] = "РФ"
+        body_override = _NEWS_SUMMARY_OVERRIDES.get(item["id"])
         for field in ("summary", "fullText"):
-            if isinstance(item.get(field), list):
+            if body_override:
+                item[field] = [body_override]
+            elif isinstance(item.get(field), list):
                 cleaned_parts = [_WS_RE.sub(" ", _VC_SHORTCODE_RE.sub(" ", str(p))).strip() for p in item[field]]
                 item[field] = [p for p in cleaned_parts if p] or [item["title"]]
         img = item.get("image") or ""
