@@ -6471,16 +6471,6 @@ mark.search-hl {
   font-weight: 700;
 }
 
-.news-article-readtime {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
 .news-article-body {
   display: flex;
   flex-direction: column;

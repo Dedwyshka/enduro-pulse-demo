@@ -3576,14 +3576,6 @@
     return /[.!?…]$/.test(head) ? head : head + "…";
   }
 
-  function formatNewsReadingTime(totalChars) {
-    const chars = Math.max(0, Number(totalChars) || 0);
-    if (!chars) return "";
-    if (chars < 380) return "Короткая заметка";
-    const minutes = Math.max(1, Math.round(chars / 1000));
-    return `~${minutes} мин чтения`;
-  }
-
   function splitLongNewsParagraph(text, maxLen = 620) {
     const clean = String(text || "").replace(/\s+/g, " ").trim();
     if (!clean) return [];
@@ -3717,7 +3709,6 @@
     const isStubOnly = bullets.length === 0 && paragraphs.length === 0;
     const totalChars = [...bullets, ...paragraphs].join(" ").length;
     const isShortNote = !isStubOnly && bullets.length === 0 && paragraphs.length <= 1 && totalChars < 420;
-    const readTimeLabel = isStubOnly ? "Анонс источника" : formatNewsReadingTime(totalChars);
     const metaNote = isStubOnly
       ? (sourceName
           ? `Издание ${sourceName} отдаёт в ленту только заголовок и анонс. Полный текст, фото и подробности доступны в оригинальном материале.`
@@ -3735,7 +3726,6 @@
       isStubOnly,
       isShortNote,
       totalChars,
-      readTimeLabel,
       metaNote,
       primarySource,
       sources,
@@ -4415,12 +4405,11 @@
                   }
                   <div class="news-expanded-panel${expandedVm.isShortNote || expandedVm.isStubOnly ? " is-brief-note" : ""}">
                     ${
-                      expandedVm.primarySource || n.published || expandedVm.readTimeLabel
+                      expandedVm.primarySource || n.published
                         ? `
                       <div class="news-article-meta">
                         ${expandedVm.primarySource ? `<span class="news-article-meta-item"><strong>${esc(expandedVm.primarySource.name)}</strong></span>` : ""}
                         ${n.published ? `<span class="news-article-meta-item">${esc(n.published)}</span>` : ""}
-                        ${expandedVm.readTimeLabel ? `<span class="news-article-meta-item news-article-readtime">${esc(expandedVm.readTimeLabel)}</span>` : ""}
                       </div>
                     `
                         : ""

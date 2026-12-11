@@ -146,7 +146,6 @@ function createNewsSandbox({
     appFunction("isDuplicateOrOverlapNewsText"),
     appFunction("dedupeNewsTextList"),
     appFunction("truncateNewsPreview"),
-    appFunction("formatNewsReadingTime"),
     appFunction("splitLongNewsParagraph"),
     appFunction("extractNewsHtmlParagraphs"),
     appFunction("buildNewsExpandedViewModel"),
@@ -390,11 +389,13 @@ test("rich multi-paragraph live item renders all paragraphs cleanly without dupl
   assert.deepEqual(Array.from(vmResult.bullets), []);
   assert.deepEqual(Array.from(vmResult.paragraphs), [p1, p2, p3, p4]);
   assert.equal(vmResult.isShortNote, false);
-  assert.match(vmResult.readTimeLabel, /мин чтения/);
+  assert.equal("readTimeLabel" in vmResult, false);
 
   const html = api.renderNewsView();
   assert.doesNotMatch(html, /class="news-excerpt-list"/);
   assert.doesNotMatch(html, /class="news-brief-callout"/);
+  assert.doesNotMatch(html, /news-article-readtime|мин чтения|Короткая заметка|Анонс источника/);
+  assert.match(html, /<div class="news-article-meta">[\s\S]*<strong>ADV Pulse<\/strong>[\s\S]*11 дек 2026[\s\S]*<\/div>/);
   for (const para of [p1, p2, p3, p4]) {
     assert.equal(countOccurrences(html, para), 1);
   }
@@ -629,13 +630,15 @@ test("multi-bullet overlap and title-repeat items never render duplicate lines",
   assert.equal(countOccurrences(mixedHtml, "Отдельный важный факт про замену"), 1);
 });
 
-test("cache key v3, index.html cache-busting, and expanded news CSS classes are wired up", () => {
+test("cache key v3, index.html cache-busting, and expanded news CSS classes are wired up without reading-time indicator", () => {
   const { api } = createNewsSandbox();
   assert.equal(api.publishedNewsCacheKey, "enduro-pulse-published-news-v3");
-  assert.match(indexHtml, /<link rel="stylesheet" href="\.\/styles\.css\?v=20261211-news-expand(?:-[a-z-]+)?">/);
-  assert.match(indexHtml, /<script src="\.\/app\.js\?v=20261211-news-expand"><\/script>/);
+  assert.match(indexHtml, /<link rel="stylesheet" href="\.\/styles\.css\?v=20261211-news-no-readtime">/);
+  assert.match(indexHtml, /<script src="\.\/app\.js\?v=20261211-news-no-readtime"><\/script>/);
   assert.match(stylesCss, /\.news-key-points\s*\{/);
   assert.match(stylesCss, /\.news-article-body\s*\{/);
   assert.match(stylesCss, /\.news-brief-callout\s*\{/);
   assert.match(stylesCss, /\.source-link\.source-link-primary\s*\{/);
+  assert.doesNotMatch(stylesCss, /\.news-article-readtime\b/);
+  assert.doesNotMatch(app, /formatNewsReadingTime|news-article-readtime|мин чтения/);
 });
