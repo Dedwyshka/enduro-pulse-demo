@@ -6347,7 +6347,7 @@
     if (state.profileTab === "posts") {
       tabBody =
         userPosts.length === 0
-          ? `<p style="color:var(--text-muted); font-size:13px;">Постов на форуме пока нет.</p>`
+          ? `<div class="rider-empty">${iconComment()}<h3>Постов пока нет</h3><a href="#/forum">Перейти на форум →</a></div>`
           : `
         <div class="garage-list">
           ${userPosts
@@ -6371,7 +6371,7 @@
     } else if (state.profileTab === "reviews") {
       tabBody =
         userReviews.length === 0
-          ? `<p style="color:var(--text-muted); font-size:13px;">Отзывов пока нет.</p>`
+          ? `<div class="rider-empty">${iconComment()}<h3>Отзывов пока нет</h3></div>`
           : `
         <div class="garage-list">
           ${userReviews
@@ -6408,7 +6408,7 @@
           if (!profVisSet.has(k)) state.profileSelectedKeys.delete(k);
         });
         const profBulkBar = renderBulkBar("profile", profVisKeys, state.profileSelectedKeys);
-        tabBody = `
+        tabBody = profVisKeys.length === 0 ? `<div class="rider-empty">${uiIcon("bookmark")}<h3>Здесь появится избранное</h3><p>Сохраняй интересные материалы, чтобы вернуться к ним позже.</p><a href="#/news">Посмотреть новости →</a></div>` : `
           ${profBulkBar}
           <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">Понравившиеся новости (${likedNews.length})</div>
           <div class="garage-list" style="margin-bottom:12px;">
@@ -6431,15 +6431,15 @@
                 : [
                     ...favShops.map((p) => {
                       const bk = `fav:shops:${p.id}`;
-                      return `<div class="garage-row"><label class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(p.name)}"><span>🛒 ${esc(p.name)}</span></label><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-open-shop-product="${esc(p.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-shop="${esc(p.id)}">✕</button></div></div>`;
+                      return `<div class="garage-row"><label class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(p.name)}"><span>${esc(p.name)}</span></label><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-open-shop-product="${esc(p.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-shop="${esc(p.id)}">✕</button></div></div>`;
                     }),
                     ...favEvents.map((ev) => {
                       const bk = `fav:events:${ev.id}`;
-                      return `<div class="garage-row"><label class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(ev.title)}"><span>🏁 ${esc(ev.title)}</span></label><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-lk-open-event="${esc(ev.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-event="${esc(ev.id)}">✕</button></div></div>`;
+                      return `<div class="garage-row"><label class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(ev.title)}"><span>${esc(ev.title)}</span></label><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-lk-open-event="${esc(ev.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-event="${esc(ev.id)}">✕</button></div></div>`;
                     }),
                     ...favRentals.map((r) => {
                       const bk = `fav:rentals:${r.id}`;
-                      return `<div class="garage-row"><label class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(r.name)}"><span>📍 ${esc(r.name)}</span></label><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-open-rental="${esc(r.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-rental="${esc(r.id)}">✕</button></div></div>`;
+                      return `<div class="garage-row"><label class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(r.name)}"><span>${esc(r.name)}</span></label><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-open-rental="${esc(r.id)}">Открыть</button><button class="btn btn-sm" type="button" data-fav-rental="${esc(r.id)}">✕</button></div></div>`;
                     })
                   ].join("")
             }
@@ -6450,88 +6450,38 @@
       }
     }
 
+    const membership = profileMembershipLabel(profile);
     return `
-      <div class="profile-page">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <button class="btn btn-sm" type="button" data-history-back="1">← Назад</button>
-          ${isOwn ? `<span class="pill pill-accent">Ваш профиль</span>` : `<span class="pill pill-neutral">Профиль участника</span>`}
+      <div class="rider-page">
+        <div><button class="btn btn-sm" type="button" data-history-back="1">← Назад</button></div>
+        <div class="rider-layout">
+          <section class="profile-card rider-card">
+            <div class="profile-banner">${renderBannerArtwork(profile)}</div>
+            <div class="rider-details">
+              <div class="profile-avatar-xl" style="${profile.avatarRing ? `border-color:${esc(profile.avatarRing)}` : ""}">${renderAvatarInner(profile)}</div>
+              <h1>${esc(profile.nick)}</h1>
+              ${profile.status ? `<p class="rider-status">${esc(profile.status)}</p>` : ""}
+              <div class="rider-facts">
+                <div>${uiIcon("pin")} ${esc(profile.city || "Москва / МО")}</div>
+                <div>${uiIcon("mountain")} ${esc(profile.bike || "Эндуро")}</div>
+                ${membership.startsWith("С нами") ? `<div>${esc(membership)}</div>` : ""}
+                ${priv.showEmail && profile.email ? `<div>${esc(profile.email)}</div>` : ""}
+                ${priv.showPhone && profile.phone ? `<div>${esc(profile.phone)}</div>` : ""}
+                ${priv.showBirthday && profile.birthday ? `<div>День рождения · ${esc(profile.birthday)}</div>` : ""}
+              </div>
+              ${isOwn ? `<button class="btn btn-primary rider-edit" type="button" data-open-settings="1">Редактировать профиль</button>` : ""}
+            </div>
+          </section>
+          <section class="rider-activity">
+            <h2>Активность</h2>
+            <div class="rider-tabs">
+              ${[["posts", "Посты", userPosts.length], ["reviews", "Отзывы", userReviews.length], ["liked", "Избранное", null]].map(([id, label, count]) =>
+                `<button type="button" data-profile-tab="${id}" aria-pressed="${state.profileTab === id}">${label}${count === null ? "" : ` <span>${count}</span>`}</button>`
+              ).join("")}
+            </div>
+            <div class="rider-content">${tabBody}</div>
+          </section>
         </div>
-
-        <section class="profile-card">
-          <div class="profile-banner">
-            ${renderBannerArtwork(profile)}
-            ${
-              isOwn
-                ? `
-              <div class="profile-banner-actions">
-                <label class="btn btn-sm" style="cursor:pointer;">
-                  <span>Загрузить фон</span>
-                  <input id="profileBannerFile" type="file" accept="image/*" class="hidden">
-                </label>
-              </div>
-            `
-                : ""
-            }
-          </div>
-
-          <div class="profile-identity-bar">
-            <div style="display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;">
-              <div class="profile-avatar-xl" style="${profile.avatarRing ? `border-color:${esc(profile.avatarRing)};` : ""}">${renderAvatarInner(profile)}</div>
-              <div style="padding-top:8px;">
-                <h1 style="margin:0; font-size:24px; font-weight:800;">${esc(profile.nick)}</h1>
-                <div style="font-size:13px; color:var(--text-secondary);">${esc(profile.status || "Райдер ENDURO.PULSE")}</div>
-              </div>
-            </div>
-
-            ${
-              isOwn
-                ? `
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <label class="btn btn-sm" style="cursor:pointer;">
-                  <span>Сменить фото</span>
-                  <input id="profileAvatarFile" type="file" accept="image/*" class="hidden">
-                </label>
-                <button class="btn btn-sm" type="button" data-open-settings="1">${iconGear()} <span>Настройки</span></button>
-                <button class="btn btn-sm" type="button" data-logout="1" style="color:var(--bad);">Выйти</button>
-              </div>
-            `
-                : ""
-            }
-          </div>
-
-          <div style="padding:0 20px 18px; display:flex; flex-direction:column; gap:10px;">
-            ${
-              isOwn
-                ? `
-              <div class="preset-row" aria-label="Быстрый выбор фона">
-                <span style="font-size:12px; color:var(--text-muted); align-self:center;">Фон профиля:</span>
-                ${BANNER_PRESETS.map(
-                  (bp) => `<button class="preset-swatch ${!profile.bannerUrl && normalizeBannerPreset(profile.bannerPreset) === bp.id ? "is-active" : ""}" type="button" data-set-banner-preset="${esc(bp.id)}">${esc(bp.label)}</button>`
-                ).join("")}
-              </div>
-            `
-                : ""
-            }
-
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <span class="pill pill-neutral">🏍 ${esc(profile.bike || "Эндуро")}</span>
-              <span class="pill pill-neutral">📍 ${esc(profile.city || "Москва / МО")}</span>
-              <span class="pill pill-neutral mono">${esc(profileMembershipLabel(profile))}</span>
-              ${(isOwn || priv.showEmail) && profile.email ? `<span class="pill pill-neutral mono">✉ ${esc(profile.email)}</span>` : ""}
-              ${(isOwn || priv.showPhone) && profile.phone ? `<span class="pill pill-neutral mono">📞 ${esc(profile.phone)}</span>` : ""}
-              ${(isOwn || priv.showBirthday) && profile.birthday ? `<span class="pill pill-neutral mono">🎂 ${esc(profile.birthday)}</span>` : ""}
-            </div>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="chips-row">
-            <button class="chip ${state.profileTab === "posts" ? "is-active" : ""}" type="button" data-profile-tab="posts">Посты на форуме (${userPosts.length})</button>
-            <button class="chip ${state.profileTab === "reviews" ? "is-active" : ""}" type="button" data-profile-tab="reviews">Отзывы (${userReviews.length})</button>
-            <button class="chip ${state.profileTab === "liked" ? "is-active" : ""}" type="button" data-profile-tab="liked">Понравившиеся и избранное</button>
-          </div>
-          ${tabBody}
-        </section>
       </div>
     `;
   }

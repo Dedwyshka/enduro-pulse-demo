@@ -6892,3 +6892,42 @@ mark.search-hl {
     font-size: 16px;
   }
 }
+
+.rider-page { display: grid; gap: 18px; }
+.rider-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.95fr) minmax(0, 2.65fr);
+  align-items: start;
+  gap: 20px;
+}
+.rider-card, .rider-activity {
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  min-width: 0;
+}
+.rider-card .profile-banner { height: clamp(120px, 12vw, 168px); }
+.rider-card .banner-gfx-meta { display: none; }
+.rider-details { padding: 0 24px 24px; overflow-wrap: anywhere; }
+.rider-details h1 { font-size: clamp(24px, 2.3vw, 36px); line-height: 1.12; margin: 14px 0 8px; }
+.rider-status, .rider-empty p { color: var(--text-secondary); margin: 0; }
+.rider-facts { display: grid; margin-top: 18px; }
+.rider-facts > div { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--border-subtle); }
+.rider-facts svg { color: var(--accent); width: 20px; height: 20px; flex: none; }
+.rider-edit { width: 100%; margin-top: 16px; }
+.rider-activity { padding: clamp(18px, 2.6vw, 36px); }
+.rider-activity h2 { font-size: clamp(24px, 2.5vw, 36px); margin: 0 0 18px; }
+.rider-tabs { display: flex; gap: clamp(8px, 2vw, 28px); border-bottom: 1px solid var(--border-subtle); }
+.rider-tabs button { background: transparent; color: var(--text-secondary); border: 0; border-bottom: 3px solid transparent; padding: 10px 2px; cursor: pointer; font: inherit; font-weight: 600; }
+.rider-tabs button[aria-pressed="true"] { color: var(--accent); border-bottom-color: currentColor; }
+.rider-tabs span { font-size: .85em; }
+.rider-content { padding-top: 20px; overflow-wrap: anywhere; }
+.rider-empty { min-height: 252px; display: grid; justify-items: center; align-content: center; gap: 12px; text-align: center; }
+.rider-empty svg { color: var(--accent); width: 38px; height: 38px; }
+.rider-empty h3 { margin: 0; font-size: clamp(21px, 2vw, 28px); }
+.rider-empty a { color: var(--accent); font-weight: 700; }
+@media (max-width: 760px) {
+  .rider-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .rider-card .profile-banner { height: 104px; }
+  .rider-empty { min-height: 180px; }
+}
