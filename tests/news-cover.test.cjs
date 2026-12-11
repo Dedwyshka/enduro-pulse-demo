@@ -95,6 +95,7 @@ test("validates decoded cover dimensions, retries on a new refresh and reuses re
   const dirt = "https://www.dirthub.co.uk/cover.jpg";
   const good = "./assets/live-news/cover.jpg";
   const requests = [];
+  const rejected = [];
   let broken = true;
   class TestImage {
     decode() {
@@ -119,12 +120,24 @@ test("validates decoded cover dimensions, retries on a new refresh and reuses re
     setTimeout: callback => setTimeout(callback, 20),
     clearTimeout,
   });
-  const verify = checkCover();
+  const verify = checkCover(entry => rejected.push(entry));
+  const context = { title: "Тестовая новость", source: "Dirt Hub" };
   const invalid = ["narrow", "short", "broken", "stalled"].map(name => "https://images.example/" + name + ".jpg");
-  assert.deepEqual(await Promise.all([verify(good), verify(good), verify(dirt), ...invalid.map(verify)]),
-    [true, true, true, false, false, false, false]);
+  assert.deepEqual(await Promise.all([
+    verify(good, context), verify(good, context), verify(dirt, context),
+    ...invalid.map(url => verify(url, context)), verify(invalid[0], context),
+  ]), [true, true, true, false, false, false, false, false]);
   assert.equal(requests.filter(([src]) => src === good).length, 1);
   assert.ok(requests.some(([src, policy]) => src === dirt + "?enduro-cover=1" && policy === "no-referrer"));
+  assert.deepEqual(rejected.map(entry => entry.url).sort(), invalid.slice().sort());
+  for (const entry of rejected) {
+    assert.equal(entry.title, context.title);
+    assert.equal(entry.source, context.source);
+  }
+  assert.match(rejected.find(entry => entry.url === invalid[0]).reason, /639×360/);
+  assert.match(rejected.find(entry => entry.url === invalid[1]).reason, /640×359/);
+  assert.match(rejected.find(entry => entry.url === invalid[2]).reason, /загрузить или декодировать/);
+  assert.match(rejected.find(entry => entry.url === invalid[3]).reason, /5 секунд/);
   broken = false;
   assert.equal(await checkCover()(invalid[2]), true);
 });

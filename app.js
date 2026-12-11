@@ -2463,10 +2463,12 @@
     return img.naturalWidth >= 640 && img.naturalHeight >= 360;
   }
 
-  function createNewsCoverValidator() {
+  function createNewsCoverValidator(onRejected) {
     const checks = new Map();
-    return (url) => {
-      if (!url) return Promise.resolve(false);
+    const reported = new Set();
+    const loadError = "Не удалось загрузить или декодировать изображение";
+    return async (url, article) => {
+      if (!url) return false;
       if (!checks.has(url)) {
         const check = new Promise((resolve) => {
           const { src, referrerPolicy } = getImageRequest(url);
@@ -2474,23 +2476,35 @@
           img.referrerPolicy = referrerPolicy;
           img.src = src;
           const timeout = setTimeout(() => {
-            resolve(false);
+            resolve("Изображение не загрузилось за 5 секунд");
             img.removeAttribute("src");
           }, 5000);
-          img.decode().then(() => hasNewsCoverDimensions(img), () => false).then((valid) => {
+          img.decode().then(() => hasNewsCoverDimensions(img)
+            ? ""
+            : `${img.naturalWidth}×${img.naturalHeight} пикселей при минимуме 640×360`, () => loadError).then((reason) => {
             clearTimeout(timeout);
-            resolve(valid);
+            resolve(reason);
           });
-        }).catch(() => false);
+        }).catch(() => loadError);
         checks.set(url, check);
       }
-      return checks.get(url);
+      const reason = await checks.get(url);
+      if (reason && article && onRejected) {
+        const key = JSON.stringify([article.title, article.source, url]);
+        if (!reported.has(key)) {
+          reported.add(key);
+          onRejected({ ...article, url, reason });
+        }
+      }
+      return !reason;
     };
   }
 
   async function filterNewsCovers(item, checkCover) {
     const images = getEntityImages(item);
-    const valid = await Promise.all(images.map(checkCover));
+    const source = item.sources?.map((entry) => entry?.name || entry?.url).filter(Boolean).join(", ");
+    const article = { title: item.title, source: source || "Источник не указан" };
+    const valid = await Promise.all(images.map((url) => checkCover(url, article)));
     item.images = images.filter((_, index) => valid[index]);
     item.image = item.images[0] || "";
     return item;
@@ -2661,6 +2675,7 @@
 
   let initialPublishedNewsPending = Boolean(publishedNewsFeed);
   let nextPagesNewsCheckAt = 0;
+  let lastNewsCoverRejections = null;
   const publishedNewsCacheKey = "enduro-pulse-published-news-v2";
   const PROMO_NEWS_URL_RE = /\/enduro-de-|streckenfinder|merchandise-kollektion|enduro-tour-[a-z0-9-]+-powerride|gift-ideas|holiday-gift|dirt-bike-gifts|black-friday|cyber-monday|sweepstakes/i;
   const PROMO_NEWS_TEXT_RE = /\b(?:enduro\.de\s+merchandise|verzeichnis\s+von\s+enduro\.de|angebote\s+auf\s+enduro\.de|offroad-wochenendplaner\s+auf\s+enduro\.de|neu\s+im\s+streckenfinder|im\s+enduro-streckenfinder|enduro-reisen\s+finden|enduro-training\s+finden|enduro-modellübersicht\s*[–—-]\s*wie\s+man|enduro-zeitenrechner)\b|в\s+каталоге\s+enduro\.de|предложения\s+на\s+enduro\.de|мерч\p{L}*\s+enduro\.de|поиск\s+эндуро-путешествий|найдите\s+обучение\s+эндуро|обзор\s+моделей\s+эндуро\s*[–—-]\s*как\s+найти|(?:geführte\s+touren|туры\s+с\s+гидом)[\s\S]{0,120}(?:leihmotorrad|mietenduro|аренда\s+(?:эндуро|мотоцикл)|прокат\p{L}*\s+мотоцикл|nächte|ночей)|enduro-tour\s+in\s+brasilien\s+mit\s+powerride|эндуро-тур\s+по\s+бразилии\s+с\s+powerride|\b(?:holiday\s+gift\s+guide|gift\s+ideas\s+for|gifts\s+(?:for\s+the\s+\d{4}\s+holiday|riders\s+will)|black\s+friday\s+sale|cyber\s+monday\s+sale|\d+%\s+off\s+in-stock|sweepstakes|left\s+to\s+win)\b|идеи\s+подарков|подарки\s+для\s+райдер|чёрн\p{L}+\s+пятниц/iu;
@@ -2892,22 +2907,23 @@
     const entries = posts.map((item) => ({
       item,
       link: feedUrl(item.link),
+      article: { title: feedText(item.title), source: source.name },
       images: [feedUrl(item.enclosure?.link), feedUrl(item.thumbnail)].filter(Boolean)
     })).filter(({ item, link }) => {
       if (!link || isPromoNews(link, feedText(item.title), feedText(item.description))) return false;
       const known = knownByUrl.get(link);
       return !known || !getEntityImages(known).length;
     });
-    const directCovers = await Promise.all(entries.map(async ({ images }) => {
-      const valid = await Promise.all(images.map(checkCover));
+    const directCovers = await Promise.all(entries.map(async ({ images, article }) => {
+      const valid = await Promise.all(images.map((url) => checkCover(url, article)));
       return images.find((_, index) => valid[index]);
     }));
     const coversRequest = source.postLookup
       ? fetchPublisherCovers(source, entries.filter((_, index) => !directCovers[index]).map(({ link }) => link)).catch(() => new Map())
       : Promise.resolve(new Map());
-    const items = await Promise.allSettled(entries.map(async ({ item, link }, index) => {
+    const items = await Promise.allSettled(entries.map(async ({ item, link, article }, index) => {
       const cover = directCovers[index] || (await coversRequest).get(link);
-      if (!(await checkCover(cover))) return null;
+      if (!(await checkCover(cover, article))) return null;
       const known = knownByUrl.get(link);
       if (known) {
         return { id: known.id, title: known.title, image: cover, sources: known.sources };
@@ -2961,7 +2977,8 @@
     let snapshotAvailable = false;
     let checkedSources = 0;
     let incomplete = false;
-    const checkCover = createNewsCoverValidator();
+    const coverRejections = [];
+    const checkCover = createNewsCoverValidator((entry) => coverRejections.push(entry));
     const existingById = new Map(DATA.news.map((item) => [item.id, item]));
     const existingTitles = new Set(DATA.news.map((item) => (item.title || "").trim().toLowerCase()));
     const existingByUrl = new Map(DATA.news.flatMap((item) => (item.sources || [])
@@ -3054,7 +3071,10 @@
     state.newsRefreshing = false;
     button?.removeAttribute("aria-busy");
     if (initialLoad) initialPublishedNewsPending = false;
-    if (initialLoad || addedCount > 0 || updatedCovers > 0) {
+    if (coverRejections.length) {
+      lastNewsCoverRejections = { time: new Date().toLocaleString("ru-RU"), entries: coverRejections };
+    }
+    if (initialLoad || addedCount > 0 || updatedCovers > 0 || (coverRejections.length && state.activeTab === "news")) {
       const refocus = button && document.activeElement === button;
       if (manual && addedCount > 0 && state.activeTab === "news") {
         state.newsFilter = "all";
@@ -3064,6 +3084,8 @@
       if (refocus) viewRoot.querySelector("[data-refresh-news]")?.focus({ preventScroll: true });
       if ((addedCount || updatedCovers) && (manual || !publishedNewsFeed)) {
         showToast(addedCount > 0 ? "Лента обновлена. Добавлено: " + addedCount : "Обновлены обложки: " + updatedCovers);
+      } else if (manual && coverRejections.length) {
+        showToast("Отброшены обложки: " + coverRejections.length);
       }
     } else if (manual) {
       if (publishedNewsFeed && (incomplete || !checkedSources)) {
@@ -3079,6 +3101,21 @@
   }
 
   // View 2: News (Editorial 2-column + Accordion + Multi-photo Carousel + Pagination)
+  function renderNewsCoverLog() {
+    const log = lastNewsCoverRejections;
+    const open = viewRoot.querySelector("[data-news-cover-log]")?.open;
+    return `
+      <details class="panel" data-news-cover-log${open ? " open" : ""}>
+        <summary>Журнал обложек${log ? ` (${log.entries.length})` : ""}</summary>
+        ${log ? `
+          <p class="section-sub">Последние отклонения · ${esc(log.time)}</p>
+          <ul>${log.entries.map(({ title, source, reason }) => `
+            <li><strong>${esc(title)}</strong> · ${esc(source)} · ${esc(reason)}</li>
+          `).join("")}</ul>
+        ` : '<p class="section-sub">В этом сеансе обложки пока не отбрасывались.</p>'}
+      </details>`;
+  }
+
   function renderNewsView() {
     if (initialPublishedNewsPending) {
       return '<div class="section-head"><div><h1>Новости и дайджесты</h1><p class="section-sub" role="status">Загружаем свежие новости…</p></div></div>';
@@ -3134,6 +3171,8 @@
         </div>
         <button class="btn btn-sm" type="button" data-refresh-news="1">↻ Обновить ленту</button>
       </div>
+
+      ${renderNewsCoverLog()}
 
       <div class="chips-row" role="tablist" aria-label="Категории новостей">
         ${chips
