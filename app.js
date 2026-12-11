@@ -54,20 +54,36 @@
     { id: "photo:helmet", label: "Шлем", src: "./assets/profile/avatar-helmet.webp" }
   ];
 
+  const AVATAR_EMBLEM_PACKS = [
+    { id: "vector", label: "Вектор Pro", badge: "Графика" },
+    { id: "cnc", label: "CNC Титан", badge: "Металл" },
+    { id: "patch", label: "Патчи Клуба", badge: "Вышивка" }
+  ];
+
   const AVATAR_EMBLEM_PRESETS = [
-    { id: "emblem:shield", label: "Щит" },
-    { id: "emblem:visor", label: "Шлем Pro" },
-    { id: "emblem:sprocket", label: "Звезда" },
-    { id: "emblem:piston", label: "2T Поршень" },
-    { id: "emblem:checkered", label: "Финиш" }
+    { id: "emblem:visor", label: "Шлем Pro", pack: "vector", src: "./assets/profile/emblem-visor.webp" },
+    { id: "emblem:sprocket", label: "Звезда", pack: "vector", src: "./assets/profile/emblem-sprocket.webp" },
+    { id: "emblem:piston", label: "2T Поршень", pack: "vector", src: "./assets/profile/emblem-piston.webp" },
+    { id: "emblem:shield", label: "Щит EP", pack: "vector", src: "./assets/profile/emblem-shield.webp" },
+    { id: "emblem:checkered", label: "Финиш", pack: "vector", src: "./assets/profile/emblem-checkered.webp" },
+    { id: "emblem:cnc-visor", label: "Шлем CNC", pack: "cnc", src: "./assets/profile/emblem-cnc-visor.webp" },
+    { id: "emblem:cnc-sprocket", label: "Звезда CNC", pack: "cnc", src: "./assets/profile/emblem-cnc-sprocket.webp" },
+    { id: "emblem:cnc-piston", label: "Поршень CNC", pack: "cnc", src: "./assets/profile/emblem-cnc-piston.webp" },
+    { id: "emblem:cnc-shield", label: "Щит CNC", pack: "cnc", src: "./assets/profile/emblem-cnc-shield.webp" },
+    { id: "emblem:cnc-checkered", label: "Финиш CNC", pack: "cnc", src: "./assets/profile/emblem-cnc-checkered.webp" },
+    { id: "emblem:patch-visor", label: "Шлем Патч", pack: "patch", src: "./assets/profile/emblem-patch-visor.webp" },
+    { id: "emblem:patch-sprocket", label: "Звезда Патч", pack: "patch", src: "./assets/profile/emblem-patch-sprocket.webp" },
+    { id: "emblem:patch-piston", label: "Поршень Патч", pack: "patch", src: "./assets/profile/emblem-patch-piston.webp" },
+    { id: "emblem:patch-shield", label: "Щит Патч", pack: "patch", src: "./assets/profile/emblem-patch-shield.webp" },
+    { id: "emblem:patch-checkered", label: "Финиш Патч", pack: "patch", src: "./assets/profile/emblem-patch-checkered.webp" }
   ];
 
   const BANNER_PHOTO_PRESETS = [
-    { id: "photo:forest", label: "Лес", src: "./assets/profile/banner-forest.webp" },
-    { id: "photo:arena", label: "Арена", src: "./assets/profile/banner-arena.webp" },
-    { id: "photo:hard", label: "Хард", src: "./assets/profile/banner-hard.webp" },
-    { id: "photo:jump", label: "Прыжок", src: "./assets/profile/banner-jump.webp" },
-    { id: "photo:hangar", label: "Ангар", src: "./assets/profile/banner-hangar.webp" }
+    { id: "photo:forest", label: "Лес", src: "./assets/profile/banner-forest.webp", objectPosition: "50% 24%" },
+    { id: "photo:arena", label: "Арена", src: "./assets/profile/banner-arena.webp", objectPosition: "50% 28%" },
+    { id: "photo:hard", label: "Хард", src: "./assets/profile/banner-hard.webp", objectPosition: "50% 35%" },
+    { id: "photo:jump", label: "Прыжок", src: "./assets/profile/banner-jump.webp", objectPosition: "50% 38%" },
+    { id: "photo:hangar", label: "Ангар", src: "./assets/profile/banner-hangar.webp", objectPosition: "50% 28%" }
   ];
 
   const BANNER_GFX_PRESETS = [
@@ -82,14 +98,13 @@
     { id: "plate:ktm", label: "Номер #77" },
     { id: "photo:trail", label: "Трейл" },
     { id: "emblem:visor", label: "Шлем Pro" },
-    { id: "emblem:shield", label: "Щит" },
+    { id: "emblem:shield", label: "Щит EP" },
     { id: "emblem:sprocket", label: "Звезда" }
   ];
 
   const BANNER_PRESETS = [
     ...BANNER_PHOTO_PRESETS,
-    BANNER_GFX_PRESETS[0],
-    BANNER_GFX_PRESETS[1]
+    ...BANNER_GFX_PRESETS
   ];
 
   const FORUM_TAGS = ["#ремонт", "#выборбайка", "#маршруты", "#экип", "#барахолка"];
@@ -685,21 +700,9 @@
     </svg>`;
   }
 
-  function renderEmblemSvg(emblemId, initials) {
-    const safeInit = esc(String(initials || "EP").slice(0, 2).toUpperCase());
-    if (emblemId === "emblem:visor") {
-      return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#16191F"/><path d="M13 38C13 21 22 12 35 12C46 12 53 19 53 29L43 32L51 39L46 49H24L13 38Z" fill="#F2F4F7"/><path d="M33 21L52 24L49 32L31 30Z" fill="#FF5A1F"/><path d="M21 40H37" stroke="#0E1012" stroke-width="3" stroke-linecap="round"/></svg>`;
-    }
-    if (emblemId === "emblem:sprocket") {
-      return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#111418"/><circle cx="32" cy="32" r="21" fill="none" stroke="#F2F4F7" stroke-width="4" stroke-dasharray="5 3.5"/><circle cx="32" cy="32" r="13" fill="#1C212A" stroke="#FF5A1F" stroke-width="2.5"/><circle cx="32" cy="32" r="5" fill="#F2F4F7"/></svg>`;
-    }
-    if (emblemId === "emblem:piston") {
-      return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#171210"/><rect x="17" y="13" width="30" height="22" rx="4" fill="#F2F4F7"/><line x1="19" y1="19" x2="45" y2="19" stroke="#FF5A1F" stroke-width="2.5"/><line x1="19" y1="24" x2="45" y2="24" stroke="#0E1012" stroke-width="2"/><rect x="28" y="35" width="8" height="14" rx="2" fill="#9AA3B0"/><circle cx="32" cy="51" r="6" fill="none" stroke="#FF5A1F" stroke-width="3"/></svg>`;
-    }
-    if (emblemId === "emblem:checkered") {
-      return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#0E1012"/><g transform="rotate(-12 32 32)"><rect x="10" y="14" width="11" height="11" fill="#F2F4F7"/><rect x="32" y="14" width="11" height="11" fill="#F2F4F7"/><rect x="21" y="25" width="11" height="11" fill="#F2F4F7"/><rect x="43" y="25" width="11" height="11" fill="#F2F4F7"/><rect x="10" y="36" width="11" height="11" fill="#F2F4F7"/><rect x="32" y="36" width="11" height="11" fill="#F2F4F7"/><rect x="21" y="14" width="11" height="11" fill="#FF5A1F"/><rect x="43" y="36" width="11" height="11" fill="#FF5A1F"/></g></svg>`;
-    }
-    return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#12151A"/><path d="M32 7L53 15V31C53 45 43 54 32 58C21 54 11 45 11 31V15L32 7Z" fill="#1D222B" stroke="#F2F4F7" stroke-width="2.5"/><path d="M16 19L48 19" stroke="#FF5A1F" stroke-width="3"/><text x="32" y="40" text-anchor="middle" fill="#F2F4F7" font-family="system-ui, sans-serif" font-weight="900" font-size="18" letter-spacing="1">${safeInit}</text></svg>`;
+  function renderAvatarEmblem(emblem) {
+    const item = emblem || AVATAR_EMBLEM_PRESETS[0];
+    return `<span class="avatar-emblem-surface" data-emblem-pack="${esc(item.pack)}"><img class="avatar-emblem-img" src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" decoding="async"></span>`;
   }
 
   function renderAvatarPresetVisual(presetId, riderNumber, initials) {
@@ -708,7 +711,8 @@
     if (plate) return renderRacePlateSvg(plate, riderNumber);
     const photo = AVATAR_PHOTO_PRESETS.find((p) => p.id === norm);
     if (photo) return `<img src="${esc(photo.src)}" alt="${esc(photo.label)}" loading="lazy" decoding="async">`;
-    return renderEmblemSvg(norm, initials);
+    const emblem = AVATAR_EMBLEM_PRESETS.find((p) => p.id === norm) || AVATAR_EMBLEM_PRESETS[0];
+    return renderAvatarEmblem(emblem);
   }
 
   function renderAvatarInner(user) {
@@ -726,63 +730,136 @@
   function renderGraphicBannerSvg(gfxId) {
     const pid = `gbn-${++svgCounter}`;
     if (gfxId === "gfx:carbon") {
-      return `<svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs><pattern id="${pid}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#101216"/><rect width="6" height="6" fill="#181C22"/><rect x="6" y="6" width="6" height="6" fill="#181C22"/><path d="M0 6h6M6 12h6" stroke="#232830" stroke-width="1"/></pattern></defs>
-        <rect width="480" height="140" fill="url(#${pid})"/>
-        <polygon points="300,0 356,0 296,140 240,140" fill="#FF5A1F" fill-opacity="0.9"/>
-        <polygon points="368,0 388,0 328,140 308,140" fill="#F2F4F7" fill-opacity="0.9"/>
-        <polygon points="396,0 404,0 344,140 336,140" fill="#FF5A1F" fill-opacity="0.45"/>
-        <text x="466" y="24" text-anchor="end" fill="#8B94A3" font-family="monospace" font-weight="700" font-size="11">FACTORY SPEC // 300 2T</text>
+      return `<svg class="banner-gfx-svg" width="100%" height="100%" aria-hidden="true">
+        <defs>
+          <pattern id="${pid}-pat" width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="#0F1216"/>
+            <rect width="6" height="6" fill="#171B22"/>
+            <rect x="6" y="6" width="6" height="6" fill="#171B22"/>
+            <path d="M0 6h6M6 12h6" stroke="#222831" stroke-width="1"/>
+          </pattern>
+          <linearGradient id="${pid}-vig" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0A0C0F" stop-opacity="0.42"/>
+            <stop offset="50%" stop-color="#0A0C0F" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#0A0C0F" stop-opacity="0.52"/>
+          </linearGradient>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#${pid}-pat)"/>
+        <svg class="banner-gfx-art" x="0" y="0" width="100%" height="100%" viewBox="0 0 960 170" preserveAspectRatio="xMidYMid slice">
+          <polygon points="500,0 572,0 492,170 420,170" fill="#FF5A1F" fill-opacity="0.92"/>
+          <polygon points="588,0 618,0 538,170 508,170" fill="#F2F4F7" fill-opacity="0.9"/>
+          <polygon points="632,0 644,0 564,170 552,170" fill="#FF5A1F" fill-opacity="0.46"/>
+        </svg>
+        <rect width="100%" height="100%" fill="url(#${pid}-vig)"/>
+        <svg class="banner-gfx-hud banner-gfx-meta" x="0" y="0" width="100%" height="100%" viewBox="0 0 420 170" preserveAspectRatio="xMaxYMax meet">
+          <rect x="200" y="128" width="198" height="24" rx="5" fill="#0A0C0F" fill-opacity="0.62" stroke="#FFFFFF" stroke-opacity="0.1"/>
+          <text x="388" y="144" text-anchor="end" fill="#B8C1CE" font-family="monospace" font-weight="700" font-size="11.5" letter-spacing="1.2">FACTORY SPEC // 300 2T</text>
+        </svg>
       </svg>`;
     }
     if (gfxId === "gfx:tread") {
-      const blocks = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-        .map(
-          (i) =>
-            `<rect x="${20 + i * 48}" y="12" width="26" height="18" rx="3" transform="skewX(-18)"/><rect x="${44 + i * 48}" y="44" width="32" height="20" rx="3" transform="skewX(-18)"/><rect x="${26 + i * 48}" y="78" width="26" height="18" rx="3" transform="skewX(-18)"/>`
-        )
-        .join("");
-      return `<svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs><linearGradient id="${pid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0D1013" stop-opacity="0.9"/><stop offset="55%" stop-color="#FF5A1F" stop-opacity="0.18"/><stop offset="100%" stop-color="#0D1013" stop-opacity="0.86"/></linearGradient></defs>
-        <rect width="480" height="140" fill="#0D1013"/>
-        <g fill="#1C2129" stroke="#2C3440" stroke-width="1">${blocks}</g>
-        <rect width="480" height="140" fill="url(#${pid})"/>
+      return `<svg class="banner-gfx-svg" width="100%" height="100%" aria-hidden="true">
+        <defs>
+          <pattern id="${pid}-pat" width="76" height="64" patternUnits="userSpaceOnUse">
+            <rect width="76" height="64" fill="#0D1014"/>
+            <g fill="#1B212A" stroke="#2B3442" stroke-width="1">
+              <rect x="10" y="6" width="26" height="18" rx="3" transform="skewX(-16)"/>
+              <rect x="48" y="6" width="24" height="18" rx="3" transform="skewX(-16)"/>
+              <rect x="28" y="36" width="30" height="20" rx="3" transform="skewX(-16)"/>
+              <rect x="-12" y="36" width="26" height="20" rx="3" transform="skewX(-16)"/>
+              <rect x="64" y="36" width="26" height="20" rx="3" transform="skewX(-16)"/>
+            </g>
+          </pattern>
+          <linearGradient id="${pid}-glow" x1="0" y1="0" x2="1" y2="0.25">
+            <stop offset="0%" stop-color="#0A0D10" stop-opacity="0.82"/>
+            <stop offset="48%" stop-color="#FF5A1F" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#0A0D10" stop-opacity="0.84"/>
+          </linearGradient>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#${pid}-pat)"/>
+        <rect width="100%" height="100%" fill="url(#${pid}-glow)"/>
+        <svg class="banner-gfx-art" x="0" y="0" width="100%" height="100%" viewBox="0 0 960 170" preserveAspectRatio="xMidYMid slice">
+          <path d="M0,148 L960,148" stroke="#FF5A1F" stroke-opacity="0.28" stroke-width="1.5"/>
+          <polygon points="448,148 532,148 548,136 464,136" fill="#FF5A1F" fill-opacity="0.45"/>
+        </svg>
+        <svg class="banner-gfx-hud banner-gfx-meta" x="0" y="0" width="100%" height="100%" viewBox="0 0 420 170" preserveAspectRatio="xMaxYMax meet">
+          <text x="396" y="144" text-anchor="end" fill="#8C97A8" font-family="monospace" font-weight="700" font-size="11" letter-spacing="1.6">FIM KNOBBY // HARD</text>
+        </svg>
       </svg>`;
     }
     if (gfxId === "gfx:telemetry") {
-      return `<svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <rect width="480" height="140" fill="#0B0E12"/>
-        <g stroke="#1B222C" stroke-width="1"><line x1="0" y1="28" x2="480" y2="28"/><line x1="0" y1="56" x2="480" y2="56"/><line x1="0" y1="84" x2="480" y2="84"/><line x1="0" y1="112" x2="480" y2="112"/><line x1="80" y1="0" x2="80" y2="140"/><line x1="160" y1="0" x2="160" y2="140"/><line x1="240" y1="0" x2="240" y2="140"/><line x1="320" y1="0" x2="320" y2="140"/><line x1="400" y1="0" x2="400" y2="140"/></g>
-        <path d="M0,104 L55,96 L95,70 L145,84 L205,40 L260,62 L320,26 L385,48 L435,34 L480,52 L480,140 L0,140 Z" fill="#22C55E" fill-opacity="0.14"/>
-        <path d="M0,104 L55,96 L95,70 L145,84 L205,40 L260,62 L320,26 L385,48 L435,34 L480,52" fill="none" stroke="#22C55E" stroke-width="2.2"/>
-        <circle cx="320" cy="26" r="4" fill="#22C55E"/>
-        <text x="330" y="29" fill="#86EFAC" font-family="monospace" font-size="10" font-weight="700">MAX 94 KM/H · 11 400 RPM</text>
+      return `<svg class="banner-gfx-svg" width="100%" height="100%" aria-hidden="true">
+        <defs>
+          <pattern id="${pid}-grid" width="48" height="34" patternUnits="userSpaceOnUse">
+            <path d="M48 0H0V34" fill="none" stroke="#18202B" stroke-width="1"/>
+          </pattern>
+          <linearGradient id="${pid}-area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#22C55E" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#22C55E" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <rect width="100%" height="100%" fill="#0B0E12"/>
+        <rect width="100%" height="100%" fill="url(#${pid}-grid)"/>
+        <svg class="banner-gfx-art" x="0" y="0" width="100%" height="100%" viewBox="0 0 960 170" preserveAspectRatio="xMidYMid slice">
+          <path d="M0,132 L78,122 L152,92 L232,108 L318,62 L405,86 L498,46 L592,76 L678,56 L770,84 L864,68 L960,82 L960,170 L0,170 Z" fill="url(#${pid}-area)"/>
+          <path d="M0,132 L78,122 L152,92 L232,108 L318,62 L405,86 L498,46 L592,76 L678,56 L770,84 L864,68 L960,82" fill="none" stroke="#22C55E" stroke-width="2.4" stroke-linejoin="round"/>
+          <line x1="498" y1="46" x2="498" y2="170" stroke="#22C55E" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <circle cx="498" cy="46" r="10" fill="#22C55E" fill-opacity="0.22"/>
+          <circle cx="498" cy="46" r="4.2" fill="#22C55E"/>
+        </svg>
+        <svg class="banner-gfx-hud banner-gfx-meta" x="0" y="0" width="100%" height="100%" viewBox="0 0 420 170" preserveAspectRatio="xMaxYMax meet">
+          <rect x="184" y="128" width="214" height="24" rx="5" fill="#0B0E12" fill-opacity="0.72" stroke="#22C55E" stroke-opacity="0.28"/>
+          <circle cx="198" cy="140" r="3.5" fill="#22C55E"/>
+          <text x="388" y="144" text-anchor="end" fill="#86EFAC" font-family="monospace" font-size="11" font-weight="700" letter-spacing="0.6">MAX 94 KM/H · 11 400 RPM</text>
+        </svg>
       </svg>`;
     }
     if (gfxId === "gfx:monolith") {
-      return `<svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs><linearGradient id="${pid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1D2128"/><stop offset="100%" stop-color="#0A0C0E"/></linearGradient></defs>
-        <rect width="480" height="140" fill="url(#${pid})"/>
-        <line x1="0" y1="118" x2="480" y2="18" stroke="#F2F4F7" stroke-opacity="0.18" stroke-width="1.5"/>
-        <line x1="0" y1="126" x2="480" y2="26" stroke="#FF5A1F" stroke-opacity="0.65" stroke-width="2"/>
-        <text x="464" y="122" text-anchor="end" fill="#525B68" font-family="monospace" font-weight="800" font-size="22" letter-spacing="4">ENDURO.PULSE</text>
+      return `<svg class="banner-gfx-svg" width="100%" height="100%" aria-hidden="true">
+        <defs>
+          <linearGradient id="${pid}-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1D222B"/>
+            <stop offset="55%" stop-color="#12151B"/>
+            <stop offset="100%" stop-color="#090B0E"/>
+          </linearGradient>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#${pid}-bg)"/>
+        <svg class="banner-gfx-art" x="0" y="0" width="100%" height="100%" viewBox="0 0 960 170" preserveAspectRatio="xMidYMid slice">
+          <line x1="0" y1="152" x2="920" y2="14" stroke="#F2F4F7" stroke-opacity="0.18" stroke-width="1.5"/>
+          <line x1="0" y1="162" x2="940" y2="22" stroke="#FF5A1F" stroke-opacity="0.82" stroke-width="2.4"/>
+          <line x1="0" y1="169" x2="960" y2="29" stroke="#FF5A1F" stroke-opacity="0.22" stroke-width="1"/>
+        </svg>
+        <svg class="banner-gfx-hud" x="0" y="0" width="100%" height="100%" viewBox="0 0 420 170" preserveAspectRatio="xMaxYMax meet">
+          <text x="396" y="144" text-anchor="end" fill="#7D8796" font-family="monospace" font-weight="800" font-size="22" letter-spacing="4">ENDURO<tspan fill="#FF5A1F">.</tspan>PULSE</text>
+        </svg>
       </svg>`;
     }
-    return `<svg viewBox="0 0 480 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="${pid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14191F"/><stop offset="100%" stop-color="#0B0D10"/></linearGradient></defs>
-      <rect width="480" height="140" fill="url(#${pid})"/>
-      <g fill="none" stroke="#2C3542" stroke-width="1.2">
-        <path d="M-20,120 C60,70 110,115 180,68 C250,20 320,82 410,35 C450,15 480,28 500,20"/>
-        <path d="M-20,96 C55,48 115,92 185,48 C255,4 325,62 415,16 C455,-2 480,10 500,4"/>
-        <path d="M-20,142 C70,92 120,132 195,88 C265,42 335,102 425,58 C460,40 485,50 500,45"/>
-        <ellipse cx="355" cy="52" rx="68" ry="28" stroke="#354152"/>
-        <ellipse cx="355" cy="52" rx="40" ry="15" stroke="#425066"/>
-        <ellipse cx="115" cy="36" rx="54" ry="20"/>
-      </g>
-      <path d="M35,112 C95,95 140,68 205,74 C265,80 305,40 365,48 C405,53 435,30 462,22" fill="none" stroke="#FF5A1F" stroke-width="2.5" stroke-dasharray="6 4"/>
-      <circle cx="365" cy="48" r="4.5" fill="#FF5A1F"/>
-      <circle cx="365" cy="48" r="10" fill="#FF5A1F" fill-opacity="0.22"/>
-      <text x="466" y="18" text-anchor="end" fill="#6B7687" font-family="monospace" font-size="10">55.9105° N · 36.8104° E · +240M</text>
+    return `<svg class="banner-gfx-svg" width="100%" height="100%" aria-hidden="true">
+      <defs>
+        <linearGradient id="${pid}-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#141920"/>
+          <stop offset="100%" stop-color="#0B0D11"/>
+        </linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#${pid}-bg)"/>
+      <svg class="banner-gfx-art" x="0" y="0" width="100%" height="100%" viewBox="0 0 960 170" preserveAspectRatio="xMidYMid slice">
+        <g fill="none" stroke="#2A3340" stroke-width="1.2">
+          <path d="M-40,140 C100,82 210,136 340,80 C470,26 600,98 760,44 C850,18 910,34 1000,24"/>
+          <path d="M-40,112 C95,58 215,108 350,56 C480,8 610,74 770,22 C855,0 915,16 1000,8"/>
+          <path d="M-40,164 C115,108 225,156 365,106 C495,54 625,122 790,72 C870,48 925,62 1000,54"/>
+          <ellipse cx="620" cy="74" rx="108" ry="34" stroke="#354152"/>
+          <ellipse cx="620" cy="74" rx="64" ry="19" stroke="#425066"/>
+          <ellipse cx="290" cy="64" rx="84" ry="24"/>
+        </g>
+        <path d="M40,136 C150,118 220,76 320,86 C420,96 485,54 580,68 C675,82 745,42 840,54" fill="none" stroke="#FF5A1F" stroke-width="2.5" stroke-dasharray="7 5" stroke-linecap="round"/>
+        <circle cx="580" cy="68" r="11" fill="#FF5A1F" fill-opacity="0.22"/>
+        <circle cx="580" cy="68" r="4.5" fill="#FF5A1F"/>
+      </svg>
+      <svg class="banner-gfx-hud banner-gfx-meta" x="0" y="0" width="100%" height="100%" viewBox="0 0 420 170" preserveAspectRatio="xMaxYMax meet">
+        <rect x="160" y="128" width="238" height="24" rx="5" fill="#0B0D11" fill-opacity="0.68" stroke="#FFFFFF" stroke-opacity="0.1"/>
+        <circle cx="174" cy="140" r="3" fill="#FF5A1F"/>
+        <text x="388" y="144" text-anchor="end" fill="#9AA6B8" font-family="monospace" font-size="10.5" font-weight="600" letter-spacing="0.4">55.9105° N · 36.8104° E · +240M</text>
+      </svg>
     </svg>`;
   }
 
@@ -790,14 +867,15 @@
     const norm = normalizeBannerPreset(presetId);
     const photo = BANNER_PHOTO_PRESETS.find((b) => b.id === norm);
     if (photo) {
-      return `<img src="${esc(photo.src)}" alt="${esc(altText || photo.label)}" loading="lazy" decoding="async">`;
+      const posStyle = photo.objectPosition ? ` style="object-position:${esc(photo.objectPosition)};"` : "";
+      return `<img src="${esc(photo.src)}" alt="${esc(altText || photo.label)}"${posStyle} loading="lazy" decoding="async">`;
     }
     return renderGraphicBannerSvg(norm);
   }
 
   function renderBannerArtwork(user) {
     if (user && user.bannerUrl) {
-      return `<img src="${esc(user.bannerUrl)}" alt="Баннер ${esc(user.nick)}">`;
+      return `<img class="profile-banner-custom" src="${esc(user.bannerUrl)}" alt="Баннер ${esc(user.nick)}">`;
     }
     return renderBannerPresetVisual(user && user.bannerPreset, user ? `Баннер ${user.nick}` : "Баннер профиля");
   }
@@ -817,23 +895,36 @@
       .join("");
   }
 
+  function renderStudioAvatarTile(ap, isActive, riderNumber, initials) {
+    return `
+      <button class="settings-avatar-tile ${isActive ? "is-active" : ""}" type="button" data-set-avatar-preset="${esc(ap.id)}" aria-pressed="${isActive ? "true" : "false"}" title="${esc(ap.label)}">
+        <span class="settings-avatar-tile-icon">${renderAvatarPresetVisual(ap.id, riderNumber, initials)}</span>
+        <span class="settings-avatar-tile-name">${esc(ap.label)}</span>
+      </button>`;
+  }
+
   function renderStudioAvatarTiles(tab, activePreset, hasCustomUrl, riderNumber, initials) {
-    const list =
-      tab === "photo"
-        ? AVATAR_PHOTO_PRESETS
-        : tab === "emblem"
-        ? AVATAR_EMBLEM_PRESETS
-        : AVATAR_PLATE_PRESETS;
     const normActive = normalizeAvatarPreset(activePreset);
-    return list
-      .map((ap) => {
-        const isActive = !hasCustomUrl && normActive === ap.id;
+    if (tab === "emblem") {
+      return AVATAR_EMBLEM_PACKS.map((pack) => {
+        const items = AVATAR_EMBLEM_PRESETS.filter((ap) => ap.pack === pack.id);
         return `
-          <button class="settings-avatar-tile ${isActive ? "is-active" : ""}" type="button" data-set-avatar-preset="${esc(ap.id)}" aria-pressed="${isActive ? "true" : "false"}">
-            <span class="settings-avatar-tile-icon">${renderAvatarPresetVisual(ap.id, riderNumber, initials)}</span>
-            <span class="settings-avatar-tile-name">${esc(ap.label)}</span>
-          </button>`;
-      })
+          <div class="settings-emblem-pack" data-emblem-pack="${esc(pack.id)}">
+            <div class="settings-emblem-pack-head">
+              <span class="settings-emblem-pack-title">${esc(pack.label)}</span>
+              <span class="settings-emblem-pack-badge">${esc(pack.badge)}</span>
+            </div>
+            <div class="settings-emblem-pack-grid">
+              ${items
+                .map((ap) => renderStudioAvatarTile(ap, !hasCustomUrl && normActive === ap.id, riderNumber, initials))
+                .join("")}
+            </div>
+          </div>`;
+      }).join("");
+    }
+    const list = tab === "photo" ? AVATAR_PHOTO_PRESETS : AVATAR_PLATE_PRESETS;
+    return list
+      .map((ap) => renderStudioAvatarTile(ap, !hasCustomUrl && normActive === ap.id, riderNumber, initials))
       .join("");
   }
 
@@ -2974,8 +3065,22 @@
     const rawImgs = Array.isArray(item.images) && item.images.length ? item.images : item.image ? [item.image] : [];
     const imgs = rawImgs.map((u) => String(u || "").trim()).filter(Boolean);
 
-    const rawSummary = Array.isArray(item.summary) ? item.summary.map((s) => String(s || "").trim()).filter((s) => CYRILLIC_RE.test(s)) : [];
-    const rawFull = Array.isArray(item.fullText) ? item.fullText.map((s) => String(s || "").trim()).filter((s) => CYRILLIC_RE.test(s)) : [];
+    const cleanParagraphs = (value) => {
+      const list = Array.isArray(value) ? value : typeof value === "string" ? [value] : [];
+      const out = [];
+      const seen = new Set();
+      for (const entry of list) {
+        const text = String(entry || "").replace(/\s+/g, " ").trim();
+        if (!text || !CYRILLIC_RE.test(text)) continue;
+        const key = text.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(text);
+      }
+      return out;
+    };
+    const rawSummary = cleanParagraphs(item.summary);
+    const rawFull = cleanParagraphs(item.fullText);
     const category = item.category || "new_bikes";
     const region = item.region && !(category === "ru_scene" && item.region === "Мир")
       ? item.region
@@ -3001,8 +3106,8 @@
       likes: 1,
       reposts: 0,
       views: 1,
-      summary: rawSummary.length ? rawSummary : [title],
-      fullText: rawFull.length ? rawFull : rawSummary.length ? rawSummary : [title],
+      summary: rawSummary.length ? rawSummary : (rawFull.length ? [rawFull[0]] : [title]),
+      fullText: rawFull,
       sources: Array.isArray(item.sources) ? item.sources : [],
       comments: []
     };
@@ -3025,7 +3130,7 @@
   let initialPublishedNewsPending = Boolean(publishedNewsFeed);
   let nextPagesNewsCheckAt = 0;
   let newsCoverHistory = createNewsCoverHistory();
-  const publishedNewsCacheKey = "enduro-pulse-published-news-v2";
+  const publishedNewsCacheKey = "enduro-pulse-published-news-v3";
   const PROMO_NEWS_URL_RE = /\/enduro-de-|streckenfinder|merchandise-kollektion|enduro-tour-[a-z0-9-]+-powerride|gift-ideas|holiday-gift|dirt-bike-gifts|black-friday|cyber-monday|sweepstakes/i;
   const PROMO_NEWS_TEXT_RE = /\b(?:enduro\.de\s+merchandise|verzeichnis\s+von\s+enduro\.de|angebote\s+auf\s+enduro\.de|offroad-wochenendplaner\s+auf\s+enduro\.de|neu\s+im\s+streckenfinder|im\s+enduro-streckenfinder|enduro-reisen\s+finden|enduro-training\s+finden|enduro-modellübersicht\s*[–—-]\s*wie\s+man|enduro-zeitenrechner)\b|в\s+каталоге\s+enduro\.de|предложения\s+на\s+enduro\.de|мерч\p{L}*\s+enduro\.de|поиск\s+эндуро-путешествий|найдите\s+обучение\s+эндуро|обзор\s+моделей\s+эндуро\s*[–—-]\s*как\s+найти|(?:geführte\s+touren|туры\s+с\s+гидом)[\s\S]{0,120}(?:leihmotorrad|mietenduro|аренда\s+(?:эндуро|мотоцикл)|прокат\p{L}*\s+мотоцикл|nächte|ночей)|enduro-tour\s+in\s+brasilien\s+mit\s+powerride|эндуро-тур\s+по\s+бразилии\s+с\s+powerride|\b(?:holiday\s+gift\s+guide|gift\s+ideas\s+for|gifts\s+(?:for\s+the\s+\d{4}\s+holiday|riders\s+will)|black\s+friday\s+sale|cyber\s+monday\s+sale|\d+%\s+off\s+in-stock|sweepstakes|left\s+to\s+win)\b|идеи\s+подарков|подарки\s+для\s+райдер|чёрн\p{L}+\s+пятниц/iu;
   const PROMO_TG_TEXT_RE = /#реклама|\berid\b|рекламн\p{L}*\s+(?:информац|интеграц|пост|блок|слот)|под\s+вашу\s+реклам|по\s+вопросам\s+реклам|\bпромокод\b|\bрозыгрыш\b|\bпродам\b|\bfor\s+sale\b|\bскидк[аиу]\b|приложени[еяи]\s+(?:enduro[\s.]?family|еnduro[\s.]?family)|тур\s+(?:с\s+)?ерино\s+родео|запись\s+по\s+телефону|выпуск[а]?\s+рилсов|как\s+оно\s+было\s+на\s+самом\s+деле/iu;
@@ -3312,10 +3417,54 @@
     }
   ];
 
+  function decodeNewsHtmlEntities(value) {
+    const named = {
+      amp: "&",
+      lt: "<",
+      gt: ">",
+      quot: '"',
+      apos: "'",
+      nbsp: " ",
+      ndash: "–",
+      mdash: "—",
+      hellip: "…",
+      laquo: "«",
+      raquo: "»",
+      lsquo: "‘",
+      rsquo: "’",
+      ldquo: "“",
+      rdquo: "”",
+      bull: "•",
+      middot: "·",
+      copy: "©",
+      reg: "®",
+      trade: "™",
+    };
+    return String(value || "").replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, token) => {
+      const lower = token.toLowerCase();
+      if (lower.startsWith("#x")) {
+        const code = Number.parseInt(lower.slice(2), 16);
+        return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : match;
+      }
+      if (lower.startsWith("#")) {
+        const code = Number.parseInt(lower.slice(1), 10);
+        return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : match;
+      }
+      return Object.prototype.hasOwnProperty.call(named, lower) ? named[lower] : match;
+    });
+  }
+
   function feedText(html) {
-    const decoder = document.createElement("textarea");
-    decoder.innerHTML = String(html || "").replace(/<[^>]*>/g, " ").replace(/\[\/?vc_[^\]]*\]/gi, " ");
-    return decoder.value.replace(/\s+/g, " ").trim();
+    const stripped = String(html || "")
+      .replace(/<(?:script|style|noscript)\b[^>]*>[\s\S]*?<\/(?:script|style|noscript)>/gi, " ")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\[\/?vc_[^\]]*\]/gi, " ");
+    if (typeof document !== "undefined" && document && typeof document.createElement === "function") {
+      const decoder = document.createElement("textarea");
+      decoder.innerHTML = stripped;
+      return decoder.value.replace(/\s+/g, " ").trim();
+    }
+    return decodeNewsHtmlEntities(stripped).replace(/\s+/g, " ").trim();
   }
 
   function feedUrl(value) {
@@ -3331,6 +3480,300 @@
     const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(timeout) });
     if (!response.ok) throw new Error("HTTP " + response.status);
     return response.json();
+  }
+
+  function parsePublisherJsonText(rawText) {
+    const text = String(rawText || "").replace(/^\uFEFF/, "").trim();
+    if (!text) throw new Error("Empty publisher JSON");
+    try {
+      return JSON.parse(text);
+    } catch (_) {
+      // Some WordPress hosts (e.g. Enduro.de) prepend <style>...</style> or HTML warnings before the JSON payload.
+    }
+    const stripped = text
+      .replace(/^\s*(?:<(?:style|script)\b[^>]*>[\s\S]*?<\/(?:style|script)>\s*)+/gi, "")
+      .trim();
+    if (stripped && stripped !== text) {
+      try {
+        return JSON.parse(stripped);
+      } catch (_) {
+        // Fall through to bracket scan.
+      }
+    }
+    const arrayStart = stripped.search(/\[\s*(?:\{|\]|"|\d|true|false|null)/);
+    if (arrayStart >= 0) {
+      return JSON.parse(stripped.slice(arrayStart));
+    }
+    const firstBracket = text.indexOf("[");
+    if (firstBracket >= 0) {
+      return JSON.parse(text.slice(firstBracket));
+    }
+    throw new Error("Invalid publisher JSON");
+  }
+
+  async function getPublisherJson(url, timeout = 9000) {
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(timeout) });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return parsePublisherJsonText(await response.text());
+  }
+
+  function normalizeNewsCompareText(text) {
+    return String(text || "")
+      .replace(/\s*(?:\[\s*(?:\.{2,3}|…)\s*\]|\.{2,3}|…)\s*$/gu, "")
+      .replace(/[ёЁ]/g, "е")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isNewsStubText(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return true;
+    return /^свежий\s+материал\s+из\s+ленты(?:\s|:|—|–|-|$)/iu.test(clean);
+  }
+
+  function isDuplicateOrOverlapNewsText(a, b) {
+    const na = normalizeNewsCompareText(a);
+    const nb = normalizeNewsCompareText(b);
+    if (!na || !nb) return false;
+    if (na === nb) return true;
+    const shorter = na.length <= nb.length ? na : nb;
+    const longer = na.length <= nb.length ? nb : na;
+    if (shorter.length >= 24 && longer.startsWith(shorter)) return true;
+    if (shorter.length >= 48 && longer.includes(shorter)) return true;
+    return false;
+  }
+
+  function dedupeNewsTextList(items) {
+    const list = Array.isArray(items) ? items : items ? [items] : [];
+    const result = [];
+    for (const raw of list) {
+      const text = String(raw || "").replace(/\s+/g, " ").trim();
+      if (!text) continue;
+      const norm = normalizeNewsCompareText(text);
+      if (!norm) continue;
+      const matchIdx = result.findIndex((existing) => isDuplicateOrOverlapNewsText(existing, text));
+      if (matchIdx === -1) {
+        result.push(text);
+      } else if (norm.length > normalizeNewsCompareText(result[matchIdx]).length) {
+        result[matchIdx] = text;
+      }
+    }
+    return result;
+  }
+
+  function truncateNewsPreview(text, maxLen = 240) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean || clean.length <= maxLen) return clean;
+    const slice = clean.slice(0, maxLen);
+    const sentenceCut = Math.max(slice.lastIndexOf(". "), slice.lastIndexOf("! "), slice.lastIndexOf("? "));
+    if (sentenceCut >= Math.floor(maxLen * 0.5)) {
+      return slice.slice(0, sentenceCut + 1).trim();
+    }
+    const wordCut = slice.lastIndexOf(" ");
+    const head = (wordCut >= Math.floor(maxLen * 0.55) ? slice.slice(0, wordCut) : slice).replace(/[,:;—–\-\s]+$/u, "");
+    return /[.!?…]$/.test(head) ? head : head + "…";
+  }
+
+  function formatNewsReadingTime(totalChars) {
+    const chars = Math.max(0, Number(totalChars) || 0);
+    if (!chars) return "";
+    if (chars < 380) return "Короткая заметка";
+    const minutes = Math.max(1, Math.round(chars / 1000));
+    return `~${minutes} мин чтения`;
+  }
+
+  function splitLongNewsParagraph(text, maxLen = 620) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return [];
+    if (clean.length <= maxLen) return [clean];
+    const sentences = clean.split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9"«“])/u).filter(Boolean);
+    if (sentences.length <= 1) return [clean];
+    const chunks = [];
+    let current = "";
+    for (const sentence of sentences) {
+      if (current && (current.length + 1 + sentence.length) > maxLen) {
+        chunks.push(current.trim());
+        current = sentence;
+      } else {
+        current = current ? `${current} ${sentence}` : sentence;
+      }
+    }
+    if (current.trim()) chunks.push(current.trim());
+    return chunks;
+  }
+
+  function extractNewsHtmlParagraphs(html, fallbackHtml = "", maxParagraphs = 6) {
+    const junkRe = /^(?:cookie|cookies|we use cookies|this site uses cookies|accept all|privacy policy|subscribe to|sign up for|follow us|share this|related posts|read also|read more|continue reading|photo:|photos?:|image:|source:|quelle:|bilder?:|weiterlesen|mehr lesen|читать также|читать далее|подробнее|подписывайт|поделиться|источник фото|фото:)/iu;
+    const rssTailRe = /\s*The post\b[\s\S]*?\bappeared first on\b[\s\S]*$/i;
+    const readMoreTailRe = /\s*(?:Continue reading|Read more|Weiterlesen|Mehr lesen|Читать далее|Подробнее)\s*(?:\[?(?:\.{2,3}|…)\]?|→|»|↗)?\s*$/iu;
+
+    function parseBlocks(raw) {
+      if (!raw) return [];
+      const prepared = String(raw)
+        .replace(/<(?:script|style|noscript|iframe|svg|figcaption|aside|nav|form)\b[^>]*>[\s\S]*?<\/(?:script|style|noscript|iframe|svg|figcaption|aside|nav|form)>/gi, "\n\n")
+        .replace(/\[\/?(?:vc_[a-z0-9_-]*|caption|gallery|embed|rev_slider|contact-form-7|gravityform|wp_[^\]]*|su_[^\]]*|et_pb_[^\]]*|fusion_[^\]]*)[^\]]*\]/gi, " ")
+        .replace(/<br\s*\/?>\s*<br\s*\/?>/gi, "\n\n")
+        .replace(/<\/(?:p|div|li|blockquote|h[1-6]|article|section|tr)>/gi, "\n\n")
+        .replace(/<(?:p|div|li|blockquote|h[1-6])\b[^>]*>/gi, "\n\n")
+        .replace(/<[^>]*>/g, " ");
+      const decoded = decodeNewsHtmlEntities(prepared);
+      const blocks = decoded.split(/\r?\n\s*\r?\n|\r?\n+/);
+      const out = [];
+      for (const block of blocks) {
+        const cleaned = block
+          .replace(rssTailRe, "")
+          .replace(readMoreTailRe, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (!cleaned) continue;
+        if (cleaned.length < 35) continue;
+        if (/^https?:\/\/\S+$/i.test(cleaned)) continue;
+        if (junkRe.test(cleaned)) continue;
+        if (/\bappeared first on\b/i.test(cleaned)) continue;
+        for (const piece of splitLongNewsParagraph(cleaned, 620)) {
+          if (piece.length >= 35) out.push(piece);
+        }
+      }
+      return dedupeNewsTextList(out);
+    }
+
+    let paragraphs = parseBlocks(html);
+    if (!paragraphs.length && fallbackHtml) {
+      paragraphs = parseBlocks(fallbackHtml);
+    }
+    if (!paragraphs.length) {
+      const plain = feedText(html || fallbackHtml)
+        .replace(rssTailRe, "")
+        .replace(readMoreTailRe, "")
+        .trim();
+      if (plain) paragraphs = splitLongNewsParagraph(plain, 620);
+    }
+    return paragraphs.slice(0, maxParagraphs);
+  }
+
+  function buildNewsExpandedViewModel(item) {
+    const title = String(item?.title || "").trim();
+    const titleNorm = normalizeNewsCompareText(title);
+    const isStubOrTitle = (text) => {
+      if (isNewsStubText(text)) return true;
+      const norm = normalizeNewsCompareText(text);
+      return !norm || (Boolean(titleNorm) && norm === titleNorm);
+    };
+
+    const rawSummary = dedupeNewsTextList(item?.summary);
+    const rawFull = dedupeNewsTextList(item?.fullText);
+    const realSummary = rawSummary.filter((s) => !isStubOrTitle(s));
+    const realFull = rawFull.filter((s) => !isStubOrTitle(s));
+    const sources = Array.isArray(item?.sources) ? item.sources.filter((s) => s && s.url) : [];
+    const primarySource = sources[0] || null;
+    const sourceName = primarySource?.name || "";
+
+    const rawPreview = realSummary[0] || realFull[0] || "";
+    const previewText = rawPreview
+      ? truncateNewsPreview(rawPreview, 240)
+      : (sourceName ? `Анонс из ленты ${sourceName}. Подробности — в оригинальном материале.` : "Подробности доступны в оригинальном материале.");
+
+    let bullets = [];
+    let paragraphs = [];
+
+    if (realSummary.length >= 2 && realFull.length > 0) {
+      const distinctBullets = realSummary.filter(
+        (bullet) => !realFull.some((para) => isDuplicateOrOverlapNewsText(bullet, para))
+      );
+      if (distinctBullets.length >= 2) {
+        bullets = distinctBullets;
+        paragraphs = realFull.filter(
+          (para) => !bullets.some((bullet) => isDuplicateOrOverlapNewsText(bullet, para))
+        );
+      } else {
+        paragraphs = dedupeNewsTextList([...realFull, ...realSummary]);
+      }
+    } else if (realFull.length > 0) {
+      if (realSummary.length === 1) {
+        const lead = realSummary[0];
+        const overlapIdx = realFull.findIndex((para) => isDuplicateOrOverlapNewsText(lead, para));
+        if (overlapIdx !== -1) {
+          paragraphs = realFull.slice();
+          if (normalizeNewsCompareText(lead).length > normalizeNewsCompareText(paragraphs[overlapIdx]).length) {
+            paragraphs[overlapIdx] = lead;
+          }
+        } else {
+          paragraphs = [lead, ...realFull];
+        }
+      } else {
+        paragraphs = realFull.slice();
+      }
+    } else if (realSummary.length >= 2) {
+      bullets = realSummary.slice();
+      paragraphs = [];
+    } else if (realSummary.length === 1) {
+      paragraphs = [realSummary[0]];
+    }
+
+    paragraphs = dedupeNewsTextList(paragraphs);
+
+    const isStubOnly = bullets.length === 0 && paragraphs.length === 0;
+    const totalChars = [...bullets, ...paragraphs].join(" ").length;
+    const isShortNote = !isStubOnly && bullets.length === 0 && paragraphs.length <= 1 && totalChars < 420;
+    const readTimeLabel = isStubOnly ? "Анонс источника" : formatNewsReadingTime(totalChars);
+    const metaNote = isStubOnly
+      ? (sourceName
+          ? `Издание ${sourceName} отдаёт в ленту только заголовок и анонс. Полный текст, фото и подробности доступны в оригинальном материале.`
+          : "В ленте доступен только краткий анонс. Полный текст и детали — в первоисточнике.")
+      : isShortNote
+        ? (sourceName
+            ? `Краткая публикация из ленты ${sourceName}. Полные подробности, фото и контекст — в оригинальном материале.`
+            : "Краткая заметка из ленты. Полные подробности доступны в первоисточнике.")
+        : "";
+
+    return {
+      previewText,
+      bullets,
+      paragraphs,
+      isStubOnly,
+      isShortNote,
+      totalChars,
+      readTimeLabel,
+      metaNote,
+      primarySource,
+      sources,
+    };
+  }
+
+  function isIncomingNewsContentRicher(existing, incoming) {
+    if (!existing || !incoming) return false;
+    const oldVm = buildNewsExpandedViewModel(existing);
+    const newVm = buildNewsExpandedViewModel(incoming);
+    if (newVm.isStubOnly) return false;
+    if (oldVm.isStubOnly && newVm.totalChars > 0) return true;
+    if (newVm.paragraphs.length > oldVm.paragraphs.length && newVm.totalChars >= oldVm.totalChars) return true;
+    if (newVm.totalChars >= oldVm.totalChars + 60) return true;
+    if (newVm.bullets.length >= 2 && oldVm.bullets.length < 2 && newVm.totalChars >= oldVm.totalChars - 20) return true;
+    const oldRawFull = Array.isArray(existing.fullText) ? existing.fullText : [];
+    const oldRawSummary = Array.isArray(existing.summary) ? existing.summary : [];
+    const newRawFull = Array.isArray(incoming.fullText) ? incoming.fullText : [];
+    const oldWasExactDup =
+      oldRawFull.length === 1 &&
+      oldRawSummary.length === 1 &&
+      isDuplicateOrOverlapNewsText(oldRawSummary[0], oldRawFull[0]);
+    if (oldWasExactDup && newRawFull.length > 1 && newVm.totalChars >= oldVm.totalChars) return true;
+    return false;
+  }
+
+  function upgradeExistingNewsContent(existing, incoming) {
+    if (!isIncomingNewsContentRicher(existing, incoming)) return false;
+    if (Array.isArray(incoming.summary) && incoming.summary.length) {
+      existing.summary = incoming.summary.slice();
+    }
+    if (Array.isArray(incoming.fullText) && incoming.fullText.length) {
+      existing.fullText = incoming.fullText.slice();
+    }
+    if ((!Array.isArray(existing.sources) || !existing.sources.length) && Array.isArray(incoming.sources) && incoming.sources.length) {
+      existing.sources = incoming.sources.slice();
+    }
+    return true;
   }
 
   let motoGlossaryPromise;
@@ -3362,11 +3805,17 @@
       item.title = title;
       changed = true;
     }
-    if (summary && (item.summary?.length !== 1 || item.summary[0] !== summary
-      || item.fullText?.length !== 1 || item.fullText[0] !== summary)) {
-      item.summary = [summary];
-      item.fullText = [summary];
-      changed = true;
+    if (summary) {
+      if (item.summary?.length !== 1 || item.summary[0] !== summary) {
+        item.summary = [summary];
+        changed = true;
+      }
+      if (!Array.isArray(item.fullText) || item.fullText.length < 2) {
+        if (item.fullText?.length !== 1 || item.fullText[0] !== summary) {
+          item.fullText = [summary];
+          changed = true;
+        }
+      }
     }
     return changed;
   }
@@ -3441,7 +3890,7 @@
 
     endpoint.searchParams.set(lookup, [...keys.keys()].join(","));
     endpoint.searchParams.set("_fields", "id,slug,featured_media,yoast_head_json.og_image,jetpack_featured_media_url");
-    const posts = await getNewsJson(endpoint, 9000);
+    const posts = await getPublisherJson(endpoint, 9000);
     const covers = new Map();
     const mediaLinks = new Map();
     for (const post of posts) {
@@ -3486,27 +3935,49 @@
     }
 
     if (!source.postLookup) return fetchRssItems();
-    const direct = publisherApi(source, "posts");
-    if (source.categories) direct.searchParams.set("categories", source.categories);
-    direct.searchParams.set("per_page", "12");
-    direct.searchParams.set("_embed", "wp:featuredmedia");
-    direct.searchParams.set("_fields", "date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url,_embedded,_links");
+    const buildDirectUrl = (includeContent) => {
+      const direct = publisherApi(source, "posts");
+      if (source.categories) direct.searchParams.set("categories", source.categories);
+      direct.searchParams.set("per_page", "12");
+      direct.searchParams.set("_embed", "wp:featuredmedia");
+      direct.searchParams.set(
+        "_fields",
+        includeContent
+          ? "date_gmt,link,title,excerpt,content,yoast_head_json.og_image,jetpack_featured_media_url,_embedded,_links"
+          : "date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url,_embedded,_links"
+      );
+      return direct;
+    };
 
+    let posts = null;
     try {
-      const posts = await getNewsJson(direct);
-      if (!Array.isArray(posts) || !posts.length) throw new Error("Publisher feed unavailable");
-      return posts
-        .filter((post) => !isPromoNews(post.link, feedText(post.title?.rendered), feedText(post.excerpt?.rendered)))
-        .map((post) => ({
-          title: post.title?.rendered,
-          description: post.excerpt?.rendered,
-          pubDate: post.date_gmt,
-          link: post.link,
-          thumbnail: pickHdPublisherCover(post)
-        }));
+      posts = await getPublisherJson(buildDirectUrl(true));
+      if (!Array.isArray(posts) || !posts.length) posts = null;
     } catch (_) {
-      return fetchRssItems();
+      posts = null;
     }
+
+    if (!posts) {
+      try {
+        posts = await getPublisherJson(buildDirectUrl(false));
+        if (!Array.isArray(posts) || !posts.length) posts = null;
+      } catch (_) {
+        posts = null;
+      }
+    }
+
+    if (!posts) return fetchRssItems();
+
+    return posts
+      .filter((post) => !isPromoNews(post.link, feedText(post.title?.rendered), feedText(post.excerpt?.rendered || post.content?.rendered)))
+      .map((post) => ({
+        title: post.title?.rendered,
+        description: post.excerpt?.rendered,
+        content: post.content?.rendered || "",
+        pubDate: post.date_gmt,
+        link: post.link,
+        thumbnail: pickHdPublisherCover(post)
+      }));
   }
 
   async function fetchPagesNews(source, knownByUrl, checkCover) {
@@ -3517,7 +3988,7 @@
       article: { title: feedText(item.title), source: source.name },
       images: [feedUrl(item.enclosure?.link), feedUrl(item.thumbnail)].filter(Boolean)
     })).filter(({ item, link }) => {
-      if (!link || isPromoNews(link, feedText(item.title), feedText(item.description))) return false;
+      if (!link || isPromoNews(link, feedText(item.title), feedText(item.description || item.content))) return false;
       const known = knownByUrl.get(link);
       return !known || !getEntityImages(known).length;
     });
@@ -3536,8 +4007,9 @@
         return { id: known.id, title: known.title, image: cover, sources: known.sources };
       }
       const rawTitle = feedText(item.title);
-      const rawDesc = feedText(item.description);
-      if (isPromoNews(link, rawTitle, rawDesc)) return null;
+      const extractedParagraphs = extractNewsHtmlParagraphs(item.content, item.description, 6);
+      const rawDesc = extractedParagraphs[0] || feedText(item.description);
+      if (isPromoNews(link, rawTitle, extractedParagraphs.join(" ") || rawDesc)) return null;
       const rawDate = String(item.pubDate || "").replace(" ", "T");
       const date = new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(rawDate) ? rawDate : rawDate + "Z");
       if (!rawTitle || !Number.isFinite(+date)) return null;
@@ -3550,17 +4022,61 @@
       const title = glossary.titleOverrides[id] || (originalRussian ? rawTitle
         : await translateMotoNews(rawTitle.slice(0, 260), context, glossary, source.language));
       if (!CYRILLIC_RE.test(title)) throw new Error("Russian translation unavailable");
-      const description = rawDesc.slice(0, 300);
-      const summary = glossary.summaryOverrides[id] || (originalRussian ? description
-        : await translateMotoNews(description, context, glossary, source.language).catch(() => ""));
-      if (isPromoNews(link, title, summary)) return null;
+      const summaryOverride = glossary.summaryOverrides[id];
+      const sourceParagraphs = [];
+      let totalSourceChars = 0;
+      for (const para of extractedParagraphs) {
+        if (sourceParagraphs.length >= 6) break;
+        if (sourceParagraphs.length >= 2 && totalSourceChars + para.length > 2600) break;
+        sourceParagraphs.push(para);
+        totalSourceChars += para.length;
+      }
+
+      let fullText = [];
+      if (originalRussian) {
+        fullText = dedupeNewsTextList(sourceParagraphs.filter((para) => CYRILLIC_RE.test(para)));
+      } else if (sourceParagraphs.length) {
+        const translatedParts = await Promise.all(
+          sourceParagraphs.map((para) =>
+            translateMotoNews(para, context, glossary, source.language).catch(() => "")
+          )
+        );
+        fullText = dedupeNewsTextList(translatedParts.filter((para) => CYRILLIC_RE.test(para)));
+      }
+
+      const rawExcerpt = feedText(item.description);
+      let summary = [];
+      if (summaryOverride) {
+        summary = [summaryOverride];
+        if (fullText.length < 2) fullText = [summaryOverride];
+      } else if (fullText.length) {
+        const lead = truncateNewsPreview(fullText[0], 240);
+        if (lead) summary.push(lead);
+        if (fullText.length >= 2 && lead.length < 130) {
+          const secondLead = truncateNewsPreview(fullText[1], 140);
+          if (secondLead && !isDuplicateOrOverlapNewsText(lead, secondLead)) {
+            summary.push(secondLead);
+          }
+        }
+      } else if (rawExcerpt) {
+        const translatedLead = originalRussian
+          ? rawExcerpt
+          : await translateMotoNews(rawExcerpt.slice(0, 420), context, glossary, source.language).catch(() => "");
+        if (CYRILLIC_RE.test(translatedLead)) {
+          summary = [truncateNewsPreview(translatedLead, 240)];
+          fullText = [translatedLead];
+        }
+      }
+
+      if (isPromoNews(link, title, [...summary, ...fullText].join(" "))) return null;
       return {
         id,
         title,
         image: cover,
         publishedIso: date.toISOString(),
         published: new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium" }).format(date),
-        summary: summary ? [summary] : [title],
+        summary: summary.length ? summary : [title],
+        fullText,
         category: source.category,
         categoryLabel: source.label,
         region: source.category === "ru_scene" ? "РФ" : "Мир",
@@ -3585,6 +4101,7 @@
     let addedCount = 0;
     let updatedCovers = 0;
     let updatedText = false;
+    let updatedContent = 0;
     let snapshotAvailable = false;
     let checkedSources = 0;
     let incomplete = false;
@@ -3610,6 +4127,9 @@
           existing.image = item.image;
           existing.images = item.images || [item.image];
           updatedCovers += 1;
+        }
+        if (upgradeExistingNewsContent(existing, item)) {
+          updatedContent += 1;
         }
         return;
       }
@@ -3669,7 +4189,7 @@
       }
     }
 
-    if (publishedNewsFeed && (addedCount || updatedCovers || updatedText)) {
+    if (publishedNewsFeed && (addedCount || updatedCovers || updatedText || updatedContent)) {
       try {
         const recent = getSortedNews().filter((item) => /^live_[a-z0-9_]+$/.test(item.id)).slice(0, 40);
         localStorage.setItem(publishedNewsCacheKey, JSON.stringify(recent));
@@ -3695,7 +4215,7 @@
       rememberPendingNewsCoverHistory(newsCoverHistory);
       void saveNewsCoverHistory();
     }
-    if (initialLoad || addedCount > 0 || updatedCovers > 0 || updatedText || (coverRejections.length && state.activeTab === "news")) {
+    if (initialLoad || addedCount > 0 || updatedCovers > 0 || updatedText || updatedContent > 0 || (coverRejections.length && state.activeTab === "news")) {
       const refocus = button && document.activeElement === button;
       if (manual && addedCount > 0 && state.activeTab === "news") {
         state.newsFilter = "all";
@@ -3711,8 +4231,14 @@
         renderActiveView();
       }
       if (refocus) viewRoot.querySelector("[data-refresh-news]")?.focus({ preventScroll: true });
-      if ((addedCount || updatedCovers) && (manual || !publishedNewsFeed)) {
-        showToast(addedCount > 0 ? "Лента обновлена. Добавлено: " + addedCount : "Обновлены обложки: " + updatedCovers);
+      if ((addedCount || updatedCovers || updatedContent) && (manual || !publishedNewsFeed)) {
+        showToast(
+          addedCount > 0
+            ? "Лента обновлена. Добавлено: " + addedCount
+            : updatedContent > 0
+              ? "Обновлены тексты новостей: " + updatedContent
+              : "Обновлены обложки: " + updatedCovers
+        );
       } else if (manual && coverRejections.length) {
         showToast("Отброшены обложки: " + coverRejections.length);
       }
@@ -3858,6 +4384,8 @@
                   : "";
               lastDateGroup = dateGroup;
 
+              const expandedVm = buildNewsExpandedViewModel(n);
+
               return `
             ${dateDividerHtml}
             <article class="news-card-feed ${isExpanded ? "is-expanded" : ""} ${hasMedia ? "" : "is-no-media"}" data-news-id="${esc(n.id)}">
@@ -3873,15 +4401,50 @@
                 ${
                   isExpanded
                     ? `
-                  <ul class="news-excerpt-list">
-                    ${n.summary.map((bullet) => `<li>${esc(bullet)}</li>`).join("")}
-                  </ul>
-                  <div class="news-expanded-panel">
-                    ${(n.fullText || []).map((para) => `<p>${esc(para)}</p>`).join("")}
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding-top:4px;">
+                  ${
+                    expandedVm.bullets.length >= 2
+                      ? `
+                    <div class="news-key-points">
+                      <div class="news-section-label">Главное</div>
+                      <ul class="news-excerpt-list">
+                        ${expandedVm.bullets.map((bullet) => `<li>${esc(bullet)}</li>`).join("")}
+                      </ul>
+                    </div>
+                  `
+                      : ""
+                  }
+                  <div class="news-expanded-panel${expandedVm.isShortNote || expandedVm.isStubOnly ? " is-brief-note" : ""}">
+                    ${
+                      expandedVm.primarySource || n.published || expandedVm.readTimeLabel
+                        ? `
+                      <div class="news-article-meta">
+                        ${expandedVm.primarySource ? `<span class="news-article-meta-item"><strong>${esc(expandedVm.primarySource.name)}</strong></span>` : ""}
+                        ${n.published ? `<span class="news-article-meta-item">${esc(n.published)}</span>` : ""}
+                        ${expandedVm.readTimeLabel ? `<span class="news-article-meta-item news-article-readtime">${esc(expandedVm.readTimeLabel)}</span>` : ""}
+                      </div>
+                    `
+                        : ""
+                    }
+                    ${
+                      expandedVm.paragraphs.length
+                        ? `
+                      <div class="news-article-body">
+                        ${expandedVm.paragraphs.map((para) => `<p>${esc(para)}</p>`).join("")}
+                      </div>
+                    `
+                        : ""
+                    }
+                    ${expandedVm.metaNote ? `<div class="news-brief-callout">${esc(expandedVm.metaNote)}</div>` : ""}
+                    <div class="news-expanded-footer">
                       <div class="sources-row">
-                        ${n.sources
-                          .map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" data-news-source-link="${esc(n.id)}">${esc(s.name)} ↗</a>`)
+                        ${expandedVm.sources
+                          .map((s, idx) => {
+                            const isProminent = idx === 0 && (expandedVm.isShortNote || expandedVm.isStubOnly);
+                            const label = isProminent
+                              ? `Читать полностью в источнике (${s.name}) ↗`
+                              : `${s.name} ↗`;
+                            return `<a class="source-link${isProminent ? " source-link-primary" : ""}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" data-news-source-link="${esc(n.id)}">${esc(label)}</a>`;
+                          })
                           .join("")}
                       </div>
                       <button class="btn btn-sm" type="button" data-toggle-news-expand="${esc(n.id)}">Свернуть ↑</button>
@@ -3889,7 +4452,7 @@
                   </div>
                 `
                     : `
-                  <p class="news-excerpt">${esc(n.summary[0] || "")}</p>
+                  <p class="news-excerpt">${esc(expandedVm.previewText)}</p>
                   <div><button class="link-btn" type="button" data-toggle-news-expand="${esc(n.id)}">Читать полностью</button></div>
                 `
                 }
@@ -5667,7 +6230,7 @@
               <div class="preset-row" aria-label="Быстрый выбор фона">
                 <span style="font-size:12px; color:var(--text-muted); align-self:center;">Фон профиля:</span>
                 ${BANNER_PRESETS.map(
-                  (bp) => `<button class="preset-swatch ${!profile.bannerUrl && profile.bannerPreset === bp.id ? "is-active" : ""}" type="button" data-set-banner-preset="${esc(bp.id)}">${esc(bp.label)}</button>`
+                  (bp) => `<button class="preset-swatch ${!profile.bannerUrl && normalizeBannerPreset(profile.bannerPreset) === bp.id ? "is-active" : ""}" type="button" data-set-banner-preset="${esc(bp.id)}">${esc(bp.label)}</button>`
                 ).join("")}
               </div>
             `
@@ -6307,7 +6870,7 @@
                       <input id="setRiderNumber" class="studio-num-input" type="text" maxlength="3" value="${esc(draftNum)}" autocomplete="off">
                     </label>
                   </div>
-                  <div class="settings-avatar-grid" id="settingsAvatarGrid">
+                  <div class="settings-avatar-grid ${studioAvatarTab === "emblem" ? "is-grouped" : ""}" id="settingsAvatarGrid">
                     ${renderStudioAvatarTiles(studioAvatarTab, draftAvPreset, Boolean(state.settingsDraftAvatarUrl), draftNum, previewUser.initials)}
                   </div>
                 </div>
@@ -8523,6 +9086,7 @@
         const initials = getInitials((nickInput ? nickInput.value.trim() : "") || (user ? user.nick : ""));
         const grid = document.getElementById("settingsAvatarGrid");
         if (grid) {
+          grid.classList.toggle("is-grouped", nextTab === "emblem");
           grid.innerHTML = renderStudioAvatarTiles(
             nextTab,
             state.settingsDraftAvatarPreset,
@@ -8796,9 +9360,10 @@
       if (avatarEl && !state.settingsDraftAvatarUrl) {
         avatarEl.innerHTML = renderAvatarPresetVisual(state.settingsDraftAvatarPreset || "plate:ktm", numVal, initials);
       }
-      if ((id === "setRiderNumber" && state.settingsStudioAvatarTab === "plate") || (id === "setNick" && state.settingsStudioAvatarTab === "emblem")) {
+      if (id === "setRiderNumber" && state.settingsStudioAvatarTab === "plate") {
         const grid = document.getElementById("settingsAvatarGrid");
         if (grid) {
+          grid.classList.remove("is-grouped");
           grid.innerHTML = renderStudioAvatarTiles(
             state.settingsStudioAvatarTab,
             state.settingsDraftAvatarPreset,

@@ -403,4 +403,5 @@ test("app.js and index.html wire up badge rendering, read triggers, live expiry,
   // index.html cache-busting query bumped
   assert.match(indexHtml, /<script src="\.\/app\.js\?v=\d{8}-[a-z0-9-]+"><\/script>/);
   assert.doesNotMatch(indexHtml, /app\.js\?v=20261211-cover-timeout-10s"/);
+  assert.doesNotMatch(indexHtml, /app\.js\?v=20261211-owner-account"/);
 });

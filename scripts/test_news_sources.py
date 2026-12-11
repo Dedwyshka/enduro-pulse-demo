@@ -310,7 +310,8 @@ class NewsSourcesTest(unittest.TestCase):
             results = server._parse_publisher_posts(*feed)
         self.assertTrue(open_url.call_args.args[0].full_url.startswith("https://hard-enduro.ru/wp-json/wp/v2/posts?"))
         self.assertRegex(results[0]["id"], r"^live_hardenduroru_[a-f0-9]{20}$")
-        with patch.object(server, "_resolve_verified_image_url", return_value="https://hard-enduro.ru/wp-content/uploads/2026/11/cover.webp"):
+        with patch.object(server, "_resolve_verified_image_url", return_value="https://hard-enduro.ru/wp-content/uploads/2026/11/cover.webp"), \
+                patch.object(server, "_fetch_article_paragraphs", return_value=[]):
             localized = server._build_localized_news_item(results[0])
         self.assertIsNotNone(localized)
         self.assertEqual(localized["region"], "РФ")
@@ -638,6 +639,362 @@ class NewsSourcesTest(unittest.TestCase):
             self.assertEqual(mocked_fetch.call_args.kwargs["skip_ids"], {"live_enduro21_00000000000000000001"})
             written_files = [p.name for p in (Path(folder) / "live-news").iterdir()]
             self.assertEqual(written_files, [f"live_enduro21_00000000000000000001-{hd_digest}.jpg"])
+
+    def test_extract_paragraphs_from_html_strips_shortcodes_junk_and_preserves_breaks(self):
+        markup = """
+        <style>.banner { color: red; }</style>
+        <script>console.log('ignored');</script>
+        <nav><p>Главная / Новости / Эндуро</p></nav>
+        [vc_row][vc_column][vc_column_text]
+        <p>We use cookies to keep the site working and improve your experience. Cookie policy | Privacy policy</p>
+        <p>Первая полноценная часть отчёта о новом мотоцикле KTM 300 EXC с обновлённой подвеской WP XACT &amp; рамой.</p>
+        <p>Ок.</p>
+        <p>Первая полноценная часть отчёта о новом мотоцикле KTM 300 EXC с обновлённой подвеской WP XACT &amp; рамой.</p>
+        <div>Второй абзац описывает настройку впрыска TBI на скользких подъёмах и длинных лесных спецучастках.<br/><br/>
+        Третий абзац раскрывает комплектацию Hardenduro с CNC-траверсами и вентилятором охлаждения. […]</div>
+        <p class="article-inline-related">Читайте также: Обзор нового турэндуро 2027 года</p>
+        <p>Subscribe to our newsletter for weekly offroad updates.</p>
+        [/vc_column_text][/vc_column][/vc_row]
+        <footer><p>All rights reserved 2026.</p></footer>
+        """
+        paragraphs = server._extract_paragraphs_from_html(markup)
+        self.assertEqual(len(paragraphs), 3)
+        self.assertIn("KTM 300 EXC", paragraphs[0])
+        self.assertIn("WP XACT & рамой", paragraphs[0])
+        self.assertIn("настройку впрыска TBI", paragraphs[1])
+        self.assertIn("CNC-траверсами", paragraphs[2])
+        self.assertFalse(paragraphs[2].endswith("[…]"))
+        joined = " ".join(paragraphs)
+        self.assertNotIn("cookies", joined.lower())
+        self.assertNotIn("vc_row", joined.lower())
+        self.assertNotIn("Читайте также", joined)
+        self.assertNotIn("newsletter", joined.lower())
+        self.assertNotIn("All rights reserved", joined)
+
+    def test_enduro_de_strips_leading_style_tag_before_json_and_extracts_content(self):
+        feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Enduro.de")
+        post = {
+            "link": "https://www.enduro.de/hard-enduro-wm-2027-auftakt-102500/",
+            "date_gmt": "2026-12-10T10:00:00",
+            "title": {"rendered": "Hard Enduro WM 2027: Auftakt in Portugal"},
+            "excerpt": {"rendered": "<p>Kurzer Auszug [&hellip;]</p>"},
+            "content": {
+                "rendered": (
+                    "<p>Die Hard Enduro Weltmeisterschaft startet 2027 erneut beim Extreme XL Lagares in Portugal mit starkem Teilnehmerfeld.</p>"
+                    "<p>Neben den klassischen Zweitakt-Klassen geht erstmals der neue FIM Adventure World Cup für Zweizylinder an den Start.</p>"
+                    "<p>Die Veranstalter erwarten über dreihundert Starter aus zwanzig Nationen auf der technisch anspruchsvollen Strecke.</p>"
+                )
+            },
+            "_embedded": {"wp:featuredmedia": [{"source_url": "https://www.enduro.de/wp-content/uploads/2026/12/lagares.jpg"}]},
+        }
+        prefixed_payload = (
+            "<style>.endur-parallax-container { position: relative; display: block; }</style>\n"
+            + json.dumps([post])
+        ).encode("utf-8")
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(prefixed_payload)) as open_url:
+            results = server._parse_publisher_posts(*feed)
+        self.assertIn(",content,", open_url.call_args.args[0].full_url)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(len(results[0]["paragraphs"]), 3)
+        self.assertIn("Extreme XL Lagares", results[0]["paragraphs"][0])
+        self.assertIn("FIM Adventure World Cup", results[0]["paragraphs"][1])
+
+    def test_publisher_posts_falls_back_to_excerpt_when_content_response_is_broken(self):
+        feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Dirt Hub")
+        fallback_post = {
+            "link": "https://www.dirthub.co.uk/enduro-preview-2027/",
+            "date_gmt": "2026-12-10T09:00:00",
+            "title": {"rendered": "Enduro Preview 2027"},
+            "excerpt": {"rendered": "<p>Full season preview for British enduro teams ahead of round one.</p>"},
+        }
+        calls = []
+
+        def fake_urlopen(req, timeout=8):
+            calls.append(req.full_url)
+            if ",content," in req.full_url:
+                return io.BytesIO(b"<html>broken plugin output without json</html>")
+            return io.BytesIO(json.dumps([fallback_post]).encode("utf-8"))
+
+        with patch.object(server.urllib.request, "urlopen", side_effect=fake_urlopen):
+            results = server._parse_publisher_posts(*feed)
+        self.assertEqual(len(calls), 2)
+        self.assertIn(",content,", calls[0])
+        self.assertNotIn(",content,", calls[1])
+        self.assertEqual(results[0]["paragraphs"], ["Full season preview for British enduro teams ahead of round one."])
+
+    def test_article_page_extraction_handles_enduro21_allmoto_msn1_and_motogonki(self):
+        enduro21_html = """
+        <html><body>
+          <p>We use cookies to keep the site working and improve your experience. Cookie policy | Privacy policy</p>
+          <div class="mx-auto prose prose-stone">
+            <div class="prose">
+              <p>The new FIM Adventure World Cup is reserved for motorcycles with two or more cylinders and 450cc minimum displacement.</p>
+            </div>
+            <aside aria-label="Advertisement"><p>Buy new boots on sale right now with promo code!</p></aside>
+            <div class="prose">
+              <p>Riders like Pol Tarres and Mario Roman already proved twin-cylinder adventure bikes can tackle hard enduro terrain.</p>
+              <p>Four European rounds are confirmed for the inaugural 2027 calendar starting in Portugal and finishing in Spain.</p>
+            </div>
+          </div>
+        </body></html>
+        """
+        e21_pars = server._extract_article_paragraphs_from_page(enduro21_html)
+        self.assertEqual(len(e21_pars), 3)
+        self.assertIn("FIM Adventure World Cup", e21_pars[0])
+        self.assertIn("Pol Tarres", e21_pars[1])
+        self.assertNotIn("cookies", " ".join(e21_pars).lower())
+        self.assertNotIn("Buy new boots", " ".join(e21_pars))
+
+        all_moto_html = """
+        <html><body><main>
+          <header class="news-article-header">
+            <p class="news-article-lead">Трансляции сезона MXGP показали в 105 странах. По оценке Nielsen Sports, аудитория составила 48 млн.</p>
+          </header>
+          <div class="news-article-body">
+            <p>Итоги телевизионного охвата Infront Moto Racing опубликовала 9 декабря. В исследование вошли все этапы чемпионата мира и Мотокросс наций.</p>
+            <p>Отдельно промоутер отметил рост аудитории на азиатских этапах и высокий интерес к новым заводским командам в классе MXGP.</p>
+          </div>
+        </main></body></html>
+        """
+        am_pars = server._extract_article_paragraphs_from_page(all_moto_html)
+        self.assertEqual(len(am_pars), 3)
+        self.assertIn("105 странах", am_pars[0])
+        self.assertIn("Infront Moto Racing", am_pars[1])
+        self.assertIn("росту" if False else "рост аудитории", am_pars[2])
+
+        msn1_html = """
+        <html><body><main>
+          <article class="article">
+            <p class="article-lead">Британский стартап Rippco Industries представил внедорожный мотоцикл Baja, который поставляется без двигателя.</p>
+            <p class="article-opening">Модель вдохновлена классическими эндуро 1970-х годов и рассчитана на установку доступного горизонтального мотора.</p>
+            <p class="article-inline-related">Читайте также: Новый Triumph для бездорожья</p>
+            <p>Поставки серийных комплектов запланированы на 2027 год по ориентировочной цене 1850 долларов без силовой установки.</p>
+          </article>
+          <article class="related-card"><p>Короткая карточка другой новости.</p></article>
+        </main></body></html>
+        """
+        msn1_pars = server._extract_article_paragraphs_from_page(msn1_html)
+        self.assertEqual(len(msn1_pars), 3)
+        self.assertNotIn("Читайте также", " ".join(msn1_pars))
+        self.assertNotIn("Короткая карточка", " ".join(msn1_pars))
+
+        motogonki_html = """
+        <html><body>
+          <p class="artp">МОТОГОНКИ.РУ, 11 декабря 2026 - Роман Фебвре получил перелом левой лопатки при падении на тренировке с Ducati в Испании.</p>
+          <p class="artp">Операцию по фиксации сустава провёл известный итальянский хирург, установив две титановые пластины.</p>
+          <p class="artp">Восстановление займёт несколько недель, после чего чемпион мира планирует вернуться к зимним тестам.</p>
+          <p>Все содержащиеся на cайте сведения носят исключительно информационный характер. Информация о товарах не является публичной офертой.</p>
+        </body></html>
+        """
+        mg_pars = server._extract_article_paragraphs_from_page(motogonki_html)
+        self.assertEqual(len(mg_pars), 3)
+        self.assertNotIn("публичной офертой", " ".join(mg_pars))
+
+    def test_rss_and_rss_bridge_prefer_full_content_and_rgpmx_telegram_keep_paragraphs(self):
+        feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Zona Enduro")
+        rss = """<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
+          <item>
+            <title>Hard Enduro World Cup 2027 announced</title>
+            <link>https://zonaenduro.ro/hard-enduro-world-cup-2027/</link>
+            <pubDate>Thu, 10 Dec 2026 10:00:00 +0000</pubDate>
+            <description><![CDATA[<p>Short teaser […]</p>]]></description>
+            <content:encoded><![CDATA[
+              <p>First full paragraph covering the new Hard Enduro Adventure World Cup format for 2027.</p>
+              <p>Second full paragraph detailing the 450cc twin-cylinder and 175kg minimum weight rules.</p>
+            ]]></content:encoded>
+          </item>
+        </channel></rss>"""
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(rss.encode())):
+            rss_items = server._parse_rss_raw_entries(*feed)
+        self.assertEqual(len(rss_items[0]["paragraphs"]), 2)
+        self.assertIn("175kg minimum weight", rss_items[0]["paragraphs"][1])
+
+        bridge_payload = {
+            "status": "ok",
+            "items": [{
+                "title": "Hard Enduro World Cup 2027 announced",
+                "link": "https://zonaenduro.ro/hard-enduro-world-cup-2027/",
+                "pubDate": "2026-12-10 10:00:00",
+                "description": "<p>Short teaser…</p>",
+                "content": "<p>Paragraph one from rss2json content field about Hard Enduro racing.</p><p>Paragraph two with full calendar details in Portugal and Spain.</p>",
+                "thumbnail": "https://zonaenduro.ro/img/cover.jpg",
+            }],
+        }
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(json.dumps(bridge_payload).encode())):
+            bridge_items = server._parse_rss_bridge(*feed)
+        self.assertEqual(len(bridge_items[0]["paragraphs"]), 2)
+        self.assertIn("Portugal and Spain", bridge_items[0]["paragraphs"][1])
+
+        rgp_payload = {
+            "data": [{
+                "id": 500,
+                "date_created": "2026-12-08T10:00:00Z",
+                "title": "Итоги сезона чемпионата России по мотокроссу",
+                "preview": "img-500",
+                "description": "<p>Первый абзац подробного отчёта о финальном этапе чемпионата России по мотокроссу.</p><p>Второй абзац о победителях в классах 125 и 250 куб. см и планах на следующий сезон.</p>",
+            }]
+        }
+        rgp_items = server._parse_rgpmx_payload(rgp_payload, "RGP MX", "ru_scene", "РФ-сцена")
+        self.assertEqual(len(rgp_items[0]["paragraphs"]), 2)
+
+        tg_markup = """
+        <div class="tgme_widget_message_wrap">
+          <div data-post="mfr_ru_official/4001">
+            <a class="tgme_widget_message_photo_wrap" style="background-image:url('https://cdn4.telesco.pe/file/mfr.jpg')"></a>
+            <div class="tgme_widget_message_text">Итоги комиссии эндуро МФР<br/><br/>Комиссия утвердила обновлённый календарь чемпионата России по хард-эндуро на 2027 год с шестью этапами в разных регионах страны.<br/><br/>Особое внимание уделено безопасности трасс и расширению юниорского зачёта для молодых спортсменов.</div>
+            <time datetime="2026-12-09T12:00:00+00:00"></time>
+          </div>
+        </div>"""
+        tg_items = server._parse_telegram_channel(tg_markup, "mfr_ru_official", "МФР", "ru_scene", "РФ-сцена", min_chars=150)
+        self.assertEqual(len(tg_items), 1)
+        self.assertEqual(len(tg_items[0]["paragraphs"]), 2)
+
+    def test_build_localized_news_item_translates_paragraphs_without_duplicating_summary(self):
+        raw = {
+            "id": "live_enduro21_1234567890abcdef1234",
+            "feed_name": "Enduro21",
+            "category": "new_bikes",
+            "category_label": "Новые байки",
+            "title_raw": "KTM unveils 2027 300 EXC Hardenduro",
+            "link": "https://enduro21.com/en/news/ktm-2027-300-exc",
+            "pub_raw": "2026-12-10T10:00:00Z",
+            "desc_text": "",
+            "paragraphs": [],
+            "needs_article_fetch": True,
+            "img_candidates": ["https://d2bwdw1gayom4d.cloudfront.net/images/ktm.jpg"],
+        }
+        fetched_en = [
+            "KTM has revealed the updated 2027 300 EXC Hardenduro with revised TBI fuel mapping for smoother low-end traction on wet roots and technical climbs.",
+            "The closed-cartridge WP XACT 48mm fork receives new base valve settings that improve comfort over small rocks while retaining bottoming resistance.",
+            "Factory protection parts including CNC triple clamps, radiator fan, skid plate and pull straps come fitted as standard equipment.",
+            "Dealers across Europe will start receiving the first units in early spring ahead of the opening FIM Hard Enduro World Championship round.",
+        ]
+        translations = {
+            "KTM unveils 2027 300 EXC Hardenduro": "KTM представила 300 EXC Hardenduro 2027 года",
+            fetched_en[0]: "KTM показала обновлённый 300 EXC Hardenduro 2027 года с переработанными топливными картами TBI для ровной тяги на низах. Инженеры убрали резкий подхват на мокрых корнях и скользких подъёмах.",
+            fetched_en[1]: "Закрытокартриджная вилка WP XACT 48 мм получила новые настройки клапанов для лучшей отработки мелких камней без потери энергоёмкости.",
+            fetched_en[2]: "В заводскую комплектацию сразу входят CNC-траверсы, вентилятор радиатора, защита картера и ремни вытаскивания.",
+            fetched_en[3]: "Первые товарные мотоциклы поступят к европейским дилерам ранней весной перед стартом чемпионата мира по хард-эндуро.",
+        }
+
+        def fake_translate(text, source_language=None):
+            if "\n\n" in text:
+                parts = [translations.get(p, "Перевод: " + p) for p in text.split("\n\n")]
+                return "\n\n".join(parts)
+            return translations.get(text, "Перевод: " + text)
+
+        with patch.object(server, "_fetch_article_paragraphs", return_value=fetched_en), \
+                patch.object(server, "_prepare_moto_translation", side_effect=lambda t, h, *args: t), \
+                patch.object(server, "translate_to_ru", side_effect=fake_translate), \
+                patch.object(server, "_resolve_verified_image_url", return_value="https://d2bwdw1gayom4d.cloudfront.net/images/ktm.jpg"):
+            item = server._build_localized_news_item(raw)
+
+        self.assertIsNotNone(item)
+        self.assertEqual(len(item["fullText"]), 4)
+        self.assertEqual(len(item["summary"]), 1)
+        self.assertLessEqual(len(item["summary"][0]), 230)
+        self.assertNotEqual(item["summary"], item["fullText"])
+        self.assertNotIn("Свежий материал из ленты", " ".join(item["summary"] + item["fullText"]))
+
+    def test_export_news_backfills_thin_previous_items_and_preserves_id_and_cover(self):
+        hd_bytes = _make_jpeg(1200, 800, 30000)
+        hd_digest = hashlib.sha256(hd_bytes).hexdigest()[:12]
+        stub_cover = f"./assets/live-news/live_enduro21_00000000000000000010-{hd_digest}.jpg"
+        dup_cover = f"./assets/live-news/live_allmotomx_00000000000000000020-{hd_digest}.jpg"
+
+        previous = [
+            {
+                "id": "live_enduro21_00000000000000000010",
+                "title": "Кубок мира по турэндуро стартует в 2027 году",
+                "category": "new_bikes",
+                "categoryLabel": "Новые байки",
+                "region": "Мир",
+                "published": "10 дек 2026",
+                "publishedIso": "2026-12-10T10:00:00Z",
+                "image": stub_cover,
+                "images": [stub_cover],
+                "summary": ["Свежий материал из ленты Enduro21: Кубок мира по турэндуро стартует в 2027 году."],
+                "fullText": ["Свежий материал из ленты Enduro21: Кубок мира по турэндуро стартует в 2027 году."],
+                "sources": [{"name": "Enduro21", "url": "https://enduro21.com/en/news/adventure-cup-2027"}],
+            },
+            {
+                "id": "live_allmotomx_00000000000000000020",
+                "title": "FIM обновила регламент эндуро на 2027 год",
+                "category": "ru_scene",
+                "categoryLabel": "РФ-сцена",
+                "region": "РФ",
+                "published": "09 дек 2026",
+                "publishedIso": "2026-12-09T09:00:00Z",
+                "image": dup_cover,
+                "images": [dup_cover],
+                "summary": ["Короткий дублированный лид."],
+                "fullText": ["Короткий дублированный лид."],
+                "sources": [{"name": "All-Moto-MX", "url": "https://all-moto-mx.ru/news/fim-enduro-2027/"}],
+            },
+        ]
+
+        # First item gets upgraded via live feed re-scrape; second item is NOT in live feed and gets direct backfill!
+        refreshed_from_feed = [{
+            "id": "live_enduro21_00000000000000000010",
+            "title": "Другой перевод заголовка",
+            "category": "new_bikes",
+            "categoryLabel": "Новые байки",
+            "region": "Мир",
+            "published": "11 дек 2026",
+            "publishedIso": "2026-12-11T10:00:00Z",
+            "image": "",
+            "images": [],
+            "summary": ["Новый Кубок мира FIM по турэндуро пройдёт в четыре этапа в 2027 году."],
+            "fullText": [
+                "Новый Кубок мира FIM по турэндуро пройдёт в четыре этапа в 2027 году и объединит тяжёлые двухцилиндровые байки.",
+                "К участию допускаются серийные мотоциклы объёмом от 450 куб. см и сухой массой не менее 175 кг.",
+                "Сезон откроется гонкой в Португалии и завершится финалом в Испании осенью 2027 года.",
+            ],
+            "sources": [{"name": "Enduro21", "url": "https://enduro21.com/en/news/adventure-cup-2027"}],
+        }]
+
+        backfill_all_moto_pars = [
+            "Международная мотоциклетная федерация FIM утвердила технические требования для всех классов эндуро и хард-эндуро на сезон 2027 года.",
+            "Главные изменения коснулись уровня шума выхлопных систем, электронного хронометража и обязательной экипировки участников.",
+            "Национальные федерации уже получили обновлённый пакет правил для подготовки региональных чемпионатов.",
+        ]
+
+        def fake_urlopen(url, timeout=8):
+            target = url.full_url if hasattr(url, "full_url") else str(url)
+            if hd_digest in target:
+                return io.BytesIO(hd_bytes)
+            raise OSError(f"unexpected url: {target}")
+
+        with TemporaryDirectory() as folder, \
+                patch.object(server, "_read_previous_news", return_value=previous), \
+                patch.object(server.urllib.request, "urlopen", side_effect=fake_urlopen), \
+                patch.object(server, "fetch_live_news", return_value=refreshed_from_feed) as mocked_fetch, \
+                patch.object(server, "_fetch_article_paragraphs", return_value=backfill_all_moto_pars):
+            output = Path(folder) / "live-news.json"
+            server.export_news(output, "https://example.test/assets/live-news.json")
+            snapshot = json.loads(output.read_text(encoding="utf-8"))
+
+        # Neither thin item should be skipped during fetch_live_news
+        self.assertEqual(mocked_fetch.call_args.kwargs["skip_ids"], set())
+        self.assertEqual(
+            mocked_fetch.call_args.kwargs["reuse_image_ids"],
+            {"live_enduro21_00000000000000000010", "live_allmotomx_00000000000000000020"},
+        )
+
+        by_id = {item["id"]: item for item in snapshot["items"]}
+        e21 = by_id["live_enduro21_00000000000000000010"]
+        self.assertEqual(e21["published"], "10 дек 2026")
+        self.assertEqual(e21["publishedIso"], "2026-12-10T10:00:00Z")
+        self.assertEqual(e21["image"], stub_cover)
+        self.assertEqual(len(e21["fullText"]), 3)
+        self.assertNotIn("Свежий материал из ленты", " ".join(e21["fullText"]))
+
+        am = by_id["live_allmotomx_00000000000000000020"]
+        self.assertEqual(am["published"], "09 дек 2026")
+        self.assertEqual(am["publishedIso"], "2026-12-09T09:00:00Z")
+        self.assertEqual(am["image"], dup_cover)
+        self.assertEqual(len(am["fullText"]), 3)
+        self.assertNotEqual(am["summary"], am["fullText"])
 
 
 if __name__ == "__main__":

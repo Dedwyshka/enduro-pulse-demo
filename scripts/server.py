@@ -19,6 +19,7 @@ import struct
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -56,7 +57,11 @@ LIVE_NEWS_FEEDS = (
     ("#vsevenduro", "https://t.me/s/vseenduro", "ru_scene", "РФ-сцена"),
     ("Sukko-Enduro", "https://t.me/s/sukko_enduro", "ru_scene", "РФ-сцена"),
 )
-RSS_BRIDGE_FEEDS = {"https://www.advpulse.com/category/adv-news/feed/", "https://www.enduro.de/feed/"}
+RSS_BRIDGE_FEEDS = {
+    "https://www.advpulse.com/category/adv-news/feed/",
+    "https://www.enduro.de/feed/",
+    "https://zonaenduro.ro/feed/",
+}
 PUBLISHER_POSTS = {
     "Enduro.de": "https://www.enduro.de/wp-json/wp/v2/posts",
     "ADV Pulse": "https://www.advpulse.com/?rest_route=/wp/v2/posts",
@@ -94,13 +99,76 @@ _TRANSLATE_LOCK = threading.Lock()
 _TRANSLATE_CACHE: dict[str, str] = {}
 _TRANSLATE_ERRORS: set[str] = set()
 
+_ARTICLE_CACHE_LOCK = threading.Lock()
+_ARTICLE_PARAGRAPHS_CACHE: dict[str, list[str]] = {}
+
 _IMG_LOCK = threading.Lock()
 _IMG_CACHE: dict[str, tuple[float, str, bytes]] = {}
 
 _TAG_RE = re.compile(r"<[^>]+>")
-_VC_SHORTCODE_RE = re.compile(r"\[/?vc_[^\]]*\]", re.I)
+_VC_SHORTCODE_RE = re.compile(
+    r"\[/?(?:vc_[a-z0-9_]*|et_pb_[a-z0-9_]*|fusion_[a-z0-9_]*|uncode_[a-z0-9_]*|caption|gallery|embed|video|audio|wp_[a-z0-9_]*)[^\]]*\]",
+    re.I,
+)
+_BLOCK_SHORTCODE_RE = re.compile(
+    r"\[/?(?:vc_row|vc_row_inner|vc_column|vc_column_inner|vc_column_text|vc_section|et_pb_text|fusion_text)[^\]]*\]",
+    re.I,
+)
+_HTML_COMMENT_RE = re.compile(r"<!--[\s\S]*?-->")
+_STRIP_NON_CONTENT_RE = re.compile(
+    r"<(script|style|noscript|svg|iframe|form|figcaption|nav|footer|aside|template|button)\b[^>]*>[\s\S]*?</\1>",
+    re.I,
+)
+_STRIP_JUNK_P_RE = re.compile(
+    r'<p\b[^>]*class="[^"]*(?:inline-related|comment-notes|comment-form|cookie|consent|share|newsletter)[^"]*"[^>]*>[\s\S]*?</p>',
+    re.I,
+)
+_BLOCK_BREAK_RE = re.compile(
+    r"(?:<br\s*/?>\s*){2,}|</(?:p|li|div|blockquote|tr|h[1-6]|section|article)>|<hr\b[^>]*>",
+    re.I,
+)
+_BLOCK_OPEN_RE = re.compile(r"<(?:p|li|blockquote)\b[^>]*>", re.I)
+_SINGLE_BR_RE = re.compile(r"<br\s*/?>", re.I)
 _WS_RE = re.compile(r"\s+")
+_HWS_RE = re.compile(r"[ \t\r\f\v]+")
 _CYRILLIC_RE = re.compile(r"[А-Яа-яЁё]")
+_TRAILING_ELLIPSIS_JUNK_RE = re.compile(r"\s*(?:\[\s*(?:\.\.\.|…|&hellip;)\s*\])\s*$")
+_READ_MORE_TAIL_RE = re.compile(
+    r"(?:\s*(?:read\s+more|continue\s+reading|weiterlesen|читать\s+далее|подробнее\s+на\s+сайте)[\s.:…»→]*)+$",
+    re.I,
+)
+_STUB_TEXT_RE = re.compile(r"свежий\s+материал\s+из\s+ленты", re.I)
+_JUNK_PARAGRAPH_RE = re.compile(
+    r"we\s+use\s+cookies|cookie\s+policy|privacy\s+policy|accept\s+(?:all\s+)?cookies|"
+    r"manage\s+consent|cookie-einstellungen|datenschutzerklärung|файлы?\s+cookie|"
+    r"your\s+email\s+address\s+will\s+not\s+be\s+published|required\s+fields\s+are\s+marked|"
+    r"deine\s+e-mail-adresse\s+wird\s+nicht\s+veröffentlicht|name,\s*e-mail-adresse\s+und\s+website|"
+    r"leave\s+a\s+(?:reply|comment)|subscribe\s+to\s+our|sign\s+up\s+for\s+(?:our|the)\s+newsletter|"
+    r"follow\s+us\s+on|share\s+this\s+(?:article|post|story)|"
+    r"подписывайтесь\s+на\s+наш|подписаться\s+на|читайте\s+также|поделиться\s+в\s+соцсетях|"
+    r"все\s+содержащиеся\s+на\s+[сc]айте\s+сведения|не\s+является\s+публичной\s+офертой|"
+    r"all\s+rights\s+reserved|alle\s+rechte\s+vorbehalten|"
+    r"the\s+post\s+.{3,160}\s+appeared\s+first\s+on|"
+    r"weitere\s+fachgeschäfte\s+für\s+deine\s+ausrüstung|"
+    r"^(?:read\s+more|continue\s+reading|click\s+here|weiterlesen|читать\s+далее|подробнее)[\s.:…»→]*$",
+    re.I,
+)
+_SHORT_CREDIT_RE = re.compile(
+    r"^(?:photo|photos|image|images|pic|video|credit|source|фото|изображение|видео|источник|bild|bilder|quelle)\s*(?:credit|by|:|—|–|-)\s*",
+    re.I,
+)
+_SENTENCE_SPLIT_RE = re.compile(
+    r'(?<!\bг)(?<!\bсм)(?<!\bмлн)(?<!\bтыс)(?<!\bруб)(?<!\bдр)(?<!\bим)(?<!\bул)(?<!\bvs)(?<!\bNo)(?<!\bSt)(?<!\bDr)(?<!\bMr)(?<!\bMs)(?<=[.!?…])\s+(?=[A-ZА-ЯЁ0-9«"„(\[])'
+)
+_FEED_LANGUAGES = {
+    "ADV Pulse": "en",
+    "Dirt Bike Magazine": "en",
+    "Dirt Hub": "en",
+    "Enduro21": "en",
+    "Enduro.de": "de",
+    "SuperEnduro": "en",
+    "Zona Enduro": "en",
+}
 _IMG_TAG_RE = re.compile(r"<img\b[^>]*>", re.I)
 _ATTR_RE = re.compile(r'([a-zA-Z0-9_:-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\')')
 _META_TAG_RE = re.compile(r"<meta\b[^>]*>", re.I)
@@ -192,9 +260,501 @@ _RU_MONTHS = (
 def _clean_html_text(raw: str | None) -> str:
     if not raw:
         return ""
+    text = _HTML_COMMENT_RE.sub(" ", raw)
+    text = _STRIP_NON_CONTENT_RE.sub(" ", text)
+    text = html.unescape(_TAG_RE.sub(" ", text))
+    text = _VC_SHORTCODE_RE.sub(" ", text)
+    text = _TRAILING_ELLIPSIS_JUNK_RE.sub("", text)
+    text = _READ_MORE_TAIL_RE.sub("", text)
+    text = _WS_RE.sub(" ", text).strip()
+    return re.sub(r"\s+([,.;:!?])", r"\1", text)
+
+
+def _normalize_compare_text(text: str) -> str:
+    cleaned = _WS_RE.sub(" ", (text or "").strip()).lower()
+    cleaned = re.sub(r"[\s.,;:!?…\"'«»„“”()\[\]–—-]+", " ", cleaned)
+    return cleaned.strip()
+
+
+def _is_junk_paragraph(text: str) -> bool:
+    if not text:
+        return True
+    if _JUNK_PARAGRAPH_RE.search(text):
+        return True
+    if len(text) < 110 and _SHORT_CREDIT_RE.match(text):
+        return True
+    if re.fullmatch(r"https?://\S+", text, re.I):
+        return True
+    if re.fullmatch(r"(?:[#@]\S+\s*)+", text):
+        return True
+    return False
+
+
+def _clean_paragraph_text(raw: str | None) -> str:
+    if not raw:
+        return ""
     text = html.unescape(_TAG_RE.sub(" ", raw))
     text = _VC_SHORTCODE_RE.sub(" ", text)
-    return _WS_RE.sub(" ", text).strip()
+    text = _TRAILING_ELLIPSIS_JUNK_RE.sub("", text)
+    text = _READ_MORE_TAIL_RE.sub("", text)
+    text = _WS_RE.sub(" ", text).strip()
+    text = re.sub(r"\s+([,.;:!?])", r"\1", text)
+    return text.strip()
+
+
+def _dedupe_paragraphs(
+    candidates: list[str],
+    *,
+    title: str = "",
+    min_chars: int = 32,
+    max_paragraphs: int = 8,
+    max_total_chars: int = 3200,
+) -> list[str]:
+    result: list[str] = []
+    seen: list[str] = []
+    title_norm = _normalize_compare_text(title)
+    total_chars = 0
+    for raw in candidates:
+        text = _clean_paragraph_text(raw)
+        if not text or len(text) < min_chars or _is_junk_paragraph(text):
+            continue
+        norm = _normalize_compare_text(text)
+        if not norm or (title_norm and norm == title_norm):
+            continue
+        if any(norm == prev or (len(norm) >= 40 and (norm in prev or prev in norm)) for prev in seen):
+            continue
+        if result and total_chars + len(text) > max_total_chars and len(result) >= 3:
+            break
+        seen.append(norm)
+        result.append(text)
+        total_chars += len(text)
+        if len(result) >= max_paragraphs:
+            break
+    return result
+
+
+def _extract_paragraphs_from_html(
+    markup: str | None,
+    *,
+    title: str = "",
+    max_paragraphs: int = 8,
+    min_chars: int = 32,
+    allow_short_fallback: bool = False,
+) -> list[str]:
+    if not markup:
+        return []
+    cleaned = _HTML_COMMENT_RE.sub(" ", markup)
+    cleaned = _STRIP_NON_CONTENT_RE.sub(" ", cleaned)
+    cleaned = _STRIP_JUNK_P_RE.sub(" ", cleaned)
+    cleaned = _BLOCK_SHORTCODE_RE.sub("\n\n", cleaned)
+    cleaned = _VC_SHORTCODE_RE.sub(" ", cleaned)
+    cleaned = _BLOCK_BREAK_RE.sub("\n\n", cleaned)
+    cleaned = _BLOCK_OPEN_RE.sub("\n\n", cleaned)
+    cleaned = _SINGLE_BR_RE.sub(" ", cleaned)
+
+    raw_blocks = [chunk.strip() for chunk in re.split(r"\n\s*\n+", cleaned) if chunk.strip()]
+    paragraphs = _dedupe_paragraphs(
+        raw_blocks,
+        title=title,
+        min_chars=min_chars,
+        max_paragraphs=max_paragraphs,
+    )
+    if not paragraphs and allow_short_fallback:
+        fallback = _clean_html_text(markup)
+        if fallback and not _is_junk_paragraph(fallback):
+            paragraphs = [fallback]
+    return paragraphs
+
+
+class _ArticleBodyExtractor(HTMLParser):
+    VOID_TAGS = frozenset({
+        "area", "base", "br", "col", "embed", "hr", "img", "input",
+        "link", "meta", "param", "source", "track", "wbr",
+    })
+    SKIP_TAGS = frozenset({
+        "script", "style", "noscript", "svg", "iframe", "nav", "footer",
+        "aside", "form", "figcaption", "template", "button",
+    })
+    SKIP_CLASS_ID_RE = re.compile(
+        r"(?:^|[\s_-])(?:cookie|consent|gdpr|comments?|respond|sidebar|widget|related|inline-related|"
+        r"share|social|newsletter|subscribe|breadcrumb|menu|navbar|popup|modal|banner|author-bio|"
+        r"post-nav|pagination|tags-list|entry-meta|article-meta|news-card)(?:$|[\s_-])",
+        re.I,
+    )
+    BODY_CONTAINER_RE = re.compile(
+        r"(?:^|\s)(?:news-article-body|entry-content|post-content|article-content|article-body|"
+        r"story-body|td-post-content|single-content|post_content|content-body|arttext|news-text|prose)(?:\s|$)",
+        re.I,
+    )
+    LEAD_CLASS_RE = re.compile(
+        r"(?:^|\s)(?:news-article-lead|article-lead|article-opening|entry-lead|post-lead)(?:\s|$)",
+        re.I,
+    )
+    ARTP_CLASS_RE = re.compile(r"(?:^|\s)artp(?:\s|$)", re.I)
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self._stack: list[dict] = []
+        self._skip_depth = 0
+        self._header_depth = 0
+        self._main_depth = 0
+        self._body_container_id = 0
+        self._active_body_ids: list[int] = []
+        self._article_id = 0
+        self._active_article_ids: list[int] = []
+
+        self._cur_block: dict | None = None
+        self._br_run = 0
+
+        self.lead_paragraphs: list[str] = []
+        self.artp_paragraphs: list[str] = []
+        self.body_containers: dict[int, list[str]] = {}
+        self.articles: dict[int, list[str]] = {}
+        self.main_paragraphs: list[str] = []
+        self.page_paragraphs: list[str] = []
+
+    def _flush_block(self) -> None:
+        if self._cur_block is None:
+            return
+        text = _clean_paragraph_text("".join(self._cur_block["parts"]))
+        meta = self._cur_block
+        self._cur_block = None
+        self._br_run = 0
+        if not text or len(text) < 28 or _is_junk_paragraph(text):
+            return
+        if meta["is_lead"]:
+            self.lead_paragraphs.append(text)
+            return
+        if meta["is_artp"]:
+            self.artp_paragraphs.append(text)
+        if meta["body_id"]:
+            self.body_containers.setdefault(meta["body_id"], []).append(text)
+        if meta["article_id"]:
+            self.articles.setdefault(meta["article_id"], []).append(text)
+        if meta["in_main"]:
+            self.main_paragraphs.append(text)
+        if not meta["in_header"]:
+            self.page_paragraphs.append(text)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]):
+        tag = tag.lower()
+        attr_map = {k.lower(): (v or "") for k, v in attrs}
+        cls = attr_map.get("class", "")
+        el_id = attr_map.get("id", "")
+        ident = f"{cls} {el_id}".strip()
+
+        if tag == "br":
+            if self._cur_block is not None:
+                self._br_run += 1
+                if self._br_run >= 2:
+                    meta = dict(self._cur_block)
+                    self._flush_block()
+                    meta["parts"] = []
+                    self._cur_block = meta
+                else:
+                    self._cur_block["parts"].append(" ")
+            return
+
+        if tag in self.VOID_TAGS:
+            return
+
+        self._br_run = 0
+        is_lead = tag == "p" and bool(self.LEAD_CLASS_RE.search(cls))
+        is_skip = (
+            tag in self.SKIP_TAGS
+            or (bool(ident) and bool(self.SKIP_CLASS_ID_RE.search(ident)) and not is_lead)
+        )
+        is_body_container = not is_skip and tag in ("div", "section", "article") and bool(self.BODY_CONTAINER_RE.search(ident))
+        is_article = not is_skip and tag == "article"
+
+        if is_skip:
+            self._skip_depth += 1
+        if tag == "header":
+            self._header_depth += 1
+        if tag == "main":
+            self._main_depth += 1
+        if is_body_container:
+            self._body_container_id += 1
+            self._active_body_ids.append(self._body_container_id)
+        if is_article:
+            self._article_id += 1
+            self._active_article_ids.append(self._article_id)
+
+        self._stack.append({
+            "tag": tag,
+            "skip": is_skip,
+            "header": tag == "header",
+            "main": tag == "main",
+            "body_container": is_body_container,
+            "article": is_article,
+        })
+
+        if self._skip_depth > 0:
+            return
+        if self._header_depth > 0 and not is_lead:
+            return
+
+        if tag in ("p", "li", "blockquote"):
+            self._flush_block()
+            self._cur_block = {
+                "tag": tag,
+                "parts": [],
+                "is_lead": is_lead,
+                "is_artp": tag == "p" and bool(self.ARTP_CLASS_RE.search(cls)),
+                "body_id": self._active_body_ids[0] if self._active_body_ids else 0,
+                "article_id": self._active_article_ids[0] if self._active_article_ids else 0,
+                "in_main": self._main_depth > 0,
+                "in_header": self._header_depth > 0,
+            }
+
+    def handle_data(self, data: str):
+        if self._skip_depth > 0 or self._cur_block is None:
+            return
+        if data.strip():
+            self._br_run = 0
+        self._cur_block["parts"].append(data)
+
+    def handle_endtag(self, tag: str):
+        tag = tag.lower()
+        if tag in self.VOID_TAGS:
+            return
+        if self._cur_block is not None and tag == self._cur_block["tag"]:
+            self._flush_block()
+        # Pop matching tag (tolerant to minor HTML imbalance)
+        for idx in range(len(self._stack) - 1, -1, -1):
+            if self._stack[idx]["tag"] == tag:
+                while len(self._stack) > idx:
+                    frame = self._stack.pop()
+                    if frame["skip"]:
+                        self._skip_depth = max(0, self._skip_depth - 1)
+                    if frame["header"]:
+                        self._header_depth = max(0, self._header_depth - 1)
+                    if frame["main"]:
+                        self._main_depth = max(0, self._main_depth - 1)
+                    if frame["body_container"] and self._active_body_ids:
+                        self._active_body_ids.pop()
+                    if frame["article"] and self._active_article_ids:
+                        self._active_article_ids.pop()
+                break
+
+
+def _best_bucket(buckets: dict[int, list[str]]) -> list[str]:
+    best: list[str] = []
+    best_len = 0
+    for pars in buckets.values():
+        total = sum(len(p) for p in pars)
+        if total > best_len:
+            best = pars
+            best_len = total
+    return best
+
+
+def _extract_article_paragraphs_from_page(
+    page_html: str | None,
+    *,
+    title: str = "",
+    max_paragraphs: int = 8,
+) -> list[str]:
+    if not page_html:
+        return []
+    parser = _ArticleBodyExtractor()
+    try:
+        parser.feed(page_html)
+        parser._flush_block()
+    except Exception:
+        return _extract_paragraphs_from_html(page_html, title=title, max_paragraphs=max_paragraphs)
+
+    def _chars(pars: list[str]) -> int:
+        return sum(len(p) for p in pars)
+
+    best_body = _best_bucket(parser.body_containers)
+    best_article = _best_bucket(parser.articles)
+
+    if _chars(parser.artp_paragraphs) >= 150:
+        chosen = parser.artp_paragraphs
+    elif _chars(best_body) >= 150:
+        chosen = parser.lead_paragraphs + best_body
+    elif _chars(best_article) >= 150:
+        chosen = parser.lead_paragraphs + best_article
+    elif _chars(parser.main_paragraphs) >= 150:
+        chosen = parser.lead_paragraphs + parser.main_paragraphs
+    else:
+        chosen = parser.lead_paragraphs + parser.page_paragraphs
+
+    return _dedupe_paragraphs(chosen, title=title, min_chars=28, max_paragraphs=max_paragraphs)
+
+
+def _decode_html_bytes(raw_bytes: bytes, content_type: str = "") -> str:
+    encoding = "utf-8"
+    ct_low = (content_type or "").lower()
+    if "windows-1251" in ct_low or "cp1251" in ct_low:
+        encoding = "windows-1251"
+    text = raw_bytes.decode(encoding, errors="replace")
+    if encoding == "utf-8":
+        head = text[:2048].lower()
+        if "charset=windows-1251" in head or 'charset="windows-1251"' in head:
+            text = raw_bytes.decode("windows-1251", errors="replace")
+    return text
+
+
+def _fetch_article_paragraphs(url: str, feed_name: str = "", title: str = "", timeout: float = 5.0) -> list[str]:
+    norm_url = _normalize_image_url(url)
+    if not norm_url:
+        return []
+    with _ARTICLE_CACHE_LOCK:
+        cached = _ARTICLE_PARAGRAPHS_CACHE.get(norm_url)
+        if cached is not None:
+            return list(cached)
+
+    ua = NEWS_CLIENT_UA if feed_name in ("Enduro21", "Dirt Bike Magazine") else BROWSER_UA
+    req = urllib.request.Request(
+        norm_url,
+        headers={
+            "User-Agent": ua,
+            "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            ctype = resp.headers.get("Content-Type") or ""
+            raw_bytes = resp.read(524_288)
+    except urllib.error.HTTPError as err:
+        err.close()
+        return []
+    except Exception:
+        return []
+
+    page_html = _decode_html_bytes(raw_bytes, ctype)
+    paragraphs = _extract_article_paragraphs_from_page(page_html, title=title, max_paragraphs=8)
+    with _ARTICLE_CACHE_LOCK:
+        _ARTICLE_PARAGRAPHS_CACHE[norm_url] = list(paragraphs)
+    return paragraphs
+
+
+def _loads_json_with_prefix_strip(raw_bytes: bytes):
+    text = raw_bytes.decode("utf-8", errors="replace").lstrip("\ufeff \t\r\n")
+    if not text:
+        raise ValueError("Пустой JSON-ответ.")
+    if text[0] in "[{":
+        return json.loads(text)
+    stripped = _STRIP_NON_CONTENT_RE.sub("", text).lstrip("\ufeff \t\r\n")
+    if stripped and stripped[0] in "[{":
+        return json.loads(stripped)
+    for marker in ("[", "{"):
+        pos = stripped.find(marker) if stripped else -1
+        if pos >= 0:
+            try:
+                return json.loads(stripped[pos:])
+            except ValueError:
+                pass
+    pos = text.find("[")
+    if pos >= 0:
+        return json.loads(text[pos:])
+    raise ValueError("JSON-массив не найден в ответе.")
+
+
+def _split_sentences(text: str) -> list[str]:
+    cleaned = _WS_RE.sub(" ", (text or "").strip())
+    if not cleaned:
+        return []
+    parts = [p.strip() for p in _SENTENCE_SPLIT_RE.split(cleaned) if p.strip()]
+    return parts or [cleaned]
+
+
+def _split_long_paragraph(text: str, max_chars: int = 540, target_chars: int = 340) -> list[str]:
+    cleaned = _WS_RE.sub(" ", (text or "").strip())
+    if len(cleaned) <= max_chars:
+        return [cleaned] if cleaned else []
+    sentences = _split_sentences(cleaned)
+    if len(sentences) < 2:
+        return [cleaned]
+    chunks: list[str] = []
+    buf: list[str] = []
+    buf_len = 0
+    for sent in sentences:
+        add_len = len(sent) + (1 if buf else 0)
+        if buf and buf_len + add_len > target_chars and buf_len >= 160:
+            chunks.append(" ".join(buf))
+            buf = [sent]
+            buf_len = len(sent)
+        else:
+            buf.append(sent)
+            buf_len += add_len
+    if buf:
+        if chunks and buf_len < 110:
+            chunks[-1] = chunks[-1] + " " + " ".join(buf)
+        else:
+            chunks.append(" ".join(buf))
+    return chunks
+
+
+def _prepare_article_paragraphs(
+    paragraphs: list[str],
+    *,
+    title: str = "",
+    max_paragraphs: int = 6,
+    max_total_chars: int = 2400,
+) -> list[str]:
+    expanded: list[str] = []
+    for p in paragraphs:
+        cleaned = _clean_paragraph_text(p)
+        if not cleaned or _is_junk_paragraph(cleaned):
+            continue
+        expanded.extend(_split_long_paragraph(cleaned))
+
+    deduped = _dedupe_paragraphs(
+        expanded,
+        title=title,
+        min_chars=24,
+        max_paragraphs=max_paragraphs + 2,
+        max_total_chars=max_total_chars + 400,
+    )
+    if not deduped:
+        return []
+
+    selected: list[str] = []
+    total = 0
+    for p in deduped:
+        if len(p) > 850:
+            sentences = _split_sentences(p)
+            trimmed: list[str] = []
+            tlen = 0
+            for sent in sentences:
+                if trimmed and tlen + len(sent) + 1 > 750:
+                    break
+                trimmed.append(sent)
+                tlen += len(sent) + 1
+            p = " ".join(trimmed) if trimmed else p[:750].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
+        if selected and len(selected) >= 3 and total + len(p) > max_total_chars:
+            break
+        selected.append(p)
+        total += len(p)
+        if len(selected) >= max_paragraphs:
+            break
+    return selected
+
+
+def _make_concise_lead(text: str, *, target_min: int = 130, target_max: int = 230) -> str:
+    cleaned = _WS_RE.sub(" ", (text or "").strip())
+    if not cleaned:
+        return ""
+    if len(cleaned) <= target_max:
+        return cleaned
+    sentences = _split_sentences(cleaned)
+    chosen: list[str] = []
+    cur_len = 0
+    for sent in sentences:
+        add_len = len(sent) + (1 if chosen else 0)
+        if chosen and cur_len + add_len > target_max:
+            break
+        if not chosen and len(sent) > target_max:
+            cut = sent[: target_max - 1].rsplit(" ", 1)[0].rstrip(" ,;:-–—")
+            return (cut + "…") if cut else (sent[: target_max - 1].rstrip() + "…")
+        chosen.append(sent)
+        cur_len += add_len
+        if cur_len >= target_min:
+            break
+    return " ".join(chosen) if chosen else cleaned[: target_max - 1].rsplit(" ", 1)[0].rstrip(" ,;:-–—") + "…"
 
 
 def _is_promo_or_ad(url: str = "", title: str = "", text: str = "") -> bool:
@@ -252,10 +812,31 @@ def _parse_pub_date(raw: str | None) -> tuple[str, str]:
     return published_iso, published_ru
 
 
+def _normalize_translate_input(text: str) -> str:
+    raw = (text or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not raw:
+        return ""
+    if "\n\n" not in raw:
+        return _WS_RE.sub(" ", raw).strip()
+    blocks = [_WS_RE.sub(" ", block).strip() for block in re.split(r"\n\s*\n+", raw)]
+    return "\n\n".join(block for block in blocks if block)
+
+
+def _normalize_translate_output(text: str, preserve_paragraphs: bool) -> str:
+    raw = (text or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not raw:
+        return ""
+    if not preserve_paragraphs:
+        return _WS_RE.sub(" ", raw).strip()
+    blocks = [_WS_RE.sub(" ", block).strip() for block in re.split(r"\n\s*\n+", raw)]
+    return "\n\n".join(block for block in blocks if block)
+
+
 def translate_to_ru(text: str, source_language: str | None = None) -> str:
-    cleaned = _WS_RE.sub(" ", (text or "").strip())
+    cleaned = _normalize_translate_input(text)
     if not cleaned:
         return ""
+    preserve_paragraphs = "\n\n" in cleaned
     if _CYRILLIC_RE.search(cleaned):
         return cleaned
 
@@ -279,7 +860,7 @@ def translate_to_ru(text: str, source_language: str | None = None) -> str:
             for seg in payload[0]:
                 if isinstance(seg, list) and seg and isinstance(seg[0], str):
                     parts.append(seg[0])
-        translated = _WS_RE.sub(" ", "".join(parts)).strip()
+        translated = _normalize_translate_output("".join(parts), preserve_paragraphs)
         if translated:
             with _TRANSLATE_LOCK:
                 _TRANSLATE_CACHE[key] = translated
@@ -300,6 +881,7 @@ def translate_to_ru(text: str, source_language: str | None = None) -> str:
                 payload = json.load(response)
             translated = html.unescape((payload.get("responseData") or {}).get("translatedText") or "").strip()
             if str(payload.get("responseStatus")) == "200" and _CYRILLIC_RE.search(translated):
+                translated = _normalize_translate_output(translated, preserve_paragraphs)
                 with _TRANSLATE_LOCK:
                     _TRANSLATE_CACHE[key] = translated
                 return translated
@@ -331,9 +913,8 @@ def _prepare_moto_translation(text: str, context: str, language: str | None = No
     )
 
 
-def _translate_moto_news(text: str, context: str, language: str | None = None) -> str:
-    translated = translate_to_ru(_prepare_moto_translation(text, context, language), language)
-    if not _BIKE_WORD.search(text) or not _is_motorcycle_news(f"{context} {text}"):
+def _repair_moto_russian_translation(original: str, translated: str, context: str) -> str:
+    if not _BIKE_WORD.search(original) or not _is_motorcycle_news(f"{context} {original}"):
         return translated
 
     def replace_word(match: re.Match[str]) -> str:
@@ -341,6 +922,111 @@ def _translate_moto_news(text: str, context: str, language: str | None = None) -
         return _match_news_word_case(match[0], replacement)
 
     return _RUSSIAN_BICYCLE_WORD.sub(replace_word, translated)
+
+
+def _translate_moto_news(text: str, context: str, language: str | None = None) -> str:
+    translated = translate_to_ru(_prepare_moto_translation(text, context, language), language)
+    return _repair_moto_russian_translation(text, translated, context)
+
+
+def _translate_paragraphs_to_ru(
+    paragraphs: list[str],
+    context: str,
+    source_language: str | None = None,
+) -> list[str]:
+    if not paragraphs:
+        return []
+    originals = [p for p in paragraphs if p and p.strip()]
+    if not originals:
+        return []
+    prepared = [_prepare_moto_translation(p, context, source_language) for p in originals]
+
+    results: list[str | None] = [None] * len(prepared)
+    pending_indices: list[int] = []
+    for idx, p in enumerate(prepared):
+        if _CYRILLIC_RE.search(p) and (source_language is None or len(_CYRILLIC_RE.findall(p)) >= max(6, len(p) // 5)):
+            results[idx] = _WS_RE.sub(" ", p).strip()
+        else:
+            pending_indices.append(idx)
+
+    # Batch non-Cyrillic paragraphs into <= 1150-char chunks separated by \n\n
+    batches: list[list[int]] = []
+    cur_batch: list[int] = []
+    cur_len = 0
+    for idx in pending_indices:
+        plen = len(prepared[idx])
+        if cur_batch and cur_len + 2 + plen > 1150:
+            batches.append(cur_batch)
+            cur_batch = [idx]
+            cur_len = plen
+        else:
+            cur_batch.append(idx)
+            cur_len += (2 if cur_batch[:-1] else 0) + plen
+    if cur_batch:
+        batches.append(cur_batch)
+
+    for batch in batches:
+        if len(batch) == 1:
+            idx = batch[0]
+            translated = translate_to_ru(prepared[idx], source_language)
+            results[idx] = _repair_moto_russian_translation(originals[idx], translated, context)
+            continue
+        joined = "\n\n".join(prepared[idx] for idx in batch)
+        translated = translate_to_ru(joined, source_language)
+        split_parts = [part.strip() for part in re.split(r"\n\s*\n+", translated) if part.strip()]
+        if len(split_parts) == len(batch):
+            for idx, part in zip(batch, split_parts):
+                results[idx] = _repair_moto_russian_translation(originals[idx], part, context)
+        else:
+            for idx in batch:
+                part = translate_to_ru(prepared[idx], source_language)
+                results[idx] = _repair_moto_russian_translation(originals[idx], part, context)
+
+    out: list[str] = []
+    for part in results:
+        cleaned = _WS_RE.sub(" ", (part or "").strip())
+        if cleaned and _CYRILLIC_RE.search(cleaned):
+            out.append(cleaned)
+    return out
+
+
+def _build_summary_and_full_text(
+    ru_paragraphs: list[str],
+    title_ru: str,
+    feed_name: str,
+) -> tuple[list[str], list[str]]:
+    cleaned_pars = _dedupe_paragraphs(
+        ru_paragraphs,
+        title=title_ru,
+        min_chars=24,
+        max_paragraphs=6,
+        max_total_chars=2600,
+    )
+    if not cleaned_pars:
+        for p in ru_paragraphs:
+            c = _clean_paragraph_text(p)
+            if c and _CYRILLIC_RE.search(c) and not _is_junk_paragraph(c):
+                cleaned_pars = [c]
+                break
+
+    if not cleaned_pars:
+        stub = f"Свежий материал из ленты {feed_name}: {title_ru}."
+        return [stub], [stub]
+
+    if len(cleaned_pars) == 1 and len(cleaned_pars[0]) >= 340:
+        split_pars = _split_long_paragraph(cleaned_pars[0], max_chars=340, target_chars=240)
+        if len(split_pars) >= 2:
+            cleaned_pars = split_pars[:6]
+
+    full_text = cleaned_pars[:6]
+    first = full_text[0]
+    lead = _make_concise_lead(first, target_min=135, target_max=230)
+    if len(full_text) == 1 and _normalize_compare_text(lead) == _normalize_compare_text(first):
+        sentences = _split_sentences(first)
+        if len(sentences) >= 2 and len(sentences[0]) >= 45:
+            lead = sentences[0]
+    summary = [lead] if lead else [first]
+    return summary, full_text
 
 
 def _feed_slug(feed_name: str, feed_url: str) -> str:
@@ -683,17 +1369,20 @@ def _parse_rss_raw_entries(
             link_el = node.find(f"{ns}link")
             link = link_el.attrib.get("href", feed_url) if link_el is not None else feed_url
             pub_raw = node.findtext(f"{ns}updated") or node.findtext(f"{ns}published")
-            desc_raw = node.findtext(f"{ns}content") or node.findtext(f"{ns}summary") or ""
+            content_raw = node.findtext(f"{ns}content") or ""
+            summary_raw = node.findtext(f"{ns}summary") or ""
+            desc_raw = content_raw or summary_raw
+            img_markup = f"{content_raw}\n{summary_raw}"
         else:
             title = _clean_html_text(node.findtext("title"))
             link = (_clean_html_text(node.findtext("link")) or feed_url).strip()
             pub_raw = node.findtext("pubDate")
             content_encoded = node.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or ""
-            description = node.findtext("description") or ""
-            desc_raw = content_encoded or description
-            img_markup = f"{content_encoded}\n{description}"
-        if is_atom:
-            img_markup = desc_raw
+            description_raw = node.findtext("description") or ""
+            content_raw = content_encoded
+            summary_raw = description_raw
+            desc_raw = content_encoded or description_raw
+            img_markup = f"{content_encoded}\n{description_raw}"
 
         description = _clean_html_text(desc_raw)
         if not title or re.fullmatch(r"\d{1,2}\s+[а-яё]+\s+\d{4}", title, re.IGNORECASE):
@@ -702,6 +1391,15 @@ def _parse_rss_raw_entries(
             continue
         if topic and not re.search(topic, f"{title} {description}", re.IGNORECASE):
             continue
+
+        paragraphs = _extract_paragraphs_from_html(content_raw, title=title, max_paragraphs=8)
+        if not paragraphs:
+            paragraphs = _extract_paragraphs_from_html(
+                summary_raw,
+                title=title,
+                max_paragraphs=8,
+                allow_short_fallback=True,
+            )
 
         stable_key = link if link != feed_url else title
         article_key = hashlib.sha256(stable_key.encode("utf-8")).hexdigest()[:20]
@@ -715,6 +1413,7 @@ def _parse_rss_raw_entries(
                 "link": link,
                 "pub_raw": pub_raw,
                 "desc_text": description,
+                "paragraphs": paragraphs,
                 "img_candidates": _extract_image_candidates(node, img_markup, link),
             }
         )
@@ -723,7 +1422,13 @@ def _parse_rss_raw_entries(
     return raw_entries
 
 
-def _parse_rss_bridge(feed_name: str, feed_url: str, category: str, category_label: str) -> list[dict]:
+def _parse_rss_bridge(
+    feed_name: str,
+    feed_url: str,
+    category: str,
+    category_label: str,
+    topic: str | None = None,
+) -> list[dict]:
     endpoint = "https://api.rss2json.com/v1/api.json?rss_url=" + quote(feed_url, safe="")
     with urllib.request.urlopen(endpoint, timeout=6) as response:
         payload = json.load(response)
@@ -732,16 +1437,32 @@ def _parse_rss_bridge(feed_name: str, feed_url: str, category: str, category_lab
 
     slug = re.sub(r"[^a-z0-9]+", "", feed_name.lower())
     items = []
-    for entry in payload["items"][:12]:
+    for entry in payload["items"][:20 if topic else 12]:
         title = _clean_html_text(entry.get("title"))
         link = entry.get("link") or ""
-        desc_text = _clean_html_text(entry.get("description"))
+        content_raw = entry.get("content") or ""
+        desc_raw = entry.get("description") or ""
+        desc_text = _clean_html_text(content_raw or desc_raw)
         if not title or urlsplit(link).scheme != "https" or not entry.get("pubDate"):
             continue
         if _is_promo_or_ad(link, title, desc_text):
             continue
+        if topic and not re.search(topic, f"{title} {desc_text}", re.IGNORECASE):
+            continue
+        paragraphs = _extract_paragraphs_from_html(content_raw, title=title, max_paragraphs=8)
+        if not paragraphs:
+            paragraphs = _extract_paragraphs_from_html(
+                desc_raw,
+                title=title,
+                max_paragraphs=8,
+                allow_short_fallback=True,
+            )
         enclosure = entry.get("enclosure")
-        images = [entry.get("thumbnail"), enclosure.get("link") if isinstance(enclosure, dict) else None]
+        images = [
+            entry.get("thumbnail"),
+            enclosure.get("link") if isinstance(enclosure, dict) else None,
+            _extract_img_from_html(content_raw or desc_raw, link),
+        ]
         article_key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]
         items.append({
             "id": f"live_{slug}_{article_key}",
@@ -752,11 +1473,55 @@ def _parse_rss_bridge(feed_name: str, feed_url: str, category: str, category_lab
             "link": link,
             "pub_raw": entry["pubDate"],
             "desc_text": desc_text,
+            "paragraphs": paragraphs,
             "img_candidates": _expand_image_candidates(images, link),
         })
         if len(items) >= 8:
             break
     return items
+
+
+def _fetch_wp_json(endpoint: str, agent: str, timeout: float = 8.0):
+    req = urllib.request.Request(endpoint, headers={"User-Agent": agent, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            raw_bytes = response.read(2_500_000)
+    except urllib.error.HTTPError as err:
+        err.close()
+        raise
+    return _loads_json_with_prefix_strip(raw_bytes)
+
+
+def _fetch_wp_post_paragraphs_by_url(url: str, feed_name: str, title: str = "", timeout: float = 5.0) -> list[str]:
+    base = PUBLISHER_POSTS.get(feed_name)
+    if not base or not url:
+        return []
+    path_parts = [part for part in urlsplit(url).path.split("/") if part]
+    if not path_parts:
+        return []
+    slug = path_parts[-1]
+    if not slug or len(slug) > 200:
+        return []
+    parsed_base = urlsplit(base)
+    if parsed_base.query and "rest_route=" in parsed_base.query:
+        endpoint = f"{base}&slug={quote(slug, safe='')}&_fields=content,excerpt"
+    else:
+        clean_base = parsed_base._replace(query="", fragment="").geturl()
+        endpoint = f"{clean_base}?slug={quote(slug, safe='')}&_fields=content,excerpt"
+    agent = NEWS_CLIENT_UA if feed_name == "Dirt Bike Magazine" else BROWSER_UA
+    try:
+        posts = _fetch_wp_json(endpoint, agent, timeout=timeout)
+    except Exception:
+        return []
+    if not isinstance(posts, list) or not posts or not isinstance(posts[0], dict):
+        return []
+    post = posts[0]
+    content_html = (post.get("content") or {}).get("rendered") or ""
+    excerpt_html = (post.get("excerpt") or {}).get("rendered") or ""
+    paragraphs = _extract_paragraphs_from_html(content_html, title=title, max_paragraphs=8)
+    if not paragraphs:
+        paragraphs = _extract_paragraphs_from_html(excerpt_html, title=title, max_paragraphs=8, allow_short_fallback=True)
+    return paragraphs
 
 
 def _parse_publisher_posts(
@@ -766,15 +1531,17 @@ def _parse_publisher_posts(
     category_label: str,
     *_extra,
 ) -> list[dict]:
-    endpoint = PUBLISHER_POSTS[feed_name]
-    query = (
-        "per_page=12&_embed=wp:featuredmedia"
-        "&_fields=date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url,_embedded,_links"
-    )
-    endpoint += ("&" if "?" in endpoint else "?") + query
+    base_endpoint = PUBLISHER_POSTS[feed_name]
+    fields_with_content = "date_gmt,link,title,excerpt,content,yoast_head_json.og_image,jetpack_featured_media_url,_embedded,_links"
+    fields_excerpt_only = "date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url,_embedded,_links"
+    sep = "&" if "?" in base_endpoint else "?"
+    endpoint = f"{base_endpoint}{sep}per_page=12&_embed=wp:featuredmedia&_fields={fields_with_content}"
     agent = NEWS_CLIENT_UA if feed_name == "Dirt Bike Magazine" else BROWSER_UA
-    with urllib.request.urlopen(urllib.request.Request(endpoint, headers={"User-Agent": agent, "Accept": "application/json"}), timeout=8) as response:
-        posts = json.load(response)
+    try:
+        posts = _fetch_wp_json(endpoint, agent, timeout=8.0)
+    except ValueError:
+        fallback_endpoint = f"{base_endpoint}{sep}per_page=12&_embed=wp:featuredmedia&_fields={fields_excerpt_only}"
+        posts = _fetch_wp_json(fallback_endpoint, agent, timeout=8.0)
     if not isinstance(posts, list):
         raise ValueError("Некорректный ответ API издателя.")
     slug = re.sub(r"[^a-z0-9]+", "", feed_name.lower())
@@ -783,10 +1550,21 @@ def _parse_publisher_posts(
         link = post.get("link") or ""
         title = _clean_html_text((post.get("title") or {}).get("rendered"))
         published = post.get("date_gmt")
-        desc_text = _clean_html_text((post.get("excerpt") or {}).get("rendered"))
+        excerpt_html = (post.get("excerpt") or {}).get("rendered") or ""
+        content_html = (post.get("content") or {}).get("rendered") or ""
+        excerpt_text = _clean_html_text(excerpt_html)
+        paragraphs = _extract_paragraphs_from_html(content_html, title=title, max_paragraphs=8)
+        if not paragraphs:
+            paragraphs = _extract_paragraphs_from_html(
+                excerpt_html,
+                title=title,
+                max_paragraphs=8,
+                allow_short_fallback=True,
+            )
+        desc_text = excerpt_text or (" ".join(paragraphs) if paragraphs else "")
         if not title or not published or urlsplit(link).netloc != urlsplit(feed_url).netloc:
             continue
-        if _is_promo_or_ad(link, title, desc_text):
+        if _is_promo_or_ad(link, title, f"{desc_text} {' '.join(paragraphs[:2])}"):
             continue
         meta = (post.get("yoast_head_json") or {}).get("og_image") or []
         meta_url = meta[0].get("url") if meta and isinstance(meta[0], dict) else None
@@ -810,6 +1588,7 @@ def _parse_publisher_posts(
             "link": link,
             "pub_raw": published,
             "desc_text": desc_text,
+            "paragraphs": paragraphs,
             "img_candidates": img_candidates,
         })
     if not items:
@@ -909,6 +1688,8 @@ def _parse_enduro21_index(markup: str, url: str, feed_name: str, category: str, 
             "link": link,
             "pub_raw": date.astimezone(timezone.utc).isoformat(),
             "desc_text": "",
+            "paragraphs": [],
+            "needs_article_fetch": True,
             "img_candidates": img_candidates,
         })
     if not items:
@@ -972,6 +1753,8 @@ def _parse_all_moto_mx_index(
             "link": link,
             "pub_raw": pub_raw,
             "desc_text": desc,
+            "paragraphs": [desc] if desc else [],
+            "needs_article_fetch": True,
             "img_candidates": [image] if image else [],
         })
         if len(items) >= limit:
@@ -1028,6 +1811,8 @@ def _parse_motogonki_section(
             "link": link,
             "pub_raw": pub_dt.isoformat(),
             "desc_text": lead,
+            "paragraphs": [lead] if lead else [],
+            "needs_article_fetch": True,
             "img_candidates": img_candidates,
         })
     return items
@@ -1069,12 +1854,19 @@ def _parse_rgpmx_payload(
         item_id = entry.get("id")
         title = _clean_html_text(entry.get("title"))
         published = (entry.get("date_created") or "").strip()
-        desc_text = _clean_html_text(entry.get("description"))
+        raw_desc = entry.get("description") or ""
+        desc_text = _clean_html_text(raw_desc)
         if item_id is None or not title or not published:
             continue
         link = f"https://rgpmx.ru/news/{item_id}"
         if _is_promo_or_ad(link, title, desc_text):
             continue
+        paragraphs = _extract_paragraphs_from_html(
+            raw_desc,
+            title=title,
+            max_paragraphs=8,
+            allow_short_fallback=True,
+        )
         preview = (entry.get("preview") or "").strip()
         img_candidates: list[str] = []
         if preview:
@@ -1094,6 +1886,7 @@ def _parse_rgpmx_payload(
             "link": link,
             "pub_raw": published,
             "desc_text": desc_text,
+            "paragraphs": paragraphs,
             "img_candidates": img_candidates,
         })
         if len(items) >= limit:
@@ -1114,19 +1907,31 @@ def _load_rgpmx(feed_name: str, feed_url: str, category: str, category_label: st
     return _parse_rgpmx_payload(payload, feed_name, category, category_label)
 
 
-def _extract_telegram_title_and_body(raw_html: str, min_chars: int) -> tuple[str, str] | None:
-    text_with_breaks = re.sub(r"<br\s*/?>", "\n", raw_html or "", flags=re.I)
+def _clean_telegram_paragraph(text: str) -> str:
+    cleaned = re.sub(r"(?:^|\s)[#@][A-Za-zА-Яа-яЁё0-9_]+", "", text or "")
+    cleaned = _WS_RE.sub(" ", cleaned).strip()
+    return re.sub(r"\s+([,.;:!?])", r"\1", cleaned)
+
+
+def _extract_telegram_parts(raw_html: str, min_chars: int) -> tuple[str, str, list[str]] | None:
+    text_with_breaks = re.sub(r"(?:<br\s*/?>\s*){2,}", "\n\n", raw_html or "", flags=re.I)
+    text_with_breaks = re.sub(r"<br\s*/?>", "\n", text_with_breaks, flags=re.I)
     raw_text = html.unescape(_TAG_RE.sub("", text_with_breaks))
     if not raw_text or _TG_AD_RE.search(raw_text) or _TG_FLUFF_RE.search(raw_text):
         return None
     if _TG_OFFTOPIC_RE.search(raw_text) and not _TG_OFFROAD_GUARD_RE.search(raw_text):
         return None
 
-    clean_lines: list[str] = []
-    for line in raw_text.splitlines():
-        line = _EMOJI_RE.sub(" ", line)
+    clean_lines: list[tuple[str, bool]] = []
+    para_break_next = False
+    for raw_line in raw_text.splitlines():
+        if not raw_line.strip():
+            para_break_next = True
+            continue
+        line = _EMOJI_RE.sub(" ", raw_line)
         line = _WS_RE.sub(" ", line).strip()
         if not line:
+            para_break_next = True
             continue
         if re.fullmatch(r"https?://\S+", line, re.I):
             continue
@@ -1137,52 +1942,70 @@ def _extract_telegram_title_and_body(raw_html: str, min_chars: int) -> tuple[str
         line = re.sub(r"\s+([,.;:!?])", r"\1", line)
         line = line.strip("•·|-–— ")
         if line:
-            clean_lines.append(line)
+            clean_lines.append((line, para_break_next))
+            para_break_next = False
 
     if not clean_lines:
         return None
-    full_clean = " ".join(clean_lines)
+    plain_lines = [line for line, _ in clean_lines]
+    full_clean = " ".join(plain_lines)
     if len(full_clean) < min_chars or not _CYRILLIC_RE.search(full_clean):
         return None
 
-    title_line = clean_lines[0].rstrip(":;-–— ")
+    title_line = plain_lines[0].rstrip(":;-–— ")
     body_start = 1
-    if (len(title_line) < 18 or (len(title_line) < 30 and title_line.endswith("?"))) and len(clean_lines) > 1:
+    if (len(title_line) < 18 or (len(title_line) < 30 and title_line.endswith("?"))) and len(plain_lines) > 1:
         sep = " " if title_line.endswith(("?", "!")) else ": "
-        title_line = f"{title_line}{sep}{clean_lines[1].rstrip(':;-–— ')}"
+        title_line = f"{title_line}{sep}{plain_lines[1].rstrip(':;-–— ')}"
         body_start = 2
 
     title_line = re.sub(r"(?:^|\s)#[A-Za-zА-Яа-яЁё0-9_]+", "", title_line)
     title_line = re.sub(r"@([A-Za-z0-9_]+)", r"\1", title_line)
     title_line = _WS_RE.sub(" ", title_line).strip()
 
-    body_prefix: list[str] = []
+    body_prefix: list[tuple[str, bool]] = []
     if len(title_line) > 115:
         sentence = re.search(r"^(.{28,115}?[.!?])(?:\s|$)", title_line)
         if sentence:
             title = sentence.group(1).strip()
             tail = title_line[len(title):].strip()
             if tail:
-                body_prefix.append(tail)
+                body_prefix.append((tail, True))
         else:
             title = title_line[:112].rsplit(" ", 1)[0].rstrip(" ,.;:!?-–—") + "…"
-            body_prefix.append(clean_lines[body_start - 1] if body_start > 1 else title_line)
+            body_prefix.append((plain_lines[body_start - 1] if body_start > 1 else title_line, True))
     else:
         title = title_line
 
     if len(title) < 12 or not _CYRILLIC_RE.search(title):
         return None
 
-    body_lines = body_prefix + clean_lines[body_start:]
-    if not body_lines:
-        body_lines = clean_lines
-    body = " ".join(body_lines)
-    body = re.sub(r"(?:^|\s)[#@][A-Za-zА-Яа-яЁё0-9_]+", "", body)
-    body = _WS_RE.sub(" ", body).strip()
+    body_entries = body_prefix + clean_lines[body_start:]
+    if not body_entries:
+        body_entries = clean_lines
+
+    paragraphs: list[str] = []
+    for line, is_new_para in body_entries:
+        cleaned_line = _clean_telegram_paragraph(line)
+        if not cleaned_line:
+            continue
+        if not paragraphs or is_new_para or len(paragraphs[-1]) >= 120 or len(cleaned_line) >= 100:
+            paragraphs.append(cleaned_line)
+        else:
+            paragraphs[-1] = f"{paragraphs[-1]} {cleaned_line}"
+
+    body = _clean_telegram_paragraph(" ".join(paragraphs))
     if len(body) < 40:
-        body = re.sub(r"(?:^|\s)[#@][A-Za-zА-Яа-яЁё0-9_]+", "", full_clean)
-        body = _WS_RE.sub(" ", body).strip()
-    return title, body
+        body = _clean_telegram_paragraph(full_clean)
+        paragraphs = [body] if body else []
+    return title, body, paragraphs
+
+
+def _extract_telegram_title_and_body(raw_html: str, min_chars: int) -> tuple[str, str] | None:
+    extracted = _extract_telegram_parts(raw_html, min_chars)
+    if not extracted:
+        return None
+    return extracted[0], extracted[1]
 
 
 def _parse_telegram_channel(
@@ -1212,10 +2035,10 @@ def _parse_telegram_channel(
         if not img_url:
             continue
 
-        extracted = _extract_telegram_title_and_body(text_match.group(1), min_chars)
+        extracted = _extract_telegram_parts(text_match.group(1), min_chars)
         if not extracted:
             continue
-        title, body = extracted
+        title, body, paragraphs = extracted
         post_ref = post_match.group(1).strip("/")
         link = f"https://t.me/{post_ref}"
         if _is_promo_or_ad(link, title, body):
@@ -1233,6 +2056,7 @@ def _parse_telegram_channel(
             "link": link,
             "pub_raw": dt_match.group(1).strip(),
             "desc_text": body,
+            "paragraphs": paragraphs,
             "img_candidates": [img_url],
         })
         if len(items) >= limit:
@@ -1256,46 +2080,71 @@ def _load_telegram_channel(feed_name: str, feed_url: str, category: str, categor
     )
 
 
-def _build_localized_news_item(raw: dict) -> dict | None:
+def _build_localized_news_item(raw: dict, *, reuse_image: bool = False) -> dict | None:
     headline = raw["title_raw"]
-    desc_text = raw["desc_text"]
+    desc_text = raw.get("desc_text") or ""
     if _is_promo_or_ad(raw.get("link") or "", headline, desc_text):
         return None
-    language = {
-        "ADV Pulse": "en",
-        "Dirt Bike Magazine": "en",
-        "Dirt Hub": "en",
-        "Enduro21": "en",
-        "Enduro.de": "de",
-        "SuperEnduro": "en",
-        "Zona Enduro": "en",
-    }.get(raw["feed_name"])
+    language = _FEED_LANGUAGES.get(raw["feed_name"])
     context = f"{headline} {desc_text}"
     title_ru = _NEWS_TITLE_OVERRIDES.get(raw["id"]) or _translate_moto_news(headline, context, language)
     if not _CYRILLIC_RE.search(title_ru):
         return None
 
-    short_raw = desc_text[:260].rstrip(" ,.;:") + ("..." if len(desc_text) > 260 else "")
-    full_raw = desc_text[:760].rstrip(" ,.;:") + ("..." if len(desc_text) > 760 else "")
+    raw_paragraphs = list(raw.get("paragraphs") or [])
+    if not raw_paragraphs and desc_text:
+        raw_paragraphs = [desc_text]
 
+    link = raw.get("link") or ""
+    total_raw_chars = sum(len(p) for p in raw_paragraphs)
+    should_fetch_page = (
+        bool(link)
+        and link.startswith(("http://", "https://"))
+        and "t.me/" not in link.lower()
+        and (raw.get("needs_article_fetch") or total_raw_chars < 450)
+    )
+    if should_fetch_page:
+        fetched_paragraphs = _fetch_article_paragraphs(link, raw["feed_name"], title=headline, timeout=5.0)
+        fetched_chars = sum(len(p) for p in fetched_paragraphs)
+        if fetched_paragraphs and (
+            fetched_chars > total_raw_chars + 40
+            or (len(fetched_paragraphs) >= 2 and len(raw_paragraphs) < 2)
+            or not raw_paragraphs
+        ):
+            raw_paragraphs = fetched_paragraphs
+
+    source_paragraphs = _prepare_article_paragraphs(
+        raw_paragraphs,
+        title=headline,
+        max_paragraphs=6,
+        max_total_chars=2400,
+    )
+    if not source_paragraphs and desc_text:
+        cleaned_desc = _clean_paragraph_text(desc_text)
+        if cleaned_desc and not _is_junk_paragraph(cleaned_desc):
+            source_paragraphs = [cleaned_desc]
+
+    ru_paragraphs = _translate_paragraphs_to_ru(source_paragraphs, context, language)
+    summary_list, full_text_list = _build_summary_and_full_text(ru_paragraphs, title_ru, raw["feed_name"])
     body_override = _NEWS_SUMMARY_OVERRIDES.get(raw["id"])
-    summary_ru = body_override or (_translate_moto_news(short_raw, context, language) if short_raw else "")
-    if not _CYRILLIC_RE.search(summary_ru):
-        summary_ru = f"Свежий материал из ленты {raw['feed_name']}: {title_ru}."
+    if body_override:
+        summary_list = [body_override]
+        if len(full_text_list) < 2:
+            full_text_list = [body_override]
 
-    full_ru = body_override or (_translate_moto_news(full_raw, context, language) if full_raw else summary_ru)
-    if not _CYRILLIC_RE.search(full_ru):
-        full_ru = summary_ru
-
-    if _is_promo_or_ad(raw.get("link") or "", title_ru, f"{summary_ru} {full_ru}"):
+    if _is_promo_or_ad(link, title_ru, " ".join(summary_list + full_text_list[:2])):
         return None
 
     published_iso, published_ru = _parse_pub_date(raw["pub_raw"])
-    verified_img = _resolve_verified_image_url(raw["img_candidates"], raw["link"])
-    if not verified_img:
-        return None
-    proxied_img = "./api/img?url=" + quote(verified_img, safe="")
-    images_list = [proxied_img]
+    if reuse_image:
+        proxied_img = ""
+        images_list: list[str] = []
+    else:
+        verified_img = _resolve_verified_image_url(raw["img_candidates"], link)
+        if not verified_img:
+            return None
+        proxied_img = "./api/img?url=" + quote(verified_img, safe="")
+        images_list = [proxied_img]
 
     return {
         "id": raw["id"],
@@ -1307,13 +2156,19 @@ def _build_localized_news_item(raw: dict) -> dict | None:
         "publishedIso": published_iso,
         "image": proxied_img,
         "images": images_list,
-        "summary": [summary_ru],
-        "fullText": [full_ru],
-        "sources": [{"name": raw["feed_name"], "url": raw["link"]}],
+        "summary": summary_list,
+        "fullText": full_text_list,
+        "sources": [{"name": raw["feed_name"], "url": link}],
     }
 
 
-def fetch_live_news(force: bool = False, *, skip_ids: set[str] | None = None, require_source: bool = False) -> list[dict]:
+def fetch_live_news(
+    force: bool = False,
+    *,
+    skip_ids: set[str] | None = None,
+    reuse_image_ids: set[str] | None = None,
+    require_source: bool = False,
+) -> list[dict]:
     now = time.monotonic()
     with _LIVE_NEWS_LOCK:
         if not force and _LIVE_NEWS_CACHE["items"] and (now - _LIVE_NEWS_CACHE["ts"]) < LIVE_NEWS_CACHE_TTL_SEC:
@@ -1366,20 +2221,32 @@ def fetch_live_news(force: bool = False, *, skip_ids: set[str] | None = None, re
             return None
 
     source_reached = False
+    seen_raw_ids: set[str] = set()
     with ThreadPoolExecutor(max_workers=min(len(LIVE_NEWS_FEEDS), 10)) as feed_pool:
         for batch in feed_pool.map(_load_feed, LIVE_NEWS_FEEDS):
             if batch is None:
                 continue
             source_reached = True
-            raw_entries.extend(item for item in batch if not skip_ids or item["id"] not in skip_ids)
+            for item in batch:
+                item_id = item["id"]
+                if (skip_ids and item_id in skip_ids) or item_id in seen_raw_ids:
+                    continue
+                seen_raw_ids.add(item_id)
+                raw_entries.append(item)
     if require_source and not source_reached:
         raise SystemExit("Все источники новостей недоступны. Публикация пропущена.")
 
     collected: list[dict] = []
     seen_titles: set[str] = set()
     if raw_entries:
-        with ThreadPoolExecutor(max_workers=6) as item_pool:
-            for item in item_pool.map(_build_localized_news_item, raw_entries):
+        def _build_entry(raw_entry: dict) -> dict | None:
+            return _build_localized_news_item(
+                raw_entry,
+                reuse_image=bool(reuse_image_ids and raw_entry["id"] in reuse_image_ids),
+            )
+
+        with ThreadPoolExecutor(max_workers=10) as item_pool:
+            for item in item_pool.map(_build_entry, raw_entries):
                 if not item:
                     continue
                 key = item["title"].lower()
@@ -1465,6 +2332,83 @@ def _select_balanced_news(
     return selected
 
 
+def _is_thin_news_item(item: dict) -> bool:
+    if not isinstance(item, dict):
+        return False
+    if "summary" not in item and "fullText" not in item:
+        return False
+    urls = [
+        src.get("url")
+        for src in (item.get("sources") or [])
+        if isinstance(src, dict) and src.get("url")
+    ]
+    if not urls:
+        return False
+    summary = [str(part).strip() for part in (item.get("summary") or []) if str(part).strip()]
+    full_text = [str(part).strip() for part in (item.get("fullText") or []) if str(part).strip()]
+    if not full_text:
+        return True
+    full_joined = " ".join(full_text)
+    if _STUB_TEXT_RE.search(full_joined) or any(_STUB_TEXT_RE.search(part) for part in summary):
+        return True
+    if summary and _normalize_compare_text(" ".join(summary)) == _normalize_compare_text(full_joined):
+        return True
+    if len(full_text) < 2 and (len(full_joined) < 600 or full_joined.endswith(("…", "[…]", "[...]", "..."))):
+        return True
+    return False
+
+
+def _news_content_score(item: dict) -> tuple[int, int, int, int]:
+    summary = [str(part).strip() for part in (item.get("summary") or []) if str(part).strip()]
+    full_text = [str(part).strip() for part in (item.get("fullText") or []) if str(part).strip()]
+    full_joined = " ".join(full_text)
+    is_not_stub = 0 if (not full_joined or _STUB_TEXT_RE.search(full_joined)) else 1
+    is_not_dup = 0 if (summary and _normalize_compare_text(" ".join(summary)) == _normalize_compare_text(full_joined)) else 1
+    return (is_not_stub, is_not_dup, len(full_text), len(full_joined))
+
+
+def _is_richer_news_content(candidate: dict, existing: dict) -> bool:
+    return _news_content_score(candidate) > _news_content_score(existing)
+
+
+def _backfill_thin_item(item: dict) -> bool:
+    sources = [src for src in (item.get("sources") or []) if isinstance(src, dict) and src.get("url")]
+    if not sources:
+        return False
+    url = sources[0]["url"]
+    feed_name = sources[0].get("name") or ""
+    if not url.startswith(("http://", "https://")) or "t.me/" in url.lower():
+        return False
+
+    title = item.get("title") or ""
+    paragraphs: list[str] = []
+    if feed_name in PUBLISHER_POSTS:
+        paragraphs = _fetch_wp_post_paragraphs_by_url(url, feed_name, title=title, timeout=5.0)
+    if sum(len(p) for p in paragraphs) < 450:
+        html_paragraphs = _fetch_article_paragraphs(url, feed_name, title=title, timeout=5.0)
+        if sum(len(p) for p in html_paragraphs) > sum(len(p) for p in paragraphs):
+            paragraphs = html_paragraphs
+    if not paragraphs:
+        return False
+
+    prepared = _prepare_article_paragraphs(paragraphs, title=title, max_paragraphs=6, max_total_chars=2400)
+    if not prepared:
+        return False
+
+    language = _FEED_LANGUAGES.get(feed_name)
+    ru_paragraphs = _translate_paragraphs_to_ru(prepared, title, language)
+    if not ru_paragraphs:
+        return False
+
+    new_summary, new_full_text = _build_summary_and_full_text(ru_paragraphs, title, feed_name)
+    candidate = {"summary": new_summary, "fullText": new_full_text}
+    if _is_richer_news_content(candidate, item):
+        item["summary"] = new_summary
+        item["fullText"] = new_full_text
+        return True
+    return False
+
+
 def export_news(output: Path, previous_feed: str | None = None) -> None:
     image_dir = output.parent / "live-news"
     raw_previous = _read_previous_news(previous_feed) if previous_feed else []
@@ -1500,7 +2444,12 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             continue
         previous.append(item)
 
-    items = [dict(item) for item in fetch_live_news(force=True, skip_ids={item["id"] for item in previous}, require_source=True)]
+    thin_prev_ids = {item["id"] for item in previous if _is_thin_news_item(item)}
+    rich_prev_ids = {item["id"] for item in previous if item["id"] not in thin_prev_ids}
+    fetch_kwargs: dict = {"force": True, "skip_ids": rich_prev_ids, "require_source": True}
+    if thin_prev_ids:
+        fetch_kwargs["reuse_image_ids"] = thin_prev_ids
+    items = [dict(item) for item in fetch_live_news(**fetch_kwargs)]
     checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     if not items and not previous:
         raise SystemExit("Не удалось собрать новости на русском. Публикация пропущена.")
@@ -1510,24 +2459,34 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
     pending_files: dict[str, bytes] = {}
 
     by_id = {item["id"]: dict(item) for item in previous}
-    seen_titles = {(item.get("title") or "").strip().lower() for item in by_id.values()}
-    seen_urls = {
-        src.get("url")
+    by_url = {
+        src.get("url"): item["id"]
         for item in by_id.values()
         for src in (item.get("sources") or [])
         if isinstance(src, dict) and src.get("url")
     }
+    seen_titles = {(item.get("title") or "").strip().lower() for item in by_id.values()}
+    seen_urls = set(by_url.keys())
     for item in items:
         if _is_item_promo_or_ad(item):
             continue
-        old = by_id.get(item["id"])
         item_title = (item.get("title") or "").strip().lower()
         item_urls = {
             src.get("url")
             for src in (item.get("sources") or [])
             if isinstance(src, dict) and src.get("url")
         }
-        if not old and (item_title in seen_titles or (item_urls & seen_urls)):
+        old = by_id.get(item["id"])
+        if not old:
+            matched_id = next((by_url[u] for u in item_urls if u in by_url), None)
+            if matched_id:
+                old = by_id.get(matched_id)
+        if old:
+            if _is_richer_news_content(item, old):
+                old["summary"] = item["summary"]
+                old["fullText"] = item["fullText"]
+            continue
+        if item_title in seen_titles or (item_urls & seen_urls):
             continue
         raw_image = item.get("image") or ""
         if raw_image.startswith("./api/img?"):
@@ -1545,16 +2504,21 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             item["image"] = image
             item["images"] = [image] if image else []
         if not item.get("image"):
-            if old and old.get("image") and old["image"] in verified_prev_covers:
-                item["image"] = old["image"]
-                item["images"] = old["images"]
-            else:
-                continue
+            continue
         by_id[item["id"]] = item
         seen_titles.add(item_title)
         seen_urls.update(item_urls)
+        for u in item_urls:
+            by_url[u] = item["id"]
 
     items = _select_balanced_news(list(by_id.values()))
+    still_thin = [item for item in items if _is_thin_news_item(item)]
+    if still_thin:
+        with ThreadPoolExecutor(max_workers=min(len(still_thin), 8)) as backfill_pool:
+            upgraded_count = sum(1 for ok in backfill_pool.map(_backfill_thin_item, still_thin) if ok)
+        if upgraded_count:
+            print(f"Дообогащено ранее опубликованных новостей: {upgraded_count}/{len(still_thin)}", flush=True)
+
     for item in items:
         if item["id"] in _NEWS_TITLE_OVERRIDES:
             item["title"] = _NEWS_TITLE_OVERRIDES[item["id"]]
@@ -1562,7 +2526,7 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             item["region"] = "РФ"
         body_override = _NEWS_SUMMARY_OVERRIDES.get(item["id"])
         for field in ("summary", "fullText"):
-            if body_override:
+            if body_override and (field == "summary" or not (isinstance(item.get("fullText"), list) and len(item["fullText"]) >= 2)):
                 item[field] = [body_override]
             elif isinstance(item.get(field), list):
                 cleaned_parts = [_WS_RE.sub(" ", _VC_SHORTCODE_RE.sub(" ", str(p))).strip() for p in item[field]]
