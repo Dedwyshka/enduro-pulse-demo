@@ -1,6 +1,8 @@
 const site = "https://dedwyshka.github.io/enduro-pulse-demo";
+const siteOrigin = new URL(site).origin;
 const cookieName = "__Host-enduro-admin";
 const sessionSeconds = 12 * 60 * 60;
+const siteSessionSeconds = 60 * 60;
 const encoder = new TextEncoder();
 const cookieAttributes = "Path=/; HttpOnly; Secure; SameSite=Lax";
 
@@ -47,22 +49,21 @@ function signingKey(secret) {
   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
 
-async function createSession(secret) {
-  const expires = Math.floor(Date.now() / 1000) + sessionSeconds;
+async function createSession(secret, lifetime = sessionSeconds, prefix = "") {
+  const expires = Math.floor(Date.now() / 1000) + lifetime;
   const nonce = hex(crypto.getRandomValues(new Uint8Array(16)));
-  const payload = `${expires}.${nonce}`;
+  const payload = `${prefix}${expires}.${nonce}`;
   const signature = await crypto.subtle.sign("HMAC", await signingKey(secret), encoder.encode(payload));
-  return `${payload}.${hex(signature)}`;
+  return { token: `${payload}.${hex(signature)}`, expiresAt: expires * 1000 };
 }
 
-async function hasSession(request, secret) {
-  const prefix = cookieName + "=";
-  const cookie = (request.headers.get("cookie") || "").split(/;\s*/).find((entry) => entry.startsWith(prefix));
-  const token = cookie?.slice(prefix.length) || "";
-  const match = /^(\d{10})\.([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(token);
-  if (!match || Number(match[1]) <= Math.floor(Date.now() / 1000)) return false;
+async function getSessionExpiry(token, secret, prefix = "") {
+  if (!token.startsWith(prefix)) return 0;
+  const match = /^(\d{10})\.([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(token.slice(prefix.length));
+  if (!match || Number(match[1]) <= Math.floor(Date.now() / 1000)) return 0;
   const signature = Uint8Array.from(match[3].match(/../g), (byte) => Number.parseInt(byte, 16));
-  return crypto.subtle.verify("HMAC", await signingKey(secret), signature, encoder.encode(`${match[1]}.${match[2]}`));
+  const valid = await crypto.subtle.verify("HMAC", await signingKey(secret), signature, encoder.encode(`${prefix}${match[1]}.${match[2]}`));
+  return valid ? Number(match[1]) * 1000 : 0;
 }
 
 async function passwordMatches(password, expected) {
@@ -78,12 +79,58 @@ function redirect(location, cookie) {
   return new Response(null, { status: 303, headers: headers({ Location: location, "Set-Cookie": cookie }) });
 }
 
+async function checkCredentials(request, username, passwordDigest) {
+  if (!request.body || !request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) return 415;
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let body = "";
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 4096) {
+      await reader.cancel();
+      return 413;
+    }
+    body += decoder.decode(value, { stream: true });
+  }
+  const form = new URLSearchParams(body + decoder.decode());
+  const validPassword = await passwordMatches(form.get("password") || "", passwordDigest);
+  return validPassword && form.get("username") === username ? 200 : 401;
+}
+
+async function handleSiteSession(request, username, passwordDigest, secret) {
+  if (request.headers.get("origin") !== siteOrigin) return new Response(null, { status: 403, headers: headers() });
+  const corsHeaders = headers({ "Access-Control-Allow-Origin": siteOrigin, Vary: "Origin" });
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: {
+      ...corsHeaders, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    } });
+  }
+  if (request.method === "POST") {
+    const status = await checkCredentials(request, username, passwordDigest);
+    if (status !== 200) return new Response(null, { status, headers: corsHeaders });
+    return Response.json(await createSession(secret, siteSessionSeconds, "news."), { headers: corsHeaders });
+  }
+  if (request.method === "GET") {
+    const authorization = request.headers.get("authorization") || "";
+    const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+    const expiresAt = await getSessionExpiry(token, secret, "news.");
+    return expiresAt
+      ? Response.json({ expiresAt }, { headers: corsHeaders })
+      : new Response(null, { status: 401, headers: corsHeaders });
+  }
+  return new Response(null, { status: 405, headers: corsHeaders });
+}
+
 export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   const { ADMIN_USERNAME: username, ADMIN_PASSWORD_SHA256: passwordDigest, ADMIN_SESSION_SECRET: secret } = env;
   if (!username || !/^[a-f0-9]{64}$/.test(passwordDigest || "") || !secret) {
     return new Response("Вход администратора пока не настроен.", { status: 503, headers: headers() });
   }
   const url = new URL(request.url);
+  if (url.pathname === "/api/admin/session") return handleSiteSession(request, username, passwordDigest, secret);
   const isPage = url.pathname === "/" || url.pathname === "/index.html";
   if (request.method === "POST") {
     if (request.headers.get("origin") !== url.origin) return new Response(null, { status: 403, headers: headers() });
@@ -91,32 +138,17 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
       return redirect("/", `${cookieName}=; Max-Age=0; ${cookieAttributes}`);
     }
     if (url.pathname === "/login") {
-      if (!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) {
-        return new Response(null, { status: 415, headers: headers() });
-      }
-      const reader = request.body.getReader();
-      const decoder = new TextDecoder();
-      let body = "";
-      let size = 0;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        size += value.byteLength;
-        if (size > 4096) {
-          await reader.cancel();
-          return new Response(null, { status: 413, headers: headers() });
-        }
-        body += decoder.decode(value, { stream: true });
-      }
-      const form = new URLSearchParams(body + decoder.decode());
-      const validPassword = await passwordMatches(form.get("password") || "", passwordDigest);
-      if (!validPassword || form.get("username") !== username) return loginPage(true, 401);
-      const token = await createSession(secret);
+      const status = await checkCredentials(request, username, passwordDigest);
+      if (status === 401) return loginPage(true, status);
+      if (status !== 200) return new Response(null, { status, headers: headers() });
+      const { token } = await createSession(secret);
       return redirect("/#/news", `${cookieName}=${token}; Max-Age=${sessionSeconds}; ${cookieAttributes}`);
     }
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: headers() });
-  if (!(await hasSession(request, secret))) {
+  const cookiePrefix = cookieName + "=";
+  const cookie = (request.headers.get("cookie") || "").split(/;\s*/).find((entry) => entry.startsWith(cookiePrefix));
+  if (!(await getSessionExpiry(cookie?.slice(cookiePrefix.length) || "", secret))) {
     return isPage ? loginPage() : new Response(null, { status: 401, headers: headers() });
   }
   if (isPage) {

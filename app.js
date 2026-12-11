@@ -143,7 +143,7 @@
     replyingForumTo: { postId: null, author: null },
     viewingProfileNick: null,
     profileTab: "posts", // "posts" | "reviews" | "liked"
-    authModalTab: "login", // "login" | "register" | "forgot" | "telegram"
+    authModalTab: "login", // "login" | "register" | "forgot" | "telegram" | "admin"
     authError: null,
     authDraftNick: "",
     authDraftPhone: "",
@@ -1775,6 +1775,7 @@
 
       <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <button class="btn btn-sm" type="button" data-open-profile="${esc(user.nick)}">Мой профиль →</button>
+        ${dedicatedNewsAdmin ? "" : '<button class="link-btn" type="button" data-open-news-admin>Админка</button>'}
         <button class="btn btn-sm" type="button" data-logout="1" style="color:var(--bad);">Выйти</button>
       </div>
     `;
@@ -2671,7 +2672,12 @@
   }
 
   const publishedNewsFeed = document.querySelector('meta[name="enduro-news-feed"]')?.content;
-  const isNewsAdmin = document.querySelector('meta[name="enduro-admin"]')?.content === "1";
+  const dedicatedNewsAdmin = document.querySelector('meta[name="enduro-admin"]')?.content === "1";
+  const NEWS_ADMIN_SESSION_URL = "https://enduro-pulse-admin.enduro-pulse-ops-95eb.workers.dev/api/admin/session";
+  const NEWS_ADMIN_SESSION_KEY = "enduro-pulse-news-admin";
+  let newsAdminExpiry = 0;
+  let newsAdminExpiryTimer;
+  let adminRefreshPending = false;
 
 
   let initialPublishedNewsPending = Boolean(publishedNewsFeed);
@@ -2682,6 +2688,82 @@
   const PROMO_NEWS_TEXT_RE = /\b(?:enduro\.de\s+merchandise|verzeichnis\s+von\s+enduro\.de|angebote\s+auf\s+enduro\.de|offroad-wochenendplaner\s+auf\s+enduro\.de|neu\s+im\s+streckenfinder|im\s+enduro-streckenfinder|enduro-reisen\s+finden|enduro-training\s+finden|enduro-modellübersicht\s*[–—-]\s*wie\s+man|enduro-zeitenrechner)\b|в\s+каталоге\s+enduro\.de|предложения\s+на\s+enduro\.de|мерч\p{L}*\s+enduro\.de|поиск\s+эндуро-путешествий|найдите\s+обучение\s+эндуро|обзор\s+моделей\s+эндуро\s*[–—-]\s*как\s+найти|(?:geführte\s+touren|туры\s+с\s+гидом)[\s\S]{0,120}(?:leihmotorrad|mietenduro|аренда\s+(?:эндуро|мотоцикл)|прокат\p{L}*\s+мотоцикл|nächte|ночей)|enduro-tour\s+in\s+brasilien\s+mit\s+powerride|эндуро-тур\s+по\s+бразилии\s+с\s+powerride|\b(?:holiday\s+gift\s+guide|gift\s+ideas\s+for|gifts\s+(?:for\s+the\s+\d{4}\s+holiday|riders\s+will)|black\s+friday\s+sale|cyber\s+monday\s+sale|\d+%\s+off\s+in-stock|sweepstakes|left\s+to\s+win)\b|идеи\s+подарков|подарки\s+для\s+райдер|чёрн\p{L}+\s+пятниц/iu;
   const PROMO_TG_TEXT_RE = /#реклама|\berid\b|рекламн\p{L}*\s+(?:информац|интеграц|пост|блок|слот)|под\s+вашу\s+реклам|по\s+вопросам\s+реклам|\bпромокод\b|\bрозыгрыш\b|\bпродам\b|\bfor\s+sale\b|\bскидк[аиу]\b|приложени[еяи]\s+(?:enduro[\s.]?family|еnduro[\s.]?family)|тур\s+(?:с\s+)?ерино\s+родео|запись\s+по\s+телефону|выпуск[а]?\s+рилсов|как\s+оно\s+было\s+на\s+самом\s+деле/iu;
   const WP_RESIZE_SUFFIX_RE = /-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp|gif)$)/i;
+
+  function canViewNewsCoverLog() {
+    return dedicatedNewsAdmin || newsAdminExpiry > Date.now();
+  }
+
+  function clearSiteAdminSession() {
+    clearTimeout(newsAdminExpiryTimer);
+    newsAdminExpiry = 0;
+    lastNewsCoverRejections = null;
+    try { sessionStorage.removeItem(NEWS_ADMIN_SESSION_KEY); } catch (_) {}
+    if (state.activeTab === "news") renderActiveView();
+  }
+
+  function setSiteAdminSession(token, expiresAt) {
+    if (typeof token !== "string" || !token || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) return false;
+    newsAdminExpiry = expiresAt;
+    try { sessionStorage.setItem(NEWS_ADMIN_SESSION_KEY, token); } catch (_) {}
+    clearTimeout(newsAdminExpiryTimer);
+    newsAdminExpiryTimer = setTimeout(clearSiteAdminSession, expiresAt - Date.now());
+    return true;
+  }
+
+  async function restoreSiteAdminSession() {
+    if (dedicatedNewsAdmin) return;
+    try {
+      const token = sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY);
+      if (!token) return;
+      const response = await fetch(NEWS_ADMIN_SESSION_URL, {
+        headers: { Authorization: "Bearer " + token }, credentials: "omit", signal: AbortSignal.timeout(6000),
+      });
+      if (newsAdminExpiry) return;
+      if (response.status === 401) clearSiteAdminSession();
+      if (response.ok) {
+        const { expiresAt } = await response.json();
+        if (!newsAdminExpiry) setSiteAdminSession(token, expiresAt);
+      }
+    } catch (_) {
+      // Без подтверждения сервера журнал остаётся скрытым.
+    }
+  }
+
+  async function signInAsNewsAdmin(form) {
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    const status = form.querySelector("[data-admin-login-error]");
+    status.hidden = true;
+    try {
+      const response = await fetch(NEWS_ADMIN_SESSION_URL, {
+        method: "POST",
+        body: new URLSearchParams(new FormData(form)),
+        credentials: "omit",
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!form.isConnected) return;
+      if (response.status === 401) {
+        status.textContent = "Неверный логин или пароль.";
+        status.hidden = false;
+        form.elements.password.select();
+        return;
+      }
+      if (!response.ok) throw new Error("Admin sign-in unavailable");
+      const { token, expiresAt } = await response.json();
+      if (!form.isConnected) return;
+      if (!setSiteAdminSession(token, expiresAt)) throw new Error("Invalid admin session");
+      closeModal();
+      navigateTo("#/news");
+      if (state.newsRefreshing) adminRefreshPending = true;
+      else void refreshNewsFeed(true);
+    } catch (_) {
+      status.textContent = "Не удалось связаться с сервером входа. Попробуй ещё раз.";
+      status.hidden = false;
+    } finally {
+      submit.disabled = false;
+    }
+  }
 
   function isPromoNews(url, title, text) {
     const cleanUrl = String(url || "");
@@ -2979,7 +3061,7 @@
     let checkedSources = 0;
     let incomplete = false;
     const coverRejections = [];
-    const checkCover = createNewsCoverValidator(isNewsAdmin ? (entry) => coverRejections.push(entry) : undefined);
+    const checkCover = createNewsCoverValidator(canViewNewsCoverLog() ? (entry) => coverRejections.push(entry) : undefined);
     const existingById = new Map(DATA.news.map((item) => [item.id, item]));
     const existingTitles = new Set(DATA.news.map((item) => (item.title || "").trim().toLowerCase()));
     const existingByUrl = new Map(DATA.news.flatMap((item) => (item.sources || [])
@@ -3072,6 +3154,7 @@
     state.newsRefreshing = false;
     button?.removeAttribute("aria-busy");
     if (initialLoad) initialPublishedNewsPending = false;
+    if (!canViewNewsCoverLog()) coverRejections.length = 0;
     if (coverRejections.length) {
       lastNewsCoverRejections = { time: new Date().toLocaleString("ru-RU"), entries: coverRejections };
     }
@@ -3099,6 +3182,10 @@
           : "Не удалось обновить ленту. Попробуйте ещё раз.");
       }
     }
+    if (adminRefreshPending) {
+      adminRefreshPending = false;
+      if (canViewNewsCoverLog()) void refreshNewsFeed(true);
+    }
   }
 
   // View 2: News (Editorial 2-column + Accordion + Multi-photo Carousel + Pagination)
@@ -3114,7 +3201,9 @@
             <li><strong>${esc(title)}</strong> · ${esc(source)} · ${esc(reason)}</li>
           `).join("")}</ul>
         ` : '<p class="section-sub">В этом сеансе обложки пока не отбрасывались.</p>'}
-        <form action="/logout" method="post"><button class="btn btn-sm" type="submit">Выйти из админки</button></form>
+        ${dedicatedNewsAdmin
+          ? '<form action="/logout" method="post"><button class="btn btn-sm" type="submit">Выйти из админки</button></form>'
+          : '<button class="btn btn-sm" type="button" data-news-admin-signout>Выйти из админки</button>'}
       </details>`;
   }
 
@@ -3174,7 +3263,7 @@
         <button class="btn btn-sm" type="button" data-refresh-news="1">↻ Обновить ленту</button>
       </div>
 
-      ${isNewsAdmin ? renderNewsCoverLog() : ""}
+      ${canViewNewsCoverLog() ? renderNewsCoverLog() : ""}
 
       <div class="chips-row" role="tablist" aria-label="Категории новостей">
         ${chips
@@ -5063,7 +5152,7 @@
   let authInertElements = [];
 
   function focusAuthField() {
-    const field = modalBody.querySelector("#loginIdentifier, #regNick, #forgotPhone, #tgHandleInput, #tgBackStepBtn");
+    const field = modalBody.querySelector("#loginIdentifier, #adminLoginUsername, #regNick, #forgotPhone, #tgHandleInput, #tgBackStepBtn");
     (field || modalCloseBtn).focus({ preventScroll: true });
   }
 
@@ -5273,12 +5362,14 @@
       const hint = state.modal.meta;
       const tab = state.authModalTab || "login";
       const isLogin = tab === "login";
+      const isAdmin = tab === "admin";
       const isReg = tab === "register";
       const isForgot = tab === "forgot";
       const isTg = tab === "telegram";
 
       const titleMap = {
         login: "Вход в ENDURO.PULSE",
+        admin: "Вход администратора",
         register: "Регистрация райдера",
         forgot: "Восстановление пароля",
         telegram: "Вход через Telegram"
@@ -5331,6 +5422,20 @@
             </button>
           </form>
         `;
+      } else if (isAdmin) {
+        bodyAuthHtml = `
+          <form id="adminLoginForm" class="form-stack" method="post">
+            <div class="field">
+              <label for="adminLoginUsername">Логин</label>
+              <input id="adminLoginUsername" name="username" autocomplete="username" maxlength="64" required>
+            </div>
+            <div class="field">
+              <label for="adminLoginPassword">Пароль</label>
+              <input id="adminLoginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+            </div>
+            <div class="auth-error-box" data-admin-login-error role="alert" hidden></div>
+            <button class="btn btn-primary" type="submit">Войти в админку</button>
+          </form>`;
       } else if (isReg) {
         bodyAuthHtml = `
           <form id="authRegisterForm" class="form-stack" novalidate>
@@ -5453,10 +5558,11 @@
         ${hint ? `<p style="margin:0 0 12px; padding:9px 12px; border-radius:8px; background:var(--accent-soft); border:1px solid rgba(255,90,31,0.3); font-size:13px;">${esc(hint)}</p>` : ""}
 
         ${
-          isLogin || isReg
+          isLogin || isReg || isAdmin
             ? `<div class="auth-tabs">
                 <button class="lk-tab-btn ${isLogin ? "is-active" : ""}" type="button" data-auth-tab="login">Вход</button>
                 <button class="lk-tab-btn ${isReg ? "is-active" : ""}" type="button" data-auth-tab="register">Регистрация</button>
+                ${dedicatedNewsAdmin ? "" : `<button class="lk-tab-btn ${isAdmin ? "is-active" : ""}" type="button" data-auth-tab="admin">Админка</button>`}
               </div>`
             : ""
         }
@@ -6496,6 +6602,16 @@
   profileDropdown.addEventListener("click", (e) => {
     e.stopPropagation();
 
+    if (e.target.closest("[data-open-news-admin]")) {
+      toggleLkPanel(false);
+      if (canViewNewsCoverLog()) navigateTo("#/news");
+      else {
+        state.authModalTab = "admin";
+        openModal("auth", null, null, profileBtn);
+      }
+      return;
+    }
+
     const openProfile = e.target.closest("[data-open-profile]");
     if (openProfile) {
       navigateTo(`#/profile/${encodeURIComponent(openProfile.dataset.openProfile)}`);
@@ -6822,6 +6938,11 @@
     }
 
     const refreshNewsBtn = e.target.closest("[data-refresh-news]");
+    if (e.target.closest("[data-news-admin-signout]")) {
+      clearSiteAdminSession();
+      viewRoot.querySelector("[data-refresh-news]")?.focus({ preventScroll: true });
+      return;
+    }
     if (refreshNewsBtn) {
       refreshNewsFeed(true);
       return;
@@ -8049,6 +8170,11 @@
       return;
     }
 
+    if (e.target.id === "adminLoginForm") {
+      e.preventDefault();
+      void signInAsNewsAdmin(e.target);
+      return;
+    }
     if (e.target.id === "authLoginForm") {
       e.preventDefault();
       const ident = document.getElementById("loginIdentifier").value.trim();
@@ -8798,7 +8924,7 @@
   }
   syncFromHash();
 
-  refreshNewsFeed(false);
+  restoreSiteAdminSession().then(() => refreshNewsFeed(false));
   refreshRacesAndLocals();
   setInterval(() => refreshNewsFeed(false), 45000);
   setInterval(() => {

@@ -44,3 +44,36 @@ test("owner gets a protected session and only authenticated HTML enables the jou
   }), env, upstream);
   assert.match(signedOut.headers.get("set-cookie"), /Max-Age=0/);
 });
+
+test("the public website can create and verify a separately scoped owner session", async () => {
+  const siteOrigin = "https://dedwyshka.github.io";
+  const path = "/api/admin/session";
+  const create = (from, password) => request(path, {
+    method: "POST",
+    headers: { Origin: from },
+    body: new URLSearchParams({ username: "test-owner", password }),
+  });
+  const blocked = await handleAdminRequest(create("https://elsewhere.example", "test-password"), env);
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.headers.get("access-control-allow-origin"), null);
+  const rejected = await handleAdminRequest(create(siteOrigin, "wrong"), env);
+  assert.equal(rejected.status, 401);
+  assert.equal(rejected.headers.get("access-control-allow-origin"), siteOrigin);
+
+  const response = await handleAdminRequest(create(siteOrigin, "test-password"), env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("set-cookie"), null);
+  const { token, expiresAt } = await response.json();
+  assert(expiresAt > Date.now());
+  const verify = (value) => handleAdminRequest(request(path, {
+    headers: { Origin: siteOrigin, Authorization: "Bearer " + value },
+  }), env);
+  assert.equal((await verify("invalid")).status, 401);
+  assert.deepEqual(await (await verify(token)).json(), { expiresAt });
+  assert.equal((await handleAdminRequest(request("/app.js", {
+    headers: { Cookie: "__Host-enduro-admin=" + token },
+  }), env)).status, 401);
+  const preflight = await handleAdminRequest(request(path, { method: "OPTIONS", headers: { Origin: siteOrigin } }), env);
+  assert.equal(preflight.status, 204);
+  assert.match(preflight.headers.get("access-control-allow-headers"), /Authorization/i);
+});
