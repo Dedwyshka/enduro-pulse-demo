@@ -4256,24 +4256,35 @@
   function renderNewsCoverLog() {
     const history = newsCoverHistory;
     const open = viewRoot.querySelector("[data-news-cover-log]")?.open;
+    const dateFormat = new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeStyle: "short" });
     return `
-      <details class="panel" data-news-cover-log${open ? " open" : ""}>
+      <details class="news-cover-log" data-news-cover-log${open ? " open" : ""}>
         <summary>Журнал обложек</summary>
-        ${history.batches.map(({ recordedAt, entries }) => {
-          const date = new Date(recordedAt);
-          return `<p class="section-sub"><time datetime="${date.toISOString()}">${esc(date.toLocaleString("ru-RU"))}</time></p>
-          <ul>${entries.map(({ title, source, reason }) => `
-            <li><strong>${esc(title)}</strong> · ${esc(source)} · ${esc(reason)}</li>
-          `).join("")}</ul>`;
-        }).join("")}
-        ${history.loaded && !history.batches.length && !history.pending.length ? '<p class="section-sub">В журнале пока нет записей.</p>' : ""}
-        ${history.reading ? '<p class="section-sub" role="status">Загружаем историю…</p>' : ""}
-        ${history.readError ? '<p class="section-sub" role="status">Не удалось загрузить историю.</p>' : ""}
-        ${!history.reading && (history.nextBefore || history.readError) ? `
-          <button class="btn btn-sm" type="button" data-cover-history-action="${history.nextBefore ? "older" : "load"}">${history.readError ? "Повторить загрузку" : "Ещё обновления"}</button>` : ""}
-        ${history.writing ? '<p class="section-sub" role="status">Сохраняем отклонения…</p>' : ""}
-        ${history.writeError ? '<p class="section-sub" role="status">Есть записи, которые пока не сохранились.</p><button class="btn btn-sm" type="button" data-cover-history-action="save">Повторить сохранение</button>' : ""}
-        ${dedicatedNewsAdmin ? '<form action="/logout" method="post"><button class="btn btn-sm" type="submit">Выйти из админки</button></form>' : ""}
+        <div class="news-cover-log-body">
+          ${history.batches.map(({ recordedAt, entries }) => {
+            const date = new Date(recordedAt);
+            return `<section class="news-cover-log-batch">
+              <h2><time datetime="${date.toISOString()}">${esc(dateFormat.format(date))}</time></h2>
+              <ul role="list">${entries.map(({ title, source, reason }) => `
+                <li>
+                  <div class="news-cover-log-article">
+                    <strong>${esc(title)}</strong>
+                    <span>${esc(source)}</span>
+                  </div>
+                  <span class="news-cover-log-reason">${esc(reason)}</span>
+                </li>
+              `).join("")}</ul>
+            </section>`;
+          }).join("")}
+          ${history.loaded && !history.batches.length && !history.pending.length ? '<p>В журнале пока нет записей.</p>' : ""}
+          ${history.reading ? '<p role="status">Загружаем историю…</p>' : ""}
+          ${history.readError ? '<p class="news-cover-log-error" role="status">Не удалось загрузить историю.</p>' : ""}
+          ${!history.reading && (history.nextBefore || history.readError) ? `
+            <button class="btn" type="button" data-cover-history-action="${history.nextBefore ? "older" : "load"}">${history.readError ? "Повторить загрузку" : "Ещё обновления"}</button>` : ""}
+          ${history.writing ? '<p role="status">Сохраняем отклонения…</p>' : ""}
+          ${history.writeError ? '<p class="news-cover-log-error" role="status">Есть записи, которые пока не сохранились.</p><button class="btn" type="button" data-cover-history-action="save">Повторить сохранение</button>' : ""}
+          ${dedicatedNewsAdmin ? '<form class="news-cover-log-footer" action="/logout" method="post"><button class="btn" type="submit">Выйти из админки</button></form>' : ""}
+        </div>
       </details>`;
   }
 

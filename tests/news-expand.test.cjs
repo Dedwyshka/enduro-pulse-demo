@@ -633,8 +633,8 @@ test("multi-bullet overlap and title-repeat items never render duplicate lines",
 test("cache key v3, index.html cache-busting, and expanded news CSS classes are wired up without reading-time indicator", () => {
   const { api } = createNewsSandbox();
   assert.equal(api.publishedNewsCacheKey, "enduro-pulse-published-news-v3");
-  assert.match(indexHtml, /<link rel="stylesheet" href="\.\/styles\.css\?v=20261211-news-no-readtime">/);
-  assert.match(indexHtml, /<script src="\.\/app\.js\?v=20261211-news-no-readtime"><\/script>/);
+  assert.match(indexHtml, /<link rel="stylesheet" href="\.\/styles\.css\?v=20261211-cover-journal">/);
+  assert.match(indexHtml, /<script src="\.\/app\.js\?v=20261211-cover-journal"><\/script>/);
   assert.match(stylesCss, /\.news-key-points\s*\{/);
   assert.match(stylesCss, /\.news-article-body\s*\{/);
   assert.match(stylesCss, /\.news-brief-callout\s*\{/);
