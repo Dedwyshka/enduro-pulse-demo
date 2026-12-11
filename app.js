@@ -144,6 +144,7 @@
     },
     lkOpen: false,
     lkTab: "favorites",
+    lkPanelList: false,
     lkFavCat: "shops",
     lkSelectedKeys: new Set(),
     profileSelectedKeys: new Set(),
@@ -1702,7 +1703,7 @@
   bulkUndo.addEventListener("focusin", scheduleBulkUndoExpiry);
   bulkUndo.addEventListener("focusout", () => queueMicrotask(scheduleBulkUndoExpiry));
 
-  // LK Top Dropdown Panel (without Alerts; Liked renamed to Понравившиеся; Settings ⚙ + Logout + Profile link)
+  // Меню профиля
   function toggleLkPanel(forceOpen) {
     const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !state.lkOpen;
     if (shouldOpen) {
@@ -1710,6 +1711,7 @@
       toggleNotifDropdown(false);
     } else {
       state.lkSelectedKeys.clear();
+      state.lkPanelList = false;
     }
     state.lkOpen = shouldOpen;
     profileDropdown.classList.toggle("hidden", !shouldOpen);
@@ -1735,10 +1737,60 @@
     return vf.shops.length + vf.events.length + vf.rentals.length;
   }
 
+  function profileMembershipLabel(user, now = Date.now()) {
+    const format = new Intl.NumberFormat("ru", { style: "unit", unit: "month", unitDisplay: "long" });
+    const current = new Date(now);
+    if (!Number.isFinite(user.registeredAt) || user.registeredAt <= 0 || user.registeredAt > now) {
+      const months = "январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь".split(" ");
+      const legacy = /^([а-яё]+)\s+(\d{4})(?:\s|$)/i.exec(user.joinedAt || "");
+      const month = legacy ? months.indexOf(legacy[1].toLowerCase()) : -1;
+      const elapsed = legacy ? (current.getFullYear() - Number(legacy[2])) * 12 + current.getMonth() - month : -1;
+      if (month < 0 || elapsed < 0) return "Дата регистрации неизвестна";
+      if (!elapsed) return "С нами меньше месяца";
+      return "С нами около " + new Intl.NumberFormat("ru").format(elapsed)
+        + (elapsed % 10 === 1 && elapsed % 100 !== 11 ? " месяца" : " месяцев");
+    }
+
+    const joined = new Date(user.registeredAt);
+    let months = (current.getFullYear() - joined.getFullYear()) * 12 + current.getMonth() - joined.getMonth();
+    const lastDay = new Date(current.getFullYear(), current.getMonth() + 1, 0).getDate();
+    if (current.getDate() < Math.min(joined.getDate(), lastDay)) months--;
+    const days = Math.floor((now - user.registeredAt) / 86400000);
+    if (days < 1) return "С нами меньше дня";
+    if (months >= 12) {
+      const years = new Intl.NumberFormat("ru", { style: "unit", unit: "year", unitDisplay: "long" });
+      return "С нами " + years.format(Math.floor(months / 12));
+    }
+    if (months > 0) return "С нами " + format.format(months);
+    const dayFormat = new Intl.NumberFormat("ru", { style: "unit", unit: "day", unitDisplay: "long" });
+    return "С нами " + dayFormat.format(days);
+  }
+
   function renderLkPanel() {
     if (!state.lkOpen) return;
     const user = getCurrentUser();
     if (!user) return;
+
+    if (!state.lkPanelList) {
+      profileDropdown.innerHTML = `
+        <div class="lk-cover">
+          <div class="lk-cover-art" aria-hidden="true">${renderBannerArtwork(user)}</div>
+          <div class="lk-identity">
+            <div class="profile-avatar-lg">${renderAvatarInner(user)}</div>
+            <div class="lk-cover-info">
+              <div class="lk-nick">${esc(user.nick)}</div>
+              <div class="lk-membership">${esc(profileMembershipLabel(user))}</div>
+            </div>
+          </div>
+        </div>
+        <button class="lk-menu-row" type="button" data-open-profile="${esc(user.nick)}">${iconSettingsProfile()} <span>Мой профиль</span>${uiIcon("chevron")}</button>
+        <button class="lk-menu-row" type="button" data-lk-tab="favorites">${uiIcon("bookmark")} <span>Избранное</span><small>${getTotalFavoritesCount()}</small>${uiIcon("chevron")}</button>
+        <button class="lk-menu-row" type="button" data-lk-tab="likes">${iconHeart(false)} <span>Понравилось</span><small>${getTotalLikesCount()}</small>${uiIcon("chevron")}</button>
+        <button class="lk-menu-row" type="button" data-open-settings="1">${iconGear()} <span>Настройки</span>${uiIcon("chevron")}</button>
+        <button class="lk-menu-row lk-menu-logout" type="button" data-logout="1">${uiIcon("logout")} <span>Выйти</span></button>
+      `;
+      return;
+    }
 
     const likedNews = DATA.news.filter((n) => state.likedNewsIds.includes(n.id));
     const likedComments = [];
@@ -1933,56 +1985,11 @@
     }
 
     profileDropdown.innerHTML = `
-      <div class="lk-head">
-        <button class="lk-identity" type="button" data-open-profile="${esc(user.nick)}" style="background:none; border:0; padding:0; text-align:left; cursor:pointer;" title="Открыть профиль">
-          <div class="profile-avatar-lg">${renderAvatarInner(user)}</div>
-          <div style="min-width:0;">
-            <div class="lk-nick">${esc(user.nick)}</div>
-            <div class="lk-email">${esc(user.email || "Почта не указана")}</div>
-          </div>
-        </button>
-        <div class="lk-channels" aria-label="Управление аккаунтом и каналами">
-          <button class="channel-icon-btn ${state.channelsConfig.telegram ? "is-on" : ""}" type="button" data-lk-channel="telegram" title="Уведомления в Telegram" aria-label="Telegram уведомления" aria-pressed="${state.channelsConfig.telegram}">
-            ${iconTelegram()}
-          </button>
-          <button class="channel-icon-btn ${state.channelsConfig.email ? "is-on" : ""}" type="button" data-lk-channel="email" title="Уведомления на Email" aria-label="Email уведомления" aria-pressed="${state.channelsConfig.email}">
-            ${iconEmail()}
-          </button>
-          <button class="channel-icon-btn ${state.channelsConfig.site ? "is-on" : ""}" type="button" data-lk-channel="site" title="Уведомления на сайте" aria-label="Уведомления на сайте" aria-pressed="${state.channelsConfig.site}">
-            ${iconBell()}
-          </button>
-          <button class="channel-icon-btn" type="button" data-open-settings="1" title="Настройки аккаунта" aria-label="Настройки аккаунта">
-            ${iconGear()}
-          </button>
-        </div>
+      <div class="lk-list-head">
+        <button class="lk-back" type="button" data-lk-back>${uiIcon("chevron")} <span>Назад</span></button>
+        <h2>${state.lkTab === "favorites" ? "Избранное" : "Понравилось"}</h2>
       </div>
-
-      <div class="lk-stats">
-        <div class="lk-stat-box">
-          <strong>${esc(user.joinedAt || "Сегодня")}</strong>
-          <span>На сайте</span>
-        </div>
-        <div class="lk-stat-box">
-          <strong>${getTotalFavoritesCount()}</strong>
-          <span>В избранном</span>
-        </div>
-        <div class="lk-stat-box">
-          <strong>${getTotalLikesCount()}</strong>
-          <span>Понравившиеся</span>
-        </div>
-      </div>
-
-      <div class="lk-tabs" role="tablist">
-        <button class="lk-tab-btn ${state.lkTab === "favorites" ? "is-active" : ""}" type="button" data-lk-tab="favorites">Избранное (${getTotalFavoritesCount()})</button>
-        <button class="lk-tab-btn ${state.lkTab === "likes" ? "is-active" : ""}" type="button" data-lk-tab="likes">Понравившиеся (${getTotalLikesCount()})</button>
-      </div>
-
       ${bodyHtml}
-
-      <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <button class="btn btn-sm" type="button" data-open-profile="${esc(user.nick)}">Мой профиль →</button>
-        <button class="btn btn-sm" type="button" data-logout="1" style="color:var(--bad);">Выйти</button>
-      </div>
     `;
     syncBulkIndeterminate(profileDropdown);
   }
@@ -5670,7 +5677,7 @@
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
               <span class="pill pill-neutral">🏍 ${esc(profile.bike || "Эндуро")}</span>
               <span class="pill pill-neutral">📍 ${esc(profile.city || "Москва / МО")}</span>
-              <span class="pill pill-neutral mono">На сайте: ${esc(profile.joinedAt || "2026")}</span>
+              <span class="pill pill-neutral mono">${esc(profileMembershipLabel(profile))}</span>
               ${(isOwn || priv.showEmail) && profile.email ? `<span class="pill pill-neutral mono">✉ ${esc(profile.email)}</span>` : ""}
               ${(isOwn || priv.showPhone) && profile.phone ? `<span class="pill pill-neutral mono">📞 ${esc(profile.phone)}</span>` : ""}
               ${(isOwn || priv.showBirthday) && profile.birthday ? `<span class="pill pill-neutral mono">🎂 ${esc(profile.birthday)}</span>` : ""}
@@ -6169,6 +6176,17 @@
                 ${iconSettingsPrivacy()}
                 <span>Приватность</span>
               </button>
+              <button
+                type="button"
+                role="tab"
+                class="settings-nav-btn ${activeSettingsTab === "notifications" ? "is-active" : ""}"
+                data-settings-tab="notifications"
+                aria-selected="${activeSettingsTab === "notifications"}"
+                aria-controls="settingsPanel-notifications"
+              >
+                ${iconBell()}
+                <span>Уведомления</span>
+              </button>
             </nav>
           </aside>
 
@@ -6337,6 +6355,18 @@
                     </span>
                     <input id="privLiked" class="settings-switch" type="checkbox" ${priv.showLiked !== false ? "checked" : ""}>
                   </label>
+                </div>
+              </section>
+              <section id="settingsPanel-notifications" class="settings-panel ${activeSettingsTab === "notifications" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="notifications">
+                <div class="settings-panel-head">
+                  <h3 class="settings-panel-title">Уведомления</h3>
+                </div>
+                <div class="settings-privacy-list">
+                  ${[["site", "На сайте"], ["telegram", "Telegram"], ["email", "Электронная почта"]].map(([key, label]) => `
+                    <label class="settings-privacy-row">
+                      <span class="settings-privacy-title">${label}</span>
+                      <input class="settings-switch" type="checkbox" data-settings-channel="${key}" ${state.channelsConfig[key] ? "checked" : ""}>
+                    </label>`).join("")}
                 </div>
               </section>
             </div>
@@ -7176,23 +7206,21 @@
       return;
     }
 
-    const chBtn = e.target.closest("[data-lk-channel]");
-    if (chBtn) {
-      const key = chBtn.dataset.lkChannel;
-      if (Object.prototype.hasOwnProperty.call(state.channelsConfig, key)) {
-        state.channelsConfig[key] = !state.channelsConfig[key];
-        saveUserData();
-        renderLkPanel();
-        showToast("Настройки каналов обновлены");
-      }
-      return;
-    }
-
     const tabBtn = e.target.closest("[data-lk-tab]");
     if (tabBtn) {
       state.lkTab = tabBtn.dataset.lkTab;
+      state.lkPanelList = true;
       state.lkSelectedKeys.clear();
       renderLkPanel();
+      profileDropdown.querySelector("[data-lk-back]").focus();
+      return;
+    }
+
+    if (e.target.closest("[data-lk-back]")) {
+      state.lkSelectedKeys.clear();
+      state.lkPanelList = false;
+      renderLkPanel();
+      profileDropdown.querySelector(`[data-lk-tab="${state.lkTab}"]`).focus();
       return;
     }
 
@@ -8379,7 +8407,7 @@
           avatarUrl: state.authDraftAvatarUrl || null,
           bannerPreset: "rally",
           bannerUrl: null,
-          joinedAt: "Сегодня",
+          registeredAt: Date.now(),
           bike: "Эндуро 300",
           city: "Москва / МО",
           status: "Подключился через Telegram",
@@ -8938,7 +8966,7 @@
         avatarUrl: state.authDraftAvatarUrl || null,
         bannerPreset: "rally",
         bannerUrl: null,
-        joinedAt: "Сегодня",
+        registeredAt: Date.now(),
         bike: "Эндуро 250–300",
         city: "Москва / МО",
         status: "Новый участник ENDURO.PULSE",
@@ -8999,6 +9027,7 @@
 
     if (e.target.id === "accountSettingsForm") {
       e.preventDefault();
+      const accounts = loadAccounts();
       const user = getCurrentUser();
       if (!user) return;
       const nickInput = document.getElementById("setNick");
@@ -9044,6 +9073,9 @@
         showBirthday: document.getElementById("privBirthday").checked,
         showLiked: document.getElementById("privLiked").checked
       };
+      modalBody.querySelectorAll("[data-settings-channel]").forEach((input) => {
+        state.channelsConfig[input.dataset.settingsChannel] = input.checked;
+      });
 
       if (newNick !== oldNick) {
         delete DATA.users[oldNick];
@@ -9070,7 +9102,6 @@
         DATA.users[user.nick] = user;
       }
 
-      const accounts = loadAccounts();
       const accIdx = accounts.findIndex((a) => a.nick === oldNick);
       if (accIdx !== -1) {
         accounts[accIdx] = { ...accounts[accIdx], ...user };
