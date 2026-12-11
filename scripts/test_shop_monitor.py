@@ -8,6 +8,7 @@ from shop_monitor import (
     MAX_OFFERS_PER_STORE,
     apply_observation,
     catalog_offers,
+    keep_details,
     read_details,
     read_gallery,
     read_product,
@@ -111,6 +112,87 @@ class ShopMonitorTest(unittest.TestCase):
         with patch("shop_monitor.check_offer", return_value=(None, None, [], {"description": "От магазина", "sourceUrl": URL})):
             refresh(baseline, previous, now, force=True)
         self.assertEqual(baseline["products"][0]["details"]["description"], "От производителя")
+
+    def test_description_and_characteristics_keep_independent_sources(self):
+        other = "https://brand.example/boots"
+        product = {"details": {"description": "Кожаные мотоботы.", "sourceUrl": URL}}
+        observed = {"specifications": [{"label": "Материал", "value": "Кожа"}], "sourceUrl": other}
+        keep_details(product, observed)
+        self.assertEqual(product["details"], {
+            "description": "Кожаные мотоботы.",
+            "sourceUrl": URL,
+            "specifications": [{"label": "Материал", "value": "Кожа"}],
+            "specificationsUrl": other,
+        })
+        restored = {}
+        keep_details(restored, product["details"])
+        self.assertEqual(restored["details"], product["details"])
+
+    def test_ride100_keeps_scoped_model_measurements(self):
+        url = "https://ride100mx.ru/catalog/helmet/"
+        page = f"""<link rel="canonical" href="{url}">
+          <div class="description_tab_block"><p>Шлем со съёмной подкладкой.</p>
+          <p>Вентиляция через отверстия в корпусе.</p></div>
+          <table><tr><td>Размер</td><td>Цена</td></tr><tr><td>S</td><td>15100</td></tr></table>
+          <div class="size_table_list"><div class="table_wrapper"><table>
+          <tr><td>Размер</td><td>Обхват головы (см)</td></tr><tr><td>S</td><td>55–56</td></tr>
+          </table></div></div>"""
+        details = read_details(page, url)
+        self.assertEqual(details["description"], "Шлем со съёмной подкладкой. Вентиляция через отверстия в корпусе.")
+        self.assertEqual(details["sizeChart"]["rows"], [["S", "55–56"]])
+        self.assertIsNone(read_details(page, "https://ride100mx.ru/catalog/another/"))
+
+    def test_flipup_exact_product_text_and_technical_properties(self):
+        url = "https://flipup.ru/shop/boots/"
+        page = """<meta property="og:url" content="/shop/boots/">
+          <div class="changeShortDescription">Защитные мотоботы.<br>Корпус с вентиляцией.</div>
+          <table class="stats"><tr><td>Подошва</td><td>Резина</td></tr>
+          <tr><td>Артикул</td><td>12345</td></tr></table>"""
+        self.assertEqual(read_details(page, url), {
+            "description": "Защитные мотоботы. Корпус с вентиляцией.",
+            "specifications": [{"label": "Подошва", "value": "Резина"}],
+            "sourceUrl": url,
+        })
+
+    def test_tempmoto_requires_a_product_heading_for_prose_without_canonical(self):
+        url = "https://tempmoto.ru/goods/Boot"
+        text = '<div class="htmlDataBlock" itemprop="description">Защита голени с мягкой подкладкой.</div>'
+        self.assertIsNone(read_details(text, url))
+        page = '<h1 itemprop="name">Мотоботы</h1>' + text
+        self.assertEqual(read_details(page, url)["description"], "Защита голени с мягкой подкладкой.")
+
+    def test_pitbikeclub_reads_only_product_specification_pairs(self):
+        url = "https://pitbikeclub.ru/goods/example.htm"
+        page = f"""<meta property="og:type" content="product"><meta property="og:url" content="{url}">
+          <div class="list__item"><div class="item__text">Вес другого товара</div><div class="item__count">9 кг</div></div>
+          <div id="nav-content-about-1"><div class="list__item"><div class="item__text">Диаметр</div>
+          <div class="item__count">14 мм</div></div></div>
+          <div id="nav-content-about-2"><div class="product-about__text">Свеча зажигания с резистором.</div></div>"""
+        self.assertEqual(read_details(page, url), {
+            "description": "Свеча зажигания с резистором.",
+            "specifications": [{"label": "Диаметр", "value": "14 мм"}],
+            "sourceUrl": url,
+        })
+
+    def test_pitbikemarket_ignores_advertising_when_product_text_is_missing(self):
+        url = "https://pitbikemarket.ru/catalog/example"
+        page = f"""<meta property="og:type" content="product"><link rel="canonical" href="{url}">
+          <meta property="og:description" content="Хотите купить с доставкой по России?">
+          <div id="tab-1"><div class="line"><b>Крепление:</b><span>22 мм</span></div></div>"""
+        self.assertEqual(read_details(page, url), {
+            "specifications": [{"label": "Крепление", "value": "22 мм"}],
+            "sourceUrl": url,
+        })
+
+    def test_moto_hobby_omits_titles_that_only_add_an_article_number(self):
+        url = "https://moto-hobby.ru/ekipirovka-zapchasti/id/8050.html"
+        page = f"""<meta property="og:url" content="{url}">
+          <meta property="og:title" content="Рычаг тормоза">
+          <meta property="og:description" content="✓ Артикул R07M ✓ Купить с доставкой в любую точку мира">
+          <h1>Рычаг тормоза В наличии</h1><div class="card_product_desc"><br>Рычаг тормоза (R07M).<br></div>"""
+        self.assertIsNone(read_details(page, url))
+        page = page.replace("(R07M).", "(R07M).<br>Шарнир складывается при падении.")
+        self.assertEqual(read_details(page, url)["description"], "Шарнир складывается при падении.")
 
     def test_graph_offer_and_schema_availability(self):
         page = '''<script type="application/ld+json">{"@graph":[

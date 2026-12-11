@@ -28,6 +28,41 @@ TEXT_FIELDS = {
 ASPRO_PRODUCT_HOSTS = {"crossenduro.ru", "daysen.ru", "rollingmoto.ru"}
 ASPRO_DETAIL_FIELDS = {"detail-text-wrap", "js-prop-replace", "js-prop-title", "js-prop-value"}
 ASPRO_PROPERTY_FIELDS = {"js-prop-title", "js-prop-value"}
+MERCHANT_DESCRIPTION_FIELDS = {
+    "avantsb.ru": ("#product-tab-1",),
+    "bikeland.ru": ("m-0",),
+    "flipup.ru": ("changeShortDescription", "#detailText"),
+    "jazzmoto.ru": ("js-detail-description", "js-preview-description"),
+    "moto85.ru": ("tab-vue",),
+    "moto-hobby.ru": ("card_product_desc",),
+    "motorrika.ru": ("description-panel",),
+    "motostyles.ru": ("#desc", "detail-text-wrap"),
+    "mr-moto.ru": ("description-wrapper",),
+    "pitbikeclub.ru": ("product-about__text",),
+    "pitbikemarket.ru": ("#tab-2",),
+    "ride100mx.ru": ("description_tab_block",),
+    "tempmoto.ru": ("htmlDataBlock",),
+}
+MERCHANT_DETAIL_SCOPE = {
+    "bikeland.ru": {"js-tabs-content"},
+    "moto85.ru": {"js-prop-replace", *ASPRO_PROPERTY_FIELDS},
+    "jazzmoto.ru": {"js-prop-replace", *ASPRO_PROPERTY_FIELDS},
+    "motorrika.ru": {"#tab-specification"},
+    "moto-hobby.ru": {"tag:h1"},
+    "motostyles.ru": {"description-bullet"},
+    "ride100mx.ru": {"size_table_list"},
+    "tempmoto.ru": {"tag:h1"},
+}
+MERCHANT_PROPERTY_PAIRS = {
+    "pitbikeclub.ru": ("#nav-content-about-1", "list__item", "item__text", "item__count"),
+    "pitbikemarket.ru": ("#tab-1", "line", "tag:b", "tag:span"),
+}
+VARIANT_SPEC_FIELDS = {
+    "артикул", "артикул производителя", "бренд", "производитель", "код товара", "цвет", "размер",
+    "размер одежды", "размер обуви", "наличие", "доступность", "цена", "снято с производства по артикулу",
+    "категория", "группа", "тип товара", "код для озон", "ozon", "вес упаковки", "вес с упаковкой",
+    "размер упаковки", "габариты упаковки",
+}
 GALLERY_FIELDS = {
     "atvarmor.ru": {"woocommerce-product-gallery__wrapper"},
     "bikeland.ru": {"catalog-element__gallery"},
@@ -59,15 +94,20 @@ VOID_TAGS = set("area base br col embed hr img input link meta param source trac
 SIZE_CHART = re.compile(r"\b(?:siz(?:e|ing)[ _-]+(?:chart|guide)|размерная\s+(?:сетка|таблица)|таблица\s+размеров)\b", re.I)
 SPECIFICATIONS = re.compile(r"\b(?:product[ _-]+(?:specifications|characteristics)|характеристики)\b", re.I)
 SALES_DESCRIPTION = re.compile(
-    r"(?:^купите\b|^предлагаем\s+приобрести\b|\bможно\s+купить\s+с\s+примеркой\b|"
+    r"(?:^(?:купите|купить|хотите\s+купить)\b|^предлагаем\s+приобрести\b|\bможно\s+купить\s+с\s+примеркой\b|"
     r"\bкупить\s+в\s+байк\s+ленд\b|\bв\s+интернет-магазине\b.{0,30}:\s*купить\b)",
     re.I,
 )
 
 
 class ProductPage(HTMLParser):
-    def __init__(self, fields=(), gallery_fields=(), rolling_id=None):
+    def __init__(self, fields=(), gallery_fields=(), rolling_id=None, *, host=""):
         super().__init__()
+        self.host = host
+        self.property_scope, self.property_group, self.property_title, self.property_value = MERCHANT_PROPERTY_PAIRS.get(
+            host, ("", "js-prop-replace", "js-prop-title", "js-prop-value")
+        )
+        self.product_title = False
         self.data = []
         self.meta = defaultdict(list)
         self.product_scope = False
@@ -94,9 +134,18 @@ class ProductPage(HTMLParser):
             self.table_depth += 1
             if self.table_depth == 1:
                 labels = " ".join(attrs.get(key) or "" for key in ("class", "id", "aria-label"))
+                scope = {field for record in self.capture for field in record[1]}
+                classes = (attrs.get("class") or "").split()
+                merchant_sizes = self.host == "ride100mx.ru" and "size_table_list" in scope
+                merchant_specs = (
+                    (self.host == "flipup.ru" and "stats" in classes)
+                    or (self.host == "motorrika.ru" and "#tab-specification" in scope)
+                    or (self.host == "motostyles.ru" and "props_list" in classes)
+                )
                 self.table = {
-                    "sizeChart": "data-size-chart" in attrs or bool(SIZE_CHART.search(labels)),
-                    "specifications": "data-product-specifications" in attrs or bool(SPECIFICATIONS.search(labels)),
+                    "sizeChart": merchant_sizes or "data-size-chart" in attrs or bool(SIZE_CHART.search(labels)),
+                    "specifications": merchant_specs or "data-product-specifications" in attrs or bool(SPECIFICATIONS.search(labels)),
+                    "merchantLinkColumn": self.host == "flipup.ru" and "stats" in classes,
                     "caption": [],
                     "rows": [],
                 }
@@ -168,12 +217,33 @@ class ProductPage(HTMLParser):
             self.capture_rolling_offer(tag, attrs, key, value)
         if key and value and (tag == "meta" or attrs.get("itemprop")):
             self.meta[key].append(value)
-        if tag == "br" and self.capture and "detail-text-wrap" in self.capture[-1][1]:
-            self.capture[-1][2].append(" ")
+        if tag == "link" and "canonical" in (attrs.get("rel") or "").split() and attrs.get("href"):
+            self.meta["canonical"].append(attrs["href"])
+        if tag == "h1" and attrs.get("itemprop") == "name":
+            self.product_title = True
+        if self.capture and tag in {"br", "p", "li", "h2", "div"}:
+            active_fields = self.capture[-1][1]
+            if "detail-text-wrap" in active_fields or active_fields.intersection(MERCHANT_DESCRIPTION_FIELDS.get(self.host, ())):
+                self.capture[-1][2].append(" ")
         if tag not in VOID_TAGS:
-            classes = self.fields.intersection((attrs.get("class") or "").split())
-            if classes & ASPRO_PROPERTY_FIELDS and not any("js-prop-replace" in record[1] for record in self.capture):
-                classes -= ASPRO_PROPERTY_FIELDS
+            tokens = ["tag:" + tag, *(attrs.get("class") or "").split()]
+            if attrs.get("id"):
+                tokens.append("#" + attrs["id"])
+            classes = self.fields.intersection(tokens)
+            if (self.host == "motostyles.ru" and tag == "li"
+                    and any("#desc" in record[1] for record in self.capture)):
+                classes.add("description-bullet")
+            if "m-0" in classes and not any("js-tabs-content" in record[1] for record in self.capture):
+                classes.remove("m-0")
+            if "htmlDataBlock" in classes and attrs.get("itemprop") != "description":
+                classes.remove("htmlDataBlock")
+            if self.property_scope and self.property_group in classes and not any(
+                self.property_scope in record[1] for record in self.capture
+            ):
+                classes.remove(self.property_group)
+            property_fields = {self.property_title, self.property_value}
+            if classes & property_fields and not any(self.property_group in record[1] for record in self.capture):
+                classes -= property_fields
             if classes:
                 self.capture.append([tag, classes, [], 0, {}])
             elif self.capture and self.capture[-1][0] == tag:
@@ -213,13 +283,14 @@ class ProductPage(HTMLParser):
                 self.capture.pop()
                 value = " ".join("".join(record[2]).split())
                 for field in record[1]:
-                    if field in ASPRO_PROPERTY_FIELDS:
+                    if field in {self.property_title, self.property_value}:
                         for parent in reversed(self.capture):
-                            if "js-prop-replace" in parent[1]:
-                                parent[4][field] = value
+                            if self.property_group in parent[1]:
+                                parent[4].setdefault(field, value)
                                 break
-                    elif field == "js-prop-replace":
-                        self.property_pairs.append((record[4].get("js-prop-title", ""), record[4].get("js-prop-value", "")))
+                    elif field == self.property_group:
+                        label = record[4].get(self.property_title, "").rstrip(":").strip()
+                        self.property_pairs.append((label, record[4].get(self.property_value, "")))
                     else:
                         self.text[field].append(value)
 
@@ -309,7 +380,10 @@ def parse_page(html, url):
     fields = set(TEXT_FIELDS.get(host, ()))
     if host in ASPRO_PRODUCT_HOSTS:
         fields.update(ASPRO_DETAIL_FIELDS)
-    page = ProductPage(fields, GALLERY_FIELDS.get(host, ()), rolling.group(1) if rolling else None)
+    fields.update(MERCHANT_DESCRIPTION_FIELDS.get(host, ()))
+    fields.update(MERCHANT_DETAIL_SCOPE.get(host, ()))
+    fields.update(MERCHANT_PROPERTY_PAIRS.get(host, ()))
+    page = ProductPage(fields, GALLERY_FIELDS.get(host, ()), rolling.group(1) if rolling else None, host=host)
     page.feed(html)
     return page
 
@@ -338,7 +412,14 @@ def clean_text(value):
 
 
 def description_excerpt(value, title=""):
-    if not value or SALES_DESCRIPTION.search(value) or value.casefold() == title.casefold():
+    if title and (value.casefold() == title.casefold() or any(value.casefold().startswith(title.casefold() + sep) for sep in " .:—")):
+        value = value[len(title):].lstrip(" .:—-")
+        value = re.sub(r"^\([A-ZА-Я0-9][A-ZА-Я0-9. /-]{2,35}\)\s*[-.:—]?\s*", "", value)
+    value = re.sub(r"^(?:описание товара\b[ .:—-]*|описание\s*(?:[:.—-]\s*|(?=(?-i:[A-ZА-ЯЁ])))|артикул\s*:\s*\S+\s+бренд\s*:\s*\S+\s+)", "", value, flags=re.I)
+    value = re.split(r"(?i)(?<=[.!?])\s+(?:купить|купите|заказать|хотите купить)\b", value, maxsplit=1)[0]
+    if not value or SALES_DESCRIPTION.search(value) or re.search(r"\bкупить с доставкой\b.*\b(?:гарантия|скидки)\b", value, re.I):
+        return ""
+    if re.fullmatch(r"(?:Артикул\s*:\s*\S+\s*)?(?:Бренд\s*:\s*[\w®. -]+)?", value, re.I):
         return ""
     words = value.split()
     return " ".join(words[:24]).rstrip(",;:") + ("…" if len(words) > 24 else "")
@@ -351,6 +432,8 @@ def read_size_chart(tables, url):
         if not (table["sizeChart"] or SIZE_CHART.search(" ".join(table["caption"]))):
             continue
         if len(rows) < 2 or not 2 <= len(rows[0]) <= 6 or not all(rows[0]):
+            continue
+        if any(re.search(r"цен[аы]|наличие|stock|price", header, re.I) for header in rows[0]):
             continue
         if not any(re.search(r"размер|\bsize\b|\b(?:EU|US|UK)\b", header, re.I) for header in rows[0]):
             continue
@@ -380,6 +463,8 @@ def read_specification_pairs(node, tables):
     for table in tables:
         if table["specifications"] or SPECIFICATIONS.search(" ".join(table["caption"])):
             for row in table["rows"]:
+                if table.get("merchantLinkColumn") and len(row) == 3 and row[2] in {"", "Другие товары"}:
+                    row = row[:2]
                 if len(row) == 2 and row[0].casefold() not in {"параметр", "характеристика", "specification", "property"}:
                     yield tuple(row)
 
@@ -395,28 +480,44 @@ def read_details(html, url, *, page=None):
         ]
     if not candidates and len(products) == 1 and not products[0].get("url"):
         candidates = products
-    canonical = any(product_url(urljoin(url, value))[:2] == product_url(url)[:2] for value in page.meta["og:url"])
-    aspro = canonical and product_url(url)[0] in ASPRO_PRODUCT_HOSTS and page.product_scope
-    if len(candidates) != 1 and not (canonical and ("product" in page.meta["og:type"] or aspro)):
+    host, path, _ = product_url(url)
+    canonical_urls = page.meta["og:url"] + page.meta["canonical"]
+    canonical = any(product_url(urljoin(url, value))[:2] == (host, path) for value in canonical_urls)
+    aspro = canonical and host in ASPRO_PRODUCT_HOSTS and page.product_scope
+    merchant = canonical and host in MERCHANT_DESCRIPTION_FIELDS
+    tempmoto = host == "tempmoto.ru" and path.startswith("/goods/") and page.product_title and not canonical_urls
+    if len(candidates) != 1 and not (merchant or tempmoto or (canonical and ("product" in page.meta["og:type"] or aspro))):
         return None
+
     node = candidates[0] if len(candidates) == 1 else {}
-    description = clean_text(node.get("description"))
-    if not description and aspro:
-        description = unanimous(filter(None, map(clean_text, page.text["detail-text-wrap"]))) or ""
-    if not description and canonical:
-        description = next(filter(None, map(clean_text, page.meta["og:description"])), "")
+    title = (clean_text(node.get("name")) or clean_text(next(iter(page.meta["og:title"]), ""))
+             or unanimous(filter(None, map(clean_text, page.text["tag:h1"]))) or "")
+    description_options = []
+    if merchant or tempmoto:
+        if host == "motostyles.ru":
+            bullets = list(dict.fromkeys(filter(None, map(clean_text, page.text["description-bullet"]))))
+            description_options.append(" ".join(bullets[:3]))
+        description_options.extend(unanimous(filter(None, map(clean_text, page.text[field]))) or ""
+                                   for field in MERCHANT_DESCRIPTION_FIELDS[host])
+    description_options.append(clean_text(node.get("description")))
+    if aspro:
+        description_options.append(unanimous(filter(None, map(clean_text, page.text["detail-text-wrap"]))) or "")
+    if canonical and host != "moto-hobby.ru":
+        description_options.extend(map(clean_text, page.meta["og:description"]))
     details = {}
-    title = clean_text(node.get("name")) or clean_text(next(iter(page.meta["og:title"]), ""))
-    if excerpt := description_excerpt(description, title):
-        details["description"] = excerpt
+    for option in description_options:
+        if excerpt := description_excerpt(option, title):
+            details["description"] = excerpt
+            break
 
     specifications = {}
     pairs = list(read_specification_pairs(node, page.tables))
-    if aspro:
-        pairs.extend((label, value) for label, value in page.property_pairs
-                     if label.casefold() not in {"цвет", "размер", "артикул"})
+    if aspro or merchant:
+        pairs.extend(page.property_pairs)
     for label, value in pairs:
-        if label and value and len(label) <= 100 and len(value) <= 180:
+        if (label and value and len(label) <= 100 and len(value) <= 180
+                and label.rstrip(":").casefold() not in VARIANT_SPEC_FIELDS
+                and not label.casefold().startswith(("другие товары", "ozon ", "снято с производства"))):
             specifications.setdefault(label, value)
     if specifications:
         details["specifications"] = [{"label": label, "value": value} for label, value in list(specifications.items())[:20]]
@@ -627,11 +728,15 @@ def keep_details(product, *observations):
 
     preferred = baseline if richness(baseline) else max(observations, key=richness, default=baseline)
     details = dict(preferred)
-    for observation in observations:
-        if details.get("sourceUrl") == observation.get("sourceUrl"):
-            for key in fields:
-                if observation.get(key):
-                    details.setdefault(key, observation[key])
+    for key in fields:
+        if details.get(key):
+            continue
+        if observation := next((item for item in observations if item.get(key)), None):
+            details[key] = observation[key]
+            source_key = key + "Url"
+            source = observation.get(source_key) or observation.get("sourceUrl")
+            if source and source != details.get("sourceUrl"):
+                details[source_key] = source
     sources = (baseline, preferred, *observations)
     chart = next((observation["sizeChart"] for observation in sources if observation.get("sizeChart")), None)
     if chart:

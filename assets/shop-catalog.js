@@ -312,7 +312,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/upload/iblock/f45/3fbhc60i4ygblsk55dye9ujscropldq9.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Покрышка KINGSTONE 21\" 90/90-21 P195, 4PR TT изготовлена из высококачественных материалов и имеет прочную и долговечную 4-слойную конструкцию. Компаунд покрышки отличается износостойкостью, при этом…",
+        "sourceUrl": "https://www.rollingmoto.ru/product/pokryshka-kingstone-21-90-90-21-p195-4pr-tt_46557/"
+      }
     },
     {
       "id": "shop-9be7e4285f2695cd",
@@ -347,7 +351,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/upload/iblock/747/clrhtmyu5qdzlja59ku5qlx0it80jmav.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Покрышка BORILLI 18\" 140/80-18 7 Days Enduro TT 70M идеально подходит для использования в эндуро соревнованиях и подходит для разных типов поверхностей. Покрышки данной…",
+        "sourceUrl": "https://www.rollingmoto.ru/product/pokryshka-borilli-18-140-80-18-7-days-enduro-tt-70m_46622/"
+      }
     },
     {
       "id": "shop-d002345441e6bddf",
@@ -382,7 +390,29 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/upload/iblock/fa1/ou6ruu3bhcun36i3dl7uitgvsmqgysgv.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Синтетическое масло для четырёхтактных двигателей внедорожных мотоциклов с жидкостным или воздушным охлаждением.",
+        "specifications": [
+          {
+            "label": "Код производителя",
+            "value": "Ln7723"
+          },
+          {
+            "label": "Вязкость SAE",
+            "value": "10W-40"
+          },
+          {
+            "label": "Объём",
+            "value": "1 л"
+          },
+          {
+            "label": "Базовое масло",
+            "value": "Синтетическое"
+          }
+        ],
+        "sourceUrl": "https://lavr.ru/production/motoproduktsiya/motornye-masla/motornoe-maslo-gt-off-road-4t_Ln7723/"
+      }
     },
     {
       "id": "shop-f601a1042842b087",
@@ -460,7 +490,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Армированная защита для рук и рычагов управления на руль мотоцикла, эндуро или квадроцикла – это необходимый элемент мотоэкипировки. Она обеспечивает безопасность и комфорт во…",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/zashchity_na_mototsikl/zashchita_ruk/zashchita_ruk_dlya_enduro_mototsikla_hp_14_chernaya/"
+      }
     },
     {
       "id": "shop-ea8a628bf7822c38",
@@ -665,7 +699,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Полусинтетическое масло для пенистых воздушных фильтров, которое является результатом 3 лет исследований по улучшению защиты от загрязнений при сохранении потока воздуха. Уникальная формула сочетает…",
+        "sourceUrl": "https://daysen.ru/catalog/gsm/propitka_vozdushnogo_filtra_maxima_fft_foam_filter_oil_treatment_947ml/"
+      }
     },
     {
       "id": "shop-a5dbd7e2456d3b2a",
@@ -694,7 +732,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Смазка цепи Maxima Chain Wax Chain Lube Large спрей 513мл.",
+        "sourceUrl": "https://daysen.ru/catalog/gsm/smazka_tsepi_maxima_chain_wax_chain_lube_large_sprey_513ml/"
+      }
     },
     {
       "id": "shop-6c215c07306a08f9",
@@ -726,7 +768,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://daysen.ru/upload/iblock/077/mj2zniy6hsx5xx2z3qwkx354as4nz22q.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Защита мотора Hard Glide Avantis Enduro 250 Carb (PR250/172fmm-5) 8мм",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/zashchity_na_mototsikl/zashchita_motora/zashchita_motora_hard_glide_avantis_enduro_250_carb_pr250_172fmm_5_8mm/"
+      }
     },
     {
       "id": "shop-9f18e356a1576645",
@@ -985,7 +1031,61 @@ window.ENDURO_SHOP_CATALOG = {
             "value": "Мужские"
           }
         ],
-        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/gaerne_motoboty_sg_12_black_yellow_grey/"
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/gaerne_motoboty_sg_12_black_yellow_grey/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US"
+          ],
+          "rows": [
+            [
+              "40",
+              "6,5"
+            ],
+            [
+              "41",
+              "7"
+            ],
+            [
+              "42",
+              "8"
+            ],
+            [
+              "43",
+              "9"
+            ],
+            [
+              "44",
+              "9,5"
+            ],
+            [
+              "44,5",
+              "10"
+            ],
+            [
+              "45",
+              "10,5"
+            ],
+            [
+              "46",
+              "11"
+            ],
+            [
+              "47",
+              "12"
+            ],
+            [
+              "48",
+              "13"
+            ],
+            [
+              "49",
+              "14"
+            ]
+          ],
+          "sourceUrl": "https://gaerne.com/sg12-white/",
+          "note": "Соответствие маркировок для модели Gaerne SG-12."
+        }
       },
       "rating": 0,
       "reviewsCount": 0,
@@ -1030,7 +1130,65 @@ window.ENDURO_SHOP_CATALOG = {
             "value": "Мужские"
           }
         ],
-        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/gaerne_motoboty_g_adventure_aquatech_black/"
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/gaerne_motoboty_g_adventure_aquatech_black/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US"
+          ],
+          "rows": [
+            [
+              "38",
+              "5"
+            ],
+            [
+              "39",
+              "5,5"
+            ],
+            [
+              "39,5",
+              "6"
+            ],
+            [
+              "40",
+              "6,5"
+            ],
+            [
+              "41",
+              "7"
+            ],
+            [
+              "42",
+              "8"
+            ],
+            [
+              "43",
+              "9"
+            ],
+            [
+              "44",
+              "9,5"
+            ],
+            [
+              "44,5",
+              "10"
+            ],
+            [
+              "45",
+              "10,5"
+            ],
+            [
+              "46",
+              "11"
+            ],
+            [
+              "47",
+              "12"
+            ]
+          ],
+          "sourceUrl": "https://gaerne.com/g_adventure-aquatech-black/",
+          "note": "Соответствие маркировок Gaerne G-Adventure Aquatech."
+        }
       },
       "rating": 0,
       "reviewsCount": 0,
@@ -1136,7 +1294,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Husaberg FE250 13 FE450 09-12 Husqvarna FC450 14-15 FE450 14-16 FE501 14-16 KTM 250EXC-F 07-12 250SX-F 05-12 450EXC-F 12-16 500EXC-F 12-16 Соответствует OEM номерам…",
+        "sourceUrl": "https://mxbike.ru/product/filtr-maslyanyiy-ktmhusaberghusqvarna-hf655-id14"
+      }
     },
     {
       "id": "shop-789b743bda904b39",
@@ -1165,7 +1327,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Для мотоциклов: Husaberg TE125 13 FE250 14 TE250 13-14 TE300 13-14 FE350 13 FE450 Enduro 13-14 FE501 13-14 Husqvarna TC85 14-17 TE125 16 FC250…",
+        "sourceUrl": "https://mxbike.ru/product/vozdushnyiy-filtr-ktm-husqvarna-husaberg-id15"
+      }
     },
     {
       "id": "shop-e2e3d3ac782aa1f4",
@@ -1194,7 +1360,20 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Количество звеньев",
+            "value": "108"
+          },
+          {
+            "label": "Размер звена",
+            "value": "520"
+          }
+        ],
+        "sourceUrl": "https://mxbike.ru/product/tsep-520-108-id1494"
+      }
     },
     {
       "id": "shop-0beffdaf362b1402",
@@ -1227,7 +1406,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Шина задняя X-GRIP SUPER ENDURO-R SOFT/FIM (140/80-18) Резина победителя Эрцберг Родео в 2017 году. Благодаря широкой контактной поверхности обеспечивает превосходный зацеп; Профиль похож на…",
+        "sourceUrl": "https://mxbike.ru/product/shina-zadnyaya-myagkaya-x-grip-super-enduro-r-soft-14080-18-fim-id35024"
+      }
     },
     {
       "id": "shop-592da5166985a94e",
@@ -1260,7 +1443,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защита радиаторов алюминиевая черная цельнофрезерованная ONLY1 KTM EXC/EXC-F 24- Husqvarna TE/FE 24- GasGas EC/EC-F 24-",
+        "sourceUrl": "https://mxbike.ru/product/zaschita-radiatorov-alyuminievaya-chernaya-only1-ktm-excexc-f-24-husqvarna-tefe-24-gasgas-ecec-f-24--id125700"
+      }
     },
     {
       "id": "shop-a3e08844d9d5ad2f",
@@ -1296,7 +1483,40 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотошлем UFO Helmet Echus — современный кроссовый шлем премиального уровня, разработанный для мотокросса, эндуро, хард-эндуро и других внедорожных дисциплин. Модель создана в соответствии с…",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "A. Окружность головы (см)"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53 / 54"
+            ],
+            [
+              "S",
+              "55 / 56"
+            ],
+            [
+              "M",
+              "57 / 58"
+            ],
+            [
+              "XL",
+              "61 / 62"
+            ],
+            [
+              "XXL",
+              "63 / 64"
+            ]
+          ],
+          "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_ufo_helmet_echus_grey/"
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_ufo_helmet_echus_grey/"
+      }
     },
     {
       "id": "shop-c202312a4eec31a7",
@@ -1328,7 +1548,44 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотошлем Alpinestars/GASGAS S‑M 10 HELMET (ECE+DOT): эталон безопасности для экстремального офф‑роуда Когда трасса бросает вызов, а скорость становится вашим союзником, защита не может быть…",
+        "sizeChart": {
+          "columns": [
+            "Размеры",
+            "Окружность головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53-54"
+            ],
+            [
+              "S",
+              "55-56"
+            ],
+            [
+              "M",
+              "57-58"
+            ],
+            [
+              "L",
+              "59-60"
+            ],
+            [
+              "XL",
+              "61-62"
+            ],
+            [
+              "XXL",
+              "63-64"
+            ]
+          ],
+          "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_alpinestars_gasgas_s_m_10_helmet_ece_dot/"
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_alpinestars_gasgas_s_m_10_helmet_ece_dot/"
+      }
     },
     {
       "id": "shop-0d046f8a4e0f3ee9",
@@ -1426,7 +1683,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "PROGRIP Anti-Fog — оригинальная сменная линза для кроссовых очков PROGRIP серий 3200, 3201, 3204, 3301, 3400 и 3450. Она предназначена для мотокросса, эндуро и…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoochki_i_linzy/linzy/linza_progrip_series_3200_3201_3204_3301_3400_3450_anti_fog_orange/"
+      }
     },
     {
       "id": "shop-13a503f6a1436361",
@@ -1458,7 +1719,37 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto85.ru/upload/webp/iblock/ffb/7z8g2ad83472xf36t9l2sdl1sq4cc2uy.webp"
-      ]
+      ],
+      "details": {
+        "description": "Наколенники Leatt 3.0 - удлиненная защита колена и голени от известной компании Leatt. Прочные элементы защиты из пластика (снаружи) и энергопоглощающей пены 3DF, способной…",
+        "sourceUrl": "https://moto85.ru/catalog/zashchita/nakolenniki/leatt-3-0-knee-shin-guard-ext-nakolenniki-belo-chernyy/?oid=161679",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "2XL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-kneeguard",
+          "note": "Измерь обхват ноги стоя примерно в 13 см выше и ниже колена."
+        }
+      }
     },
     {
       "id": "shop-8c305b28bf0fac9b",
@@ -1487,7 +1778,37 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt 3DF 5.0 Evo Black наколенники, черный Защита коленей 3DF 5.0 Evo изготовлена по технологии Deflextion, которая делает наколенник более легким и прочным. Колено…",
+        "sourceUrl": "https://moto85.ru/catalog/zashchita/nakolenniki/leatt_3df_5_0_evo_black_nakolenniki/?oid=175987",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "2XL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-kneeguard",
+          "note": "Измерь обхват ноги стоя примерно в 13 см выше и ниже колена."
+        }
+      }
     },
     {
       "id": "shop-b1a3979f9b386f2b",
@@ -1516,7 +1837,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Второе поколение мотоочков и линз бренда 100% было выпущено в 2020 году. В отличие от первого поколения, линзы RC2/AC2/ST2 имеют более широкую поверхность и…",
+        "sourceUrl": "https://moto85.ru/catalog/motoochki/motoochki_kross_enduro/100_accuri_2_enduro_moto_black_clear_lens_motoochki/?oid=175435"
+      }
     },
     {
       "id": "shop-bb8f75eb73ae2c94",
@@ -1548,7 +1873,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto85.ru/upload/webp/iblock/18d/wf39rzw60fnlrd6vs98bhbwj4rjbw4wk.webp"
-      ]
+      ],
+      "details": {
+        "description": "100% Armatic Enduro Moto Black / Clear Lens мотоочки Очки 100% Armatic с быстрой заменой линз в линейке производителя сочетают топовые характеристики и доступную…",
+        "sourceUrl": "https://moto85.ru/catalog/motoochki/motoochki_kross_enduro/100_armatic_enduro_moto_black_clear_lens_motoochki_chernyy/?oid=186412"
+      }
     },
     {
       "id": "shop-10f5a060df60c4ac",
@@ -1577,7 +1906,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Эти перчатки отлично подойдут для любого типа катания. Многоэлементная конструкция данной модели обеспечивает непревзойдённый комфорт, универсальность и функциональность. Особенности мотоперчаток 100% Airmatic: Основа из…",
+        "sourceUrl": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/100_airmatic_2024_black_motoperchatki/?oid=174805"
+      }
     },
     {
       "id": "shop-b97ece90fe4cb38d",
@@ -1610,7 +1943,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Стропа задняя для мотоцикла или питбайка. Предназначен для удобства перемещения техники, выполнен из сверхпрочного материала. Для крепления предусмотрены проушины.",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/stropa_zadnyaya_rival_ktm_2012_2024.html"
+      }
     },
     {
       "id": "shop-8cd29a486b6066c1",
@@ -1642,7 +1979,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Строп передний для мотоцикла или питбайка. Предназначен для удобства перемещения техники, выполнен из сверхпрочного материала. Для крепления предусмотрены проушины.",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/stropa_perednyaya_rival_ktm_2012_2024.html"
+      }
     },
     {
       "id": "shop-625623ca4184b093",
@@ -1673,7 +2014,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Строп передний для мотоцикла или питбайка. Предназначен для удобства перемещения техники, выполнен из сверхпрочного материала. Для крепления предусмотрены проушины.",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/stropa_perednyaya_dlya_mototsikla_otom_enduro_cnc_chernaya.html"
+      }
     },
     {
       "id": "shop-80f3fe030d88ae78",
@@ -1709,7 +2054,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Колодки тормозные задние JMC 250 FRR — усиленные задние тормозные колодки для кросс и эндуро мотоциклов, обеспечивающие надежное и мощное торможение в любых условиях…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/kolodki_tormoznye_zadnie_jmc_250_frr_zuum_cb250_nc300_brz_x6_x7_kayo_t4_t6_zuumav_cb250_zuumav.html"
+      }
     },
     {
       "id": "shop-75e9de8bb00f105a",
@@ -1740,7 +2089,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Колодки тормозные. Применяемость: JMC 250FRR, ZUUM CB250, NC300, BRZ X6, BRZ X7, KAYO T4,Т6 , ZUUMAV CB250, ZUUMAV CBS300, ZUUMAV NC300. GoldFren-чешский завод по…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/kolodki_tormoznye_gold_fren_k5_off_road_187_fa367.html"
+      }
     },
     {
       "id": "shop-02642e432facd26e",
@@ -1769,7 +2122,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "- Размер: 4.10-18 - Универсальная резина - Для асфальта и твёрдого грунта - Износостойкая Avantis All Terrain XY064 4.10-18 — задняя шина для турэндуро…",
+        "sourceUrl": "https://www.avantsb.ru/product/pokryshka_avantis_all_terrain_xy064_4_10_18/"
+      }
     },
     {
       "id": "shop-6a1acc0f0d4bfa0d",
@@ -1798,7 +2155,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "- Размер: 140/80-18 - Мягкий компаунд - Для средних и твёрдых грунтов Avantis Super Soft XY078/XY1002 140/80-18 и YT-02X 140/80-18 — задние шины для…",
+        "sourceUrl": "https://www.avantsb.ru/product/pokryshka_avantis_super_soft_xy078_xy1002_140_80_18/"
+      }
     },
     {
       "id": "shop-b17a7d1179929356",
@@ -1827,7 +2188,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "- Размер: 80/100-21 - Мягкий компаунд - Для любых типов грунта Avantis Super Soft XY057 80/100-21 — передняя шина для универсального использования на жёстком…",
+        "sourceUrl": "https://www.avantsb.ru/product/pokryshka_avantis_super_soft_xy057_80_100_21/"
+      }
     },
     {
       "id": "shop-50401b35071b13cd",
@@ -1856,7 +2221,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Колодки тормозные тип FA181 Длина колодки, мм: 94,5 Длина колодки.мм:94,5 Ширина колодки, мм: 29,5 Диаметр и межцентровое расстояние отверстий для направляющих штифтов, мм: ф6",
+        "sourceUrl": "https://www.avantsb.ru/product/kolodki_diskovogo_tormoza_avantis_enduro_fa181_pod_z_hua_puller/"
+      }
     },
     {
       "id": "shop-b6bcf2e940e46575",
@@ -1885,7 +2254,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защита рук тип MT250. Без силовой алюминиевой основы. Материал кожуха: пластик Диаметр крепления к средней части руля, мм :22-28 Максимальный отступ от руля, мм:120…",
+        "sourceUrl": "https://www.avantsb.ru/product/zashchita_ruk_mt250/"
+      }
     },
     {
       "id": "shop-53ef9952bedb764e",
@@ -1922,7 +2295,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "это передняя тормозная система для мотоцикла BRZ X5 Lite. Включает суппорт, главный цилиндр и шланг. Изготовлена из высококачественных материалов. Обеспечивает надежное торможение. Устанавливается на…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/peredniy-tormoz/perednyaya-tormoznaya-sistema-dlya-mototsikla-brz-x5-lite"
+      }
     },
     {
       "id": "shop-240995eb17ef3e8d",
@@ -1957,7 +2334,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Комплект пластика полный для эндуро мотоцикла тип KTM 2019-2023 (рама K8), Чёрный Полный комплект пластика для эндуро мотоциклов с рамой K8 (аналог KTM 2017–2023).…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/komplekty-plastika/komplekt-plastika-polnyy-dlya-enduro-mototsikla-tip-ktm-2019-2023-rama-k8-sero-chernyy"
+      }
     },
     {
       "id": "shop-3331382f20eba034",
@@ -1991,7 +2372,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "это комплект белого пластика для мотоцикла BRZ H6 без фары. Включает все панели для полной замены пластика. Изготовлен из ударопрочного пластика, стойкого к внешним…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/komplekty-plastika/komplekt-plastika-dlya-enduro-mototsikla-brz-h6-bez-fary-belyy"
+      }
     },
     {
       "id": "shop-1f12183f70790db1",
@@ -2024,7 +2409,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Передний тормозной диск диаметром 270 мм для китайских среднеразмерных и полноразмерных эндуро мотоциклов со ступицей типа Honda CRF250. Универсальное решение с широкой совместимостью, обеспечивающее…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/diski-tormoznye/tormoznoy-disk-peredniy-dlya-enduro-mototsikla-270mm-honda-stupitsa"
+      }
     },
     {
       "id": "shop-f53d015b3d721ae6",
@@ -2055,7 +2444,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Ремкомплект задней ступицы колеса PROCIDA K1 CB300F / BRZ X5 Lite / Progasi Super Max (с подшипниками) Комплект для обслуживания и ремонта ступицы заднего…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/osi-gayki-vtulki-podshipniki/remkomplekt-zadney-stupitsy-kolesa-procida-k1-cb300f-brz-x5-lite-progasi-super-max-s-podshipnikami"
+      }
     },
     {
       "id": "shop-46f8befdbdc341d6",
@@ -2091,7 +2484,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "Fluid Jersey Alpinestars предназначены для мотокросса, специально разработаны для езды по грязи. • Инновационная 3d крой плеча, не стесняющий движений и не образующий складок…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/dzhersi_i_futbolki/alpinestars-dzhersi-fluid-lucent/"
+      }
     },
     {
       "id": "shop-4b9767c86bd516ec",
@@ -2124,7 +2521,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "Благодаря технологии Nucleon Flex, эргономичная защита коленей Bionic Flex Knee Protector обеспечивает оптимальные уровни защиты, комфорта и свободы движений. Надежно удерживается на месте с…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/motozashchita/alpinestars-zashchita-kolena-bionic-flex-knee-protector/"
+      }
     },
     {
       "id": "shop-e7b3f74891737e00",
@@ -2157,7 +2558,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "Материалы премиум-класса в сочетании с инновационным дизайном создают легкую, эргономичную и чрезвычайно прочную защиту. Изготовленный из дышащей эластичной сетки, она обеспечивает высокий уровень вентиляции…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/motozashchita/alpinestars-zashchita-tela-bionic-pro-v2-protection-jacket/"
+      }
     },
     {
       "id": "shop-fb2118952feede08",
@@ -2195,7 +2600,82 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "Мотоботы Alpinestars Tech 7 Enduro в отличие от кроссовых моделей имеют особую подошву с повышенными износостойкостью, сцепными свойствами, чувствительностью и структурной жесткостью. Tech 7…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/motoboty/alpinestars-motoboty-tech-7-enduro/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "JPN"
+          ],
+          "rows": [
+            [
+              "38",
+              "5",
+              "24"
+            ],
+            [
+              "39",
+              "6",
+              "25"
+            ],
+            [
+              "40,5",
+              "7",
+              "25,5"
+            ],
+            [
+              "42",
+              "8",
+              "26,5"
+            ],
+            [
+              "43",
+              "9",
+              "27,5"
+            ],
+            [
+              "44,5",
+              "10",
+              "29"
+            ],
+            [
+              "45,5",
+              "11",
+              "29,5"
+            ],
+            [
+              "47",
+              "12",
+              "30,5"
+            ],
+            [
+              "48",
+              "13",
+              "31,5"
+            ],
+            [
+              "49,5",
+              "14",
+              "32,5"
+            ],
+            [
+              "51",
+              "15",
+              "33,5"
+            ],
+            [
+              "52",
+              "16",
+              "34,5"
+            ]
+          ],
+          "sourceUrl": "https://eu.alpinestars.com/pages/size-charts",
+          "note": "Раздел MX Boots. Размеры в наличии зависят от модели и магазина."
+        }
+      }
     },
     {
       "id": "shop-1d69483c34e5c060",
@@ -2228,7 +2708,82 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "Кроссовые мотоботы Alpinestars Tech 8 - высококлассное средство защиты ног для кроссменов, любителей эндуро и мототуристов, предпочитающих бездорожье Изготовлены из сочетания натуральной кожи и…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/motoboty/alpinestars-motoboty-tech-8-rs/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "JPN"
+          ],
+          "rows": [
+            [
+              "38",
+              "5",
+              "24"
+            ],
+            [
+              "39",
+              "6",
+              "25"
+            ],
+            [
+              "40,5",
+              "7",
+              "25,5"
+            ],
+            [
+              "42",
+              "8",
+              "26,5"
+            ],
+            [
+              "43",
+              "9",
+              "27,5"
+            ],
+            [
+              "44,5",
+              "10",
+              "29"
+            ],
+            [
+              "45,5",
+              "11",
+              "29,5"
+            ],
+            [
+              "47",
+              "12",
+              "30,5"
+            ],
+            [
+              "48",
+              "13",
+              "31,5"
+            ],
+            [
+              "49,5",
+              "14",
+              "32,5"
+            ],
+            [
+              "51",
+              "15",
+              "33,5"
+            ],
+            [
+              "52",
+              "16",
+              "34,5"
+            ]
+          ],
+          "sourceUrl": "https://eu.alpinestars.com/pages/size-charts",
+          "note": "Раздел MX Boots. Размеры в наличии зависят от модели и магазина."
+        }
+      }
     },
     {
       "id": "shop-3a82c890733da2f6",
@@ -2259,7 +2814,37 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Наколенники шарнирные 7019 К Фиксация: 3 лямки",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "мужской / женский"
+          },
+          {
+            "label": "Стиль",
+            "value": "Кроссовые / Спортивные"
+          },
+          {
+            "label": "С этим товаром рекомендуем",
+            "value": "Моточерепаха MadBull Evolution 2015"
+          },
+          {
+            "label": "Модель",
+            "value": "7019K"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Защита коленей"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/zashhita/nakolenniki-termoplast-7019/"
+      }
     },
     {
       "id": "shop-2fdba77e68b02da6",
@@ -2289,7 +2874,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "✔ Защита CE Level 2 — налокотники сертифицированы по стандарту EN 1621-1 Level 2 и обеспечивают высокий уровень ударопоглощения. ✔ Низкопрофильная пена 3DF —…",
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          },
+          {
+            "label": "Для кого",
+            "value": "мужской / женский / взрослая"
+          },
+          {
+            "label": "Модель",
+            "value": "3DF 6.0 Evo Elbow Guard"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Защита локтей"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/zashchita-motokross/nalokotniki-leatt-3df-6-0-evo-elbow-guard-black/"
+      }
     },
     {
       "id": "shop-11a3f6c03fa03fd7",
@@ -2318,7 +2929,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Налокотники Leatt ReaFlex - высокотехнологичная защита локтя в минималистичном, удобном исполнении с сертификатом CE. Ударный гель ReaFlex - это новейшая технология защиты. Он имеет…",
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          },
+          {
+            "label": "Для кого",
+            "value": "мужской / женский / взрослая"
+          },
+          {
+            "label": "Модель",
+            "value": "ReaFlex"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Защита локтей"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/zashchita-motokross/nalokotniki-leatt-reaflex-hybrid-elbow-guard-black-2025/"
+      }
     },
     {
       "id": "shop-45ccd81b7b6180fa",
@@ -2349,7 +2986,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "✓ Защита коленей и голеней Level 1 — сертификация EN 1621-1:2012 подтверждает соответствие требованиям к ударозащитной экипировке. ✓ Технология HexForm/HexMatter — трехмерная шестигранная оболочка…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "детский"
+          },
+          {
+            "label": "С этим товаром рекомендуем",
+            "value": "Набор наколенники Scoyco К12 белые / Наколенники шарнирные термопласт MadBull 7019K"
+          },
+          {
+            "label": "Модель",
+            "value": "Hex"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Защита коленей"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/zashhita/nakolenniki-podrostkovye-ixs-hex-black/"
+      }
     },
     {
       "id": "shop-ab5d5f0be9ffe236",
@@ -2380,7 +3043,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "✔ Комплект защиты — в одном наборе представлены наколенники и налокотники. ✔ Защита коленей и локтей — закрывает основные уязвимые зоны рук и ног…",
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Термопластик"
+          },
+          {
+            "label": "Для кого",
+            "value": "мужской / взрослая"
+          },
+          {
+            "label": "Модель",
+            "value": "HXP-37C"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Защита коленей"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/zashhita/koleni-i-lokti/nakolenniki-nalokotniki-pro-biker-hxp-37c-komplekt-black/"
+      }
     },
     {
       "id": "shop-f2a76eb31cb0b80c",
@@ -2409,7 +3098,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "HJC i80 - мотошлем для туристических эндуро. Совмещает удобство и безопасность модуляра с кроссовым стилем. Подбородочная дуга вместе с визором поднимается наверх и фиксируется.…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motoshlemy/motoshlem_hjc_i80_roki_mc21_xl/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "54–55"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "58–59"
+            ],
+            [
+              "XL",
+              "60–61"
+            ],
+            [
+              "2XL",
+              "62–63"
+            ]
+          ],
+          "sourceUrl": "https://hjchelmets.eu/products/i80-roki-modular-adventure-motorcycle-helmet",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-273ae1e38a89d287",
@@ -2439,7 +3166,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Macna Backyard Pants - джерси для мотокросса и эндуро. Кроссовая майка разработана специально для езды по грунту. Рассчитаны на жаркую погоду и интенсивную нагрузку.…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motokross_i_enduro/dzhersi_macna_backyard_1_cherno_sero_belaya_m/"
+      }
     },
     {
       "id": "shop-bcf6f9cbc58c786c",
@@ -2469,7 +3200,57 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Эндуро перчатки начального уровня Five E3 EVO имеет сертификат CE для использования вне дорог, как того требуют правила, и имеет защиту суставов из мягкого…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motoperchatki/motoperchatki_krossovye_five_e3_evo_fluo_yellow_blue_9_m/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват ладони, см",
+            "Длина кисти, см"
+          ],
+          "rows": [
+            [
+              "XS/07",
+              "19,7–20,4",
+              "17,8–18,3"
+            ],
+            [
+              "S/08",
+              "20,5–21,2",
+              "18,4–18,9"
+            ],
+            [
+              "M/09",
+              "21,3–22",
+              "19–19,5"
+            ],
+            [
+              "L/10",
+              "22,1–22,8",
+              "19,6–20,1"
+            ],
+            [
+              "XL/11",
+              "22,9–23,6",
+              "20,2–20,7"
+            ],
+            [
+              "2XL/12",
+              "23,7–24,4",
+              "20,8–21,3"
+            ],
+            [
+              "3XL/13",
+              "24,5–25,2",
+              "21,4–21,9"
+            ]
+          ],
+          "sourceUrl": "https://five-gloves.com/wp-content/themes/five/img/FIVE_SIZECHART_2023_V4B.pdf",
+          "note": "Обхват измеряется по костяшкам без большого пальца, длина — от среднего пальца до запястья."
+        }
+      }
     },
     {
       "id": "shop-0a3b128817260cd4",
@@ -2501,7 +3282,87 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Внедорожные мотоботы Forma Terra Evo Low Dry с укороченным голенищем закрывают просвет между кроссовыми и туристическими мотоботами. В отличие от гоночной обуви, лёгкие, удобные…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motoboty/krossovye_motoboty_forma_terra_evo_low_dry_black_44/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "Внутренняя длина, мм"
+          ],
+          "rows": [
+            [
+              "38",
+              "4",
+              "255"
+            ],
+            [
+              "39",
+              "5",
+              "260"
+            ],
+            [
+              "40",
+              "6",
+              "265"
+            ],
+            [
+              "41",
+              "7",
+              "270"
+            ],
+            [
+              "42",
+              "8",
+              "280"
+            ],
+            [
+              "43",
+              "9",
+              "285"
+            ],
+            [
+              "44",
+              "10",
+              "290"
+            ],
+            [
+              "45",
+              "11",
+              "300"
+            ],
+            [
+              "46",
+              "12",
+              "305"
+            ],
+            [
+              "47",
+              "13",
+              "310"
+            ],
+            [
+              "48",
+              "14",
+              "315"
+            ],
+            [
+              "49",
+              "15",
+              "320"
+            ],
+            [
+              "50",
+              "16",
+              "325"
+            ]
+          ],
+          "sourceUrl": "https://www.revzilla.com/motorcycle/forma-terra-evo-low-boots",
+          "note": "Это внутренняя длина ботинка. Доступные размеры смотри в предложениях магазинов."
+        }
+      }
     },
     {
       "id": "shop-9a836e862f020ffc",
@@ -2531,7 +3392,57 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Внедорожные мотоперчатки хороши комфортом. В них прекрасно едется в жаркую погоду, они легкие и эластичные. Но уровень защиты не слишком высокий. В перчатках Five…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motoperchatki/motoperchatki_krossovye_five_e2_black_11_xl/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват ладони, см",
+            "Длина кисти, см"
+          ],
+          "rows": [
+            [
+              "XS/07",
+              "19,7–20,4",
+              "17,8–18,3"
+            ],
+            [
+              "S/08",
+              "20,5–21,2",
+              "18,4–18,9"
+            ],
+            [
+              "M/09",
+              "21,3–22",
+              "19–19,5"
+            ],
+            [
+              "L/10",
+              "22,1–22,8",
+              "19,6–20,1"
+            ],
+            [
+              "XL/11",
+              "22,9–23,6",
+              "20,2–20,7"
+            ],
+            [
+              "2XL/12",
+              "23,7–24,4",
+              "20,8–21,3"
+            ],
+            [
+              "3XL/13",
+              "24,5–25,2",
+              "21,4–21,9"
+            ]
+          ],
+          "sourceUrl": "https://five-gloves.com/wp-content/themes/five/img/FIVE_SIZECHART_2023_V4B.pdf",
+          "note": "Обхват измеряется по костяшкам без большого пальца, длина — от среднего пальца до запястья."
+        }
+      }
     },
     {
       "id": "shop-06a1721051d50644",
@@ -2564,7 +3475,135 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотоботы для эндуро с водонепроницаемой мембраной и защитой голени. Пряжки можно заменить.",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "X Power Enduro WP"
+          },
+          {
+            "label": "Водозащита",
+            "value": "Мембрана"
+          },
+          {
+            "label": "Защита голени",
+            "value": "Передняя пластина"
+          },
+          {
+            "label": "Подвижность",
+            "value": "Шарнир Flex System"
+          },
+          {
+            "label": "Материал язычка",
+            "value": "Термоформованная микрофибра"
+          }
+        ],
+        "sourceUrl": "https://sidi.com/en-us/products/x-power-enduro-wp-blkblk-3",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "UK",
+            "Длина стопы, см"
+          ],
+          "rows": [
+            [
+              "36",
+              "4",
+              "3,5",
+              "22,5"
+            ],
+            [
+              "37",
+              "4,5",
+              "4",
+              "23,2"
+            ],
+            [
+              "38",
+              "5,5",
+              "5",
+              "23,8"
+            ],
+            [
+              "39",
+              "6",
+              "5,5",
+              "24,5"
+            ],
+            [
+              "40",
+              "7",
+              "6,5",
+              "25,2"
+            ],
+            [
+              "41",
+              "8",
+              "7,5",
+              "25,8"
+            ],
+            [
+              "42",
+              "8,5",
+              "8",
+              "26,5"
+            ],
+            [
+              "43",
+              "9,5",
+              "8,5",
+              "27,2"
+            ],
+            [
+              "44",
+              "10",
+              "9,5",
+              "27,8"
+            ],
+            [
+              "45",
+              "11",
+              "10,5",
+              "28,5"
+            ],
+            [
+              "46",
+              "11,5",
+              "11",
+              "29,2"
+            ],
+            [
+              "47",
+              "12,5",
+              "12",
+              "29,8"
+            ],
+            [
+              "48",
+              "13,5",
+              "12,5",
+              "30,5"
+            ],
+            [
+              "49",
+              "14",
+              "13,5",
+              "31,2"
+            ],
+            [
+              "50",
+              "15",
+              "14,5",
+              "31,8"
+            ]
+          ],
+          "sourceUrl": "https://sidi.com/en/pages/motorcycle-boot-sizing",
+          "note": "Длина измеряется от пятки до кончика самого длинного пальца. Варианты модели представлены в предложениях магазинов."
+        }
+      }
     },
     {
       "id": "shop-1155665f74f54ae0",
@@ -2598,7 +3637,135 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотоботы для эндуро с гибкой подошвой и подкладкой Techno Micro. Внутренняя сторона голенища снабжена цепкой термостойкой вставкой.",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "X Power Enduro"
+          },
+          {
+            "label": "Подкладка",
+            "value": "Techno Micro"
+          },
+          {
+            "label": "Защита голени",
+            "value": "Передняя пластина"
+          },
+          {
+            "label": "Застёжки",
+            "value": "Сменные пряжки"
+          },
+          {
+            "label": "Подвижность",
+            "value": "Шарнир Flex System"
+          }
+        ],
+        "sourceUrl": "https://sidi.com/en-gb/products/x-power-enduro-ner-11",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "UK",
+            "Длина стопы, см"
+          ],
+          "rows": [
+            [
+              "36",
+              "4",
+              "3,5",
+              "22,5"
+            ],
+            [
+              "37",
+              "4,5",
+              "4",
+              "23,2"
+            ],
+            [
+              "38",
+              "5,5",
+              "5",
+              "23,8"
+            ],
+            [
+              "39",
+              "6",
+              "5,5",
+              "24,5"
+            ],
+            [
+              "40",
+              "7",
+              "6,5",
+              "25,2"
+            ],
+            [
+              "41",
+              "8",
+              "7,5",
+              "25,8"
+            ],
+            [
+              "42",
+              "8,5",
+              "8",
+              "26,5"
+            ],
+            [
+              "43",
+              "9,5",
+              "8,5",
+              "27,2"
+            ],
+            [
+              "44",
+              "10",
+              "9,5",
+              "27,8"
+            ],
+            [
+              "45",
+              "11",
+              "10,5",
+              "28,5"
+            ],
+            [
+              "46",
+              "11,5",
+              "11",
+              "29,2"
+            ],
+            [
+              "47",
+              "12,5",
+              "12",
+              "29,8"
+            ],
+            [
+              "48",
+              "13,5",
+              "12,5",
+              "30,5"
+            ],
+            [
+              "49",
+              "14",
+              "13,5",
+              "31,2"
+            ],
+            [
+              "50",
+              "15",
+              "14,5",
+              "31,8"
+            ]
+          ],
+          "sourceUrl": "https://sidi.com/en/pages/motorcycle-boot-sizing",
+          "note": "Длина измеряется от пятки до кончика самого длинного пальца. Варианты модели представлены в предложениях магазинов."
+        }
+      }
     },
     {
       "id": "shop-5c3e8fc94a655fcc",
@@ -2627,7 +3794,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Синтетическое масло для четырёхтактных двигателей внедорожных мотоциклов с жидкостным или воздушным охлаждением.",
+        "specifications": [
+          {
+            "label": "Код производителя",
+            "value": "Ln7724"
+          },
+          {
+            "label": "Вязкость SAE",
+            "value": "10W-40"
+          },
+          {
+            "label": "Объём",
+            "value": "4 л"
+          },
+          {
+            "label": "Допуск JASO",
+            "value": "MA2"
+          },
+          {
+            "label": "Базовое масло",
+            "value": "Синтетическое"
+          }
+        ],
+        "sourceUrl": "https://lavr.ru/production/motoproduktsiya/motornye-masla/motornoe-maslo-gt-off-road-4t_Ln7724/"
+      }
     },
     {
       "id": "shop-36d885df80688a0e",
@@ -2656,7 +3849,135 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Женские кроссовые мотоботы с верхом из микрофибры и регулируемыми пряжками с памятью положения.",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "X Power Lei"
+          },
+          {
+            "label": "Верх",
+            "value": "Микрофибра Technomicro"
+          },
+          {
+            "label": "Застёжки",
+            "value": "Четыре регулируемые пряжки"
+          },
+          {
+            "label": "Подошва",
+            "value": "Противоскользящая резина"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 13634:2017"
+          }
+        ],
+        "sourceUrl": "https://www.insportline.eu/62228/women-s-motocross-boots-sidi-x-power-lei/white",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "UK",
+            "Длина стопы, см"
+          ],
+          "rows": [
+            [
+              "36",
+              "4",
+              "3,5",
+              "22,5"
+            ],
+            [
+              "37",
+              "4,5",
+              "4",
+              "23,2"
+            ],
+            [
+              "38",
+              "5,5",
+              "5",
+              "23,8"
+            ],
+            [
+              "39",
+              "6",
+              "5,5",
+              "24,5"
+            ],
+            [
+              "40",
+              "7",
+              "6,5",
+              "25,2"
+            ],
+            [
+              "41",
+              "8",
+              "7,5",
+              "25,8"
+            ],
+            [
+              "42",
+              "8,5",
+              "8",
+              "26,5"
+            ],
+            [
+              "43",
+              "9,5",
+              "8,5",
+              "27,2"
+            ],
+            [
+              "44",
+              "10",
+              "9,5",
+              "27,8"
+            ],
+            [
+              "45",
+              "11",
+              "10,5",
+              "28,5"
+            ],
+            [
+              "46",
+              "11,5",
+              "11",
+              "29,2"
+            ],
+            [
+              "47",
+              "12,5",
+              "12",
+              "29,8"
+            ],
+            [
+              "48",
+              "13,5",
+              "12,5",
+              "30,5"
+            ],
+            [
+              "49",
+              "14",
+              "13,5",
+              "31,2"
+            ],
+            [
+              "50",
+              "15",
+              "14,5",
+              "31,8"
+            ]
+          ],
+          "sourceUrl": "https://sidi.com/en/pages/motorcycle-boot-sizing",
+          "note": "Длина измеряется от пятки до кончика самого длинного пальца. Варианты модели представлены в предложениях магазинов."
+        }
+      }
     },
     {
       "id": "shop-67698380b5aa7f13",
@@ -2689,7 +4010,135 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотоботы для бездорожья с защитной пластиной на голени и подвижным шарниром. Пряжки заменяются отдельно.",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "X Power SC"
+          },
+          {
+            "label": "Защита голени",
+            "value": "Передняя пластина"
+          },
+          {
+            "label": "Застёжки",
+            "value": "Сменные пряжки"
+          },
+          {
+            "label": "Подвижность",
+            "value": "Flex System"
+          },
+          {
+            "label": "Материал язычка",
+            "value": "Термоформованная микрофибра"
+          }
+        ],
+        "sourceUrl": "https://sidi.com/en/products/x-power-sc-1?variant=55703166255483",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "UK",
+            "Длина стопы, см"
+          ],
+          "rows": [
+            [
+              "36",
+              "4",
+              "3,5",
+              "22,5"
+            ],
+            [
+              "37",
+              "4,5",
+              "4",
+              "23,2"
+            ],
+            [
+              "38",
+              "5,5",
+              "5",
+              "23,8"
+            ],
+            [
+              "39",
+              "6",
+              "5,5",
+              "24,5"
+            ],
+            [
+              "40",
+              "7",
+              "6,5",
+              "25,2"
+            ],
+            [
+              "41",
+              "8",
+              "7,5",
+              "25,8"
+            ],
+            [
+              "42",
+              "8,5",
+              "8",
+              "26,5"
+            ],
+            [
+              "43",
+              "9,5",
+              "8,5",
+              "27,2"
+            ],
+            [
+              "44",
+              "10",
+              "9,5",
+              "27,8"
+            ],
+            [
+              "45",
+              "11",
+              "10,5",
+              "28,5"
+            ],
+            [
+              "46",
+              "11,5",
+              "11",
+              "29,2"
+            ],
+            [
+              "47",
+              "12,5",
+              "12",
+              "29,8"
+            ],
+            [
+              "48",
+              "13,5",
+              "12,5",
+              "30,5"
+            ],
+            [
+              "49",
+              "14",
+              "13,5",
+              "31,2"
+            ],
+            [
+              "50",
+              "15",
+              "14,5",
+              "31,8"
+            ]
+          ],
+          "sourceUrl": "https://sidi.com/en/pages/motorcycle-boot-sizing",
+          "note": "Длина измеряется от пятки до кончика самого длинного пальца. Варианты модели представлены в предложениях магазинов."
+        }
+      }
     },
     {
       "id": "shop-2519b71d30a3738d",
@@ -2718,7 +4167,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Из вентилируемой пены Двойная инжекционная защитная оболочка 2 ремешка для регулировки оптимальной посадки",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/zashchita-dlya-motokrossa/494405/"
+      }
     },
     {
       "id": "shop-63dfe218a05913e0",
@@ -2747,7 +4206,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Сертификация EN1621-2 и EN14021 Анатомический крой, легкий и облегающий Из мягкой вентилируемой сетки для оптимального комфорта",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/zashchita-dlya-motokrossa/493922/"
+      }
     },
     {
       "id": "shop-f4f98af7a70af3df",
@@ -2776,7 +4245,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Термосжатая пена двойной плотности Анатомическая преформированная форма Съемный и моющийся чехол",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/zashchita-dlya-motokrossa/493925/"
+      }
     },
     {
       "id": "shop-8beb03c35ed27bc6",
@@ -2805,7 +4284,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Сертификация EN1621-2 и EN14021 Анатомический крой, легкий и облегающий Из мягкой вентилируемой сетки для оптимального комфорта",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/zashchita-dlya-motokrossa/494404/"
+      }
     },
     {
       "id": "shop-450e421f34f666b8",
@@ -2834,7 +4323,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Сертификация EN13634 Анатомическая форма из высококачественной синтетической кожи, легкая и прочная Переднее и заднее усиление для лучшей свободы передвижения",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/botinki-dlya-motokrossa/493914/"
+      }
     },
     {
       "id": "shop-f8b884114910f2be",
@@ -2865,7 +4364,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотошина 130/90-18 Regulmoto MT-080 (HX-080), hard tireИщете надежные и долговечные мотошины для вашего мотоцикла? Представляем вам мотошину 130/90-18 Regulmoto MT-080 (HX-080), разработанную специально для…",
+        "sourceUrl": "https://lkmoto.ru/203864"
+      }
     },
     {
       "id": "shop-c07ea7a6aa1896d7",
@@ -2896,7 +4399,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотошина 90/90-21 Regulmoto MT-080 (HX-080), hard tireИщете надежные и долговечные мотошины для вашего мотоцикла? Представляем вам мотошину 90/90-21 Regulmoto MT-080 (HX-080), разработанную специально для…",
+        "sourceUrl": "https://lkmoto.ru/203865"
+      }
     },
     {
       "id": "shop-0fe52ffe90be5377",
@@ -2928,7 +4435,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Представляем вам кофры Regulmoto ADV — идеальный выбор для тех, кто ценит комфорт и безопасность во время путешествий.Особенности комплекта:Прочность и долговечность. Изготовлены из высокока",
+        "sourceUrl": "https://lkmoto.ru/186278"
+      }
     },
     {
       "id": "shop-8bd467758f1c8e28",
@@ -2988,7 +4499,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Ловушка-фиксатор для переднего колеса мотоцикла представляет собой удобное и надежное устройство, предназначенное для временного закрепления переднего колеса мотоцикла в поднятом состоянии. Фиксатор изготовлен из…",
+        "sourceUrl": "https://lkmoto.ru/td-009-03-2"
+      }
     },
     {
       "id": "shop-5ca4ed6ac6b5dd1f",
@@ -3113,7 +4628,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Закрытая защита рук из литого композитного пластика с несущей алюминиевой дугой. Стальная вставка на конце руля фиксирует положение защиты.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0013054"
+          },
+          {
+            "label": "Дуга",
+            "value": "Анодированный алюминий"
+          },
+          {
+            "label": "Крепление",
+            "value": "Стандартный комплект X-Strong включён"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/plastics/handguards/closed-handguards/0013054"
+      }
     },
     {
       "id": "shop-22b45dc3f0cd2bd4",
@@ -3175,7 +4708,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Закрытый мотошлем с верхним козырьком, прозрачным визором и вентиляционной решёткой в подбородочной части. Чёрная отделка с карбоновым рисунком и серебристой вставкой.",
+        "sourceUrl": "https://motolub.ru/model/c015ef01-4ddc-4e20-bbc6-4ee6b6d4ce54"
+      }
     },
     {
       "id": "shop-e68d7b82f676da3f",
@@ -3205,7 +4742,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Закрытый мотошлем Malushen с верхним козырьком и визором. Чёрный корпус с красно-белой графикой. На фотографиях на визоре видна заводская плёнка.",
+        "sourceUrl": "https://motolub.ru/model/17107b2f-a353-437e-b347-1f6cc04ed728"
+      }
     },
     {
       "id": "shop-31c3fbcfa9a545e7",
@@ -3407,7 +4948,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Моторубашка STREETFIGHTER для мужчин – вид летней экипировки, в который классический стиль и комфорт повседневной одежды дополнены необходимой мотозащитой. Вставлена защита локтей и плеч…",
+        "sourceUrl": "https://atvarmor.ru/product/motorubashka-streetfighter-man-grey-s-zashhitoj-2024"
+      }
     },
     {
       "id": "shop-87e1fa4953892633",
@@ -3440,7 +4985,17 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/11/36/113691.jpg",
         "https://pitbikeclub.ru/images/11/36/113692.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Имеют хорошую износостойкость. Хорошо подходят для использования в условиях грязи, песка и воды. Данный тип колодок устанавливается в задний тормозной суппорт большинства мотоциклов. Перед…",
+        "specifications": [
+          {
+            "label": "Расположение",
+            "value": "Задние"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/kolodki-tormoznye-zadnie-kayo-t2-t4-t6-kross-8431.htm"
+      }
     },
     {
       "id": "shop-a445de28c8b648c4",
@@ -3473,7 +5028,16 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/19/30/193088.jpg",
         "https://pitbikeclub.ru/images/19/30/193089.jpg"
-      ]
+      ],
+      "details": {
+        "specifications": [
+          {
+            "label": "Диаметр воздушного фильтра",
+            "value": "Скрытый (250-450сс)"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/filtr-vozdushnyi-crf-k16-k6-otom--1134.htm"
+      }
     },
     {
       "id": "shop-fe40a76aca95f546",
@@ -3506,7 +5070,29 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/27/99/279979.jpg",
         "https://pitbikeclub.ru/images/27/99/279980.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Картинговая цепь повышенной прочности от тайваньской компании KMC держит нагрузки на моторах Rotax 30л.с., поэтому даже для BUTCH X2 с увеличенной мощностью в 5kW…",
+        "specifications": [
+          {
+            "label": "Butch GLOBAL category",
+            "value": "SpareParts (запчасти)"
+          },
+          {
+            "label": "Butch PARTS",
+            "value": "Drive (Привод)"
+          },
+          {
+            "label": "Год выпуска",
+            "value": "2022, 2021, 2020, 2019"
+          },
+          {
+            "label": "Mod",
+            "value": "X2"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/cep-privoda-219-kmc-126zv-butch-x2-14.htm"
+      }
     },
     {
       "id": "shop-bee1c53012e4fb4b",
@@ -3564,7 +5150,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Воздушный фильтр в сборе для впускной системы мотоцикла Motoland XR250 Enduro.",
+        "specifications": [
+          {
+            "label": "Совместимая модель",
+            "value": "Motoland XR250 Enduro"
+          },
+          {
+            "label": "Тип детали",
+            "value": "Воздушный фильтр"
+          },
+          {
+            "label": "Исполнение",
+            "value": "В сборе"
+          }
+        ],
+        "sourceUrl": "https://motoland-shop.ru/catalog/moto_zapchasti/zip_po_modeli/xr250_enduro/filtr_vozdushnyy_v_sbore_xr250_enduro/"
+      }
     },
     {
       "id": "shop-87e7bc89024fa121",
@@ -3644,7 +5248,63 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотокроссовые перчатки с защитой костяшек и мягкой накладкой на ладони. Манжета фиксируется липучкой.",
+        "specifications": [
+          {
+            "label": "Ладонь",
+            "value": "Мягкая накладка"
+          },
+          {
+            "label": "Защита",
+            "value": "Защита костяшек"
+          },
+          {
+            "label": "Фиксация",
+            "value": "Застёжка-липучка"
+          }
+        ],
+        "sourceUrl": "https://www.foxracing.com/product/dirtpaw-gloves/31325.html?cgid=gloves-dirtbike&dwvar_31325_color=018&dwvar_31325_size=S",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Длина кисти, дюймы"
+          ],
+          "rows": [
+            [
+              "S",
+              "7,1–7,3"
+            ],
+            [
+              "M",
+              "7,3–7,6"
+            ],
+            [
+              "L",
+              "7,6–7,9"
+            ],
+            [
+              "XL",
+              "7,9–8,1"
+            ],
+            [
+              "2XL",
+              "8,1–8,3"
+            ],
+            [
+              "3XL",
+              "8,3–8,6"
+            ],
+            [
+              "4XL",
+              "8,6–8,9"
+            ]
+          ],
+          "sourceUrl": "https://www.foxracing.com/product/dirtpaw-gloves/31326.html",
+          "note": "Длина от запястья до конца среднего пальца."
+        }
+      }
     },
     {
       "id": "shop-3936bdf98e4f4b4e",
@@ -3748,7 +5408,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Детские перчатки для эндуро с изогнутыми пальцами и без швов на кончиках. Резиновые накладки прикрывают пальцы.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0024281"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 13594:2015"
+          },
+          {
+            "label": "Манжета",
+            "value": "Регулируемая"
+          },
+          {
+            "label": "Сенсорные экраны",
+            "value": "Поддерживаются"
+          }
+        ],
+        "sourceUrl": "https://acerbisb2b.co.uk/products/copy-of-ce-mx-x-k-kid-glove-red"
+      }
     },
     {
       "id": "shop-2162a157829c7c7f",
@@ -3850,7 +5532,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотоджерси (мотофутболка) для мотокросса, эндуро, а также для квадроспорта. Яркий принт джерси специально разработан для команды ATVARMOR CLUB. В наличии все размеры от маленьких…",
+        "sourceUrl": "https://atvarmor.ru/product/dzhersi-atvarmor-club"
+      }
     },
     {
       "id": "shop-866f95dc4ba84735",
@@ -3920,7 +5606,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://atvarmor.ru/wp-content/uploads/woocommerce-placeholder-600x600.png"
-      ]
+      ],
+      "details": {
+        "description": "Спрей для приводной цепи мотоциклов 0,4л LIQUI MOLY Motorrad Kettenspray Enduro 7608 служит для смазки, защиты от износа и растяжения цепи внедорожной мототехники.",
+        "sourceUrl": "https://atvarmor.ru/product/7608-liquimoly-sprej-dlya-privodnoj-czepi-motocz-motorrad-kettenspray-enduro-04l"
+      }
     },
     {
       "id": "shop-82be2b9121adcdf7",
@@ -3955,7 +5645,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Синие тканевые перчатки ENDURO – выбор тех, кто с головой погружен в экстремальные виды спорта и активный летний отдых. Разработаны специально для поездок в…",
+        "sourceUrl": "https://atvarmor.ru/product/perchatki-enduro-blue-green"
+      }
     },
     {
       "id": "shop-83c83fea058bfb0a",
@@ -3988,7 +5682,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Основные характеристики и преимущества: Прорезиненный материал обеспечивает высокую износостойкость. Дренажные отверстия позволяют легко и быстро слить воду из ботинок. Прочная резиновая подошва с оригинальным…",
+        "sourceUrl": "https://atvarmor.ru/product/botinki-sportsman-5198-graphite"
+      }
     },
     {
       "id": "shop-9a633d550f54ee30",
@@ -4087,7 +5785,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Прочный рычаг управления тормозом. Благодаря регулировкам вы сможете выставить максимально удобный угол именно вам. Складывается на 360 градусов. Производитель IGP. Материал CNC алюминий. Подходит…",
+        "sourceUrl": "https://atvarmor.ru/product/rychag-tormoza-kayo-t4-t6-k6-bse-avantis-reguliruemyjskladnoj-360-gradchernyj-140344-161-8238"
+      }
     },
     {
       "id": "shop-ae6f4e019baf5940",
@@ -4119,7 +5821,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Подставка под кроссовый мотоцикл SM-PARTS с лифтом позволяет поднять и зафиксировать мотоцикл для обслуживания или хранения. Максимальная грузоподъёмность: 160 кг. Высота: 30/41 см.",
+        "sourceUrl": "https://atvarmor.ru/product/podstavka-pod-krossovyj-motoczikl-sm-parts-s-liftom-do-160-kgvysota-30-41sm020232-803-6295"
+      }
     },
     {
       "id": "shop-7a3407f838ccaf33",
@@ -4181,7 +5887,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Втулка траверсы 26/21х16 Внешний диаметр,мм:26/21 Внутренний диаметр,мм: 16 Материал: резина",
+        "sourceUrl": "https://www.avantsb.ru/product/vtulka_traversy_avantis_enduro_4_sht/"
+      }
     },
     {
       "id": "shop-0a78b3b6b094a41c",
@@ -4212,7 +5922,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Корпус под аккумуляторную батарею тип КТМ EXC 17-19. Пластиковый.",
+        "sourceUrl": "https://www.avantsb.ru/product/korpus_pod_akkumulyatornuyu_batareyu_avantis_enduro_kt/"
+      }
     },
     {
       "id": "shop-fc0fc16f8e7c2eca",
@@ -4243,7 +5957,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Фара передняя тип КТМ EXC 17-19",
+        "sourceUrl": "https://www.avantsb.ru/product/fara_perednyaya_avantis_enduro_250_250pro_v_sbore/"
+      }
     },
     {
       "id": "shop-dd13b4aa836b174e",
@@ -4336,7 +6054,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Сумка на руль со съёмным чехлом для инструментов и прозрачным карманом для телефона. В карман можно вывести кабель зарядки.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0024514"
+          },
+          {
+            "label": "Объём",
+            "value": "2,5 л"
+          },
+          {
+            "label": "Габариты",
+            "value": "30 × 13 × 8 см"
+          },
+          {
+            "label": "Крепление",
+            "value": "Четыре ремешка на липучке"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/products/detail/0024514"
+      }
     },
     {
       "id": "shop-bf2d9f2f024dad03",
@@ -4367,7 +6107,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Фара передняя тип КТМ EXC 17-19 (LED)",
+        "sourceUrl": "https://www.avantsb.ru/product/fara_perednyaya_avantis_enduro_250_250pro_kt_led_v_sbore/"
+      }
     },
     {
       "id": "shop-bed41fa3cad2bbbe",
@@ -4398,7 +6142,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Комплект патрубков охлаждения с хомутами 177MM, 194MQ (250cc, 300cc, 450cc) Материал: армированный силикон",
+        "sourceUrl": "https://www.avantsb.ru/product/patrubki_radiatora_avantis_enduro_tip_1/"
+      }
     },
     {
       "id": "shop-99959427e0f34e0c",
@@ -4429,7 +6177,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Траверса верхняя фрезерованная (ф54х190) Диаметр посадочного отверстия амортизатора, мм - 54 Межцентровое расстояние посадочных отверстий амортизаторов, мм - 190 Диаметр посадочного отверстия на ось…",
+        "sourceUrl": "https://www.avantsb.ru/product/traversa_verkhnyaya_avantis_enduro_val_29_5_mm/"
+      }
     },
     {
       "id": "shop-cc13a9b27bcc4501",
@@ -4460,7 +6212,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Колесо KKE в сборе заднее Supermoto 4.25х17 с покрышкой Mitas Sport Force + 150/60ZR17 Диаметр, дюйм: 17 ширина, дюйм: 4,25 Толщина обода, мм: 4,5…",
+        "sourceUrl": "https://www.avantsb.ru/product/koleso_v_sbore_zadnee_supermoto_kke_mitas_4_25_17_avantis_enduro/"
+      }
     },
     {
       "id": "shop-3fdae4659754615e",
@@ -4491,7 +6247,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Корпус под аккумуляторную батарею Avantis Enduro (KT) 2020 атериал: пластик",
+        "sourceUrl": "https://www.avantsb.ru/product/korpus_pod_akkumulyatornuyu_batareyu_avantis_enduro_kt_2020_a8/"
+      }
     },
     {
       "id": "shop-6598f2f0be11b6ef",
@@ -4522,7 +6282,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Элемент фильтрующий Avantis Enduro NIBBI 250/250Pro тип КТМ EXC 17-19 Материал : поролон",
+        "sourceUrl": "https://www.avantsb.ru/product/filtr_vozdushnyy_nibbi_hff5019_ktm_avantis_enduro_250_250pro/"
+      }
     },
     {
       "id": "shop-46198912da48bea9",
@@ -4553,7 +6317,71 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US"
+          ],
+          "rows": [
+            [
+              "39",
+              "5,5"
+            ],
+            [
+              "39,5",
+              "6"
+            ],
+            [
+              "40",
+              "6,5"
+            ],
+            [
+              "41",
+              "7"
+            ],
+            [
+              "42",
+              "8"
+            ],
+            [
+              "43",
+              "9"
+            ],
+            [
+              "44",
+              "9,5"
+            ],
+            [
+              "44,5",
+              "10"
+            ],
+            [
+              "45",
+              "10,5"
+            ],
+            [
+              "46",
+              "11"
+            ],
+            [
+              "47",
+              "12"
+            ],
+            [
+              "48",
+              "13"
+            ],
+            [
+              "49",
+              "14"
+            ]
+          ],
+          "sourceUrl": "https://uk.gaerne.com/gx1-enduro-black/",
+          "note": "Соответствие маркировок Gaerne GX-1 Enduro."
+        }
+      }
     },
     {
       "id": "shop-5dd64d4e7060da79",
@@ -4584,7 +6412,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Дождевой костюм из куртки и брюк с герметизированными швами. Молнии внизу брюк помогают надеть их поверх обуви.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0016428"
+          },
+          {
+            "label": "Комплектация",
+            "value": "Куртка и брюки"
+          },
+          {
+            "label": "Водонепроницаемость",
+            "value": "3 000 мм вод. ст."
+          },
+          {
+            "label": "Состав внешнего слоя",
+            "value": "70% ПВХ, 30% полиэстер"
+          },
+          {
+            "label": "Подкладка",
+            "value": "100% полиэстер"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/off-road/rain-gear/0016428"
+      }
     },
     {
       "id": "shop-b94d55b54384a8e9",
@@ -4615,7 +6469,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Карбюратор Maikuni PE28 Диаметр диффузора, мм: 28 Диаметр внутренний применяемого воздуховода, мм: 49 Диаметр внутренний применяемого манифолда, мм: 34",
+        "sourceUrl": "https://www.avantsb.ru/product/karbyurator_maikuni_pe28_avantis_enduro/"
+      }
     },
     {
       "id": "shop-f762e1f8648d5b8e",
@@ -4646,7 +6504,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Компактный рюкзак для поездок с питьевой системой. Гидратор позволяет пить на ходу.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0017071"
+          },
+          {
+            "label": "Объём рюкзака",
+            "value": "5 л"
+          },
+          {
+            "label": "Объём гидратора",
+            "value": "2 л"
+          }
+        ],
+        "sourceUrl": "https://acerbisrussia.com/acqua-drink-bag"
+      }
     },
     {
       "id": "shop-b603b9b3569ff525",
@@ -4708,7 +6584,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Шланг радиатора верхний 177MM, 194MQ (250cc, 300cc, 450cc) Диаметр внутренний, мм: 16,5",
+        "sourceUrl": "https://www.avantsb.ru/product/patrubok_radiatora_verkhniy_avantis_enduro_250_250pro/"
+      }
     },
     {
       "id": "shop-742a145c4461053b",
@@ -4770,7 +6650,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Перчатки для эндуро с двойным усилением ладони и резиновыми накладками на тыльной стороне. Указательный и большой пальцы работают с сенсорным экраном.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0023993"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 13594:2015"
+          },
+          {
+            "label": "Фиксация",
+            "value": "Регулируемая манжета"
+          },
+          {
+            "label": "Состав",
+            "value": "85% полиэстер, 8% неопрен, 5% полиуретан, 2% спандекс"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/off-road/gloves/0023993"
+      }
     },
     {
       "id": "shop-27aa41a852414757",
@@ -4832,7 +6734,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Тормозной цилиндр (машинка) заднего тормоза тип 1. Без штока в комплекте. Диаметр поршня, мм - 13 Межцентровое расстояния и диаметр отверстий крепления тормозной машинки…",
+        "sourceUrl": "https://www.avantsb.ru/product/glavnyy_tsilindr_mashinka_zadnego_tormoza_n_obr_avantis_enduro/"
+      }
     },
     {
       "id": "shop-82519182f91c8389",
@@ -4863,7 +6769,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Колодки тормозные тип FA181 Длина колодки, мм: 94,5 Длина колодки.мм:94,5 Ширина колодки, мм: 29,5 Диаметр и межцентровое расстояние отверстий для направляющих штифтов, мм: ф6",
+        "sourceUrl": "https://www.avantsb.ru/product/kolodki_diskovogo_tormoza_avantis_enduro_fa181_pod_z_hua_usilennye_perednie/"
+      }
     },
     {
       "id": "shop-1580c83a2a1080bd",
@@ -4894,7 +6804,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотошина Kenda 120/90-18 K778 ENDURO 4PR 65R TT Ширина протектора, мм - 120 Высота профиля, % от ширины - 90 Диаметр применяемого колеса, дюйм…",
+        "sourceUrl": "https://www.avantsb.ru/product/pokryshka_kenda_120_90_18_k778_enduro_4pr_65r_tt/"
+      }
     },
     {
       "id": "shop-d2032649d4f58b8d",
@@ -4925,7 +6839,35 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "2XL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-kneeguard",
+          "note": "Измерь обхват ноги стоя примерно в 13 см выше и ниже колена."
+        }
+      }
     },
     {
       "id": "shop-05952dd52d1f51fa",
@@ -4956,7 +6898,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Высоковольтная катушка зажигания в сборе с высоковольтным проводом и свечным колпачком. Применяется накарбюраторных версиях двигателей 165FMM, 166FMM, 169FMM, 172FMM Материал: пластик Угол колпачка",
+        "sourceUrl": "https://www.avantsb.ru/product/katushka_zazhiganiya_4t_so_svechnym_kolpachkom_v_sbore_172fmm_3a_avantis_enduro/"
+      }
     },
     {
       "id": "shop-5990e35e414d4e8a",
@@ -4987,7 +6933,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Труба глушителя Enduro 250 тип 2. Применяется на модели Avantis Enduro Внутренний диаметр трубы, мм: 30,5 Наружный диаметр трубы, мм: 34,5 Крепление фланца к…",
+        "sourceUrl": "https://www.avantsb.ru/product/truba_glushitelya_avantis_enduro_250_tip_2/"
+      }
     },
     {
       "id": "shop-859a45cd0e502ebe",
@@ -5018,7 +6968,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Комплект пластика Polisport KTM SX-SXF-XCF 2016-18",
+        "sourceUrl": "https://www.avantsb.ru/product/komplekt_plastika_polisport_ktm_sx_sxf_xcf_2016_18_avantis_enduro/"
+      }
     },
     {
       "id": "shop-3338cb45f3403d4b",
@@ -5117,7 +7071,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "Носки MX Plus Socks hазработаны для ношения с ботами Alpinestars внедорожной серии. Сделаны из прочного материала Dryarn®, мягкого матриала PrimaLoft®, продуваемых сетчатых панелей и…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/povsednevnaya_odezhda/alpinestars-noski-mx-plus-socks/"
+      }
     },
     {
       "id": "shop-47292572bbb3ba53",
@@ -5150,7 +7108,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/2b9/xhscij1ybe8nevneg1yoijfg3j5w1pce/logo_arctic_cat.png"
-      ]
+      ],
+      "details": {
+        "description": "0503-322",
+        "sourceUrl": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/prochie_zapchasti/arctic-cat-stupitsa_7/"
+      }
     },
     {
       "id": "shop-249cf110a9da295d",
@@ -5185,7 +7147,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/6b2/NGK.png"
-      ]
+      ],
+      "details": {
+        "description": "Свеча зажигания с плоским седлом Длина резьбы: 19 мм Зазор между электродами: 3 мм Внешняя резьба: 14,0 мм Ширина зева гаечного ключа: 16,0 мм…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/svechi_zazhiganiya/ngk-bkr5e-11-674-svecha-zazhiganiya-vl33/"
+      }
     },
     {
       "id": "shop-613aa4f686993bc7",
@@ -5220,7 +7186,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Alpinestars Racer Tech Compass Jersey – кроссовое джерси из эластичной ткани - лёгкая и одновременно прочная эластичная ткань, тянущаяся во всех направлениях - стойкий…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/dzhersi_i_futbolki/alpinestars-mayka-krossovaya-racer-tech-compass-jersey/"
+      }
     },
     {
       "id": "shop-11a9731953df17a6",
@@ -5255,7 +7225,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "– повседневная футболка со спортивным дизайном для любителей мототехники. • Выполнена из мягкой смеси 60% хлопка и 40% полиэстера. • Классический крой Cut and…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/povsednevnaya_odezhda/futbolka-t-shirt-mx-helmet-csf/"
+      }
     },
     {
       "id": "shop-05344a8f7f30d6af",
@@ -5290,7 +7264,73 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "Лучшее в своем классе сочетание комфорта и долговечности, брюки Techstar Race Fit включают инновационные функции, такие как конструкция колена «Вавилон» 3D, чтобы значительно улучшить…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/motoshtany/alpinestars-motobryuki-krossovye-techstar-factory-pants_1/",
+        "sizeChart": {
+          "columns": [
+            "US",
+            "EU",
+            "Талия, см",
+            "Бёдра, см",
+            "Внутренний шов, см"
+          ],
+          "rows": [
+            [
+              "28",
+              "44",
+              "72–76",
+              "87–91",
+              "75–76"
+            ],
+            [
+              "30",
+              "46",
+              "76–80",
+              "91–95",
+              "77–78"
+            ],
+            [
+              "32",
+              "48",
+              "80–84",
+              "95–99",
+              "79–80"
+            ],
+            [
+              "34",
+              "50",
+              "84–88",
+              "99–103",
+              "81–82"
+            ],
+            [
+              "36",
+              "52",
+              "88–92",
+              "103–107",
+              "83–84"
+            ],
+            [
+              "38",
+              "54",
+              "92–96",
+              "107–111",
+              "85–86"
+            ],
+            [
+              "40",
+              "56",
+              "96–100",
+              "111–115",
+              "87–88"
+            ]
+          ],
+          "sourceUrl": "https://www.alpinestars.com/pages/size-charts",
+          "note": "Взрослая сетка брюк Alpinestars. Талию измеряй на уровне пупка."
+        }
+      }
     },
     {
       "id": "shop-6741b5b9f743b219",
@@ -5361,7 +7401,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "Защита - панцирь Alpinestars Storm MX Chest Protector Предназначена для защиты грудной клетки на соревнованиях по мотокроссу, эндуро и поездках по бездорожью Высокий уровень…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/motozashchita/alpinestars-motozashchita-storm-mx-chest-protector/"
+      }
     },
     {
       "id": "shop-43022a1381477204",
@@ -5396,7 +7440,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/6c4/EBC.png"
-      ]
+      ],
+      "details": {
+        "description": "Тормозные колодки EBC FA602TT подходят для следующих моделей мотоциклов: KTM 85SX (17'/14') 2011-2015; KTM 85SX (19'/16') 2011-2015; KTM 250 Freeride R 2014-2015; KTM 350…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/kolodki_tormoznye/ebc-tormoznye-kolodki-dlya-enduro-i-krossa_6/"
+      }
     },
     {
       "id": "shop-a5a41867097d177d",
@@ -5432,7 +7480,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/2b9/xhscij1ybe8nevneg1yoijfg3j5w1pce/logo_arctic_cat.png"
-      ]
+      ],
+      "details": {
+        "description": "0812-052",
+        "sourceUrl": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/prochie_zapchasti/arctic-cat-perepusknoy-klapan-sistemy-smazki/"
+      }
     },
     {
       "id": "shop-bb92ff95df1baf06",
@@ -5470,7 +7522,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/9a3/LS2.png"
-      ]
+      ],
+      "details": {
+        "description": "Кроссовая маска LS2's Aura goggles, оставаясь в среднем ценовом сегменте, оснащена всеми особенностями, присущими дорогому премиальному продукту. Составная рама состоит из комбинации двух видов…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoshlemy/krossovye_ochki/ls2-ochki-kross-aura-goggle-s-khameleon-linzoy/"
+      }
     },
     {
       "id": "shop-7862cde4acfcfce4",
@@ -5506,7 +7562,73 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "Брюки Racer Pants обеспечивают оптимальный уровень комфорта при езде, благодаря предварительно изогнутой конструкции штанин и эластичным вставкам в нижней части талии. Основные особенности: •…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/motoshtany/alpinestars-motobryuki-krossovye-racer-flagship-pants_3/",
+        "sizeChart": {
+          "columns": [
+            "US",
+            "EU",
+            "Талия, см",
+            "Бёдра, см",
+            "Внутренний шов, см"
+          ],
+          "rows": [
+            [
+              "28",
+              "44",
+              "72–76",
+              "87–91",
+              "75–76"
+            ],
+            [
+              "30",
+              "46",
+              "76–80",
+              "91–95",
+              "77–78"
+            ],
+            [
+              "32",
+              "48",
+              "80–84",
+              "95–99",
+              "79–80"
+            ],
+            [
+              "34",
+              "50",
+              "84–88",
+              "99–103",
+              "81–82"
+            ],
+            [
+              "36",
+              "52",
+              "88–92",
+              "103–107",
+              "83–84"
+            ],
+            [
+              "38",
+              "54",
+              "92–96",
+              "107–111",
+              "85–86"
+            ],
+            [
+              "40",
+              "56",
+              "96–100",
+              "111–115",
+              "87–88"
+            ]
+          ],
+          "sourceUrl": "https://www.alpinestars.com/pages/size-charts",
+          "note": "Взрослая сетка брюк Alpinestars. Талию измеряй на уровне пупка."
+        }
+      }
     },
     {
       "id": "shop-2fcebe6efcb1fe42",
@@ -5541,7 +7663,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/2c0/BIKE_LIFT.png"
-      ]
+      ],
+      "details": {
+        "description": "Подставка центральная Bike-Lift PP/E для кроссовых мотоциклов и мотоциклов-эндуро. Материал: алюминий. Высота 43 см. Ширина 24 см. Длина 24 см. Макс. нагрузка 150 кг.",
+        "sourceUrl": "https://bikeland.ru/catalog/tyuning_i_aksessuary/prochie_aksessuary/bike-lift-podstavka-pod-krossovyy-mototsikl-s-nozhnym-podemom/"
+      }
     },
     {
       "id": "shop-fe31c04d9df9bb74",
@@ -5608,7 +7734,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "СЕ- сертифицированная детская кроссовая маска c противотуманной линзой и прочным эластичным ремешком.",
+        "sourceUrl": "https://bikeland.ru/catalog/motoshlemy/krossovye_ochki/progrip-maska-ochki-krossovye-detskie-frame/"
+      }
     },
     {
       "id": "shop-5dd0e6147c0536c9",
@@ -5639,7 +7769,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/a79/MCP.png"
-      ]
+      ],
+      "details": {
+        "description": ".",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/motoperchatki/mcp-motoperchatki-kross/"
+      }
     },
     {
       "id": "shop-41134d227b137fff",
@@ -5674,7 +7808,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Supertech - это инновационная новая линия одежды для мотокросса Alpinestars, разработанная для обеспечения превосходных характеристик при езде по бездорожью. С новым дизайном, состоящим полностью…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/dzhersi_i_futbolki/alpinestars-mayka-krossovaya-supertech-jersey_1/"
+      }
     },
     {
       "id": "shop-a6cea9c04881b634",
@@ -5709,7 +7847,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/be1/PROGRIP.png"
-      ]
+      ],
+      "details": {
+        "description": "Ручки из смеси резиновых и гелевых материалов Обладают высокими вибропоглощающими свойствами",
+        "sourceUrl": "https://bikeland.ru/catalog/tyuning_i_aksessuary/ruchki_rulya_i_gripsy/progrip-ruchki-801-mm-22-25-gont-sh-58-15-grey-red-x1x10-off-road/"
+      }
     },
     {
       "id": "shop-ead017748f6fb4e7",
@@ -5744,7 +7886,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/6c4/EBC.png"
-      ]
+      ],
+      "details": {
+        "description": "Обратите внимание: внешний вид товара на сайте может отличаться от фактического изображения товара. Передний тормозной диск (литой). Применяемость к моделям Honda: - CB 400…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/diski_tormoznye/ebc-tormoznoy-disk_8/"
+      }
     },
     {
       "id": "shop-eb1a3fc093e32923",
@@ -5780,7 +7926,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "Мотоперчатки Gloves SP X 7 Air – короткие дорожные перчатки из перфорированной натуральной кожи и эластичного текстиля - Жёсткая чашка защиты костяшек пальцев с…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/motoperchatki/alpinestars-motoperchatki-gloves-sp-x-7-air/"
+      }
     },
     {
       "id": "shop-26c174d4258f854f",
@@ -5813,7 +7963,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e40/0ahz6jph6hy1bcl3qz1nc42wucxcr39f/Kage_Logo.png"
-      ]
+      ],
+      "details": {
+        "description": "(KTX14HL Max) — необслуживаемая AGM-батарея (MF) для мотоциклов, скутеров и квадроциклов; подойдёт тем, кому нужна готовая к установке батарея с заводской активацией — без…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/akkumulyatory/kage-akkumulyator-ytx14l-bs-/"
+      }
     },
     {
       "id": "shop-ab871c6042e0c0e2",
@@ -5848,7 +8002,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/be1/PROGRIP.png"
-      ]
+      ],
+      "details": {
+        "description": "Серебристый сменный фильтр для кроссовых масок",
+        "sourceUrl": "https://bikeland.ru/catalog/motoshlemy/krossovye_ochki/progrip-zapasnoy-filtr-multilayer-3252-silver/"
+      }
     },
     {
       "id": "shop-e4dbb7eea6b6003e",
@@ -5913,7 +8071,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "51012093000",
+        "sourceUrl": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/prochie_zapchasti/ktm-montazhka-dlinnaya/"
+      }
     },
     {
       "id": "shop-528a10233f83f7fb",
@@ -5979,7 +8141,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/705/ATHENA.png"
-      ]
+      ],
+      "details": {
+        "description": "455064 Комплект сальников для мотоциклетной вилки Athena - Низкое трение - Надёжная герметизация подвижного соединения пера и стакана вилки - Большой ресурс изделия -…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoraskhodniki_i_z_ch/salniki_pylniki_vilki/athena-maslosemnyy-salnik-41-7x55x10-10-5/"
+      }
     },
     {
       "id": "shop-0023993c160bfc78",
@@ -6014,7 +8180,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Рюкзак City Hunter. Очень прочный верхний слой, усиленная нижняя часть. Изготовлен из нейлона 420D/420D Ripstop. 2 внешних водонепроницаемых кармана. Специальный отсек для ноутбука/планшета с…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/sumki_i_ryukzaki/alpinestars-ryukzak-city-hunter-backpack/"
+      }
     },
     {
       "id": "shop-b8e5adda714efe97",
@@ -6050,7 +8220,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "Высокие носки из прочного синтетического волокна Dryarn® Плотно сидат на ноге, не сползают, защищают ногу от натирания верхним краем мотобот Зоны менее плотной вязки…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/povsednevnaya_odezhda/alpinestars-noski-mx-plus-junior/"
+      }
     },
     {
       "id": "shop-9816e6d69ef7b55f",
@@ -6086,7 +8260,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/e7c/ALPINESTARS.png"
-      ]
+      ],
+      "details": {
+        "description": "Удобная и вместительная дорожная сумка Holdall Отдельные специальные отсеки для мотоштанов, джерси и шлема Карман из сетчатого материала Размер: 381х457х813 Материал: 50% Полиэстер, 50%…",
+        "sourceUrl": "https://bikeland.ru/catalog/motoekipirovka/sumki_i_ryukzaki/alpinestars-sumka-holdall/"
+      }
     },
     {
       "id": "shop-25d9bdce0ef3637b",
@@ -6187,7 +8365,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://bikeland.ru/upload/iblock/ed0/PIRELLI.png"
-      ]
+      ],
+      "details": {
+        "description": "Pirelli Scorpion MX Extra - по-своему уникальная модель моторезины: она предназначается для обучения мотокроссовым дисциплинам. Состав резиновой смеси был специально подобран с целью обеспечения…",
+        "sourceUrl": "https://bikeland.ru/catalog/motorezina/motoshiny_i_motopokryshki/pirelli-80-100-12-nhs-50m-scorpion-mx-extra-j-r-vyp-2015/"
+      }
     },
     {
       "id": "shop-1c4f6b34f37479d0",
@@ -6220,7 +8402,37 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Детские мотоботы для кросса с усилениями голени, лодыжки и зоны переключения передач. Пятку защищает эластомерная вставка.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0024249"
+          },
+          {
+            "label": "Защитные вставки",
+            "value": "TPU"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Три регулируемые пряжки и липучка"
+          },
+          {
+            "label": "Подошва",
+            "value": "Двухплотностная резина"
+          },
+          {
+            "label": "Внутренний материал",
+            "value": "Сетка 3D Mesh"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 13634:2017"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/kids/boots/0024249"
+      }
     },
     {
       "id": "shop-be843da6f58614f2",
@@ -6417,7 +8629,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Кроссовые очки с гибкой оправой и регулируемым ремешком для посадки поверх шлема.",
+        "specifications": [
+          {
+            "label": "Тип",
+            "value": "Кроссовые"
+          },
+          {
+            "label": "Материал линзы",
+            "value": "Поликарбонат"
+          },
+          {
+            "label": "Ремешок",
+            "value": "Регулируемый"
+          },
+          {
+            "label": "Защита от ультрафиолета",
+            "value": "Заявлена продавцом"
+          }
+        ],
+        "sourceUrl": "https://universalmotors.ru/equipment/glasses/hizer/motocross-hizer-glasses-7/"
+      }
     },
     {
       "id": "shop-99bc6b5d8fc5560d",
@@ -6481,7 +8715,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Наколенники с жёсткой внешней накладкой, амортизирующей пеной и перфорированным неопреновым рукавом.",
+        "specifications": [
+          {
+            "label": "Амортизирующий материал",
+            "value": "Пена 3DF"
+          },
+          {
+            "label": "Подкладка",
+            "value": "MoistureCool и AirMesh"
+          },
+          {
+            "label": "Фиксация",
+            "value": "Ремешок на бедре с силиконовым покрытием"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 1621-1, уровень 1"
+          },
+          {
+            "label": "Вес пары",
+            "value": "От 500 г"
+          }
+        ],
+        "sourceUrl": "https://mtb.leatt.pl/en/products/knee-guard-enduro"
+      }
     },
     {
       "id": "shop-e2d8e18d4c5a1454",
@@ -6515,7 +8775,68 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Детский шлем для бездорожья и поездок с визором. Визор и козырёк можно снять для разных вариантов использования.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0026031"
+          },
+          {
+            "label": "Материал внешней оболочки",
+            "value": "АБС-пластик"
+          },
+          {
+            "label": "Сертификация",
+            "value": "ECE 22.06"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Микрометрическая"
+          },
+          {
+            "label": "Подкладка",
+            "value": "Съёмная, моющаяся"
+          },
+          {
+            "label": "Масса",
+            "value": "1 250 ± 50 г в размере YM"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/helmets/kid/0026031",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Маркировка",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "YS",
+              "T52",
+              "49–50"
+            ],
+            [
+              "YM",
+              "T54",
+              "51–52"
+            ],
+            [
+              "YL",
+              "T56",
+              "53–54"
+            ],
+            [
+              "YXL",
+              "T58",
+              "55–56"
+            ]
+          ],
+          "sourceUrl": "https://marketing.acerbis.it/products/catalog-pdf/EN/1/33/2%26token%3D027dda456a7202a6c8c624a1b74f344e3595ff863ec829b65b540104957e0eb2#page=57",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-7ee352903b4cc574",
@@ -6549,7 +8870,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Полностью вентилируемая кроссовая джерси из быстросохнущего полиэстера. Облегающий крой рассчитан на ношение с защитой и без неё.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0025042"
+          },
+          {
+            "label": "Состав",
+            "value": "100% полиэстер"
+          },
+          {
+            "label": "Крой",
+            "value": "Облегающий"
+          },
+          {
+            "label": "Вентиляция",
+            "value": "По всей джерси"
+          },
+          {
+            "label": "Масса",
+            "value": "160 г"
+          }
+        ],
+        "sourceUrl": "https://acerbisb2b.co.uk/products/jersey-mx-j-windy-four-vented"
+      }
     },
     {
       "id": "shop-1100618c1a326a33",
@@ -6582,7 +8929,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Эластичные гетры, рассчитанные на ношение с наколенниками и брейсами. Область икр выполнена со вставками из сетки.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0022716"
+          },
+          {
+            "label": "Назначение",
+            "value": "Кросс и эндуро"
+          },
+          {
+            "label": "Усиление",
+            "value": "Износостойкий материал AX Suede"
+          },
+          {
+            "label": "Состав",
+            "value": "60% полиэстер, 30% нейлон, 10% полиуретан"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/products/detail/0022716"
+      }
     },
     {
       "id": "shop-384fcc99b3448312",
@@ -6652,7 +9021,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Детская джерси из мягкого, эластичного полиэстера. Ткань пропускает воздух и быстро сохнет, джерси можно надевать поверх защиты.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0025044"
+          },
+          {
+            "label": "Состав",
+            "value": "100% полиэстер"
+          },
+          {
+            "label": "Крой",
+            "value": "Облегающий"
+          },
+          {
+            "label": "Масса",
+            "value": "140 г"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/outlet/kids/0025044"
+      }
     },
     {
       "id": "shop-5538932c20f2eb98",
@@ -6751,7 +9142,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Детские мотоштаны из плотного полиэстера. Внутренняя сторона коленей усилена Cordura, а эластичные вставки облегчают движение.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0024476"
+          },
+          {
+            "label": "Наружный материал",
+            "value": "Полиэстер 600D"
+          },
+          {
+            "label": "Подкладка",
+            "value": "Сетка до колена"
+          },
+          {
+            "label": "Колени",
+            "value": "Накладки Cordura и амортизирующие вставки"
+          },
+          {
+            "label": "Вес по данным продавца",
+            "value": "450 г"
+          }
+        ],
+        "sourceUrl": "https://www.mxguards.com/en/product/motorbike-parts-clothing-pants/acerbis-mx-track-kid-pants--875068"
+      }
     },
     {
       "id": "shop-6a3dabdfb69324f9",
@@ -6847,7 +9264,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Синтетическое масло для четырёхтактных двигателей внедорожных мотоциклов с жидкостным или воздушным охлаждением.",
+        "specifications": [
+          {
+            "label": "Код производителя",
+            "value": "Ln7724"
+          },
+          {
+            "label": "Вязкость SAE",
+            "value": "10W-40"
+          },
+          {
+            "label": "Объём",
+            "value": "4 л"
+          },
+          {
+            "label": "Допуск JASO",
+            "value": "MA2"
+          },
+          {
+            "label": "Базовое масло",
+            "value": "Синтетическое"
+          }
+        ],
+        "sourceUrl": "https://lavr.ru/production/motoproduktsiya/motornye-masla/motornoe-maslo-gt-off-road-4t_Ln7724/"
+      }
     },
     {
       "id": "shop-4a330ef2a95cc14b",
@@ -6881,7 +9324,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Водонепроницаемые перчатки для эндуро. Пальцы предварительно изогнуты, на подушечках есть силиконовые вставки для сцепления.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0023419"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 13594:2015"
+          },
+          {
+            "label": "Состав",
+            "value": "57% полиэстер, 40% полиуретан, 3% нейлон"
+          },
+          {
+            "label": "Фиксация",
+            "value": "Регулируемая манжета"
+          },
+          {
+            "label": "Усиления",
+            "value": "Резиновые накладки на пальцах"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/off-road/gloves/0023419"
+      }
     },
     {
       "id": "shop-025bc457143a4623",
@@ -6913,7 +9382,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Удлинённые чулки надеваются под коленный брейс. Края можно завернуть поверх брейса, чтобы уменьшить его смещение.",
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Влагоотводящая ткань MoistureCool"
+          },
+          {
+            "label": "Швы",
+            "value": "Плоские"
+          },
+          {
+            "label": "Комплектация",
+            "value": "Пара"
+          }
+        ],
+        "sourceUrl": "https://us.leatt.com/collections/adv/products/knee-brace-sleeve-pair"
+      }
     },
     {
       "id": "shop-a5cdd8b7ce2fb4da",
@@ -6946,7 +9433,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Свеча зажигания с тонким иридиевым электродом и медным сердечником.",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "R9IV"
+          },
+          {
+            "label": "Диаметр резьбы",
+            "value": "10 мм"
+          },
+          {
+            "label": "Длина резьбы",
+            "value": "19 мм"
+          },
+          {
+            "label": "Размер под ключ",
+            "value": "16 мм"
+          },
+          {
+            "label": "Калильное число",
+            "value": "9"
+          }
+        ],
+        "sourceUrl": "https://nibbiracing.com/ru-ru/products/spa-plug"
+      }
     },
     {
       "id": "shop-e04a895dacbdaec3",
@@ -6980,7 +9493,71 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Шлем для бездорожья со стеклопластиковой оболочкой. Съёмные воздухозаборники упрощают чистку, а щёчные подушки снабжены системой аварийного снятия.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0026905"
+          },
+          {
+            "label": "Оболочка",
+            "value": "Стеклопластик"
+          },
+          {
+            "label": "Сертификация",
+            "value": "ECE 22.06"
+          },
+          {
+            "label": "Вентиляция",
+            "value": "4 впускных и 6 выпускных отверстий"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Двойные D-кольца"
+          },
+          {
+            "label": "Масса",
+            "value": "1 200 ± 50 г в размере M"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/helmets/offroad/0026905",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ]
+          ],
+          "sourceUrl": "https://marketing.acerbis.it/products/pdf/12813#page=4",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-38012909e94afe01",
@@ -7015,7 +9592,63 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Перчатки для эндуро с предварительно изогнутыми пальцами без швов на кончиках. Поддерживают работу с сенсорными экранами.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0023409"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 13594:2015"
+          },
+          {
+            "label": "Состав",
+            "value": "70% полиэстер, 20% полиуретан, 10% нейлон"
+          },
+          {
+            "label": "Фиксация",
+            "value": "Регулируемая манжета"
+          },
+          {
+            "label": "Усиления",
+            "value": "Резиновые накладки на пальцах"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/off-road/gloves/0023409",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват ладони, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "17,7–20,2"
+            ],
+            [
+              "M",
+              "20,2–21,7"
+            ],
+            [
+              "L",
+              "21,7–23"
+            ],
+            [
+              "XL",
+              "23–24,3"
+            ],
+            [
+              "XXL",
+              "24,3–25,6"
+            ]
+          ],
+          "sourceUrl": "https://marketing1.acerbis.com/products/catalog-pdf/US/1/36/0#page=3",
+          "note": "Измерь ладонь по костяшкам, без большого пальца."
+        }
+      }
     },
     {
       "id": "shop-94e8cde2f6db141f",
@@ -7119,7 +9752,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Средство для очистки текстильной мотоэкипировки от грязи, жирных пятен и следов насекомых.",
+        "specifications": [
+          {
+            "label": "Код производителя",
+            "value": "Ln7720"
+          },
+          {
+            "label": "Объём",
+            "value": "310 мл"
+          },
+          {
+            "label": "Условия хранения",
+            "value": "От +2 до +30 °С"
+          },
+          {
+            "label": "Срок хранения",
+            "value": "60 месяцев"
+          }
+        ],
+        "sourceUrl": "https://lavr.ru/production/motoproduktsiya/ukhod-za-ekipirovkoy/ochistitel-tekstilnoy-ekipirovki-lavr-moto-310-ml/"
+      }
     },
     {
       "id": "shop-a10e8b8a681b3cba",
@@ -7297,7 +9952,33 @@ window.ENDURO_SHOP_CATALOG = {
             "value": "Текстиль"
           }
         ],
-        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_nakolenniki_3df_5_0_evo_knee_guard_v26_black/"
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_nakolenniki_3df_5_0_evo_knee_guard_v26_black/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "2XL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-kneeguard",
+          "note": "Измерь обхват ноги стоя примерно в 13 см выше и ниже колена."
+        }
       },
       "rating": 0,
       "reviewsCount": 0,
@@ -7582,7 +10263,61 @@ window.ENDURO_SHOP_CATALOG = {
             "value": "Мужские"
           }
         ],
-        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_motoboty_adv_hydradri_7_5_short_boot_stealth/"
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_motoboty_adv_hydradri_7_5_short_boot_stealth/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "UK",
+            "Длина стопы, см"
+          ],
+          "rows": [
+            [
+              "40,5",
+              "7",
+              "6",
+              "25,5"
+            ],
+            [
+              "42",
+              "8",
+              "7",
+              "26,5"
+            ],
+            [
+              "43",
+              "9",
+              "8",
+              "27,5"
+            ],
+            [
+              "44,5",
+              "10",
+              "9",
+              "29"
+            ],
+            [
+              "45,5",
+              "11",
+              "10",
+              "29,5"
+            ],
+            [
+              "47",
+              "12",
+              "11",
+              "30,5"
+            ],
+            [
+              "48",
+              "13",
+              "12",
+              "31,5"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-boots_adult",
+          "note": "По таблице Leatt для взрослых мотобот. Наличие размеров уточняй у продавца."
+        }
       },
       "rating": 0,
       "reviewsCount": 0,
@@ -7794,7 +10529,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Поясная сумка для инструментов с основным задним отделением и двумя боковыми карманами.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0017031"
+          },
+          {
+            "label": "Объём",
+            "value": "2 л"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Липучка и пластиковая пряжка"
+          },
+          {
+            "label": "Основной материал",
+            "value": "Полиэстер"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/casual/0017031"
+      }
     },
     {
       "id": "shop-8bff3cbb0104f0a5",
@@ -7901,7 +10658,55 @@ window.ENDURO_SHOP_CATALOG = {
             "value": "Текстиль"
           }
         ],
-        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_dzhersi_zhenskaya_4_5_lite_v26_coral_pink/"
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_dzhersi_zhenskaya_4_5_lite_v26_coral_pink/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват груди, см",
+            "Длина руки, см",
+            "Талия, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "82–86",
+              "59–60",
+              "60–63"
+            ],
+            [
+              "S",
+              "86–90",
+              "61–62",
+              "63–66"
+            ],
+            [
+              "M",
+              "90–94",
+              "63–64",
+              "67–71"
+            ],
+            [
+              "L",
+              "94–98",
+              "65–66",
+              "72–76"
+            ],
+            [
+              "XL",
+              "98–102",
+              "67–68",
+              "77–81"
+            ],
+            [
+              "XXL",
+              "102–104",
+              "67–68",
+              "81–84"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-womens_gear",
+          "note": "Женская сетка мотоджерси Leatt."
+        }
       },
       "rating": 0,
       "reviewsCount": 0,
@@ -7957,7 +10762,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Маска Vizion 3.5 V25 С противотуманными, устойчивыми к царапинам, зеркальными линзами Iriz очки Vizion 3.5 Iriz блокируют значительное количество видимого света. Это значительно…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Женские, Мужские"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_maska_vizion_3_5_roll_off_orange_clear_90/"
+      }
     },
     {
       "id": "shop-4ebcd1cb000ab086",
@@ -7988,7 +10803,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Маска Velocity 4.0 MTB Flame Clear 83% Пуленепробиваемая защита глаз. Новые очки Leatt Velocity 4.0 MTB уже здесь! Их конструкция продумана и сделана…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Женские, Мужские"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_maska_velocity_4_0_mtb_flame_clear_83/"
+      }
     },
     {
       "id": "shop-ab86fe582389d920",
@@ -8020,7 +10845,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Панцирь защищает грудь и спину от летящих камней. Вентиляционные отверстия пропускают воздух, боковые ремни позволяют отрегулировать посадку.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0025315"
+          },
+          {
+            "label": "Назначение",
+            "value": "Кросс и эндуро"
+          },
+          {
+            "label": "Стандарт защиты от камней",
+            "value": "EN 14021:2003"
+          },
+          {
+            "label": "Рекомендуемый рост",
+            "value": "165–190 см"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/off-road/protections/body-armour/0025315"
+      }
     },
     {
       "id": "shop-240aa53cdcf04167",
@@ -8054,7 +10901,37 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Наколенники подростковые 3DF 5.0 Evo Наколенники 3DF 5.0 Knee Guard EVO обеспечивает максимальную защиту колена. Изготовленный по технологии Deflextion, наколенник отличается сверхлегкостью и…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Детские, Женские"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_nakolenniki_podrostkovye_3df_5_0_evo_black/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "JR",
+              "28–34",
+              "20–26"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-kneeguard",
+          "note": "Измерь обхват ноги стоя примерно в 13 см выше и ниже колена."
+        }
+      }
     },
     {
       "id": "shop-5b732c5b129ac851",
@@ -8088,7 +10965,47 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Защита колен и голени EXT Black (2024) Очень лёгкая и удобная защита колена и голени. Данная модель успешно прошла все необходимые тесты и…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Унисекс"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль, Пена"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_zashchita_kolen_i_goleni_ext_black_2024/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "2XL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-kneeguard",
+          "note": "Измерь обхват ноги стоя примерно в 13 см выше и ниже колена."
+        }
+      }
     },
     {
       "id": "shop-72b4acc3ebf8c9db",
@@ -8122,7 +11039,63 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Закрытый шлем для мотокросса и эндуро. Подкладка снимается для стирки, форма оболочки рассчитана на использование с защитой шеи.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0025032"
+          },
+          {
+            "label": "Оболочка",
+            "value": "Стеклопластик"
+          },
+          {
+            "label": "Сертификация",
+            "value": "ECE 22.06"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Двойные D-кольца"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/helmets/offroad/0025032",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ]
+          ],
+          "sourceUrl": "https://marketing.acerbis.it/products/catalog-pdf/EN/1/33/8#page=21",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-c91bbe228f4a489e",
@@ -8156,7 +11129,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Гибкая защита спины с вентиляцией и регулируемыми плечевыми лямками. Пояс фиксирует защиту при движении.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0024526"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 1621-2, уровень 2"
+          },
+          {
+            "label": "Амортизация",
+            "value": "Вязкоупругая пена"
+          },
+          {
+            "label": "Фиксация",
+            "value": "Регулируемые лямки и пояс"
+          }
+        ],
+        "sourceUrl": "https://evolutionbikes.it/en/products/acerbis-protezione-dorsale-blazar-level-2"
+      }
     },
     {
       "id": "shop-0ceb844ecd1f8f96",
@@ -8190,7 +11185,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Рюкзак для эндуро с гидратором, карманом для инструментов и внутренним термокарманом. Нагрудная застёжка регулируется.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0026216"
+          },
+          {
+            "label": "Объём рюкзака",
+            "value": "14,5 л"
+          },
+          {
+            "label": "Объём гидратора",
+            "value": "3 л"
+          },
+          {
+            "label": "Застёжка",
+            "value": "X-образная, с быстросъёмной центральной пряжкой"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/casual/bags-and-backpack/0026216"
+      }
     },
     {
       "id": "shop-0992cd7c12cf368d",
@@ -8224,7 +11241,71 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Мотоботы кроссовые 4.5 Enduro V26 Мотоботы Leatt 4.5 Enduro — это воплощение стиля, комфорта и современных технологий для настоящих эндуро-райдеров. Эти ботинки разработаны…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Мужские"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_motoboty_krossovye_4_5_enduro_v26_red/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "UK",
+            "Длина стопы, см"
+          ],
+          "rows": [
+            [
+              "40,5",
+              "7",
+              "6",
+              "25,5"
+            ],
+            [
+              "42",
+              "8",
+              "7",
+              "26,5"
+            ],
+            [
+              "43",
+              "9",
+              "8",
+              "27,5"
+            ],
+            [
+              "44,5",
+              "10",
+              "9",
+              "29"
+            ],
+            [
+              "45,5",
+              "11",
+              "10",
+              "29,5"
+            ],
+            [
+              "47",
+              "12",
+              "11",
+              "30,5"
+            ],
+            [
+              "48",
+              "13",
+              "12",
+              "31,5"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-boots_adult",
+          "note": "По таблице Leatt для взрослых мотобот. Наличие размеров уточняй у продавца."
+        }
+      }
     },
     {
       "id": "shop-7d31b7c5e92c74d8",
@@ -8257,7 +11338,71 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Кроссовый шлем с карбоновой оболочкой и системой аварийного снятия щёчных подушек. В комплекте сумка и удлинитель козырька.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0026832"
+          },
+          {
+            "label": "Оболочка",
+            "value": "Углепластик"
+          },
+          {
+            "label": "Сертификация",
+            "value": "ECE 22.06"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Двойные D-кольца"
+          },
+          {
+            "label": "Вентиляция",
+            "value": "4 впускных и 6 выпускных отверстий"
+          },
+          {
+            "label": "Масса",
+            "value": "1 150 ± 50 г"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/helmets/offroad/0026832",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ]
+          ],
+          "sourceUrl": "https://marketing.acerbis.it/products/pdf/12812#page=4",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-4234907155bd0dce",
@@ -8291,7 +11436,87 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Джерси 5.5 UltraWeld 2025 Leatt 5.5 UltraWeld это лучшее по качеству и комфорту мотоджерси, которое вы можете найти. Оно легкое и предлагает хорошую…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Мужские"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_dzhersi_5_5_ultraweld_flame_2025/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват груди, см",
+            "Длина руки, см",
+            "Рост, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "91–96",
+              "62–63",
+              "162–168"
+            ],
+            [
+              "S",
+              "96–102",
+              "63–64",
+              "168–172"
+            ],
+            [
+              "M",
+              "102–106",
+              "64–65",
+              "172–178"
+            ],
+            [
+              "L",
+              "106–112",
+              "65–66",
+              "178–182"
+            ],
+            [
+              "XL",
+              "112–116",
+              "67–68",
+              "180–185"
+            ],
+            [
+              "2XL",
+              "116–122",
+              "68–69",
+              "182–188"
+            ],
+            [
+              "3XL",
+              "122–127",
+              "69–70",
+              "183–188"
+            ],
+            [
+              "4XL",
+              "127–132",
+              "70–71",
+              "183–190"
+            ],
+            [
+              "5XL",
+              "132–137",
+              "71–72",
+              "184–193"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-jacket-jersey_pant-shorts_adult",
+          "note": "Сетка взрослых мотоджерси Leatt. Обхват груди измеряется под мышками."
+        }
+      }
     },
     {
       "id": "shop-aa7fd9cf3f538d4c",
@@ -8322,7 +11547,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Линза SNX Iriz Red Cпециально разработанные вентилируемые зеркальные линзы SNX изготовлены из 2,7-мм пуленепробиваемого материала с покрытием против царапин и имеют двойное остекление…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Унисекс"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/maski/leatt_linza_snx_iriz_red/"
+      }
     },
     {
       "id": "shop-ec717eb20c80069c",
@@ -8356,7 +11591,75 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Мотоботы кроссовые 5.5 FlexLock Enduro Evo V27 Мотоботы Leatt 5.5 FlexLock Enduro Evo для внедорожной езды. Защитная конструкция поддерживает стопу и голеностоп, сохраняя…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Мужские"
+          },
+          {
+            "label": "Материал",
+            "value": "Кожа"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_motoboty_krossovye_5_5_flexlock_enduro_evo_v27_black_neon_yellow/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "UK",
+            "Длина стопы, см"
+          ],
+          "rows": [
+            [
+              "40,5",
+              "7",
+              "6",
+              "25,5"
+            ],
+            [
+              "42",
+              "8",
+              "7",
+              "26,5"
+            ],
+            [
+              "43",
+              "9",
+              "8",
+              "27,5"
+            ],
+            [
+              "44,5",
+              "10",
+              "9",
+              "29"
+            ],
+            [
+              "45,5",
+              "11",
+              "10",
+              "29,5"
+            ],
+            [
+              "47",
+              "12",
+              "11",
+              "30,5"
+            ],
+            [
+              "48",
+              "13",
+              "12",
+              "31,5"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-boots_adult",
+          "note": "По таблице Leatt для взрослых мотобот. Наличие размеров уточняй у продавца."
+        }
+      }
     },
     {
       "id": "shop-d25d0c6cad5eb77e",
@@ -8387,7 +11690,21 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Носки Moto Socks Black 2026 Носки Leatt Moto Socks разработаны специально для мотокросса, эндуро и внедорожного катания. Они обеспечивают высокий уровень комфорта при…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Мужские"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_noski_moto_socks_black_2026/"
+      }
     },
     {
       "id": "shop-9379caa7822020e5",
@@ -8420,7 +11737,55 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Детские перчатки для мотокросса 1.5 V26 Перчатки Leatt 2.5 X-Flow — это легкие и минималистичные перчатки, разработанные для максимального комфорта и превосходного контроля…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Детские, Унисекс"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          },
+          {
+            "label": "Сезон",
+            "value": "Лето"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/detskiy_ekip/detskie_perchatki/leatt_detskie_perchatki_dlya_motokrossa_1_5_v26_white/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват ладони, мм"
+          ],
+          "rows": [
+            [
+              "XXS",
+              "101–127"
+            ],
+            [
+              "XS",
+              "127–152"
+            ],
+            [
+              "JNR-S",
+              "152–165"
+            ],
+            [
+              "JNR-M",
+              "165–178"
+            ],
+            [
+              "JNR-L",
+              "178–203"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-glove_moto_adv_mtb",
+          "note": "Детская сетка перчаток Leatt Moto. Измерь ладонь по костяшкам, без большого пальца."
+        }
+      }
     },
     {
       "id": "shop-8051c320f89d4262",
@@ -8451,7 +11816,21 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Защита шеи 4.5 Camo Встречайте! Обновленная и доработанная защита шеи Leatt 4.5. Композитная основа обеспечивает не только прочность, но низкий вес, про который…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Унисекс"
+          },
+          {
+            "label": "Материал",
+            "value": "Пластик"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/leatt_zashchita_shei_4_5_camo/"
+      }
     },
     {
       "id": "shop-fd931b8cba1af4c2",
@@ -8484,7 +11863,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Дорожная сумка на колёсах с телескопической ручкой. Для шлема и мотобот предусмотрены отдельные отделения.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0024681"
+          },
+          {
+            "label": "Объём",
+            "value": "190 л"
+          },
+          {
+            "label": "Габариты",
+            "value": "96 × 46 × 43 см"
+          },
+          {
+            "label": "Материал",
+            "value": "Плотный полиэстер"
+          },
+          {
+            "label": "Диаметр колёс",
+            "value": "92 мм"
+          }
+        ],
+        "sourceUrl": "https://www.tienda-moto.com/bolsas-moto/11656-39153-bolsa-acerbis-x-machine-8052796731356.html"
+      }
     },
     {
       "id": "shop-ab9f80148bf355ee",
@@ -8518,7 +11923,21 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Acerbis Сумка на пояс DROMY DRINK Black/Yellow Сумка на пояс ACERBIS DROMY с гидропаком на 1,5 л — это незаменимый аксессуар для любителей активного…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "Унисекс"
+          },
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          }
+        ],
+        "sourceUrl": "https://crossenduro.ru/catalog/ekipirovka_dlya_motokrossa/sumki_dlya_ekipirovki/acerbis_sumka_na_poyas_dromy_drink_black_yellow/"
+      }
     },
     {
       "id": "shop-d37288325c13c791",
@@ -8550,7 +11969,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Корпус воздушного фильтра задний для эндуро мотоцикла с пластиком типа К8 (КТМ 2019-2023г.)",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/plastik_nakleyki/plastik/korpus_vozdushnogo_filtra_zadniy_dlya_enduro_mototsikla_s_plastikom_tipa_k8_ktm_2019_2023g_/"
+      }
     },
     {
       "id": "shop-a0c505d9a75ae666",
@@ -8582,7 +12005,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Звезда ведущая 520-13 172FMM/174MN Regulmoto",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/privod/zvezdy_vedushchie/zvezda_vedushchaya_520_13_172fmm_174mn_regulmoto/"
+      }
     },
     {
       "id": "shop-4828814ab0ba58e9",
@@ -8614,7 +12041,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Свеча зажигания ZS177MM иридиевая Nibbi",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/elektrika/svechi_zazhiganiya/svecha_zazhiganiya_zs177mm_iridievaya_nibbi/"
+      }
     },
     {
       "id": "shop-91c1f820712401cc",
@@ -8646,7 +12077,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Трос газа (дросселя) в нейлновой оплетке. Общая длина - 1200 мм Длина рубашки со штуцером - 1050-1070 (регулируемая). Штуцер М10.",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/trosy/gaz/tros_gaza_nibbi_dlya_enduro_mototsikla_1190mm_chernyy/"
+      }
     },
     {
       "id": "shop-4141cbfe7adecc0e",
@@ -8678,7 +12113,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Пластик боковина передняя правая для эндуро мотоцикла ZUUM CX250/300 белая",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/plastik_nakleyki/plastik/plastik_bokovina_perednyaya_pravaya_dlya_enduro_mototsikla_zuum_cx250_300_belaya/"
+      }
     },
     {
       "id": "shop-40dc08808b637e49",
@@ -8709,7 +12148,63 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US"
+          ],
+          "rows": [
+            [
+              "40",
+              "6,5"
+            ],
+            [
+              "41",
+              "7"
+            ],
+            [
+              "42",
+              "8"
+            ],
+            [
+              "43",
+              "9"
+            ],
+            [
+              "44",
+              "9,5"
+            ],
+            [
+              "44,5",
+              "10"
+            ],
+            [
+              "45",
+              "10,5"
+            ],
+            [
+              "46",
+              "11"
+            ],
+            [
+              "47",
+              "12"
+            ],
+            [
+              "48",
+              "13"
+            ],
+            [
+              "49",
+              "14"
+            ]
+          ],
+          "sourceUrl": "https://gaerne.com/sg12-white/",
+          "note": "Соответствие маркировок для модели Gaerne SG-12."
+        }
+      }
     },
     {
       "id": "shop-93cbe75489e99e60",
@@ -8744,7 +12239,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защита резонатора Tracer 2T Custom Enduro",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/zashchity_na_mototsikl/zashchita_rezonatora_tracer_2t_custom_enduro/"
+      }
     },
     {
       "id": "shop-d21f7ccdcba043bd",
@@ -8776,7 +12275,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Стропа буксировочная задняя универсальная для эндуро мотоциклов.",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/aksessuary/stropa_dlya_enduro_zadnyaya_aj1/"
+      }
     },
     {
       "id": "shop-0486ed527c8a3c69",
@@ -8811,7 +12314,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
-      ]
+      ],
+      "details": {
+        "description": "Покрышка KENDA K777F 90/90-21 4PR 54R ENDURO TT",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/kolesa/pokryshki/kenda/pokryshka_kenda_k777f_90_90_21_4pr_54r_enduro_tt/"
+      }
     },
     {
       "id": "shop-788ca1d6dad26644",
@@ -8882,7 +12389,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Карбюратор для эндуро мотоцикла NIBBI PWK36",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/toplivnaya_sistema/karbyuratory_zhiklery/karbyurator_dlya_enduro_mototsikla_nibbi_pwk36/"
+      }
     },
     {
       "id": "shop-40f971ca5e00c1ab",
@@ -8914,7 +12425,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Фара для эндуро мотоцикла ZUUM DX450 в сборе",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/elektrika/fary_lampy_fonari/fara_dlya_enduro_mototsikla_zuum_dx450_v_sbore/"
+      }
     },
     {
       "id": "shop-670cd9315781755d",
@@ -8946,7 +12461,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Комплект патрубков охлаждения для эндуро мотоцикла с рамой типа K8 и двигателем ZS177MM (NC250/300) В комплекте 3 патрубка и комплект хомутов.",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/sistema_smazki_i_okhlazhdeniya/sistema_okhlazhdeniya/komplekt_patrubkov_okhlazhdeniya_dlya_enduro_mototsikla_s_ramoy_tipa_k8_i_dvigatelem_zs177mm_nc250_3/"
+      }
     },
     {
       "id": "shop-8c66e6e59238fcc5",
@@ -8978,7 +12497,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Диаметр диска 240мм. Разболтовка (по центрам болтов) 140мм. Посадочный диаметр на ступицу 121мм. Толщина диска 4мм.",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/tormoznaya_sistema/diski_tormoznye/disk_tormoznoy_zadniy_dlya_enduro_mototsikla_s_stupitsey_tipa_honda_240mm_aj1/"
+      }
     },
     {
       "id": "shop-8ee736b6c733754f",
@@ -9010,7 +12533,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Трос сцепления для эндуро мотоцикла с двигателем ZS177MM (NC250 / NC300) Общая длина - 1200 мм Длина рубашки - 1100-1110 мм (регулируемая)",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/trosy/stseplenie_1/tros_stsepleniya_dlya_enduro_mototsikla_nc_krasnyy_nibbi/"
+      }
     },
     {
       "id": "shop-7f5a913c28b21663",
@@ -9042,7 +12569,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Корпус аккумулятора K8",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/plastik_nakleyki/plastik/korpus_akkumulyatora_k8/"
+      }
     },
     {
       "id": "shop-1a062a70c0c22627",
@@ -9113,7 +12644,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Задние тормозные колодки под суппорт КТМ,аналог FA368",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/tormoznaya_sistema/kolodki/kolodki_tormoznye_zadnie_dlya_enduro_mototsikla_k8_nc300_ktm_aj1/"
+      }
     },
     {
       "id": "shop-946f81a0c0b18f29",
@@ -9145,7 +12680,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Высота 44см. Площадка 27х26см.",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/aksessuary/podstavka_pod_enduro_mototsikl_universalnaya/"
+      }
     },
     {
       "id": "shop-23f857d029ff201b",
@@ -9177,7 +12716,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Сальник переднего колеса (26х37х7) - 2 шт.",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/salniki_pylniki_podshipniki/salniki/komplekt_salnikov_perednego_kolesa_dlya_enduro_mototsikla_s_ramoy_tipa_k5/"
+      }
     },
     {
       "id": "shop-eb84d3ad5d2c9704",
@@ -9209,7 +12752,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Радиатор охлаждения правый для эндуро мотоцикла с рамой типа K7 CR300CBs / CR300NC",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/sistema_smazki_i_okhlazhdeniya/radiator/radiator_okhlazhdeniya_pravyy_dlya_enduro_mototsikla_s_ramoy_tipa_k7_cr300cbs_cr300nc/"
+      }
     },
     {
       "id": "shop-c454d71d7ddcdc28",
@@ -9241,7 +12788,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Длинна 380мм. Ширина 105мм.",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/zashchity_na_mototsikl/zashchita_glushitelya_dlya_enduro_mototsikla_silikonovaya_krasnaya/"
+      }
     },
     {
       "id": "shop-57ddd8a7fc06e41a",
@@ -9273,7 +12824,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Алюминиевый треугольник прогрессии без подшипников,втулок,сальников. Размеры под линк прогрессии. Внутренний диаметр под сальник 28мм. Внутренний диаметр под подшипник 26мм. Ширина 56мм. Размеры под маятник.…",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/podveska/progressiya/treugolnik_progressii_korpus_dlya_enduro_mototsikla_s_ramoy_tipa_k5/"
+      }
     },
     {
       "id": "shop-ba85f310f219094a",
@@ -9344,7 +12899,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Масло моторное nord oil moto sport 10w50 syntF",
+        "sourceUrl": "https://daysen.ru/catalog/gsm/maslo_motornoe_nord_oil_moto_sport_10w50_syntf/"
+      }
     },
     {
       "id": "shop-4c2f68d63e404e2c",
@@ -9488,7 +13047,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Подставка под мотоцикл с лифтом универсальная",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/aksessuary/podstavka_pod_mototsikl_s_liftom_universalnaya/"
+      }
     },
     {
       "id": "shop-0ba95a66dd8d1f73",
@@ -9520,7 +13083,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Фильтр воздушный для эндуро мотоцикла с рамой типа K8 (KTM) AJ1",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/toplivnaya_sistema/filtry_vozdushnye/filtr_vozdushnyy_dlya_enduro_mototsikla_s_ramoy_tipa_k8_ktm_aj1/"
+      }
     },
     {
       "id": "shop-ab1ca8d85ed4cc0f",
@@ -9552,7 +13119,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Стропа буксировочная передняя универсальная для эндуро мотоциклов.",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/aksessuary/stropa_dlya_enduro_perednyaya_aj1_100_sm/"
+      }
     },
     {
       "id": "shop-984c2a32cd5c3fc9",
@@ -9585,7 +13156,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://daysen.ru/upload/CMax/a47/l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"
-      ]
+      ],
+      "details": {
+        "description": "Колпак маслобака",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/toplivnaya_sistema/baki_kryshki_krany/kolpak_maslobaka/"
+      }
     },
     {
       "id": "shop-aca62a75dbfb3f3d",
@@ -9652,7 +13227,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Ось (втулка, болт) колеса М22 (270х25мм.) - 1 шт. Гайка М22 - 1 шт.",
+        "sourceUrl": "https://daysen.ru/catalog/zapchasti/rama_navesnye_agregaty/osi_gayki_vtulki_podshipniki/os_zadnego_kolesa_dlya_enduro_mototsikla_s_ramoy_tipa_k7_cb_cbs_cx300/"
+      }
     },
     {
       "id": "shop-d8b0b5d20b394e54",
@@ -9687,7 +13266,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Жилет для охлаждение тела Застежка-молния с удобной ручкой на молнии облегчает надевание Этот продукт лучше всего работает при низкой и средней влажности",
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          },
+          {
+            "label": "Для кого",
+            "value": "мужской / взрослая"
+          },
+          {
+            "label": "Модель",
+            "value": "Dry Vest"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Мотожилет"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/tekstilnaya-motoekipirovka/zhilet-dlya-okhlazhdenie-tela-ixs-bodycool-dry-vest/"
+      }
     },
     {
       "id": "shop-9d8db0ad10f61049",
@@ -9720,7 +13325,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Водонепроницаемые перчатки для эндуро. Пальцы предварительно изогнуты, на подушечках есть силиконовые вставки для сцепления.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0023419"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 13594:2015"
+          },
+          {
+            "label": "Состав",
+            "value": "57% полиэстер, 40% полиуретан, 3% нейлон"
+          },
+          {
+            "label": "Фиксация",
+            "value": "Регулируемая манжета"
+          },
+          {
+            "label": "Усиления",
+            "value": "Резиновые накладки на пальцах"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/off-road/gloves/0023419"
+      }
     },
     {
       "id": "shop-a13faa8329723827",
@@ -9757,7 +13388,63 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://flipup.ru/upload/iblock/eab/043e7f14ix0pgenoluozhp4hdmo3u92f/63be8cd28a9a9335decc650e2b4e7c77.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Закрытый шлем для мотокросса и эндуро. Подкладка снимается для стирки, форма оболочки рассчитана на использование с защитой шеи.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0025032"
+          },
+          {
+            "label": "Оболочка",
+            "value": "Стеклопластик"
+          },
+          {
+            "label": "Сертификация",
+            "value": "ECE 22.06"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Двойные D-кольца"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/helmets/offroad/0025032",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ]
+          ],
+          "sourceUrl": "https://marketing.acerbis.it/products/catalog-pdf/EN/1/33/8#page=21",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-65850f325b39cba7",
@@ -9789,7 +13476,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "* Усиленные зоны для повышенного комфорта; * Сетчатая конструкция для оптимального воздушного потока; * Ребристая конструкция для улучшенной растяжимости",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "мужской"
+          },
+          {
+            "label": "Модель",
+            "value": "MX Pro Socks"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Носки мотоциклетные"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. На удаленном складе. Доставка 1-3 дня."
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/noski-motocikletnye/noski-alpinestars-mx-pro-socks-bordovo-chernyy/"
+      }
     },
     {
       "id": "shop-edb0140b20371b55",
@@ -9824,7 +13533,21 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Клейкая смазка Восстанавливает эластичность сальников Защищает цепь от ударных нагрузок Для высокоскоростной мототехники Для дорог с твердым покрытием",
+        "specifications": [
+          {
+            "label": "Группа товаров",
+            "value": "Аксессуары"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/aksessuary/smazka-tsepi-sportivnaya-lavr-650-ml/"
+      }
     },
     {
       "id": "shop-94d2276897f5c4f8",
@@ -9859,7 +13582,21 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Растворяет смазки, битум и ГСМ Смывает эксплуатационные загрязнения Безопасен для O, X, Y сальников Повышает адгезию смазки Обладает нейтральным запахом",
+        "specifications": [
+          {
+            "label": "Группа товаров",
+            "value": "Аксессуары"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/aksessuary/ochistitel-tsepi-lavr-1000-ml/"
+      }
     },
     {
       "id": "shop-b207478e07822577",
@@ -9894,7 +13631,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "это улучшенный вариант кронштейна SP Connect Moto Mount Pro. В обновленной версии сохранилась площадка для смартфона, гасящая вибрацию во время езды. Крепление на руль…",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "53128"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Держатель для телефона"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. На удаленном складе. Доставка 1-3 дня."
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/bagazh/krepleniya-dlya-telefonov/kreplenie-na-rul-mototsikla-sp-connect-moto-mount-lt/"
+      }
     },
     {
       "id": "shop-c4525919bea6b9c5",
@@ -9927,7 +13682,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защита шеи ALPINESTARS YNS является базовым вариантом в сравнении с защитой Bionic Neck Support. Эргономичный профиль защиты адаптирован под анатомию тела ребёнка или подростка…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "детский"
+          },
+          {
+            "label": "Модель",
+            "value": "YOUTH NECK SUPPORT"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Защита шеи"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. На удаленном складе. Доставка 3-5 дней."
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/zashhita/motozashchita-shei-alpinestars-youth-neck-support-cherno-zheltyy-155/"
+      }
     },
     {
       "id": "shop-f5721264faf3bb32",
@@ -9959,7 +13736,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Чрезвычайно легкая и воздухопроницаемая, гарантирующая надежную защиту. Этот протектор спины оптимизирован для обеспечения комфорта в длительных поездках. Инновационное сочетание энергопоглощающей вязкоупругой пены с памятью…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "мужской"
+          },
+          {
+            "label": "Модель",
+            "value": "Nucleon KR-2"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Защита спины"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. На удаленном складе. Доставка 3-5 дней."
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/brendy/alpinestars/zashchita-spiny-alpinestars-nucleon-kr-2-cherno-krasnyy/"
+      }
     },
     {
       "id": "shop-880f7ad71379745e",
@@ -9991,7 +13790,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Флагман среди очков компании Leatt, созданный для самых требовательных райдеров – максимально защищённая маска, обеспечивающая широкий обзор в 170 градусов. Благодаря своей конструкции и…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "мужской / женский / взрослая"
+          },
+          {
+            "label": "Модель",
+            "value": "Velocity 6.5 SNX"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Маски для мотокросса"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/maski-dlya-motokrossa/maska-leatt-velocity-6-5-iriz-stealth-bronze-68/"
+      }
     },
     {
       "id": "shop-ade82f2b7f104225",
@@ -10026,7 +13847,29 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://flipup.ru/upload/iblock/9a0/y8r5ahwogkigp6vzuv1uma42ey2o5ns8/0535_010_A2.png"
-      ]
+      ],
+      "details": {
+        "description": "с добавлением новой задней секции нижнего бокового профиля для лучшей совместимости со шлемами и защитой верхней части тела - Две зоны для регулировки размера…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "мужской / женский"
+          },
+          {
+            "label": "Модель",
+            "value": "Tron Shocker"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Защита шеи"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. На удаленном складе. Доставка 3-5 дней."
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/zashhita/zashchita-shei-o-neal-tron-shocker/"
+      }
     },
     {
       "id": "shop-e80504b704d872d6",
@@ -10060,7 +13903,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Налокотники Leatt ReaFlex Elbow Guard - высокотехнологичная защита локтя в минималистичном, удобном исполнении с сертификатом CE. Ударный гель ReaFlex - это новейшая технология защиты.…",
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          },
+          {
+            "label": "Для кого",
+            "value": "мужской / женский / взрослая"
+          },
+          {
+            "label": "Модель",
+            "value": "ReaFlex 2024"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Защита локтей"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/zashchita-motokross/nalokotniki-leatt-reaflex-2024-black/"
+      }
     },
     {
       "id": "shop-cea79ee493cf3182",
@@ -10094,7 +13963,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Перчатки для эндуро с двойным усилением ладони и резиновыми накладками на тыльной стороне. Указательный и большой пальцы работают с сенсорным экраном.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0023993"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 13594:2015"
+          },
+          {
+            "label": "Фиксация",
+            "value": "Регулируемая манжета"
+          },
+          {
+            "label": "Состав",
+            "value": "85% полиэстер, 8% неопрен, 5% полиуретан, 2% спандекс"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/off-road/gloves/0023993"
+      }
     },
     {
       "id": "shop-8ba444de6602c268",
@@ -10128,7 +14019,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Acerbis продолжает разрабатывать инновационные и защитные продукты с тем же энтузиазмом и страстью, что и основатели Acerbis в предыдущие годы.",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "мужской / женский / взрослая"
+          },
+          {
+            "label": "Модель",
+            "value": "X-Fit"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Черепаха"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/zashhita/cherepaxi/cherepakha-krossovaya-acerbis-x-fit/"
+      }
     },
     {
       "id": "shop-64e69ed00e1cd24b",
@@ -10160,7 +14073,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "* Усиленные зоны для повышенного комфорта; * Сетчатая конструкция для оптимального воздушного потока; * Ребристая конструкция для улучшенной растяжимости",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "мужской"
+          },
+          {
+            "label": "Модель",
+            "value": "MX Plus-1 Socks"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Носки мотоциклетные"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. На удаленном складе. Доставка 3-5 дней."
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/noski-motocikletnye/noski-alpinestars-mx-plus-1-socks-krasno-seryy/"
+      }
     },
     {
       "id": "shop-42460955f9156595",
@@ -10192,7 +14127,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Eni i-Ride moto 15W-50 всесезонное высококачественное масло для 4 х-тактных двигателей мотоциклов, созданное с использованием последних полусинтетических технологий и рекомендовано к применению для бездорожья.…",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "I-Ride moto 15W50"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Аксессуары"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/masla/maslo-motornoe-polusinteticheskoe-eni-i-ride-moto-15w50-1l/"
+      }
     },
     {
       "id": "shop-43a4dfc720d67f6c",
@@ -10225,7 +14178,109 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Новые брюки 4.5 Enduro могут быть именно тем, что вы искали! Эти брюки с классической фигурной посадкой, набедренными карманами на обоих бедрах и задней…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "мужской / взрослая"
+          },
+          {
+            "label": "Стиль",
+            "value": "Спортивные / Кроссовые / Спортивный"
+          },
+          {
+            "label": "Модель",
+            "value": "4.5 Enduro V24"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Мотоштаны текстиль"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/motoshtany/shtany-leatt-4-5-enduro-v24-blue/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "US",
+            "EU",
+            "Талия, см",
+            "Внутренний шов, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "28",
+              "46",
+              "68–73",
+              "76–78"
+            ],
+            [
+              "S",
+              "30",
+              "48",
+              "73–78",
+              "78–79"
+            ],
+            [
+              "M",
+              "32",
+              "50",
+              "78–83",
+              "79–81"
+            ],
+            [
+              "L",
+              "34",
+              "52",
+              "83–88",
+              "81–83"
+            ],
+            [
+              "XL",
+              "36",
+              "54",
+              "88–93",
+              "83–85"
+            ],
+            [
+              "2XL",
+              "38",
+              "56",
+              "93–99",
+              "83–86"
+            ],
+            [
+              "3XL",
+              "40",
+              "58",
+              "99–104",
+              "84–86"
+            ],
+            [
+              "4XL",
+              "42",
+              "60",
+              "104–109",
+              "85–87"
+            ],
+            [
+              "5XL",
+              "44",
+              "62",
+              "109–115",
+              "86–87"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-jacket-jersey_pant-shorts_adult",
+          "note": "Взрослая сетка мотобрюк Leatt."
+        }
+      }
     },
     {
       "id": "shop-f0d183e9193bc9d0",
@@ -10262,7 +14317,103 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://flipup.ru/upload/iblock/2d6/se3w7bcjewgmyvafbw0wphx7d8biejod/LE5024080220_4_1800x1800.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Легкое джерси классического кроя Сетка X-Flow с отличным обдувом Дизайн ворота для использования как с защитой шеи так и без нее Подходит для езды…",
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          },
+          {
+            "label": "Для кого",
+            "value": "мужской"
+          },
+          {
+            "label": "Стиль",
+            "value": "Кроссовые"
+          },
+          {
+            "label": "Модель",
+            "value": "5.5 UltraWeld V24 RubyStone"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Джерси"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/dzhersi/dzhersi-leatt-moto-5-5-ultraweld-v24-rubystone/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват груди, см",
+            "Длина руки, см",
+            "Рост, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "91–96",
+              "62–63",
+              "162–168"
+            ],
+            [
+              "S",
+              "96–102",
+              "63–64",
+              "168–172"
+            ],
+            [
+              "M",
+              "102–106",
+              "64–65",
+              "172–178"
+            ],
+            [
+              "L",
+              "106–112",
+              "65–66",
+              "178–182"
+            ],
+            [
+              "XL",
+              "112–116",
+              "67–68",
+              "180–185"
+            ],
+            [
+              "2XL",
+              "116–122",
+              "68–69",
+              "182–188"
+            ],
+            [
+              "3XL",
+              "122–127",
+              "69–70",
+              "183–188"
+            ],
+            [
+              "4XL",
+              "127–132",
+              "70–71",
+              "183–190"
+            ],
+            [
+              "5XL",
+              "132–137",
+              "71–72",
+              "184–193"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-jacket-jersey_pant-shorts_adult",
+          "note": "Сетка взрослых мотоджерси Leatt. Обхват груди измеряется под мышками."
+        }
+      }
     },
     {
       "id": "shop-bf0f10a8173053eb",
@@ -10299,7 +14450,29 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://flipup.ru/upload/iblock/2ce/fe1wapgqs3kz8spdn8qr6cboqg1xybjt/0024735_293B.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Техническая полиэфирная ткань: мягкая, удобная, дышащая. Быстрая сушка. Расширенная сетчатая зона от бедер до подмышек Сетчатая зона на внутренних поверхности рукавов Легкая и полностью…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "мужской"
+          },
+          {
+            "label": "Модель",
+            "value": "MX J-Windy One Vented"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Джерси"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/dzhersi/dzhersi-acerbis-mx-j-windy-one-vented-grey-black/"
+      }
     },
     {
       "id": "shop-c3d7857ffffe0775",
@@ -10334,7 +14507,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "✔ Повышает октановое число — увеличивает показатель на 1–3 единицы в зависимости от качества исходного бензина: АИ-95 — до 98, АИ-98 — до 100.…",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "ln2127-L"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Аксессуары"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/aksessuary/usilitel-topliva-lavr-prisadka-v-benzin-310ml/"
+      }
     },
     {
       "id": "shop-5e79417219cb14f5",
@@ -10366,7 +14557,37 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Высокоэргономичный дизайн улучшает обтекаемость, обеспечивая необходимую защиту для езды по бездорожью.",
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Термопластик"
+          },
+          {
+            "label": "Для кого",
+            "value": "мужской / женский / взрослая"
+          },
+          {
+            "label": "С этим товаром рекомендуем",
+            "value": "Кроссовые мотоботы Forma TERRAIN TX black"
+          },
+          {
+            "label": "Модель",
+            "value": "Bionic Plus Knee PR"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Защита локтей"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. На удаленном складе. Доставка 3-5 дней."
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/zashhita/koleni-i-lokti/motozashchita-kolena-alpinestars-bionic-plus-knee-pr/"
+      }
     },
     {
       "id": "shop-5262ba3bba011f3a",
@@ -10398,7 +14619,21 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Interphone SMSTEERING12 - крепление в траверсу диаметром 13,5-14,7 мм для держателя Interphone. Незаменимая вещь для спортбайков и других мотоциклов с ограниченным пространством на руле…",
+        "specifications": [
+          {
+            "label": "Группа товаров",
+            "value": "Крепление для телефона на мотоцикл"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. На удаленном складе. Доставка 3-5 дней."
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/bagazh/krepleniya-dlya-telefonov/kreplenie-v-traversu-13-5-14-7-mm-dlya-derzhatelya-interphone/"
+      }
     },
     {
       "id": "shop-8145890e366c133f",
@@ -10433,7 +14668,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Этот моторюкзак идеально подходит для активного отдыха на природе. Если ты любишь эндуро, питбайк или мото, этот рюкзак станет незаменимым аксессуаром для твоих приключений.…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "мужской"
+          },
+          {
+            "label": "Модель",
+            "value": "Enduro 2.0"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Рюкзак"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/bagazh/ryukzaki-motocikletnye/motoryukzak-desment-enduro-2-0-s-gidratorom-2l-chernyy-belyy/"
+      }
     },
     {
       "id": "shop-173ba8673eed876b",
@@ -10468,7 +14725,37 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "✓ Полная кевларовая подкладка — дополнительная устойчивость к истиранию по всей длине моторубашки. ✓ Защита Level 2 в комплекте — сертифицированные защитные вставки для…",
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          },
+          {
+            "label": "Для кого",
+            "value": "женский"
+          },
+          {
+            "label": "С этим товаром рекомендуем",
+            "value": "Моточерепаха MadBull Evolution 2015"
+          },
+          {
+            "label": "Модель",
+            "value": "RoadShell Women"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Мотокуртка текстильная"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/motokurtki/motorubashka-desment-roadshell-women-green/"
+      }
     },
     {
       "id": "shop-655f1806a494f3e1",
@@ -10501,7 +14788,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "✔ Максимальная вентиляция. Открытая рама и сетчатые вставки. ✔ Широкий обзор 170°. Чёткая картинка без искажений. ✔ Защита уровня MIL-STD. Ударопрочная линза. ✔ Комфорт…",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "мужской"
+          },
+          {
+            "label": "Модель",
+            "value": "Velocity 4.0 MTB"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Маски для мотокросса"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/maski-dlya-motokrossa/maska-leatt-velocity-4-0-mtb-lime-clear-83/"
+      }
     },
     {
       "id": "shop-5b0a0c642d057e84",
@@ -10536,7 +14845,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "✓ Увеличенное поле зрения — улучшенный обзор для мотокросса, эндуро и активной езды по бездорожью. ✓ Линза из поликарбоната с Anti-fog — покрытие против…",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "Replica"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Маски для мотокросса"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/maska-100-replica-triplle-krasno-chernaya-linza-prozrachnaya/"
+      }
     },
     {
       "id": "shop-14440a47a955e8ef",
@@ -10568,7 +14895,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Удобный подкат с креплением к перьям переднего колеса",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "Подставка Handyplate"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Подкат"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/aksessuary-dlya-moto/podkaty-i-podstavki/podstavka-dlya-mototsikla-handyplate/"
+      }
     },
     {
       "id": "shop-c25ba03daa492cf0",
@@ -10600,7 +14945,88 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотоштаны Leatt 3.5 выполнены из устойчивого к истиранию эластичного текстиля, что обеспечивает большую свободу движений и усилены в критических местах.",
+        "specifications": [
+          {
+            "label": "Для кого",
+            "value": "мужской / взрослая"
+          },
+          {
+            "label": "Стиль",
+            "value": "Кроссовые / Спортивные / Спортивный"
+          },
+          {
+            "label": "Модель",
+            "value": "3.5 Jr Black"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Штаны для мотокросса"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/shtany-leatt-3-5-jr-red-/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "US",
+            "EU",
+            "Талия, см",
+            "Внутренний шов, см"
+          ],
+          "rows": [
+            [
+              "2XS",
+              "18",
+              "36",
+              "35–48",
+              "45–47"
+            ],
+            [
+              "XS",
+              "20",
+              "38",
+              "41–53",
+              "47–51"
+            ],
+            [
+              "S",
+              "22",
+              "40",
+              "46–58",
+              "51–56"
+            ],
+            [
+              "M",
+              "24",
+              "42",
+              "51–63",
+              "56–62"
+            ],
+            [
+              "L",
+              "26",
+              "44",
+              "56–68",
+              "62–68"
+            ],
+            [
+              "XL",
+              "28",
+              "46",
+              "68–73",
+              "68–72"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-junior_-_mini_gear",
+          "note": "Детская сетка мотобрюк Leatt."
+        }
+      }
     },
     {
       "id": "shop-e486c9c73c5dbc83",
@@ -10635,7 +15061,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Удобная очень вместительная сумка на колесах со множеством карманов, усиленным дном и двумя большими отделениями для мотобот и остальной мотоэкипировки.",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "GROM MX Louis"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Сумки водонепроницаемые"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/bagazh/sumki/vodonepronitsaemye-sumki/sumka-dlya-ekipirovki-grom-grom-mx-louis-s-kolesami/"
+      }
     },
     {
       "id": "shop-ddeb5f5370da1917",
@@ -10667,7 +15111,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защитная накладка на топлиный бак для мотоцикла универсальная Накладка выполнена из резины Наклейки для мотоцикла мото автомобиля бампера наклейка на автомобиль на задний бампер…",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "FRM-00012060"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Наклейка на бак мотоцикла"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/aksessuary-dlya-moto/zashchitnaya-nakleyka-na-bak-mototsikla-frm-20-kh-13-12060-cherno-zelenaya/"
+      }
     },
     {
       "id": "shop-d4fa5c15ddf4e696",
@@ -10702,7 +15164,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Фланелевая рубашка выполнена в повседневном стиле и обеспечивает комфорт и необходимую защиту мотоциклиста во время поездки. Анатомический крой не стесняет движения владельца, а материал…",
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          },
+          {
+            "label": "Для кого",
+            "value": "мужской"
+          },
+          {
+            "label": "Модель",
+            "value": "Streetfighter"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Мотокуртка текстильная"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. На удаленном складе. Доставка 1-3 дня."
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/motokurtki/motorubashka-dragonfly-streetfighter-s-zashchitoy-2022-blue/"
+      }
     },
     {
       "id": "shop-a9aec95b94f2b820",
@@ -10737,7 +15225,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "✔ Панорамная съемка 8K 360° — два объектива позволяют записывать все происходящее вокруг камеры и выбирать нужный ракурс уже после съемки. ✔ FlowState +…",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "Insta 360 X4"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Аксессуары"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/akcii/ekshn-kamera-insta-360-x4/"
+      }
     },
     {
       "id": "shop-3861939336bee327",
@@ -10772,7 +15278,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "✓ Широкий обзор — увеличенное поле зрения для мотокросса и эндуро. ✓ Линза из поликарбоната — с покрытием Anti-fog против запотевания. ✓ Двухслойная пена…",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "Replica"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Маски для мотокросса"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. Доставка и самовывоз сегодня"
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-motokrossa/maska-100-replica-striker-c-12-cherno-zelenaya-linza-sinyaya/"
+      }
     },
     {
       "id": "shop-720089c32aad4607",
@@ -10807,7 +15331,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотоэкипировка от А до Я! Мотозащита, моточерепахи от 2400 р., мотоперчатки от 800р., мотоботинки от 3200 р., экшн камеры от 4900 р. Звоните!",
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Текстиль"
+          },
+          {
+            "label": "Для кого",
+            "value": "женский"
+          },
+          {
+            "label": "Модель",
+            "value": "Radiator Lady"
+          },
+          {
+            "label": "Группа товаров",
+            "value": "Мотокуртка текстильная"
+          },
+          {
+            "label": "Доставка",
+            "value": "В наличии. На удаленном складе. Доставка 1-3 дня."
+          }
+        ],
+        "sourceUrl": "https://flipup.ru/shop/ekipirovka-dlya-mototsikla/motokurtki/motokurtki-tekstil/motokurtka-zhenskaya-mcp-radiator-lady-grey-silver/"
+      }
     },
     {
       "id": "shop-a26d732d68d7f7f8",
@@ -10842,7 +15392,64 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Детский кроссовый шлем из термопластика со съёмной моющейся подкладкой. Совместим с защитой шеи.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0025401"
+          },
+          {
+            "label": "Оболочка",
+            "value": "Термопластик"
+          },
+          {
+            "label": "Сертификация",
+            "value": "ECE 22.06"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Двойные D-кольца"
+          },
+          {
+            "label": "Масса",
+            "value": "1 150 ± 50 г в размере YM"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/helmets/kid/0025401",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Маркировка",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "YS",
+              "T50",
+              "47–48"
+            ],
+            [
+              "YM",
+              "T52",
+              "49–50"
+            ],
+            [
+              "YL",
+              "T54",
+              "51–52"
+            ],
+            [
+              "YXL",
+              "T56",
+              "53–54"
+            ]
+          ],
+          "sourceUrl": "https://marketing.acerbis.it/products/catalog-pdf/EN/1/10118/0%26token%3Dff3051dc23bb2df0fd87fa2cce6e9e998618e09aadb7d3d67f0400bece230bc9#page=42",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-770e53856f8be6d2",
@@ -10877,7 +15484,37 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Детские мотоботы для кросса с усилениями голени, лодыжки и зоны переключения передач. Пятку защищает эластомерная вставка.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0024249"
+          },
+          {
+            "label": "Защитные вставки",
+            "value": "TPU"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Три регулируемые пряжки и липучка"
+          },
+          {
+            "label": "Подошва",
+            "value": "Двухплотностная резина"
+          },
+          {
+            "label": "Внутренний материал",
+            "value": "Сетка 3D Mesh"
+          },
+          {
+            "label": "Сертификация",
+            "value": "EN 13634:2017"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/kids/boots/0024249"
+      }
     },
     {
       "id": "shop-8b4bdc25be922216",
@@ -10910,7 +15547,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Синтетическое масло для четырёхтактных двигателей внедорожных мотоциклов с жидкостным или воздушным охлаждением.",
+        "specifications": [
+          {
+            "label": "Код производителя",
+            "value": "Ln7723"
+          },
+          {
+            "label": "Вязкость SAE",
+            "value": "10W-40"
+          },
+          {
+            "label": "Объём",
+            "value": "1 л"
+          },
+          {
+            "label": "Базовое масло",
+            "value": "Синтетическое"
+          }
+        ],
+        "sourceUrl": "https://lavr.ru/production/motoproduktsiya/motornye-masla/motornoe-maslo-gt-off-road-4t_Ln7723/"
+      }
     },
     {
       "id": "shop-1dec33e0ef9d542d",
@@ -10977,7 +15636,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Ручка руля от именитого производителя NIBBI. Модель грипс NIBBI Racing Enduro Pro Red выпоолнены из прочного и приятного на ощупь материала. Отличаются износостойкостью и…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/gripsy_nibbi_racing_enduro_pro_red_1.html"
+      }
     },
     {
       "id": "shop-b19c5ac6414d4d11",
@@ -11009,7 +15672,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Смазка, специально разработана для кроссовых, эндуро мотоциклов и ATV. Смазка обладает превосходными смазывающими, защитными и противокоррозионными свойствами. Обладает высокой проникающей способностью, эффективно снижает потери…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/smazka_tsepi_ipone_x_trem_chain_off_road_0_75_l_1.html"
+      }
     },
     {
       "id": "shop-d71372c22c7229b7",
@@ -11043,7 +15710,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защита выхлопной трубы мотоцикла OTOM - это высококачественная насадка, которая поможет защитить ваш мотоцикл от повреждений и продлить его срок службы. Бренд OTOM существует…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/zashchita_glushitelya_enduro_kross_otom_sinyaya.html"
+      }
     },
     {
       "id": "shop-7ccc415ed4f9b374",
@@ -11075,7 +15746,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защита рук и рычагов для питбайка и эндуро мотоцикла с креплением под 22 - 28 мм черная, выполнена из прочного алюминиевого сплава, который способен…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/zashchita_ruk_dlya_pitbayka_i_enduro_mototsikla_hp15_22_28_mm_oranzhevaya.html"
+      }
     },
     {
       "id": "shop-3bf1e9fe5db031a9",
@@ -11107,7 +15782,21 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Enduro JW Rose Ultra Contrast Lens 32% — высококачественная сменная линза для мотокроссовых и эндуро очков Leatt, разработанная для улучшения контрастности и четкости…",
+        "specifications": [
+          {
+            "label": "Возраст",
+            "value": "Для взрослых"
+          },
+          {
+            "label": "Пол",
+            "value": "Мужчинам, Женщинам"
+          }
+        ],
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/linza_leatt_enduro_jw_rose_ultra_contrast_lens_32.html"
+      }
     },
     {
       "id": "shop-13befaaa5fe20b95",
@@ -11139,7 +15828,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Аккумуляторная батарея для мотоцикла CT 1220.1. Емкость: 20 Ач. Пусковой ток: 20А. Полярность: обратная. Размеры: 181x77x167 мм. Производитель: Delta.",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/akkumulyator_dlya_mototsikla_delta_ct_1220_1_181x77x167_mm.html"
+      }
     },
     {
       "id": "shop-a3b3f606af5b61cc",
@@ -11173,7 +15866,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Применяемость: Husaberg TE125 13 FE250 13 FE250 14 TE250 13-14 TE300 13-14 FE350 13 FE450 Enduro 13-14 FE501 13-14 Husqvarna TC85 14-17 TE125 16…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/filtr_vozdushnyy_nibbi_ktm_modeli_11_15_11_16_husqvarna_14_16_uvelichennaya_ploshchad_hff5018.html"
+      }
     },
     {
       "id": "shop-1cc2cb19c960cbe9",
@@ -11206,7 +15903,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотошлемы из термопластика — один из базовых атрибутов мотоэкипировки. Обеспечивает защиту водителя и является обязательным к использованию для мотоциклистов и мопедистов в большинстве стран…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/shlem_kross_acerbis_profile_5_22_06_white_orange.html"
+      }
     },
     {
       "id": "shop-d0700ece381eb20e",
@@ -11273,7 +15974,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Характеристики сумки на пояс: - Емкость: 5000 мл. - Двойное закрытие с помощью эластичного ремня с липучкой и пластиковой пряжкой. - Резиновая накладка на…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/sumka_na_poyas_acerbis_impact_black_yellow.html"
+      }
     },
     {
       "id": "shop-b51dc3b8167abd8d",
@@ -11305,7 +16010,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "МОТОБОТЫ GAERNE GX-1 созданные в самом сердце Италии на фабрике GAERNE позволят Вам с уверенностью выезжать на трек, при этом обеспечивая максимальный комфорт для…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/motoboty_gaerne_gx_1_enduro_black.html"
+      }
     },
     {
       "id": "shop-c387dbbc03e31322",
@@ -11338,7 +16047,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Звезда ведомая обеспечивает плавное и стабильное движение мотоцикла. Имеет грязевыталкивающие прорези, что обеспечивает самоочистку звезды, исключает растяжение цепи при использовании в условиях OFF-ROAD. Звезда…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/zvezda_vedomaya_rival_enduro_520_43t_6kh150kh125_usilennaya_s_samoochistkoy.html"
+      }
     },
     {
       "id": "shop-f9b7dc40794bc749",
@@ -11373,7 +16086,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Строп задний для мотоцикла или питбайка. Предназначне для удобства перемещения техники, выполнен из сверхпрочного материала. Для крепления предусомтрены проушины.",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/stropa_zadnyaya_dlya_mototsikla_otom_enduro_krasnyy.html"
+      }
     },
     {
       "id": "shop-b063e1d386047337",
@@ -11403,7 +16120,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Перчатки кросс KINI Red Bull KTM Red",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/perchatki_kross_kini_red_bull_ktm_red_.html"
+      }
     },
     {
       "id": "shop-7c8102b1985aba35",
@@ -11436,7 +16157,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Главный тормозной цилиндр задний. Банжо болт 10\". Расстояние между крепежными отверстиями по центрам 44 мм. Подходит на KAYO CRF801-7L и аналогичные питбайки.",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/glavnyy_tormoznoy_tsilindr_zadniy_kayo_crf801_7l.html"
+      }
     },
     {
       "id": "shop-4b94fe5ae3196054",
@@ -11468,7 +16193,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Внедорожные шины Washougal II предлагают лучшую двухкомпонентную технологию (dual-compound) . Стандартный состав в центре обеспечивает максимальную прочность, а мягкий гоночный состав в плечевой зоне…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/pokryshka_kross_kenda_k775_washougal_68m_tt_120_100_18_rear.html"
+      }
     },
     {
       "id": "shop-66bb2a266ad9052d",
@@ -11500,7 +16229,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Датчик спидометра для питбайка, подходит на большинство брендов мототехники: JMC, ZUUMAV, YCF, KAYO, APOLLO, AVANTIS, BSE, MOTAX, WELS, REGULMOTO, MOTOLAND. Из моделей это питбайк…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/datchik_spidometra_dlya_pitbayka_jmc_150_enduro.html"
+      }
     },
     {
       "id": "shop-44c5be40290c4a45",
@@ -11562,7 +16295,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Носки кросс Fox Kila Coolmax Thick Sock Blue/Red",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/noski_kross_fox_kila_coolmax_thick_sock_blue_red_.html"
+      }
     },
     {
       "id": "shop-35c42d0088ff1f6e",
@@ -11594,7 +16331,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Применяемость: Передний тормозной суппорт AVANTIS FX250, BSE 125-250, KAYO 125-250, JMC 125-250 APOLLO 125-190, SSSR 125, REGULMOTO 125-150, MOTOLAND 125-250, YCF 150-190/ СТАНДАРТ Задний…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/kolodki_diskovye_pered_avantis_enduro_fx250_1.html"
+      }
     },
     {
       "id": "shop-b2d63be0b81ccebc",
@@ -11628,7 +16369,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотошлем кроссовый детский ACERBIS STEEL BLUE/GREY",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/motoshlem_krossovyy_detskiy_acerbis_steel_blue_grey_.html"
+      }
     },
     {
       "id": "shop-546dc7873f8d8bb0",
@@ -11660,7 +16405,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Моторное масло с высокими эксплуатационными свойствами, разработанное для заводских спортивных команд. Специально разработано для получения максимальной мощности двигателя, лучшего контроля сцепления и превосходной защиты…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/maslo_motornoe_motul_300v_sae_10w_50_4t_road_off_road_1l.html"
+      }
     },
     {
       "id": "shop-ac821f871d204cca",
@@ -11728,7 +16477,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Лёгкий водонепроницаемый рюкзак от Leatt, созданный специально для гонщиков эндуро. Данную модель, пожалуй, можно смело назвать самой удобной и функциональной на рынке. Верх рюкзака…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/ryukzak_gidropak_leatt_dbx_enduro_lite_wp_2_0_black_blue_orange.html"
+      }
     },
     {
       "id": "shop-5d1a27bdbc83a887",
@@ -11763,7 +16516,21 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Наколенники шарнирные Enduro Terra Dual Axis — профессиональная защита коленного сустава для мотокросса и эндуро, обеспечивающая высокий уровень безопасности при сохранении естественной подвижности ноги…",
+        "specifications": [
+          {
+            "label": "Возраст",
+            "value": "Для взрослых"
+          },
+          {
+            "label": "Пол",
+            "value": "Мужчинам, Женщинам"
+          }
+        ],
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/nakolenniki_sharnirnye_enduro_terra_dual_axis_black.html"
+      }
     },
     {
       "id": "shop-e44ef89a31161d95",
@@ -11795,7 +16562,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Флагман среди очков компании Leatt, созданный для самых требовательных райдеров – максимально защищённая маска, обеспечивающая широкий обзор в 170 градусов. Благодаря своей конструкции и…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/ochki_leatt_velocity_6_5_enduro_graphene_clear_83.html"
+      }
     },
     {
       "id": "shop-f9c725ae16c6f8ce",
@@ -11827,7 +16598,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Комплектация набора: -Головки торцевые 1/4\" CR-V (4-4.5-5-5.5-6-7-8-9-10-11-12-13-14 мм) - 13 шт; -Головки торцевые удлиненные 1/4\" CR-V (6-7-8-9-10-11-12-13 мм) - 8 шт; -Головки торцевые (звездочка)…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/nabor_instrumenta_cnic_218_predmetov_gw_b5218m_crv_1.html"
+      }
     },
     {
       "id": "shop-9f39d13df4885108",
@@ -11860,7 +16635,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защита картера для мотоциклов Avantis Enduro Pro 250/300 • толщина 4 мм • пластиковая защита прогрессии 4 мм • установка bolt-on • вес: 1740…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/zashchita_dvigatelya_alyuminievaya_rival_dlya_avantis_enduro.html"
+      }
     },
     {
       "id": "shop-c720f48cf733969d",
@@ -11895,7 +16674,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Идеальное решение для владельцев мотоциклов и мопедов! Надежный, компактный и легкоразборный мотоподъемник позволяет легко поднимать мототехнику до 180 кг. Оптимальная высота и плавный газлифт…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/podstavka_pod_krossovyy_mototsikl_s_dempferom_otom.html"
+      }
     },
     {
       "id": "shop-1f4d85f16f55c4f0",
@@ -11926,7 +16709,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "ХАРАКТЕРИСТИКИ Инновационная технология Acerbis X-Flex: полностью эластичный материал Пенный уплотнитель в области коленей Можно использовать любой тип защиты коленей благодаря эластичной сетке в области…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/shtany_kross_acerbis_x_gear_mx_blue_red_.html"
+      }
     },
     {
       "id": "shop-4e3933171731f25a",
@@ -11958,7 +16745,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Заднее крыло для эндуро мотоцикла. Подходит на следующие модели: Kayo K1, BRZ X5, BSE J1, GR1, JMC 250 FR и другие.",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/krylo_zadnee_dlya_enduro_mototsikla_kayo_k1_brz_x5_bse_j1_gr1_jmc_250_fr.html"
+      }
     },
     {
       "id": "shop-ef57d0e668f21ee0",
@@ -12025,7 +16816,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Ручка руля от именитого производителя NIBBI. Модель грипс NIBBI Racing Enduro Pro Grey выпоолнены из прочного и приятного на ощупь материала. Отличаются износостойкостью и…",
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/gripsy_nibbi_racing_enduro_pro_grey.html"
+      }
     },
     {
       "id": "shop-e21302270aca941c",
@@ -12057,7 +16852,16 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Радиус",
+            "value": "R14"
+          }
+        ],
+        "sourceUrl": "https://jazzmoto.ru/catalog/product/koleso_kross_v_sbore_perednee_60_100_14_obod_dot_rezina_kenda_1.html"
+      }
     },
     {
       "id": "shop-970457312e86c443",
@@ -12091,7 +16895,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Колеса МОТАРД комп-т Crosstrec, Legend, Holeshot (диски алюминий с шиной 110/70-17, 130/70-17) (Черный/ оранжевый, 301128-1)Комплектация: Алюминиевые обода и ступицы, тормозные диски, звезда.Перед: 110/70 R17Зад…",
+        "sourceUrl": "https://lkmoto.ru/301128"
+      }
     },
     {
       "id": "shop-fbd2022f34896fbf",
@@ -12125,7 +16933,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Готовы покорять бездорожье с максимальной надежностью? Комплект колес МОТАРД в сборе — идеальное решение для кроссовых мотоциклов, сочетающее прочность, стиль и готовность к экстремальным…",
+        "sourceUrl": "https://lkmoto.ru/301138"
+      }
     },
     {
       "id": "shop-4c83bc8622279084",
@@ -12158,7 +16970,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Комплект колес МОТАРД 17 для мотоцикла REGULMOTO SPORT003 и ATHLETE 2016 - 2023гПеред: 110/70 17Зад: 130/70 17Оси 15/17 ммКомплект колес МОТАРД 17 - это…",
+        "sourceUrl": "https://lkmoto.ru/301046"
+      }
     },
     {
       "id": "shop-62d1c899c1d260a8",
@@ -12191,7 +17007,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Колеса МОТАРД комп-т ZR, Sport Pro, CR-Z (диски алюм, шины110/70-17,130/70-17, зв. 520x50) ось 25/20 (Черный, 200412-2)Перед: 110/70 17Зад: 130/70 17Оси 20/25 мм",
+        "sourceUrl": "https://lkmoto.ru/200412"
+      }
     },
     {
       "id": "shop-ea0dbbf6de92a3cb",
@@ -12255,7 +17075,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Масляный фильтр Hiflofiltro HF138 с глянцевым чёрным корпусом. Производитель указывает совместимость по каталожному номеру штатного фильтра.",
+        "specifications": [
+          {
+            "label": "Артикул",
+            "value": "HF138"
+          },
+          {
+            "label": "Тип",
+            "value": "Масляный фильтр"
+          },
+          {
+            "label": "Отделка корпуса",
+            "value": "Глянцевая чёрная"
+          },
+          {
+            "label": "Номера OEM, примеры",
+            "value": "Aprilia 857187, Suzuki 16510-03G00"
+          }
+        ],
+        "sourceUrl": "https://www.hiflofiltro.com/catalogue/filter/HF138"
+      }
     },
     {
       "id": "shop-dcec192e592b2fc8",
@@ -12287,7 +17129,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Поролоновый воздушный фильтр для Yamaha YZ450F поколения 33D, выпускавшегося в 2010–2013 годах.",
+        "specifications": [
+          {
+            "label": "Артикул",
+            "value": "HFF4020"
+          },
+          {
+            "label": "Фильтрующий материал",
+            "value": "Поролон"
+          },
+          {
+            "label": "Применяемость",
+            "value": "Yamaha YZ450F 33D, 2010–2013"
+          },
+          {
+            "label": "Аналог",
+            "value": "Twin Air 152216"
+          }
+        ],
+        "sourceUrl": "https://www.hiflofiltro.com/catalogue/filter/HFF4020"
+      }
     },
     {
       "id": "shop-f57380efb75a1468",
@@ -12320,7 +17184,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Складывающие рычаги тормоза и сцепления MX-PIVOT# Складывающиеся рычаги для кроссовых мотоциклов. # Шарнирная конструкция позволяет сложиться рычагу при падении, что позволяет сохранить рычаг от…",
+        "sourceUrl": "https://moto-hobby.ru/ekipirovka-zapchasti/id/64305.html"
+      }
     },
     {
       "id": "shop-28f502c42fd44ab0",
@@ -12352,7 +17220,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Хромированная версия масляного фильтра Hiflofiltro HF303. Штатный номер детали для подбора указан в каталоге производителя.",
+        "specifications": [
+          {
+            "label": "Артикул",
+            "value": "HF303C"
+          },
+          {
+            "label": "Тип",
+            "value": "Масляный фильтр"
+          },
+          {
+            "label": "Отделка корпуса",
+            "value": "Хром"
+          },
+          {
+            "label": "Номера OEM, примеры",
+            "value": "Honda 15400-PFB-007, Kawasaki 16097-0004"
+          }
+        ],
+        "sourceUrl": "https://www.hiflofiltro.com/catalogue/filter/HF303"
+      }
     },
     {
       "id": "shop-f4a7078d4446dcf6",
@@ -12387,7 +17277,29 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto-hobby.ru/image_design/parts/4015.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Свеча зажигания NGK BR9EG. Рекомендованный зазор между электродами зависит от двигателя, для которого подбирается свеча.",
+        "specifications": [
+          {
+            "label": "Код NGK",
+            "value": "3230"
+          },
+          {
+            "label": "Диаметр резьбы",
+            "value": "14 мм"
+          },
+          {
+            "label": "Длина резьбы",
+            "value": "19 мм"
+          },
+          {
+            "label": "Размер под ключ",
+            "value": "20,8 мм"
+          }
+        ],
+        "sourceUrl": "https://www.ngkntk.com/nordic/part-finder/motorcycles-scooter/spark-plugs/gasgas-motorcycles/racing-br9eg-1-125-2010/"
+      }
     },
     {
       "id": "shop-f90445fefe51ca50",
@@ -12419,7 +17331,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Масляный фильтр Hiflofiltro для отдельных моделей Aprilia и квадроциклов Bombardier. Для Aprilia с удлинённой крышкой предусмотрен другой фильтр — HF564.",
+        "specifications": [
+          {
+            "label": "Артикул",
+            "value": "HF152"
+          },
+          {
+            "label": "Тип",
+            "value": "Масляный фильтр"
+          },
+          {
+            "label": "Номера OEM, примеры",
+            "value": "Aprilia 0256187, Bombardier 420256188"
+          }
+        ],
+        "sourceUrl": "https://www.hiflofiltro.com/catalogue/filter/HF152"
+      }
     },
     {
       "id": "shop-f5fe04602d37d23f",
@@ -12484,7 +17414,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Короткие складывающие рычаги R06M/L10M Honda HondaHonda CR125R 2004-2007 Honda CR250R 2004-2007 Honda CRF250X 2004-2017 Honda CRF450X 2005-2017 Honda CRF250R 2004-2006 # Складывающиеся рычаги тормоза…",
+        "sourceUrl": "https://moto-hobby.ru/ekipirovka-zapchasti/id/10731.html"
+      }
     },
     {
       "id": "shop-4449bf4f3da0ae73",
@@ -12516,7 +17450,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Оригинальный сменный элемент воздушного фильтра BMW для впускной системы мотоциклов семейства G 310.",
+        "specifications": [
+          {
+            "label": "Номер OEM BMW",
+            "value": "13 71 8 556 564"
+          },
+          {
+            "label": "Тип",
+            "value": "Сменный воздушный фильтр двигателя"
+          },
+          {
+            "label": "Совместимые модели",
+            "value": "BMW G 310 R и G 310 GS"
+          }
+        ],
+        "sourceUrl": "https://shop.maxbmw.com/fiche/PartsSearch.aspx?parts=13718556564%0A&searchtype=undefined"
+      }
     },
     {
       "id": "shop-cde134388aef56f4",
@@ -12548,7 +17500,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Сменный воздушный фильтр MX-PARTS для двигателей семейства Yamaha XT250. Указанный номер относится к оригинальному элементу Yamaha.",
+        "specifications": [
+          {
+            "label": "Номер OEM-аналога",
+            "value": "5XT-14451-00-00"
+          },
+          {
+            "label": "Тип",
+            "value": "Сменный элемент воздушного фильтра"
+          },
+          {
+            "label": "Подтверждённая по OEM модель",
+            "value": "Yamaha XT250"
+          }
+        ],
+        "sourceUrl": "https://yamaha-motor.com/p/xt250-air-filter"
+      }
     },
     {
       "id": "shop-81b730f9c451525b",
@@ -12580,7 +17550,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Масляный фильтр для японских версий Suzuki GSF250 Bandit и отдельных модификаций GSX250. Сверяй модель и год по каталогу производителя.",
+        "specifications": [
+          {
+            "label": "Артикул",
+            "value": "HF531"
+          },
+          {
+            "label": "Номер OEM",
+            "value": "Suzuki 16510-06C00"
+          },
+          {
+            "label": "Каталожная применяемость, примеры",
+            "value": "GSF250 Bandit 1992–1995 и 1997, GSX250 Katana 1986 и 1991"
+          }
+        ],
+        "sourceUrl": "https://www.hiflofiltro.com/catalogue/filter/HF531"
+      }
     },
     {
       "id": "shop-0188e01c8de05cb9",
@@ -12676,7 +17664,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Отличный мотошлем для мотард/эндуро с укороченной челюстью, сохраняющий все пропорции и аэродинамические характеристики кроссового шлема. На данную модель шлема можно установить двойное или двойное…",
+        "sourceUrl": "https://moto-hobby.ru/ekipirovka-zapchasti/id/12832.html"
+      }
     },
     {
       "id": "shop-ab13d290bde9d14c",
@@ -12711,7 +17703,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
-      ]
+      ],
+      "details": {
+        "description": "HUSQVARNAHusqvarna RR 2T 2013-2019 Husqvarna RR/RS 4T 2012-2019 Husqvarna X-Trainer 2015-2018 # Складывающиеся рычаги для кроссовых мотоциклов. # Шарнирная конструкция позволяет сложиться рычагу при…",
+        "sourceUrl": "https://moto-hobby.ru/ekipirovka-zapchasti/id/105713.html"
+      }
     },
     {
       "id": "shop-20faac76b227e87c",
@@ -12871,7 +17867,75 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Шлем двойного назначения с козырьком и визором. В каталоге LS2 эта расцветка обозначена как Element Matt Titanium Black.",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "MX436 Pioneer"
+          },
+          {
+            "label": "Код расцветки",
+            "value": "40436 22 07"
+          },
+          {
+            "label": "Оболочка",
+            "value": "KPA"
+          },
+          {
+            "label": "Сертификация",
+            "value": "ECE 22.05"
+          },
+          {
+            "label": "Масса по каталогу",
+            "value": "1 300 ± 50 г"
+          }
+        ],
+        "sourceUrl": "https://ls2helmets.com/uploads/catalog-mini-ls2018.pdf#page=70",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XXS",
+              "51–52"
+            ],
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ],
+            [
+              "3XL",
+              "65–66"
+            ]
+          ],
+          "sourceUrl": "https://ls2helmets.com/user-manual",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-79a4478f2bdf2348",
@@ -12903,7 +17967,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Шлем двойного назначения для эндуро со встроенным солнцезащитным щитком и регулируемым козырьком. Подкладку можно снять и выстирать.",
+        "specifications": [
+          {
+            "label": "Оболочка",
+            "value": "Ударостойкий полимер HIRP"
+          },
+          {
+            "label": "Сертификация по данным продавца",
+            "value": "ECE 22.05 и DOT"
+          },
+          {
+            "label": "Внешний визор",
+            "value": "MT-V-10, поликарбонат"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Микрометрическая"
+          },
+          {
+            "label": "Масса",
+            "value": "1 650 ± 50 г"
+          }
+        ],
+        "sourceUrl": "https://mir-motorov.ru/catalog/motoshlemy/krossovye-shlemy/shlem-mt-synchrony-duo-sport-duality/"
+      }
     },
     {
       "id": "shop-da8d17a4cba3e911",
@@ -12967,7 +18057,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Сменный элемент для корпуса воздушного фильтра Yamaha. Его номер указан в заводской схеме впуска XT225.",
+        "specifications": [
+          {
+            "label": "Номер OEM",
+            "value": "1KH-14451-00-00"
+          },
+          {
+            "label": "Узел",
+            "value": "Воздушный фильтр двигателя"
+          },
+          {
+            "label": "Ссылка в схеме XT225",
+            "value": "Позиция 10"
+          }
+        ],
+        "sourceUrl": "https://motoblu.co/catalogo_partes/XT225/XT225%204BEA_1995.PDF#page=12"
+      }
     },
     {
       "id": "shop-e6f125fb9005542a",
@@ -12999,7 +18107,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Шарнирные наколенники с ремнями регулировки и клипсами. После подгонки натяжения ремней клипсы позволяют снимать защиту без повторной регулировки.",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "SC-P212"
+          },
+          {
+            "label": "Тип",
+            "value": "Шарнирная защита колена"
+          },
+          {
+            "label": "Крепление",
+            "value": "Ремни с липучкой и клипсами"
+          },
+          {
+            "label": "Цвет",
+            "value": "Hi-Viz зелёный с чёрным"
+          }
+        ],
+        "sourceUrl": "https://63moto.ru/catalog/ekipirovka/zashchita_tela/zashchita_kolena_sharnirnaya_ataki_sc_p212_hi_viz_zelenaya_chernaya/"
+      }
     },
     {
       "id": "shop-fdc549d0a20b0308",
@@ -13031,7 +18161,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Отрывная пленка для кроссовых очков. Подходит на многие модели очков VEGA, ARIETE, SCORCH и другие именитые бренды Ширина ленты 3см Ширина по оси 4см",
+        "sourceUrl": "https://moto-hobby.ru/ekipirovka-zapchasti/id/9220.html"
+      }
     },
     {
       "id": "shop-bcb2d10daa8a1f2b",
@@ -13063,7 +18197,75 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Шлем двойного назначения с козырьком и визором. Расцветка по каталогу LS2 — Solid Matt Black.",
+        "specifications": [
+          {
+            "label": "Модель",
+            "value": "MX436 Pioneer"
+          },
+          {
+            "label": "Код расцветки",
+            "value": "40436 10 11"
+          },
+          {
+            "label": "Оболочка",
+            "value": "KPA"
+          },
+          {
+            "label": "Сертификация",
+            "value": "ECE 22.05"
+          },
+          {
+            "label": "Масса по каталогу",
+            "value": "1 300 ± 50 г"
+          }
+        ],
+        "sourceUrl": "https://ls2helmets.com/uploads/catalog-mini-ls2018.pdf#page=70",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XXS",
+              "51–52"
+            ],
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ],
+            [
+              "3XL",
+              "65–66"
+            ]
+          ],
+          "sourceUrl": "https://ls2helmets.com/user-manual",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-31679491d692a4d6",
@@ -13096,7 +18298,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Короткие складывающие рычаги R07M/L10M Honda HondaHonda CRF450R 2007-2019 Honda CRF450RX 2017-2019 Honda CRF250R 2007-2019 Honda CRF250RX 2019 # Складывающиеся рычаги для кроссовых мотоциклов. #…",
+        "sourceUrl": "https://moto-hobby.ru/ekipirovka-zapchasti/id/10730.html"
+      }
     },
     {
       "id": "shop-4a2f166bf0a74cb6",
@@ -13128,7 +18334,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Масляный фильтр для отдельных моделей BMW, в том числе R1200GS, R1200R и K1600GT. Точная применяемость зависит от поколения и года выпуска.",
+        "specifications": [
+          {
+            "label": "Артикул",
+            "value": "HF164"
+          },
+          {
+            "label": "Тип",
+            "value": "Масляный фильтр"
+          },
+          {
+            "label": "Номер OEM BMW",
+            "value": "11 42 7 673 541"
+          }
+        ],
+        "sourceUrl": "https://www.hiflofiltro.com/catalogue/filter/HF164"
+      }
     },
     {
       "id": "shop-19e14a8d71f6d9fe",
@@ -13161,7 +18385,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto-hobby.ru/image_design/parts/richagi_motocross.jpg"
-      ]
+      ],
+      "details": {
+        "description": "HondaHonda CRF250L/M 2012-2016 Рычаги MX-Pivot CNC подходят на многие модели кроссовых мотоциклов. HondaHonda CRF250L/M 2012-2016 # Складывающиеся рычаги для кроссовых мотоциклов. # Шарнирная конструкция…",
+        "sourceUrl": "https://moto-hobby.ru/ekipirovka-zapchasti/id/105698.html"
+      }
     },
     {
       "id": "shop-a08e4b1a3fd1c663",
@@ -13196,7 +18424,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto85.ru/upload/webp/iblock/fa2/v2c5tn1vovnsq3buwg6we29pp0q15rpf.webp"
-      ]
+      ],
+      "details": {
+        "description": "Подходит на модели: Suzuki RM85 04, RM85L 04",
+        "sourceUrl": "https://moto85.ru/catalog/zapchasti/podshipniki/all-balls-remkomplekt-nizhnego-podshipnika-zadnego-amortizatora-podveski-suzuki-rm85-04-rm85l-04-29-/"
+      }
     },
     {
       "id": "shop-dd0c64f6b22cf88f",
@@ -13266,7 +18498,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "В комплекте 3 шт.",
+        "sourceUrl": "https://moto85.ru/catalog/motoochki/linzy_otryvniki_peremotki_prochee/leatt_5_5_zashchitnaya_nakleyka_dlya_sistemy_peremotki_chernyy/"
+      }
     },
     {
       "id": "shop-96ac7bf8d1cc3351",
@@ -13362,7 +18598,45 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto85.ru/upload/webp/iblock/7d8/wl8pc8ftg5zb7rqt8yyac82e2xvgtrj2.webp"
-      ]
+      ],
+      "details": {
+        "description": "Мотоперчатки Leatt с легкой защитой руки. Особенности перчаток Leatt: Новая сверхтонкая формованная трехмерная гелевая защита суставов пальцев AirFlex. Хорошая эластичность. Вентилируемая сетчатая верхняя сторона.…",
+        "sourceUrl": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/leatt-moto-4-5-lite-2024-red-motoperchatki/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват ладони, мм"
+          ],
+          "rows": [
+            [
+              "XS",
+              "152–178"
+            ],
+            [
+              "S",
+              "178–203"
+            ],
+            [
+              "M",
+              "203–229"
+            ],
+            [
+              "L",
+              "229–254"
+            ],
+            [
+              "XL",
+              "254–279"
+            ],
+            [
+              "2XL",
+              "279+"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-glove_moto_adv_mtb",
+          "note": "Сетка взрослых перчаток Leatt Moto. Измерь ладонь по костяшкам, без большого пальца."
+        }
+      }
     },
     {
       "id": "shop-4147070886eb2843",
@@ -13429,7 +18703,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Очки Vizion 2.5 White / Clear 90% мотоочки Мотоочки Vizion 2.5 доступны в двух размерах, есть детский вариант меньшего размера Vizion 2.5s (small) -…",
+        "sourceUrl": "https://moto85.ru/catalog/motoochki/motoochki_kross_enduro/leatt_vizion_2_5_white_clear_90_motoochki/"
+      }
     },
     {
       "id": "shop-6ad1583b650ddb1d",
@@ -13531,7 +18809,37 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto85.ru/upload/webp/iblock/0cc/d5akuvn22yme1a8xldl5n0cyze2unpcp.webp"
-      ]
+      ],
+      "details": {
+        "description": "Легкие наколенники с мягким материалом 3DF, твердеющем при ударе, на колене и пластиковой защитой голени. Особенности Leatt 3DF Hybrid Knee Guard: Мягкий наколенник с…",
+        "sourceUrl": "https://moto85.ru/catalog/zashchita/nakolenniki/leatt-brace-3df-hybrid-enduro-nakolenniki-cherno-siniy/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "2XL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-kneeguard",
+          "note": "Измерь обхват ноги стоя примерно в 13 см выше и ниже колена."
+        }
+      }
     },
     {
       "id": "shop-334c67bbf9d00575",
@@ -13602,7 +18910,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto85.ru/upload/webp/iblock/c0f/5nymg56tj0a0mvf1wwxp98a2bdeoad1m.webp"
-      ]
+      ],
+      "details": {
+        "description": "Renthal Grips MX Full Dia Soft грипсы на руль, мягкие",
+        "sourceUrl": "https://moto85.ru/catalog/zapchasti/aksessuary_na_rul/renthal-grips-mx-full-dia-soft-gripsy-na-rul-myagkie/"
+      }
     },
     {
       "id": "shop-a50b29a7865bc43d",
@@ -13679,7 +18991,59 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt 3.5 Ride Junior 2025 Black джерси, черный Продается только комплектом из джерси и мотоштанов. Особенности джерси Leatt 3.5 Ride: Классический крой не сковывает…",
+        "sourceUrl": "https://moto85.ru/catalog/ekip_detskiy/detskaya_odezhda_dlya_motokrossa/leatt_3_5_ride_junior_2025_black_dzhersi_podrostkovaya/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват груди, см",
+            "Длина руки, см",
+            "Рост, см"
+          ],
+          "rows": [
+            [
+              "2XS",
+              "66–69",
+              "46",
+              "100–110"
+            ],
+            [
+              "XS",
+              "69–74",
+              "49",
+              "110–120"
+            ],
+            [
+              "S",
+              "74–78",
+              "54",
+              "120–130"
+            ],
+            [
+              "M",
+              "78–81",
+              "60",
+              "130–140"
+            ],
+            [
+              "L",
+              "81–89",
+              "65",
+              "140–150"
+            ],
+            [
+              "XL",
+              "89–92",
+              "70",
+              "150–160"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-junior_-_mini_gear",
+          "note": "Детская сетка мотоджерси Leatt."
+        }
+      }
     },
     {
       "id": "shop-066c478cc3179cb7",
@@ -13711,7 +19075,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Очки Leatt с линзами Vizion (не совместимы с линзами для Leatt Velocity). Есть обычные линзы Vizion и Vizion Iriz (с минимальным пропусканием света). Особенности…",
+        "sourceUrl": "https://moto85.ru/catalog/motoochki/motoochki_kross_enduro/leatt_vizion_3_5_matcha_grey_50_motoochki/"
+      }
     },
     {
       "id": "shop-49abab01dbb54ec6",
@@ -13746,7 +19114,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto85.ru/upload/webp/iblock/12c/3vcv1myhviypi57h0i20q8y1bhxp7j4d.webp"
-      ]
+      ],
+      "details": {
+        "description": "Защитные щитки для рук Cycra на руль из прочного композитного пластика. Предохраняют кисти от мелких летящих камней и веток. Легко заменяются на новые. Элементы…",
+        "sourceUrl": "https://moto85.ru/catalog/zapchasti/aksessuary_na_rul/cycra-classic-enduro-shchitki-plastikovye-zheltyy/"
+      }
     },
     {
       "id": "shop-9b73d99e44972406",
@@ -13778,7 +19150,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Особенности мотоносков Fly Racing: Три варианта толщины носка: Thin - тонкие, Thick - толстые или для холодной погоды - Cold Weather. Мягкая подошва и…",
+        "sourceUrl": "https://moto85.ru/catalog/ekip_detskiy/motoaksessuary_detskie/fly-racing-mx-youth-thin-motonoski-podrostkovye-zheltyy/"
+      }
     },
     {
       "id": "shop-1db4cb1feecf1986",
@@ -13915,7 +19291,87 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Moto 5.5 Enduro Forge мотоштаны Внедорожные мотоштаны с защитой от влаги с широким низом для ношения поверх обуви. Особенности штанов Leatt Moto 5.5…",
+        "sourceUrl": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt-moto-5-5-enduro-2024-forge-motoshtany/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "US",
+            "EU",
+            "Талия, см",
+            "Внутренний шов, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "28",
+              "46",
+              "68–73",
+              "76–78"
+            ],
+            [
+              "S",
+              "30",
+              "48",
+              "73–78",
+              "78–79"
+            ],
+            [
+              "M",
+              "32",
+              "50",
+              "78–83",
+              "79–81"
+            ],
+            [
+              "L",
+              "34",
+              "52",
+              "83–88",
+              "81–83"
+            ],
+            [
+              "XL",
+              "36",
+              "54",
+              "88–93",
+              "83–85"
+            ],
+            [
+              "2XL",
+              "38",
+              "56",
+              "93–99",
+              "83–86"
+            ],
+            [
+              "3XL",
+              "40",
+              "58",
+              "99–104",
+              "84–86"
+            ],
+            [
+              "4XL",
+              "42",
+              "60",
+              "104–109",
+              "85–87"
+            ],
+            [
+              "5XL",
+              "44",
+              "62",
+              "109–115",
+              "86–87"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-jacket-jersey_pant-shorts_adult",
+          "note": "Взрослая сетка мотобрюк Leatt."
+        }
+      }
     },
     {
       "id": "shop-7ef3226a5c8c338c",
@@ -14022,7 +19478,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Шлем высокого качества, который можно использовать в дорожной и внедорожной езде. Оснащен быстросъёмным визором, а также кроссовыми очками в комплекте. Шлем имеет хорошую аэродинамику…",
+        "sourceUrl": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_kit_adv_8_5_hi_viz_v25_shlem_velocity_4_5_motoochki/"
+      }
     },
     {
       "id": "shop-a607cfe0ceb46cb9",
@@ -14118,7 +19578,45 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto85.ru/upload/webp/iblock/2ae/qrbo4m9emj9umx8gjl5cx1ymy6tlrm67.webp"
-      ]
+      ],
+      "details": {
+        "description": "Мотоперчатки Leatt с легкой защитой руки. Особенности перчаток Leatt: Новая сверхтонкая формованная трехмерная гелевая защита суставов пальцев AirFlex. Хорошая эластичность. Вентилируемая сетчатая верхняя сторона.…",
+        "sourceUrl": "https://moto85.ru/catalog/motoperchatki/motoperchatki_kross_enduro/leatt-moto-4-5-lite-2024-forge-motoperchatki/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват ладони, мм"
+          ],
+          "rows": [
+            [
+              "XS",
+              "152–178"
+            ],
+            [
+              "S",
+              "178–203"
+            ],
+            [
+              "M",
+              "203–229"
+            ],
+            [
+              "L",
+              "229–254"
+            ],
+            [
+              "XL",
+              "254–279"
+            ],
+            [
+              "2XL",
+              "279+"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-glove_moto_adv_mtb",
+          "note": "Сетка взрослых перчаток Leatt Moto. Измерь ладонь по костяшкам, без большого пальца."
+        }
+      }
     },
     {
       "id": "shop-0631e5f6429e0e24",
@@ -14150,7 +19648,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "У Leatt есть три модели кроссовых масок Velocity - 4.5, 5.5 и старшая 6.5. У модели 4.5 нет аутриггеров (боковые защёлки для более удобной…",
+        "sourceUrl": "https://moto85.ru/catalog/motoochki/motoochki_kross_enduro/leatt_velocity_5_5_stealth_light_grey_58_motoochki_dvoynaya_linza/"
+      }
     },
     {
       "id": "shop-bbeb97be1b99e56a",
@@ -14296,7 +19798,87 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto85.ru/upload/iblock/0e7/58lixqgarcga5sonp67n3fhw27bhejz9.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Moto 5.5 - наиболее технологичная модель в линейке Leatt. Особенности штанов Leatt 5.5 I.K.S: Основа - износостойкий эластичный текстиль Система IKS предотвращает протирание штанов…",
+        "sourceUrl": "https://moto85.ru/catalog/dzhersi_shtany/motoshtany_kross_enduro/leatt_moto_5_5_i_k_s_2026_black_motoshtany/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "US",
+            "EU",
+            "Талия, см",
+            "Внутренний шов, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "28",
+              "46",
+              "68–73",
+              "76–78"
+            ],
+            [
+              "S",
+              "30",
+              "48",
+              "73–78",
+              "78–79"
+            ],
+            [
+              "M",
+              "32",
+              "50",
+              "78–83",
+              "79–81"
+            ],
+            [
+              "L",
+              "34",
+              "52",
+              "83–88",
+              "81–83"
+            ],
+            [
+              "XL",
+              "36",
+              "54",
+              "88–93",
+              "83–85"
+            ],
+            [
+              "2XL",
+              "38",
+              "56",
+              "93–99",
+              "83–86"
+            ],
+            [
+              "3XL",
+              "40",
+              "58",
+              "99–104",
+              "84–86"
+            ],
+            [
+              "4XL",
+              "42",
+              "60",
+              "104–109",
+              "85–87"
+            ],
+            [
+              "5XL",
+              "44",
+              "62",
+              "109–115",
+              "86–87"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-jacket-jersey_pant-shorts_adult",
+          "note": "Взрослая сетка мотобрюк Leatt."
+        }
+      }
     },
     {
       "id": "shop-5c5149e28dfe66f2",
@@ -14331,7 +19913,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto85.ru/upload/iblock/a3c/0tvjgr7218pzffcsgc8za3a8ftd025zf.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Renthal 189U-420-55GRSI Honda Ultralight звезда задняя, серебряный Honda Off Road CR80 R2-T,V,W,X,Y,1,2 Expert 96-02 CR85 RB-5,6,7 Expert 05-07",
+        "sourceUrl": "https://moto85.ru/catalog/zapchasti/zvezdy/renthal-189u-420-55grsi-honda-ultralight-zvezda-zadnyaya-serebryanyy/"
+      }
     },
     {
       "id": "shop-011fb3bfbaf1e3b1",
@@ -14363,7 +19949,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Комплект защиты рук Cycra из прочных пластиковых композитных щитков и элементов алюминиевых креплений на руль с наконечниками из сплава. Подходят к стандартным рулям 7/8…",
+        "sourceUrl": "https://moto85.ru/catalog/zapchasti/aksessuary_na_rul/cycra-factory-probend-enduroshields-bar-pack-no-clamp-zashchita-ruk-belyy/"
+      }
     },
     {
       "id": "shop-b1f222d408e2c19a",
@@ -14400,7 +19990,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto85.ru/upload/webp/iblock/ff4/i3fzcx69jscv93cl7eicb1km5eutuw6u.webp"
-      ]
+      ],
+      "details": {
+        "description": "Рюкзак MTB Enduro Race 1.5 отличается легким весом и удобными креплениями. Горизонтальная питьевая ёмкость объемом 1,5 л входит в стандартную комплектацию, но при необходимости…",
+        "sourceUrl": "https://moto85.ru/catalog/sumki_ryukzaki_i_kofry_dlya_mototsiklov/ryukzaki_sumki/leatt-mtb-enduro-race-1-5-titanium-ryukzak-gidropak/"
+      }
     },
     {
       "id": "shop-c674670823f033a2",
@@ -14433,7 +20027,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "У Leatt есть 3 модели кроссовых масок Velocity - 4.5, 5.5 и старшая 6.5. У модели 4.5 нет аутриггеров (боковые защёлки для более удобной…",
+        "sourceUrl": "https://moto85.ru/catalog/motoochki/motoochki_kross_enduro/leatt_velocity_4_5_iriz_acid_fuel_bronze_uc_68_motoochki_dvoynaya_linza/"
+      }
     },
     {
       "id": "shop-5b7cb4bbd71585a9",
@@ -14587,7 +20185,65 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt 4.5 Enduro Graphene мотоботы *На нашем сайте указаны российские размеры мотобот. Как подобрать размер: см. доп. фото. Новая модель ботинок Leatt 4.5 с…",
+        "sourceUrl": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/leatt-4-5-enduro-graphene-motoboty/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "UK",
+            "Длина стопы, см"
+          ],
+          "rows": [
+            [
+              "40,5",
+              "7",
+              "6",
+              "25,5"
+            ],
+            [
+              "42",
+              "8",
+              "7",
+              "26,5"
+            ],
+            [
+              "43",
+              "9",
+              "8",
+              "27,5"
+            ],
+            [
+              "44,5",
+              "10",
+              "9",
+              "29"
+            ],
+            [
+              "45,5",
+              "11",
+              "10",
+              "29,5"
+            ],
+            [
+              "47",
+              "12",
+              "11",
+              "30,5"
+            ],
+            [
+              "48",
+              "13",
+              "12",
+              "31,5"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-boots_adult",
+          "note": "По таблице Leatt для взрослых мотобот. Наличие размеров уточняй у продавца."
+        }
+      }
     },
     {
       "id": "shop-5b9c6c4b66602981",
@@ -14692,7 +20348,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://moto85.ru/upload/webp/iblock/9d6/dhgkie8uqd75nivpb37jxt0ea9grlh2b.webp"
-      ]
+      ],
+      "details": {
+        "description": "Подходит на модели: Yamaha YZ85 02-16 YZ80 93-01",
+        "sourceUrl": "https://moto85.ru/catalog/zapchasti/filtry/twin-air-zaglushka-vozdushnogo-filtra-yamaha-yz80-85-160065/"
+      }
     },
     {
       "id": "shop-746d47ad2fb287b4",
@@ -14799,7 +20459,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Leatt Moto 2.5 2025 Royal шлем кроссовый, сине-красный Leatt 2.5 - новая и самая бюджетная модель кроссового шлема, оснащенного конструкцией защиты головы от косых…",
+        "sourceUrl": "https://moto85.ru/catalog/motoshlemy/shlemy_krossovye_i_enduro/leatt_moto_2_5_2025_royal_shlem_krossovyy/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-moto_helmet",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-64c3b53555864272",
@@ -14831,7 +20529,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Подходит на модель: Ktm EGS 125 - 2005 Ktm EGS 200 - 2005 Ktm EXC / EXC-F 450 - 2013/2018 Ktm EXC / EXC-F…",
+        "sourceUrl": "https://moto85.ru/catalog/zapchasti/prokladki_i_salniki/athena-salniki-vilki-ktm-125-990-02-18-husqvarna-125-450-14-18-fork-oil-seal-p40fork455141-oem-48601/"
+      }
     },
     {
       "id": "shop-a3fb3482d7de6d0e",
@@ -14945,7 +20647,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Grom MX Gearbag Danger сумка для экипировки, чёрно-красный Лёгкая и очень вместительная сумка для экипировки со множеством карманов, усиленным дном и двумя большими отделениями…",
+        "sourceUrl": "https://moto85.ru/catalog/sumki_ryukzaki_i_kofry_dlya_mototsiklov/sumki_dorozhnye_i_dr_bagazh/grom-mx-gearbag-danger-sumka-dlya-ekipirovki/"
+      }
     },
     {
       "id": "shop-8e7d8bea9ffbbced",
@@ -15037,7 +20743,77 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Продается только комплектом из джерси и мотоштанов. Особенности джерси Leatt 3.5 Ride: Классический крой не сковывает движений. Трехмерная «дышащая» эластичная сетка. Устойчивая к выцветанию…",
+        "sourceUrl": "https://moto85.ru/catalog/dzhersi_shtany/dzhersi_kross_enduro/leatt_3_5_ride_2024_white_dzhersi/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват груди, см",
+            "Длина руки, см",
+            "Рост, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "91–96",
+              "62–63",
+              "162–168"
+            ],
+            [
+              "S",
+              "96–102",
+              "63–64",
+              "168–172"
+            ],
+            [
+              "M",
+              "102–106",
+              "64–65",
+              "172–178"
+            ],
+            [
+              "L",
+              "106–112",
+              "65–66",
+              "178–182"
+            ],
+            [
+              "XL",
+              "112–116",
+              "67–68",
+              "180–185"
+            ],
+            [
+              "2XL",
+              "116–122",
+              "68–69",
+              "182–188"
+            ],
+            [
+              "3XL",
+              "122–127",
+              "69–70",
+              "183–188"
+            ],
+            [
+              "4XL",
+              "127–132",
+              "70–71",
+              "183–190"
+            ],
+            [
+              "5XL",
+              "132–137",
+              "71–72",
+              "184–193"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-jacket-jersey_pant-shorts_adult",
+          "note": "Сетка взрослых мотоджерси Leatt. Обхват груди измеряется под мышками."
+        }
+      }
     },
     {
       "id": "shop-08cf3ef07f9f06d1",
@@ -15204,7 +20980,73 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "*На нашем сайте указаны российские размеры мотобот. Как подобрать размер: мотоботы Gaerne Модификация GX-1 Evo - слегка облегченный вариант классической версии мотобот Gaerne начального…",
+        "sourceUrl": "https://moto85.ru/catalog/motoboty/motoboty_krossovye/gaerne-gx1-evo-motoboty-cherno-belyy/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US"
+          ],
+          "rows": [
+            [
+              "39",
+              "5,5"
+            ],
+            [
+              "39,5",
+              "6"
+            ],
+            [
+              "40",
+              "6,5"
+            ],
+            [
+              "41",
+              "7"
+            ],
+            [
+              "42",
+              "8"
+            ],
+            [
+              "43",
+              "9"
+            ],
+            [
+              "44",
+              "9,5"
+            ],
+            [
+              "44,5",
+              "10"
+            ],
+            [
+              "45",
+              "10,5"
+            ],
+            [
+              "46",
+              "11"
+            ],
+            [
+              "47",
+              "12"
+            ],
+            [
+              "48",
+              "13"
+            ],
+            [
+              "49",
+              "14"
+            ]
+          ],
+          "sourceUrl": "https://gaerne.com/gx1-evo-black/",
+          "note": "Соответствие маркировок Gaerne GX1 Evo."
+        }
+      }
     },
     {
       "id": "shop-6285f1545eb8137f",
@@ -15251,7 +21093,37 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Наколенники Leatt Enduro - легкие колени с неплохим уровнем защиты для своего класса. В конструкции - прочные панели из пластика и вставки внутри из…",
+        "sourceUrl": "https://moto85.ru/catalog/zashchita/nakolenniki/leatt-enduro-nakolenniki-korotkie-chernyy/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "2XL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-kneeguard",
+          "note": "Измерь обхват ноги стоя примерно в 13 см выше и ниже колена."
+        }
+      }
     },
     {
       "id": "shop-f568dd7ee26b2452",
@@ -15282,7 +21154,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Брюки для внедорожной езды с кожаными вставками на внутренней стороне коленей. Эластичные панели облегчают движение.",
+        "specifications": [
+          {
+            "label": "Код модели и расцветки",
+            "value": "203336-1010"
+          },
+          {
+            "label": "Верх",
+            "value": "Полиэстер 600D"
+          },
+          {
+            "label": "Подкладка",
+            "value": "Полиэстеровая сетка"
+          },
+          {
+            "label": "Пояс",
+            "value": "Регулируемый, на липучке"
+          },
+          {
+            "label": "Карман",
+            "value": "На бедре, с молнией"
+          }
+        ],
+        "sourceUrl": "https://fxrracing.com/collections/clearance/products/clutch-off-road-pant"
+      }
     },
     {
       "id": "shop-31d74178d5b0561c",
@@ -15348,7 +21246,25 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Аэрозольная смазка для цепей внедорожных мотоциклов и квадроциклов. Подходит для обычных и сальниковых цепей.",
+        "specifications": [
+          {
+            "label": "Серия",
+            "value": "C3 Chain Lube Off Road"
+          },
+          {
+            "label": "Объём",
+            "value": "400 мл"
+          },
+          {
+            "label": "Совместимые цепи",
+            "value": "Обычные, O-Ring, X-Ring и Z-Ring"
+          }
+        ],
+        "sourceUrl": "https://www.motul.com/en-GE/products/23201"
+      }
     },
     {
       "id": "shop-55b1668abc062373",
@@ -15380,7 +21296,20 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Особенности",
+            "value": "Используется только с натяжителем цепи Lightech TEYA006"
+          },
+          {
+            "label": "Совместимость",
+            "value": "Yamaha R6 17-20"
+          }
+        ],
+        "sourceUrl": "https://motorrika.ru/tuning/guards/lightech-upor-dlya-podkata-na-natyazhitel-tsepi-fteya006sil-1"
+      }
     },
     {
       "id": "shop-5b078cc143b7f440",
@@ -15511,7 +21440,20 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Комплектность",
+            "value": "Наклейка на обод колеса, приспособление для ровной поклейки"
+          },
+          {
+            "label": "Особенности",
+            "value": "Для колес любого диаметра"
+          }
+        ],
+        "sourceUrl": "https://motorrika.ru/tuning/stickers/lightech-naklejka-na-obod-kolesa-stk052"
+      }
     },
     {
       "id": "shop-f04660f19c1a4725",
@@ -15577,7 +21519,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Моторюкзак с формованной внешней оболочкой, отдельными отсеками для обуви и электроники. Предусмотрен съёмный ремень для шлема.",
+        "specifications": [
+          {
+            "label": "Артикул",
+            "value": "201980060"
+          },
+          {
+            "label": "Код расцветки",
+            "value": "059 Fluo Red"
+          },
+          {
+            "label": "Объём",
+            "value": "22,2 л"
+          },
+          {
+            "label": "Карман для ноутбука",
+            "value": "Для большинства моделей до 15 дюймов"
+          },
+          {
+            "label": "Комплектация",
+            "value": "Дождевой чехол и съёмный ремень для шлема"
+          }
+        ],
+        "sourceUrl": "https://www.agv-dainese.ru/Catalog-Dainese-2019.pdf#page=182"
+      }
     },
     {
       "id": "shop-30d3d48a53d16cae",
@@ -15746,7 +21714,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Лёгкие кроссовые перчатки с однослойной ладонью и силиконовыми вставками на пальцах. Ткань растягивается в четырёх направлениях.",
+        "specifications": [
+          {
+            "label": "Код модели и расцветки",
+            "value": "193352-1001"
+          },
+          {
+            "label": "Материал ладони",
+            "value": "AX Suede"
+          },
+          {
+            "label": "Фиксация",
+            "value": "Регулируемая застёжка-липучка"
+          },
+          {
+            "label": "Вставки на пальцах",
+            "value": "Силиконовые"
+          }
+        ],
+        "sourceUrl": "https://fxrracing.com/collections/bc-all/products/clutch-strap-mx-glove-19"
+      }
     },
     {
       "id": "shop-d4eaeb3720fd0927",
@@ -15811,7 +21801,60 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Детская кроссовая джерси из быстросохнущего трикотажа. Удлинённая спинка закрывает поясницу в посадке на мотоцикле.",
+        "specifications": [
+          {
+            "label": "Серия производителя",
+            "value": "203313"
+          },
+          {
+            "label": "Материал",
+            "value": "Полиэстеровый трикотаж birdseye"
+          },
+          {
+            "label": "Крой",
+            "value": "Облегающий"
+          },
+          {
+            "label": "Манжеты",
+            "value": "Зауженные"
+          }
+        ],
+        "sourceUrl": "https://fxrracing.ca/products/yth-clutch-mx-jersey-20",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват груди, см",
+            "Рукав от центра горловины, см"
+          ],
+          "rows": [
+            [
+              "YTH-S",
+              "61–64",
+              "51–54"
+            ],
+            [
+              "YTH-M",
+              "65–69",
+              "55–61"
+            ],
+            [
+              "YTH-L",
+              "70–74",
+              "62–69"
+            ],
+            [
+              "YTH-XL",
+              "75–79",
+              "70–74"
+            ]
+          ],
+          "sourceUrl": "https://fxrracing.uk/products/youth-clutch-mx-jersey-1",
+          "note": "Детская сетка мотоджерси FXR. Длина руки указана от центра горловины спинки."
+        }
+      }
     },
     {
       "id": "shop-888684202fa071ca",
@@ -15876,7 +21919,24 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Комплектность",
+            "value": "2 глушителя из титана с титановым корпусом и титановым наконечником, коллектор из титана"
+          },
+          {
+            "label": "Особенности",
+            "value": "Версия для трека"
+          },
+          {
+            "label": "Совместимость",
+            "value": "Honda CRF450 13"
+          }
+        ],
+        "sourceUrl": "https://motorrika.ru/tuning/exhaust/termignoni-komplekt-kollektor-titan--2-glushitelya---titan-honda-crf-450r-2013g--dlya-treka"
+      }
     },
     {
       "id": "shop-92ba63dcf0e68a60",
@@ -15938,7 +21998,28 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Водонепроницаемое микроволокно"
+          },
+          {
+            "label": "Материал подкладки",
+            "value": "Водоотталкивающая мембрана, сетчатый полиэстер"
+          },
+          {
+            "label": "Дополнительные вставки",
+            "value": "Светоотражающие вставки"
+          },
+          {
+            "label": "Особенности",
+            "value": "Нескользящая подошва"
+          }
+        ],
+        "sourceUrl": "https://motorrika.ru/equipment/footwear/rpro-botinki-detskie-1"
+      }
     },
     {
       "id": "shop-8a25590c6ba0e8ef",
@@ -16036,7 +22117,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Новая модель экстремального внедорожного шлема, разработанная на основе легендарного предшественника, VX-3. Идеальный выбор для MX, Enduro и внедорожного использования. В качестве материала скорлупы применен…",
+        "specifications": [
+          {
+            "label": "Материал монокока",
+            "value": "Композит с использованием специального стекловолокна Super Fibre"
+          },
+          {
+            "label": "Тип мотошлема",
+            "value": "Кроссовый"
+          },
+          {
+            "label": "Внутренний интерьер",
+            "value": "Съемная подкладка Dry-Cool, пригодна для стирки, протестирована в MotoGP"
+          },
+          {
+            "label": "Вентиляция",
+            "value": "Обширный воздухозаборник на подбородке, воздухозаборник в области лба, отводящие экстракторы сверху и сзади"
+          },
+          {
+            "label": "Фиксация",
+            "value": "Двойное D-образное кольцо"
+          },
+          {
+            "label": "Вес",
+            "value": "1 450 г"
+          },
+          {
+            "label": "Страна производителя",
+            "value": "Япония"
+          },
+          {
+            "label": "Омологация",
+            "value": "ECE 22-05"
+          }
+        ],
+        "sourceUrl": "https://motorrika.ru/equipment/helmets/arai-shlem-mx-v-barcia-frog-1"
+      }
     },
     {
       "id": "shop-e633c43cf9169042",
@@ -16103,7 +22222,20 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Материал",
+            "value": "Акрил"
+          },
+          {
+            "label": "Особенности",
+            "value": "Материал, обеспечивающий отведение влаги от ног. Длина выше колена"
+          }
+        ],
+        "sourceUrl": "https://motorrika.ru/equipment/thermowear/sidi-noski-extra-long-off-road-black-yellow-fluo-1"
+      }
     },
     {
       "id": "shop-2389905b1b43f47a",
@@ -16134,7 +22266,16 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/aksessuary/sumki-i-ryukzaki/479320/"
+      }
     },
     {
       "id": "shop-ddb3fcc375993f5f",
@@ -16164,7 +22305,83 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Ультралёгкие брюки 450 г (размер 32) Анатомический крой для оптимальной посадки Основа из полиэстера плотностью 600 ден, лёгкое и прочное Вставки из полиэстера-спандекса в…",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/shtany-dlya-motokrossa/493897/",
+        "sizeChart": {
+          "columns": [
+            "US",
+            "IT",
+            "FR",
+            "Талия, см"
+          ],
+          "rows": [
+            [
+              "26",
+              "44",
+              "34",
+              "71–74"
+            ],
+            [
+              "28",
+              "46",
+              "36",
+              "75–79"
+            ],
+            [
+              "30",
+              "48",
+              "38",
+              "80–84"
+            ],
+            [
+              "32",
+              "50",
+              "40",
+              "85–89"
+            ],
+            [
+              "34",
+              "52",
+              "42",
+              "90–94"
+            ],
+            [
+              "36",
+              "54",
+              "44",
+              "95–99"
+            ],
+            [
+              "38",
+              "56",
+              "46",
+              "100–104"
+            ],
+            [
+              "40",
+              "58",
+              "48",
+              "105–109"
+            ],
+            [
+              "42",
+              "60",
+              "50",
+              "110–114"
+            ]
+          ],
+          "sourceUrl": "https://www.shotracegear.com/sites/shotracegear.com/files/2025-09/SHOT_catalogue%20MX26_WEB%20RVB_compressed_0.pdf#page=142",
+          "note": "Сетка взрослых мотобрюк Shot Race Gear."
+        }
+      }
     },
     {
       "id": "shop-eb04096f5aac06e2",
@@ -16194,7 +22411,65 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Превышает сертификацию EN 13594: 2015 KP1 Силиконовая ладонь и пальчики для идеального сцепления и контроль Супергибкая конструкция из эластичной ткани",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/perchatki-dlya-motokrossa/493899/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "FR",
+            "Длина кисти, см",
+            "Ширина ладони, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "8",
+              "18",
+              "8"
+            ],
+            [
+              "M",
+              "9",
+              "19",
+              "9"
+            ],
+            [
+              "L",
+              "10",
+              "20",
+              "10"
+            ],
+            [
+              "XL",
+              "11",
+              "21",
+              "11"
+            ],
+            [
+              "2XL",
+              "12",
+              "22",
+              "12"
+            ],
+            [
+              "3XL",
+              "13",
+              "23",
+              "13"
+            ]
+          ],
+          "sourceUrl": "https://www.shotracegear.com/sites/shotracegear.com/files/2025-09/SHOT_catalogue%20MX26_WEB%20RVB_compressed_0.pdf#page=142",
+          "note": "Сетка взрослых мотоперчаток Shot Race Gear."
+        }
+      }
     },
     {
       "id": "shop-cd712c234d75e8db",
@@ -16226,7 +22501,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Сертификация EN13634 Анатомическая форма из высококачественной синтетической кожи, легкая и прочная Переднее и заднее усиление для лучшей свободы передвижения",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/detskaya-ekipirovka-dlya-motokrossa/493939/"
+      }
     },
     {
       "id": "shop-2748df3e235de66f",
@@ -16258,7 +22543,54 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/dzhersi/494946/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват груди, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "80–88"
+            ],
+            [
+              "M",
+              "89–97"
+            ],
+            [
+              "L",
+              "98–106"
+            ],
+            [
+              "XL",
+              "107–115"
+            ],
+            [
+              "2XL",
+              "116–124"
+            ],
+            [
+              "3XL",
+              "125–133"
+            ],
+            [
+              "4XL",
+              "134–140"
+            ]
+          ],
+          "sourceUrl": "https://www.shotracegear.com/sites/shotracegear.com/files/2025-09/SHOT_catalogue%20MX26_WEB%20RVB_compressed_0.pdf#page=142",
+          "note": "Сетка взрослых мотоджерси Shot Race Gear."
+        }
+      }
     },
     {
       "id": "shop-f5f31205fc3052a3",
@@ -16290,7 +22622,65 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Превышает сертификацию EN 13594: 2015 KP1 Smart touch для удобного пользования гаджетами Супергибкая конструкция из эластичной ткани",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/perchatki-dlya-motokrossa/493905/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "FR",
+            "Длина кисти, см",
+            "Ширина ладони, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "8",
+              "18",
+              "8"
+            ],
+            [
+              "M",
+              "9",
+              "19",
+              "9"
+            ],
+            [
+              "L",
+              "10",
+              "20",
+              "10"
+            ],
+            [
+              "XL",
+              "11",
+              "21",
+              "11"
+            ],
+            [
+              "2XL",
+              "12",
+              "22",
+              "12"
+            ],
+            [
+              "3XL",
+              "13",
+              "23",
+              "13"
+            ]
+          ],
+          "sourceUrl": "https://www.shotracegear.com/sites/shotracegear.com/files/2025-09/SHOT_catalogue%20MX26_WEB%20RVB_compressed_0.pdf#page=142",
+          "note": "Сетка взрослых мотоперчаток Shot Race Gear."
+        }
+      }
     },
     {
       "id": "shop-579a8abf0ed863b6",
@@ -16321,7 +22711,16 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/maski-dlya-motokrossa/492043/"
+      }
     },
     {
       "id": "shop-d6cd0db034b9aaf6",
@@ -16353,7 +22752,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Аэродинамическая форма Жесткая конструкция оболочки Регулируемые плечевые ремни",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/aksessuary/sumki-i-ryukzaki/491769/"
+      }
     },
     {
       "id": "shop-cf828b0b043f39d6",
@@ -16383,7 +22792,65 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Превышает сертификацию EN 13594: 2015 KP1 Силиконовая ладонь и пальчики для идеального сцепления и контроль Супергибкая конструкция из эластичной ткани",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/perchatki-dlya-motokrossa/493904/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "FR",
+            "Длина кисти, см",
+            "Ширина ладони, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "8",
+              "18",
+              "8"
+            ],
+            [
+              "M",
+              "9",
+              "19",
+              "9"
+            ],
+            [
+              "L",
+              "10",
+              "20",
+              "10"
+            ],
+            [
+              "XL",
+              "11",
+              "21",
+              "11"
+            ],
+            [
+              "2XL",
+              "12",
+              "22",
+              "12"
+            ],
+            [
+              "3XL",
+              "13",
+              "23",
+              "13"
+            ]
+          ],
+          "sourceUrl": "https://www.shotracegear.com/sites/shotracegear.com/files/2025-09/SHOT_catalogue%20MX26_WEB%20RVB_compressed_0.pdf#page=142",
+          "note": "Сетка взрослых мотоперчаток Shot Race Gear."
+        }
+      }
     },
     {
       "id": "shop-6198c5031ca5c59e",
@@ -16415,7 +22882,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Регулируемый разнос крепежных болтов от 38 до 70 мм, подходит на подавляющее большинство современных скутеров или мотоциклов Нержавеющий крепеж Может быть установлен на бачок…",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/aksessuary/derzhateli-dlya-telefona/505135/"
+      }
     },
     {
       "id": "shop-3a4c5bbc199f5a02",
@@ -16446,7 +22923,55 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Кроссовый шлем LS2 MX470 Subverter – это новая инновационная модель внедорожного мотошлема из линейки 2018 года компании LS2 Внешняя ультра лёгкая защитная оболочка из…",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/motoshlemy/krossovye_1/485739/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ],
+            [
+              "3XL",
+              "65–66"
+            ]
+          ],
+          "sourceUrl": "https://ls2helmets.com/user-manual",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-0c2d6042cc271329",
@@ -16476,7 +23001,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Подкладка, обладающая превосходными эксплуатационными характеристиками, разработана таким образом, чтобы она была чрезвычайно воздухопроницаемой, антибактериальной, быстросохнущей и экологически чистой. ЗАЩИТА от УДАРОВ D3O ™, разработанная…",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/motoboty/motokrossovki/492389/"
+      }
     },
     {
       "id": "shop-3402fde453ffe29a",
@@ -16507,7 +23042,16 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/aksessuary/sumki-i-ryukzaki/479315/"
+      }
     },
     {
       "id": "shop-ca80bde3a020a59e",
@@ -16539,7 +23083,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Внешний слой – микрофибра с полиуретановым покрытием 50%, сетка 45%, лайкра 5%. Подкладка – сетка BK, 100% полиэстер. Подошва – резина, 100%",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/motoboty/motokrossovki/507794/"
+      }
     },
     {
       "id": "shop-f203819cf605b352",
@@ -16570,7 +23124,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Двойная, ударопрочная, изогнутая линза из поликарбоната с защитой от снега Высококачественное покрытие, защищающее от запотевания, царапин и УФ излучения Влагоотводящая подкладка",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/maski-dlya-motokrossa/490986/"
+      }
     },
     {
       "id": "shop-4faf8e1dfff835cf",
@@ -16601,7 +23165,71 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "\"Morpho Quick Dry\". Гипоаллергенная, быстросохнущая, вентилируемая подкладка, полностью съемная и моющаяся Система \"Quick Release\" для быстрого снятия подушечек щек в экстренных случаях",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          },
+          {
+            "label": "Пол (для кого)",
+            "value": "Унисекс"
+          },
+          {
+            "label": "Сезонность",
+            "value": "Лето"
+          },
+          {
+            "label": "Материал",
+            "value": "термопластик"
+          },
+          {
+            "label": "Вес, кг",
+            "value": "1,0"
+          },
+          {
+            "label": "Обхват головы, см",
+            "value": "57-58"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/shlemy-dlya-motokrossa/493860/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "2XL",
+              "63–64"
+            ]
+          ],
+          "sourceUrl": "https://www.shotracegear.com/sites/shotracegear.com/files/2025-09/SHOT_catalogue%20MX26_WEB%20RVB_compressed_0.pdf#page=142",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-d1b73e37b4e64e4b",
@@ -16633,7 +23261,83 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Легкие брюки плотностью 650 г - Анатомический крой для оптимальной посадки - Легкий и прочный полиэстер плотностью 600 ден - Спандекс в области паха…",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/shtany-dlya-motokrossa/493898/",
+        "sizeChart": {
+          "columns": [
+            "US",
+            "IT",
+            "FR",
+            "Талия, см"
+          ],
+          "rows": [
+            [
+              "26",
+              "44",
+              "34",
+              "71–74"
+            ],
+            [
+              "28",
+              "46",
+              "36",
+              "75–79"
+            ],
+            [
+              "30",
+              "48",
+              "38",
+              "80–84"
+            ],
+            [
+              "32",
+              "50",
+              "40",
+              "85–89"
+            ],
+            [
+              "34",
+              "52",
+              "42",
+              "90–94"
+            ],
+            [
+              "36",
+              "54",
+              "44",
+              "95–99"
+            ],
+            [
+              "38",
+              "56",
+              "46",
+              "100–104"
+            ],
+            [
+              "40",
+              "58",
+              "48",
+              "105–109"
+            ],
+            [
+              "42",
+              "60",
+              "50",
+              "110–114"
+            ]
+          ],
+          "sourceUrl": "https://www.shotracegear.com/sites/shotracegear.com/files/2025-09/SHOT_catalogue%20MX26_WEB%20RVB_compressed_0.pdf#page=142",
+          "note": "Сетка взрослых мотобрюк Shot Race Gear."
+        }
+      }
     },
     {
       "id": "shop-2af01fb689f57737",
@@ -16664,7 +23368,42 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/zashchita-dlya-motokrossa/479399/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "2XL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-kneeguard",
+          "note": "Измерь обхват ноги стоя примерно в 13 см выше и ниже колена."
+        }
+      }
     },
     {
       "id": "shop-f22178e547172afd",
@@ -16695,7 +23434,42 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/zashchita-dlya-motokrossa/479384/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "2XL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-kneeguard",
+          "note": "Измерь обхват ноги стоя примерно в 13 см выше и ниже колена."
+        }
+      }
     },
     {
       "id": "shop-4fdde475dd8cb1af",
@@ -16726,7 +23500,54 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/dzhersi/494944/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват груди, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "80–88"
+            ],
+            [
+              "M",
+              "89–97"
+            ],
+            [
+              "L",
+              "98–106"
+            ],
+            [
+              "XL",
+              "107–115"
+            ],
+            [
+              "2XL",
+              "116–124"
+            ],
+            [
+              "3XL",
+              "125–133"
+            ],
+            [
+              "4XL",
+              "134–140"
+            ]
+          ],
+          "sourceUrl": "https://www.shotracegear.com/sites/shotracegear.com/files/2025-09/SHOT_catalogue%20MX26_WEB%20RVB_compressed_0.pdf#page=142",
+          "note": "Сетка взрослых мотоджерси Shot Race Gear."
+        }
+      }
     },
     {
       "id": "shop-53fa7fa5a0fd7777",
@@ -16758,7 +23579,65 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Превышает сертификацию EN 13594: 2015 KP1 Силиконовая ладонь и пальчики для идеального сцепления и контроль Супергибкая конструкция из эластичной ткани",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/perchatki-dlya-motokrossa/493900/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "FR",
+            "Длина кисти, см",
+            "Ширина ладони, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "8",
+              "18",
+              "8"
+            ],
+            [
+              "M",
+              "9",
+              "19",
+              "9"
+            ],
+            [
+              "L",
+              "10",
+              "20",
+              "10"
+            ],
+            [
+              "XL",
+              "11",
+              "21",
+              "11"
+            ],
+            [
+              "2XL",
+              "12",
+              "22",
+              "12"
+            ],
+            [
+              "3XL",
+              "13",
+              "23",
+              "13"
+            ]
+          ],
+          "sourceUrl": "https://www.shotracegear.com/sites/shotracegear.com/files/2025-09/SHOT_catalogue%20MX26_WEB%20RVB_compressed_0.pdf#page=142",
+          "note": "Сетка взрослых мотоперчаток Shot Race Gear."
+        }
+      }
     },
     {
       "id": "shop-87e2bd1092008c43",
@@ -16789,7 +23668,16 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/aksessuary/sumki-i-ryukzaki/479324/"
+      }
     },
     {
       "id": "shop-49f932fa7b7b09df",
@@ -16821,7 +23709,55 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Кроссовый шлем LS2 MX470 Subverter – это новая инновационная модель внедорожного мотошлема из линейки 2018 года компании LS2 Внешняя ультра лёгкая защитная оболочка из…",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/motoshlemy/krossovye_1/483569/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ],
+            [
+              "3XL",
+              "65–66"
+            ]
+          ],
+          "sourceUrl": "https://ls2helmets.com/user-manual",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-c881f7c087e126c2",
@@ -16852,7 +23788,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Сертификация EN13634 Анатомическая форма из высококачественной синтетической кожи, легкая и прочная Переднее и заднее усиление для лучшей свободы передвижения",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/botinki-dlya-motokrossa/493918/"
+      }
     },
     {
       "id": "shop-54449d00c94092c3",
@@ -16883,7 +23829,38 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/detskaya-ekipirovka-dlya-motokrossa/493999/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "47–48"
+            ],
+            [
+              "M",
+              "49–50"
+            ],
+            [
+              "L",
+              "51–52"
+            ]
+          ],
+          "sourceUrl": "https://ls2helmets.com/user-manual",
+          "note": "Детская сетка серии Fast Mini EVO. Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-9e754fae74553e45",
@@ -16915,7 +23892,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Сертификация EN1621-2 и EN14021 Анатомический крой, легкий и облегающий Из мягкой вентилируемой сетки для оптимального комфорта",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/zashchita-dlya-motokrossa/494408/"
+      }
     },
     {
       "id": "shop-2ad82656394f67bf",
@@ -16947,7 +23934,54 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/dzhersi/494941/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват груди, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "80–88"
+            ],
+            [
+              "M",
+              "89–97"
+            ],
+            [
+              "L",
+              "98–106"
+            ],
+            [
+              "XL",
+              "107–115"
+            ],
+            [
+              "2XL",
+              "116–124"
+            ],
+            [
+              "3XL",
+              "125–133"
+            ],
+            [
+              "4XL",
+              "134–140"
+            ]
+          ],
+          "sourceUrl": "https://www.shotracegear.com/sites/shotracegear.com/files/2025-09/SHOT_catalogue%20MX26_WEB%20RVB_compressed_0.pdf#page=142",
+          "note": "Сетка взрослых мотоджерси Shot Race Gear."
+        }
+      }
     },
     {
       "id": "shop-c808e1a1b82b0ef0",
@@ -16978,7 +24012,54 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/dzhersi/494942/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват груди, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "80–88"
+            ],
+            [
+              "M",
+              "89–97"
+            ],
+            [
+              "L",
+              "98–106"
+            ],
+            [
+              "XL",
+              "107–115"
+            ],
+            [
+              "2XL",
+              "116–124"
+            ],
+            [
+              "3XL",
+              "125–133"
+            ],
+            [
+              "4XL",
+              "134–140"
+            ]
+          ],
+          "sourceUrl": "https://www.shotracegear.com/sites/shotracegear.com/files/2025-09/SHOT_catalogue%20MX26_WEB%20RVB_compressed_0.pdf#page=142",
+          "note": "Сетка взрослых мотоджерси Shot Race Gear."
+        }
+      }
     },
     {
       "id": "shop-940964c10ae972f1",
@@ -17009,7 +24090,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защита руки, плечи, грудь, защита спины (защиту спины можно использовать отдельно от черепахи) Изготовлена из высококачественной ткани (на основе прочной крупной сетки) которая хорошо…",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/zashchita-dlya-motokrossa/485750/"
+      }
     },
     {
       "id": "shop-f58921e8cc08b371",
@@ -17040,7 +24131,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Рюкзак подойдет для дальних поездок, в одиночку или вдвоем. Водонепроницаемый нейлон и дождевик не дадут ему промокнуть, даже в сильный снегопад или ливень. Молнии…",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/aksessuary/sumki-i-ryukzaki/479310/"
+      }
     },
     {
       "id": "shop-13123a755621ee09",
@@ -17072,7 +24173,59 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Внешняя оболочка из эксклюзивного кинетического полимерного сплава (Kinetic Polymer Alloy). Этот суперпрочный сплав, обладающий исключительной легкостью и небольшой гибкостью для поглощения энергии удара, может…",
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/motoshlemy/enduro-motard/483558/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XXS",
+              "51–52"
+            ],
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ],
+            [
+              "3XL",
+              "65–66"
+            ]
+          ],
+          "sourceUrl": "https://ls2helmets.com/user-manual",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-aabc74e7968c6a4c",
@@ -17103,7 +24256,54 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "specifications": [
+          {
+            "label": "Детский",
+            "value": "Нет"
+          }
+        ],
+        "sourceUrl": "https://motostyles.ru/catalog/krossovaya-motoekipirovka_1/dzhersi/494943/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват груди, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "80–88"
+            ],
+            [
+              "M",
+              "89–97"
+            ],
+            [
+              "L",
+              "98–106"
+            ],
+            [
+              "XL",
+              "107–115"
+            ],
+            [
+              "2XL",
+              "116–124"
+            ],
+            [
+              "3XL",
+              "125–133"
+            ],
+            [
+              "4XL",
+              "134–140"
+            ]
+          ],
+          "sourceUrl": "https://www.shotracegear.com/sites/shotracegear.com/files/2025-09/SHOT_catalogue%20MX26_WEB%20RVB_compressed_0.pdf#page=142",
+          "note": "Сетка взрослых мотоджерси Shot Race Gear."
+        }
+      }
     },
     {
       "id": "shop-a73f112d8dd1dbbd",
@@ -17138,7 +24338,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "REXWEAR Чехол Эндуро BMW R 1200 GS серый",
+        "sourceUrl": "https://mr-moto.ru/catalog/aksessuary/chekhly_dlya_mototsikla/rexwear_chekhol_enduro_bmw_r_1200_gs_seryy_s_bokovymi_koframi/"
+      }
     },
     {
       "id": "shop-585dae5cba676be3",
@@ -17171,7 +24375,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Macna Backyard Pants - джерси для мотокросса и эндуро. Кроссовая майка разработана специально для езды по грунту. Рассчитаны на жаркую погоду и интенсивную нагрузку.…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motokross_i_enduro/dzhersi_macna_backyard_1_sero_cherno_salatovaya_l/"
+      }
     },
     {
       "id": "shop-8f9d76bdd3f39bd4",
@@ -17203,7 +24411,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "в интернет-магазине Мистер Мото.",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/vizory_i_detali_shlemov/acerbis_kozyrek_dlya_shlema_active_chernyy/"
+      }
     },
     {
       "id": "shop-1a377e33f9936620",
@@ -17235,7 +24447,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "ACERBIS Защита руля X-OPEN желтая",
+        "sourceUrl": "https://mr-moto.ru/catalog/aksessuary/zashchita/acerbis_zashchita_rulya_x_open_zheltaya/"
+      }
     },
     {
       "id": "shop-8408b2fc1af1fcde",
@@ -17267,7 +24483,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Японский производитель TOURMAX предлагает механические и электрические компоненты, а так же ремонтные комплекты на большинство узлов японских мотоциклов. Качество предлагаемых продуктов сопоставимо с оригинальными…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motozapchasti/podshipniki/tourmax_komplekt_rulevykh_podshipnikov_ssy125_25_48_13_5_30_48_12_5/"
+      }
     },
     {
       "id": "shop-d0c6062a57683776",
@@ -17299,7 +24519,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "в интернет-магазине Мистер Мото.",
+        "sourceUrl": "https://mr-moto.ru/catalog/aksessuary/nakleyki/nakleyka_na_bak_789101_prozrachnaya/"
+      }
     },
     {
       "id": "shop-f988b3e7dc139596",
@@ -17331,7 +24555,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Японский производитель TOURMAX предлагает механические и электрические компоненты, а так же ремонтные комплекты на большинство узлов японских мотоциклов. Качество предлагаемых продуктов сопоставимо с оригинальными…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motozapchasti/remkomplekty/tourmax_remkomplekt_master_tsilindra_msc_104/"
+      }
     },
     {
       "id": "shop-ed63baecd5a4fe0d",
@@ -17363,7 +24591,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Синтетическое моторное масло Ipone 4T Katana Off Road 10W60 разработано специально для эндуро и кроссовых мотоциклов, как прогулочных, так и гоночных. На бездорожье двигатель…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motokhimiya/maslo_chetyrekhtaktnoe/maslo_ipone_4t_off_road_katana_10w60_1l_sinteticheskoe_x15_1/"
+      }
     },
     {
       "id": "shop-328a7ee73bece3cc",
@@ -17398,7 +24630,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Michelin Enduro Medium 2 - внедорожные шины для тренировок и соревнований. Мотопокрышки рассчитаны на использование в эндуро на любом уровне. Их применяют как для…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motorezina/vnedorozhnaya_1/motoshina_michelin_120_90_18_enduro_medium_2_r_65r_tt/"
+      }
     },
     {
       "id": "shop-0a0d86972675b01b",
@@ -17430,7 +24666,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "в интернет-магазине Мистер Мото.",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/vizory_i_detali_shlemov/acerbis_komplekt_krepleniya_stekla_dlya_shlema_jet500/"
+      }
     },
     {
       "id": "shop-c08076bfc3191e68",
@@ -17463,7 +24703,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Macna Backyard Pants - штаны для мотокросса и эндуро. Кроссовые брюки разработаны специально для езды по грунту. Рассчитаны на жаркую и прохладную погоду. На…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motokross_i_enduro/motobryuki_macna_backyard_1_tkan_sero_cherno_salatovye_xxl/"
+      }
     },
     {
       "id": "shop-6d446fe984bd2129",
@@ -17496,7 +24740,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Итальянские очки премиум-класса Ariete 8K предназначены для эндуро и мотокросса. Это вершина многолетней работы итальянского бренда, самая технологичная и удобная маска в линейке. Трехслойный…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motokross_i_enduro/ochki_krossovye_ariete_8k_ari_2_5_khaki/"
+      }
     },
     {
       "id": "shop-655ea549d9681001",
@@ -17528,7 +24776,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Японский производитель TOURMAX предлагает механические и электрические компоненты, а так же ремонтные комплекты на большинство узлов японских мотоциклов. Качество предлагаемых продуктов сопоставимо с оригинальными…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motozapchasti/remkomplekty/tourmax_datchik_temperatury_wts_102/"
+      }
     },
     {
       "id": "shop-38a78c1999e7809a",
@@ -17560,7 +24812,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Передняя стальная звезда. Количество зубов - 17 50 лет назад, в 1969 году в Италии появилась маленькая мастерская, которая на данный момент выросла в…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motozapchasti/zvezdy/pbr_zvezda_perednyaya_580_17/"
+      }
     },
     {
       "id": "shop-a1f33cc9e0b1d6dd",
@@ -17592,7 +24848,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Воздушный фильтр Champion P206 CB250 92-02",
+        "sourceUrl": "https://mr-moto.ru/catalog/motozapchasti/filtry/champion_vozdushnyy_filtr_p206_cb250_92_02/"
+      }
     },
     {
       "id": "shop-27568dcc594308ca",
@@ -17624,7 +24884,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Японский производитель TOURMAX предлагает механические и электрические компоненты, а так же ремонтные комплекты на большинство узлов японских мотоциклов. Качество предлагаемых продуктов сопоставимо с оригинальными…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motozapchasti/remkomplekty/tourmax_remkomplekt_karbyuratora_cab_s14/"
+      }
     },
     {
       "id": "shop-3d506d35b7c8a068",
@@ -17657,7 +24921,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "ARIETE Ручка рез OFF-ROAD MX `74 black ARIETE компания существующая с 1947 года. Занимается различными аксессуарами для мотоциклов: очки для мотокросса, грипсы, грузики руля…",
+        "sourceUrl": "https://mr-moto.ru/catalog/aksessuary/gripsy/ariete_gripsy_rezinovye_off_road_mx_74_black/"
+      }
     },
     {
       "id": "shop-b550af54811ec200",
@@ -17690,7 +24958,57 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Эндуро перчатки начального уровня Five E3 EVO имеет сертификат CE для использования вне дорог, как того требуют правила, и имеет защиту суставов из мягкого…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motoperchatki/motoperchatki_krossovye_five_e3_evo_chernye_9_m/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват ладони, см",
+            "Длина кисти, см"
+          ],
+          "rows": [
+            [
+              "XS/07",
+              "19,7–20,4",
+              "17,8–18,3"
+            ],
+            [
+              "S/08",
+              "20,5–21,2",
+              "18,4–18,9"
+            ],
+            [
+              "M/09",
+              "21,3–22",
+              "19–19,5"
+            ],
+            [
+              "L/10",
+              "22,1–22,8",
+              "19,6–20,1"
+            ],
+            [
+              "XL/11",
+              "22,9–23,6",
+              "20,2–20,7"
+            ],
+            [
+              "2XL/12",
+              "23,7–24,4",
+              "20,8–21,3"
+            ],
+            [
+              "3XL/13",
+              "24,5–25,2",
+              "21,4–21,9"
+            ]
+          ],
+          "sourceUrl": "https://five-gloves.com/wp-content/themes/five/img/FIVE_SIZECHART_2023_V4B.pdf",
+          "note": "Обхват измеряется по костяшкам без большого пальца, длина — от среднего пальца до запястья."
+        }
+      }
     },
     {
       "id": "shop-a87df24591c76adc",
@@ -17723,7 +25041,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Macna Backyard Pants - штаны для мотокросса и эндуро. Кроссовые брюки разработаны специально для езды по грунту. Рассчитаны на жаркую и прохладную погоду. На…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motokross_i_enduro/motobryuki_macna_backyard_1_tkan_cherno_sero_sinie_xl/"
+      }
     },
     {
       "id": "shop-059b982cc93136d7",
@@ -17755,7 +25077,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "в интернет-магазине Мистер Мото.",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motokross_i_enduro/ariete_smennaya_linza_blue_creek_8k_no_pins/"
+      }
     },
     {
       "id": "shop-0b243c4ee88d65d7",
@@ -17788,7 +25114,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "В жилете используется запатентованная технология INUTEQ-Dry. Продукты с этой технологией на 100% сухие и охлаждают до температуры на 15 ° C ниже температуры окружающей…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motozhilety/zhilet_okhlazhdayushchiy_macna_evo_s_m/"
+      }
     },
     {
       "id": "shop-54824e3a6316964e",
@@ -17821,7 +25151,57 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Гоночные перчатки для мотокросса Five MXF4 обеспечивают свободу движений, плотный хват и вентиляцию. Это доступная модель без перегрузки наворотами. Перчатки сделаны из мягкой и…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motoperchatki/motoperchatki_krossovye_five_mxf4_mono_fluo_yellow_10_l/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват ладони, см",
+            "Длина кисти, см"
+          ],
+          "rows": [
+            [
+              "XS/07",
+              "19,7–20,4",
+              "17,8–18,3"
+            ],
+            [
+              "S/08",
+              "20,5–21,2",
+              "18,4–18,9"
+            ],
+            [
+              "M/09",
+              "21,3–22",
+              "19–19,5"
+            ],
+            [
+              "L/10",
+              "22,1–22,8",
+              "19,6–20,1"
+            ],
+            [
+              "XL/11",
+              "22,9–23,6",
+              "20,2–20,7"
+            ],
+            [
+              "2XL/12",
+              "23,7–24,4",
+              "20,8–21,3"
+            ],
+            [
+              "3XL/13",
+              "24,5–25,2",
+              "21,4–21,9"
+            ]
+          ],
+          "sourceUrl": "https://five-gloves.com/wp-content/themes/five/img/FIVE_SIZECHART_2023_V4B.pdf",
+          "note": "Обхват измеряется по костяшкам без большого пальца, длина — от среднего пальца до запястья."
+        }
+      }
     },
     {
       "id": "shop-04030f0dd3432c2f",
@@ -17855,7 +25235,87 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотообувь для эндуро и ATV Особенности мотообуви FORMA TERRA EVO DRY Крупнозернистая кожа Влагонепроницаемая подкладка DRYTEX Литые элементы пластиковой защиты Прорезиненная PU тепловая защита…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motoboty/krossovye_motoboty_forma_terra_evo_dry_brown_44/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "Внутренняя длина, мм"
+          ],
+          "rows": [
+            [
+              "38",
+              "4",
+              "255"
+            ],
+            [
+              "39",
+              "5",
+              "260"
+            ],
+            [
+              "40",
+              "6",
+              "265"
+            ],
+            [
+              "41",
+              "7",
+              "270"
+            ],
+            [
+              "42",
+              "8",
+              "280"
+            ],
+            [
+              "43",
+              "9",
+              "285"
+            ],
+            [
+              "44",
+              "10",
+              "290"
+            ],
+            [
+              "45",
+              "11",
+              "300"
+            ],
+            [
+              "46",
+              "12",
+              "305"
+            ],
+            [
+              "47",
+              "13",
+              "310"
+            ],
+            [
+              "48",
+              "14",
+              "315"
+            ],
+            [
+              "49",
+              "15",
+              "320"
+            ],
+            [
+              "50",
+              "16",
+              "325"
+            ]
+          ],
+          "sourceUrl": "https://em-moto.com/en/boots-forma-adventure-riding-terra-evo-brown.html",
+          "note": "Это внутренняя длина ботинка. Доступные размеры смотри в предложениях магазинов."
+        }
+      }
     },
     {
       "id": "shop-311dc6746fc0da3e",
@@ -17890,7 +25350,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Главная особенность внедорожной смазки цепи - она не должна быть липкой, чтобы на ней не оставались частицы абразивного грунта и не портили детали трансмиссии.…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motokhimiya/ukhod_za_mototsiklom/smazka_tsepi_ipone_x_trem_chain_off_road_750ml_x12_/"
+      }
     },
     {
       "id": "shop-03bab28c3e2bffa9",
@@ -17922,7 +25386,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "С 1936 года компания NGK занимается производством свечей зажигания. Позже были запущены исследования и производство датчиков и компонентов системы зажигания. На данный момент компания…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motozapchasti/svechi/ngk_svecha_lkar8a_9_12_14mm_/"
+      }
     },
     {
       "id": "shop-3452d1e59d7e9f20",
@@ -17954,7 +25422,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "ACERBIS Фара LED VISION HP желтая",
+        "sourceUrl": "https://mr-moto.ru/catalog/aksessuary/optika/acerbis_fara_led_vision_hp_zheltaya/"
+      }
     },
     {
       "id": "shop-b34346fff6b06d31",
@@ -17986,7 +25458,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Задний стандартный усиленный амортизатор с газово-масляной эмульсией, серии Topline. Оснащен плавной регулировкой жесткости пружины, расширенная дополнительными возможностями регулировки. Диаметр поршня 50 мм, а штока…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motozapchasti/amortizatory/yss_monoamortizator_zzr1100_93_02_mz506_345tr_02/"
+      }
     },
     {
       "id": "shop-88966c4bcb536a21",
@@ -18021,7 +25497,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "в интернет-магазине Мистер Мото.",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motokurtki_1/starks_motorubashka_room_biker_air_chernyy_xxl/"
+      }
     },
     {
       "id": "shop-bb245444f14744e8",
@@ -18053,7 +25533,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Тип аккумуляторной батареи: Maintenance Free Напряжение: 12 v Емкость: 4 Ah Габариты: 114 mm x 71 mm x 106 mm Масса: 2 kg",
+        "sourceUrl": "https://mr-moto.ru/catalog/motozapchasti/akkumulyatory/yuasa_akkumulyator_ytx5l_bs_s_elektrolitom/"
+      }
     },
     {
       "id": "shop-c43c412bec5033c7",
@@ -18088,7 +25572,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Черепаха MadBull Scale разрабатывалась для обеспечения максимальной комплексной защиты верхней части туловища (рук, спины, груди, плеч) при занятиях травмоопасными видами физической активности – дорожной…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motozashchita/cherepakha_madbull_protection_scale_s/"
+      }
     },
     {
       "id": "shop-37352c33be4d82a8",
@@ -18120,7 +25608,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Адаптер для передней подставки CRAZY IRON PROFI D24.5 Более 10 лет компания CRAZY IRON существует на Российском мотоциклетном рынке. Участие в выставках и прочих…",
+        "sourceUrl": "https://mr-moto.ru/catalog/aksessuary/instrument/adapter_dlya_peredney_podstavki_profi_d24_5/"
+      }
     },
     {
       "id": "shop-9aab52fe4f217661",
@@ -18153,7 +25645,87 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Ботинки FORMA BOULDER разработаны для триала, но также популярны в dual-sport для обычной езды. Минималистическая конструкция ботинок обеспечивает максимальную чувствительность и эффективность для лучших…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motoboty/krossovye_motoboty_forma_boulder_black_39/",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "Внутренняя длина, мм"
+          ],
+          "rows": [
+            [
+              "38",
+              "4",
+              "255"
+            ],
+            [
+              "39",
+              "5",
+              "260"
+            ],
+            [
+              "40",
+              "6",
+              "265"
+            ],
+            [
+              "41",
+              "7",
+              "270"
+            ],
+            [
+              "42",
+              "8",
+              "280"
+            ],
+            [
+              "43",
+              "9",
+              "285"
+            ],
+            [
+              "44",
+              "10",
+              "290"
+            ],
+            [
+              "45",
+              "11",
+              "300"
+            ],
+            [
+              "46",
+              "12",
+              "305"
+            ],
+            [
+              "47",
+              "13",
+              "310"
+            ],
+            [
+              "48",
+              "14",
+              "315"
+            ],
+            [
+              "49",
+              "15",
+              "320"
+            ],
+            [
+              "50",
+              "16",
+              "325"
+            ]
+          ],
+          "sourceUrl": "https://www.revzilla.com/motorcycle/forma-boulder-boots",
+          "note": "Это внутренняя длина ботинка. Доступные размеры смотри в предложениях магазинов."
+        }
+      }
     },
     {
       "id": "shop-5d3cd9bf6bf5da32",
@@ -18185,7 +25757,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "в интернет-магазине Мистер Мото.",
+        "sourceUrl": "https://mr-moto.ru/catalog/motoekipirovka/motozashchita/cherepakha_madbull_protection_rise_m/"
+      }
     },
     {
       "id": "shop-6b4b523621b021f8",
@@ -18217,7 +25793,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Тормозные колодки производителя NISSIN KOGYO CO. LTD. устанавливаются на большинство новых японских мотоциклов на заводах изготовителей мототехники. За более чем 60 лет тормозные колодки…",
+        "sourceUrl": "https://mr-moto.ru/catalog/motozapchasti/tormoznye_kolodki/tormoznye_kolodki_nissin_2p_289st/"
+      }
     },
     {
       "id": "shop-03c03f9b251aba70",
@@ -18249,7 +25829,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Простое крепление бокового комплекта сумок Прочная трубчатая стальная конструкция",
+        "sourceUrl": "https://mxbike.ru/product/krepejnaya-sistema-dlya-bokovyih-kofrov-husqvarna-701-endurosupermoto-17--id32890"
+      }
     },
     {
       "id": "shop-8e4829b89ef0017a",
@@ -18313,7 +25897,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Провод свечной KTM EXC 150-300 TPI/TBI 18- Husqvarna TE 150-300 TPI/TBI 18- GasGas EC 250/300 TPI/TBI 21- OEM 55639007100 / 55639007000 / A44039007100",
+        "sourceUrl": "https://mxbike.ru/product/provod-svechnoy-ktm-exc-150-300-tpitbi-18-husqvarna-te-150-300-tpitbi-18-gasgas-ec-250300-tpitbi-21--id9577"
+      }
     },
     {
       "id": "shop-cd35fab2c257446a",
@@ -18465,7 +26053,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Стропа буксировочная задняя KTM SX 16-18; EXC 17-19 Husqvarna TC/FC 16-18; TE/FE 17-19 OEM 79612917000 Специально разработан для экстремальных условий Ремешок изготовлен из высокопрочного…",
+        "sourceUrl": "https://mxbike.ru/product/stropa-buksirovochnaya-zadnyaya-ktm-sx-16-18-exc-17-19-husqvarna-tcfc-16-18-tefe-17-19-id9767"
+      }
     },
     {
       "id": "shop-b097cfbc7da18b10",
@@ -18534,7 +26126,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Хомут соединительной резинки глушителя и резонатора KTM 250SX, 250/300 EXC 17- Husqvarna TC250, TE250/300 17- GasGas EC250/300 21- MC250 22- OEM 55405058000",
+        "sourceUrl": "https://mxbike.ru/product/prujina-muftyi-glushitelya-ktm-250sx-250300-exc-17-husqvarna-tc250-te250300-17-gasgas-ec250300-21-mc250-22--id10462"
+      }
     },
     {
       "id": "shop-a90d3bc4b2cc4860",
@@ -18566,7 +26162,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Комплект пластика оранжевый KTM EXC / EXCF 125-250-250F-300-400-450-520-525 2003 SX / SXF 125-520-525 2001 =>2003 SX-SXF 250 2T-450 2001-2002",
+        "sourceUrl": "https://mxbike.ru/product/komplekt-plastika-oranjevyiy-ktm-sx-sxf125-520-525-01-03-sx-sxf250-2st-450-01-02-exc-excf-03--id19347"
+      }
     },
     {
       "id": "shop-88bb1396de72ebb1",
@@ -18601,7 +26201,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Звезда передняя 14 зубов KTM EXC250-300 18- EXC-F250-500 17- Husqvarna TE250-300 18- FE250-501 17- OEM 79233129014",
+        "sourceUrl": "https://mxbike.ru/product/zvezda-perednyaya-14-zubov-ktm-exc250-300-18-exc-f250-500-17-husqvarna-te250-300-18-fe250-501-17--id10056"
+      }
     },
     {
       "id": "shop-19443e91dfcd9f8a",
@@ -18636,7 +26240,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Подшипник хаба задней звезды (6006 DDU2CG23S6NM) KTM 690 07- 950/990 06-13 1190/1290 13- Husqvarna 701 Enduro / Supermoto 16- 901 Norden 22- 801 SVARTPILEN…",
+        "sourceUrl": "https://mxbike.ru/product/podshipnik-haba-zadney-zvezdyi-ktm-690-07-95099006-13-119012901390-13-husqvarna-701-endurosupermoto-16-901-norden-22--id30055"
+      }
     },
     {
       "id": "shop-539e73ed11ca922f",
@@ -18707,7 +26315,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "CRF450R 2002-2004",
+        "sourceUrl": "https://mxbike.ru/product/bokovinyi-radiatora-crf-r450-02-04-krasnyie-id1978"
+      }
     },
     {
       "id": "shop-7d7a5dabcaabf794",
@@ -18739,7 +26351,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Для мотоциклов: KTM SX 125-150 2013 =>2015 SX 250 2013 =>2016 SX-F 250-350-450 2013 =>2015 EXC/EXC-F 125-500 2014-2016",
+        "sourceUrl": "https://mxbike.ru/product/bokovina-vozdushnogo-filtra-levaya-sx125-13-15-sx250-13-16-sxf-13-15-exc-excf-14-15-belo-chernaya-id2092"
+      }
     },
     {
       "id": "shop-cb7f62d3687ad5b6",
@@ -18772,7 +26388,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Распредвал в сборе KTM 690 Duke 16-19 690 Enduro R 17-24 690 SMC R 17-24 Husqvarna 701 Enduro 17-24 701 SUPERMOTO 17-24 701 SVARTPILEN…",
+        "sourceUrl": "https://mxbike.ru/product/raspredval-v-sbore-ktm-690-dukeendurosmc-r-17-24-husqvarna-701-19-24-id45444"
+      }
     },
     {
       "id": "shop-f762f88bf4d14dcb",
@@ -18807,7 +26427,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Термостат (температура открытия 70 градусов) KTM EXC/EXC-F 04-21 Husqvarna TE/FE 14-21 Husaberg TE/FE 11-21 OEM 59435017000 / 54835017000 / 54835117000 / 59435117000",
+        "sourceUrl": "https://mxbike.ru/product/termostat-70gr-ktm-exc-id35481"
+      }
     },
     {
       "id": "shop-32d0e422b2b3a205",
@@ -18839,7 +26463,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Крышка воздушного фильтра левая черная KTM SX-SX-F 125-450 11-12 EXC-EXC-F 125-500 12-13",
+        "sourceUrl": "https://mxbike.ru/product/bokovina-vozdushnogo-filtra-levaya-chernaya-ktm-sx-sx-f-125-450-11-12-exc-exc-f-125-500-12-13--id19715"
+      }
     },
     {
       "id": "shop-2db42b7481180de2",
@@ -18871,7 +26499,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Фрезерованный с ЧПУ из высокопрочного алюминия Элегантная анодированная поверхность Визуальная изюминка",
+        "sourceUrl": "https://mxbike.ru/product/kryishka-bachka-mashinki-perednego-tormoza-anodirovannyiy-alyuminiy-ktm-690duke12-17-690-endurosmc16-10501090adv15--id33409"
+      }
     },
     {
       "id": "shop-9f89936d6bd3d5d8",
@@ -18941,7 +26573,21 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/26/35/263579.jpg",
         "https://pitbikeclub.ru/images/26/35/263581.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Линза повышенной прочности, тестированная по военным стандартам MIL-DTL-43511D. Оптически правильный объектив толщиной 2,7 мм. Постоянная функция защиты от запотевания, встроенная во внутренний полимер линзы.…",
+        "specifications": [
+          {
+            "label": "Возраст",
+            "value": "Взрослый"
+          },
+          {
+            "label": "Тип линзы",
+            "value": "Двойная"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/linza-leatt-enduro-jw-clear-lens-83-8020100200-7734.htm"
+      }
     },
     {
       "id": "shop-0522f74087f98199",
@@ -18976,7 +26622,29 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/23/97/239773.jpg",
         "https://pitbikeclub.ru/images/23/97/239775.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Звезда ведомая 46Т Посадка на фланец ступицы — D125мм Разболтовка — 6x153мм Цепь — 520 Количество зубьев — 46T подходит (совместима)*: Кроссовый мотоцикл KAYO…",
+        "specifications": [
+          {
+            "label": "Тип цепи",
+            "value": "520"
+          },
+          {
+            "label": "Количество зубьев",
+            "value": "46"
+          },
+          {
+            "label": "Ведомая или ведущая",
+            "value": "Ведомая(задняя)"
+          },
+          {
+            "label": "Звезды привода",
+            "value": "Звезда ведомая (задняя)"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/venec-zvezda-vedomaya-520-46-stal-zakalennye-zubya-kross-250-450-6h153h125-8725.htm"
+      }
     },
     {
       "id": "shop-f650d6ba471d70b9",
@@ -19010,7 +26678,25 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://pitbikeclub.ru/images/17/36/173601.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Спортивное моторное масло для мотоциклов. 100% синтетическое, технология ESTER Core® Применение Высокотехнологичное моторное масло разработанное в сотрудничестве с заводскими спортивными командами: «Factory Team». Специально…",
+        "specifications": [
+          {
+            "label": "Вязкость SAE",
+            "value": "5W40"
+          },
+          {
+            "label": "Тип основы масла",
+            "value": "Синтетическое"
+          },
+          {
+            "label": "Число тактов",
+            "value": "4-х тактный"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/motor-maslo-motul-300-v-4t-off-road-sae--5w40-4-l-5425.htm"
+      }
     },
     {
       "id": "shop-61835100fbda5bde",
@@ -19045,7 +26731,16 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/23/54/235408.jpg",
         "https://pitbikeclub.ru/images/23/54/235410.jpg"
-      ]
+      ],
+      "details": {
+        "specifications": [
+          {
+            "label": "Диаметр воздушного фильтра",
+            "value": "Скрытый (250-450сс)"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/karkas-filtruyuschego-elementa-kayo-k1-t2-mx-3587.htm"
+      }
     },
     {
       "id": "shop-bc7d03803c6b3b02",
@@ -19079,7 +26774,79 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://pitbikeclub.ru/images/22/97/229743.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Встречайте полностью новые мотоботы Leatt 4.5! Взяв многое от очень успешных 5.5 FlexLock, они всегда готовы к приключениям! Версия Enduro была разработана совместно с…",
+        "specifications": [
+          {
+            "label": "Возраст",
+            "value": "Взрослый"
+          },
+          {
+            "label": "Пол",
+            "value": "Мужской"
+          },
+          {
+            "label": "Размер мотобот",
+            "value": "43 EU"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/motoboty-leatt-45-enduro-boot-orange-9-2022-3022060152-6207.htm",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "UK",
+            "Длина стопы, см"
+          ],
+          "rows": [
+            [
+              "40,5",
+              "7",
+              "6",
+              "25,5"
+            ],
+            [
+              "42",
+              "8",
+              "7",
+              "26,5"
+            ],
+            [
+              "43",
+              "9",
+              "8",
+              "27,5"
+            ],
+            [
+              "44,5",
+              "10",
+              "9",
+              "29"
+            ],
+            [
+              "45,5",
+              "11",
+              "10",
+              "29,5"
+            ],
+            [
+              "47",
+              "12",
+              "11",
+              "30,5"
+            ],
+            [
+              "48",
+              "13",
+              "12",
+              "31,5"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-boots_adult",
+          "note": "По таблице Leatt для взрослых мотобот. Наличие размеров уточняй у продавца."
+        }
+      }
     },
     {
       "id": "shop-366e3bef810b704b",
@@ -19113,7 +26880,17 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://pitbikeclub.ru/images/60/81/60812.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Прокладка глушителя 25 x 32,5 x 5 мм используется на двигателях, которые устанавливаются на питбайки. Предназначена для обеспечения герметичного соединения трубы глушителя с двигателем.",
+        "specifications": [
+          {
+            "label": "Выхлопная система",
+            "value": "Крепления, прокладки, гайки"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/prokladka-glushitelya-kayo-crf--744.htm"
+      }
     },
     {
       "id": "shop-a07a8ee76eb2370d",
@@ -19148,7 +26925,37 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/11/23/112395.jpg",
         "https://pitbikeclub.ru/images/11/23/112397.jpg"
-      ]
+      ],
+      "details": {
+        "description": "на электрические питбайки BUTCH X1 и BUTCH X2",
+        "specifications": [
+          {
+            "label": "Тип рамы (пластика)",
+            "value": "BUTCH"
+          },
+          {
+            "label": "Часть пластика",
+            "value": "Прочее"
+          },
+          {
+            "label": "Butch GLOBAL category",
+            "value": "SpareParts (запчасти)"
+          },
+          {
+            "label": "Butch PARTS",
+            "value": "Plastic/seat (пластик сидение)"
+          },
+          {
+            "label": "Год выпуска",
+            "value": "2019"
+          },
+          {
+            "label": "Mod",
+            "value": "X1"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/derzhatel-kryshki-paneli-upravleniya-603.htm"
+      }
     },
     {
       "id": "shop-4c48ab6ad57e9c45",
@@ -19182,7 +26989,101 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://pitbikeclub.ru/images/25/75/257569.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Мотоштаны Leatt Moto 5.5 в версии Enduro. Они сделаны из влаго- и грязезащитного ткани с дополнительной пропиткой, снабжены вентиляционными каналами на молниях и готовы…",
+        "specifications": [
+          {
+            "label": "Возраст",
+            "value": "Взрослый"
+          },
+          {
+            "label": "Пол",
+            "value": "Мужской"
+          },
+          {
+            "label": "Размер мотоштанов",
+            "value": "52 RU / 36"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/motoshtany-leatt-moto-55-enduro-pant-black-36-2023-5023030654-3428.htm",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "US",
+            "EU",
+            "Талия, см",
+            "Внутренний шов, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "28",
+              "46",
+              "68–73",
+              "76–78"
+            ],
+            [
+              "S",
+              "30",
+              "48",
+              "73–78",
+              "78–79"
+            ],
+            [
+              "M",
+              "32",
+              "50",
+              "78–83",
+              "79–81"
+            ],
+            [
+              "L",
+              "34",
+              "52",
+              "83–88",
+              "81–83"
+            ],
+            [
+              "XL",
+              "36",
+              "54",
+              "88–93",
+              "83–85"
+            ],
+            [
+              "2XL",
+              "38",
+              "56",
+              "93–99",
+              "83–86"
+            ],
+            [
+              "3XL",
+              "40",
+              "58",
+              "99–104",
+              "84–86"
+            ],
+            [
+              "4XL",
+              "42",
+              "60",
+              "104–109",
+              "85–87"
+            ],
+            [
+              "5XL",
+              "44",
+              "62",
+              "109–115",
+              "86–87"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-jacket-jersey_pant-shorts_adult",
+          "note": "Взрослая сетка мотобрюк Leatt."
+        }
+      }
     },
     {
       "id": "shop-f30fd21cd3b06647",
@@ -19252,7 +27153,25 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/14/74/147446.jpg",
         "https://pitbikeclub.ru/images/14/74/147448.jpg"
-      ]
+      ],
+      "details": {
+        "description": "61-62см",
+        "specifications": [
+          {
+            "label": "Возраст",
+            "value": "Взрослый"
+          },
+          {
+            "label": "Тип шлема",
+            "value": "Кросс"
+          },
+          {
+            "label": "Размер шлема",
+            "value": "XL"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/shlem-krossovyi-ataki-jk801-rampage-krasnyi-seryi-matovyi--xl-4369.htm"
+      }
     },
     {
       "id": "shop-ecad7410975e754e",
@@ -19287,7 +27206,17 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/20/52/205292.jpg",
         "https://pitbikeclub.ru/images/20/52/205294.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Выхлопная система в сборе для KAYO CRF MINI LF110 Параметры: Внутренний диаметр трубы - 28 (мм) Кеплление к двигателю - стандартное для всех кабовских…",
+        "specifications": [
+          {
+            "label": "Выхлопная система",
+            "value": "Глушители"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/glushitel-kayo-crf-mini-a--55.htm"
+      }
     },
     {
       "id": "shop-3059bb7f8cf609ba",
@@ -19357,7 +27286,20 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/29/04/290446.jpg",
         "https://pitbikeclub.ru/images/29/04/290448.jpg"
-      ]
+      ],
+      "details": {
+        "specifications": [
+          {
+            "label": "Тип рамы (пластика)",
+            "value": "KAYO T6"
+          },
+          {
+            "label": "Часть пластика",
+            "value": "Крылья и морды"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/reshetki-zaschitnye-radiatora-para-kayo-t6-4857.htm"
+      }
     },
     {
       "id": "shop-729e3cdcdeba7d89",
@@ -19391,7 +27333,51 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://pitbikeclub.ru/images/64/62/64629.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Лёгкие наколенники для эндуро и участия в соревнованиях обеспечивающие серьёзный уровень защиты при демократичной цене. Жёсткие композитные накладки со вставками из особого пеноматериала с…",
+        "specifications": [
+          {
+            "label": "Возраст",
+            "value": "Взрослый"
+          },
+          {
+            "label": "Размер защиты",
+            "value": "S, M"
+          },
+          {
+            "label": "Тип защиты",
+            "value": "Наколенники"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/nakolenniki-leatt-enduro-knee-guard-black-sm--495.htm",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Над коленом, см",
+            "Под коленом, см"
+          ],
+          "rows": [
+            [
+              "S/M",
+              "33–41",
+              "25–33"
+            ],
+            [
+              "L/XL",
+              "41–53",
+              "33–44"
+            ],
+            [
+              "2XL",
+              "53–58",
+              "44–51"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-kneeguard",
+          "note": "Измерь обхват ноги стоя примерно в 13 см выше и ниже колена."
+        }
+      }
     },
     {
       "id": "shop-6911b4a50e36aa1e",
@@ -19425,7 +27411,91 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://pitbikeclub.ru/images/25/72/257293.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Мотоджерси Leatt 4.5 Enduro обладает расслабленной посадкой и защитой там, где это необходимо: на рукавах и груди, а спина из хорошо отводящей влагу сетки…",
+        "specifications": [
+          {
+            "label": "Возраст",
+            "value": "Взрослый"
+          },
+          {
+            "label": "Размер джерси",
+            "value": "54 RU / XXL"
+          },
+          {
+            "label": "Пол",
+            "value": "Мужской"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/motodzhersi-leatt-moto-45-enduro-jersey-blue-xxl-2023-5023031654-6093.htm",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват груди, см",
+            "Длина руки, см",
+            "Рост, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "91–96",
+              "62–63",
+              "162–168"
+            ],
+            [
+              "S",
+              "96–102",
+              "63–64",
+              "168–172"
+            ],
+            [
+              "M",
+              "102–106",
+              "64–65",
+              "172–178"
+            ],
+            [
+              "L",
+              "106–112",
+              "65–66",
+              "178–182"
+            ],
+            [
+              "XL",
+              "112–116",
+              "67–68",
+              "180–185"
+            ],
+            [
+              "2XL",
+              "116–122",
+              "68–69",
+              "182–188"
+            ],
+            [
+              "3XL",
+              "122–127",
+              "69–70",
+              "183–188"
+            ],
+            [
+              "4XL",
+              "127–132",
+              "70–71",
+              "183–190"
+            ],
+            [
+              "5XL",
+              "132–137",
+              "71–72",
+              "184–193"
+            ]
+          ],
+          "sourceUrl": "https://leatt.it/pages/size-guide-jacket-jersey_pant-shorts_adult",
+          "note": "Сетка взрослых мотоджерси Leatt. Обхват груди измеряется под мышками."
+        }
+      }
     },
     {
       "id": "shop-1fef111597c561bd",
@@ -19460,7 +27530,11 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/23/27/232708.jpg",
         "https://pitbikeclub.ru/images/23/27/232710.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Траверса в сборе подходит для установки на детские питбайки KAYO CRF MINI с перьями 27мм Параметры: Стойки руля (крепление) — рули диаметром 22 (мм).…",
+        "sourceUrl": "https://pitbikeclub.ru/goods/traversa-v-sbore-kayo-crf-mini-w150156-4703.htm"
+      }
     },
     {
       "id": "shop-3ce3eb7ba45abcf3",
@@ -19494,7 +27568,25 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://pitbikeclub.ru/images/12/45/124564.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Отличный дождевик от мирового производителя экипировки Fox, для защиты джерси от воды и грязи. Материал 100% ПВХ Герметичная застежка не даст воде просочиться внутрь…",
+        "specifications": [
+          {
+            "label": "Возраст",
+            "value": "Взрослый"
+          },
+          {
+            "label": "Размер дождевика",
+            "value": "M"
+          },
+          {
+            "label": "Части дождевика",
+            "value": "Куртка"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/dozhdevik-fox-fluid-mx-jacket-clear-m-10033-012-m-4655.htm"
+      }
     },
     {
       "id": "shop-00ceab76f5ecac6a",
@@ -19529,7 +27621,16 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/24/32/243280.jpg",
         "https://pitbikeclub.ru/images/24/32/243282.jpg"
-      ]
+      ],
+      "details": {
+        "specifications": [
+          {
+            "label": "Тип рамы (пластика)",
+            "value": "CRF50, CRF MINI-A"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/sidenie-kayo-crf-mini-a-3805.htm"
+      }
     },
     {
       "id": "shop-91d9993a40d9d2c7",
@@ -19563,7 +27664,21 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://pitbikeclub.ru/images/27/73/277380.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Кроссовые перчатки Phoenix изготовлены из эластичного синтетического материала и искусственной замши - комбинации материалов, отличающейся высокой прочностью, стойкостью к изменению формы и цвета, гипоаллергенными…",
+        "specifications": [
+          {
+            "label": "Возраст",
+            "value": "Взрослый"
+          },
+          {
+            "label": "Размер перчаток",
+            "value": "M"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/starks-perchatki-dlya-krossa-phoenix-v2-krasnyi-m-5638.htm"
+      }
     },
     {
       "id": "shop-3b7f30dca5860c93",
@@ -19597,7 +27712,17 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://pitbikeclub.ru/images/29/84/298441.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Подставка для кроссового мотоцикла R-TECH R15 обеспечивает стабильную поддержку мотоцикла для хранения или во время проведения различных регулировок и обслуживания. Площадка оснащена резиновой накладкой…",
+        "specifications": [
+          {
+            "label": "Тип аксессуара",
+            "value": "Подставки"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/podstavka-dlya-krossovogo-motocikla-plastikovaya-r-tech-r-do--kg-vysota--sm-krasnaya-707.htm"
+      }
     },
     {
       "id": "shop-65038f9e8ecec728",
@@ -19632,7 +27757,28 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/19/08/190820.jpg",
         "https://pitbikeclub.ru/images/19/08/190822.jpg"
-      ]
+      ],
+      "details": {
+        "specifications": [
+          {
+            "label": "Объем двигателя",
+            "value": "250 см3"
+          },
+          {
+            "label": "Части ГБЦ/ГРМ",
+            "value": "Звезды распредвала/ГРМ"
+          },
+          {
+            "label": "Тип двигателя",
+            "value": "Вертикальный"
+          },
+          {
+            "label": "Марка двигателя",
+            "value": "ZS170MM-2 (CB250)"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/zvezdochka-privoda-raspredvala-kayo-dvig-zs-cb-vodohl--cn-79.htm"
+      }
     },
     {
       "id": "shop-0467254ceb9c3525",
@@ -19667,7 +27813,28 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/19/68/196842.jpg",
         "https://pitbikeclub.ru/images/19/68/196844.jpg"
-      ]
+      ],
+      "details": {
+        "specifications": [
+          {
+            "label": "Объем двигателя",
+            "value": "250 см3"
+          },
+          {
+            "label": "Части ГБЦ/ГРМ",
+            "value": "Клапаны"
+          },
+          {
+            "label": "Тип двигателя",
+            "value": "Вертикальный"
+          },
+          {
+            "label": "Марка двигателя",
+            "value": "ZS177MM (NC250)"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/klapan-vypusknoy-kayo-dvig-zs-nc-vodohl-p-cn-504.htm"
+      }
     },
     {
       "id": "shop-2e4862337f6c05db",
@@ -19701,7 +27868,21 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://pitbikeclub.ru/images/20/60/206052.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Accuri 2 вернулись, чтобы опять стать эталоном среди очков премиум класса, как было и с первой версией модели. Они обеспечивают максимальную защиту, видимость и…",
+        "specifications": [
+          {
+            "label": "Возраст",
+            "value": "Взрослый"
+          },
+          {
+            "label": "Тип линзы",
+            "value": "Двойная"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/ochki-100-accuri-2-enduro-goggle-black---clear-dual-lens-50221-501-01-6151.htm"
+      }
     },
     {
       "id": "shop-65d5fc4d5ad6b364",
@@ -19771,7 +27952,11 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/70/66/70666.jpg",
         "https://pitbikeclub.ru/images/70/66/70668.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Теплообменная плата выполняет ту же функцию, что и обычный широкий радиатор, но ее теплоотдача немного меньше. Из плюсов выделим небольшой форм-фактор, что отлично подойдет…",
+        "sourceUrl": "https://pitbikeclub.ru/goods/radiator-maslyanogo-ohlazhdeniya-kayo-crf-l-361.htm"
+      }
     },
     {
       "id": "shop-a1bb8468e245dcb1",
@@ -19806,7 +27991,11 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/83/20/83200.jpg",
         "https://pitbikeclub.ru/images/83/20/83202.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Стандартная гайка штока для вилок, которые устанавливаются на большинство питбайков и мотоциклов. Параметры: Диаметр резьбы — М22 Перед покупкой сверте размеры.",
+        "sourceUrl": "https://pitbikeclub.ru/goods/gayka-shtoka-traversy-kayo-crf--9.htm"
+      }
     },
     {
       "id": "shop-1a8185bdc6c2dd55",
@@ -19876,7 +28065,20 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/80/91/80910.jpg",
         "https://pitbikeclub.ru/images/80/91/80912.jpg"
-      ]
+      ],
+      "details": {
+        "specifications": [
+          {
+            "label": "Размер колес",
+            "value": "18"
+          },
+          {
+            "label": "Тип колес",
+            "value": "Кросс"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/koleso-18-zadnee-v-sbore-disk-stalnoi--pokryshka-kross--torm-disk--zvezdochka-kayo-9295.htm"
+      }
     },
     {
       "id": "shop-bcb91f444b680fe7",
@@ -19945,7 +28147,29 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://pitbikeclub.ru/images/81/99/81990.jpg"
-      ]
+      ],
+      "details": {
+        "description": "FLY RACING REVEL MX сертифицированна согласно требованиям стандартов безопасного использования CE. Использованные инженерами американской компании инновационные материалы и технологии позволили добиться нового уровня комфорта…",
+        "specifications": [
+          {
+            "label": "Возраст",
+            "value": "Взрослый"
+          },
+          {
+            "label": "Пол",
+            "value": "Мужской"
+          },
+          {
+            "label": "Размер защиты",
+            "value": "OS"
+          },
+          {
+            "label": "Тип защиты",
+            "value": "Защита тела"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/zaschita-tela-fly-racing-revel-mx-chernaya-6049.htm"
+      }
     },
     {
       "id": "shop-29206016f72586b2",
@@ -19980,7 +28204,11 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/61/06/61065.jpg",
         "https://pitbikeclub.ru/images/61/06/61067.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Смазка, специально разработаная для эксплуатации мототехники во внедорожных условиях. Подходит для кроссовых мотоциклов, эндуро и ATV. Обладает высокой проникающей способностью, эффективно снижает потери на…",
+        "sourceUrl": "https://pitbikeclub.ru/goods/smazka-cepi-ipone-x-trem-chain-off-road---l--231.htm"
+      }
     },
     {
       "id": "shop-c8d446e4d7683ea4",
@@ -20050,7 +28278,21 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/81/58/81589.jpg",
         "https://pitbikeclub.ru/images/81/59/81591.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Диск в сборе 18\" задний который используется на некоторых моделях китайской техники под колесную ось Ø15мм. Ступица имеет сальники, что препятствует попаданию грязи и…",
+        "specifications": [
+          {
+            "label": "Размер колес",
+            "value": "18"
+          },
+          {
+            "label": "Тип колес",
+            "value": "Кросс"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/obod-kross--kayo-t-s--goda-296.htm"
+      }
     },
     {
       "id": "shop-fdbd3c6e26552747",
@@ -20085,7 +28327,16 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/92/76/92762.jpg",
         "https://pitbikeclub.ru/images/92/76/92764.jpg"
-      ]
+      ],
+      "details": {
+        "specifications": [
+          {
+            "label": "Тип аксессуара",
+            "value": "Чехлы,брызговики"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/bryzgovik-zadnii-plastikovyi-kayo-crf-s-2014-goda-modeli-bez-akb-2293.htm"
+      }
     },
     {
       "id": "shop-653cac19223645ba",
@@ -20120,7 +28371,17 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/23/56/235674.jpg",
         "https://pitbikeclub.ru/images/23/56/235676.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Применяемость: Honda CRF250 R-E,F,G,H 14-17 CRF450 R-D,E,F,G 13-16 Фактически это фильтры американской компании FunnelWeb Filter ProLine по более доступной цене. Особенности: За счёт уникальной…",
+        "specifications": [
+          {
+            "label": "Диаметр воздушного фильтра",
+            "value": "Скрытый (250-450сс)"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/filtr-vozdushnyi-nibbi-proline-honda-crf-250r-14-17-crf450r-13-16-hff1025-2011.htm"
+      }
     },
     {
       "id": "shop-fa317a26501f88fe",
@@ -20155,7 +28416,16 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/11/36/113677.jpg",
         "https://pitbikeclub.ru/images/11/36/113679.jpg"
-      ]
+      ],
+      "details": {
+        "specifications": [
+          {
+            "label": "Расположение",
+            "value": "Передние"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/kolodki-tormoznye-perednie-kayo-t2-t4-t6-kross-765.htm"
+      }
     },
     {
       "id": "shop-33deaf80bf8f1eba",
@@ -20190,7 +28460,29 @@ window.ENDURO_SHOP_CATALOG = {
       "excludedImages": [
         "https://pitbikeclub.ru/images/19/04/190477.jpg",
         "https://pitbikeclub.ru/images/19/04/190479.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Вал кикстартера в сборе для двигателя ZS177MM (NC250)",
+        "specifications": [
+          {
+            "label": "Объем двигателя",
+            "value": "250 см3, 300 см3"
+          },
+          {
+            "label": "Тип двигателя",
+            "value": "Вертикальный"
+          },
+          {
+            "label": "Части кикстартера",
+            "value": "Валы кикстартера"
+          },
+          {
+            "label": "Марка двигателя",
+            "value": "ZS177MM (NC250)"
+          }
+        ],
+        "sourceUrl": "https://pitbikeclub.ru/goods/val-kikstartera-v-sbore-kayo-dvig-zs-nc-vodohl-p-cn-329.htm"
+      }
     },
     {
       "id": "shop-79cd01393d8141ba",
@@ -20225,7 +28517,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Траверса в сборе для эндуро мотоцикла KAYO T1 — это готовый к установке узел рулевой траверсы для мотоцикла KAYO T1. Включает верхнюю и нижнюю…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/traversy/traversa-v-sbore-dlya-enduro-mototskiala-kayo-t1"
+      }
     },
     {
       "id": "shop-276bd6e26a3dffbb",
@@ -20257,7 +28553,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Тормозной диск передний KAYO KLX, CRF (W130005) — это передний тормозной диск для квадроциклов KAYO KLX и CRF. Изготовлен из высококачественной стали, обеспечивающей надежное…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/diski-tormoznye/tormoznoy-disk-peredniy-kayo-klx-crf-w130005"
+      }
     },
     {
       "id": "shop-a7a29d337d58bf0e",
@@ -20289,7 +28589,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "это легкий и мощный литий-железо-фосфатный аккумулятор. Напряжение 12.8В, энергия 25.6 Вт·ч, пусковой ток 200А. Размеры 113x70x85 мм. Обеспечивает надежный запуск и долгий срок службы.…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/akb/akkumulyator-lp5-litiy-zhelezo-fosfatnyy-liyon-12-8v-25-6wh-200a-lifepo4-113x70x85"
+      }
     },
     {
       "id": "shop-b109c602c173cd79",
@@ -20321,7 +28625,71 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Кроссовый шлем с карбоновой оболочкой и системой аварийного снятия щёчных подушек. В комплекте сумка и удлинитель козырька.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0026832"
+          },
+          {
+            "label": "Оболочка",
+            "value": "Углепластик"
+          },
+          {
+            "label": "Сертификация",
+            "value": "ECE 22.06"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Двойные D-кольца"
+          },
+          {
+            "label": "Вентиляция",
+            "value": "4 впускных и 6 выпускных отверстий"
+          },
+          {
+            "label": "Масса",
+            "value": "1 150 ± 50 г"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/motorsport/helmets/offroad/0026832",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ]
+          ],
+          "sourceUrl": "https://marketing.acerbis.it/products/pdf/12812#page=4",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-47985f804ae51063",
@@ -20364,7 +28732,29 @@ window.ENDURO_SHOP_CATALOG = {
         "https://simferopol.pitland.ru/upload/iblock/257/ynhvrvklr6ksn36wsmat4492oqxd3xtr.jpg",
         "https://simferopol.pitland.ru/upload/iblock/567/8e3fasxx22ns1r8aqvrttajfrtq7w61a.jpg",
         "https://simferopol.pitland.ru/upload/iblock/12a/6h51r22f1p4bifb76ti8l8me3pbd997u.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Рюкзак с питьевой системой и дышащей спинкой. Плечевые ремни и пояс регулируются.",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0017046"
+          },
+          {
+            "label": "Общий объём",
+            "value": "10 л"
+          },
+          {
+            "label": "Объём гидратора",
+            "value": "2 л"
+          },
+          {
+            "label": "Фиксация пояса",
+            "value": "Быстросъёмная пряжка"
+          }
+        ],
+        "sourceUrl": "https://acerbisrussia.com/h20-drink-backpack"
+      }
     },
     {
       "id": "shop-636b2e0e36cf5406",
@@ -20399,7 +28789,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Фара для мотоцикла BSE Z-серия тип CRF (галогеновая) белая — это белая галогеновая фара для мотоциклов BSE Z-серии типа CRF. Обеспечивает надежное освещение дороги.…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/fary-lampy-fonari/fara-dlya-mototsikla-bse-z-seriya-tip-crf-halogen-belaya"
+      }
     },
     {
       "id": "shop-9d55738c8203b241",
@@ -20434,7 +28828,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Рычаг переключения передач OTOM ZS 177 NC CNC для Avantis Enduro 250Pro / Kayo K6 / GR7 250 4t Pro синий — это синий…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/lapki-kpp/rychag-pereklyucheniya-peredach-otom-zs-177-nc-cnc-avantis-enduro-250pro-kayo-k6-gr7-250-4t-pro-siniy"
+      }
     },
     {
       "id": "shop-a29e4ac7c631646d",
@@ -20468,7 +28866,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защита ведущей звезды для эндуро ZS NC250/300S OTOM красная — это алюминиевая крышка красного цвета, защищающая переднюю звезду и цепь от повреждений. Изготовлена из…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/zaschity-kartera-i-radiatora/zaschita-veduschey-zvezdy-dlya-enduro-alyum-zs-nc250-300s-otom-krasnaya"
+      }
     },
     {
       "id": "shop-1bc9c90f2969ce95",
@@ -20503,7 +28905,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "это комплект синих защит для перьев передней вилки диаметром 48 мм. Подходит для вилок HTW, WP и MNT. Изготовлены из ударопрочного пластика, обеспечивающего надежную…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/zaschita-periev/zaschita-periev-dlya-enduro-mototsikla-pod-48-vilku-htw-wp-mnt-sinie-rama-k8"
+      }
     },
     {
       "id": "shop-a2354329105384ba",
@@ -20538,7 +28944,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Артикул LC0321-S Бренд STARKS Цвет Серый Размер S",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/futbolki-dzhersi/dzhersi-enduro-pro-2-0-forest-seryy-haki-1-s"
+      }
     },
     {
       "id": "shop-0b6e584412c8cf0d",
@@ -20570,7 +28980,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Синтетическое масло для четырёхтактных двигателей внедорожных мотоциклов с жидкостным или воздушным охлаждением.",
+        "specifications": [
+          {
+            "label": "Код производителя",
+            "value": "Ln7723"
+          },
+          {
+            "label": "Вязкость SAE",
+            "value": "10W-40"
+          },
+          {
+            "label": "Объём",
+            "value": "1 л"
+          },
+          {
+            "label": "Базовое масло",
+            "value": "Синтетическое"
+          }
+        ],
+        "sourceUrl": "https://lavr.ru/production/motoproduktsiya/motornye-masla/motornoe-maslo-gt-off-road-4t_Ln7723/"
+      }
     },
     {
       "id": "shop-ccc6c566846d84de",
@@ -20602,7 +29034,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "это CDI-коммутатор для двигателя NB300 от OTOM. Управляет системой зажигания, обеспечивая правильный угол опережения. Изготовлен из высококачественных компонентов. Подходит для двигателей NB300. Устанавливается на…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/kommutatory-cdi/kommutator-dlya-enduro-mototsikla-cdi-nb300-otom"
+      }
     },
     {
       "id": "shop-9336195e92acbe12",
@@ -20635,7 +29071,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "это оригинальная гайка для крепления переднего колеса. Подходит для питбайков Ataki Prime и Kayo Crf. Изготовлена из высокопрочной стали, обеспечивающей надежное крепление. Имеет антикоррозионное…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/spitsy-buksatory-osi-vtulki/gayka-perednego-kolesa-dlya-pitbayka-ataki-prime-kayo-crf"
+      }
     },
     {
       "id": "shop-514e972e1bd14403",
@@ -20669,7 +29109,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Колодки для мотоцикла задние (тип FA 346) HONDA CRF / BSE M2/4/8 медные — это медные задние тормозные колодки типа FA346 для мотоциклов Honda…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/kolodki/kolodki-dlya-mototsikla-zadnie-tip-fa-346-honda-crf-bse-m2-4-8-mednye"
+      }
     },
     {
       "id": "shop-fa5e87c923023187",
@@ -20704,7 +29148,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Артикул LC0296-XXL-B/W Бренд STARKS Цвет Черный Цвет Белый Размер XXL",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/starks/perchatki-dlya-krossa-phoenix-air-arrow-chernyy-belyy-xxl"
+      }
     },
     {
       "id": "shop-471275ad71261795",
@@ -20738,7 +29186,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Прокладка крышки зажигания для KTM 250 EXC (2017-2022), 300 EXC (2017-2022) — это оригинальная прокладка для крышки генератора (зажигания). Изготовлена из высококачественного материала, обеспечивающего…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/zapchasti-brzx7/prokladka-kryshki-zazhiganiya-ktm-250-exc-2017-2022-300-exc-2017-2022"
+      }
     },
     {
       "id": "shop-4a24fe08ccee0d12",
@@ -20771,7 +29223,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Цепь ГРМ для двигателей LF120, YX125, 140, 150(CRF) OEM — это оригинальная цепь ГРМ для питбайковых двигателей. Обеспечивает надежную синхронизацию распределительного и коленчатого валов.…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/zvezdy-tsepi-natyazhiteli/tsep-grm-dvig-lf120-yx125-140-150-crf-oem"
+      }
     },
     {
       "id": "shop-9b8da164fd749438",
@@ -20803,7 +29259,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Свеча зажигания NGK BR7HS — это оригинальная свеча NGK BR7HS для мотоциклов и скутеров. Обеспечивает надежное искрообразование и стабильную работу двигателя. Изготовлена из высококачественных…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/svechi-zazhiganiya/svecha-ngk-br7hs"
+      }
     },
     {
       "id": "shop-9d9a0c788ed6de80",
@@ -20838,7 +29298,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Артикул PB-2212-4RS Бренд LEATT Цвет Красный Цвет Прозрачный Размер OS",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/ochki/ochki-leatt-velocity-6-5-enduro-jw-red-clear-68"
+      }
     },
     {
       "id": "shop-1f4ceeebba6a396b",
@@ -20873,7 +29337,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защита ведущей звезды для эндуро ZS NC250/300S зеленого цвета — это алюминиевая крышка, защищающая переднюю звезду от грязи и повреждений. Изготовлена из прочного алюминия…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/zaschity-kartera-i-radiatora/zaschita-veduschey-zvezdy-dlya-enduro-alyum-zs-nc250-300s-zelenyy"
+      }
     },
     {
       "id": "shop-cc1d20ee1c15a747",
@@ -20906,7 +29374,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Лёгкая защита для эндуро из дышащего эластичного нейлона. Боковая молния помогает надевать и снимать защиту.",
+        "specifications": [
+          {
+            "label": "Зоны защиты",
+            "value": "Грудь, спина, плечи и локти"
+          },
+          {
+            "label": "Уровень защиты",
+            "value": "1"
+          },
+          {
+            "label": "Основной материал",
+            "value": "Эластичный нейлон"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Боковая молния"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/news/motorsport/acerbis-off-road-body-armor-guide-how-to-choose-the-right-protection"
+      }
     },
     {
       "id": "shop-5e510a3efee60381",
@@ -20941,7 +29431,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Артикул LC0322-30 Бренд STARKS Цвет Серый Размер 30",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/shtany-bryuki/shtany-enduro-pro-2-0-forest-seryy-haki-30"
+      }
     },
     {
       "id": "shop-8d3d826d16a23de9",
@@ -20973,7 +29467,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Синтетическое масло для четырёхтактных двигателей внедорожных мотоциклов с жидкостным или воздушным охлаждением.",
+        "specifications": [
+          {
+            "label": "Код производителя",
+            "value": "Ln7724"
+          },
+          {
+            "label": "Вязкость SAE",
+            "value": "10W-40"
+          },
+          {
+            "label": "Объём",
+            "value": "4 л"
+          },
+          {
+            "label": "Допуск JASO",
+            "value": "MA2"
+          },
+          {
+            "label": "Базовое масло",
+            "value": "Синтетическое"
+          }
+        ],
+        "sourceUrl": "https://lavr.ru/production/motoproduktsiya/motornye-masla/motornoe-maslo-gt-off-road-4t_Ln7724/"
+      }
     },
     {
       "id": "shop-ee4463dc68cdf36c",
@@ -21005,7 +29525,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Диск тормозной передний для CRF 250 / KAYO K1 / BSE J1/J2 (220 мм) — это передний тормозной диск диаметром 220 мм, совместимый с…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/diski-tormoznye/disk-tormoznoy-peredniy-crf-250-kayo-k1-bse-j1-j2-220mm"
+      }
     },
     {
       "id": "shop-3ee396b0015b13b1",
@@ -21040,7 +29564,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "это усиленная подставка для кроссовых мотоциклов с демпфером. Выдерживает нагрузку до 160 кг. Регулируемая высота 30/44 см. Изготовлена из прочной стали. Обеспечивает надежную и…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/hranenie-i-perevozka/podstavka-pod-krossovyy-mototsikl-s-dempferom-usilennaya-do-160-kg-vysota-30-44-sm"
+      }
     },
     {
       "id": "shop-a472d75039af5267",
@@ -21073,7 +29601,101 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Артикул 11500400053430255262355040726275 Цвет Черный Цвет Красный Размер 38",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/shtany-bryuki/shtany-kross-enduro-o-neal-element-racewear-v-25-muzhskoy-ie-chernyy-krasnyy-38-54",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "Талия, см",
+            "Бёдра, см",
+            "Внутренний шов, см"
+          ],
+          "rows": [
+            [
+              "44",
+              "70–82",
+              "103",
+              "66"
+            ],
+            [
+              "46",
+              "75–87",
+              "105",
+              "67"
+            ],
+            [
+              "48",
+              "80–90",
+              "108",
+              "68"
+            ],
+            [
+              "50",
+              "86–93",
+              "111",
+              "69"
+            ],
+            [
+              "52",
+              "90–96",
+              "114",
+              "70"
+            ],
+            [
+              "54",
+              "95–100",
+              "117",
+              "71"
+            ],
+            [
+              "56",
+              "100–103",
+              "119",
+              "72"
+            ],
+            [
+              "58",
+              "103–106",
+              "123",
+              "73"
+            ],
+            [
+              "60",
+              "110–112",
+              "127",
+              "76"
+            ],
+            [
+              "62",
+              "114–116",
+              "130",
+              "78"
+            ],
+            [
+              "64",
+              "119–121",
+              "134",
+              "78"
+            ],
+            [
+              "66",
+              "124–126",
+              "140",
+              "80"
+            ],
+            [
+              "68",
+              "128–130",
+              "143",
+              "81"
+            ]
+          ],
+          "sourceUrl": "https://www.oneal.eu/de-ch/products/oneal-element-hose-racewear-8",
+          "note": "Взрослая сетка O’NEAL Element Racewear."
+        }
+      }
     },
     {
       "id": "shop-468cf1896648919f",
@@ -21105,7 +29727,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Артикул 1150040005025526235503356 Бренд 100% Цвет Прозрачный Размер Универсальный",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/komplektuyuschie-dlya-ochkov/linza-100-rc-ac-st-forecast-clear-51121-010-01"
+      }
     },
     {
       "id": "shop-a7fbaa3d82b32a05",
@@ -21138,7 +29764,29 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Лёгкая защита для эндуро из дышащего эластичного нейлона. Боковая молния помогает надевать и снимать защиту.",
+        "specifications": [
+          {
+            "label": "Зоны защиты",
+            "value": "Грудь, спина, плечи и локти"
+          },
+          {
+            "label": "Уровень защиты",
+            "value": "1"
+          },
+          {
+            "label": "Основной материал",
+            "value": "Эластичный нейлон"
+          },
+          {
+            "label": "Застёжка",
+            "value": "Боковая молния"
+          }
+        ],
+        "sourceUrl": "https://www.acerbis.com/eu/news/motorsport/acerbis-off-road-body-armor-guide-how-to-choose-the-right-protection"
+      }
     },
     {
       "id": "shop-e912422cc6e1ea03",
@@ -21170,7 +29818,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Пробка глушителя для питбайка и эндуро мотоцикла / 2T-4T (15-38 мм) красная — это красная силиконовая пробка для глушителя диаметром 15-38 мм. Используется для…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/hranenie-i-perevozka/probka-glushitelya-dlya-pitbayka-i-enduro-mototsikla-2t-4t-15-38mm-krasnaya"
+      }
     },
     {
       "id": "shop-2bbf9e93572c1b06",
@@ -21203,7 +29855,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "это комплект левого и правого радиаторов для мотоцикла Kews k23 с рамой K10 и двигателем NB300 от OTOM. Изготовлены из высококачественного алюминия, обеспечивающего эффективное…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/radiatory-i-shlangi/radiatory-komplekt-dlya-enduro-mototsikla-kews-k23-k10-frame-nb300-otom"
+      }
     },
     {
       "id": "shop-f40904ae8fb96ff6",
@@ -21238,7 +29894,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Артикул 1150040005321000011723430255262355040727128781112 Бренд Acerbis Цвет Оранжевый Цвет Серый Размер 42",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/motoboty-acerbis/motoboty-krossovye-acerbis-x-race-grey-yellow-r-42"
+      }
     },
     {
       "id": "shop-28b5509a95c4e3cd",
@@ -21270,7 +29930,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Смазка цепи LAVR Белая — это высококачественный аэрозольный состав для обслуживания приводных цепей мотоциклов, питбайков и квадроциклов. Смазка имеет уникальную белую консистенцию, которая создает…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/dlya-tsepi/lavr-smazka-tsepi-belaya-520-ml"
+      }
     },
     {
       "id": "shop-58990ff8c996b39a",
@@ -21302,7 +29966,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "это высококачественная камерная шина для эндуро и кроссовых мотоциклов. Размер 90/90-21. Модель Terra Force-MX от Митас. Индекс нагрузки 54M. Обеспечивает отличное сцепление на различных…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/pokryshki/pokryshka-mitas-90-90-21-terra-force-mx-54m-sm-tt"
+      }
     },
     {
       "id": "shop-528eeb3ecd8308fc",
@@ -21334,7 +30002,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "это комплект наклеек для декорирования маятника мотоцикла KAYO K1 250 MX. Изготовлены из качественной пленки, устойчивой к внешним воздействиям. Придают мотоциклу стильный и завершенный…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/nakleyki/nakleyki-na-mayatnik-dlya-enduro-mototsikla-kayo-k1-250-mx-para"
+      }
     },
     {
       "id": "shop-7107ae7262a03821",
@@ -21369,7 +30041,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защита рук HP03 22-28mm OTOM белые — это комплект армированных белых защит для рук, совместимых с рулями от 22 до 28 мм. Изготовлены из…",
+        "sourceUrl": "https://pitbikemarket.ru/catalog/zaschita-ruk/zaschita-ruk-enduro-mototsikla-pitbayka-hp03-22-28mm-armirovannye-para-otom-belye"
+      }
     },
     {
       "id": "shop-4d0bc820869578fe",
@@ -21402,7 +30078,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Совершенно новый шлем Troy Lee Designs SE5 протестирован и разработан с помощью спортсменов мирового класса. SE5 выводит безопасность и стиль на новый уровень благодаря…",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "58–59"
+            ],
+            [
+              "XL",
+              "60–61"
+            ],
+            [
+              "XXL",
+              "62–63"
+            ]
+          ],
+          "sourceUrl": "https://troyleedesigns.com/pages/se5-carbon-helmets",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_troy_lee_designs_se5_ece_carbon_optic_black_2025/"
+      }
     },
     {
       "id": "shop-86e48da6acf50943",
@@ -21437,7 +30151,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотошлем UFO Helmet Echus — современный кроссовый шлем премиального уровня, разработанный для мотокросса, эндуро, хард-эндуро и других внедорожных дисциплин. Модель создана в соответствии с…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_ufo_helmet_echus_red_blue_and_white/"
+      }
     },
     {
       "id": "shop-03b6cadcd5c7d534",
@@ -21470,7 +30188,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотоперчатки 100% Brisker Xtreme 100% Brisker Xtreme — самые тёплые перчатки в линейке Brisker от американского бренда 100%. Это утеплённая версия популярных Brisker для…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoperchatki/motoperchatki_100_brisker_extreme_glove_black_fluo_yellow/"
+      }
     },
     {
       "id": "shop-841312b94901ad8f",
@@ -21504,7 +30226,47 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "POD K8 – проверенная временем и отлично зарекомендовавшая себя профессиональная защита коленей. Такие звёзды мотокросса, как Эндрю Шорт, Трей Кэнард и Томми Сёрл уже…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motozashchita/motonakolenniki_i_komplektuyushchie/motonakolenniki/nakolenniki_pod_k8_2_0_carbon_silver/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Ширина колена, мм",
+            "Обхват колена, мм"
+          ],
+          "rows": [
+            [
+              "SM",
+              "102–108",
+              "320–340"
+            ],
+            [
+              "MD",
+              "108–114",
+              "340–360"
+            ],
+            [
+              "LG",
+              "114–120",
+              "360–380"
+            ],
+            [
+              "XL",
+              "120–127",
+              "380–402"
+            ],
+            [
+              "2X",
+              "127–134",
+              "402–420"
+            ]
+          ],
+          "sourceUrl": "https://podactive.com/sizing-guide/",
+          "note": "Измерь ширину по центру коленной чашечки и обхват непосредственно под ней, стоя на выпрямленной ноге."
+        }
+      }
     },
     {
       "id": "shop-ebe72d9f413b5c53",
@@ -21536,7 +30298,47 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Все перчатки Troy Lee Designs проходят разработку и тестирование, прежде чем попасть в руки спортсменов по всему миру. Перчатки TLD Air имеют компрессионную манжету…",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Длина перчатки, см",
+            "Ширина перчатки, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "20",
+              "9,2"
+            ],
+            [
+              "M",
+              "20,7",
+              "9,6"
+            ],
+            [
+              "L",
+              "21,4",
+              "10"
+            ],
+            [
+              "XL",
+              "22,1",
+              "10,4"
+            ],
+            [
+              "XXL",
+              "22,8",
+              "10,8"
+            ]
+          ],
+          "sourceUrl": "https://troyleedesigns.com/pages/fit-guide",
+          "note": "В таблице указаны размеры самой перчатки."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoperchatki/motoperchatki_troy_lee_designs_air_glove_bigfoot_red_navy/"
+      }
     },
     {
       "id": "shop-0b9597ef325f23da",
@@ -21569,7 +30371,47 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Все перчатки Troy Lee Designs проходят разработку и тестирование, прежде чем попасть в руки спортсменов по всему миру. Трехслойная ткань перчаток для мотокросса softshell…",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Длина перчатки, см",
+            "Ширина перчатки, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "20",
+              "9,6"
+            ],
+            [
+              "M",
+              "20,7",
+              "10"
+            ],
+            [
+              "L",
+              "21,4",
+              "10,4"
+            ],
+            [
+              "XL",
+              "22,1",
+              "10,8"
+            ],
+            [
+              "XXL",
+              "22,8",
+              "11,2"
+            ]
+          ],
+          "sourceUrl": "https://troyleedesigns.com/pages/fit-guide",
+          "note": "В таблице указаны размеры самой перчатки."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoperchatki/motoperchatki_troy_lee_designs_gambit_glove_solid_black/"
+      }
     },
     {
       "id": "shop-1fd960e8969b438b",
@@ -21604,7 +30446,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотошлем Troy Lee Designs SE5 ECE Carbon Overspray Black/Gold 2026: дерзкий стиль и бескомпромиссная защита Мотошлем Troy Lee Designs SE5 ECE Carbon Overspray Black/Gold…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_troy_lee_designs_se5_ece_carbon_overspray_black_gold_2026/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "58–59"
+            ],
+            [
+              "XL",
+              "60–61"
+            ],
+            [
+              "XXL",
+              "62–63"
+            ]
+          ],
+          "sourceUrl": "https://troyleedesigns.com/pages/se5-carbon-helmets",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-f2e1ac2c314397cb",
@@ -21638,7 +30518,58 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "ATR-3 разработан таким образом, чтобы обеспечить гонщикам беспрецедентную защиту и комфорт, благодаря усовершенствованной системе всенаправленной подвески (ODS), улучшенной вентиляции и меньшему весу. Эта усовершенствованная…",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы (см)",
+            "Размер щек",
+            "Вес шлема (гр)"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53-54",
+              "55",
+              "1280"
+            ],
+            [
+              "S",
+              "55-56",
+              "50",
+              "1260"
+            ],
+            [
+              "M",
+              "57-58",
+              "45",
+              "1340"
+            ],
+            [
+              "L",
+              "58-59",
+              "40",
+              "1340"
+            ],
+            [
+              "XL",
+              "60-61",
+              "40",
+              "1480"
+            ],
+            [
+              "XXL",
+              "62-63",
+              "35",
+              "1460"
+            ]
+          ],
+          "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_6d_atr_3_hex_gloss_neon_orange/"
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_6d_atr_3_hex_gloss_neon_orange/"
+      }
     },
     {
       "id": "shop-891123cf4ca4a854",
@@ -21673,7 +30604,82 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотоботы ALPINESTARS TECH 7 — профессиональная модель для мотокросса, эндуро и другой внедорожной езды, сочетающая надежную защиту, комфорт и точный контроль мотоцикла. Ботинки разработаны…",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "JPN"
+          ],
+          "rows": [
+            [
+              "38",
+              "5",
+              "24"
+            ],
+            [
+              "39",
+              "6",
+              "25"
+            ],
+            [
+              "40,5",
+              "7",
+              "25,5"
+            ],
+            [
+              "42",
+              "8",
+              "26,5"
+            ],
+            [
+              "43",
+              "9",
+              "27,5"
+            ],
+            [
+              "44,5",
+              "10",
+              "29"
+            ],
+            [
+              "45,5",
+              "11",
+              "29,5"
+            ],
+            [
+              "47",
+              "12",
+              "30,5"
+            ],
+            [
+              "48",
+              "13",
+              "31,5"
+            ],
+            [
+              "49,5",
+              "14",
+              "32,5"
+            ],
+            [
+              "51",
+              "15",
+              "33,5"
+            ],
+            [
+              "52",
+              "16",
+              "34,5"
+            ]
+          ],
+          "sourceUrl": "https://eu.alpinestars.com/pages/size-charts",
+          "note": "Раздел MX Boots. Размеры в наличии зависят от модели и магазина."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoboty_i_komplektuyushchie/motoboty/motoboty_alpinestars_tech_7_black_red_fluo/"
+      }
     },
     {
       "id": "shop-2377715d28671053",
@@ -21706,7 +30712,47 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Лучшие перчатки для катания в холодную погоду. Трехслойная ткань Softshell Ripstop перчаток Troy Lee Designs Swelter Plus утеплена Thinsulate®, чтобы руки оставались в тепле…",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Длина перчатки, см",
+            "Ширина перчатки, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "23,1",
+              "10,2"
+            ],
+            [
+              "M",
+              "23,8",
+              "10,6"
+            ],
+            [
+              "L",
+              "24,5",
+              "11"
+            ],
+            [
+              "XL",
+              "25,2",
+              "11,4"
+            ],
+            [
+              "XXL",
+              "25,9",
+              "11,8"
+            ]
+          ],
+          "sourceUrl": "https://troyleedesigns.com/pages/fit-guide",
+          "note": "В таблице указаны размеры самой перчатки."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoperchatki/motoperchatki_troy_lee_designs_swelter_plus_glove_mono_black/"
+      }
     },
     {
       "id": "shop-ec57ae5548695ec9",
@@ -21740,7 +30786,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Новый шлем Troy Lee Designs GP весом 1500* грамм имеет технологически усовершенствованную конструкцию корпуса из полиакрелита. Этот шлем оснащен 16 отверстиями для направления холодного…",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "54–55"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "58–59"
+            ],
+            [
+              "XL",
+              "60–61"
+            ],
+            [
+              "XXL",
+              "62–63"
+            ]
+          ],
+          "sourceUrl": "https://cdn.athena.eu/b36d01c7-b69e-4845-a4c2-5325ca9b2f02.pdf#page=1",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_troy_lee_designs_gp_helmet_mono_blue/"
+      }
     },
     {
       "id": "shop-a91b5c074db211ce",
@@ -21775,7 +30859,82 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотоботы ALPINESTARS TECH 10 Supervented — флагманская модель для мотокросса, созданная для райдеров, которым нужны максимальная защита, надежная фиксация ноги и высокий уровень комфорта.…",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "JPN"
+          ],
+          "rows": [
+            [
+              "38",
+              "5",
+              "24"
+            ],
+            [
+              "39",
+              "6",
+              "25"
+            ],
+            [
+              "40,5",
+              "7",
+              "25,5"
+            ],
+            [
+              "42",
+              "8",
+              "26,5"
+            ],
+            [
+              "43",
+              "9",
+              "27,5"
+            ],
+            [
+              "44,5",
+              "10",
+              "29"
+            ],
+            [
+              "45,5",
+              "11",
+              "29,5"
+            ],
+            [
+              "47",
+              "12",
+              "30,5"
+            ],
+            [
+              "48",
+              "13",
+              "31,5"
+            ],
+            [
+              "49,5",
+              "14",
+              "32,5"
+            ],
+            [
+              "51",
+              "15",
+              "33,5"
+            ],
+            [
+              "52",
+              "16",
+              "34,5"
+            ]
+          ],
+          "sourceUrl": "https://eu.alpinestars.com/pages/size-charts",
+          "note": "Раздел MX Boots. Размеры в наличии зависят от модели и магазина."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoboty_i_komplektuyushchie/motoboty/motoboty_alpinestars_tech_10_supervented_white/"
+      }
     },
     {
       "id": "shop-ac5ae904ff189990",
@@ -21810,7 +30969,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "EKS (X) BRAND Lucid Goggle — флагманские кроссовые очки нового поколения, созданные для мотокросса, эндуро и самых требовательных условий эксплуатации. Модель объединяет более 35…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoochki_i_linzy/ochki_dlya_motosporta/ochki_eks_x_brand_lucid_goggle_signature_edition_kyle_chisholm_red_mirror_lens/"
+      }
     },
     {
       "id": "shop-7374eabf5e63bf4d",
@@ -21843,7 +31006,42 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "POD K4 2.0 — технологичные наколенники для надежной защиты ноги. В линейке компании относятся к наиболее доступным по цене коленям типа брейсы. Жесткий полимерный…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motozashchita/motonakolenniki_i_komplektuyushchie/motonakolenniki/nakolenniki_pod_k4_2_0_graphite_black/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Ширина колена, мм",
+            "Обхват колена, мм"
+          ],
+          "rows": [
+            [
+              "XS/SM",
+              "94–108",
+              "295–340"
+            ],
+            [
+              "MD/LG",
+              "108–120",
+              "340–380"
+            ],
+            [
+              "XL/2X",
+              "120–134",
+              "380–420"
+            ],
+            [
+              "3X+",
+              "134–141",
+              "420–442"
+            ]
+          ],
+          "sourceUrl": "https://podactive.com/product/k4-impact-modified-knee-brace/",
+          "note": "Измерь ширину по центру коленной чашечки и обхват непосредственно под ней, стоя на выпрямленной ноге."
+        }
+      }
     },
     {
       "id": "shop-1478c9bd660fecc6",
@@ -21878,7 +31076,82 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотоботы ALPINESTARS TECH 7 Enduro — профессиональная модель для эндуро, созданная на базе легендарных TECH 7. Ботинки сочетают высокий уровень защиты, комфорт при длительной…",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "JPN"
+          ],
+          "rows": [
+            [
+              "38",
+              "5",
+              "24"
+            ],
+            [
+              "39",
+              "6",
+              "25"
+            ],
+            [
+              "40,5",
+              "7",
+              "25,5"
+            ],
+            [
+              "42",
+              "8",
+              "26,5"
+            ],
+            [
+              "43",
+              "9",
+              "27,5"
+            ],
+            [
+              "44,5",
+              "10",
+              "29"
+            ],
+            [
+              "45,5",
+              "11",
+              "29,5"
+            ],
+            [
+              "47",
+              "12",
+              "30,5"
+            ],
+            [
+              "48",
+              "13",
+              "31,5"
+            ],
+            [
+              "49,5",
+              "14",
+              "32,5"
+            ],
+            [
+              "51",
+              "15",
+              "33,5"
+            ],
+            [
+              "52",
+              "16",
+              "34,5"
+            ]
+          ],
+          "sourceUrl": "https://eu.alpinestars.com/pages/size-charts",
+          "note": "Раздел MX Boots. Размеры в наличии зависят от модели и магазина."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoboty_i_komplektuyushchie/motoboty/motoboty_alpinestars_tech_7_enduro_black_anthracite_white/"
+      }
     },
     {
       "id": "shop-a42c7401150a0e37",
@@ -21911,7 +31184,82 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотоботы Alpinestars/TLD Tech 7 MX Boot Мотоботы Tech 7 MX сочетают в себе инновационные материалы и технологии в совершенно новом дизайне. Боты, сертифицированные CE…",
+        "sizeChart": {
+          "columns": [
+            "EU",
+            "US",
+            "JPN"
+          ],
+          "rows": [
+            [
+              "38",
+              "5",
+              "24"
+            ],
+            [
+              "39",
+              "6",
+              "25"
+            ],
+            [
+              "40,5",
+              "7",
+              "25,5"
+            ],
+            [
+              "42",
+              "8",
+              "26,5"
+            ],
+            [
+              "43",
+              "9",
+              "27,5"
+            ],
+            [
+              "44,5",
+              "10",
+              "29"
+            ],
+            [
+              "45,5",
+              "11",
+              "29,5"
+            ],
+            [
+              "47",
+              "12",
+              "30,5"
+            ],
+            [
+              "48",
+              "13",
+              "31,5"
+            ],
+            [
+              "49,5",
+              "14",
+              "32,5"
+            ],
+            [
+              "51",
+              "15",
+              "33,5"
+            ],
+            [
+              "52",
+              "16",
+              "34,5"
+            ]
+          ],
+          "sourceUrl": "https://eu.alpinestars.com/pages/size-charts",
+          "note": "Раздел MX Boots. Размеры в наличии зависят от модели и магазина."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoboty_i_komplektuyushchie/motoboty/motoboty_alpinestars_tld_tech_7_mx_boot_black_rocket_red/"
+      }
     },
     {
       "id": "shop-6085849ac4769d25",
@@ -21945,7 +31293,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Шлем Troy Lee Designs Polyacrylite SE4 весом 1525* грамм (+-50 грамм в разных размерах) оснащен системой MIPS, защищающей от угловых ударов головы**. Он оснащен…",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "54–55"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "58–59"
+            ],
+            [
+              "XL",
+              "60–61"
+            ],
+            [
+              "XXL",
+              "62–63"
+            ]
+          ],
+          "sourceUrl": "https://cdn.athena.eu/b36d01c7-b69e-4845-a4c2-5325ca9b2f02.pdf#page=1",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_troy_lee_designs_se4_polyacrylite_helmet_w_mips_block_charcoal_navy/"
+      }
     },
     {
       "id": "shop-734dfab7a7bb9022",
@@ -21977,7 +31363,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Чехол сиденья Onegripper Ribbed универсальный с максимальным сцеплением Арт. OGSC02 Ribbed — самый цепкий универсальный чехол Onegripper для кросса и эндуро. Поверх резиновой фактуры…",
+        "sourceUrl": "https://ride100mx.ru/catalog/zapchasti/motosport/rama/sidenya_i_chekhly_na_sidenya/chekhly_na_sidene/chekhol_sideniya_universalnyy_onegripper_ribbed_light_grey_light_grey_neon_yellow/"
+      }
     },
     {
       "id": "shop-5431a7510d661c04",
@@ -22010,7 +31400,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотошлем Troy Lee Designs SE5 ECE Carbon Lined Up White 2026: элегантность, инновации и абсолютная защита Мотошлем Troy Lee Designs SE5 ECE Carbon Lined…",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "58–59"
+            ],
+            [
+              "XL",
+              "60–61"
+            ],
+            [
+              "XXL",
+              "62–63"
+            ]
+          ],
+          "sourceUrl": "https://troyleedesigns.com/pages/se5-carbon-helmets",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_troy_lee_designs_se5_ece_carbon_lined_up_white_2026/"
+      }
     },
     {
       "id": "shop-bc62532ac5b3fa85",
@@ -22043,7 +31471,47 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Наколенники POD K8 3.0 Carbon/Graphite POD K8 3.0 Carbon/Graphite — профессиональные брейсы для коленей, разработанные для мотокросса, эндуро, суперкросса и других экстремальных видов спорта.…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motozashchita/motonakolenniki_i_komplektuyushchie/motonakolenniki/nakolenniki_pod_k8_3_0_carbon_graphite/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Ширина колена, мм",
+            "Обхват колена, мм"
+          ],
+          "rows": [
+            [
+              "SM",
+              "102–108",
+              "320–340"
+            ],
+            [
+              "MD",
+              "108–114",
+              "340–360"
+            ],
+            [
+              "LG",
+              "114–120",
+              "360–380"
+            ],
+            [
+              "XL",
+              "120–127",
+              "380–402"
+            ],
+            [
+              "2X",
+              "127–134",
+              "402–420"
+            ]
+          ],
+          "sourceUrl": "https://podactive.com/product/k8-3-0-forged-carbon-knee-brace/",
+          "note": "Измерь ширину по центру коленной чашечки и обхват непосредственно под ней, стоя на выпрямленной ноге."
+        }
+      }
     },
     {
       "id": "shop-0e80b575171d1c22",
@@ -22075,7 +31543,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "PROGRIP Atzaki 3101 KID — подростковые кроссовые очки, разработанные специально для юных райдеров, занимающихся мотокроссом, эндуро, питбайком и другими внедорожными дисциплинами. Модель сочетает широкий…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoochki_i_linzy/ochki_dlya_motosporta/ochki_podrostkovye_progrip_atzaki_3101_fl_kid_blue_fluo_matt_dual_mirror_yellow_lens/"
+      }
     },
     {
       "id": "shop-cf78fe6b116a0c22",
@@ -22108,7 +31580,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "ABUS Detecto 7000 RS1 – это высокотехнологичный замок на тормозной диск, который сочетает в себе надёжную защиту, удобство использования и инновационные технологии. Благодаря прочной…",
+        "sourceUrl": "https://ride100mx.ru/catalog/zapchasti/motosport/podstavki_i_aksessuary_k_mototsiklu/prochee_2/motozamok_na_tormoznoy_disk_abus_detecto_7000_rs1_frame_bk/"
+      }
     },
     {
       "id": "shop-68ce5788c8c4822b",
@@ -22142,7 +31618,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "ATR-3 разработан таким образом, чтобы обеспечить гонщикам беспрецедентную защиту и комфорт, благодаря усовершенствованной системе всенаправленной подвески (ODS), улучшенной вентиляции и меньшему весу. Эта усовершенствованная…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_6d_atr_3_reflex_gloss_black_2026/"
+      }
     },
     {
       "id": "shop-95dc0e3e56c49b24",
@@ -22177,7 +31657,42 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Наколенники POD K4 3.0 для мотокросса и эндуро POD K4 3.0 — шарнирные наколенники, или брейсы, для мотокросса и эндуро. Они поддерживают коленный сустав…",
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motozashchita/motonakolenniki_i_komplektuyushchie/motonakolenniki/nakolenniki_pod_k4_3_0_stealth_grey/",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Ширина колена, мм",
+            "Обхват колена, мм"
+          ],
+          "rows": [
+            [
+              "XS/SM",
+              "94–108",
+              "295–340"
+            ],
+            [
+              "MD/LG",
+              "108–120",
+              "340–380"
+            ],
+            [
+              "XL/2X",
+              "120–134",
+              "380–420"
+            ],
+            [
+              "3X+",
+              "134–141",
+              "420–442"
+            ]
+          ],
+          "sourceUrl": "https://podactive.com/product/k4-3-0-knee-brace-impact-modified/",
+          "note": "Измерь ширину по центру коленной чашечки и обхват непосредственно под ней, стоя на выпрямленной ноге."
+        }
+      }
     },
     {
       "id": "shop-54d2bd5226fe78fa",
@@ -22210,7 +31725,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотошлем Troy Lee Designs GP PRO - легкий вес, но не защита! Полтора килограмма шлема Troy Lee Designs GP PRO включают в себя систему…",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "54–55"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "58–59"
+            ],
+            [
+              "XL",
+              "60–61"
+            ],
+            [
+              "XXL",
+              "62–63"
+            ]
+          ],
+          "sourceUrl": "https://de.troyleedesigns.eu/en/products/sp25-gp-pro-helmet-w-mips-mono-black",
+          "note": "Измерь обхват головы чуть выше бровей и ушей."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoshlemy_i_komplektuyushchie/motoshlemy/motoshlem_troy_lee_designs_gp_pro_fifty_50_white_red_2025/"
+      }
     },
     {
       "id": "shop-69c175a9acf39b42",
@@ -22242,7 +31795,47 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мотоперчатки Troy Lee Designs Air Overspray White / Violet: сочетание элегантности и надёжности для требовательных гонщиков В RIDE100MX — изысканная модель для райдеров, которые…",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Длина перчатки, см",
+            "Ширина перчатки, см"
+          ],
+          "rows": [
+            [
+              "S",
+              "20",
+              "9,2"
+            ],
+            [
+              "M",
+              "20,7",
+              "9,6"
+            ],
+            [
+              "L",
+              "21,4",
+              "10"
+            ],
+            [
+              "XL",
+              "22,1",
+              "10,4"
+            ],
+            [
+              "XXL",
+              "22,8",
+              "10,8"
+            ]
+          ],
+          "sourceUrl": "https://troyleedesigns.com/pages/fit-guide",
+          "note": "В таблице указаны размеры самой перчатки."
+        },
+        "sourceUrl": "https://ride100mx.ru/catalog/ekipirovka/motoekipirovka/motoperchatki/motoperchatki_troy_lee_designs_air_overspray_white_violet/"
+      }
     },
     {
       "id": "shop-e5a3ba9914c81b82",
@@ -22345,7 +31938,21 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Корпус воздушного фильтра KAYO T2, T4 ENDURO (2020)",
+        "specifications": [
+          {
+            "label": "Товар аналог",
+            "value": "Корпус воздушного фильтра KAYO T2, T4 ENDURO (2020)~"
+          },
+          {
+            "label": "Подходит для",
+            "value": "Мотоцикл KAYO T2 300 ENDURO PR (223 см3) ПТС"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/korpus-vozdushnogo-filtra-kayo-t2-t4-enduro-2020_1_134885/"
+      }
     },
     {
       "id": "shop-592650090c18352c",
@@ -22380,7 +31987,17 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Багажник KAYO T2 MX 2022 / K1 (до 2018 года) / K2",
+        "specifications": [
+          {
+            "label": "Подходит для",
+            "value": "Мотоцикл KAYO T2 250 MX 21/18 ПТС"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/bagazhnik-kayo-t2-mx-2022-k1-do-2018-goda-k2_1_132787/"
+      }
     },
     {
       "id": "shop-1f9455f907adbe33",
@@ -22457,7 +32074,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Глушитель KAYO CRF MINI LF110",
+        "sourceUrl": "https://www.rollingmoto.ru/product/glushitel-kayo-crf-mini-lf110_1_132819/"
+      }
     },
     {
       "id": "shop-8a932f8cd82b95e4",
@@ -22489,7 +32110,21 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Облицовка заднего багажника KAYO AU125 (2022-)~",
+        "specifications": [
+          {
+            "label": "Товар аналог",
+            "value": "Облицовка заднего багажника KAYO AU125 (2022-)"
+          },
+          {
+            "label": "Подходит для",
+            "value": "Квадрицикл KAYO AU125 ПТС"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/oblitsovka-zadnego-bagazhnika-kayo-au125-2022-_87304/"
+      }
     },
     {
       "id": "shop-5b653f668e74984c",
@@ -22560,7 +32195,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Бак топливный KAYO K1, T2 MX (2022-) черный",
+        "sourceUrl": "https://www.rollingmoto.ru/product/bak-toplivnyy-kayo-k1-t2-mx-2022-chernyy_1_132328/"
+      }
     },
     {
       "id": "shop-1c693a040267f08a",
@@ -22596,7 +32235,21 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Регулятор напряжения KAYO K1, K2, T2-MX (4-х контактный)",
+        "specifications": [
+          {
+            "label": "Товар аналог",
+            "value": "Регулятор напряжения KAYO K1, K2, T2-MX (4-х контактный)"
+          },
+          {
+            "label": "Подходит для",
+            "value": "Мотоцикл KAYO K1 250 MX 21/18, Мотоцикл KAYO T2 250 MX 21/18 ПТС, Мотоцикл KAYO K1-L 250 MX 21/18, Мотоцикл KAYO K2 Pro 21/18, Мотоцикл KAYO K1-L 150 MX 19/16"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/regulyator-napryazheniya-kayo-k1-k2-t2-mx-4-kh-kontaktnyy_1_134085/"
+      }
     },
     {
       "id": "shop-88ed7927b685cf28",
@@ -22629,7 +32282,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Крышка правого картера KAYO K1-J 150 MX (CB150)",
+        "sourceUrl": "https://www.rollingmoto.ru/product/kryshka-pravogo-kartera-kayo-k1-j-150-mx-cb150_155261/"
+      }
     },
     {
       "id": "shop-73cd563bede95041",
@@ -22699,7 +32356,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Комплект для установки фильтра AIRBOX KAYO CRF (для моделей 2014 года)",
+        "sourceUrl": "https://www.rollingmoto.ru/product/komplekt-dlya-ustanovki-filtra-airbox-kayo-crf-dlya-modeley-2014-goda_94213/"
+      }
     },
     {
       "id": "shop-1b8f4d39e8355e3b",
@@ -22770,7 +32431,33 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Синтетическое масло для четырёхтактных двигателей внедорожных мотоциклов с жидкостным или воздушным охлаждением.",
+        "specifications": [
+          {
+            "label": "Код производителя",
+            "value": "Ln7724"
+          },
+          {
+            "label": "Вязкость SAE",
+            "value": "10W-40"
+          },
+          {
+            "label": "Объём",
+            "value": "4 л"
+          },
+          {
+            "label": "Допуск JASO",
+            "value": "MA2"
+          },
+          {
+            "label": "Базовое масло",
+            "value": "Синтетическое"
+          }
+        ],
+        "sourceUrl": "https://lavr.ru/production/motoproduktsiya/motornye-masla/motornoe-maslo-gt-off-road-4t_Ln7724/"
+      }
     },
     {
       "id": "shop-daade3ec631358d0",
@@ -22805,7 +32492,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Масло моторное Relynolli MX 4Т MOTO F 10W-40 (4 л)",
+        "sourceUrl": "https://www.rollingmoto.ru/product/maslo-motornoe-relynolli-mx-4t-moto-f-10w40-4-l_130911/"
+      }
     },
     {
       "id": "shop-bcccf31450a4744a",
@@ -22838,7 +32529,17 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Двигатель KAYO T1 300 ENDURO",
+        "specifications": [
+          {
+            "label": "Подходит для",
+            "value": "Мотоцикл KAYO T1 300 Enduro (PR300) 21/18 ПТС"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/dvigatel-kayo-t1-300-enduro_133490/"
+      }
     },
     {
       "id": "shop-97062e2b3d6202aa",
@@ -22850,7 +32551,30 @@ window.ENDURO_SHOP_CATALOG = {
       "svgKind": "equip",
       "details": {
         "description": "Дождевой комплект ACERBIS X-Thunder от итальянской компании ACERBIS эффективно защитит от непогоды как в процессе катания, так и во время обычных прогулок. Данная модель…",
-        "sourceUrl": "https://www.rollingmoto.ru/product/dozhdevik-razdelnyy-acerbis-x-thunder_41866/"
+        "sourceUrl": "https://www.rollingmoto.ru/product/dozhdevik-razdelnyy-acerbis-x-thunder_41866/",
+        "specifications": [
+          {
+            "label": "Артикул производителя",
+            "value": "0024613"
+          },
+          {
+            "label": "Водонепроницаемость и паропроницаемость",
+            "value": "10K/5K"
+          },
+          {
+            "label": "Верхний слой",
+            "value": "Полиэстер"
+          },
+          {
+            "label": "Покрытие",
+            "value": "Полиуретан"
+          },
+          {
+            "label": "Подкладка",
+            "value": "Полиэстеровая сетка"
+          }
+        ],
+        "specificationsUrl": "https://acerbisb2b.co.uk/products/rain-set-x-thunder"
       },
       "rating": 0,
       "reviewsCount": 0,
@@ -22911,7 +32635,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Корпус ручки газа KAYO KLX,CRF (W090021)",
+        "sourceUrl": "https://www.rollingmoto.ru/product/korpus-ruchki-gaza-kayo-klx-crf-w090021_1_135903/"
+      }
     },
     {
       "id": "shop-9d2ed54113360f59",
@@ -22944,7 +32672,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Крепление аккумулятора KAYO AU200 (2023-)",
+        "sourceUrl": "https://www.rollingmoto.ru/product/kreplenie-akkumulyatora-kayo-au200-2023-_1_133761/"
+      }
     },
     {
       "id": "shop-d3f7534056f42d02",
@@ -22977,7 +32709,17 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Фонарь освещения номерного знака KAYO T2 MX (2022-)",
+        "specifications": [
+          {
+            "label": "Подходит для",
+            "value": "Мотоцикл KAYO T2 250 MX 21/18 ПТС"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/fonar-osveshcheniya-nomernogo-znaka-kayo-t2-mx-2022-_1_134623/"
+      }
     },
     {
       "id": "shop-0cebc44d884b21ad",
@@ -23010,7 +32752,17 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Колесо 21",
+        "specifications": [
+          {
+            "label": "Подходит для",
+            "value": "Мотоцикл KAYO T4 300 ENDURO PR (223 см3) ПТС"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/koleso-21-perednee-alyum-v-sbore-kayo-t4-enduro_125267/"
+      }
     },
     {
       "id": "shop-88cffa014bb62a5e",
@@ -23043,7 +32795,17 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Амортизатор передний левый KAYO CRF MINI KMB (2022-) 540mm",
+        "specifications": [
+          {
+            "label": "Подходит для",
+            "value": "Питбайк KAYO Mini TS70 10/10, Питбайк KAYO Mini KMB 10/10"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/amortizator-peredniy-levyy-kayo-crf-mini-kmb-2022-540mm_122958/"
+      }
     },
     {
       "id": "shop-90e753e8e192f121",
@@ -23075,7 +32837,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Сетка на радиаторы TWIN AIR KTM SX/SX-F 07-15 EX/EXC-/XC-F 08-16, HUSQVARNA TE/FE 14-16 помогает защитить радиатор от попадания грязи. Изготовлена из прочных и износостойких…",
+        "sourceUrl": "https://www.rollingmoto.ru/product/setka-na-radiatory-twin-air-ktm-sx-sx-f-07-15-ex-exc-xc-f-08-16-husqvarna-te-fe-14-16-177759sl40_65284/"
+      }
     },
     {
       "id": "shop-17d3d644d8c1c18a",
@@ -23107,7 +32873,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Направляющие переднего амортизатора KAYO K1, T2 MX, T2 Enduro – компоненты передней подвески, которые помогают контролировать движение штока амортизатора внутри корпуса вилки, обеспечивая плавную…",
+        "sourceUrl": "https://www.rollingmoto.ru/product/napravlyayushchie-per-amortizatora-kayo-k1-t2-mx-t2-enduro_91922/"
+      }
     },
     {
       "id": "shop-062325f7b03edac9",
@@ -23140,7 +32910,17 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Звезда ведомая KAYO T1-250L ENDURO",
+        "specifications": [
+          {
+            "label": "Подходит для",
+            "value": "Мотоцикл KAYO T1-L 250 Enduro (CB250G) 21/18 ПТС"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/zvezda-vedomaya-kayo-t1-250l-enduro_133549/"
+      }
     },
     {
       "id": "shop-8b07bd011153da52",
@@ -23172,7 +32952,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Покрышка REGULMOTO 18",
+        "sourceUrl": "https://www.rollingmoto.ru/product/pokryshka-regulmoto-18-140-80-18-super-soft-terra-xtreme-enduro-gummy-mt-215_127045/"
+      }
     },
     {
       "id": "shop-f46d48b3ac93e1fe",
@@ -23205,7 +32989,17 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Держатель аккумулятора KAYO EA,ES50/PRO",
+        "specifications": [
+          {
+            "label": "Подходит для",
+            "value": "Квадроцикл KAYO еS50 PRO, Квадроцикл KAYO еS50"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/derzhatel-akkumulyatora-kayo-ea-es50-pro_123438/"
+      }
     },
     {
       "id": "shop-031498b1fc78669f",
@@ -23239,7 +33033,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Шлем кроссовый ATAKI SC-18 KAYO",
+        "sourceUrl": "https://www.rollingmoto.ru/product/shlem-krossovyy-ataki-sc-18-kayo_119269/"
+      }
     },
     {
       "id": "shop-b3cdc646b789c311",
@@ -23272,7 +33070,17 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Тормозной диск передний KAYO T1-250L ENDURO",
+        "specifications": [
+          {
+            "label": "Подходит для",
+            "value": "Мотоцикл KAYO T1-L 250 Enduro (CB250G) 21/18 ПТС"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/tormoznoy-disk-peredniy-kayo-t1-250l-enduro_133478/"
+      }
     },
     {
       "id": "shop-487710639c17b0ef",
@@ -23349,7 +33157,17 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Тормозной диск передний KAYO KLX,CRF,MINI125,TT,К",
+        "specifications": [
+          {
+            "label": "Товар аналог",
+            "value": "Тормозной диск передний KAYO KLX,CRF,MINI125,TT"
+          }
+        ],
+        "sourceUrl": "https://www.rollingmoto.ru/product/tormoznoy-disk-peredniy-kayo-klx-crf-mini125-tt_1_134355/"
+      }
     },
     {
       "id": "shop-9bc53f7a0a670b11",
@@ -23383,7 +33201,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Подставка для кроссового мотоцикла R-TECH R15 позволяет зафиксировать мотоцикл для обслуживания или хранения. Максимальная грузоподъёмность: 230 кг. Высота: 43 см.",
+        "sourceUrl": "https://www.rollingmoto.ru/product/podstavka-dlya-krossovogo-mototsikla-r-tech-r15-plastik-do-230-kg-vysota-43-sm_47290/"
+      }
     },
     {
       "id": "shop-a104b942b16b13b8",
@@ -23450,7 +33272,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Короб для аккумулятора KAYO Mini-A изготовлен из качественных износостойких материалов и рассчитан на долгий срок службы.",
+        "sourceUrl": "https://www.rollingmoto.ru/product/korob-dlya-akkumulyatora-kayo-mini-a_92524/"
+      }
     },
     {
       "id": "shop-a0fae44edad8f9e1",
@@ -23483,7 +33309,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Свеча зажигания NGK LKAR8AI-9 предназначена для использования в мотоциклах KTM 450 EXC 10-. Обеспечивает быстрое и эффективное зажигание, обладает хорошей сопротивляемостью к коррозии и…",
+        "sourceUrl": "https://www.rollingmoto.ru/product/svecha-ngk-lkar8ai-9-ktm-450-exc-10-_51956/"
+      }
     },
     {
       "id": "shop-94b72e759f474533",
@@ -23516,7 +33346,11 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": [],
       "excludedImages": [
         "https://www.rollingmoto.ru/local/templates/aspro_max/images/noimage_product.jpg"
-      ]
+      ],
+      "details": {
+        "description": "Крыло переднее KAYO T2 ENDURO,T4 (до 2019г)",
+        "sourceUrl": "https://www.rollingmoto.ru/product/krylo-perednee-kayo-t2-enduro-t4_1_133326/"
+      }
     },
     {
       "id": "shop-4060622b8f6d7bee",
@@ -23635,7 +33469,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Защита Titan Race Elbow из средней линейки с достаточным покрытием руки пластиковыми элементами. Основание и шарниры в этой модели такие же, как и в…",
+        "sourceUrl": "https://tempmoto.ru/goods/Nalokotniki-Fox-Titan-Race-Elbow-Guard-S-M"
+      }
     },
     {
       "id": "shop-dc8e25082e16cd55",
@@ -23697,7 +33535,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Applications Aprilia Motorcycle RSV 1000 RSV4 R 09-11 RSV 1000 RSV4 R APRC Factory 11-13 RSV 1000 RSV4 R APRC Factory ABS 14 RSV…",
+        "sourceUrl": "https://tempmoto.ru/goods/HIFLO-FILTRO-filtr-maslyanyj-HF138C"
+      }
     },
     {
       "id": "shop-ae3e5c260d4687f7",
@@ -23728,7 +33570,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Передняя траверса в сборе с амортизаторами и поднипниками для скутера Honda Lead 90 Без пробега в РФ, из Японии. Деталь не новая, есть царапины…",
+        "sourceUrl": "https://tempmoto.ru/goods/Traversa-Lead"
+      }
     },
     {
       "id": "shop-df0c77f669e9bbc9",
@@ -23759,7 +33605,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "V2 Race - это новый стандарт для получения небывалой производительности! Повышенная степень безопасности будет заслугой композитной оболочки шлема из фибергласа, который отличается провесходными характеристиками…",
+        "sourceUrl": "https://tempmoto.ru/goods/Motoshlem-Fox-Racing-V2-Race-Helmet-ECE-orange",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ]
+          ],
+          "sourceUrl": "https://nl.foxracing.com/sizechart-europe.html",
+          "note": "Сетка шлемов Fox V1 и V2. Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-0558f9136108cf1b",
@@ -23822,7 +33706,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Легковесные защитные наколенники Fox Launch Enduro Knee Pad. Эти наколенники обеспечивают надёжное удержание и стильный, неповторимый дизайн прямых линий. Пре-артикулированный дизайн с перфорированным неопреновым…",
+        "sourceUrl": "https://tempmoto.ru/goods/Nakolenniki-Fox-Launch-Enduro-Knee-Pad-Grey-M"
+      }
     },
     {
       "id": "shop-a646e6d607f7d7f2",
@@ -23853,7 +33741,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Традиционный дождевик от Fox для защиты джерси от воды и грязи. Благодаря герметичной застёжке, а также резинкам на воротнике и манжетах рукавов дождевик отлично…",
+        "sourceUrl": "https://tempmoto.ru/goods/Dozhdevik-Fox-Fluid-MX-Jacket-Orange"
+      }
     },
     {
       "id": "shop-eb83c93ee51859c7",
@@ -23884,7 +33776,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "V2 Race - это новый стандарт для получения небывалой производительности! Повышенная степень безопасности будет заслугой композитной оболочки шлема из фибергласа, который отличается провесходными характеристиками…",
+        "sourceUrl": "https://tempmoto.ru/goods/Motoshlem-Fox-Racing-V2-Race-Helmet-ECE-red-yellow",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ]
+          ],
+          "sourceUrl": "https://nl.foxracing.com/sizechart-europe.html",
+          "note": "Сетка шлемов Fox V1 и V2. Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-ee3949ffaf9821d0",
@@ -23915,7 +33845,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Традиционный дождевик от Fox для защиты джерси от воды и грязи. Благодаря герметичной застёжке, а также резинкам на воротнике и манжетах рукавов дождевик отлично…",
+        "sourceUrl": "https://tempmoto.ru/goods/Dozhdevik-Fox-Fluid-MX-Jacket-Yellow"
+      }
     },
     {
       "id": "shop-13b75d26a635e7ed",
@@ -23946,7 +33880,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Жёсткий мотокроссовый панцирь от Fox. Этот панцирь не сковывает движений, подходит для ношения как под джерси, так и поверх него, и, что немаловажно, совместим…",
+        "sourceUrl": "https://tempmoto.ru/goods/Zashhita-pancir-Fox-Proframe-LC-Orange"
+      }
     },
     {
       "id": "shop-396f41871ee8ddcf",
@@ -24039,7 +33977,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Крепкий и хорошо вентилируемый шлем для мотокросса. Интегрированная защита челюсти, усиленная конструкция из поликарбоната. Внутренняя отделка снимается для стирки. 10 входящих и 4 исходящих…",
+        "sourceUrl": "https://tempmoto.ru/goods/Motoshlem-Fox-Racuing-V1-Race-Helmet-ECE-red",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ]
+          ],
+          "sourceUrl": "https://nl.foxracing.com/sizechart-europe.html",
+          "note": "Сетка шлемов Fox V1 и V2. Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-20e41ca51cf3ad2c",
@@ -24132,7 +34108,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Традиционный дождевик от Fox для защиты джерси от воды и грязи. Благодаря герметичной застёжке, а также резинкам на воротнике и манжетах рукавов дождевик отлично…",
+        "sourceUrl": "https://tempmoto.ru/goods/Dozhdevik-Fox-Fluid-MX-Jacket-Clear"
+      }
     },
     {
       "id": "shop-21ee60309cee371d",
@@ -24163,7 +34143,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Набор сцепления (Clutch set, starter Suzuki) для мотоцикла SUZUKI DJEBEL 250XC Оригинал , производство Suzuki, Japan.",
+        "sourceUrl": "https://tempmoto.ru/goods/Nabor-scepleniya-bendiks-jel-startera-DJEBEL250XC"
+      }
     },
     {
       "id": "shop-f79cbbbfae7cff9b",
@@ -24194,7 +34178,45 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Традиция V1 продолжает жить своей жизнью и радовать яркой, притягательной графикой. Шлем одобрен сертификациями Snell 2010 и DOT. Оболочка шлема выполнена из литого поликарбоната…",
+        "sourceUrl": "https://tempmoto.ru/goods/Motoshlem-Fox-Racing-V1-Radeon-Helmet-ECE-green",
+        "sizeChart": {
+          "columns": [
+            "Размер",
+            "Обхват головы, см"
+          ],
+          "rows": [
+            [
+              "XS",
+              "53–54"
+            ],
+            [
+              "S",
+              "55–56"
+            ],
+            [
+              "M",
+              "57–58"
+            ],
+            [
+              "L",
+              "59–60"
+            ],
+            [
+              "XL",
+              "61–62"
+            ],
+            [
+              "XXL",
+              "63–64"
+            ]
+          ],
+          "sourceUrl": "https://nl.foxracing.com/sizechart-europe.html",
+          "note": "Сетка шлемов Fox V1 и V2. Измерь обхват головы чуть выше бровей и ушей."
+        }
+      }
     },
     {
       "id": "shop-21139722bab36750",
@@ -24225,7 +34247,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "Мягкие налокотники Launch Pro Elbow Guard, предоставляющие комфортную и достаточную защиту для катания в умеренно-экстремальных стилях. Особый и непревзойдённый комфорт достигается качественной вентилляцией и…",
+        "sourceUrl": "https://tempmoto.ru/goods/Nalokotniki-Fox-Launch-Pro-Elbow-Guard-M"
+      }
     },
     {
       "id": "shop-772045edb8123e3e",
@@ -24257,7 +34283,11 @@ window.ENDURO_SHOP_CATALOG = {
           ]
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "details": {
+        "description": "в каталоге «Мотолюберцы». Запчасти в Люберцах. Наличие и информация о модели.",
+        "sourceUrl": "https://motolub.ru/model/f51481f2-20aa-4277-a0dc-18ffe20d9120"
+      }
     },
     {
       "id": "shop-a2c03db703dbb4d6",

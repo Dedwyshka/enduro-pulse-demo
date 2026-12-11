@@ -5368,7 +5368,9 @@
   }
 
   function renderShopProductDetails(product) {
-    const { description, specifications = [], sourceUrl, sizeChart } = product.details || {};
+    const { description, specifications = [], sourceUrl, descriptionUrl = sourceUrl,
+      specificationsUrl = sourceUrl, sizeChart } = product.details || {};
+    const sharedSource = description && specifications.length && descriptionUrl === specificationsUrl;
     return `
       <section class="shop-product-facts" aria-label="Информация о товаре">
         ${description ? `<h3>Описание</h3><p>${esc(description)}</p>` : ""}
@@ -5376,8 +5378,10 @@
           <h3>Характеристики</h3>
           <dl>${specifications.map(({ label, value }) =>
             `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : ""}
-        ${description || specifications.length ? renderShopSource(sourceUrl, "Источник описания и характеристик")
-          : "<p>Описание и характеристики пока не подтверждены.</p>"}
+        ${sharedSource ? renderShopSource(descriptionUrl, "Источник описания и характеристик") : `
+          ${description ? renderShopSource(descriptionUrl, "Источник описания") : ""}
+          ${specifications.length ? renderShopSource(specificationsUrl, "Источник характеристик") : ""}`}
+        ${!description && !specifications.length ? "<p>Описание и характеристики пока не подтверждены.</p>" : ""}
         ${sizeChart?.columns?.length && sizeChart.rows?.length ? `
           <h3>Размерная сетка</h3>
           ${sizeChart.note ? `<p>${esc(sizeChart.note)}</p>` : ""}
