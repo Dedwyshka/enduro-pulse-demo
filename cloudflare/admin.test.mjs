@@ -7,6 +7,7 @@ import { CoverHistory, handleAdminRequest } from "./admin.mjs";
 const origin = "https://admin.example";
 const env = {
   ADMIN_USERNAME: "test-owner",
+  ADMIN_EMAIL: "owner@example.test",
   ADMIN_PASSWORD_SHA256: createHash("sha256").update("test-password").digest("hex"),
   ADMIN_SESSION_SECRET: "server-only-test-secret",
 };
@@ -64,19 +65,39 @@ test("the public website can create and verify a separately scoped owner session
   const response = await handleAdminRequest(create(siteOrigin, "test-password"), env);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("set-cookie"), null);
-  const { token, expiresAt } = await response.json();
+  const { token, expiresAt, account } = await response.json();
   assert(expiresAt > Date.now());
   const verify = (value) => handleAdminRequest(request(path, {
     headers: { Origin: siteOrigin, Authorization: "Bearer " + value },
   }), env);
   assert.equal((await verify("invalid")).status, 401);
-  assert.deepEqual(await (await verify(token)).json(), { expiresAt });
+  assert.deepEqual(await (await verify(token)).json(), { expiresAt, account });
   assert.equal((await handleAdminRequest(request("/app.js", {
     headers: { Cookie: "__Host-enduro-admin=" + token },
   }), env)).status, 401);
   const preflight = await handleAdminRequest(request(path, { method: "OPTIONS", headers: { Origin: siteOrigin } }), env);
   assert.equal(preflight.status, 204);
   assert.match(preflight.headers.get("access-control-allow-headers"), /Authorization/i);
+});
+
+test("the verified owner email signs in to the linked account", async () => {
+  const path = "/api/admin/session";
+  const from = "https://dedwyshka.github.io";
+  const signIn = (email, password) => handleAdminRequest(request(path, {
+    method: "POST",
+    headers: { Origin: from },
+    body: new URLSearchParams({ username: email, password }),
+  }), env);
+  assert.equal((await signIn("visitor@example.test", "test-password")).status, 401);
+  assert.equal((await signIn("owner@example.test", "wrong")).status, 401);
+  const verified = await signIn(" Owner@Example.Test ", "test-password");
+  assert.equal(verified.status, 200);
+  const { token, account, expiresAt } = await verified.json();
+  assert.deepEqual(account, { email: "owner@example.test", nick: "test-owner" });
+  const restored = await handleAdminRequest(request(path, {
+    headers: { Origin: from, Authorization: "Bearer " + token },
+  }), env);
+  assert.deepEqual(await restored.json(), { account, expiresAt });
 });
 
 test("cover history survives a new session, rejects guests and deduplicates retried writes", async () => {

@@ -33,7 +33,7 @@ button{background:#ff655a;color:#191311;font-weight:700;cursor:pointer;border-co
 <body><main><span>Enduro Pulse</span><h1>Вход администратора</h1>
 ${error ? '<p role="alert">Неверный логин или пароль.</p>' : ''}
 <form action="/login" method="post">
-<label>Логин<input name="username" autocomplete="username" required maxlength="64"></label>
+<label>Почта или логин<input name="username" autocomplete="username" required maxlength="128"></label>
 <label>Пароль<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
 <button type="submit">Войти</button>
 </form></main></body></html>`, {
@@ -98,13 +98,14 @@ async function readRequestText(request, maxBytes) {
   return body + decoder.decode();
 }
 
-async function checkCredentials(request, username, passwordDigest) {
+async function checkCredentials(request, account, passwordDigest) {
   if (!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) return 415;
   const body = await readRequestText(request, 4096);
   if (body === null) return 413;
   const form = new URLSearchParams(body);
+  const identifier = (form.get("username") || "").trim().toLowerCase();
   const validPassword = await passwordMatches(form.get("password") || "", passwordDigest);
-  return validPassword && form.get("username") === username ? 200 : 401;
+  return validPassword && (identifier === account.email || identifier === account.nick.toLowerCase()) ? 200 : 401;
 }
 
 function siteApiHeaders() {
@@ -128,19 +129,20 @@ function cookieToken(request) {
   return cookie?.slice(prefix.length) || "";
 }
 
-async function handleSiteSession(request, username, passwordDigest, secret) {
+async function handleSiteSession(request, account, passwordDigest, secret) {
   if (request.headers.get("origin") !== siteOrigin) return new Response(null, { status: 403, headers: headers() });
   const corsHeaders = siteApiHeaders();
   if (request.method === "OPTIONS") return siteApiPreflight(corsHeaders);
   if (request.method === "POST") {
-    const status = await checkCredentials(request, username, passwordDigest);
+    const status = await checkCredentials(request, account, passwordDigest);
     if (status !== 200) return new Response(null, { status, headers: corsHeaders });
-    return Response.json(await createSession(secret, siteSessionSeconds, "news."), { headers: corsHeaders });
+    const session = await createSession(secret, siteSessionSeconds, "news.");
+    return Response.json({ ...session, account }, { headers: corsHeaders });
   }
   if (request.method === "GET") {
     const expiresAt = await getSessionExpiry(bearerToken(request), secret, "news.");
     return expiresAt
-      ? Response.json({ expiresAt }, { headers: corsHeaders })
+      ? Response.json({ expiresAt, account }, { headers: corsHeaders })
       : new Response(null, { status: 401, headers: corsHeaders });
   }
   return new Response(null, { status: 405, headers: corsHeaders });
@@ -225,12 +227,13 @@ export class CoverHistory {
 }
 
 export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
-  const { ADMIN_USERNAME: username, ADMIN_PASSWORD_SHA256: passwordDigest, ADMIN_SESSION_SECRET: secret } = env;
-  if (!username || !/^[a-f0-9]{64}$/.test(passwordDigest || "") || !secret) {
+  const { ADMIN_USERNAME: username, ADMIN_EMAIL: email, ADMIN_PASSWORD_SHA256: passwordDigest, ADMIN_SESSION_SECRET: secret } = env;
+  if (!username || !email || !/^[a-f0-9]{64}$/.test(passwordDigest || "") || !secret) {
     return new Response("Вход администратора пока не настроен.", { status: 503, headers: headers() });
   }
+  const account = { nick: username, email: email.trim().toLowerCase() };
   const url = new URL(request.url);
-  if (url.pathname === "/api/admin/session") return handleSiteSession(request, username, passwordDigest, secret);
+  if (url.pathname === "/api/admin/session") return handleSiteSession(request, account, passwordDigest, secret);
   if (url.pathname === "/api/admin/cover-history") return serveCoverHistory(request, url, env, secret);
   const isPage = url.pathname === "/" || url.pathname === "/index.html";
   if (request.method === "POST") {
@@ -239,7 +242,7 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
       return redirect("/", `${cookieName}=; Max-Age=0; ${cookieAttributes}`);
     }
     if (url.pathname === "/login") {
-      const status = await checkCredentials(request, username, passwordDigest);
+      const status = await checkCredentials(request, account, passwordDigest);
       if (status === 401) return loginPage(true, status);
       if (status !== 200) return new Response(null, { status, headers: headers() });
       const { token } = await createSession(secret);

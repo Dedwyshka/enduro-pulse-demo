@@ -183,7 +183,7 @@
     replyingForumTo: { postId: null, author: null },
     viewingProfileNick: null,
     profileTab: "posts", // "posts" | "reviews" | "liked"
-    authModalTab: "login", // "login" | "register" | "forgot" | "telegram" | "admin"
+    authModalTab: "login", // "login" | "register" | "forgot" | "telegram"
     authError: null,
     authDraftNick: "",
     authDraftPhone: "",
@@ -1973,7 +1973,6 @@
 
       <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <button class="btn btn-sm" type="button" data-open-profile="${esc(user.nick)}">Мой профиль →</button>
-        ${dedicatedNewsAdmin ? "" : '<button class="link-btn" type="button" data-open-news-admin>Админка</button>'}
         <button class="btn btn-sm" type="button" data-logout="1" style="color:var(--bad);">Выйти</button>
       </div>
     `;
@@ -2873,9 +2872,11 @@
   const dedicatedNewsAdmin = document.querySelector('meta[name="enduro-admin"]')?.content === "1";
   const NEWS_ADMIN_SESSION_URL = "https://enduro-pulse-admin.enduro-pulse-ops-95eb.workers.dev/api/admin/session";
   const NEWS_ADMIN_SESSION_KEY = "enduro-pulse-news-admin";
+  const NEWS_OWNER_EMAIL_DIGEST = "3c4351758a1e3498c4c87606c885b3c32572c3d10b8cb6cc0e0c8417b7e8457e";
   const NEWS_COVER_HISTORY_URL = new URL("/api/admin/cover-history", NEWS_ADMIN_SESSION_URL).href;
   const NEWS_COVER_PENDING_KEY = "enduro-pulse-news-cover-pending";
   let newsAdminToken = "";
+  let newsAdminEmail = "";
   let newsAdminExpiry = 0;
   let newsAdminExpiryTimer;
   let adminRefreshPending = false;
@@ -2891,21 +2892,29 @@
   const WP_RESIZE_SUFFIX_RE = /-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp|gif)$)/i;
 
   function canViewNewsCoverLog() {
-    return dedicatedNewsAdmin || newsAdminExpiry > Date.now();
+    return dedicatedNewsAdmin || (newsAdminExpiry > Date.now() && state.session?.serverOwner
+      && getCurrentUser()?.email?.toLowerCase() === newsAdminEmail);
   }
 
-  function clearSiteAdminSession() {
+  function clearSiteAdminSession(render = true) {
     clearTimeout(newsAdminExpiryTimer);
     newsAdminToken = "";
+    newsAdminEmail = "";
     newsAdminExpiry = 0;
     newsCoverHistory = createNewsCoverHistory();
     try { sessionStorage.removeItem(NEWS_ADMIN_SESSION_KEY); } catch (_) {}
-    if (state.activeTab === "news") renderActiveView();
+    if (state.session?.serverOwner) {
+      state.session = null;
+      saveSession();
+      updateAuthTopbar();
+    }
+    if (render && state.activeTab === "news") renderActiveView();
   }
 
-  function setSiteAdminSession(token, expiresAt) {
-    if (typeof token !== "string" || !token || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) return false;
+  function setSiteAdminSession(token, expiresAt, account) {
+    if (typeof token !== "string" || !token || !Number.isFinite(expiresAt) || expiresAt <= Date.now() || !account?.email) return false;
     newsAdminToken = token;
+    newsAdminEmail = account.email;
     newsAdminExpiry = expiresAt;
     try { sessionStorage.setItem(NEWS_ADMIN_SESSION_KEY, token); } catch (_) {}
     clearTimeout(newsAdminExpiryTimer);
@@ -2917,55 +2926,80 @@
     if (dedicatedNewsAdmin) return;
     try {
       const token = sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY);
-      if (!token) return;
+      if (!token || !state.session?.serverOwner) {
+        if (token || state.session?.serverOwner) clearSiteAdminSession();
+        return;
+      }
       const response = await fetch(NEWS_ADMIN_SESSION_URL, {
         headers: { Authorization: "Bearer " + token }, credentials: "omit", signal: AbortSignal.timeout(6000),
       });
       if (newsAdminExpiry) return;
-      if (response.status === 401) clearSiteAdminSession();
       if (response.ok) {
-        const { expiresAt } = await response.json();
-        if (!newsAdminExpiry) setSiteAdminSession(token, expiresAt);
+        const { expiresAt, account } = await response.json();
+        if (newsAdminExpiry) return;
+        if (getCurrentUser()?.email?.toLowerCase() === account?.email && setSiteAdminSession(token, expiresAt, account)) return;
       }
     } catch (_) {
       // Без подтверждения сервера журнал остаётся скрытым.
     }
+    if (!newsAdminExpiry && state.session?.serverOwner) clearSiteAdminSession();
   }
 
-  async function signInAsNewsAdmin(form) {
-    const submit = form.querySelector('button[type="submit"]');
-    if (submit.disabled) return;
-    submit.disabled = true;
-    const status = form.querySelector("[data-admin-login-error]");
-    status.hidden = true;
+  async function isLinkedOwnerEmail(value) {
+    const email = String(value || "").trim().toLowerCase();
+    if (!isValidEmail(email) || !crypto.subtle) return false;
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email));
+    const digest = Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    return digest === NEWS_OWNER_EMAIL_DIGEST;
+  }
+
+  function getLinkedOwnerProfile(accounts, account) {
+    const index = accounts.findIndex((profile) => profile.email?.trim().toLowerCase() === account.email);
+    let nick = index >= 0 ? accounts[index].nick : account.nick;
+    if (index < 0) {
+      for (let suffix = 2; DATA.users[nick] && DATA.users[nick].email?.toLowerCase() !== account.email; suffix += 1) {
+        nick = `${account.nick}_${suffix}`;
+      }
+    }
+    const profile = { ...getUserProfile(nick), nick, email: account.email };
+    delete profile.password;
+    if (index >= 0) accounts[index] = profile;
+    else accounts.push(profile);
+    saveAccounts(accounts);
+    return profile;
+  }
+
+  async function signInAsLinkedOwner(form, accounts, email, password) {
     try {
       const response = await fetch(NEWS_ADMIN_SESSION_URL, {
         method: "POST",
-        body: new URLSearchParams(new FormData(form)),
+        body: new URLSearchParams({ username: email, password }),
         credentials: "omit",
         signal: AbortSignal.timeout(10000),
       });
       if (!form.isConnected) return;
       if (response.status === 401) {
-        status.textContent = "Неверный логин или пароль.";
-        status.hidden = false;
-        form.elements.password.select();
+        state.authError = "Неверная почта или пароль.";
+        renderModalContent();
         return;
       }
       if (!response.ok) throw new Error("Admin sign-in unavailable");
-      const { token, expiresAt } = await response.json();
+      const { token, expiresAt, account } = await response.json();
       if (!form.isConnected) return;
-      if (!setSiteAdminSession(token, expiresAt)) throw new Error("Invalid admin session");
-      closeModal();
+      if (account?.email !== email || !setSiteAdminSession(token, expiresAt, account)) throw new Error("Invalid admin session");
+      const profile = getLinkedOwnerProfile(accounts, account);
+      state.rememberMe = Boolean(form.querySelector("#loginRemember")?.checked);
+      state.authDraftPhone = "";
+      state.authError = "";
+      completeLogin(profile, `Вы вошли как ${profile.nick}`, true);
       navigateTo("#/news");
       openNewsCoverHistory();
       if (state.newsRefreshing) adminRefreshPending = true;
       else void refreshNewsFeed(true);
     } catch (_) {
-      status.textContent = "Не удалось связаться с сервером входа. Попробуй ещё раз.";
-      status.hidden = false;
-    } finally {
-      submit.disabled = false;
+      if (!form.isConnected) return;
+      state.authError = "Не удалось связаться с сервером входа. Попробуй ещё раз.";
+      renderModalContent();
     }
   }
 
@@ -3528,9 +3562,7 @@
           <button class="btn btn-sm" type="button" data-cover-history-action="${history.nextBefore ? "older" : "load"}">${history.readError ? "Повторить загрузку" : "Ещё обновления"}</button>` : ""}
         ${history.writing ? '<p class="section-sub" role="status">Сохраняем отклонения…</p>' : ""}
         ${history.writeError ? '<p class="section-sub" role="status">Есть записи, которые пока не сохранились.</p><button class="btn btn-sm" type="button" data-cover-history-action="save">Повторить сохранение</button>' : ""}
-        ${dedicatedNewsAdmin
-          ? '<form action="/logout" method="post"><button class="btn btn-sm" type="submit">Выйти из админки</button></form>'
-          : '<button class="btn btn-sm" type="button" data-news-admin-signout>Выйти из админки</button>'}
+        ${dedicatedNewsAdmin ? '<form action="/logout" method="post"><button class="btn btn-sm" type="submit">Выйти из админки</button></form>' : ""}
       </details>`;
   }
 
@@ -5479,7 +5511,7 @@
   let authInertElements = [];
 
   function focusAuthField() {
-    const field = modalBody.querySelector("#loginIdentifier, #adminLoginUsername, #regNick, #forgotPhone, #tgHandleInput, #tgBackStepBtn");
+    const field = modalBody.querySelector("#loginIdentifier, #regNick, #forgotPhone, #tgHandleInput, #tgBackStepBtn");
     (field || modalCloseBtn).focus({ preventScroll: true });
   }
 
@@ -5693,14 +5725,12 @@
       const hint = state.modal.meta;
       const tab = state.authModalTab || "login";
       const isLogin = tab === "login";
-      const isAdmin = tab === "admin";
       const isReg = tab === "register";
       const isForgot = tab === "forgot";
       const isTg = tab === "telegram";
 
       const titleMap = {
         login: "Вход в ENDURO.PULSE",
-        admin: "Вход администратора",
         register: "Регистрация райдера",
         forgot: "Восстановление пароля",
         telegram: "Вход через Telegram"
@@ -5753,20 +5783,6 @@
             </button>
           </form>
         `;
-      } else if (isAdmin) {
-        bodyAuthHtml = `
-          <form id="adminLoginForm" class="form-stack" method="post">
-            <div class="field">
-              <label for="adminLoginUsername">Логин</label>
-              <input id="adminLoginUsername" name="username" autocomplete="username" maxlength="64" required>
-            </div>
-            <div class="field">
-              <label for="adminLoginPassword">Пароль</label>
-              <input id="adminLoginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
-            </div>
-            <div class="auth-error-box" data-admin-login-error role="alert" hidden></div>
-            <button class="btn btn-primary" type="submit">Войти в админку</button>
-          </form>`;
       } else if (isReg) {
         bodyAuthHtml = `
           <form id="authRegisterForm" class="form-stack" novalidate>
@@ -5889,11 +5905,10 @@
         ${hint ? `<p style="margin:0 0 12px; padding:9px 12px; border-radius:8px; background:var(--accent-soft); border:1px solid rgba(255,90,31,0.3); font-size:13px;">${esc(hint)}</p>` : ""}
 
         ${
-          isLogin || isReg || isAdmin
+          isLogin || isReg
             ? `<div class="auth-tabs">
                 <button class="lk-tab-btn ${isLogin ? "is-active" : ""}" type="button" data-auth-tab="login">Вход</button>
                 <button class="lk-tab-btn ${isReg ? "is-active" : ""}" type="button" data-auth-tab="register">Регистрация</button>
-                ${dedicatedNewsAdmin ? "" : `<button class="lk-tab-btn ${isAdmin ? "is-active" : ""}" type="button" data-auth-tab="admin">Админка</button>`}
               </div>`
             : ""
         }
@@ -5983,7 +5998,7 @@
                   </div>
                   <div class="field">
                     <label for="setEmail">Почта (Email)</label>
-                    <input id="setEmail" type="email" value="${esc(user.email || "")}" placeholder="rider@enduro.ru">
+                    <input id="setEmail" type="email" value="${esc(user.email || "")}" placeholder="rider@enduro.ru"${state.session?.serverOwner ? " readonly" : ""}>
                   </div>
                   <div class="field">
                     <label for="setPhone">Номер телефона</label>
@@ -6644,9 +6659,10 @@
     }
   }
 
-  function completeLogin(userProfile, toastMsg) {
+  function completeLogin(userProfile, toastMsg, serverOwner = false) {
+    if (!serverOwner && newsAdminToken) clearSiteAdminSession(false);
     DATA.users[userProfile.nick] = userProfile;
-    state.session = { nick: userProfile.nick };
+    state.session = serverOwner ? { nick: userProfile.nick, serverOwner: true } : { nick: userProfile.nick };
     saveSession();
     saveUserData();
     updateAuthTopbar();
@@ -6946,16 +6962,6 @@
   profileDropdown.addEventListener("click", (e) => {
     e.stopPropagation();
 
-    if (e.target.closest("[data-open-news-admin]")) {
-      toggleLkPanel(false);
-      if (canViewNewsCoverLog()) navigateTo("#/news");
-      else {
-        state.authModalTab = "admin";
-        openModal("auth", null, null, profileBtn);
-      }
-      return;
-    }
-
     const openProfile = e.target.closest("[data-open-profile]");
     if (openProfile) {
       navigateTo(`#/profile/${encodeURIComponent(openProfile.dataset.openProfile)}`);
@@ -6971,6 +6977,7 @@
     if (e.target.closest("[data-logout]")) {
       clearBulkUndo();
       state.session = null;
+      clearSiteAdminSession(false);
       saveSession();
       toggleLkPanel(false);
       updateAuthTopbar();
@@ -7227,6 +7234,7 @@
     if (e.target.closest("[data-logout]")) {
       clearBulkUndo();
       state.session = null;
+      clearSiteAdminSession(false);
       saveSession();
       updateAuthTopbar();
       renderActiveView();
@@ -7286,11 +7294,6 @@
     if (coverHistoryAction) {
       if (coverHistoryAction === "save") void saveNewsCoverHistory();
       else void loadNewsCoverHistory(coverHistoryAction === "older");
-      return;
-    }
-    if (e.target.closest("[data-news-admin-signout]")) {
-      clearSiteAdminSession();
-      viewRoot.querySelector("[data-refresh-news]")?.focus({ preventScroll: true });
       return;
     }
     if (refreshNewsBtn) {
@@ -8601,7 +8604,7 @@
     }
   });
 
-  modalBody.addEventListener("submit", (e) => {
+  modalBody.addEventListener("submit", async (e) => {
     if (e.target.id === "rentalReviewForm") {
       e.preventDefault();
       if (!requireAuth("Войдите, чтобы оставить отзыв о прокате.")) return;
@@ -8625,13 +8628,11 @@
       return;
     }
 
-    if (e.target.id === "adminLoginForm") {
-      e.preventDefault();
-      void signInAsNewsAdmin(e.target);
-      return;
-    }
     if (e.target.id === "authLoginForm") {
       e.preventDefault();
+      const form = e.target;
+      const submit = form.querySelector('button[type="submit"]');
+      if (submit.disabled) return;
       const ident = document.getElementById("loginIdentifier").value.trim();
       const pass = document.getElementById("loginPassword").value;
       const rememberEl = document.getElementById("loginRemember");
@@ -8651,6 +8652,19 @@
         if (acc.nick && acc.nick.toLowerCase() === ident.toLowerCase()) return true;
         return false;
       });
+
+      submit.disabled = true;
+      try {
+        const email = (matched?.email || ident).trim().toLowerCase();
+        const linkedEmail = await isLinkedOwnerEmail(ident) ? ident.toLowerCase() : await isLinkedOwnerEmail(email) ? email : "";
+        if (!form.isConnected) return;
+        if (linkedEmail) {
+          await signInAsLinkedOwner(form, accounts, linkedEmail, pass);
+          return;
+        }
+      } finally {
+        submit.disabled = false;
+      }
 
       if (!matched || matched.password !== pass) {
         state.authError = "Неверный телефон, email или пароль. Попробуйте снова или нажмите «Забыли пароль?».";
@@ -8714,6 +8728,11 @@
         renderModalContent();
         return;
       }
+      if (await isLinkedOwnerEmail(email)) {
+        state.authError = "Для этой почты уже есть аккаунт. Войди с текущим паролем.";
+        renderModalContent();
+        return;
+      }
 
       const profile = {
         nick,
@@ -8753,6 +8772,11 @@
       const acc = accounts.find((a) => normalizePhone(a.phone) === phoneDigits);
       if (!acc) {
         state.authError = "Аккаунт с таким номером телефона не найден.";
+        renderModalContent();
+        return;
+      }
+      if (await isLinkedOwnerEmail(acc.email)) {
+        state.authError = "Для этой почты используется пароль владельца.";
         renderModalContent();
         return;
       }
@@ -8804,7 +8828,7 @@
 
       user.nick = newNick;
       user.initials = getInitials(newNick);
-      user.email = document.getElementById("setEmail").value.trim();
+      if (!state.session?.serverOwner) user.email = document.getElementById("setEmail").value.trim();
       user.phone = document.getElementById("setPhone").value.trim();
       user.birthday = document.getElementById("setBirthday").value;
       user.bike = document.getElementById("setBike").value.trim();
