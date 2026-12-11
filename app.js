@@ -2632,17 +2632,17 @@
   }
 
   function pickHdPublisherCover(post) {
-    const og = post?.yoast_head_json?.og_image?.[0];
-    let ogUrl = "";
-    if (og && og.url) {
-      const w = Number(og.width);
-      const h = Number(og.height);
+    function eligibleUrl(value, width, height) {
+      const w = Number(width);
+      const h = Number(height);
       const hasDims = Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0;
-      if (!hasDims || (w >= 640 && h >= 360 && w / h >= 0.72)) {
-        ogUrl = feedUrl(og.url);
-      }
+      return !hasDims || (w >= 640 && h >= 360 && w / h >= 0.72) ? feedUrl(value) : "";
     }
-    const embeddedUrl = feedUrl(post?._embedded?.["wp:featuredmedia"]?.[0]?.source_url);
+
+    const og = post?.yoast_head_json?.og_image?.[0];
+    const ogUrl = eligibleUrl(og?.url, og?.width, og?.height);
+    const embedded = post?._embedded?.["wp:featuredmedia"]?.[0];
+    const embeddedUrl = eligibleUrl(embedded?.source_url, embedded?.media_details?.width, embedded?.media_details?.height);
     const jetpackUrl = feedUrl(post?.jetpack_featured_media_url);
     const chosen = embeddedUrl || ogUrl || jetpackUrl;
     if (!chosen) return "";
@@ -4391,7 +4391,8 @@
                   <div>
                     <div style="font-weight:700; font-size:15px; cursor:pointer;" data-toggle-event-expand="${esc(ev.id)}">${esc(ev.title)}</div>
                     <div style="font-size:12px; color:var(--text-secondary); margin:3px 0 5px;">${esc(ev.location)} · ${esc(ev.sourceName)}</div>
-                    ${renderStars(ev.rating, ev.reviewsCount)}
+                    ${ev.dateLabel ? `<div class="event-date-label"><time datetime="${esc(ev.startDate)}">${esc(ev.dateLabel)}</time></div>` : ""}
+                    ${ev.dateLabel && !ev.reviewsCount ? "" : renderStars(ev.rating, ev.reviewsCount)}
                   </div>
                   <div class="event-cta" style="display:flex; flex-direction:column; gap:6px;">
                     <button class="btn btn-sm ${isExpanded ? "btn-primary" : ""}" type="button" data-toggle-event-expand="${esc(ev.id)}">${isExpanded ? "Свернуть ↑" : "Подробнее"}</button>
