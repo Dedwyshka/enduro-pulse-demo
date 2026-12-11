@@ -47,6 +47,31 @@ test("owner gets a protected session and only authenticated HTML enables the jou
   assert.match(signedOut.headers.get("set-cookie"), /Max-Age=0/);
 });
 
+test("dedicated admin remembers this browser and renews the cookie when it is used near expiry", async (t) => {
+  const day = 24 * 60 * 60;
+  const clock = t.mock.method(Date, "now", () => Date.UTC(2026, 11, 11));
+  const upstream = async () => new Response("<html><head></head></html>");
+  const signedIn = await handleAdminRequest(login(), env, upstream);
+  const cookie = signedIn.headers.get("set-cookie");
+  assert.match(cookie, new RegExp(`Max-Age=${90 * day};`));
+  const session = cookie.split(";")[0];
+  const open = value => handleAdminRequest(request("/", { headers: { Cookie: value } }), env, upstream);
+
+  clock.mock.mockImplementation(() => Date.UTC(2026, 11, 12));
+  assert.equal((await open(session)).headers.get("set-cookie"), null);
+
+  clock.mock.mockImplementation(() => Date.UTC(2026, 11, 11) + 80 * day * 1000);
+  const renewed = await open(session);
+  assert.match(await renewed.text(), /name="enduro-admin"/);
+  const replacement = renewed.headers.get("set-cookie");
+  assert.match(replacement, new RegExp(`Max-Age=${90 * day}; Path=/; HttpOnly; Secure; SameSite=Lax`));
+  assert.notEqual(replacement.split(";")[0], session);
+
+  clock.mock.mockImplementation(() => Date.UTC(2026, 11, 11) + 91 * day * 1000);
+  assert.doesNotMatch(await (await open(session)).text(), /name="enduro-admin"/);
+  assert.match(await (await open(replacement.split(";")[0])).text(), /name="enduro-admin"/);
+});
+
 test("the public website can create and verify a separately scoped owner session", async () => {
   const siteOrigin = "https://dedwyshka.github.io";
   const path = "/api/admin/session";

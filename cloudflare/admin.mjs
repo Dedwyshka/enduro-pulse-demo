@@ -1,7 +1,8 @@
 const site = "https://dedwyshka.github.io/enduro-pulse-demo";
 const siteOrigin = new URL(site).origin;
 const cookieName = "__Host-enduro-admin";
-const sessionSeconds = 12 * 60 * 60;
+const sessionSeconds = 90 * 24 * 60 * 60;
+const sessionRenewalMs = 14 * 24 * 60 * 60 * 1000;
 const siteSessionSeconds = 60 * 60;
 const encoder = new TextEncoder();
 const cookieAttributes = "Path=/; HttpOnly; Secure; SameSite=Lax";
@@ -55,6 +56,11 @@ async function createSession(secret, lifetime = sessionSeconds, prefix = "") {
   const payload = `${prefix}${expires}.${nonce}`;
   const signature = await crypto.subtle.sign("HMAC", await signingKey(secret), encoder.encode(payload));
   return { token: `${payload}.${hex(signature)}`, expiresAt: expires * 1000 };
+}
+
+async function createAdminCookie(secret) {
+  const { token } = await createSession(secret);
+  return `${cookieName}=${token}; Max-Age=${sessionSeconds}; ${cookieAttributes}`;
 }
 
 async function getSessionExpiry(token, secret, prefix = "") {
@@ -245,20 +251,24 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
       const status = await checkCredentials(request, account, passwordDigest);
       if (status === 401) return loginPage(true, status);
       if (status !== 200) return new Response(null, { status, headers: headers() });
-      const { token } = await createSession(secret);
-      return redirect("/#/news", `${cookieName}=${token}; Max-Age=${sessionSeconds}; ${cookieAttributes}`);
+      return redirect("/#/news", await createAdminCookie(secret));
     }
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: headers() });
-  if (!(await getSessionExpiry(cookieToken(request), secret))) {
+  const expiresAt = await getSessionExpiry(cookieToken(request), secret);
+  if (!expiresAt) {
     return isPage ? loginPage() : new Response(null, { status: 401, headers: headers() });
   }
   if (isPage) {
     const upstream = await upstreamFetch(site + "/");
     if (!upstream.ok) return new Response("Сайт временно недоступен.", { status: 502, headers: headers() });
     const html = await upstream.text();
+    const responseHeaders = headers({ "Content-Type": "text/html; charset=utf-8" });
+    if (expiresAt - Date.now() <= sessionRenewalMs) {
+      responseHeaders["Set-Cookie"] = await createAdminCookie(secret);
+    }
     return new Response(html.replace("</head>", '<meta name="enduro-admin" content="1"></head>'), {
-      headers: headers({ "Content-Type": "text/html; charset=utf-8" }),
+      headers: responseHeaders,
     });
   }
   if (/^\/(?:app\.js|data\.js|styles\.css)$/.test(url.pathname) || url.pathname.startsWith("/assets/")) {
