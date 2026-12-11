@@ -27,6 +27,10 @@
   const SESSION_STORAGE_KEY = "enduro_pulse_session";
   const USERDATA_STORAGE_KEY = "enduro_pulse_userdata";
   const ACCOUNTS_STORAGE_KEY = "enduro_accounts_v1";
+  const READ_NEWS_STORAGE_KEY = "enduro_pulse_read_news_v1";
+  const NEWS_NEW_TTL_MS = 24 * 60 * 60 * 1000;
+  const READ_NEWS_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+  const READ_NEWS_MAX_ENTRIES = 1000;
 
   function cloneInitialNotifications() {
     return (DATA.initialNotifications || []).map((n) => ({ ...n }));
@@ -98,6 +102,7 @@
     globalSearchDraft: "",
     theme: loadSavedTheme(),
     session: loadSession(), // null => guest mode, or { nick }
+    readNewsMap: loadReadNews(),
     rememberMe: true,
     likedNewsIds: ["n4"],
     likedCommentKeys: ["n1:c101"],
@@ -1210,6 +1215,9 @@
         state.profileTab = "posts";
       } else if (route === "news") {
         state.activeTab = "news";
+        if (sub) {
+          markNewsAsRead(sub);
+        }
         if (sub && DATA.news.some((n) => n.id === sub)) {
           if (state.expandedNewsId !== sub) {
             const item = DATA.news.find((n) => n.id === sub);
@@ -2783,7 +2791,7 @@
     "июля", "августа", "сентября", "октября", "ноября", "декабря"
   ];
 
-  function getNewsTimestamp(item) {
+  function getNewsTimestamp(item, nowMs = Date.now()) {
     if (!item) return 0;
     const isoRaw = item.publishedIso || item.publishedAt;
     if (isoRaw) {
@@ -2793,10 +2801,10 @@
     const pub = String(item.published || "").trim().toLowerCase();
     if (!pub) return 0;
     if (pub.includes("только что") || pub.includes("сегодня")) {
-      return Date.now();
+      return nowMs;
     }
     if (pub.includes("вчера")) {
-      return Date.now() - 86400000;
+      return nowMs - NEWS_NEW_TTL_MS;
     }
     const ruMatch = pub.match(/(\d{1,2})\s+([а-яё]+)\.?\s+(\d{4})/i);
     if (ruMatch) {
@@ -2812,6 +2820,126 @@
     }
     const fallback = Date.parse(item.published);
     return Number.isFinite(fallback) ? fallback : 0;
+  }
+
+  function getReadNewsStorage() {
+    try {
+      if (typeof window !== "undefined" && window.localStorage) return window.localStorage;
+      if (typeof localStorage !== "undefined") return localStorage;
+    } catch (_) {
+      // Storage may be unavailable in restricted contexts.
+    }
+    return null;
+  }
+
+  function pruneReadNewsMap(rawMap, nowMs = Date.now()) {
+    if (!rawMap || typeof rawMap !== "object" || Array.isArray(rawMap)) return {};
+    const entries = [];
+    for (const [rawKey, rawVal] of Object.entries(rawMap)) {
+      const key = typeof rawKey === "string" ? rawKey.trim() : "";
+      const readAt = Number(rawVal);
+      if (!key || !Number.isFinite(readAt) || readAt <= 0) continue;
+      if ((nowMs - readAt) >= READ_NEWS_RETENTION_MS) continue;
+      entries.push([key, readAt]);
+    }
+    if (entries.length > READ_NEWS_MAX_ENTRIES) {
+      entries.sort((a, b) => b[1] - a[1]);
+      entries.length = READ_NEWS_MAX_ENTRIES;
+    }
+    const next = {};
+    for (const [key, readAt] of entries) {
+      next[key] = readAt;
+    }
+    return next;
+  }
+
+  function loadReadNews(nowMs = Date.now()) {
+    try {
+      const storage = getReadNewsStorage();
+      if (!storage) return {};
+      const raw = storage.getItem(READ_NEWS_STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return pruneReadNewsMap(parsed, nowMs);
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveReadNews(map = state.readNewsMap, nowMs = Date.now()) {
+    const pruned = pruneReadNewsMap(map, nowMs);
+    state.readNewsMap = pruned;
+    try {
+      const storage = getReadNewsStorage();
+      if (storage) {
+        storage.setItem(READ_NEWS_STORAGE_KEY, JSON.stringify(pruned));
+      }
+    } catch (_) {
+      // ignore storage quota/security errors
+    }
+    return pruned;
+  }
+
+  function getNewsReadKey(newsOrId) {
+    if (typeof newsOrId === "string") {
+      return newsOrId.trim();
+    }
+    if (!newsOrId || typeof newsOrId !== "object") return "";
+    const id = typeof newsOrId.id === "string" ? newsOrId.id.trim() : "";
+    if (id) return id;
+    if (Array.isArray(newsOrId.sources)) {
+      for (const source of newsOrId.sources) {
+        const url = typeof feedUrl === "function" ? feedUrl(source?.url) : String(source?.url || "").trim();
+        if (url) return url;
+      }
+    }
+    return "";
+  }
+
+  function isNewsRead(newsOrId) {
+    const key = getNewsReadKey(newsOrId);
+    if (!key || !state.readNewsMap || typeof state.readNewsMap !== "object") return false;
+    return Object.prototype.hasOwnProperty.call(state.readNewsMap, key);
+  }
+
+  function isNewsItemNew(item, nowMs = Date.now()) {
+    if (!item || isNewsRead(item)) return false;
+    const ts = getNewsTimestamp(item, nowMs);
+    if (!Number.isFinite(ts) || ts <= 0) return false;
+    return (nowMs - ts) < NEWS_NEW_TTL_MS;
+  }
+
+  function markNewsAsRead(newsOrId, nowMs = Date.now()) {
+    const key = getNewsReadKey(newsOrId);
+    if (!key) return false;
+    if (!state.readNewsMap || typeof state.readNewsMap !== "object") {
+      state.readNewsMap = {};
+    }
+    const isFreshRead = !Object.prototype.hasOwnProperty.call(state.readNewsMap, key);
+    if (isFreshRead) {
+      state.readNewsMap[key] = nowMs;
+      saveReadNews(state.readNewsMap, nowMs);
+    }
+    if (typeof viewRoot !== "undefined" && viewRoot && typeof viewRoot.querySelectorAll === "function") {
+      const escapedKey = typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(key) : key;
+      viewRoot.querySelectorAll(`[data-news-new-badge="${escapedKey}"]`).forEach((badge) => badge.remove());
+    }
+    return isFreshRead;
+  }
+
+  function syncExpiredNewsBadges(nowMs = Date.now()) {
+    if (state.activeTab !== "news") return 0;
+    if (typeof viewRoot === "undefined" || !viewRoot || typeof viewRoot.querySelectorAll !== "function") return 0;
+    let removed = 0;
+    viewRoot.querySelectorAll("[data-news-new-badge]").forEach((badge) => {
+      const newsId = badge.getAttribute ? badge.getAttribute("data-news-new-badge") : badge.dataset?.newsNewBadge;
+      const item = newsId ? DATA.news.find((n) => n.id === newsId) : null;
+      if (!item || !isNewsItemNew(item, nowMs)) {
+        badge.remove();
+        removed += 1;
+      }
+    });
+    return removed;
   }
 
   function getNewsDateGroupLabel(item) {
@@ -2845,6 +2973,11 @@
     const region = item.region && !(category === "ru_scene" && item.region === "Мир")
       ? item.region
       : category === "ru_scene" ? "РФ" : "Мир";
+    const publishedIso = item.publishedIso || item.publishedAt || "";
+    const parsedIso = publishedIso ? Date.parse(publishedIso) : NaN;
+    const published = item.published || (Number.isFinite(parsedIso)
+      ? new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium" }).format(new Date(parsedIso))
+      : "");
     return {
       id: item.id || `live-${Date.now()}-${idx}`,
       image: imgs[0] || "",
@@ -2853,15 +2986,14 @@
       category,
       categoryLabel: item.categoryLabel || "Новые байки",
       region,
-      published: item.published || "Сегодня",
-      publishedIso: item.publishedIso || item.publishedAt || "",
+      published,
+      publishedIso,
       accent: item.accent || "#ff5449",
       motif: item.motif || "bike",
       clusterCount: (item.sources && item.sources.length) || 1,
       likes: 1,
       reposts: 0,
       views: 1,
-      isNew: true,
       summary: rawSummary.length ? rawSummary : [title],
       fullText: rawFull.length ? rawFull : rawSummary.length ? rawSummary : [title],
       sources: Array.isArray(item.sources) ? item.sources : [],
@@ -3481,7 +3613,6 @@
       const batchSize = manual ? DATA.newsIncomingQueue.length : 2;
       const queued = await Promise.all(DATA.newsIncomingQueue.splice(0, batchSize).map((item) => filterNewsCovers(item, checkCover)));
       for (const item of queued) {
-        item.isNew = true;
         add(item);
       }
     }
@@ -3518,22 +3649,33 @@
         state.newsFilter = "all";
         state.newsPage = 1;
       }
-      if (["news", "home", "search"].includes(state.activeTab)) renderActiveView();
+      const deepLinkMatch = state.activeTab === "news" && !state.expandedNewsId
+        ? (window.location.hash || "").match(/^#\/news\/([^/?#]+)/)
+        : null;
+      const deepLinkId = deepLinkMatch ? decodeURIComponent(deepLinkMatch[1]) : null;
+      if (deepLinkId && DATA.news.some((n) => n.id === deepLinkId)) {
+        syncFromHash();
+      } else if (["news", "home", "search"].includes(state.activeTab)) {
+        renderActiveView();
+      }
       if (refocus) viewRoot.querySelector("[data-refresh-news]")?.focus({ preventScroll: true });
       if ((addedCount || updatedCovers) && (manual || !publishedNewsFeed)) {
         showToast(addedCount > 0 ? "Лента обновлена. Добавлено: " + addedCount : "Обновлены обложки: " + updatedCovers);
       } else if (manual && coverRejections.length) {
         showToast("Отброшены обложки: " + coverRejections.length);
       }
-    } else if (manual) {
-      if (publishedNewsFeed && (incomplete || !checkedSources)) {
-        showToast(checkedSources
-          ? "Часть источников недоступна. Из проверенных пока нет новых новостей."
-          : "Не удалось проверить RSS. Показана сохранённая лента.");
-      } else {
-        showToast(snapshotAvailable || checkedSources
-          ? "Новых публикаций у источников пока нет"
-          : "Не удалось обновить ленту. Попробуйте ещё раз.");
+    } else {
+      syncExpiredNewsBadges();
+      if (manual) {
+        if (publishedNewsFeed && (incomplete || !checkedSources)) {
+          showToast(checkedSources
+            ? "Часть источников недоступна. Из проверенных пока нет новых новостей."
+            : "Не удалось проверить RSS. Показана сохранённая лента.");
+        } else {
+          showToast(snapshotAvailable || checkedSources
+            ? "Новых публикаций у источников пока нет"
+            : "Не удалось обновить ленту. Попробуйте ещё раз.");
+        }
       }
     }
     if (adminRefreshPending) {
@@ -3648,6 +3790,7 @@
           : `
       <div class="news-feed">
         ${(() => {
+          const newsRenderNow = Date.now();
           let lastDateGroup = "";
           return pageItems
             .map((n) => {
@@ -3667,7 +3810,7 @@
             ${dateDividerHtml}
             <article class="news-card-feed ${isExpanded ? "is-expanded" : ""} ${hasMedia ? "" : "is-no-media"}" data-news-id="${esc(n.id)}">
               <div class="news-vk-head">
-                <div class="news-kicker">${esc(n.categoryLabel)} <span>· ${esc(n.region)}</span>${n.isNew ? ` <span class="pill pill-ok" style="margin-left:6px;">Новое</span>` : ""}</div>
+                <div class="news-kicker">${esc(n.categoryLabel)} <span>· ${esc(n.region)}</span>${isNewsItemNew(n, newsRenderNow) ? ` <span class="pill pill-ok" data-news-new-badge="${esc(n.id)}" style="margin-left:6px;">Новое</span>` : ""}</div>
                 <div class="news-meta">
                   <span>${esc(n.published)}</span>
                 </div>
@@ -3686,7 +3829,7 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding-top:4px;">
                       <div class="sources-row">
                         ${n.sources
-                          .map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>`)
+                          .map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" data-news-source-link="${esc(n.id)}">${esc(s.name)} ↗</a>`)
                           .join("")}
                       </div>
                       <button class="btn btn-sm" type="button" data-toggle-news-expand="${esc(n.id)}">Свернуть ↑</button>
@@ -6643,6 +6786,7 @@
     if (opts.kind === "news" && opts.id) {
       state.newsFilter = "all";
       state.expandedNewsId = opts.id;
+      markNewsAsRead(opts.id);
       if (opts.openComments && !state.openCommentsNewsIds.includes(opts.id)) {
         state.openCommentsNewsIds.push(opts.id);
       }
@@ -7358,8 +7502,15 @@
         state.expandedNewsId = null;
         navigateTo("#/news");
       } else {
-        navigateTo(`#/news/${newsId}`);
+        markNewsAsRead(newsId);
+        navigateTo(`#/news/${encodeURIComponent(newsId)}`);
       }
+      return;
+    }
+
+    const newsSourceLink = e.target.closest("[data-news-source-link]");
+    if (newsSourceLink) {
+      markNewsAsRead(newsSourceLink.dataset.newsSourceLink);
       return;
     }
 
@@ -8916,6 +9067,15 @@
     }
   });
 
+  // Middle-click on external news source links also marks the news item as read
+  viewRoot.addEventListener("auxclick", (e) => {
+    if (e.button !== 1) return;
+    const newsSourceLink = e.target.closest("[data-news-source-link]");
+    if (newsSourceLink) {
+      markNewsAsRead(newsSourceLink.dataset.newsSourceLink);
+    }
+  });
+
   // Keyboard accessibility
   viewRoot.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" && e.key !== " ") return;
@@ -9412,7 +9572,21 @@
     return refreshNewsFeed(false);
   });
   refreshRacesAndLocals();
-  setInterval(() => refreshNewsFeed(false), 45000);
+  setInterval(() => {
+    syncExpiredNewsBadges();
+    refreshNewsFeed(false);
+  }, 45000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      syncExpiredNewsBadges();
+    }
+  });
+  window.addEventListener("storage", (e) => {
+    if (e.key === READ_NEWS_STORAGE_KEY) {
+      state.readNewsMap = loadReadNews();
+      syncExpiredNewsBadges();
+    }
+  });
   setInterval(() => {
     if (document.visibilityState === "visible") {
       refreshRacesAndLocals();
