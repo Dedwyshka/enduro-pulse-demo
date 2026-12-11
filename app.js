@@ -228,7 +228,7 @@
     settingsDraftRiderNumber: "",
     settingsDraftAvatarRing: "#F2F4F7",
     settingsStudioBannerTab: "photo", // "photo" | "gfx"
-    settingsStudioAvatarTab: "plate", // "plate" | "photo" | "emblem"
+    settingsStudioAvatarTab: "photo", // "photo" | "emblem"
     modal: {
       type: null, // "rental" | "auth" | "settings" | "report"
       id: null,
@@ -916,8 +916,7 @@
           </div>`;
       }).join("");
     }
-    const list = tab === "photo" ? AVATAR_PHOTO_PRESETS : AVATAR_PLATE_PRESETS;
-    return list
+    return AVATAR_PHOTO_PRESETS
       .map((ap) => renderStudioAvatarTile(ap, !hasCustomUrl && normActive === ap.id, riderNumber, initials))
       .join("");
   }
@@ -6532,7 +6531,7 @@
         state.settingsDraftBannerUrl = u.bannerUrl || null;
         state.settingsDraftRiderNumber = u.riderNumber || "";
         state.settingsDraftAvatarRing = u.avatarRing || "#F2F4F7";
-        state.settingsStudioAvatarTab = getAvatarCategory(state.settingsDraftAvatarPreset);
+        state.settingsStudioAvatarTab = getAvatarCategory(state.settingsDraftAvatarPreset) === "emblem" ? "emblem" : "photo";
         state.settingsStudioBannerTab = getBannerCategory(state.settingsDraftBannerPreset);
       }
     }
@@ -6913,7 +6912,7 @@
       const draftNum = state.settingsDraftRiderNumber;
       const draftRing = state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7";
       const studioBannerTab = state.settingsStudioBannerTab || getBannerCategory(draftBnPreset);
-      const studioAvatarTab = state.settingsStudioAvatarTab || getAvatarCategory(draftAvPreset);
+      const studioAvatarTab = state.settingsStudioAvatarTab;
       const previewUser = {
         nick: user.nick,
         initials: getInitials(user.nick),
@@ -7081,7 +7080,6 @@
                   <div class="settings-group-head">
                     <div class="studio-controls-row">
                       <div class="studio-seg" role="tablist" aria-label="Тип аватара">
-                        <button type="button" class="studio-seg-btn ${studioAvatarTab === "plate" ? "is-active" : ""}" data-studio-avatar-tab="plate" role="tab" aria-selected="${studioAvatarTab === "plate" ? "true" : "false"}">Номер</button>
                         <button type="button" class="studio-seg-btn ${studioAvatarTab === "photo" ? "is-active" : ""}" data-studio-avatar-tab="photo" role="tab" aria-selected="${studioAvatarTab === "photo" ? "true" : "false"}">Фото</button>
                         <button type="button" class="studio-seg-btn ${studioAvatarTab === "emblem" ? "is-active" : ""}" data-studio-avatar-tab="emblem" role="tab" aria-selected="${studioAvatarTab === "emblem" ? "true" : "false"}">Шеврон</button>
                       </div>
@@ -9366,7 +9364,7 @@
     const studioAvatarTabBtn = e.target.closest("[data-studio-avatar-tab]");
     if (studioAvatarTabBtn) {
       const nextTab = studioAvatarTabBtn.dataset.studioAvatarTab;
-      if (nextTab === "plate" || nextTab === "photo" || nextTab === "emblem") {
+      if (nextTab === "photo" || nextTab === "emblem") {
         state.settingsStudioAvatarTab = nextTab;
         modalBody.querySelectorAll("[data-studio-avatar-tab]").forEach((btn) => {
           const active = btn.dataset.studioAvatarTab === nextTab;
@@ -9661,19 +9659,6 @@
       const avatarEl = document.getElementById("settingsPreviewAvatar");
       if (avatarEl && !state.settingsDraftAvatarUrl) {
         avatarEl.innerHTML = renderAvatarPresetVisual(state.settingsDraftAvatarPreset || "plate:ktm", numVal, initials);
-      }
-      if (id === "setRiderNumber" && state.settingsStudioAvatarTab === "plate") {
-        const grid = document.getElementById("settingsAvatarGrid");
-        if (grid) {
-          grid.classList.remove("is-grouped");
-          grid.innerHTML = renderStudioAvatarTiles(
-            state.settingsStudioAvatarTab,
-            state.settingsDraftAvatarPreset,
-            Boolean(state.settingsDraftAvatarUrl),
-            numVal,
-            initials
-          );
-        }
       }
       return;
     }
