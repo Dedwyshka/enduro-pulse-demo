@@ -1,0 +1,8 @@
+name = "enduro-pulse-admin"
+main = "admin.mjs"
+compatibility_date = "2026-12-11"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ADMIN_USERNAME = "Dedwyshka"

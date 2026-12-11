@@ -2671,6 +2671,7 @@
   }
 
   const publishedNewsFeed = document.querySelector('meta[name="enduro-news-feed"]')?.content;
+  const isNewsAdmin = document.querySelector('meta[name="enduro-admin"]')?.content === "1";
 
 
   let initialPublishedNewsPending = Boolean(publishedNewsFeed);
@@ -2978,7 +2979,7 @@
     let checkedSources = 0;
     let incomplete = false;
     const coverRejections = [];
-    const checkCover = createNewsCoverValidator((entry) => coverRejections.push(entry));
+    const checkCover = createNewsCoverValidator(isNewsAdmin ? (entry) => coverRejections.push(entry) : undefined);
     const existingById = new Map(DATA.news.map((item) => [item.id, item]));
     const existingTitles = new Set(DATA.news.map((item) => (item.title || "").trim().toLowerCase()));
     const existingByUrl = new Map(DATA.news.flatMap((item) => (item.sources || [])
@@ -3113,6 +3114,7 @@
             <li><strong>${esc(title)}</strong> · ${esc(source)} · ${esc(reason)}</li>
           `).join("")}</ul>
         ` : '<p class="section-sub">В этом сеансе обложки пока не отбрасывались.</p>'}
+        <form action="/logout" method="post"><button class="btn btn-sm" type="submit">Выйти из админки</button></form>
       </details>`;
   }
 
@@ -3172,7 +3174,7 @@
         <button class="btn btn-sm" type="button" data-refresh-news="1">↻ Обновить ленту</button>
       </div>
 
-      ${renderNewsCoverLog()}
+      ${isNewsAdmin ? renderNewsCoverLog() : ""}
 
       <div class="chips-row" role="tablist" aria-label="Категории новостей">
         ${chips
