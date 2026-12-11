@@ -59,6 +59,68 @@ class NewsSourcesTest(unittest.TestCase):
         cycling = "Adventure bikes for cycling and mountain biking"
         self.assertEqual(server._prepare_moto_translation(cycling, cycling), cycling)
 
+    def test_generic_moto_bikes_are_expanded_and_bicycle_context_is_preserved(self):
+        title = "The bike and two bikes on the starting line"
+        self.assertEqual(
+            server._prepare_moto_translation(title, "SuperEnduro race", "en"),
+            "The motorcycle and two motorcycles on the starting line",
+        )
+        self.assertEqual(
+            server._prepare_moto_translation("Welche Bikes kommen?", "Hard Enduro", "de"),
+            "Welche Motorräder kommen?",
+        )
+        cycling = "New bikes and a bike for mountain biking"
+        self.assertEqual(server._prepare_moto_translation(cycling, cycling), cycling)
+        mixed = "Enduro motorcycles and mountain bikes"
+        self.assertEqual(server._prepare_moto_translation("Two bikes", mixed), "Two bikes")
+        self.assertEqual(server._prepare_moto_translation("Two bikes", "Enduro World Series"), "Two bikes")
+        self.assertEqual(
+            server._prepare_moto_translation("Enduro bikes on the start line", ""),
+            "Enduro bikes on the start line",
+        )
+        publisher = "Dirt Bike Magazine tests a bike"
+        self.assertEqual(
+            server._prepare_moto_translation(publisher, "Enduro",
+            ), "Dirt Bike Magazine tests a motorcycle",
+        )
+
+    def test_moto_translation_repairs_wrong_nouns_only_in_motorcycle_context(self):
+        text = "The bikes and the bike impressed at the start"
+        translated = "Велосипеды и велосипед впечатлили. Публика подошла к велосипедам и велосипедной трассе."
+        with patch.object(server, "translate_to_ru", return_value=translated) as translate:
+            self.assertEqual(
+                server._translate_moto_news(text, "Hard Enduro", "en"),
+                "Мотоциклы и мотоцикл впечатлили. Публика подошла к мотоциклам и мотоциклетной трассе.",
+            )
+            translate.assert_called_once_with("The motorcycles and the motorcycle impressed at the start", "en")
+        with patch.object(server, "translate_to_ru", return_value=translated):
+            self.assertEqual(server._translate_moto_news(text, "Mountain biking", "en"), translated)
+            self.assertEqual(server._translate_moto_news(text, "Enduro motorcycles and bicycles", "en"), translated)
+            self.assertEqual(server._translate_moto_news("The starting grid", "Hard Enduro", "en"), translated)
+
+    def test_news_localization_uses_the_description_to_disambiguate_the_headline(self):
+        raw = {
+            "id": "test_bike_topic",
+            "title_raw": "Which bikes made the final?",
+            "desc_text": "The bikes competed in hard enduro.",
+            "link": "https://example.test/which-bikes",
+            "feed_name": "Enduro21",
+            "pub_raw": "2026-12-11T10:39:00Z",
+            "img_candidates": [],
+            "category": "tournaments",
+            "category_label": "Турниры",
+        }
+        russian = "Велосипеды вышли в финал."
+        with patch.object(server, "translate_to_ru", return_value=russian), \
+                patch.object(server, "_resolve_verified_image_url", return_value="https://example.test/cover.jpg"):
+            moto = server._build_localized_news_item(raw)
+            cycling = server._build_localized_news_item({**raw, "desc_text": "The bikes competed in mountain biking."})
+        self.assertEqual(moto["title"], "Мотоциклы вышли в финал.")
+        self.assertEqual(moto["summary"], ["Мотоциклы вышли в финал."])
+        self.assertEqual(moto["fullText"], ["Мотоциклы вышли в финал."])
+        self.assertEqual(cycling["title"], russian)
+        self.assertEqual(cycling["summary"], [russian])
+
     def test_export_corrects_archived_adventure_world_cup_translation(self):
         previous = {
             "id": "live_enduro21_f83c3c07ea3a7e39e539",

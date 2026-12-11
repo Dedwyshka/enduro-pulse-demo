@@ -1,6 +1,12 @@
 {
-  "motorcycleContext": "\\b(?:enduro(?:cross|gp)?|motocross|motokross|supercross|mx[\\s-]+academy|motorcycles?|motorr(?:ad|äder|aeder))\\b",
-  "bicycleContext": "\\b(?:bicycles?|cycling|mountain[\\s-]?bikes?|mtb|bmx|e[\\s-]?bikes?|fahrr(?:ad|äder|aeder))\\b|велосипед",
+  "motorcycleContext": "\\b(?:hard[\\s-]+enduro|enduro(?:cross|gp)|superenduro|motocross|motokross|supercross|mx[\\s-]+academy|motorcycl(?:e|es|ing)|motorbikes?|dirt[\\s-]+bikes?|motorr(?:ad|äder|aeder))\\b",
+  "bicycleContext": "\\b(?:bicycles?|cycling|(?:mountain|gravel)[\\s-]?(?:bikes?|biking)|hardtails?|enduro[\\s-]+world[\\s-]+series|uci|mtb|bmx|pedal[\\s-]+(?:assist|powered)|e[\\s-]?bikes?|fahrr(?:ad|äder|aeder))\\b|велосипед",
+  "bikeWord": "\\bbike(s)?\\b(?![\\s-]+magazine\\b)",
+  "bikeTranslations": {
+    "en": ["motorcycle", "motorcycles"],
+    "de": ["Motorrad", "Motorräder"]
+  },
+  "russianBicycleWord": "(?<![А-Яа-яЁё])велосипед(?:(н[а-яё]+)|(ами|ам|ах|ов|ом|ы|а|у|е))?(?![А-Яа-яЁё])",
   "titleOverrides": {
     "live_endurode_3220c4992f96afd3e3ce": "IGE Enduro 2027: семь этапов 3-часового эндуро",
     "live_enduro21_f83c3c07ea3a7e39e539": "В хард-эндуро анонсировали Кубок мира для турэндуро из четырёх этапов"
@@ -9,6 +15,8 @@
     "live_enduro21_f83c3c07ea3a7e39e539": "В программу чемпионата мира по хард-эндуро добавят отдельный Кубок мира для мотоциклов класса Adventure. Серия рассчитана на четыре этапа."
   },
   "replacements": [
+    ["\\bdirt[\\s-]+bikes\\b", "off-road motorcycles"],
+    ["\\bdirt[\\s-]+bike\\b(?![\\s-]+magazine\\b)", "off-road motorcycle"],
     ["\\badventure[\\s-]+bikes\\b", "Adventure motorcycles"],
     ["\\badventure[\\s-]+bike\\b", "Adventure motorcycle"],
     ["\\bKTM[-‐‑]Bikes\\b", "KTM-Motorräder"],

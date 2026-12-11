@@ -29,6 +29,9 @@ _NEWS_TITLE_OVERRIDES = _NEWS_GLOSSARY.get("titleOverrides", {})
 _NEWS_SUMMARY_OVERRIDES = _NEWS_GLOSSARY.get("summaryOverrides", {})
 _MOTORCYCLE_CONTEXT = re.compile(_NEWS_GLOSSARY["motorcycleContext"], re.IGNORECASE)
 _BICYCLE_CONTEXT = re.compile(_NEWS_GLOSSARY["bicycleContext"], re.IGNORECASE)
+_BIKE_WORD = re.compile(_NEWS_GLOSSARY["bikeWord"], re.IGNORECASE)
+_RUSSIAN_BICYCLE_WORD = re.compile(_NEWS_GLOSSARY["russianBicycleWord"], re.IGNORECASE)
+_BIKE_TRANSLATIONS = _NEWS_GLOSSARY["bikeTranslations"]
 _MOTO_TERMS = [
     (re.compile(pattern, re.IGNORECASE), replacement)
     for pattern, replacement in _NEWS_GLOSSARY["replacements"]
@@ -305,13 +308,39 @@ def translate_to_ru(text: str, source_language: str | None = None) -> str:
     return cleaned
 
 
-def _prepare_moto_translation(text: str, headline: str) -> str:
-    context = f"{headline} {text}"
-    if not _MOTORCYCLE_CONTEXT.search(context) or _BICYCLE_CONTEXT.search(context):
+def _is_motorcycle_news(context: str) -> bool:
+    return bool(_MOTORCYCLE_CONTEXT.search(context) and not _BICYCLE_CONTEXT.search(context))
+
+
+def _match_news_word_case(word: str, replacement: str) -> str:
+    if word.isupper():
+        return replacement.upper()
+    if word[0].isupper():
+        return replacement[0].upper() + replacement[1:]
+    return replacement
+
+
+def _prepare_moto_translation(text: str, context: str, language: str | None = None) -> str:
+    if not _is_motorcycle_news(f"{context} {text}"):
         return text
     for pattern, replacement in _MOTO_TERMS:
         text = pattern.sub(replacement, text)
-    return text
+    nouns = _BIKE_TRANSLATIONS.get(language, _BIKE_TRANSLATIONS["en"])
+    return _BIKE_WORD.sub(
+        lambda match: _match_news_word_case(match[0], nouns[bool(match[1])]), text,
+    )
+
+
+def _translate_moto_news(text: str, context: str, language: str | None = None) -> str:
+    translated = translate_to_ru(_prepare_moto_translation(text, context, language), language)
+    if not _BIKE_WORD.search(text) or not _is_motorcycle_news(f"{context} {text}"):
+        return translated
+
+    def replace_word(match: re.Match[str]) -> str:
+        replacement = "мотоциклет" + match[1].lower() if match[1] else "мотоцикл" + (match[2] or "").lower()
+        return _match_news_word_case(match[0], replacement)
+
+    return _RUSSIAN_BICYCLE_WORD.sub(replace_word, translated)
 
 
 def _feed_slug(feed_name: str, feed_url: str) -> str:
@@ -1241,7 +1270,8 @@ def _build_localized_news_item(raw: dict) -> dict | None:
         "SuperEnduro": "en",
         "Zona Enduro": "en",
     }.get(raw["feed_name"])
-    title_ru = _NEWS_TITLE_OVERRIDES.get(raw["id"]) or translate_to_ru(_prepare_moto_translation(headline, headline), language)
+    context = f"{headline} {desc_text}"
+    title_ru = _NEWS_TITLE_OVERRIDES.get(raw["id"]) or _translate_moto_news(headline, context, language)
     if not _CYRILLIC_RE.search(title_ru):
         return None
 
@@ -1249,11 +1279,11 @@ def _build_localized_news_item(raw: dict) -> dict | None:
     full_raw = desc_text[:760].rstrip(" ,.;:") + ("..." if len(desc_text) > 760 else "")
 
     body_override = _NEWS_SUMMARY_OVERRIDES.get(raw["id"])
-    summary_ru = body_override or (translate_to_ru(_prepare_moto_translation(short_raw, headline), language) if short_raw else "")
+    summary_ru = body_override or (_translate_moto_news(short_raw, context, language) if short_raw else "")
     if not _CYRILLIC_RE.search(summary_ru):
         summary_ru = f"Свежий материал из ленты {raw['feed_name']}: {title_ru}."
 
-    full_ru = body_override or (translate_to_ru(_prepare_moto_translation(full_raw, headline), language) if full_raw else summary_ru)
+    full_ru = body_override or (_translate_moto_news(full_raw, context, language) if full_raw else summary_ru)
     if not _CYRILLIC_RE.search(full_ru):
         full_ru = summary_ru
 

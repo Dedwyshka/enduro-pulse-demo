@@ -3330,11 +3330,14 @@
 
   function loadMotoGlossary() {
     if (!motoGlossaryPromise) {
-      motoGlossaryPromise = getNewsJson("./assets/news-glossary.json?v=20261211-adventure").then((rules) => ({
+      motoGlossaryPromise = getNewsJson("./assets/news-glossary.json?v=20261211-bike-context").then((rules) => ({
         titleOverrides: rules.titleOverrides || {},
         summaryOverrides: rules.summaryOverrides || {},
         motorcycleContext: new RegExp(rules.motorcycleContext, "iu"),
         bicycleContext: new RegExp(rules.bicycleContext, "iu"),
+        bikeWord: new RegExp(rules.bikeWord, "giu"),
+        bikeTranslations: rules.bikeTranslations,
+        russianBicycleWord: new RegExp(rules.russianBicycleWord, "giu"),
         replacements: rules.replacements.map(([pattern, replacement]) => [new RegExp(pattern, "giu"), replacement])
       })).catch((error) => {
         motoGlossaryPromise = null;
@@ -3361,10 +3364,30 @@
     return changed;
   }
 
-  function prepareMotoTranslation(text, headline, glossary) {
-    const context = headline + " " + text;
-    if (!glossary.motorcycleContext.test(context) || glossary.bicycleContext.test(context)) return text;
-    return glossary.replacements.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
+  function isMotorcycleNews(context, glossary) {
+    return glossary.motorcycleContext.test(context) && !glossary.bicycleContext.test(context);
+  }
+
+  function matchNewsWordCase(word, replacement) {
+    if (word === word.toUpperCase()) return replacement.toUpperCase();
+    if (word[0] === word[0].toUpperCase()) return replacement[0].toUpperCase() + replacement.slice(1);
+    return replacement;
+  }
+
+  function prepareMotoTranslation(text, context, glossary, language) {
+    if (!isMotorcycleNews(context + " " + text, glossary)) return text;
+    const knownTerms = glossary.replacements.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
+    const nouns = glossary.bikeTranslations[language] || glossary.bikeTranslations.en;
+    return knownTerms.replace(glossary.bikeWord, (word, plural) => matchNewsWordCase(word, nouns[plural ? 1 : 0]));
+  }
+
+  async function translateMotoNews(text, context, glossary, language) {
+    const translated = await translateFeedText(prepareMotoTranslation(text, context, glossary, language), language);
+    if (text.search(glossary.bikeWord) === -1 || !isMotorcycleNews(context + " " + text, glossary)) return translated;
+    return translated.replace(glossary.russianBicycleWord, (word, adjective, ending = "") => {
+      const replacement = adjective ? "мотоциклет" + adjective.toLowerCase() : "мотоцикл" + ending.toLowerCase();
+      return matchNewsWordCase(word, replacement);
+    });
   }
 
   async function translateFeedText(text, language) {
@@ -3516,11 +3539,13 @@
       const key = Array.from(new Uint8Array(digest).slice(0, 10), (byte) => byte.toString(16).padStart(2, "0")).join("");
       const id = "live_" + source.slug + "_" + key;
       const originalRussian = source.language === "ru";
-      const title = glossary.titleOverrides[id] || (originalRussian ? rawTitle : await translateFeedText(prepareMotoTranslation(rawTitle.slice(0, 260), rawTitle, glossary), source.language));
+      const context = rawTitle + " " + rawDesc;
+      const title = glossary.titleOverrides[id] || (originalRussian ? rawTitle
+        : await translateMotoNews(rawTitle.slice(0, 260), context, glossary, source.language));
       if (!CYRILLIC_RE.test(title)) throw new Error("Russian translation unavailable");
       const description = rawDesc.slice(0, 300);
       const summary = glossary.summaryOverrides[id] || (originalRussian ? description
-        : await translateFeedText(prepareMotoTranslation(description, rawTitle, glossary), source.language).catch(() => ""));
+        : await translateMotoNews(description, context, glossary, source.language).catch(() => ""));
       if (isPromoNews(link, title, summary)) return null;
       return {
         id,
