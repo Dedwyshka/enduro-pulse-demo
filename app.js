@@ -552,19 +552,6 @@
     }, 2800);
   }
 
-  function flashElement(el) {
-    if (!el) return;
-    if (typeof el.scrollIntoView === "function") {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    el.classList.remove("is-flash-target");
-    void el.offsetWidth;
-    el.classList.add("is-flash-target");
-    setTimeout(() => {
-      el.classList.remove("is-flash-target");
-    }, 2000);
-  }
-
   function renderEmptyState(title, subtitle) {
     return `
       <div class="empty-state">
@@ -1261,14 +1248,38 @@
   }
 
   // Hash Routing & Browser History
-  function flashElement(el) {
-    if (!el) return;
-    if (typeof el.scrollIntoView === "function") {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+  function getStickyHeaderOffset() {
+    const header = document.querySelector(".topbar");
+    if (!header) return 16;
+    const pos = window.getComputedStyle(header).position;
+    if (pos === "sticky" || pos === "fixed") {
+      return Math.ceil(header.getBoundingClientRect().height) + 16;
     }
+    return 16;
+  }
+
+  function scrollElementIntoTopView(el, behavior = "auto") {
+    if (!el) return;
+    if (modalOverlay && modalOverlay.contains(el)) {
+      if (typeof el.scrollIntoView === "function") {
+        el.scrollIntoView({ behavior, block: "start" });
+      }
+      return;
+    }
+    const offset = getStickyHeaderOffset();
+    const targetTop = Math.max(0, Math.round(window.scrollY + el.getBoundingClientRect().top - offset));
+    window.scrollTo({ top: targetTop, behavior });
+  }
+
+  function flashElement(el, opts = {}) {
+    if (!el) return;
+    scrollElementIntoTopView(el, opts.behavior || "auto");
     el.classList.remove("is-flash-target");
     void el.offsetWidth;
     el.classList.add("is-flash-target");
+    setTimeout(() => {
+      el.classList.remove("is-flash-target");
+    }, 2000);
   }
 
   function navigateTo(hash) {
@@ -1281,6 +1292,8 @@
   }
 
   function syncFromHash() {
+    const prevTab = state.activeTab;
+    const prevExpandedNewsId = state.expandedNewsId;
     const rawHash = (window.location.hash || "#/home").replace(/^#\/?/, "");
     const qIdx = rawHash.indexOf("?");
     const rawPath = qIdx === -1 ? rawHash : rawHash.slice(0, qIdx);
@@ -1384,21 +1397,39 @@
     if (state.pendingScrollSelector) {
       const sel = state.pendingScrollSelector;
       state.pendingScrollSelector = null;
+      const target = document.querySelector(sel);
+      flashElement(target, { behavior: "auto" });
       requestAnimationFrame(() => {
-        flashElement(document.querySelector(sel));
+        const liveTarget = document.querySelector(sel);
+        if (liveTarget) scrollElementIntoTopView(liveTarget, "auto");
       });
     } else if (route === "news" && sub) {
+      const sel = `article.news-card-feed[data-news-id="${CSS.escape(sub)}"]`;
+      const target = viewRoot.querySelector(sel);
+      flashElement(target, { behavior: "auto" });
       requestAnimationFrame(() => {
-        flashElement(viewRoot.querySelector(`[data-news-id="${CSS.escape(sub)}"]`));
+        const liveTarget = viewRoot.querySelector(sel);
+        if (liveTarget) scrollElementIntoTopView(liveTarget, "auto");
       });
+    } else if (route === "news" && !sub && prevTab === "news" && prevExpandedNewsId) {
+      const collapsedCard = viewRoot.querySelector(`article.news-card-feed[data-news-id="${CSS.escape(prevExpandedNewsId)}"]`);
+      if (collapsedCard) {
+        const rect = collapsedCard.getBoundingClientRect();
+        const offset = getStickyHeaderOffset();
+        if (rect.top < offset || rect.top > window.innerHeight - 60) {
+          scrollElementIntoTopView(collapsedCard, "auto");
+        }
+      }
     } else if (route === "events" && sub) {
       requestAnimationFrame(() => {
-        flashElement(viewRoot.querySelector(`[data-event-id="${CSS.escape(sub)}"]`));
+        flashElement(viewRoot.querySelector(`[data-event-id="${CSS.escape(sub)}"]`), { behavior: "smooth" });
       });
     } else if (route === "forum" && sub) {
       requestAnimationFrame(() => {
-        flashElement(viewRoot.querySelector(`[data-forum-id="${CSS.escape(sub)}"]`));
+        flashElement(viewRoot.querySelector(`[data-forum-id="${CSS.escape(sub)}"]`), { behavior: "smooth" });
       });
+    } else if (prevTab !== state.activeTab) {
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
   }
 
@@ -4325,9 +4356,23 @@
     }
     if (initialLoad || addedCount > 0 || updatedCovers > 0 || updatedText || updatedContent > 0 || (coverRejections.length && state.activeTab === "news")) {
       const refocus = button && document.activeElement === button;
+      const keepExpandedId = !manual && state.activeTab === "news" ? state.expandedNewsId : null;
+      const prevExpandedEl = keepExpandedId
+        ? viewRoot.querySelector(`article.news-card-feed[data-news-id="${CSS.escape(keepExpandedId)}"]`)
+        : null;
+      const prevExpandedTop = prevExpandedEl ? prevExpandedEl.getBoundingClientRect().top : null;
       if (manual && addedCount > 0 && state.activeTab === "news") {
         state.newsFilter = "all";
         state.newsPage = 1;
+      } else if (keepExpandedId) {
+        const listForPage = getSortedNews().filter((n) => {
+          if (state.newsFilter === "liked") return state.likedNewsIds.includes(n.id);
+          return state.newsFilter === "all" || n.category === state.newsFilter;
+        });
+        const targetIdx = listForPage.findIndex((n) => n.id === keepExpandedId);
+        if (targetIdx >= 0) {
+          state.newsPage = Math.floor(targetIdx / NEWS_PER_PAGE) + 1;
+        }
       }
       const deepLinkMatch = state.activeTab === "news" && !state.expandedNewsId
         ? (window.location.hash || "").match(/^#\/news\/([^/?#]+)/)
@@ -4337,6 +4382,17 @@
         syncFromHash();
       } else if (["news", "home", "search"].includes(state.activeTab)) {
         renderActiveView();
+        if (keepExpandedId) {
+          const nextExpandedEl = viewRoot.querySelector(`article.news-card-feed[data-news-id="${CSS.escape(keepExpandedId)}"]`);
+          if (nextExpandedEl) {
+            if (prevExpandedTop !== null) {
+              const delta = nextExpandedEl.getBoundingClientRect().top - prevExpandedTop;
+              if (Math.abs(delta) > 1) window.scrollBy(0, delta);
+            } else {
+              scrollElementIntoTopView(nextExpandedEl, "auto");
+            }
+          }
+        }
       }
       if (refocus) viewRoot.querySelector("[data-refresh-news]")?.focus({ preventScroll: true });
       if ((addedCount || updatedCovers || updatedContent) && (manual || !publishedNewsFeed)) {
@@ -7646,7 +7702,7 @@
       }
       state.pendingScrollSelector = opts.openComments
         ? `#news-comments-${CSS.escape(opts.id)}`
-        : `[data-news-id="${CSS.escape(opts.id)}"]`;
+        : `article.news-card-feed[data-news-id="${CSS.escape(opts.id)}"]`;
       navigateTo(`#/news/${encodeURIComponent(opts.id)}`);
     } else if (opts.kind === "forum" && opts.id) {
       state.forumFilter = "all";
@@ -7915,7 +7971,7 @@
       }
       state.pendingScrollSelector = notif.openComments
         ? `#news-comments-${CSS.escape(notif.targetId)}`
-        : `[data-news-id="${CSS.escape(notif.targetId)}"]`;
+        : `article.news-card-feed[data-news-id="${CSS.escape(notif.targetId)}"]`;
       navigateTo(`#/news/${notif.targetId}`);
     } else if (notif.nav === "rentals" && notif.targetId) {
       state.rentalsFilter = {
@@ -8356,7 +8412,6 @@
       if (Date.now() - state.justSwipedAt < 250) return;
       const newsId = toggleExpand.dataset.toggleNewsExpand;
       if (state.expandedNewsId === newsId) {
-        state.expandedNewsId = null;
         navigateTo("#/news");
       } else {
         markNewsAsRead(newsId);
@@ -10013,6 +10068,11 @@
   });
 
   function hideInvalidNewsCover(img) {
+    const expandedCard =
+      state.activeTab === "news" && state.expandedNewsId
+        ? viewRoot.querySelector(`article.news-card-feed[data-news-id="${CSS.escape(state.expandedNewsId)}"]`)
+        : null;
+    const prevTop = expandedCard ? expandedCard.getBoundingClientRect().top : null;
     const item = DATA.news.find((news) => news.id === img.dataset.fallbackNews);
     const src = img.getAttribute("src");
     if (item) {
@@ -10021,6 +10081,10 @@
     }
     img.closest(".news-card-feed, .home-news-feature")?.classList.add("is-no-media");
     (img.closest(".news-vk-media") || img).remove();
+    if (expandedCard && prevTop !== null && expandedCard.isConnected) {
+      const delta = expandedCard.getBoundingClientRect().top - prevTop;
+      if (Math.abs(delta) > 1) window.scrollBy(0, delta);
+    }
   }
 
   document.addEventListener("load", (e) => {
