@@ -3373,7 +3373,7 @@
     return isPromoNews("", item.title, combined);
   }
 
-  function pickHdPublisherCover(post) {
+  function pickHdPublisherCover(post, size) {
     function eligibleUrl(value, width, height) {
       const w = Number(width);
       const h = Number(height);
@@ -3384,6 +3384,10 @@
     const og = post?.yoast_head_json?.og_image?.[0];
     const ogUrl = eligibleUrl(og?.url, og?.width, og?.height);
     const embedded = post?._embedded?.["wp:featuredmedia"]?.[0];
+    if (size) {
+      const variant = embedded?.media_details?.sizes?.[size];
+      return eligibleUrl(variant?.source_url, variant?.width, variant?.height);
+    }
     const embeddedUrl = eligibleUrl(embedded?.source_url, embedded?.media_details?.width, embedded?.media_details?.height);
     const jetpackUrl = feedUrl(post?.jetpack_featured_media_url);
     const chosen = embeddedUrl || ogUrl || jetpackUrl;
@@ -3406,6 +3410,7 @@
     { name: "Dirt Hub", rss: "https://www.dirthub.co.uk/category/enduro/feed/", slug: "dirthub", category: "tournaments", label: "Турниры", postLookup: "wp", categories: "6", language: "en" },
     {
       name: "Zona Enduro", rss: "https://zonaenduro.ro/feed/", slug: "zonaenduro", category: "tournaments", label: "Турниры", postLookup: "wp", categories: "3007,11,10,5,25", language: "en",
+      coverSizes: ["ze-article-840", "large"],
       topic: /superenduro|hard\s*enduro|extreme\s*enduro|endurogp|isde|rally|dakar|\benduro\b/i
     },
     {
@@ -3966,6 +3971,7 @@
         content: post.content?.rendered || "",
         pubDate: post.date_gmt,
         link: post.link,
+        coverVariants: source.coverSizes?.map((size) => pickHdPublisherCover(post, size)),
         thumbnail: pickHdPublisherCover(post)
       }));
   }
@@ -3976,22 +3982,36 @@
       item,
       link: feedUrl(item.link),
       article: { title: feedText(item.title), source: source.name },
-      images: [feedUrl(item.enclosure?.link), feedUrl(item.thumbnail)].filter(Boolean)
+      images: [item.coverVariants, feedUrl(item.enclosure?.link), feedUrl(item.thumbnail)].flat().filter(Boolean)
     })).filter(({ item, link }) => {
       if (!link || isPromoNews(link, feedText(item.title), feedText(item.description || item.content))) return false;
       const known = knownByUrl.get(link);
       return !known || !getEntityImages(known).length;
     });
-    const directCovers = await Promise.all(entries.map(async ({ images, article }) => {
-      const valid = await Promise.all(images.map((url) => checkCover(url, article)));
-      return images.find((_, index) => valid[index]);
-    }));
+    const directCovers = [];
+    if (source.coverSizes) {
+      // Zona Enduro can stall while sending original images. Keep requests to this host bounded.
+      const batchSize = 3;
+      for (let start = 0; start < entries.length; start += batchSize) {
+        const covers = await Promise.all(entries.slice(start, start + batchSize).map(async ({ images, article }) => {
+          for (const url of new Set(images)) {
+            if (await checkCover(url, article)) return url;
+          }
+        }));
+        directCovers.push(...covers);
+      }
+    } else {
+      directCovers.push(...await Promise.all(entries.map(async ({ images, article }) => {
+        const valid = await Promise.all(images.map((url) => checkCover(url, article)));
+        return images.find((_, index) => valid[index]);
+      })));
+    }
     const coversRequest = source.postLookup
       ? fetchPublisherCovers(source, entries.filter((_, index) => !directCovers[index]).map(({ link }) => link)).catch(() => new Map())
       : Promise.resolve(new Map());
     const items = await Promise.allSettled(entries.map(async ({ item, link, article }, index) => {
       const cover = directCovers[index] || (await coversRequest).get(link);
-      if (!(await checkCover(cover, article))) return null;
+      if (!directCovers[index] && !(await checkCover(cover, article))) return null;
       const known = knownByUrl.get(link);
       if (known) {
         return { id: known.id, title: known.title, image: cover, sources: known.sources };

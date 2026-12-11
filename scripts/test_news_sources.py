@@ -266,6 +266,29 @@ class NewsSourcesTest(unittest.TestCase):
         self.assertEqual(results[0]["title_raw"], "Billy Bolt Wins SuperEnduro Opener")
         self.assertEqual(results[0]["img_candidates"], ["https://zonaenduro.ro/wp-content/uploads/2026/12/bolt.webp"])
 
+    def test_zona_enduro_tries_wordpress_sizes_before_original(self):
+        feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Zona Enduro")
+        base = "https://zonaenduro.ro/wp-content/uploads/2026/12/bolt"
+        original, large, backup = (base + suffix for suffix in (".webp", "-1000x667.webp", "-840x560.webp"))
+        post = {
+            "link": "https://zonaenduro.ro/billy-bolt-wins-superenduro-opener/",
+            "date_gmt": "2026-12-06T06:39:07",
+            "title": {"rendered": "Billy Bolt Wins SuperEnduro Opener"},
+            "_embedded": {"wp:featuredmedia": [{
+                "source_url": original,
+                "media_details": {"sizes": {
+                    "large": {"source_url": large, "width": 1000, "height": 667},
+                    "ze-article-840": {"source_url": backup, "width": 840, "height": 560},
+                }},
+            }]},
+        }
+        with patch.object(server, "_fetch_wp_json", return_value=[post]):
+            item = server._parse_publisher_posts(*feed)[0]
+        self.assertEqual(item["img_candidates"], [backup, large, original])
+        with patch.object(server, "fetch_proxied_image", side_effect=[None, ("image/webp", b"cover")]) as fetch_cover:
+            self.assertEqual(server._resolve_verified_image_url(item["img_candidates"], item["link"]), large)
+        self.assertEqual([call.args[0] for call in fetch_cover.call_args_list], [backup, large])
+
     def test_dirthub_queries_enduro_category_only(self):
         feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Dirt Hub")
         post = {

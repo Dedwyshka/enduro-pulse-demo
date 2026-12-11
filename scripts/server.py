@@ -1154,6 +1154,8 @@ def _upgrade_enduro21_image_url(url: str) -> str | None:
 def _expand_image_candidates(raw_urls: list[str | None], base_url: str = "") -> list[str]:
     candidates: list[str] = []
     seen: set[str] = set()
+    prefer_zona_sizes = urlsplit(base_url).hostname in ("zonaenduro.ro", "www.zonaenduro.ro")
+    originals: list[str] = []
 
     def _add(url: str | None) -> None:
         if url and url not in seen:
@@ -1165,8 +1167,15 @@ def _expand_image_candidates(raw_urls: list[str | None], base_url: str = "") -> 
         if not norm:
             continue
         _add(_upgrade_enduro21_image_url(norm))
-        _add(_upgrade_wp_image_url(norm))
+        original = _upgrade_wp_image_url(norm)
+        if prefer_zona_sizes:
+            if original:
+                originals.append(original)
+        else:
+            _add(original)
         _add(norm)
+    for original in originals:
+        _add(original)
     return candidates
 
 
@@ -1569,13 +1578,13 @@ def _parse_publisher_posts(
         meta = (post.get("yoast_head_json") or {}).get("og_image") or []
         meta_url = meta[0].get("url") if meta and isinstance(meta[0], dict) else None
         embedded_media = (post.get("_embedded") or {}).get("wp:featuredmedia") or []
-        embedded_url = (
-            embedded_media[0].get("source_url")
-            if embedded_media and isinstance(embedded_media[0], dict)
-            else None
-        )
+        media = embedded_media[0] if embedded_media and isinstance(embedded_media[0], dict) else {}
+        cover_variants = []
+        if feed_name == "Zona Enduro":
+            sizes = (media.get("media_details") or {}).get("sizes") or {}
+            cover_variants = [(sizes.get(size) or {}).get("source_url") for size in ("ze-article-840", "large")]
         img_candidates = _expand_image_candidates(
-            [embedded_url, meta_url, post.get("jetpack_featured_media_url")],
+            [*cover_variants, media.get("source_url"), meta_url, post.get("jetpack_featured_media_url")],
             link,
         )
         key = hashlib.sha256(link.encode("utf-8")).hexdigest()[:20]

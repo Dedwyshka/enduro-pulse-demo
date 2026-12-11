@@ -630,11 +630,55 @@ test("multi-bullet overlap and title-repeat items never render duplicate lines",
   assert.equal(countOccurrences(mixedHtml, "Отдельный важный факт про замену"), 1);
 });
 
+test("Zona Enduro checks advertised sizes before the original and limits concurrent cover downloads", async () => {
+  const host = "https://zonaenduro.ro";
+  const posts = Array.from({ length: 5 }, (_, index) => ({
+    link: `${host}/superenduro-${index}/`,
+    date_gmt: "2026-12-11T12:00:00",
+    title: { rendered: `SuperEnduro ${index}` },
+    _embedded: { "wp:featuredmedia": [{
+      source_url: `${host}/cover-${index}.webp`,
+      media_details: { width: 1200, height: 800, sizes: {
+        large: { source_url: `${host}/cover-${index}-1000x667.webp`, width: 1000, height: 667 },
+        "ze-article-840": { source_url: `${host}/cover-${index}-840x560.webp`, width: 840, height: 560 },
+      } },
+    }] },
+  }));
+  const { api } = createNewsSandbox({
+    fetchImpl: async () => ({ ok: true, text: async () => JSON.stringify(posts) }),
+    translateImpl: async text => "Суперэндуро " + text,
+  });
+  const source = {
+    name: "Zona Enduro", rss: host + "/feed/", slug: "zonaenduro",
+    postLookup: "wp", language: "en", coverSizes: ["ze-article-840", "large"],
+  };
+  const requests = new Map();
+  let active = 0;
+  let peak = 0;
+  const { items } = await api.fetchPagesNews(source, new Map(), async (url, article) => {
+    if (!url) return false;
+    const urls = requests.get(article.title) || [];
+    urls.push(url);
+    requests.set(article.title, urls);
+    peak = Math.max(peak, ++active);
+    await new Promise(resolve => setImmediate(resolve));
+    active--;
+    return !url.endsWith("cover-0-840x560.webp");
+  });
+  assert.equal(items.length, posts.length);
+  assert.equal(items[0].image, host + "/cover-0-1000x667.webp");
+  assert.equal(items[1].image, host + "/cover-1-840x560.webp");
+  assert.deepEqual(requests.get("SuperEnduro 0"), [
+    host + "/cover-0-840x560.webp", host + "/cover-0-1000x667.webp",
+  ]);
+  assert.ok(peak <= 3, `Observed ${peak} concurrent validations`);
+});
+
 test("cache key v3, index.html cache-busting, and expanded news CSS classes are wired up without reading-time indicator", () => {
   const { api } = createNewsSandbox();
   assert.equal(api.publishedNewsCacheKey, "enduro-pulse-published-news-v3");
   assert.match(indexHtml, /<link rel="stylesheet" href="\.\/styles\.css\?v=20261211-cover-journal">/);
-  assert.match(indexHtml, /<script src="\.\/app\.js\?v=20261211-cover-journal"><\/script>/);
+  assert.match(indexHtml, /<script src="\.\/app\.js\?v=20261211-zona-covers"><\/script>/);
   assert.match(stylesCss, /\.news-key-points\s*\{/);
   assert.match(stylesCss, /\.news-article-body\s*\{/);
   assert.match(stylesCss, /\.news-brief-callout\s*\{/);
