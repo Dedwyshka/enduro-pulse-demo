@@ -6,3 +6,11 @@ preview_urls = false
 
 [vars]
 ADMIN_USERNAME = "Dedwyshka"
+
+[[durable_objects.bindings]]
+name = "COVER_HISTORY"
+class_name = "CoverHistory"
+
+[[migrations]]
+tag = "cover-history-v1"
+new_sqlite_classes = ["CoverHistory"]

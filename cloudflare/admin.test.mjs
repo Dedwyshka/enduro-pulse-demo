@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { handleAdminRequest } from "./admin.mjs";
+import { DatabaseSync } from "node:sqlite";
+import { CoverHistory, handleAdminRequest } from "./admin.mjs";
 
 const origin = "https://admin.example";
 const env = {
@@ -76,4 +77,55 @@ test("the public website can create and verify a separately scoped owner session
   const preflight = await handleAdminRequest(request(path, { method: "OPTIONS", headers: { Origin: siteOrigin } }), env);
   assert.equal(preflight.status, 204);
   assert.match(preflight.headers.get("access-control-allow-headers"), /Authorization/i);
+});
+
+test("cover history survives a new session, rejects guests and deduplicates retried writes", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    const state = { storage: { sql: { exec: (statement, ...params) => {
+      const rows = db.prepare(statement).all(...params);
+      return { toArray: () => rows };
+    } } } };
+    const historyEnv = { ...env, COVER_HISTORY: { getByName: () => new CoverHistory(state) } };
+    const siteOrigin = "https://dedwyshka.github.io";
+    const path = "/api/admin/cover-history";
+    const ask = (suffix = "", { token, method = "GET", data, origin = siteOrigin } = {}) => handleAdminRequest(request(path + suffix, {
+      method,
+      headers: { Origin: origin, ...(token ? { Authorization: "Bearer " + token } : {}), ...(data ? { "Content-Type": "application/json" } : {}) },
+      body: data ? JSON.stringify(data) : undefined,
+    }), historyEnv);
+    const signIn = async () => (await (await handleAdminRequest(request("/api/admin/session", {
+      method: "POST",
+      headers: { Origin: siteOrigin },
+      body: new URLSearchParams({ username: "test-owner", password: "test-password" }),
+    }), historyEnv)).json()).token;
+    const entries = [{ title: "Тестовая новость", source: "Тестовый источник", reason: "300×200 пикселей при минимуме 640×360" }];
+    const data = { id: crypto.randomUUID(), entries, recordedAt: Date.now() - 60000 };
+    assert.equal((await ask()).status, 401);
+    assert.equal((await ask("", { method: "POST", data })).status, 401);
+    const token = await signIn();
+    assert.equal((await ask("", { token, origin: "https://elsewhere.example" })).status, 403);
+    const preflight = await ask("", { method: "OPTIONS" });
+    assert.equal(preflight.status, 204);
+    const first = await (await ask("", { token, method: "POST", data })).json();
+    assert.deepEqual(first.entries, entries);
+    assert.equal(first.recordedAt, data.recordedAt);
+    assert.deepEqual(await (await ask("", { token, method: "POST", data })).json(), first);
+    for (let index = 0; index < 21; index++) {
+      assert.equal((await ask("", { token, method: "POST", data: { id: crypto.randomUUID(), entries } })).status, 200);
+    }
+    const renewedToken = await signIn();
+    const response = await ask("", { token: renewedToken });
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    const page = await response.json();
+    assert.equal(page.batches.length, 20);
+    const older = await (await ask("?before=" + page.nextBefore, { token: renewedToken })).json();
+    assert.equal(older.batches.length, 2);
+    assert.deepEqual(older.batches.at(-1), first);
+    assert.equal(older.nextBefore, null);
+    const cookieLogin = await handleAdminRequest(login(), historyEnv);
+    const cookie = cookieLogin.headers.get("set-cookie").split(";")[0];
+    const dedicated = await handleAdminRequest(request(path, { headers: { Cookie: cookie } }), historyEnv);
+    assert.equal(dedicated.status, 200);
+  } finally { db.close(); }
 });

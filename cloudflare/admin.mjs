@@ -79,8 +79,8 @@ function redirect(location, cookie) {
   return new Response(null, { status: 303, headers: headers({ Location: location, "Set-Cookie": cookie }) });
 }
 
-async function checkCredentials(request, username, passwordDigest) {
-  if (!request.body || !request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) return 415;
+async function readRequestText(request, maxBytes) {
+  if (!request.body) return "";
   const reader = request.body.getReader();
   const decoder = new TextDecoder();
   let body = "";
@@ -89,39 +89,139 @@ async function checkCredentials(request, username, passwordDigest) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > 4096) {
+    if (size > maxBytes) {
       await reader.cancel();
-      return 413;
+      return null;
     }
     body += decoder.decode(value, { stream: true });
   }
-  const form = new URLSearchParams(body + decoder.decode());
+  return body + decoder.decode();
+}
+
+async function checkCredentials(request, username, passwordDigest) {
+  if (!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) return 415;
+  const body = await readRequestText(request, 4096);
+  if (body === null) return 413;
+  const form = new URLSearchParams(body);
   const validPassword = await passwordMatches(form.get("password") || "", passwordDigest);
   return validPassword && form.get("username") === username ? 200 : 401;
 }
 
+function siteApiHeaders() {
+  return headers({ "Access-Control-Allow-Origin": siteOrigin, Vary: "Origin" });
+}
+
+function siteApiPreflight(corsHeaders) {
+  return new Response(null, { status: 204, headers: {
+    ...corsHeaders, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type",
+  } });
+}
+
+function bearerToken(request) {
+  const authorization = request.headers.get("authorization") || "";
+  return authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+}
+
+function cookieToken(request) {
+  const prefix = cookieName + "=";
+  const cookie = (request.headers.get("cookie") || "").split(/;\s*/).find((entry) => entry.startsWith(prefix));
+  return cookie?.slice(prefix.length) || "";
+}
+
 async function handleSiteSession(request, username, passwordDigest, secret) {
   if (request.headers.get("origin") !== siteOrigin) return new Response(null, { status: 403, headers: headers() });
-  const corsHeaders = headers({ "Access-Control-Allow-Origin": siteOrigin, Vary: "Origin" });
-  if (request.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: {
-      ...corsHeaders, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type",
-    } });
-  }
+  const corsHeaders = siteApiHeaders();
+  if (request.method === "OPTIONS") return siteApiPreflight(corsHeaders);
   if (request.method === "POST") {
     const status = await checkCredentials(request, username, passwordDigest);
     if (status !== 200) return new Response(null, { status, headers: corsHeaders });
     return Response.json(await createSession(secret, siteSessionSeconds, "news."), { headers: corsHeaders });
   }
   if (request.method === "GET") {
-    const authorization = request.headers.get("authorization") || "";
-    const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-    const expiresAt = await getSessionExpiry(token, secret, "news.");
+    const expiresAt = await getSessionExpiry(bearerToken(request), secret, "news.");
     return expiresAt
       ? Response.json({ expiresAt }, { headers: corsHeaders })
       : new Response(null, { status: 401, headers: corsHeaders });
   }
   return new Response(null, { status: 405, headers: corsHeaders });
+}
+
+async function serveCoverHistory(request, url, env, secret) {
+  const origin = request.headers.get("origin");
+  const fromSite = origin === siteOrigin;
+  if (origin && !fromSite && origin !== url.origin) return new Response(null, { status: 403, headers: headers() });
+  const responseHeaders = fromSite ? siteApiHeaders() : headers();
+  if (request.method === "OPTIONS" && fromSite) return siteApiPreflight(responseHeaders);
+  if (!["GET", "POST"].includes(request.method)) return new Response(null, { status: 405, headers: responseHeaders });
+  if (request.method === "POST" && !origin) return new Response(null, { status: 403, headers: responseHeaders });
+  const expiresAt = fromSite
+    ? await getSessionExpiry(bearerToken(request), secret, "news.")
+    : await getSessionExpiry(cookieToken(request), secret);
+  if (!expiresAt) return new Response(null, { status: 401, headers: responseHeaders });
+  if (!env.COVER_HISTORY) return new Response(null, { status: 503, headers: responseHeaders });
+  const response = await env.COVER_HISTORY.getByName("news-cover-history").fetch(request);
+  const contentType = response.headers.get("Content-Type");
+  if (contentType) responseHeaders["Content-Type"] = contentType;
+  return new Response(response.body, { status: response.status, headers: responseHeaders });
+}
+
+export class CoverHistory {
+  constructor(state) {
+    this.sql = state.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS cover_history (
+      sequence INTEGER PRIMARY KEY,
+      id TEXT NOT NULL UNIQUE,
+      recorded_at INTEGER NOT NULL,
+      entries TEXT NOT NULL
+    )`);
+    this.sql.exec("CREATE INDEX IF NOT EXISTS cover_history_order ON cover_history (recorded_at DESC, sequence DESC)");
+  }
+
+  async fetch(request) {
+    const parseRow = (row) => ({ ...row, entries: JSON.parse(row.entries) });
+    if (request.method === "GET") {
+      const before = new URL(request.url).searchParams.get("before");
+      const cursor = before === null ? [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER]
+        : /^\d{1,16}\.\d{1,16}$/.test(before) ? before.split(".").map(Number) : [];
+      if (cursor.length !== 2 || !cursor.every((value) => Number.isSafeInteger(value) && value > 0)) {
+        return new Response(null, { status: 400 });
+      }
+      const rows = this.sql.exec(
+        "SELECT sequence, id, recorded_at AS recordedAt, entries FROM cover_history WHERE (recorded_at, sequence) < (?, ?) ORDER BY recorded_at DESC, sequence DESC LIMIT 21",
+        ...cursor,
+      ).toArray();
+      const batches = rows.slice(0, 20).map(parseRow);
+      const last = batches.at(-1);
+      return Response.json({ batches, nextBefore: rows.length > 20 ? `${last.recordedAt}.${last.sequence}` : null });
+    }
+
+    if (!request.headers.get("content-type")?.startsWith("application/json")) return new Response(null, { status: 415 });
+    const body = await readRequestText(request, 512 * 1024);
+    if (body === null) return new Response(null, { status: 413 });
+    let batch;
+    try { batch = JSON.parse(body); } catch (_) { return new Response(null, { status: 400 }); }
+    const { id, entries, recordedAt } = batch || {};
+    if (typeof id !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)
+      || !Array.isArray(entries) || !entries.length || entries.length > 512) {
+      return new Response(null, { status: 400 });
+    }
+    const clean = entries.map((entry) => {
+      const { title, source, reason } = entry || {};
+      if (![title, source, reason].every((value) => typeof value === "string" && value.trim() && value.length <= 2048)) return null;
+      return { title, source, reason };
+    });
+    if (clean.includes(null)) return new Response(null, { status: 400 });
+    const now = Date.now();
+    const time = Number.isSafeInteger(recordedAt) && recordedAt > 0 && recordedAt <= now + 300000 ? recordedAt : now;
+    this.sql.exec(
+      "INSERT INTO cover_history (id, recorded_at, entries) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING",
+      id, time, JSON.stringify(clean),
+    );
+    const [row] = this.sql.exec(
+      "SELECT sequence, id, recorded_at AS recordedAt, entries FROM cover_history WHERE id = ?", id,
+    ).toArray();
+    return Response.json(parseRow(row));
+  }
 }
 
 export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
@@ -131,6 +231,7 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   }
   const url = new URL(request.url);
   if (url.pathname === "/api/admin/session") return handleSiteSession(request, username, passwordDigest, secret);
+  if (url.pathname === "/api/admin/cover-history") return serveCoverHistory(request, url, env, secret);
   const isPage = url.pathname === "/" || url.pathname === "/index.html";
   if (request.method === "POST") {
     if (request.headers.get("origin") !== url.origin) return new Response(null, { status: 403, headers: headers() });
@@ -146,9 +247,7 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
     }
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: headers() });
-  const cookiePrefix = cookieName + "=";
-  const cookie = (request.headers.get("cookie") || "").split(/;\s*/).find((entry) => entry.startsWith(cookiePrefix));
-  if (!(await getSessionExpiry(cookie?.slice(cookiePrefix.length) || "", secret))) {
+  if (!(await getSessionExpiry(cookieToken(request), secret))) {
     return isPage ? loginPage() : new Response(null, { status: 401, headers: headers() });
   }
   if (isPage) {

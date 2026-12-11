@@ -2873,6 +2873,9 @@
   const dedicatedNewsAdmin = document.querySelector('meta[name="enduro-admin"]')?.content === "1";
   const NEWS_ADMIN_SESSION_URL = "https://enduro-pulse-admin.enduro-pulse-ops-95eb.workers.dev/api/admin/session";
   const NEWS_ADMIN_SESSION_KEY = "enduro-pulse-news-admin";
+  const NEWS_COVER_HISTORY_URL = new URL("/api/admin/cover-history", NEWS_ADMIN_SESSION_URL).href;
+  const NEWS_COVER_PENDING_KEY = "enduro-pulse-news-cover-pending";
+  let newsAdminToken = "";
   let newsAdminExpiry = 0;
   let newsAdminExpiryTimer;
   let adminRefreshPending = false;
@@ -2880,7 +2883,7 @@
 
   let initialPublishedNewsPending = Boolean(publishedNewsFeed);
   let nextPagesNewsCheckAt = 0;
-  let lastNewsCoverRejections = null;
+  let newsCoverHistory = createNewsCoverHistory();
   const publishedNewsCacheKey = "enduro-pulse-published-news-v2";
   const PROMO_NEWS_URL_RE = /\/enduro-de-|streckenfinder|merchandise-kollektion|enduro-tour-[a-z0-9-]+-powerride|gift-ideas|holiday-gift|dirt-bike-gifts|black-friday|cyber-monday|sweepstakes/i;
   const PROMO_NEWS_TEXT_RE = /\b(?:enduro\.de\s+merchandise|verzeichnis\s+von\s+enduro\.de|angebote\s+auf\s+enduro\.de|offroad-wochenendplaner\s+auf\s+enduro\.de|neu\s+im\s+streckenfinder|im\s+enduro-streckenfinder|enduro-reisen\s+finden|enduro-training\s+finden|enduro-modellübersicht\s*[–—-]\s*wie\s+man|enduro-zeitenrechner)\b|в\s+каталоге\s+enduro\.de|предложения\s+на\s+enduro\.de|мерч\p{L}*\s+enduro\.de|поиск\s+эндуро-путешествий|найдите\s+обучение\s+эндуро|обзор\s+моделей\s+эндуро\s*[–—-]\s*как\s+найти|(?:geführte\s+touren|туры\s+с\s+гидом)[\s\S]{0,120}(?:leihmotorrad|mietenduro|аренда\s+(?:эндуро|мотоцикл)|прокат\p{L}*\s+мотоцикл|nächte|ночей)|enduro-tour\s+in\s+brasilien\s+mit\s+powerride|эндуро-тур\s+по\s+бразилии\s+с\s+powerride|\b(?:holiday\s+gift\s+guide|gift\s+ideas\s+for|gifts\s+(?:for\s+the\s+\d{4}\s+holiday|riders\s+will)|black\s+friday\s+sale|cyber\s+monday\s+sale|\d+%\s+off\s+in-stock|sweepstakes|left\s+to\s+win)\b|идеи\s+подарков|подарки\s+для\s+райдер|чёрн\p{L}+\s+пятниц/iu;
@@ -2893,14 +2896,16 @@
 
   function clearSiteAdminSession() {
     clearTimeout(newsAdminExpiryTimer);
+    newsAdminToken = "";
     newsAdminExpiry = 0;
-    lastNewsCoverRejections = null;
+    newsCoverHistory = createNewsCoverHistory();
     try { sessionStorage.removeItem(NEWS_ADMIN_SESSION_KEY); } catch (_) {}
     if (state.activeTab === "news") renderActiveView();
   }
 
   function setSiteAdminSession(token, expiresAt) {
     if (typeof token !== "string" || !token || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) return false;
+    newsAdminToken = token;
     newsAdminExpiry = expiresAt;
     try { sessionStorage.setItem(NEWS_ADMIN_SESSION_KEY, token); } catch (_) {}
     clearTimeout(newsAdminExpiryTimer);
@@ -2953,6 +2958,7 @@
       if (!setSiteAdminSession(token, expiresAt)) throw new Error("Invalid admin session");
       closeModal();
       navigateTo("#/news");
+      openNewsCoverHistory();
       if (state.newsRefreshing) adminRefreshPending = true;
       else void refreshNewsFeed(true);
     } catch (_) {
@@ -2960,6 +2966,111 @@
       status.hidden = false;
     } finally {
       submit.disabled = false;
+    }
+  }
+
+  function createNewsCoverHistory() {
+    return { batches: [], nextBefore: null, pending: [], started: false, loaded: false, reading: false, readError: false, writing: false, writeError: false };
+  }
+
+  function updateNewsCoverHistoryView() {
+    const panel = viewRoot.querySelector("[data-news-cover-log]");
+    if (!panel || !canViewNewsCoverLog()) return;
+    const hadFocus = panel.contains(document.activeElement);
+    const control = document.activeElement?.getAttribute("data-cover-history-action");
+    panel.outerHTML = renderNewsCoverLog();
+    if (hadFocus) {
+      const current = viewRoot.querySelector("[data-news-cover-log]");
+      const target = Array.from(current.querySelectorAll("[data-cover-history-action]"))
+        .find((button) => button.dataset.coverHistoryAction === control && !button.disabled);
+      (target || current.querySelector("summary")).focus({ preventScroll: true });
+    }
+  }
+
+  function mergeNewsCoverHistory(history, batches) {
+    const byId = new Map([...history.batches, ...batches].map((batch) => [batch.id, batch]));
+    history.batches = [...byId.values()].sort((a, b) => b.recordedAt - a.recordedAt || b.sequence - a.sequence);
+  }
+
+  async function requestNewsCoverHistory(url, options = {}) {
+    const headers = new Headers(options.headers);
+    if (!dedicatedNewsAdmin) headers.set("Authorization", "Bearer " + newsAdminToken);
+    const response = await fetch(url, {
+      ...options, headers, credentials: dedicatedNewsAdmin ? "same-origin" : "omit",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (response.status === 401) {
+      if (dedicatedNewsAdmin) window.location.reload();
+      else clearSiteAdminSession();
+    }
+    if (!response.ok) throw new Error("Cover history is unavailable");
+    return response.json();
+  }
+
+  function rememberPendingNewsCoverHistory(history) {
+    try {
+      if (history.pending.length) sessionStorage.setItem(NEWS_COVER_PENDING_KEY, JSON.stringify(history.pending));
+      else sessionStorage.removeItem(NEWS_COVER_PENDING_KEY);
+    } catch (_) {}
+  }
+
+  function openNewsCoverHistory() {
+    const history = newsCoverHistory;
+    if (!canViewNewsCoverLog() || history.started) return;
+    history.started = true;
+    try {
+      const pending = JSON.parse(sessionStorage.getItem(NEWS_COVER_PENDING_KEY) || "[]");
+      if (Array.isArray(pending)) history.pending = pending;
+    } catch (_) {}
+    void loadNewsCoverHistory();
+    void saveNewsCoverHistory();
+  }
+
+  async function loadNewsCoverHistory(older = false) {
+    const history = newsCoverHistory;
+    if (!canViewNewsCoverLog() || history.reading || (older && !history.nextBefore)) return;
+    history.reading = true;
+    history.readError = false;
+    updateNewsCoverHistoryView();
+    try {
+      const url = new URL(NEWS_COVER_HISTORY_URL);
+      if (older) url.searchParams.set("before", history.nextBefore);
+      const { batches, nextBefore } = await requestNewsCoverHistory(url);
+      if (history !== newsCoverHistory) return;
+      mergeNewsCoverHistory(history, batches);
+      history.nextBefore = nextBefore;
+      history.loaded = true;
+    } catch (_) {
+      history.readError = true;
+    } finally {
+      history.reading = false;
+      if (history === newsCoverHistory) updateNewsCoverHistoryView();
+    }
+  }
+
+  async function saveNewsCoverHistory() {
+    const history = newsCoverHistory;
+    if (!canViewNewsCoverLog() || history.writing || !history.pending.length) return;
+    history.writing = true;
+    history.writeError = false;
+    updateNewsCoverHistoryView();
+    try {
+      while (history === newsCoverHistory && canViewNewsCoverLog() && history.pending.length) {
+        const body = JSON.stringify(history.pending[0]);
+        const saved = await requestNewsCoverHistory(NEWS_COVER_HISTORY_URL, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body,
+          keepalive: new TextEncoder().encode(body).byteLength <= 60 * 1024,
+        });
+        if (history !== newsCoverHistory) return;
+        mergeNewsCoverHistory(history, [saved]);
+        history.pending.shift();
+        rememberPendingNewsCoverHistory(history);
+      }
+    } catch (_) {
+      history.writeError = true;
+    } finally {
+      history.writing = false;
+      if (history === newsCoverHistory) updateNewsCoverHistoryView();
     }
   }
 
@@ -3354,7 +3465,17 @@
     if (initialLoad) initialPublishedNewsPending = false;
     if (!canViewNewsCoverLog()) coverRejections.length = 0;
     if (coverRejections.length) {
-      lastNewsCoverRejections = { time: new Date().toLocaleString("ru-RU"), entries: coverRejections };
+      newsCoverHistory.pending.push({
+        id: crypto.randomUUID(),
+        recordedAt: Date.now(),
+        entries: coverRejections.map(({ title, source, reason }) => ({
+          title: title.trim().slice(0, 2048) || "Заголовок не указан",
+          source: source.trim().slice(0, 2048) || "Источник не указан",
+          reason,
+        })),
+      });
+      rememberPendingNewsCoverHistory(newsCoverHistory);
+      void saveNewsCoverHistory();
     }
     if (initialLoad || addedCount > 0 || updatedCovers > 0 || (coverRejections.length && state.activeTab === "news")) {
       const refocus = button && document.activeElement === button;
@@ -3388,17 +3509,25 @@
 
   // View 2: News (Editorial 2-column + Accordion + Multi-photo Carousel + Pagination)
   function renderNewsCoverLog() {
-    const log = lastNewsCoverRejections;
+    const history = newsCoverHistory;
     const open = viewRoot.querySelector("[data-news-cover-log]")?.open;
     return `
       <details class="panel" data-news-cover-log${open ? " open" : ""}>
-        <summary>Журнал обложек${log ? ` (${log.entries.length})` : ""}</summary>
-        ${log ? `
-          <p class="section-sub">Последние отклонения · ${esc(log.time)}</p>
-          <ul>${log.entries.map(({ title, source, reason }) => `
+        <summary>Журнал обложек</summary>
+        ${history.batches.map(({ recordedAt, entries }) => {
+          const date = new Date(recordedAt);
+          return `<p class="section-sub"><time datetime="${date.toISOString()}">${esc(date.toLocaleString("ru-RU"))}</time></p>
+          <ul>${entries.map(({ title, source, reason }) => `
             <li><strong>${esc(title)}</strong> · ${esc(source)} · ${esc(reason)}</li>
-          `).join("")}</ul>
-        ` : '<p class="section-sub">В этом сеансе обложки пока не отбрасывались.</p>'}
+          `).join("")}</ul>`;
+        }).join("")}
+        ${history.loaded && !history.batches.length && !history.pending.length ? '<p class="section-sub">В журнале пока нет записей.</p>' : ""}
+        ${history.reading ? '<p class="section-sub" role="status">Загружаем историю…</p>' : ""}
+        ${history.readError ? '<p class="section-sub" role="status">Не удалось загрузить историю.</p>' : ""}
+        ${!history.reading && (history.nextBefore || history.readError) ? `
+          <button class="btn btn-sm" type="button" data-cover-history-action="${history.nextBefore ? "older" : "load"}">${history.readError ? "Повторить загрузку" : "Ещё обновления"}</button>` : ""}
+        ${history.writing ? '<p class="section-sub" role="status">Сохраняем отклонения…</p>' : ""}
+        ${history.writeError ? '<p class="section-sub" role="status">Есть записи, которые пока не сохранились.</p><button class="btn btn-sm" type="button" data-cover-history-action="save">Повторить сохранение</button>' : ""}
         ${dedicatedNewsAdmin
           ? '<form action="/logout" method="post"><button class="btn btn-sm" type="submit">Выйти из админки</button></form>'
           : '<button class="btn btn-sm" type="button" data-news-admin-signout>Выйти из админки</button>'}
@@ -7153,6 +7282,12 @@
     }
 
     const refreshNewsBtn = e.target.closest("[data-refresh-news]");
+    const coverHistoryAction = e.target.closest("[data-cover-history-action]")?.dataset.coverHistoryAction;
+    if (coverHistoryAction) {
+      if (coverHistoryAction === "save") void saveNewsCoverHistory();
+      else void loadNewsCoverHistory(coverHistoryAction === "older");
+      return;
+    }
     if (e.target.closest("[data-news-admin-signout]")) {
       clearSiteAdminSession();
       viewRoot.querySelector("[data-refresh-news]")?.focus({ preventScroll: true });
@@ -9247,7 +9382,10 @@
   }
   syncFromHash();
 
-  restoreSiteAdminSession().then(() => refreshNewsFeed(false));
+  restoreSiteAdminSession().then(() => {
+    openNewsCoverHistory();
+    return refreshNewsFeed(false);
+  });
   refreshRacesAndLocals();
   setInterval(() => refreshNewsFeed(false), 45000);
   setInterval(() => {
