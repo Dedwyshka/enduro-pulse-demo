@@ -2106,7 +2106,7 @@
           : item.sectionKey === "news"
           ? ` data-fallback-news="${esc(item.id)}"`
           : "";
-      return `<img src="${esc(item.photo)}" alt="${esc(item.title)}" loading="eager" decoding="async"${fbAttr}>`;
+      return `<img ${renderImageSource(item.photo)} alt="${esc(item.title)}" loading="eager" decoding="async"${fbAttr}>`;
     }
     if (item.sectionKey === "products" && item.raw) {
       return renderProductPhotoFallback(item.raw, "side");
@@ -2193,7 +2193,7 @@
             lastGlobalSearchItems.push(item);
             const isAct = idx === 0;
             const thumbHtml = item.photo
-              ? `<span class="search-row-mobile-thumb${item.isProduct ? " is-product" : ""}"><img src="${esc(item.photo)}" alt="" loading="lazy" decoding="async"></span>`
+              ? `<span class="search-row-mobile-thumb${item.isProduct ? " is-product" : ""}"><img ${renderImageSource(item.photo)} alt="" loading="lazy" decoding="async"></span>`
               : "";
             return `
               <button class="search-feed-row${isAct ? " is-active" : ""}" type="button" ${item.action}="${esc(item.id)}" data-search-idx="${idx}">
@@ -2309,6 +2309,7 @@
 
   function renderHomeView() {
     const [leadNews, ...otherNews] = initialPublishedNewsPending ? [] : getSortedNews();
+    const [leadNewsImage] = getEntityImages(leadNews);
     const events = DATA.events.slice(0, 6);
     const rentals = DATA.rentals.filter((r) => r.freshUpdate).slice(0, 6);
     const products = shopCatalogProducts.slice(0, 6);
@@ -2360,8 +2361,8 @@
             initialPublishedNewsPending
               ? '<p class="section-sub" role="status">Загружаем свежие новости…</p>'
               : leadNews
-              ? `<button class="home-news-feature ${getEntityImages(leadNews).length > 0 ? "" : "is-no-media"}" type="button" data-jump-news="${esc(leadNews.id)}">
-            ${getEntityImages(leadNews).length > 0 ? `<img src="${esc(getEntityImages(leadNews)[0])}" alt="" loading="lazy" decoding="async" data-fallback-news="${esc(leadNews.id)}">` : ""}
+              ? `<button class="home-news-feature ${leadNewsImage ? "" : "is-no-media"}" type="button" data-jump-news="${esc(leadNews.id)}">
+            ${leadNewsImage ? `<img ${renderImageSource(leadNewsImage)} alt="" loading="lazy" decoding="async" data-fallback-news="${esc(leadNews.id)}">` : ""}
             <span class="home-news-copy">
               <small>${esc(leadNews.categoryLabel)} · ${esc(leadNews.published)}</small>
               <strong>${esc(leadNews.title)}</strong>
@@ -2444,6 +2445,20 @@
     return entity.image ? [entity.image] : [];
   }
 
+  function getImageRequest(src) {
+    if (!/^https:\/\/(?:www\.)?dirthub\.co\.uk\//i.test(src)) return { src, referrerPolicy: "" };
+    const url = new URL(src);
+    // У Dirt Hub уменьшенная версия кешируется по тому же URL, что и оригинал.
+    url.searchParams.set("enduro-cover", "1");
+    return { src: url.href, referrerPolicy: "no-referrer" };
+  }
+
+  function renderImageSource(url) {
+    const { src, referrerPolicy } = getImageRequest(url);
+    const policyAttr = referrerPolicy ? `referrerpolicy="${referrerPolicy}" ` : "";
+    return `${policyAttr}src="${esc(src)}"`;
+  }
+
   function renderEntityCarousel(kind, entity, imgClass, fallbackHtml, fallbackAttr) {
     const imgs = getEntityImages(entity);
     if (imgs.length === 0) return fallbackHtml;
@@ -2451,7 +2466,7 @@
     const rawIdx = Number(indexMap[entity.id] || 0);
     const curIdx = ((rawIdx % imgs.length) + imgs.length) % imgs.length;
     const curSrc = imgs[curIdx];
-    const imgTag = `<img class="${imgClass}" src="${esc(curSrc)}" alt="${esc(entity.title)}" loading="lazy" decoding="async" ${fallbackAttr}>`;
+    const imgTag = `<img class="${imgClass}" ${renderImageSource(curSrc)} alt="${esc(entity.title)}" loading="lazy" decoding="async" ${fallbackAttr}>`;
     if (imgs.length === 1) return imgTag;
     return `
       ${imgTag}
@@ -2487,7 +2502,11 @@
     const card = viewRoot.querySelector(cardSel);
     if (!card) return;
     const imgEl = card.querySelector(kind === "news" ? ".news-photo" : ".event-cover-photo");
-    if (imgEl) imgEl.src = imgs[nextIdx];
+    if (imgEl) {
+      const { src, referrerPolicy } = getImageRequest(imgs[nextIdx]);
+      imgEl.referrerPolicy = referrerPolicy;
+      imgEl.src = src;
+    }
     card.querySelectorAll(".media-dot").forEach((dot, dIdx) => {
       dot.classList.toggle("is-active", dIdx === nextIdx);
     });

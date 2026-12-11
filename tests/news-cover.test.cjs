@@ -55,3 +55,38 @@ test("keeps the existing fallback for missing dimensions and HTTPS filtering", (
 test("keeps WordPress filename normalization for an eligible image", () => {
   assert.equal(pickCover(featured({ width: 1200, height: 800 }, "https://images.example/wp-1200x800.jpg")), wp);
 });
+
+test("requests Dirt Hub covers without a referrer and keeps the default for other images", () => {
+  const image = {};
+  const render = vm.runInNewContext([
+    ...["getEntityImages", "getImageRequest", "renderImageSource", "renderEntityCarousel", "stepEntitySlide"].map(appFunction),
+    "({ renderEntityCarousel, stepEntitySlide });",
+  ].join("\n"), {
+    URL,
+    esc: String,
+    CSS: { escape: String },
+    state: { newsPhotoIndex: {}, eventPhotoIndex: {} },
+    DATA: { news: [{ id: "dirt-hub", images: ["https://www.dirthub.co.uk/cover.jpg?size=full", wp] }] },
+    viewRoot: { querySelector: () => ({
+      querySelector: selector => selector === ".news-photo" ? image : null,
+      querySelectorAll: () => [],
+    }) },
+  });
+  const cover = url => render.renderEntityCarousel("news", { id: "article", image: url }, "news-photo", "", "");
+  for (const url of [
+    "https://www.dirthub.co.uk/wp-content/uploads/Billy-Bolt-Husqvarna-Factory-Racing-6.jpg",
+    "https://www.dirthub.co.uk/wp-content/uploads/90ced189-0c37-406c-be33-b56014d258f6.jpg",
+  ]) {
+    assert.match(cover(url), /referrerpolicy="no-referrer"/);
+    assert.ok(cover(url).includes(`src="${url}?enduro-cover=1"`));
+  }
+  for (const url of [wp, "./assets/live-news/example.jpg", "https://www.dirthub.co.uk.example/cover.jpg"]) {
+    assert.doesNotMatch(cover(url), /referrerpolicy="no-referrer"/);
+  }
+  render.stepEntitySlide("news", "dirt-hub", 0, 0);
+  assert.equal(image.referrerPolicy, "no-referrer");
+  assert.equal(image.src, "https://www.dirthub.co.uk/cover.jpg?size=full&enduro-cover=1");
+  render.stepEntitySlide("news", "dirt-hub", 0, 1);
+  assert.equal(image.referrerPolicy, "");
+  assert.equal(image.src, wp);
+});
