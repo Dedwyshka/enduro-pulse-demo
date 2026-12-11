@@ -225,7 +225,7 @@
     settingsDraftAvatarUrl: null,
     settingsDraftBannerPreset: null,
     settingsDraftBannerUrl: null,
-    settingsDraftRiderNumber: "77",
+    settingsDraftRiderNumber: "",
     settingsDraftAvatarRing: "#F2F4F7",
     settingsStudioBannerTab: "photo", // "photo" | "gfx"
     settingsStudioAvatarTab: "plate", // "plate" | "photo" | "emblem"
@@ -6459,7 +6459,7 @@
             <div class="profile-banner">${renderBannerArtwork(profile)}</div>
             <div class="rider-details">
               <div class="profile-avatar-xl" style="${profile.avatarRing ? `border-color:${esc(profile.avatarRing)}` : ""}">${renderAvatarInner(profile)}</div>
-              <h1>${esc(profile.nick)}</h1>
+              <h1>${esc(profile.nick)}${profile.riderNumber ? ` <span class="rider-tag">#${esc(profile.riderNumber)}</span>` : ""}</h1>
               ${profile.status ? `<p class="rider-status">${esc(profile.status)}</p>` : ""}
               <div class="rider-facts">
                 <div>${uiIcon("pin")} ${esc(profile.city || "Москва / МО")}</div>
@@ -6530,7 +6530,7 @@
         state.settingsDraftAvatarUrl = u.avatarUrl || null;
         state.settingsDraftBannerPreset = normalizeBannerPreset(u.bannerPreset || "photo:forest");
         state.settingsDraftBannerUrl = u.bannerUrl || null;
-        state.settingsDraftRiderNumber = u.riderNumber || "77";
+        state.settingsDraftRiderNumber = u.riderNumber || "";
         state.settingsDraftAvatarRing = u.avatarRing || "#F2F4F7";
         state.settingsStudioAvatarTab = getAvatarCategory(state.settingsDraftAvatarPreset);
         state.settingsStudioBannerTab = getBannerCategory(state.settingsDraftBannerPreset);
@@ -6910,7 +6910,7 @@
       const activeSettingsTab = state.settingsTab || "profile";
       const draftAvPreset = normalizeAvatarPreset(state.settingsDraftAvatarPreset || user.avatarPreset || "plate:ktm");
       const draftBnPreset = normalizeBannerPreset(state.settingsDraftBannerPreset || user.bannerPreset || "photo:forest");
-      const draftNum = state.settingsDraftRiderNumber || user.riderNumber || "77";
+      const draftNum = state.settingsDraftRiderNumber;
       const draftRing = state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7";
       const studioBannerTab = state.settingsStudioBannerTab || getBannerCategory(draftBnPreset);
       const studioAvatarTab = state.settingsStudioAvatarTab || getAvatarCategory(draftAvPreset);
@@ -6993,7 +6993,15 @@
                     <input id="setNick" type="text" value="${esc(user.nick)}" maxlength="32" required>
                   </div>
                   <div class="field">
-                    <label for="setEmail">Почта (Email)</label>
+                    <label for="setCity">Город</label>
+                    <input id="setCity" type="text" value="${esc(user.city || "")}" placeholder="Москва / МО">
+                  </div>
+                  <div class="field">
+                    <label for="setBike">Мотоцикл</label>
+                    <input id="setBike" type="text" value="${esc(user.bike || "")}" placeholder="Например, KTM 300 EXC">
+                  </div>
+                  <div class="field">
+                    <label for="setEmail">Почта</label>
                     <input id="setEmail" type="email" value="${esc(user.email || "")}" placeholder="rider@enduro.ru"${state.session?.serverOwner ? " readonly" : ""}>
                   </div>
                   <div class="field">
@@ -7005,12 +7013,13 @@
                     <input id="setBirthday" class="settings-date-input" type="date" value="${esc(user.birthday || "")}">
                   </div>
                   <div class="field">
-                    <label for="setBike">Мотоцикл</label>
-                    <input id="setBike" type="text" value="${esc(user.bike || "")}" placeholder="Например, KTM 300 EXC">
+                    <label for="setStatus">Тег под ником</label>
+                    <input id="setStatus" type="text" value="${esc(user.status || "")}" placeholder="Например, Катаю хард-эндуро">
                   </div>
                   <div class="field">
-                    <label for="setCity">Город / Локация</label>
-                    <input id="setCity" type="text" value="${esc(user.city || "")}" placeholder="Москва / МО">
+                    <label for="setRiderNumber">Номер рядом с ником</label>
+                    <div class="rider-tag-input"><span aria-hidden="true">#</span><input id="setRiderNumber" type="text" maxlength="3" value="${esc(draftNum)}" aria-describedby="riderTagHint" autocomplete="off"></div>
+                    <small id="riderTagHint">Необязательно · до трёх цифр или латинских букв</small>
                   </div>
                 </div>
               </section>
@@ -7040,8 +7049,9 @@
                     <div class="settings-preview-meta">
                       <div class="settings-preview-nick-row">
                         <strong class="settings-preview-nick" id="settingsPreviewNick">${esc(user.nick)}</strong>
-                        <span class="settings-preview-num-badge" id="settingsPreviewNum">#${esc(draftNum)}</span>
+                        <span class="settings-preview-num-badge" id="settingsPreviewNum">${draftNum ? `#${esc(draftNum)}` : ""}</span>
                       </div>
+                      <span class="settings-preview-status" id="settingsPreviewStatus">${esc(user.status || "")}</span>
                       <span class="settings-preview-bike" id="settingsPreviewBike">${esc([user.bike || "Эндуро райдер", user.city].filter(Boolean).join(" · "))}</span>
                     </div>
                   </div>
@@ -7089,13 +7099,6 @@
                       <input id="setAvatarFile" type="file" accept="image/*" class="hidden">
                     </label>
                   </div>
-                  <div class="studio-num-bar ${studioAvatarTab === "plate" ? "" : "hidden"}" id="studioNumberBar">
-                    <span class="studio-num-hint">Стартовый номер на щитке</span>
-                    <label class="studio-num-input-wrap" for="setRiderNumber">
-                      <span>#</span>
-                      <input id="setRiderNumber" class="studio-num-input" type="text" maxlength="3" value="${esc(draftNum)}" autocomplete="off">
-                    </label>
-                  </div>
                   <div class="settings-avatar-grid ${studioAvatarTab === "emblem" ? "is-grouped" : ""}" id="settingsAvatarGrid">
                     ${renderStudioAvatarTiles(studioAvatarTab, draftAvPreset, Boolean(state.settingsDraftAvatarUrl), draftNum, previewUser.initials)}
                   </div>
@@ -7116,6 +7119,7 @@
                     </span>
                     <input id="privPublic" class="settings-switch" type="checkbox" ${priv.profilePublic !== false ? "checked" : ""}>
                   </label>
+                  <fieldset class="privacy-options" id="privacyOptions" aria-label="Видимость данных профиля" ${priv.profilePublic === false ? "disabled" : ""}>
                   <label class="settings-privacy-row" for="privEmail">
                     <span class="settings-privacy-copy">
                       <span class="settings-privacy-title">Показывать почту</span>
@@ -7144,6 +7148,8 @@
                     </span>
                     <input id="privLiked" class="settings-switch" type="checkbox" ${priv.showLiked !== false ? "checked" : ""}>
                   </label>
+                  </fieldset>
+                  <p class="privacy-hint">Доступно при публичном профиле</p>
                 </div>
               </section>
               <section id="settingsPanel-notifications" class="settings-panel ${activeSettingsTab === "notifications" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="notifications">
@@ -7162,7 +7168,7 @@
 
             <div class="settings-footer">
               <button class="btn" type="button" data-close-modal="1">Отмена</button>
-              <button class="btn btn-primary" type="submit">Сохранить настройки</button>
+              <button class="btn btn-primary" type="submit">Сохранить</button>
             </div>
           </div>
         </form>
@@ -9313,7 +9319,7 @@
       const nickVal = (nickInput ? nickInput.value.trim() : "") || user.nick;
       const bikeVal = (bikeInput ? bikeInput.value.trim() : "") || "Эндуро райдер";
       const cityVal = cityInput ? cityInput.value.trim() : user.city || "";
-      const numVal = (numInput ? numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3) : "") || state.settingsDraftRiderNumber || "77";
+      const numVal = numInput ? numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3) : state.settingsDraftRiderNumber;
       const ringVal = state.settingsDraftAvatarRing || "#F2F4F7";
       const previewUser = {
         nick: nickVal,
@@ -9336,7 +9342,7 @@
       const nickEl = document.getElementById("settingsPreviewNick");
       if (nickEl) nickEl.textContent = nickVal;
       const numEl = document.getElementById("settingsPreviewNum");
-      if (numEl) numEl.textContent = `#${numVal}`;
+      if (numEl) numEl.textContent = numVal ? `#${numVal}` : "";
       const bikeEl = document.getElementById("settingsPreviewBike");
       if (bikeEl) bikeEl.textContent = [bikeVal, cityVal].filter(Boolean).join(" · ");
     }
@@ -9367,8 +9373,6 @@
           btn.classList.toggle("is-active", active);
           btn.setAttribute("aria-selected", active ? "true" : "false");
         });
-        const numBar = document.getElementById("studioNumberBar");
-        if (numBar) numBar.classList.toggle("hidden", nextTab !== "plate");
         const nickInput = document.getElementById("setNick");
         const user = getCurrentUser();
         const initials = getInitials((nickInput ? nickInput.value.trim() : "") || (user ? user.nick : ""));
@@ -9379,7 +9383,7 @@
             nextTab,
             state.settingsDraftAvatarPreset,
             Boolean(state.settingsDraftAvatarUrl),
-            state.settingsDraftRiderNumber || "77",
+            state.settingsDraftRiderNumber,
             initials
           );
         }
@@ -9462,6 +9466,11 @@
   });
 
   modalBody.addEventListener("change", (e) => {
+    if (e.target.id === "privPublic") {
+      document.getElementById("privacyOptions").disabled = !e.target.checked;
+      return;
+    }
+
     function markFileUploaded(attrName, fileInputId, text) {
       modalBody.querySelectorAll(`[${attrName}]`).forEach((btn) => {
         btn.classList.remove("is-active");
@@ -9486,7 +9495,7 @@
       const previewUser = {
         nick: nickVal,
         initials: getInitials(nickVal),
-        riderNumber: state.settingsDraftRiderNumber || "77",
+        riderNumber: state.settingsDraftRiderNumber,
         avatarRing: ringVal,
         avatarPreset: normalizeAvatarPreset(state.settingsDraftAvatarPreset || "plate:ktm"),
         avatarUrl: state.settingsDraftAvatarUrl || null,
@@ -9622,6 +9631,11 @@
       return;
     }
 
+    if (id === "setStatus") {
+      document.getElementById("settingsPreviewStatus").textContent = e.target.value.trim();
+      return;
+    }
+
     if (id === "setNick" || id === "setBike" || id === "setCity" || id === "setRiderNumber") {
       const user = getCurrentUser();
       const nickInput = document.getElementById("setNick");
@@ -9634,14 +9648,14 @@
       if (id === "setRiderNumber" && numInput) {
         const cleanNum = numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3);
         if (cleanNum !== numInput.value) numInput.value = cleanNum;
-        state.settingsDraftRiderNumber = cleanNum || "77";
+        state.settingsDraftRiderNumber = cleanNum;
       }
-      const numVal = state.settingsDraftRiderNumber || "77";
+      const numVal = state.settingsDraftRiderNumber;
       const initials = getInitials(nickVal);
       const nickEl = document.getElementById("settingsPreviewNick");
       if (nickEl) nickEl.textContent = nickVal;
       const numEl = document.getElementById("settingsPreviewNum");
-      if (numEl) numEl.textContent = `#${numVal}`;
+      if (numEl) numEl.textContent = numVal ? `#${numVal}` : "";
       const bikeEl = document.getElementById("settingsPreviewBike");
       if (bikeEl) bikeEl.textContent = [bikeVal, cityVal].filter(Boolean).join(" · ");
       const avatarEl = document.getElementById("settingsPreviewAvatar");
@@ -9905,6 +9919,7 @@
       const oldNick = user.nick;
       const newNick = (nickInput ? nickInput.value.trim() : "") || oldNick;
 
+      user.status = document.getElementById("setStatus").value.trim();
       user.nick = newNick;
       user.initials = getInitials(newNick);
       if (!state.session?.serverOwner) user.email = document.getElementById("setEmail").value.trim();
@@ -9917,7 +9932,7 @@
       user.bannerPreset = normalizeBannerPreset(state.settingsDraftBannerPreset || user.bannerPreset);
       user.bannerUrl = state.settingsDraftBannerUrl;
       const numInput = document.getElementById("setRiderNumber");
-      user.riderNumber = (numInput ? numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3) : "") || state.settingsDraftRiderNumber || user.riderNumber || "77";
+      user.riderNumber = numInput ? numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3) : state.settingsDraftRiderNumber;
       user.avatarRing = state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7";
       user.privacy = {
         profilePublic: document.getElementById("privPublic").checked,

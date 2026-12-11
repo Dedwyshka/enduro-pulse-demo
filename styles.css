@@ -5034,12 +5034,18 @@ input[type="number"] {
    Profile Settings Modal — Variant 2A (Sidebar Navigation, Linear/Telegram)
    ========================================================================== */
 .modal-shell.is-settings-modal {
-  max-width: 780px;
+  --cb-checked-bg: var(--accent);
+  --cb-checked-border: var(--accent);
+  --cb-checked-fg: var(--accent-ink);
+  --cb-row-selected-bg: var(--accent-soft);
+  --cb-focus-ring: var(--accent);
+
+  max-width: 900px;
   padding: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  max-height: min(88vh, 660px);
+  max-height: min(90dvh, 740px);
 }
 
 .modal-shell.is-settings-modal #modalBody {
@@ -5072,9 +5078,9 @@ input[type="number"] {
 
 .settings-modal {
   display: grid;
-  grid-template-columns: 204px minmax(0, 1fr);
+  grid-template-columns: 210px minmax(0, 1fr);
   flex: 1 1 auto;
-  min-height: 490px;
+  min-height: min(520px, 78dvh);
   max-height: 100%;
   overflow: hidden;
 }
@@ -5150,9 +5156,10 @@ input[type="number"] {
 }
 
 .settings-nav-btn.is-active {
-  background: var(--cb-checked-bg);
-  border-color: var(--cb-checked-border);
-  color: var(--cb-checked-fg);
+  background: var(--accent-soft);
+  border-color: transparent;
+  box-shadow: inset 3px 0 var(--accent);
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -5190,7 +5197,7 @@ input[type="number"] {
 
 .settings-panel-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 28px;
   font-weight: 800;
   line-height: 1.25;
   color: var(--text-primary);
@@ -5207,7 +5214,7 @@ input[type="number"] {
 .settings-fields-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 16px;
+  gap: 18px 20px;
 }
 
 .settings-fields-grid .field {
@@ -5225,7 +5232,7 @@ input[type="number"] {
 
 .settings-fields-grid .field input {
   width: 100%;
-  min-height: 38px;
+  min-height: 42px;
   padding: 8px 11px;
   border-radius: 8px;
   border: 1px solid var(--border-subtle);
@@ -5985,6 +5992,13 @@ input[type="checkbox"].settings-switch:focus-visible {
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-surface);
 }
+
+.privacy-options { padding: 0; margin: 0; min-width: 0; border: 0; border-top: 1px solid var(--border-subtle); }
+.privacy-options:disabled .settings-privacy-row { opacity: .65; cursor: default; }
+.privacy-hint { display: none; margin: 0; padding: 10px 16px; color: var(--text-secondary); font-size: 13px; }
+.privacy-options:disabled + .privacy-hint { display: block; }
+.settings-footer .btn { min-width: 96px; }
+.settings-footer .btn-primary { min-width: 130px; }
 
 /* Mobile Bottom Sheet & Top Tab Strip (< 640px / <= 680px) */
 @media (max-width: 680px) {
@@ -6931,3 +6945,12 @@ mark.search-hl {
   .rider-card .profile-banner { height: 104px; }
   .rider-empty { min-height: 180px; }
 }
+
+.rider-tag-input { position: relative; }
+.rider-tag-input span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+.settings-fields-grid .rider-tag-input input { padding-left: 28px; }
+#riderTagHint { color: var(--text-secondary); font-size: 12px; }
+.rider-tag { display: inline-block; vertical-align: middle; font-size: 14px; padding: 3px 6px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); }
+
+.settings-preview-num-badge:empty, .settings-preview-status:empty { display: none; }
+.settings-preview-status { font-size: 13px; overflow-wrap: anywhere; }
