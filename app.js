@@ -3167,7 +3167,7 @@
     try { sessionStorage.setItem(NEWS_ADMIN_SESSION_KEY, token); } catch (_) {}
     clearTimeout(newsAdminExpiryTimer);
     newsAdminExpiryTimer = setTimeout(() => {
-      if (linkedBrowser) void restoreBrowserAdminSession().then((restored) => {
+      if (linkedBrowser) void restoreBrowserAdminSession({ background: true }).then((restored) => {
         if (!restored && newsAdminExpiry <= Date.now()) clearSiteAdminSession();
       });
       else clearSiteAdminSession();
@@ -3183,10 +3183,12 @@
     void fetch(NEWS_ADMIN_BROWSER_URL + "/logout", { method: "POST", credentials: "include", keepalive: true }).catch(() => {});
   }
 
-  async function restoreBrowserAdminSession() {
+  async function restoreBrowserAdminSession({ background = false } = {}) {
     try {
       if (localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked") return false;
-      const response = await fetch(NEWS_ADMIN_BROWSER_URL, {
+      const url = new URL(NEWS_ADMIN_BROWSER_URL);
+      if (background) url.searchParams.set("background", "1");
+      const response = await fetch(url, {
         credentials: "include", cache: "no-store", signal: AbortSignal.timeout(6000),
       });
       if (!response.ok) return false;

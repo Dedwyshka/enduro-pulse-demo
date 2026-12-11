@@ -678,7 +678,7 @@ test("cache key v3, index.html cache-busting, and expanded news CSS classes are 
   const { api } = createNewsSandbox();
   assert.equal(api.publishedNewsCacheKey, "enduro-pulse-published-news-v3");
   assert.match(indexHtml, /<link rel="stylesheet" href="\.\/styles\.css\?v=20261211-cover-journal">/);
-  assert.match(indexHtml, /<script src="\.\/app\.js\?v=20261211-admin-browser"><\/script>/);
+  assert.match(indexHtml, /<script src="\.\/app\.js\?v=20261211-admin-visit"><\/script>/);
   assert.match(stylesCss, /\.news-key-points\s*\{/);
   assert.match(stylesCss, /\.news-article-body\s*\{/);
   assert.match(stylesCss, /\.news-brief-callout\s*\{/);

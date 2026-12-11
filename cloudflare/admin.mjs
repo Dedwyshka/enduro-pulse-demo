@@ -184,7 +184,7 @@ async function handleBrowserSession(request, url, env, account, secret) {
     return new Response(null, { status: 405, headers: responseHeaders });
   }
   if (!expiresAt) return new Response(null, { status: 401, headers: responseHeaders });
-  if (expiresAt - Date.now() <= sessionRenewalMs) {
+  if (request.method === "POST" || url.searchParams.get("background") !== "1") {
     const { token } = await createSession(secret, sessionSeconds, "browser.");
     responseHeaders["Set-Cookie"] = `${browserCookieName}=${token}; Max-Age=${sessionSeconds}; ${browserCookieAttributes}`;
   }

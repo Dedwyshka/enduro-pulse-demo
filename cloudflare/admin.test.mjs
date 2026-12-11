@@ -131,9 +131,12 @@ test("the verified owner email signs in to the linked account", async () => {
   assert.deepEqual(await restored.json(), { account, expiresAt });
 });
 
-test("only the signed-in owner can bind the main site browser, and the exchange code is single-use", async () => {
+test("only the signed-in owner can bind the main site browser, and visits renew the session for 90 days", async (t) => {
   const db = new DatabaseSync(":memory:");
   try {
+    const day = 24 * 60 * 60 * 1000;
+    const start = Date.UTC(2026, 11, 11);
+    const clock = t.mock.method(Date, "now", () => start);
     const object = new CoverHistory({ storage: { sql: sqliteAdapter(db) } });
     const connectedEnv = { ...env, COVER_HISTORY: { getByName: () => object } };
     const main = "https://dedwyshka.github.io";
@@ -169,9 +172,22 @@ test("only the signed-in owner can bind the main site browser, and the exchange 
     assert.equal((await exchange(verifier)).status, 401);
 
     const savedCookie = cookie.split(";")[0];
+    clock.mock.mockImplementation(() => start + 3 * day);
+    const background = await browser("?background=1", { headers: { Cookie: savedCookie } });
+    assert.equal(background.status, 200);
+    assert.equal(background.headers.get("set-cookie"), null);
     const restored = await browser("", { headers: { Cookie: savedCookie } });
     assert.equal(restored.status, 200);
     assert.equal((await restored.json()).account.nick, env.ADMIN_USERNAME);
+    const renewed = restored.headers.get("set-cookie");
+    assert.match(renewed, /Max-Age=7776000;/);
+    const renewedCookie = renewed.split(";")[0];
+    assert.notEqual(renewedCookie, savedCookie);
+    clock.mock.mockImplementation(() => start + 91 * day);
+    assert.equal((await browser("", { headers: { Cookie: savedCookie } })).status, 401);
+    assert.equal((await browser("?background=1", { headers: { Cookie: renewedCookie } })).status, 200);
+    clock.mock.mockImplementation(() => start + 93 * day);
+    assert.equal((await browser("", { headers: { Cookie: renewedCookie } })).status, 401);
     assert.equal((await browser("", { headers: { Cookie: adminCookie } })).status, 401);
     assert.equal((await handleAdminRequest(request("/app.js", { headers: { Cookie: savedCookie } }), connectedEnv)).status, 401);
     const signOut = await browser("/logout", { method: "POST" });
