@@ -2193,7 +2193,7 @@
             lastGlobalSearchItems.push(item);
             const isAct = idx === 0;
             const thumbHtml = item.photo
-              ? `<span class="search-row-mobile-thumb${item.isProduct ? " is-product" : ""}"><img ${renderImageSource(item.photo)} alt="" loading="lazy" decoding="async"></span>`
+              ? `<span class="search-row-mobile-thumb${item.isProduct ? " is-product" : ""}"><img ${renderImageSource(item.photo)} alt="" loading="lazy" decoding="async"${item.sectionKey === "news" ? ` data-fallback-news="${esc(item.id)}"` : ""}></span>`
               : "";
             return `
               <button class="search-feed-row${isAct ? " is-active" : ""}" type="button" ${item.action}="${esc(item.id)}" data-search-idx="${idx}">
@@ -2457,6 +2457,43 @@
     const { src, referrerPolicy } = getImageRequest(url);
     const policyAttr = referrerPolicy ? `referrerpolicy="${referrerPolicy}" ` : "";
     return `${policyAttr}src="${esc(src)}"`;
+  }
+
+  function hasNewsCoverDimensions(img) {
+    return img.naturalWidth >= 640 && img.naturalHeight >= 360;
+  }
+
+  function createNewsCoverValidator() {
+    const checks = new Map();
+    return (url) => {
+      if (!url) return Promise.resolve(false);
+      if (!checks.has(url)) {
+        const check = new Promise((resolve) => {
+          const { src, referrerPolicy } = getImageRequest(url);
+          const img = new Image();
+          img.referrerPolicy = referrerPolicy;
+          img.src = src;
+          const timeout = setTimeout(() => {
+            resolve(false);
+            img.removeAttribute("src");
+          }, 5000);
+          img.decode().then(() => hasNewsCoverDimensions(img), () => false).then((valid) => {
+            clearTimeout(timeout);
+            resolve(valid);
+          });
+        }).catch(() => false);
+        checks.set(url, check);
+      }
+      return checks.get(url);
+    };
+  }
+
+  async function filterNewsCovers(item, checkCover) {
+    const images = getEntityImages(item);
+    const valid = await Promise.all(images.map(checkCover));
+    item.images = images.filter((_, index) => valid[index]);
+    item.image = item.images[0] || "";
+    return item;
   }
 
   function renderEntityCarousel(kind, entity, imgClass, fallbackHtml, fallbackAttr) {
@@ -2850,25 +2887,30 @@
     }
   }
 
-  async function fetchPagesNews(source, knownByUrl) {
+  async function fetchPagesNews(source, knownByUrl, checkCover) {
     const [posts, glossary] = await Promise.all([fetchPublisherItems(source), loadMotoGlossary()]);
     const entries = posts.map((item) => ({
       item,
       link: feedUrl(item.link),
-      image: feedUrl(item.enclosure?.link) || feedUrl(item.thumbnail)
+      images: [feedUrl(item.enclosure?.link), feedUrl(item.thumbnail)].filter(Boolean)
     })).filter(({ item, link }) => {
       if (!link || isPromoNews(link, feedText(item.title), feedText(item.description))) return false;
       const known = knownByUrl.get(link);
       return !known || !getEntityImages(known).length;
     });
+    const directCovers = await Promise.all(entries.map(async ({ images }) => {
+      const valid = await Promise.all(images.map(checkCover));
+      return images.find((_, index) => valid[index]);
+    }));
     const coversRequest = source.postLookup
-      ? fetchPublisherCovers(source, entries.filter(({ image }) => !image).map(({ link }) => link)).catch(() => new Map())
+      ? fetchPublisherCovers(source, entries.filter((_, index) => !directCovers[index]).map(({ link }) => link)).catch(() => new Map())
       : Promise.resolve(new Map());
-    const items = await Promise.allSettled(entries.map(async ({ item, link, image }) => {
+    const items = await Promise.allSettled(entries.map(async ({ item, link }, index) => {
+      const cover = directCovers[index] || (await coversRequest).get(link);
+      if (!(await checkCover(cover))) return null;
       const known = knownByUrl.get(link);
       if (known) {
-        const cover = image || (await coversRequest).get(link);
-        return cover ? { id: known.id, title: known.title, image: cover, sources: known.sources } : null;
+        return { id: known.id, title: known.title, image: cover, sources: known.sources };
       }
       const rawTitle = feedText(item.title);
       const rawDesc = feedText(item.description);
@@ -2886,8 +2928,6 @@
       const description = rawDesc.slice(0, 300);
       const summary = originalRussian ? description : await translateFeedText(prepareMotoTranslation(description, rawTitle, glossary), source.language).catch(() => "");
       if (isPromoNews(link, title, summary)) return null;
-      const cover = image || (await coversRequest).get(link);
-      if (!cover) return null;
       return {
         id,
         title,
@@ -2921,6 +2961,7 @@
     let snapshotAvailable = false;
     let checkedSources = 0;
     let incomplete = false;
+    const checkCover = createNewsCoverValidator();
     const existingById = new Map(DATA.news.map((item) => [item.id, item]));
     const existingTitles = new Set(DATA.news.map((item) => (item.title || "").trim().toLowerCase()));
     const existingByUrl = new Map(DATA.news.flatMap((item) => (item.sources || [])
@@ -2952,17 +2993,20 @@
       addedCount += 1;
     }
 
+    async function addItems(rawItems, limit = Infinity) {
+      const items = rawItems.map(normalizeLiveNewsItem).filter(Boolean);
+      const checked = await Promise.all(items.map((item) => filterNewsCovers(item, checkCover)));
+      for (const item of checked) {
+        add(item);
+        if (addedCount >= limit) break;
+      }
+    }
+
     try {
       const { items } = (await snapshotRequest) || {};
       if (Array.isArray(items)) {
         snapshotAvailable = true;
-        for (const [index, raw] of items.entries()) {
-          const item = normalizeLiveNewsItem(raw, index);
-          if (item) {
-            add(item);
-          }
-          if (!publishedNewsFeed && addedCount >= 3) break;
-        }
+        await addItems(items, publishedNewsFeed ? Infinity : 3);
       }
     } catch (_) {
       // Keep the current feed visible when its snapshot is unavailable.
@@ -2971,10 +3015,7 @@
     if (publishedNewsFeed && initialLoad) {
       try {
         const cached = JSON.parse(localStorage.getItem(publishedNewsCacheKey) || "[]");
-        if (Array.isArray(cached)) for (const [index, raw] of cached.entries()) {
-          const item = normalizeLiveNewsItem(raw, index);
-          if (item) add(item);
-        }
+        if (Array.isArray(cached)) await addItems(cached);
       } catch (_) {
         // Storage can be disabled or cleared.
       }
@@ -2982,7 +3023,7 @@
 
     if (publishedNewsFeed && (manual || initialLoad || (!document.hidden && Date.now() >= nextPagesNewsCheckAt))) {
       nextPagesNewsCheckAt = Date.now() + 20 * 60 * 1000;
-      const results = await Promise.allSettled(pagesNewsSources.map((source) => fetchPagesNews(source, existingByUrl)));
+      const results = await Promise.allSettled(pagesNewsSources.map((source) => fetchPagesNews(source, existingByUrl, checkCover)));
       for (const result of results) {
         if (result.status === "rejected") {
           incomplete = true;
@@ -2990,14 +3031,12 @@
         }
         checkedSources += 1;
         incomplete ||= result.value.incomplete;
-        result.value.items.forEach((raw, index) => {
-          const item = normalizeLiveNewsItem(raw, index);
-          if (item) add(item);
-        });
+        await addItems(result.value.items);
       }
     } else if (!publishedNewsFeed && Array.isArray(DATA.newsIncomingQueue)) {
       const batchSize = manual ? DATA.newsIncomingQueue.length : 2;
-      for (const item of DATA.newsIncomingQueue.splice(0, batchSize)) {
+      const queued = await Promise.all(DATA.newsIncomingQueue.splice(0, batchSize).map((item) => filterNewsCovers(item, checkCover)));
+      for (const item of queued) {
         item.isNew = true;
         add(item);
       }
@@ -8243,6 +8282,22 @@
     }
   });
 
+  function hideInvalidNewsCover(img) {
+    const item = DATA.news.find((news) => news.id === img.dataset.fallbackNews);
+    const src = img.getAttribute("src");
+    if (item) {
+      item.images = getEntityImages(item).filter((url) => getImageRequest(url).src !== src);
+      item.image = item.images[0] || "";
+    }
+    img.closest(".news-card-feed, .home-news-feature")?.classList.add("is-no-media");
+    (img.closest(".news-vk-media") || img).remove();
+  }
+
+  document.addEventListener("load", (e) => {
+    const img = e.target;
+    if (img?.dataset?.fallbackNews && !hasNewsCoverDimensions(img)) hideInvalidNewsCover(img);
+  }, true);
+
   // Image fallback (real photo -> SVG)
   document.addEventListener(
     "error",
@@ -8266,15 +8321,7 @@
           parent.innerHTML = renderProductPhotoFallback(prod, img.dataset.fallbackView || "side");
         }
       } else if (img.dataset.fallbackNews) {
-        const mediaBox = img.closest(".news-vk-media");
-        const card = img.closest(".news-card-feed");
-        if (card) card.classList.add("is-no-media");
-        if (mediaBox) mediaBox.remove();
-        else {
-          const homeLead = img.closest(".home-news-feature");
-          if (homeLead) homeLead.classList.add("is-no-media");
-          img.remove();
-        }
+        hideInvalidNewsCover(img);
       } else if (img.dataset.fallbackEvent) {
         const ev = DATA.events.find((x) => x.id === img.dataset.fallbackEvent);
         const parent = img.parentElement;

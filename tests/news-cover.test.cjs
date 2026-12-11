@@ -90,3 +90,41 @@ test("requests Dirt Hub covers without a referrer and keeps the default for othe
   assert.equal(image.referrerPolicy, "");
   assert.equal(image.src, wp);
 });
+
+test("validates decoded cover dimensions, retries on a new refresh and reuses requests within a refresh", async () => {
+  const dirt = "https://www.dirthub.co.uk/cover.jpg";
+  const good = "./assets/live-news/cover.jpg";
+  const requests = [];
+  let broken = true;
+  class TestImage {
+    decode() {
+      requests.push([this.src, this.referrerPolicy]);
+      if (this.src === "https://images.example/broken.jpg" && broken) return Promise.reject(new Error("broken"));
+      if (this.src === "https://images.example/stalled.jpg") return new Promise(() => {});
+      this.naturalWidth = this.src.endsWith("/narrow.jpg") ? 639 : 640;
+      this.naturalHeight = this.src.endsWith("/short.jpg") ? 359 : 360;
+      return Promise.resolve();
+    }
+
+    removeAttribute() {}
+  }
+  const checkCover = vm.runInNewContext([
+    appFunction("getImageRequest"),
+    appFunction("hasNewsCoverDimensions"),
+    appFunction("createNewsCoverValidator"),
+    "createNewsCoverValidator;",
+  ].join("\n"), {
+    URL,
+    Image: TestImage,
+    setTimeout: callback => setTimeout(callback, 20),
+    clearTimeout,
+  });
+  const verify = checkCover();
+  const invalid = ["narrow", "short", "broken", "stalled"].map(name => "https://images.example/" + name + ".jpg");
+  assert.deepEqual(await Promise.all([verify(good), verify(good), verify(dirt), ...invalid.map(verify)]),
+    [true, true, true, false, false, false, false]);
+  assert.equal(requests.filter(([src]) => src === good).length, 1);
+  assert.ok(requests.some(([src, policy]) => src === dirt + "?enduro-cover=1" && policy === "no-referrer"));
+  broken = false;
+  assert.equal(await checkCover()(invalid[2]), true);
+});
