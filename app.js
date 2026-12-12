@@ -7024,7 +7024,7 @@
                 <div class="field award-choice">
                   <label for="awardStyle">Достижения в шапке профиля</label>
                   <select id="awardStyle">
-                    ${[["patch","Нашивки"],["compact","Компактные значки"],["progress","Прогресс"]].map(([id,title])=>`<option value="${id}" ${(user.awardStyle||"patch")===id?"selected":""}>${title}</option>`).join("")}
+                    ${[["patch","Нашивки"],["compact","Компактные значки"],["progress","Прогресс"]].map(([id,title])=>`<option value="${id}" ${club.awardStyle(user)===id?"selected":""}>${title}</option>`).join("")}
                   </select>
                 </div>
                 <div class="settings-panel-head">

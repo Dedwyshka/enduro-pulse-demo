@@ -181,6 +181,9 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     };
     return '<svg class="medal" viewBox="0 0 42 46" aria-hidden="true"><path d="M21 1 40 8v22L21 45 2 30V8Z" fill="currentColor"/><path d="M21 4 37 10v18L21 41 5 28V10Z" fill="#17181d"/><path d="M8 27 21 37 34 27v2L21 39 8 29Z" fill="currentColor"/><g transform="translate(9 7)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+paths[icon]+'</g></svg>';
   }
+  function awardStyle(profile){
+    return ["patch","progress"].includes(profile.awardStyle) ? profile.awardStyle : "compact";
+  }
   function achievements(profile,own){
     const nick=profile.nick;
     const foreignPosts=new Set(entries.filter(x=>x.kind==="post"&&x.author!==nick).map(x=>x.id));
@@ -196,7 +199,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       ["advice","Наставник",r.replies,3,"Ответить на чужие посты три раза","#8cbfff"],
       ["star","Признание",r.total||0,1,"Получить голос «Полезный автор»","#ffca58"]
     ];
-    const style=["compact","progress"].includes(profile.awardStyle)?profile.awardStyle:"patch";
+    const style=awardStyle(profile);
     const earned=awards.filter(a=>a[2]>=a[3]);
     const shown=own&&style==="progress"?awards:earned;
     const marks=shown.map(([icon,name,value,goal,hint,color])=>`<span class="award${value<goal?" pending":""}" style="--metal:${color}" title="${hint}">${medal(icon)}<span>${name}</span>${style==="progress"?'<small>'+Math.min(value,goal)+' / '+goal+'</small>':""}</span>`).join("");
@@ -314,7 +317,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     }else return;
     renderActiveView();
   });
-  return {request,apply,publish,recovery,garage,bikeMatch,history,matches,achievements,respectButton,joinButton,mount,merge,evaluate,
+  return {request,apply,publish,recovery,garage,bikeMatch,history,matches,awardStyle,achievements,respectButton,joinButton,mount,merge,evaluate,
     mapPanel,fitLabel,fit,locateEvent};
 };
 

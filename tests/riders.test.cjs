@@ -37,6 +37,10 @@ test("В шапке профиля только достижения без ре
     {kind:"reply",author:nick,target:"other",id:"reply"}
   ],joins:[{event:"e2",author:nick}],reputation:[{recipient:nick,total:1}]});
   const badges=api.achievements({nick},true);
+  assert.match(badges,/awards-compact/);
+  assert.match(api.achievements({nick},false),/awards-compact/);
+  assert.match(api.achievements({nick,awardStyle:"patch"},true),/awards-patch/);
+  assert.equal(api.awardStyle({awardStyle:"compact"}),"compact");
   assert.doesNotMatch(badges,/место|балл|рейтинг|award-score/i);
   assert.match(badges,/Автор/);
   assert.match(badges,/На старте/);
