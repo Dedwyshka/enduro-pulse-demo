@@ -17,6 +17,13 @@
     DATA.products = verifiedCatalog.products.concat(archived);
   }
   const shopCatalogProducts = DATA.products.filter((product) => !product.archived);
+  const brands = new Map();
+  for (const product of shopCatalogProducts) {
+    if (!product.brand) continue;
+    const key = product.brand.trim().toLowerCase();
+    if (!brands.has(key)) brands.set(key, product.brand.trim());
+    product.brand = brands.get(key);
+  }
   const SHOP_PAGE_SIZE = 24;
   const shopMonitor = verifiedCatalog?.monitor;
   const shopMonitorDate = new Intl.DateTimeFormat("ru-RU", {
@@ -117,11 +124,9 @@
     globalSearchDraft: "",
     theme: loadSavedTheme(),
     session: loadSession(), // null => guest mode, or { nick }
-    readNewsMap: loadReadNews(),
+    readNewsMap: {},
     rememberMe: true,
-    likedNewsIds: ["n4"],
-    likedCommentKeys: ["n1:c101"],
-    likedForumPostIds: ["fp1"],
+    likedNewsIds: [], likedCommentKeys: [], likedForumPostIds: [],
     likedForumReplyKeys: [],
     likedReviewKeys: [],
     repostedNewsIds: [],
@@ -135,28 +140,8 @@
     eventPhotoIndex: {},
     justSwipedAt: 0,
     replyingTo: { newsId: null, commentId: null, author: null },
-    favorites: {
-      shops: ["p1"],
-      events: ["e1"],
-      rentals: ["r1"]
-    },
-    wishlist: [
-      {
-        id: "wl-seed-1",
-        productId: "p1",
-        productName: "Мотоботы Alpinestars Tech 7 Enduro",
-        variantLabel: "43 EU",
-        mode: "instock",
-        targetPrice: null,
-        createdAt: "Сегодня"
-      }
-    ],
-    notifications: cloneInitialNotifications(),
-    channelsConfig: {
-      telegram: true,
-      email: true,
-      site: true
-    },
+    favorites: {shops:[],rentals:[],events:[]}, wishlist:[], notifications:[],
+    channelsConfig: {site:true}, seen:{}, garage:[], interests:"",
     lkOpen: false,
     lkTab: "favorites",
     lkPanelList: false,
@@ -238,8 +223,16 @@
     }
   };
 
+  const cleanPrefs=structuredClone(Object.fromEntries(["favorites","wishlist","notifications","channelsConfig","seen","garage","interests","likedNewsIds","likedCommentKeys","likedForumPostIds","likedForumReplyKeys","likedReviewKeys","repostedNewsIds","repostedForumIds","reports","reportedKeys"].map(k=>[k,state[k]])));
+  function switchPrefs(){
+    Object.assign(state,structuredClone(cleanPrefs));
+    state.newsFilter="all";state.newsPage=1;
+    state.readNewsMap=loadReadNews();
+    loadUserData();
+  }
   loadAccounts();
   loadUserData();
+  state.readNewsMap=loadReadNews();
 
   // DOM refs
   const viewRoot = document.getElementById("viewRoot");
@@ -338,55 +331,32 @@
     return { score: 3, label: "Надёжный", pct: 100, color: "var(--ok)" };
   }
 
-  function getSeedDemoAccount() {
-    const base = DATA.users["MotoRider_77"] || {};
-    return {
-      ...base,
-      nick: "MotoRider_77",
-      initials: "MR",
-      phone: "+7 (916) 555-01-77",
-      email: "rider77@enduro.ru",
-      password: "enduro2026"
-    };
-  }
-
+  // Legacy demo accounts are never accepted as credentials.
   function loadAccounts() {
-    let list = [];
     try {
-      const raw = window.localStorage.getItem(ACCOUNTS_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) list = parsed;
+      for (const key of [ACCOUNTS_STORAGE_KEY, USERDATA_STORAGE_KEY]) {
+        const value = JSON.parse(localStorage.getItem(key) || "null");
+        if (!value) continue;
+        const profiles = Array.isArray(value) ? value : Object.values(value.users || {});
+        for (const profile of profiles) if (profile) delete profile.password;
+        localStorage.setItem(key, JSON.stringify(value));
       }
-    } catch (_) {
-      list = [];
-    }
-    if (list.length === 0) {
-      list = [getSeedDemoAccount()];
-      saveAccounts(list);
-    }
-    list.forEach((acc) => {
-      if (acc && acc.nick) {
-        DATA.users[acc.nick] = { ...(DATA.users[acc.nick] || {}), ...acc };
-      }
-    });
-    return list;
+      return JSON.parse(localStorage.getItem("ep-owner-profile") || "[]");
+    } catch { return []; }
   }
 
   function saveAccounts(list) {
-    try {
-      window.localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(list));
-    } catch (_) {
-      // ignore
-    }
+    try { localStorage.setItem("ep-owner-profile",JSON.stringify(list.map(({password,...profile})=>profile))); } catch {}
   }
+
+  function prefKey() { return USERDATA_STORAGE_KEY + (state.session ? ":user:"+state.session.nick : ":guest"); }
 
   function loadSession() {
     try {
       const raw = window.localStorage.getItem(SESSION_STORAGE_KEY) || window.sessionStorage.getItem(SESSION_STORAGE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      return parsed && parsed.nick ? parsed : null;
+      return parsed?.serverOwner && parsed.nick ? parsed : null;
     } catch (_) {
       return null;
     }
@@ -396,7 +366,7 @@
     try {
       window.localStorage.removeItem(SESSION_STORAGE_KEY);
       window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
-      if (state.session) {
+      if (state.session?.serverOwner) {
         const target = state.rememberMe ? window.localStorage : window.sessionStorage;
         target.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.session));
       }
@@ -407,9 +377,15 @@
 
   function loadUserData() {
     try {
-      const raw = window.localStorage.getItem(USERDATA_STORAGE_KEY);
+      let raw = window.localStorage.getItem(prefKey());
+      if (!raw && state.session?.serverOwner) {
+        const old = JSON.parse(localStorage.getItem(USERDATA_STORAGE_KEY)||"null");
+        const profile = old?.users?.[state.session.nick];
+        if(profile) raw=JSON.stringify({...old,users:{[state.session.nick]:profile}});
+      }
       if (!raw) return;
       const saved = JSON.parse(raw);
+      for(const field of ["notifications","seen","garage","interests"]) if(saved[field]) state[field]=saved[field];
       if (saved.users && typeof saved.users === "object") {
         Object.keys(saved.users).forEach((k) => {
           DATA.users[k] = { ...(DATA.users[k] || {}), ...saved.users[k] };
@@ -437,7 +413,7 @@
       Array.from(new Set(Array.isArray(arr) ? arr : [])).filter((id) => validSet.has(id));
     return {
       shops: uniqValid(state.favorites && state.favorites.shops, shopIds),
-      events: uniqValid(state.favorites && state.favorites.events, eventIds),
+      events: Array.from(new Set(state.favorites?.events || [])),
       rentals: uniqValid(state.favorites && state.favorites.rentals, rentalIds)
     };
   }
@@ -452,18 +428,19 @@
     });
     const productIds = new Set(DATA.products.map((p) => p.id));
 
-    state.likedNewsIds = Array.from(new Set(state.likedNewsIds || [])).filter((id) => newsIds.has(id));
-    state.likedCommentKeys = Array.from(new Set(state.likedCommentKeys || [])).filter((k) => validComments.has(k));
-    state.likedForumPostIds = Array.from(new Set(state.likedForumPostIds || [])).filter((id) => forumIds.has(id));
+    state.likedNewsIds = Array.from(new Set(state.likedNewsIds || [])).filter((id) => newsIds.has(id) || String(id).startsWith("live_"));
+    state.likedCommentKeys = Array.from(new Set(state.likedCommentKeys || [])).filter((k) => validComments.has(k) || String(k).startsWith("live_"));
+    state.likedForumPostIds = Array.from(new Set(state.likedForumPostIds || []));
     state.wishlist = (state.wishlist || []).filter((w) => w && productIds.has(w.productId));
   }
 
   function saveUserData() {
     try {
       window.localStorage.setItem(
-        USERDATA_STORAGE_KEY,
+        prefKey(),
         JSON.stringify({
-          users: DATA.users,
+          users: state.session ? { [state.session.nick]:getCurrentUser() } : {},
+          notifications:state.notifications, seen:state.seen, garage:state.garage, interests:state.interests,
           wishlist: state.wishlist,
           favorites: state.favorites,
           likedNewsIds: state.likedNewsIds,
@@ -490,7 +467,7 @@
   }
 
   function getUserProfile(nick) {
-    if (DATA.users[nick]) return DATA.users[nick];
+    if (Object.hasOwn(DATA.users,nick)) return DATA.users[nick];
     return {
       nick,
       initials: getInitials(nick),
@@ -1338,7 +1315,8 @@
           }
           state.expandedNewsId = sub;
           let listForPage = getSortedNews().filter((n) => {
-            if (state.newsFilter === "liked") return state.likedNewsIds.includes(n.id);
+            if(state.newsFilter==="personal")return club.matches(n);
+          if (state.newsFilter === "liked") return state.likedNewsIds.includes(n.id);
             return state.newsFilter === "all" || n.category === state.newsFilter;
           });
           let targetIdx = listForPage.findIndex((n) => n.id === sub);
@@ -1522,6 +1500,7 @@
       return;
     }
 
+    saveUserData();
     const unreadCount = state.notifications.filter((n) => n.unread).length;
     notifBadge.textContent = String(unreadCount);
     notifBadge.classList.toggle("hidden", unreadCount === 0);
@@ -1688,7 +1667,7 @@
   function enhanceCustomSelects(root) {
     if (!root) return;
     root.querySelectorAll("select:not(.cselect-native)").forEach((sel) => {
-      if (sel.closest(".cselect-wrap")) return;
+      if (sel.id==="clubRadius" || sel.closest(".cselect-wrap")) return;
       const wrap = document.createElement("div");
       wrap.className = "cselect-wrap";
       sel.parentNode.insertBefore(wrap, sel);
@@ -2996,7 +2975,7 @@
     try {
       const storage = getReadNewsStorage();
       if (!storage) return {};
-      const raw = storage.getItem(READ_NEWS_STORAGE_KEY);
+      const raw = storage.getItem(READ_NEWS_STORAGE_KEY+(state.session?.nick?":"+state.session.nick:""));
       if (!raw) return {};
       const parsed = JSON.parse(raw);
       return pruneReadNewsMap(parsed, nowMs);
@@ -3011,7 +2990,7 @@
     try {
       const storage = getReadNewsStorage();
       if (storage) {
-        storage.setItem(READ_NEWS_STORAGE_KEY, JSON.stringify(pruned));
+        storage.setItem(READ_NEWS_STORAGE_KEY+(state.session?.nick?":"+state.session.nick:""), JSON.stringify(pruned));
       }
     } catch (_) {
       // ignore storage quota/security errors
@@ -3194,6 +3173,7 @@
     try { sessionStorage.removeItem(NEWS_ADMIN_SESSION_KEY); } catch (_) {}
     if (state.session?.serverOwner) {
       state.session = null;
+      if(typeof switchPrefs==="function")switchPrefs();
       saveSession();
       updateAuthTopbar();
     }
@@ -3338,7 +3318,7 @@
         nick = `${account.nick}_${suffix}`;
       }
     }
-    const profile = { ...getUserProfile(nick), nick, email: account.email };
+    const profile = { ...getUserProfile(nick), ...accounts[index], nick, email: account.email };
     delete profile.password;
     if (index >= 0) accounts[index] = profile;
     else accounts.push(profile);
@@ -4291,7 +4271,8 @@
 
     async function addItems(rawItems, limit = Infinity) {
       const items = rawItems.map(normalizeLiveNewsItem).filter(Boolean);
-      const checked = await Promise.all(items.map((item) => filterNewsCovers(item, checkCover)));
+      const checked = initialLoad && initialPublishedNewsPending && !canViewNewsCoverLog()
+        ? items : await Promise.all(items.map((item) => filterNewsCovers(item, checkCover)));
       for (const item of checked) {
         add(item);
         if (addedCount >= limit) break;
@@ -4317,6 +4298,10 @@
       }
     }
 
+    if (initialLoad) {
+      initialPublishedNewsPending = false;
+      if (["news","home","search"].includes(state.activeTab)) syncFromHash();
+    }
     if (publishedNewsFeed && (manual || initialLoad || (!document.hidden && Date.now() >= nextPagesNewsCheckAt))) {
       nextPagesNewsCheckAt = Date.now() + 20 * 60 * 1000;
       const results = await Promise.allSettled(pagesNewsSources.map((source) => fetchPagesNews(source, existingByUrl, checkCover)));
@@ -4375,6 +4360,7 @@
         state.newsPage = 1;
       } else if (keepExpandedId) {
         const listForPage = getSortedNews().filter((n) => {
+          if(state.newsFilter==="personal")return club.matches(n);
           if (state.newsFilter === "liked") return state.likedNewsIds.includes(n.id);
           return state.newsFilter === "all" || n.category === state.newsFilter;
         });
@@ -4477,6 +4463,7 @@
     }
     const chips = [
       { id: "all", label: "Все" },
+      ...(state.interests?[{id:"personal",label:"Моя лента"}]:[]),
       { id: "new_bikes", label: "Новые байки" },
       { id: "gear_parts", label: "Экип и запчасти" },
       { id: "tournaments", label: "Турниры" },
@@ -4486,6 +4473,7 @@
     ];
 
     const filtered = getSortedNews().filter((n) => {
+      if(state.newsFilter==="personal")return club.matches(n);
       if (state.newsFilter === "liked") {
         if (!state.likedNewsIds.includes(n.id)) return false;
       } else if (state.newsFilter !== "all" && n.category !== state.newsFilter) {
@@ -4529,6 +4517,7 @@
 
       ${canViewNewsCoverLog() ? renderNewsCoverLog() : ""}
 
+      ${club.interests()}
       <div class="chips-row" role="tablist" aria-label="Категории новостей">
         ${chips
           .map(
@@ -5474,6 +5463,7 @@
     const filter = state.shopsFilter;
     const subcategoryProducts = categoryProducts.filter((product) => activeSubcat === "all" || product.subcategory === activeSubcat);
     const filteredProducts = subcategoryProducts.filter((product) => {
+      if (!club.bikeMatch(product)) return false;
       if (filter.brand && product.brand !== filter.brand) return false;
       if (filter.size && !product.variants.some((variant) => variant.label === filter.size)) return false;
       if (filter.maxPrice) {
@@ -5695,6 +5685,7 @@
             </table>
           </div>
 
+          ${club.history(activeVariant)}
           ${renderShopProductDetails(activeProduct)}
 
           <div class="modal-section">
@@ -5802,6 +5793,7 @@
       </div>
 
       ${state.shopsMode === "wishlist" ? renderShopsWishlistSubView() : activeProduct ? detailHtml : `
+        ${club.garage()}
         <div class="shop-catalog-layout">
           <button class="btn shop-mobile-filters" type="button" data-shop-toggle-filters
             aria-expanded="${state.shopsFiltersOpen}" aria-controls="shop-catalog-sidebar">Категории и фильтры</button>
@@ -5900,6 +5892,7 @@
         <h1>Прохваты и турниры</h1>
         <span role="status">${count(filteredEvents.length)}</span>
       </div>
+      ${typeof club!=="undefined"?club.mapPanel(filteredEvents):""}
       <div class="race-layout">
         <section class="race-month" aria-label="Календарь событий">
           <div class="race-toolbar">
@@ -5964,6 +5957,7 @@
                   isExpanded
                     ? `
                   <div class="event-details-panel">
+                    ${typeof club!=="undefined"?club.joinButton(ev):""}
                     <strong>${esc(ev.type)} · ${esc(ev.location)}</strong>
                     ${ev.reviewsCount ? renderStars(ev.rating, ev.reviewsCount) : ""}
                     <button class="link-btn" type="button" data-toggle-event-reviews="${esc(ev.id)}" aria-expanded="${reviewsOpen}">Отзывы (${ev.reviews.length})</button>
@@ -6135,6 +6129,7 @@
           .join("")}
       </div>
 
+      ${club.ranks()}
       <div class="forum-layout">
         <form id="forumComposerForm" class="forum-composer">
           <div style="display:flex; gap:10px; align-items:flex-start;">
@@ -6472,7 +6467,7 @@
   let authInertElements = [];
 
   function focusAuthField() {
-    const field = modalBody.querySelector("#loginIdentifier, #regNick, #forgotPhone, #tgHandleInput, #tgBackStepBtn");
+    const field = modalBody.querySelector("#loginIdentifier, #regNick, #recoveryNick, #tgHandleInput, #tgBackStepBtn");
     (field || modalCloseBtn).focus({ preventScroll: true });
   }
 
@@ -6688,13 +6683,13 @@
       const isLogin = tab === "login";
       const isReg = tab === "register";
       const isForgot = tab === "forgot";
-      const isTg = tab === "telegram";
+
 
       const titleMap = {
         login: "Вход в ENDURO.PULSE",
         register: "Регистрация райдера",
         forgot: "Восстановление пароля",
-        telegram: "Вход через Telegram"
+
       };
 
       const renderPassField = (inputId, passKey, placeholder, minLen, isRequired, valueAttr) => {
@@ -6714,8 +6709,8 @@
         bodyAuthHtml = `
           <form id="authLoginForm" class="form-stack" novalidate>
             <div class="field">
-              <label for="loginIdentifier">Телефон или Email</label>
-              <input id="loginIdentifier" type="text" value="${esc(state.authDraftPhone || "")}" placeholder="+7 (916) 555-01-77 или rider77@enduro.ru" autocomplete="username" required>
+              <label for="loginIdentifier">Никнейм или почта владельца</label>
+              <input id="loginIdentifier" type="text" value="${esc(state.authDraftPhone || "")}" placeholder="Твой никнейм" autocomplete="username" required>
             </div>
 
             <div class="field">
@@ -6731,17 +6726,8 @@
                 <input id="loginRemember" type="checkbox" ${state.rememberMe ? "checked" : ""}>
                 <span>Запомнить меня</span>
               </label>
-              <span class="field-hint mono">Демо: +7 (916) 555-01-77 · enduro2026</span>
             </div>
-
             <button class="btn btn-primary" type="submit">Войти</button>
-
-            <div style="text-align:center; font-size:12px; color:var(--text-muted);">или быстрый вход в 2 шага</div>
-
-            <button class="btn" type="button" data-auth-tab="telegram" style="justify-content:center;">
-              ${iconTelegram()}
-              <span>Войти через Telegram</span>
-            </button>
           </form>
         `;
       } else if (isReg) {
@@ -6753,17 +6739,12 @@
                 <input id="regNick" type="text" value="${esc(state.authDraftNick || "")}" placeholder="Например, EnduroPro_99" maxlength="32" required>
                 <div id="regNickError" class="field-error hidden"></div>
               </div>
-              <div class="field">
-                <label for="regPhone">Номер телефона *</label>
-                <input id="regPhone" type="tel" value="${esc(state.authDraftPhone || "")}" placeholder="+7 (900) 123-45-67" required>
-                <div id="regPhoneError" class="field-error hidden"></div>
-              </div>
             </div>
 
             <div class="form-grid">
               <div class="field">
                 <label for="regPassword">Пароль *</label>
-                ${renderPassField("regPassword", "reg", "Минимум 6 символов", 6, true)}
+                ${renderPassField("regPassword", "reg", "Минимум 12 символов", 12, true)}
                 <div id="regStrengthMeter" class="strength-meter hidden">
                   <div class="strength-track"><div id="regStrengthFill" class="strength-fill"></div></div>
                   <span id="regStrengthLabel" class="mono" style="font-size:11px; color:var(--text-muted);"></span>
@@ -6775,12 +6756,6 @@
                 ${renderPassField("regPasswordConfirm", "regConfirm", "Повтор пароля", 6, true)}
                 <div id="regConfirmError" class="field-error hidden"></div>
               </div>
-            </div>
-
-            <div class="field">
-              <label for="regEmail">Почта для уведомлений (необязательно)</label>
-              <input id="regEmail" type="email" placeholder="rider@example.ru">
-              <div id="regEmailError" class="field-error hidden"></div>
             </div>
 
             <div class="field">
@@ -6797,7 +6772,6 @@
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px;">
-              <button class="btn" type="button" data-auth-tab="telegram">${iconTelegram()} <span>Создать через Telegram</span></button>
               <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
             </div>
           </form>
@@ -6805,20 +6779,13 @@
       } else if (isForgot) {
         bodyAuthHtml = `
           <form id="forgotPasswordForm" class="form-stack" novalidate>
-            <p style="margin:0; font-size:13px; color:var(--text-secondary);">Укажите привязанный номер телефона и введите код подтверждения из SMS.</p>
-            <div class="field">
-              <label for="forgotPhone">Номер телефона</label>
-              <input id="forgotPhone" type="tel" value="${esc(state.authDraftPhone || "+7 (916) 555-01-77")}" placeholder="+7 (916) 555-01-77" required>
-            </div>
+            <p style="margin:0; font-size:13px; color:var(--text-secondary);">Введи ник и одноразовый резервный код, полученный при регистрации.</p>
+            <div class="field"><label for="recoveryNick">Никнейм</label><input id="recoveryNick" required></div>
             <div class="form-grid">
-              <div class="field">
-                <label for="forgotCode">Код подтверждения</label>
-                <input id="forgotCode" type="text" placeholder="1234" maxlength="6" required>
-                <span class="field-hint">Демо-код: <strong class="mono">1234</strong></span>
-              </div>
+              <div class="field"><label for="forgotCode">Резервный код</label><input id="forgotCode" autocomplete="off" required></div>
               <div class="field">
                 <label for="forgotNewPass">Новый пароль</label>
-                ${renderPassField("forgotNewPass", "forgot", "Минимум 6 символов", 6, true)}
+                ${renderPassField("forgotNewPass", "forgot", "Минимум 12 символов", 12, true)}
               </div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -6826,35 +6793,6 @@
               <button class="btn btn-primary" type="submit">Сохранить новый пароль</button>
             </div>
           </form>
-        `;
-      } else if (isTg) {
-        bodyAuthHtml =
-          state.tgStep === 1
-            ? `
-          <div class="form-stack">
-            <p style="margin:0; font-size:13px; color:var(--text-secondary);">Шаг 1 из 2: укажите ваш Telegram-никнейм для связки с профилем ENDURO.PULSE.</p>
-            <div class="field">
-              <label for="tgHandleInput">Никнейм в Telegram</label>
-              <input id="tgHandleInput" type="text" value="${esc(state.tgDraftNick || "@enduro_pilot")}" placeholder="@enduro_pilot">
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <button class="btn" type="button" data-auth-tab="login">← Ко входу</button>
-              <button id="tgNextStepBtn" class="btn btn-primary" type="button">Продолжить →</button>
-            </div>
-          </div>
-        `
-            : `
-          <div class="form-stack">
-            <div style="padding:14px; border-radius:9px; background:var(--bg-canvas); border:1px solid var(--border-subtle);">
-              <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">Шаг 2 из 2 · Подтверждение Telegram</div>
-              <strong style="font-size:15px;">Разрешить вход от имени <span class="mono" style="color:var(--accent);">${esc(state.tgDraftNick)}</span>?</strong>
-              <p style="margin:6px 0 0; font-size:13px; color:var(--text-secondary);">Если профиля с таким ником ещё нет, мы создадим новый аккаунт автоматически.</p>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <button id="tgBackStepBtn" class="btn" type="button">← Назад</button>
-              <button id="tgConfirmBtn" class="btn btn-primary" type="button">${iconTelegram()} <span>Подтвердить и войти</span></button>
-            </div>
-          </div>
         `;
       }
 
@@ -6966,7 +6904,7 @@
                 <div class="settings-fields-grid">
                   <div class="field">
                     <label for="setNick">Никнейм</label>
-                    <input id="setNick" type="text" value="${esc(user.nick)}" maxlength="32" required>
+                    <input id="setNick" readonly type="text" value="${esc(user.nick)}" maxlength="32" required>
                   </div>
                   <div class="field">
                     <label for="setCity">Город</label>
@@ -7132,7 +7070,7 @@
                   <h3 class="settings-panel-title">Уведомления</h3>
                 </div>
                 <div class="settings-privacy-list">
-                  ${[["site", "На сайте"], ["telegram", "Telegram"], ["email", "Электронная почта"]].map(([key, label]) => `
+                  ${[["site", "На сайте"]].map(([key, label]) => `
                     <label class="settings-privacy-row">
                       <span class="settings-privacy-title">${label}</span>
                       <input class="settings-switch" type="checkbox" data-settings-channel="${key}" ${state.channelsConfig[key] ? "checked" : ""}>
@@ -7507,6 +7445,7 @@
 
   // Main View Switch
   function renderActiveView(mapOpts) {
+    club.merge();
     hideBikeTooltip();
     closeWishlistPopover();
     if (state.activeTab !== "rentals") {
@@ -7531,6 +7470,7 @@
       viewRoot.innerHTML = renderProfileView();
       syncBulkIndeterminate(viewRoot);
     }
+    club.mount();
     enhanceCustomSelects(viewRoot);
   }
 
@@ -7680,6 +7620,7 @@
     DATA.users[userProfile.nick] = userProfile;
     state.session = serverOwner ? { nick: userProfile.nick, serverOwner: true } : { nick: userProfile.nick };
     saveSession();
+    if(typeof switchPrefs==="function") switchPrefs();
     saveUserData();
     updateAuthTopbar();
     closeModal(true);
@@ -7975,7 +7916,7 @@
     toggleLkPanel();
   });
 
-  profileDropdown.addEventListener("click", (e) => {
+  profileDropdown.addEventListener("click", async (e) => {
     e.stopPropagation();
 
     const openProfile = e.target.closest("[data-open-profile]");
@@ -7991,10 +7932,12 @@
     }
 
     if (e.target.closest("[data-logout]")) {
+      if (!state.session?.serverOwner && !await riderRequest("logout")) return;
       clearBulkUndo();
       disconnectSiteAdminBrowser();
       state.session = null;
       clearSiteAdminSession(false);
+      switchPrefs();
       saveSession();
       toggleLkPanel(false);
       updateAuthTopbar();
@@ -8186,7 +8129,7 @@
   window.addEventListener("hashchange", syncFromHash);
 
   // Delegated interactions inside viewRoot
-  viewRoot.addEventListener("click", (e) => {
+  viewRoot.addEventListener("click", async (e) => {
     const coverLocBtn = e.target.closest("[data-cover-location]");
     if (coverLocBtn) {
       if (state.featuredRentalId === coverLocBtn.dataset.coverLocation) return;
@@ -8228,7 +8171,7 @@
     const reportBtn = e.target.closest("button[data-report-key]");
     if (reportBtn) {
       e.stopPropagation();
-      openModal("report", reportBtn.dataset.reportKey, reportBtn.dataset.reportLabel);
+      if(requireAuth("Войди, чтобы отправить жалобу."))openModal("report", reportBtn.dataset.reportKey, reportBtn.dataset.reportLabel);
       return;
     }
 
@@ -8247,10 +8190,12 @@
     }
 
     if (e.target.closest("[data-logout]")) {
+      if (!state.session?.serverOwner && !await riderRequest("logout")) return;
       clearBulkUndo();
       disconnectSiteAdminBrowser();
       state.session = null;
       clearSiteAdminSession(false);
+      switchPrefs();
       saveSession();
       updateAuthTopbar();
       renderActiveView();
@@ -8957,7 +8902,7 @@
   });
 
   // viewRoot submit events (News comment, Wishlist save, Shop review, Event review, Forum post, Forum reply)
-  viewRoot.addEventListener("submit", (e) => {
+  viewRoot.addEventListener("submit", async (e) => {
     if (e.target.matches("[data-shop-search-form], [data-shop-filter-form]")) {
       e.preventDefault();
       const form = new FormData(e.target);
@@ -8987,14 +8932,7 @@
       if (replyAuthor && text.startsWith(`@${replyAuthor}`)) text = text.slice(replyAuthor.length + 1).trim();
       if (!text) return showToast("Введите текст комментария");
 
-      item.comments.push({
-        id: "c-" + Date.now(),
-        author: user.nick,
-        time: "Только что",
-        text,
-        likes: 0,
-        replyTo: replyAuthor
-      });
+      if (!await publishEntry(e.target,"comment",newsId,text,{replyTo:replyAuthor})) return;
       state.replyingTo = { newsId: null, commentId: null, author: null };
       renderActiveView();
       showToast("Комментарий опубликован");
@@ -9011,11 +8949,13 @@
       const rating = Number(document.getElementById("shopReviewRating").value);
       const text = document.getElementById("shopReviewText").value.trim();
 
+      const savedReview=await publishEntry(e.target,"products",product.id,text,{rating});
+      if(!savedReview)return;
       const prevCount = product.reviewsCount || 0;
       const nextCount = prevCount + 1;
       product.rating = Math.round((((product.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
       product.reviewsCount = nextCount;
-      product.reviews.unshift({ id: "pr-" + Date.now(), author: user.nick, rating, time: "Только что", text, likes: 0 });
+      product.reviews.unshift({ id: savedReview.id, author: user.nick, rating, time: "Только что", text, likes: 0 });
       renderActiveView();
       showToast(`Отзыв добавлен · ★ ${product.rating.toFixed(1)}`);
       return;
@@ -9031,11 +8971,13 @@
       const rating = Number(e.target.querySelector(".event-review-rating").value);
       const text = e.target.querySelector(".event-review-text").value.trim();
 
+      const savedReview=await publishEntry(e.target,"events",ev.id,text,{rating});
+      if(!savedReview)return;
       const prevCount = ev.reviewsCount || 0;
       const nextCount = prevCount + 1;
       ev.rating = Math.round((((ev.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
       ev.reviewsCount = nextCount;
-      ev.reviews.unshift({ id: "er-" + Date.now(), author: user.nick, rating, time: "Только что", text, likes: 0 });
+      ev.reviews.unshift({ id: savedReview.id, author: user.nick, rating, time: "Только что", text, likes: 0 });
       renderActiveView();
       showToast(`Отзыв добавлен · ★ ${ev.rating.toFixed(1)}`);
       return;
@@ -9050,20 +8992,7 @@
       const motif = document.getElementById("forumPostMotif").value || null;
       if (!text) return showToast("Напишите текст поста");
 
-      DATA.forumPosts.unshift({
-        id: "fp-" + Date.now(),
-        author: user.nick,
-        handle: "@" + user.nick.toLowerCase().replace(/\s+/g, "_"),
-        time: "Только что",
-        tag,
-        text,
-        motif,
-        accent: "#FF5A1F",
-        likes: 0,
-        reposts: 0,
-        views: 1,
-        replies: []
-      });
+      if (!await publishEntry(e.target,"post","",text,{tag,motif})) return;
       renderActiveView();
       showToast("Пост опубликован на форуме");
       return;
@@ -9083,15 +9012,7 @@
       if (replyAuthor && text.startsWith(`@${replyAuthor}`)) text = text.slice(replyAuthor.length + 1).trim();
       if (!text) return showToast("Введите текст ответа");
 
-      fp.replies = fp.replies || [];
-      fp.replies.push({
-        id: "fr-" + Date.now(),
-        author: user.nick,
-        time: "Только что",
-        text,
-        likes: 0,
-        replyTo: replyAuthor
-      });
+      if (!await publishEntry(e.target,"reply",fpId,text,{replyTo:replyAuthor})) return;
       state.replyingForumTo = { postId: null, author: null };
       renderActiveView();
       showToast("Ответ добавлен");
@@ -9158,6 +9079,7 @@
       closeWishlistPopover();
       saveUserData();
       renderActiveView();
+      club.evaluate();
       showToast("Добавлено в список желаемого");
     });
   }
@@ -9212,7 +9134,7 @@
 
     const reportBtn = e.target.closest("button[data-report-key]");
     if (reportBtn) {
-      openModal("report", reportBtn.dataset.reportKey, reportBtn.dataset.reportLabel);
+      if(requireAuth("Войди, чтобы отправить жалобу."))openModal("report", reportBtn.dataset.reportKey, reportBtn.dataset.reportLabel);
       return;
     }
 
@@ -9239,58 +9161,6 @@
       if (inp) inp.type = state.showPass[key] ? "text" : "password";
       togglePassBtn.innerHTML = iconEye(state.showPass[key]);
       togglePassBtn.setAttribute("aria-label", state.showPass[key] ? "Скрыть пароль" : "Показать пароль");
-      return;
-    }
-
-    if (e.target.closest("#tgNextStepBtn")) {
-      const inp = document.getElementById("tgHandleInput");
-      const raw = inp ? inp.value.trim() : "";
-      if (!raw || raw === "@") {
-        state.authError = "Укажите никнейм в Telegram";
-        renderModalContent();
-        return;
-      }
-      state.authError = "";
-      state.tgDraftNick = raw.startsWith("@") ? raw : "@" + raw;
-      state.tgStep = 2;
-      renderModalContent();
-      return;
-    }
-
-    if (e.target.closest("#tgBackStepBtn")) {
-      state.tgStep = 1;
-      state.authError = "";
-      renderModalContent();
-      return;
-    }
-
-    if (e.target.closest("#tgConfirmBtn")) {
-      const cleanNick = (state.tgDraftNick || "@MotoRider_TG").replace(/^@/, "").trim() || "MotoRider_TG";
-      const accounts = loadAccounts();
-      let account = accounts.find((a) => a.nick.toLowerCase() === cleanNick.toLowerCase());
-      if (!account) {
-        account = {
-          nick: cleanNick,
-          initials: getInitials(cleanNick),
-          avatarPreset: state.authDraftAvatarPreset || "helmet",
-          avatarUrl: state.authDraftAvatarUrl || null,
-          bannerPreset: "rally",
-          bannerUrl: null,
-          registeredAt: Date.now(),
-          bike: "Эндуро 300",
-          city: "Москва / МО",
-          status: "Подключился через Telegram",
-          email: "",
-          phone: "",
-          birthday: "",
-          password: "",
-          privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-        };
-        accounts.push(account);
-        saveAccounts(accounts);
-      }
-      state.authError = "";
-      completeLogin(account, `Вход через Telegram выполнен (${account.nick})`);
       return;
     }
 
@@ -9596,18 +9466,7 @@
       return;
     }
 
-    if (id === "loginIdentifier") {
-      const val = e.target.value;
-      if (!/[a-zA-Zа-яА-Я@]/.test(val) && /^[+\d(\s-]/.test(val)) {
-        const formatted = formatRuPhone(val);
-        e.target.value = formatted;
-        state.authDraftPhone = formatted;
-      } else {
-        state.authDraftPhone = val;
-      }
-      return;
-    }
-
+    if (id === "loginIdentifier") state.authDraftPhone = e.target.value;
     if (id === "regNick") {
       const nick = e.target.value.trim();
       state.authDraftNick = e.target.value;
@@ -9638,7 +9497,7 @@
         label.textContent = st.label;
       }
 
-      setInlineFieldError("regPassError", pass && pass.length < 6 ? "Пароль должен быть от 6 символов" : "");
+      setInlineFieldError("regPassError", pass && pass.length < 12 ? "Пароль должен быть от 12 символов" : "");
       setInlineFieldError("regConfirmError", conf && conf !== pass ? "Пароли не совпадают" : "");
       return;
     }
@@ -9707,11 +9566,13 @@
       const text = document.getElementById("reviewText").value.trim();
 
       if (!Array.isArray(rental.reviews)) rental.reviews = [];
+      const savedReview=await publishEntry(e.target,"rentals",rental.id,text,{rating});
+      if(!savedReview)return;
       const prevCount = getRentalReviewsCount(rental);
       const nextCount = prevCount + 1;
       rental.rating = Math.round((((rental.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
       rental.reviewsCount = nextCount;
-      rental.reviews.unshift({ author: user.nick, rating, text });
+      rental.reviews.unshift({ id:savedReview.id, author: user.nick, rating, text });
 
       renderModalContent();
       renderActiveView();
@@ -9719,175 +9580,35 @@
       return;
     }
 
-    if (e.target.id === "authLoginForm") {
+    const method = {authLoginForm:"login",authRegisterForm:"register",forgotPasswordForm:"recover"}[e.target.id];
+    if (method) {
       e.preventDefault();
-      const form = e.target;
-      const submit = form.querySelector('button[type="submit"]');
-      if (submit.disabled) return;
-      const ident = document.getElementById("loginIdentifier").value.trim();
-      const pass = document.getElementById("loginPassword").value;
-      const rememberEl = document.getElementById("loginRemember");
-      state.authDraftPhone = ident;
-
-      if (!ident || !pass) {
-        state.authError = "Введите телефон (или email) и пароль.";
-        renderModalContent();
-        return;
-      }
-
-      const accounts = loadAccounts();
-      const identDigits = normalizePhone(ident);
-      const matched = accounts.find((acc) => {
-        if (identDigits.length >= 10 && normalizePhone(acc.phone) === identDigits) return true;
-        if (acc.email && acc.email.toLowerCase() === ident.toLowerCase()) return true;
-        if (acc.nick && acc.nick.toLowerCase() === ident.toLowerCase()) return true;
-        return false;
-      });
-
-      submit.disabled = true;
+      const f=e.target, submit=f.querySelector("button[type=submit]");
+      if(submit.disabled) return;
+      const val=id=>document.getElementById(id)?.value || "";
+      const nick=(val("loginIdentifier")||val("regNick")||val("recoveryNick")).trim();
+      const password=val("loginPassword")||val("regPassword")||val("forgotNewPass");
+      if(method==="register" && password!==val("regPasswordConfirm"))return showToast("Пароли не совпадают");
+      submit.disabled=true;
       try {
-        const email = (matched?.email || ident).trim().toLowerCase();
-        const linkedEmail = await isLinkedOwnerEmail(ident) ? ident.toLowerCase() : await isLinkedOwnerEmail(email) ? email : "";
-        if (!form.isConnected) return;
-        if (linkedEmail) {
-          await signInAsLinkedOwner(form, accounts, linkedEmail, pass);
+        if(method==="login" && await isLinkedOwnerEmail(nick)){
+          await signInAsLinkedOwner(f,loadAccounts(),nick.toLowerCase(),password);
+          if(state.session?.serverOwner) void refreshCommunity();
           return;
         }
-      } finally {
-        submit.disabled = false;
-      }
-
-      if (!matched || matched.password !== pass) {
-        state.authError = "Неверный телефон, email или пароль. Попробуйте снова или нажмите «Забыли пароль?».";
-        renderModalContent();
-        return;
-      }
-
-      state.rememberMe = Boolean(rememberEl && rememberEl.checked);
-      state.authError = "";
-      state.authDraftPhone = "";
-      completeLogin(matched, `Вы вошли как ${matched.nick}`);
-      return;
-    }
-
-    if (e.target.id === "authRegisterForm") {
-      e.preventDefault();
-      const nick = document.getElementById("regNick").value.trim();
-      const phoneRaw = document.getElementById("regPhone").value.trim();
-      const phone = formatRuPhone(phoneRaw);
-      const phoneDigits = normalizePhone(phone);
-      const password = document.getElementById("regPassword").value;
-      const confirm = document.getElementById("regPasswordConfirm").value;
-      const email = document.getElementById("regEmail").value.trim();
-
-      state.authDraftNick = nick;
-      state.authDraftPhone = phone || phoneRaw;
-
-      const accounts = loadAccounts();
-      if (nick.length < 3) {
-        state.authError = "Никнейм должен содержать минимум 3 символа.";
-        renderModalContent();
-        return;
-      }
-      if (accounts.some((a) => a.nick.toLowerCase() === nick.toLowerCase())) {
-        state.authError = "Этот никнейм уже занят другим райдером.";
-        renderModalContent();
-        return;
-      }
-      if (phoneDigits.length !== 11) {
-        state.authError = "Введите корректный 11-значный номер телефона РФ.";
-        renderModalContent();
-        return;
-      }
-      if (accounts.some((a) => normalizePhone(a.phone) === phoneDigits)) {
-        state.authError = "Аккаунт с этим номером телефона уже зарегистрирован.";
-        renderModalContent();
-        return;
-      }
-      if (password.length < 6) {
-        state.authError = "Пароль должен содержать минимум 6 символов.";
-        renderModalContent();
-        return;
-      }
-      if (password !== confirm) {
-        state.authError = "Пароли не совпадают.";
-        renderModalContent();
-        return;
-      }
-      if (email && !isValidEmail(email)) {
-        state.authError = "Проверьте формат электронной почты.";
-        renderModalContent();
-        return;
-      }
-      if (await isLinkedOwnerEmail(email)) {
-        state.authError = "Для этой почты уже есть аккаунт. Войди с текущим паролем.";
-        renderModalContent();
-        return;
-      }
-
-      const profile = {
-        nick,
-        initials: getInitials(nick),
-        avatarPreset: state.authDraftAvatarPreset || "helmet",
-        avatarUrl: state.authDraftAvatarUrl || null,
-        bannerPreset: "rally",
-        bannerUrl: null,
-        registeredAt: Date.now(),
-        bike: "Эндуро 250–300",
-        city: "Москва / МО",
-        status: "Новый участник ENDURO.PULSE",
-        email,
-        phone,
-        birthday: "",
-        password,
-        privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-      };
-      accounts.push(profile);
-      saveAccounts(accounts);
-      state.authError = "";
-      state.authDraftNick = "";
-      state.authDraftPhone = "";
-      completeLogin(profile, `Регистрация завершена! Привет, ${nick}`);
-      return;
-    }
-
-    if (e.target.id === "forgotPasswordForm") {
-      e.preventDefault();
-      const phone = formatRuPhone(document.getElementById("forgotPhone").value.trim());
-      const code = document.getElementById("forgotCode").value.trim();
-      const newPass = document.getElementById("forgotNewPass").value;
-      const phoneDigits = normalizePhone(phone);
-      state.authDraftPhone = phone;
-
-      const accounts = loadAccounts();
-      const acc = accounts.find((a) => normalizePhone(a.phone) === phoneDigits);
-      if (!acc) {
-        state.authError = "Аккаунт с таким номером телефона не найден.";
-        renderModalContent();
-        return;
-      }
-      if (await isLinkedOwnerEmail(acc.email)) {
-        state.authError = "Для этой почты используется пароль владельца.";
-        renderModalContent();
-        return;
-      }
-      if (code !== "1234") {
-        state.authError = "Неверный код подтверждения. В демо используйте код 1234.";
-        renderModalContent();
-        return;
-      }
-      if (newPass.length < 6) {
-        state.authError = "Новый пароль должен быть не короче 6 символов.";
-        renderModalContent();
-        return;
-      }
-
-      acc.password = newPass;
-      saveAccounts(accounts);
-      state.authError = "";
-      state.authModalTab = "login";
-      renderModalContent();
-      showToast("Пароль обновлён! Теперь войдите с новым паролем");
+        state.rememberMe=method==="login" && document.getElementById("loginRemember").checked;
+        const result=await riderRequest(method,{nick,password,remember:state.rememberMe,code:val("forgotCode")});
+        if(!result)return;
+        if(result.recovery) showRecovery(result.recovery);
+        const verify=await riderRequest("load");
+        if(!verify?.me || verify.me.nick!==result.nick)return showToast("Разреши cookie сайта и войди снова");
+        state.authError="";
+        const profile={...getUserProfile(result.nick),registeredAt:result.created};
+        if(method==="register") Object.assign(profile,{avatarPreset:state.authDraftAvatarPreset||"helmet",avatarUrl:state.authDraftAvatarUrl||null});
+        completeLogin(profile);
+        applyCommunity(verify);
+        renderActiveView();
+      } finally {submit.disabled=false;}
       return;
     }
 
@@ -9896,7 +9617,7 @@
       const accounts = loadAccounts();
       const user = getCurrentUser();
       if (!user) return;
-      const nickInput = document.getElementById("setNick");
+      const nickInput = null;
       const emailInput = document.getElementById("setEmail");
       const emailVal = emailInput ? emailInput.value.trim() : "";
       if (emailVal && !isValidEmail(emailVal)) {
@@ -9970,7 +9691,7 @@
       }
 
       const accIdx = accounts.findIndex((a) => a.nick === oldNick);
-      if (accIdx !== -1) {
+      if (state.session?.serverOwner && accIdx !== -1) {
         accounts[accIdx] = { ...accounts[accIdx], ...user };
         saveAccounts(accounts);
       }
@@ -9989,11 +9710,13 @@
 
     if (e.target.id === "reportForm") {
       e.preventDefault();
+      if(!state.session)return showToast("Войди, чтобы отправить жалобу");
       const key = e.target.dataset.submitReportKey;
       const reasonInput = e.target.querySelector("input[name='reportReason']:checked");
       const reason = reasonInput ? reasonInput.value : "Другое";
       const detailsEl = e.target.querySelector("#reportDetails");
       const details = detailsEl ? detailsEl.value.trim() : "";
+      if (!await publishEntry(e.target,"report",key,reason+" "+details)) return;
       if (key) {
         state.reports[key] = { reason, details, createdAt: "Только что" };
         if (!state.reportedKeys.includes(key)) {
@@ -10204,7 +9927,7 @@
       : "Турнир РФ";
 
     return {
-      id: race.id,
+      id: race.id, coords: race.coords,
       image: poster,
       images: poster ? [poster] : [],
       startDate: dt.iso,
@@ -10513,6 +10236,29 @@
     }
   });
 
+  const club = window.createRiderClub({
+    state,DATA,esc,showToast,saveUserData,renderNotifications,getUserProfile,renderActiveView,
+    requireAuth,navigateTo,canViewNewsCoverLog,access:()=>newsAdminToken,
+    endpoint:new URL("/api/riders/",NEWS_ADMIN_SESSION_URL).href
+  });
+  const {request:riderRequest,apply:applyCommunity,publish:publishEntry,recovery:showRecovery}=club;
+  async function refreshCommunity(initial=false){
+    const session=state.session;
+    const result=await riderRequest("load",{},true);
+    if(!result||session!==state.session)return;
+    if(initial && result.me && !state.session && !dedicatedNewsAdmin){
+      state.session={nick:result.me.nick};
+      DATA.users[result.me.nick]={...getUserProfile(result.me.nick),registeredAt:result.me.created};
+      switchPrefs();
+      updateAuthTopbar();
+    }
+    if(!state.session?.serverOwner && state.session && state.session.nick!==result.me?.nick){
+      state.session=null;switchPrefs();updateAuthTopbar();
+    }
+    applyCommunity(result);
+    if(![...viewRoot.querySelectorAll("textarea,input[type=text]")].some(el=>el.value||el.matches(":focus")) &&
+       (initial || state.activeTab==="forum" && !viewRoot.querySelector("details[open]")))renderActiveView();
+  }
   // Boot
   hydrateCachedRacesAndLocals();
   sanitizeUserData();
@@ -10527,9 +10273,11 @@
     if (redirecting) return;
     if (!newsAdminExpiry) await restoreSiteAdminSession();
     openNewsCoverHistory();
+    void refreshCommunity(true);
     return refreshNewsFeed(false);
   });
   refreshRacesAndLocals();
+  setInterval(()=>{if(!document.hidden && state.session) void refreshCommunity();},60000);
   setInterval(() => {
     syncExpiredNewsBadges();
     refreshNewsFeed(false);
@@ -10540,7 +10288,7 @@
     }
   });
   window.addEventListener("storage", (e) => {
-    if (e.key === READ_NEWS_STORAGE_KEY) {
+    if (e.key === READ_NEWS_STORAGE_KEY+(state.session?.nick?":"+state.session.nick:"")) {
       state.readNewsMap = loadReadNews();
       syncExpiredNewsBadges();
     }

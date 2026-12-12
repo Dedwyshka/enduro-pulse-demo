@@ -160,6 +160,7 @@ function createBadgeSandbox({
     closeGlobalSearchDropdown: () => {},
     closeModal: () => {},
     openModal: () => {},
+    flashElement: () => {},
     syncNavActiveState: () => {},
     renderActiveView: () => { renderCount += 1; },
     navigateTo: (nextHash) => {
@@ -245,7 +246,7 @@ test("marking a fresh news item as read hides the badge immediately and persists
 
   // Startup sanitizeUserData() must NOT wipe read live_* entries
   secondSession.api.sanitizeUserData();
-  assert.deepEqual(Array.from(secondSession.state.likedNewsIds), ["n1"]);
+  assert.deepEqual(Array.from(secondSession.state.likedNewsIds), ["n1", freshItem.id]);
   assert.equal(secondSession.api.isNewsRead(freshItem.id), true);
   assert.equal(secondSession.api.isNewsItemNew(freshItem, now + 60_000), false);
 });

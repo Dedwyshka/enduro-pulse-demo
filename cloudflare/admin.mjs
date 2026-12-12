@@ -1,3 +1,4 @@
+export { Riders } from "./community.mjs";
 const site = "https://dedwyshka.github.io/enduro-pulse-demo";
 const siteOrigin = new URL(site).origin;
 const cookieName = "__Host-enduro-admin";
@@ -315,6 +316,25 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   }
   const account = { nick: username, email: email.trim().toLowerCase() };
   const url = new URL(request.url);
+  if (url.pathname.startsWith("/api/riders/")) {
+    const origin = request.headers.get("origin");
+    if (origin !== siteOrigin && origin !== url.origin) return new Response(null,{status:403});
+    const h = headers({"Access-Control-Allow-Origin":origin, "Access-Control-Allow-Credentials":"true", Vary:"Origin"});
+    if (request.method === "OPTIONS") return siteApiPreflight(h);
+    if (request.method !== "POST" || request.headers.get("content-type") !== "application/json") return new Response(null,{status:415,headers:h});
+    let data;
+    try { data=JSON.parse(await readRequestText(request,20000)); } catch {}
+    if (!data || typeof data !== "object") return new Response(null,{status:400,headers:h});
+    const admin=Boolean(origin === siteOrigin ? await getSessionExpiry(bearerToken(request),secret,"news.") : await getSessionExpiry(cookieToken(request),secret));
+    const action=url.pathname.split("/").pop();
+    const token=cookieToken(request,"__Host-rider");
+    const result=await env.RIDERS.getByName("community").fetch("https://riders/",{method:"POST",body:JSON.stringify({
+      action,data,token,admin,ip:request.headers.get("cf-connecting-ip") || "local"
+    })});
+    const {next,clear,...body}=await result.json();
+    if(next||clear) h["Set-Cookie"]="__Host-rider="+(next||"")+"; "+browserCookieAttributes+(clear?"; Max-Age=0":data.remember?"; Max-Age=2592000":"");
+    return Response.json(body,{status:result.status,headers:h});
+  }
   if (request.method === "GET" && url.pathname === "/connect-site") return connectSite(request, url, secret);
   if (["/api/admin/browser-session", "/api/admin/browser-session/logout"].includes(url.pathname)) {
     return handleBrowserSession(request, url, env, account, secret);

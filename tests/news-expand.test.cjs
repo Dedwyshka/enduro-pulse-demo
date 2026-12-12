@@ -184,6 +184,7 @@ function createNewsSandbox({
     esc,
     publishedNewsFeed,
     dedicatedNewsAdmin: false,
+    club: {interests:()=>""},
     canViewNewsCoverLog: () => false,
     renderNewsCoverLog: () => "",
     renderEmptyState: (title) => `<div class="empty">${title}</div>`,

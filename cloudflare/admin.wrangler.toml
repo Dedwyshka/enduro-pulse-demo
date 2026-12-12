@@ -14,3 +14,11 @@ class_name = "CoverHistory"
 [[migrations]]
 tag = "cover-history-v1"
 new_sqlite_classes = ["CoverHistory"]
+
+[[durable_objects.bindings]]
+name = "RIDERS"
+class_name = "Riders"
+
+[[migrations]]
+tag = "riders-v1"
+new_sqlite_classes = ["Riders"]

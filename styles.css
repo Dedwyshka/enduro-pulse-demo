@@ -7182,3 +7182,20 @@ body:has(.rentals-heading, .calendar-heading) :is(.container, .topbar-inner, .si
   .race-agenda { padding: 12px; }
   .race-agenda .event-cover { aspect-ratio: 2.1; }
 }
+
+.club-panel,.club-dialog{background:var(--bg-canvas);color:var(--text-primary);border:1px solid var(--border-subtle);border-radius:12px;padding:14px 18px;margin:0 0 16px;min-width:0;overflow-wrap:anywhere}
+.club-panel summary{cursor:pointer;font-weight:700;font-size:15px}
+.club-panel[open] summary{color:var(--accent)}
+.club-body{display:grid;gap:12px;margin-top:15px;font-size:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.club-body p,.club-body small{color:var(--text-secondary);line-height:1.55;margin:0}
+.club-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.club-line input,.club-line select{flex:1;min-width:110px;max-width:100%;background:var(--bg-canvas);border:1px solid var(--border-subtle);color:inherit;border-radius:8px;padding:10px;font:inherit}
+.club-body>svg{width:100%;max-width:600px}
+.club-dialog{width:min(440px,92vw);margin:auto;padding:24px}
+.club-dialog::backdrop{background:#000b}
+.club-dialog code{display:block;font-size:16px;user-select:all;line-height:1.6;margin:20px 0}
+#clubMap{height:clamp(260px,45vh,500px);border-radius:10px;isolation:isolate;z-index:0}
+#clubPlaces{display:grid;gap:10px;max-height:210px;overflow:auto}
+#clubPlaces button{text-align:left;white-space:normal}
+
+[data-theme="dark"] #clubMap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.88) saturate(.65)}

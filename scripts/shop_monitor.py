@@ -745,6 +745,17 @@ def keep_details(product, *observations):
         product["details"] = details
 
 
+def record_price(offer, previous, now):
+    cutoff = (now - timedelta(days=29)).date().isoformat()
+    history = dict(previous.get("history", []))
+    for sample in (previous, offer):
+        stamp = sample.get("priceCheckedAt")
+        if stamp and sample.get("price") is not None:
+            history[stamp[:10]] = sample["price"]
+    if history:
+        offer["history"] = sorted((d, p) for d, p in history.items() if cutoff <= d <= now.date().isoformat())
+
+
 def refresh(catalog, previous, now, force=False):
     saved = previous.get("monitor")
     saved_offers = dict(catalog_offers(previous))
@@ -757,6 +768,7 @@ def refresh(catalog, previous, now, force=False):
         url = offer["url"]
         previous_offer = saved_offers.get(key, {})
         keep_latest(offer, previous_offer)
+        record_price(offer, previous_offer, now)
         offers_by_host[product_url(url)[0]].setdefault((url, key[1]), []).append((key[0], offer))
 
     due_before = (now - INTERVAL).isoformat(timespec="seconds")
@@ -790,6 +802,7 @@ def refresh(catalog, previous, now, force=False):
                 price, stock, photos, details = observed[url]
                 for product_id, offer in matching_offers:
                     apply_observation(offer, (price, stock), timestamp)
+                    record_price(offer, offer, now)
                     prices += price is not None
                     stocks += stock is not None
                     total += 1
