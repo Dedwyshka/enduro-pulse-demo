@@ -5952,10 +5952,10 @@
               <article class="event-card ${isExpanded ? "is-expanded" : ""}" data-event-id="${esc(ev.id)}">
                 <div class="event-cover ${evImgs.length > 0 ? "has-photo" : ""}" data-toggle-event-expand="${esc(ev.id)}" data-swipe-kind="events" data-swipe-id="${esc(ev.id)}" style="cursor:pointer;">
                   ${renderEntityCarousel("events", ev, "event-cover-photo", renderEventCoverSvg(ev), `data-fallback-event="${esc(ev.id)}"`)}
-                  <button class="race-fav" type="button" aria-pressed="${isFav}" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" data-fav-event="${esc(ev.id)}">${uiIcon("heart")}</button>
                 </div>
                 <div class="race-summary">
                   <h3><button type="button" data-toggle-event-expand="${esc(ev.id)}" aria-expanded="${isExpanded}">${esc(ev.title)}</button></h3>
+                  <button class="race-fav" type="button" aria-pressed="${isFav}" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" data-fav-event="${esc(ev.id)}">${uiIcon("heart")}</button>
                   <div class="race-meta">${uiIcon("pin")} ${esc(calendarPlace(ev))} <span>${esc(ev.levelLabel)}</span></div>
                   ${ev.dateLabel ? `<time datetime="${esc(ev.startDate)}">${esc(ev.dateLabel)}</time>` : ""}
                   <button type="button" class="race-arrow" data-toggle-event-expand="${esc(ev.id)}" aria-label="${isExpanded ? "Свернуть" : "Подробнее"}" aria-expanded="${isExpanded}">${uiIcon("arrow")}</button>
