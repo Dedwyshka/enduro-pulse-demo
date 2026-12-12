@@ -5459,10 +5459,6 @@
       ...item, count: products.filter((product) => product.subcategory === item.id).length
     }))];
     return `
-      <select class="shop-subcat-select" aria-label="Подраздел экипировки и запчастей" data-shop-subcat-select>
-        ${items.map(({ id, label, count }) => `
-          <option value="${esc(id)}" ${id === active ? "selected" : ""}>${esc(label)} (${count})</option>`).join("")}
-      </select>
       <div class="subcat-chips-row shop-subcat-chips" role="group" aria-label="Подразделы категории">
         ${items.map(({ id, label, count }) => `
           <button class="subcat-chip${id === active ? " is-active" : ""}" type="button" data-shop-subcat="${esc(id)}" aria-pressed="${id === active}">
@@ -8855,11 +8851,6 @@
 
   // viewRoot change events (filters, wishlist mode, profile file uploads, profile bulk checkboxes)
   viewRoot.addEventListener("change", (e) => {
-    if (e.target.matches("[data-shop-subcat-select]")) {
-      setShopSubcategory(e.target.value);
-      viewRoot.querySelector("[data-shop-subcat-select]")?.focus({ preventScroll: true });
-      return;
-    }
     if (e.target.matches("[data-shop-sort]")) {
       state.shopsFilter.sort = e.target.value;
       state.shopVisibleCounts.clear();
