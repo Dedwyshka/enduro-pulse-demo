@@ -4898,6 +4898,7 @@
   }
 
   function renderRentalsView() {
+    const countForms = { one: "база", few: "базы", many: "баз" };
     const districts = Array.from(new Set(DATA.rentals.map((r) => r.district).filter(Boolean)));
     const filtered = getFilteredRentals();
     const f = state.rentalsFilter;
@@ -4911,16 +4912,14 @@
       state.focusedRentalId = null;
     }
     const focusedRental = filtered.find((r) => r.id === state.focusedRentalId) || null;
-    const selectedRental = filtered.find((r) => r.id === state.selectedRentalId) || filtered[0] || null;
-    const { widgetUrl, externalUrl } = buildYandexMapUrls(filtered, focusedRental);
+    const selectedRental = filtered.find((r) => r.id === state.selectedRentalId) || null;
+    const { externalUrl } = buildYandexMapUrls(filtered, focusedRental);
 
     return `
       <div class="section-head rentals-heading">
-        <div>
-          <h1>Прокаты эндуро</h1>
-          <p class="section-sub">Карта баз Москвы и МО, фото локаций, актуальные завозы техники и реальные фото байков при наведении.</p>
-        </div>
-        <span class="pill pill-neutral mono rentals-total" role="status">НАЙДЕНО БАЗ: ${filtered.length}</span>
+        <h1>Прокаты эндуро</h1>
+        <span>${uiIcon("pin")} Москва и область</span>
+        <span class="rentals-total" role="status">${uiIcon("layers")} ${filtered.length} ${countForms[new Intl.PluralRules("ru").select(filtered.length)]}</span>
       </div>
 
       <div class="rentals-mobile-controls">
@@ -4990,7 +4989,6 @@
           ${filtered
             .map((r) => {
               const isFav = state.favorites.rentals.includes(r.id);
-              const num = getRentalNum(r);
               const isSelected = state.selectedRentalId === r.id;
               const links = getRentalLinks(r);
               const bikes = Array.isArray(r.bikes) ? r.bikes : [];
@@ -4999,92 +4997,36 @@
               const locText = [r.district, r.address].filter(Boolean).join(" · ");
               return `
             <article class="rental-card ${isSelected ? "is-highlighted is-selected" : ""}" data-rental-card="${esc(r.id)}" data-select-rental="${esc(r.id)}" tabindex="0" role="button">
-              <div class="rental-top">
-                <div class="rental-head-left">
-                  ${renderRentalAvatarHtml(r, false)}
-                  <div style="min-width:0; flex:1;">
-                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
-                      <span class="rental-num-badge">#${num}</span>
-                      <h3>${esc(r.name)}</h3>
-                      ${isSelected ? `<span class="pill pill-accent mono">${state.selectedFromMap ? "Выбрано на карте" : "На карте"}</span>` : ""}
-                    </div>
-                    <div class="rental-loc">${esc(locText)}</div>
-                  </div>
-                </div>
-                <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
+              ${renderRentalAvatarHtml(r, false)}
+              <div class="rental-info">
+                <div class="rental-title">
+                  <h3>${esc(r.name)}</h3>
                   <div class="rental-price price-num">${esc(formatRentalMinPrice(r))}</div>
-                  ${Number.isFinite(Number(r.rating)) ? renderStars(r.rating, reviewsCount) : ""}
+                </div>
+                <div class="rental-meta">
+                  <div class="rental-loc">${uiIcon("pin")} ${esc(locText)}</div>
+                  ${Number.isFinite(Number(r.rating)) ? `<div class="rental-score">${uiIcon("star")} ${Number(r.rating).toLocaleString("ru-RU")} <span>(${reviewsCount})</span></div>` : ""}
+                  <button class="rental-heart" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" aria-pressed="${isFav}" type="button" data-fav-rental="${esc(r.id)}">${uiIcon("heart")}</button>
+                </div>
+                <div class="rental-spec">
+                  ${bikes.length ? `
+                  <div class="bike-list-compact" aria-label="Мотоциклы парка">
+                    ${uiIcon("moto")}
+                    ${bikes.map((b, bIdx) => `<span class="bike-chip" data-bike-hover="1" data-rental-id="${esc(r.id)}" data-bike-idx="${bIdx}" tabindex="0">${esc(b.name)}${b.isNew ? "<sup>нов.</sup>" : ""}</span>`).join("")}
+                  </div>` : ""}
+                  <div class="rental-included">${esc([...classLabels, r.hasGear && "Экип включён", r.hasGuide ? "Гид" : "Без гида / стадион"].filter(Boolean).join(" · "))}</div>
+                </div>
+                <div class="rental-actions">
+                  <button class="link-btn" type="button" data-focus-rental-map="${esc(r.id)}">${uiIcon("pin")} На карте</button>
+                  <button class="btn btn-primary" type="button" data-open-rental="${esc(r.id)}">Подробнее ${uiIcon("arrow")}</button>
                 </div>
               </div>
-
-              <div class="rental-tags">
-                ${classLabels.map((lbl) => `<span class="pill pill-neutral">${esc(lbl)}</span>`).join("")}
-                ${r.hasGear ? `<span class="pill pill-ok">Экип включён</span>` : ""}
-                ${r.hasGuide ? `<span class="pill pill-neutral">Гид</span>` : `<span class="pill pill-warn">Без гида / стадион</span>`}
-                <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
-                  <button class="btn btn-sm" style="height:24px; padding:0 8px; font-size:11px;" type="button" data-focus-rental-map="${esc(r.id)}">На карте</button>
-                  <button class="fav-btn ${isFav ? "is-fav" : ""}" style="height:24px; padding:0 8px; font-size:11px;" type="button" data-fav-rental="${esc(r.id)}">
-                    ${isFav ? "★ В избранном" : "☆ В избранное"}
-                  </button>
-                </div>
-              </div>
-
-              ${
-                bikes.length > 0
-                  ? `
-              <div class="bike-list-compact" aria-label="Мотоциклы парка">
-                ${bikes
-                  .map(
-                    (b, bIdx) => `
-                  <span class="bike-chip" data-bike-hover="1" data-rental-id="${esc(r.id)}" data-bike-idx="${bIdx}" tabindex="0">
-                    <span>${esc(b.name)}</span>
-                    ${b.isNew ? `<span class="pill pill-accent" style="padding:1px 5px; font-size:10px;">NEW</span>` : ""}
-                  </span>
-                `
-                  )
-                  .join("")}
-              </div>
-              `
-                  : ""
-              }
-
-              ${
-                r.freshUpdate && r.freshUpdate.text
-                  ? `<div class="rental-fresh"><strong style="color:var(--accent);">NEW${r.freshUpdate.date ? ` · ${esc(r.freshUpdate.date)}` : ""}:</strong> ${esc(r.freshUpdate.text)}</div>`
-                  : ""
-              }
-
-              ${
-                links.length > 0 && !isSelected
-                  ? `
-                <div class="sources-row">
-                  ${links
-                    .map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`)
-                    .join("")}
-                </div>
-              `
-                  : ""
-              }
-
-              ${
-                isSelected
-                  ? `
+              ${isSelected ? `
                 <div class="rental-inline-details">
-                  <div style="font-size:12px; color:var(--text-secondary);">
-                    <strong>Тариф и парк:</strong> <span class="price-num">${esc(r.priceNote || formatRentalMinPrice(r))}</span>${bikes.length > 0 ? " · Наведите на любой байк выше, чтобы увидеть фото и ТТХ." : ""}
-                  </div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <div class="sources-row">
-                      ${links
-                        .map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`)
-                        .join("")}
-                    </div>
-                    <button class="btn btn-primary btn-sm" type="button" data-open-rental="${esc(r.id)}">Отзывы и прайс (${reviewsCount})</button>
-                  </div>
-                </div>
-              `
-                  : ""
-              }
+                  <strong>${esc(r.priceNote || formatRentalMinPrice(r))}</strong>
+                  ${r.freshUpdate?.text ? `<div>${esc(r.freshUpdate.date || "Новости базы")} · ${esc(r.freshUpdate.text)}</div>` : ""}
+                  <div class="sources-row">${links.map(s => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join("")}</div>
+                </div>` : ""}
             </article>
           `;
             })
@@ -7303,7 +7245,7 @@
     state.selectedFromMap = true;
     renderActiveView({ openPopupId: rentalId });
     const listEl = viewRoot.querySelector(".rentals-list");
-    const isListVisible = listEl && !listEl.classList.contains("mobile-hidden") && listEl.offsetParent !== null;
+    const isListVisible = listEl && listEl.offsetParent !== null;
     if (isListVisible) {
       const card = viewRoot.querySelector(`[data-rental-card="${CSS.escape(rentalId)}"]`);
       if (card && typeof card.scrollIntoView === "function") {
@@ -7313,13 +7255,33 @@
   }
 
   function makeYandexPinIcon(r, isSel) {
-    const num = getRentalNum(r);
     return L.divIcon({
       className: "ymap-div-icon",
-      html: `<div class="ymap-pin ${r.freshUpdate ? "is-fresh" : ""} ${isSel ? "is-selected" : ""}">#${num}</div>`,
-      iconSize: [34, 28],
-      iconAnchor: [17, 14]
+      html: `<div class="ymap-pin ${isSel ? "is-selected" : ""}">${Number(r.minPrice) > 0 ? esc(formatPrice(r.minPrice)) : "Запрос"}</div>`,
+      iconSize: [74, 30],
+      iconAnchor: [37, 36]
     });
+  }
+
+  // У тесно расположенных баз оставляем точку до приближения карты.
+  function layoutRentalPrices() {
+    if (!yandexLeafletMap) return;
+    const occupied = [];
+    const size = yandexLeafletMap.getSize();
+    const markers = Object.entries(yandexMarkersById);
+    markers.sort(([a], [b]) => Number(b === state.selectedRentalId) - Number(a === state.selectedRentalId));
+    for (const [id, marker] of markers) {
+      const el = marker.getElement();
+      if (!el) continue;
+      const p = yandexLeafletMap.latLngToContainerPoint(marker.getLatLng());
+      const selected = id === state.selectedRentalId;
+      const compact = !selected && (p.x < 38 || p.x > size.x - 38 || p.y < 38 ||
+        occupied.some(q => Math.abs(q.x - p.x) < 80 && Math.abs(q.y - p.y) < 40));
+      el.classList.toggle("is-compact", compact);
+      el.setAttribute("aria-label", marker.options.title);
+      marker.setZIndexOffset(selected ? 2000 : compact ? 0 : 1000);
+      if (!compact) occupied.push(p);
+    }
   }
 
   function getYandexPopupOptions() {
@@ -7417,6 +7379,7 @@
         tileSize: 256
       }).addTo(yandexLeafletMap);
 
+      yandexLeafletMap.on("moveend resize", layoutRentalPrices);
       yandexMarkersLayer = L.layerGroup().addTo(yandexLeafletMap);
       yandexMapContainer.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-popup-open-rental]");
@@ -7441,10 +7404,11 @@
       withCoords.forEach((r) => {
         const isSel = state.selectedRentalId === r.id;
         const marker = L.marker([Number(r.lat), Number(r.lng)], {
+          title: `${r.name} · ${formatRentalMinPrice(r)}`,
           icon: makeYandexPinIcon(r, isSel),
           zIndexOffset: isSel ? 500 : 0
         });
-        marker.bindTooltip(`${r.name} · ${formatRentalMinPrice(r)}`, { direction: "top", offset: [0, -14] });
+        marker.bindTooltip(`${r.name} · ${formatRentalMinPrice(r)}`, { direction: "top", offset: [0, -36] });
         marker.bindPopup(buildYandexPopupHtml(r), popupOpts);
         marker.on("click", () => selectRentalFromMap(r.id));
         marker.addTo(yandexMarkersLayer);
@@ -7453,7 +7417,7 @@
       yandexLastFilterKey = filterKey;
       if (!opts.flyToId && !opts.fitAll && withCoords.length > 0 && !state.selectedRentalId) {
         const bounds = L.latLngBounds(withCoords.map((r) => [Number(r.lat), Number(r.lng)]));
-        yandexLeafletMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 11 });
+        yandexLeafletMap.fitBounds(bounds, { padding: [44, 44], maxZoom: 11 });
       }
     } else {
       withCoords.forEach((r) => {
@@ -7469,12 +7433,13 @@
       });
     }
 
+    layoutRentalPrices();
     const reqSeq = ++yandexPopupSeq;
 
     if (opts.fitAll && withCoords.length > 0) {
       yandexLeafletMap.closePopup();
       const bounds = L.latLngBounds(withCoords.map((r) => [Number(r.lat), Number(r.lng)]));
-      yandexLeafletMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 11 });
+      yandexLeafletMap.fitBounds(bounds, { padding: [44, 44], maxZoom: 11 });
     } else if (opts.flyToId && yandexMarkersById[opts.flyToId]) {
       const target = withCoords.find((r) => r.id === opts.flyToId);
       if (target) {
