@@ -204,6 +204,8 @@
       level: "all",
       type: "all"
     },
+    eventMonth: null,
+    eventDay: null,
     expandedEventId: null,
     openEventReviewsIds: [],
     forumFilter: "all",
@@ -1374,7 +1376,9 @@
         }
       } else if (route === "events") {
         state.activeTab = "events";
-        if (sub && DATA.events.some((e) => e.id === sub)) {
+        if (sub) {
+          state.eventMonth = state.eventDay = null;
+          state.eventsFilter = {level:"all", type:"all"};
           state.expandedEventId = sub;
         }
       } else if (route === "forum") {
@@ -5817,6 +5821,41 @@
   }
 
   // View 5: Events & Channels (Inline Event Details Expansion)
+  function eventCalendar(events, today, month, day, expandedId) {
+    const ordered = events.slice().sort((a,b) => a.startDate.localeCompare(b.startDate));
+    const onDay = (ev, date) => ev.startDate <= date && (ev.endDate || ev.startDate) >= date;
+    const target = ordered.find(ev => ev.id === expandedId);
+    const nearest = ordered.find(ev => (ev.endDate || ev.startDate) >= today) || ordered.at(-1);
+    const initial = target?.startDate || (nearest && !onDay(nearest, today) ? nearest.startDate : today);
+    const current = month || (day || initial).slice(0, 7);
+    const [year, number] = current.split("-").map(Number);
+    const iso = (offset, d) => new Date(Date.UTC(year, number - 1 + offset, d)).toISOString().slice(0, 10);
+    const start = iso(0, 1);
+    const end = iso(1, 0);
+    const offset = (new Date(start).getUTCDay() + 6) % 7;
+    const days = Array.from({ length: Number(end.slice(-2)) }, (_, i) => {
+      const date = iso(0, i + 1);
+      return { date, events: ordered.filter(ev => onDay(ev, date)) };
+    });
+    const first = days.find(d => d.events.length);
+    const selected = days.find(d => d.date === day) || days.find(d => d.date === initial) || first || days[0];
+    return { current, offset, days, selected, prev: iso(-1, 1).slice(0, 7), next: iso(1, 1).slice(0, 7),
+      jump: ordered.find(ev => ev.startDate > selected.date)?.startDate || ordered.at(-1)?.startDate };
+  }
+
+  function calendarPlace(ev) {
+    return ev.city || (ev.location || ev.title || "Место уточняется").split(/[,()]/)[0].trim();
+  }
+
+  function eventRegion(ev) {
+    if (ev.type === "Турнир Мир") return "За рубежом";
+    if (ev.type?.endsWith(" МО")) return "Москва и МО";
+    const region = (ev.region || "").trim().replace(/^Респ\.\s+/i, "Республика ");
+    if (region) return region;
+    const place = calendarPlace(ev) || "Место уточняется";
+    return place === place.toUpperCase() ? place[0].toUpperCase() + place.slice(1).toLowerCase() : place;
+  }
+
   function renderEventsView() {
     const levels = [
       { id: "all", label: "Все уровни" },
@@ -5834,6 +5873,8 @@
     ];
 
     const filteredEvents = DATA.events.filter((ev) => {
+      if (!ev.startDate) return false;
+      if (state.eventsFilter.region && state.eventsFilter.region !== "all" && eventRegion(ev) !== state.eventsFilter.region) return false;
       if (state.eventsFilter.level !== "all" && ev.level !== state.eventsFilter.level) return false;
       if (state.eventsFilter.type !== "all" && ev.type !== state.eventsFilter.type) return false;
       return matchesQuery([ev.title, ev.type, ev.levelLabel, ev.location, ev.sourceName], state.searchQuery);
@@ -5843,92 +5884,89 @@
       matchesQuery([ch.title, ch.platform, ch.region, ...(ch.tags || [])], state.searchQuery)
     );
 
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
+    const cal = eventCalendar(filteredEvents, today, state.eventMonth, state.eventDay, state.expandedEventId);
+    const { selected } = cal;
+    const dateText = (date, options) => new Date(date).toLocaleDateString("ru-RU", { timeZone: "UTC", ...options });
+    const cap = text => text[0].toUpperCase() + text.slice(1);
+    const count = n => n + " " + ({one:"событие", few:"события", many:"событий"})[new Intl.PluralRules("ru").select(n)];
+    const regions = [...new Set(DATA.events.filter(ev => ev.startDate).map(eventRegion))].sort((a,b) => a.localeCompare(b, "ru"));
+    const select = (key, options) => `<select data-calendar-filter="${key}" aria-label="${esc(options[0].label)}">
+      ${options.map(({id,label}) => `<option value="${esc(id)}" ${(state.eventsFilter[key] || "all") === id ? "selected" : ""}>${esc(label)}</option>`).join("")}
+    </select>`;
+    const kind = ev => ev.type.startsWith("Турнир") ? "race" : ev.type.startsWith("Тренировка") ? "training" : "ride";
     return `
-      <div class="section-head">
-        <div>
-          <h1>Прохваты и турниры</h1>
-          <p class="section-sub">Календарь выездов и турниров с подробным описанием, отзывами участников и каталогом VK/TG-каналов.</p>
-        </div>
-        <span class="pill pill-neutral mono">СОБЫТИЙ: ${filteredEvents.length}</span>
+      <div class="section-head calendar-heading">
+        <h1>Прохваты и турниры</h1>
+        <span role="status">${count(filteredEvents.length)}</span>
       </div>
-
-      <div class="chips-row" style="margin-bottom:10px;">
-        ${levels
-          .map(
-            (l) => `
-          <button class="chip ${state.eventsFilter.level === l.id ? "is-active" : ""}" type="button" data-event-level="${esc(l.id)}">
-            ${esc(l.label)}
-          </button>
-        `
-          )
-          .join("")}
-      </div>
-
-      <div class="chips-row">
-        ${types
-          .map(
-            (t) => `
-          <button class="chip ${state.eventsFilter.type === t.id ? "is-active" : ""}" type="button" data-event-type="${esc(t.id)}">
-            ${esc(t.label)}
-          </button>
-        `
-          )
-          .join("")}
-      </div>
-
-      <div class="events-grid">
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Календарь выездов и турниров</h2>
+      <div class="race-layout">
+        <section class="race-month" aria-label="Календарь событий">
+          <div class="race-toolbar">
+            <div class="race-switch">
+              <button type="button" aria-label="Предыдущий месяц" data-month="${cal.prev}">${uiIcon("chevron")}</button>
+              <h2>${cap(dateText(selected.date, {month:"long"}))} ${cal.current.slice(0,4)}</h2>
+              <button type="button" aria-label="Следующий месяц" data-month="${cal.next}">${uiIcon("chevron")}</button>
+            </div>
+            <div class="race-filters">
+              ${select("level", levels)}${select("type", types)}
+              ${select("region", [{id:"all",label:"Регион"}, ...regions.map(id => ({id,label:id}))])}
+            </div>
           </div>
-          ${
-            filteredEvents.length === 0
-              ? renderEmptyState("Подходящих событий нет", "Попробуйте выбрать другой уровень катания или сбросить фильтры.")
-              : `
-          <div class="pulse-list" style="max-height:none; overflow:visible; padding-right:0;">
-            ${filteredEvents
+          <div class="race-grid">
+            ${["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(d => `<strong>${d}</strong>`).join("")}
+            ${Array.from({ length: Math.ceil((cal.offset + cal.days.length) / 7) * 7 }, (_, i) => {
+              const cell = cal.days[i - cal.offset];
+              if (!cell) return '<div class="race-blank"></div>';
+              const {date, events} = cell;
+              return `<button type="button" class="race-day" data-day="${date}" aria-pressed="${date === selected.date}" ${date === today ? 'aria-current="date"' : ""}
+                aria-label="${dateText(date,{day:"numeric",month:"long"})}, ${count(events.length)}">
+                <b>${Number(date.slice(-2))}</b>
+                <span class="race-marks">${events.slice(0,3).map(ev => `<span class="race-tag ${kind(ev)}" title="${esc(ev.title)}">${esc(calendarPlace(ev))}</span>`).join("")}
+                ${events.length > 3 ? `<small>+${events.length - 3}</small>` : ""}</span>
+              </button>`;
+            }).join("")}
+          </div>
+          <div class="race-key">
+            <span class="race">Турнир</span><span class="ride">Прохват</span><span class="training">Тренировка</span>
+            <button type="button" class="link-btn" data-day="${today}">Сегодня</button>
+          </div>
+        </section>
+        <aside class="race-side">
+          <section class="race-agenda" tabindex="-1">
+            <h2>${dateText(selected.date,{day:"numeric",month:"long"})}</h2>
+            <p aria-live="polite">${cap(dateText(selected.date,{weekday:"long"}))} · ${count(selected.events.length)}</p>
+            ${!selected.events.length ? `<div class="race-empty">
+              ${filteredEvents.length ? "На эту дату нет заездов." : "По этим фильтрам событий нет."}
+              ${!filteredEvents.length ? '<button class="link-btn" type="button" data-calendar-reset>Сбросить фильтры</button>' :
+                `<button type="button" class="link-btn" data-day="${cal.jump}">К дате с событиями ${uiIcon("arrow")}</button>`}
+            </div>` : ""}
+            ${selected.events
               .map((ev) => {
                 const isFav = state.favorites.events.includes(ev.id);
                 const isExpanded = state.expandedEventId === ev.id;
                 const reviewsOpen = state.openEventReviewsIds.includes(ev.id);
                 const d = ev.details || {};
-              const evImgs = getEntityImages(ev);
+                const evImgs = getEntityImages(ev);
               return `
               <article class="event-card ${isExpanded ? "is-expanded" : ""}" data-event-id="${esc(ev.id)}">
                 <div class="event-cover ${evImgs.length > 0 ? "has-photo" : ""}" data-toggle-event-expand="${esc(ev.id)}" data-swipe-kind="events" data-swipe-id="${esc(ev.id)}" style="cursor:pointer;">
                   ${renderEntityCarousel("events", ev, "event-cover-photo", renderEventCoverSvg(ev), `data-fallback-event="${esc(ev.id)}"`)}
-                  <div class="event-cover-badges">
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      <span class="pill pill-accent">${esc(ev.levelLabel)}</span>
-                      <span class="pill pill-neutral">${esc(ev.type)}</span>
-                    </div>
-                    <button class="fav-btn ${isFav ? "is-fav" : ""}" style="height:26px; padding:0 8px; font-size:11px;" type="button" data-fav-event="${esc(ev.id)}">
-                      ${isFav ? "★ В избранном" : "☆ В избранное"}
-                    </button>
-                  </div>
+                  <button class="race-fav" type="button" aria-pressed="${isFav}" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" data-fav-event="${esc(ev.id)}">${uiIcon("heart")}</button>
                 </div>
-
-                <div class="event-item">
-                  <div class="date-box">
-                    <strong>${esc(ev.day)}</strong>
-                    <span>${esc(ev.month)}</span>
-                  </div>
-                  <div>
-                    <div style="font-weight:700; font-size:15px; cursor:pointer;" data-toggle-event-expand="${esc(ev.id)}">${esc(ev.title)}</div>
-                    <div style="font-size:12px; color:var(--text-secondary); margin:3px 0 5px;">${esc(ev.location)} · ${esc(ev.sourceName)}</div>
-                    ${ev.dateLabel ? `<div class="event-date-label"><time datetime="${esc(ev.startDate)}">${esc(ev.dateLabel)}</time></div>` : ""}
-                    ${ev.dateLabel && !ev.reviewsCount ? "" : renderStars(ev.rating, ev.reviewsCount)}
-                  </div>
-                  <div class="event-cta" style="display:flex; flex-direction:column; gap:6px;">
-                    <button class="btn btn-sm ${isExpanded ? "btn-primary" : ""}" type="button" data-toggle-event-expand="${esc(ev.id)}">${isExpanded ? "Свернуть ↑" : "Подробнее"}</button>
-                    <button class="btn btn-sm ${reviewsOpen ? "btn-primary" : ""}" type="button" data-toggle-event-reviews="${esc(ev.id)}">Отзывы (${ev.reviews.length})</button>
-                  </div>
+                <div class="race-summary">
+                  <h3><button type="button" data-toggle-event-expand="${esc(ev.id)}" aria-expanded="${isExpanded}">${esc(ev.title)}</button></h3>
+                  <div class="race-meta">${uiIcon("pin")} ${esc(calendarPlace(ev))} <span>${esc(ev.levelLabel)}</span></div>
+                  ${ev.dateLabel ? `<time datetime="${esc(ev.startDate)}">${esc(ev.dateLabel)}</time>` : ""}
+                  <button type="button" class="race-arrow" data-toggle-event-expand="${esc(ev.id)}" aria-label="${isExpanded ? "Свернуть" : "Подробнее"}" aria-expanded="${isExpanded}">${uiIcon("arrow")}</button>
                 </div>
-
                 ${
                   isExpanded
                     ? `
                   <div class="event-details-panel">
+                    <strong>${esc(ev.type)} · ${esc(ev.location)}</strong>
+                    ${ev.reviewsCount ? renderStars(ev.rating, ev.reviewsCount) : ""}
+                    <button class="link-btn" type="button" data-toggle-event-reviews="${esc(ev.id)}" aria-expanded="${reviewsOpen}">Отзывы (${ev.reviews.length})</button>
                     <p style="margin:0; font-size:13.5px; line-height:1.5;">${esc(d.description || "")}</p>
                     <div class="event-details-grid">
                       <div class="event-detail-cell"><span>Маршрут</span>${esc(d.route || "—")}</div>
@@ -6010,15 +6048,9 @@
             `;
               })
               .join("")}
-          </div>
-          `
-          }
-        </section>
-
-        <aside class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Проверенные каналы (VK / TG)</h2>
-          </div>
+          </section>
+          <details class="race-channels">
+            <summary>Проверенные каналы ${uiIcon("arrow")}</summary>
           ${
             filteredChannels.length === 0
               ? renderEmptyState("Каналы не найдены", "Сбросьте поиск, чтобы увидеть полный каталог проверенных источников.")
@@ -6046,6 +6078,7 @@
           </div>
           `
           }
+          </details>
         </aside>
       </div>
     `;
@@ -8685,17 +8718,26 @@
     if (likeReviewBtn) return toggleReviewLike(likeReviewBtn.dataset.likeReview);
 
     // Events
-    const eventLevelBtn = e.target.closest("[data-event-level]");
-    if (eventLevelBtn) {
-      state.eventsFilter.level = eventLevelBtn.dataset.eventLevel;
+    const dateBtn = e.target.closest("[data-day], [data-month], [data-calendar-reset]");
+    if (dateBtn) {
+      state.expandedEventId = null;
+      state.eventDay = dateBtn.dataset.day || null;
+      state.eventMonth = dateBtn.dataset.month || state.eventDay?.slice(0, 7) || null;
+      if (dateBtn.hasAttribute("data-calendar-reset")) {
+        state.eventsFilter = {level:"all", type:"all"};
+        state.searchQuery = "";
+      }
+      const prev = dateBtn.matches(".race-switch button:first-child");
       renderActiveView();
-      return;
-    }
-
-    const eventTypeBtn = e.target.closest("[data-event-type]");
-    if (eventTypeBtn) {
-      state.eventsFilter.type = eventTypeBtn.dataset.eventType;
-      renderActiveView();
+      if (dateBtn.dataset.month) {
+        viewRoot.querySelector(prev ? ".race-switch button:first-child" : ".race-switch button:last-child")?.focus({preventScroll:true});
+      } else if (state.eventDay && window.matchMedia("(max-width: 860px)").matches) {
+        const agenda = viewRoot.querySelector(".race-agenda");
+        agenda.focus({preventScroll:true});
+        agenda.scrollIntoView({block:"start"});
+      } else {
+        viewRoot.querySelector('.race-day[aria-pressed="true"]')?.focus({preventScroll:true});
+      }
       return;
     }
 
@@ -8703,7 +8745,9 @@
     if (toggleEvExpand) {
       if (Date.now() - state.justSwipedAt < 250) return;
       const evId = toggleEvExpand.dataset.toggleEventExpand;
+      state.eventDay = viewRoot.querySelector('.race-day[aria-pressed="true"]')?.dataset.day;
       state.expandedEventId = state.expandedEventId === evId ? null : evId;
+      if (!state.expandedEventId) state.openEventReviewsIds = state.openEventReviewsIds.filter(id => id !== evId);
       renderActiveView();
       return;
     }
@@ -8846,6 +8890,14 @@
       return;
     }
     const id = e.target.id;
+    if (e.target.matches("[data-calendar-filter]")) {
+      const key = e.target.dataset.calendarFilter;
+      state.eventsFilter[key] = e.target.value;
+      state.eventMonth = state.eventDay = state.expandedEventId = null;
+      renderActiveView();
+      viewRoot.querySelector('[data-calendar-filter="' + key + '"]')?.nextElementSibling?.focus({preventScroll:true});
+      return;
+    }
     if (id === "rentalDistrict") {
       state.rentalsFilter.district = e.target.value;
       state.focusedRentalId = null;
@@ -10155,6 +10207,10 @@
       id: race.id,
       image: poster,
       images: poster ? [poster] : [],
+      startDate: dt.iso,
+      endDate: parseIsoDateParts(race.endDate).iso || dt.iso,
+      city: race.city,
+      region: race.region,
       day: dt.day,
       month: dt.month,
       title: race.title || "Эндуро-гонка",

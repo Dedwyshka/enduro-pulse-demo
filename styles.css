@@ -6900,7 +6900,7 @@ mark.search-hl {
 .settings-preview-num-badge:empty, .settings-preview-status:empty { display: none; }
 .settings-preview-status { font-size: 13px; overflow-wrap: anywhere; }
 /* Прокаты — графитовая тема и каталог с картой */
-[data-theme="dark"] body:has(.rentals-heading) {
+[data-theme="dark"] body:has(.rentals-heading, .calendar-heading) {
   --bg-canvas: #0c0e10;
   --bg-surface: #15181b;
   --bg-elevated: #202429;
@@ -6910,7 +6910,7 @@ mark.search-hl {
   --glass-bar: #0c0e10f5;
   background: var(--bg-canvas);
 }
-body:has(.rentals-heading) :is(.container, .topbar-inner, .site-footer) { max-width: 1620px; }
+body:has(.rentals-heading, .calendar-heading) :is(.container, .topbar-inner, .site-footer) { max-width: 1620px; }
 .rentals-heading {
   justify-content: flex-start;
   align-items: center;
@@ -7065,4 +7065,120 @@ body:has(.rentals-heading) :is(.container, .topbar-inner, .site-footer) { max-wi
   .rentals-heading .rentals-total { padding-left: 12px; }
   .rental-actions .btn { padding-inline: 10px; }
   .rentals-split .map-caption { padding: 8px; }
+}
+/* Прохваты и турниры */
+.calendar-heading { justify-content: flex-start; align-items: center; gap: 12px 30px; border: 0; padding: 4px 0 0; }
+.calendar-heading h1, .race-switch h2, .race-agenda h2, .race-summary h3, .race-grid strong {
+  font: 700 2rem/1.12 "Open Sans Condensed", sans-serif;
+  letter-spacing: -.02em;
+  transform: skewX(-9deg);
+  margin: 0;
+}
+.calendar-heading h1 { font-size: clamp(2.2rem,4vw,4rem); text-transform: uppercase; margin-left: .1em; }
+.calendar-heading h1::after { content: ""; display: inline-block; height: .75em; width: .15em; margin: 0 .2em 0 .35em; background: var(--accent); transform: skewX(-14deg); }
+.calendar-heading span { font-size: 1.15rem; padding-left: 26px; border-left: 1px solid var(--border-strong); }
+.race-layout { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(340px, 1fr); align-items: start; gap: 20px; }
+.race-month, .race-agenda, .race-channels { border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-surface); min-width: 0; }
+.race-toolbar, .race-switch, .race-key, .race-meta, .race-channels summary { display: flex; align-items: center; }
+.race-toolbar { gap: 20px; padding: 18px; justify-content: space-between; }
+.race-switch { flex: none; gap: 10px; justify-content: space-between; }
+.race-switch button, .race-arrow, .race-fav {
+  width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--border-subtle); background: transparent;
+  display: grid; place-items: center; color: var(--text-primary); cursor: pointer;
+}
+.race-switch button:first-child svg { transform: rotate(180deg); }
+.race-switch button:hover, .race-arrow:hover, .race-fav:hover { border-color: var(--accent); color: var(--accent); }
+.race-filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; min-width: 0; width: min(60%, 580px); }
+.race-filters .cselect-trigger { min-height: 42px; font-size: .9rem; }
+.race-filters .cselect-menu { width: max-content; min-width: 100%; max-width: min(245px, 85vw); }
+.race-filters .cselect-wrap:last-child .cselect-menu { left: auto; right: 0; }
+.race-filters .cselect-opt { white-space: normal; text-align: left; }
+.race-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 1px; border-block: 1px solid var(--border-subtle); background: var(--border-subtle); }
+.race-grid strong { text-align: center; padding: 11px 0; color: var(--text-secondary); font-size: 1.18rem; transform: none; text-transform: uppercase; }
+.race-day, .race-blank, .race-grid strong { background: var(--bg-canvas); }
+.race-grid strong:nth-child(n+6) { color: var(--accent); }
+.race-grid :is(.race-day,.race-blank):nth-child(7n+6), .race-grid :is(.race-day,.race-blank):nth-child(7n) { background: color-mix(in srgb,var(--accent) 6%,var(--bg-canvas)); }
+.race-day {
+  padding: 8px; min-height: clamp(94px,11.4vh,145px); color: var(--text-primary); font-size: 1.17rem;
+  display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 7px; cursor: pointer;
+  border: none; min-width: 0; position: relative;
+}
+.race-day:hover { box-shadow: inset 0 0 0 1px var(--text-secondary); }
+.race-day[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 5px; }
+.race-day[aria-pressed="true"] b { color: var(--accent); }
+.race-day[aria-current] b::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin: 0 0 3px 6px; }
+.race-day:focus-visible { z-index: 1; }
+.race-marks { display: grid; gap: 4px; }
+.race-layout .race { --mark: #ff555b; }
+.race-layout .ride { --mark: #469fff; }
+.race-layout .training { --mark: #33d899; }
+.race-tag {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; font-size: .8rem; line-height: 1.45;
+  border: 1px solid color-mix(in srgb,var(--mark) 65%,transparent);
+  background: color-mix(in srgb,var(--mark) 26%,var(--bg-canvas)); padding: 2px 6px; border-radius: 5px;
+}
+.race-tag::before, .race-key span::before { content: ""; display: inline-block; width: .65em; height: .65em; background: var(--mark); border-radius: 50%; margin-right: 7px; }
+.race-marks small { font-size: .77rem; }
+.race-key { padding: 14px 20px; gap: 10px 24px; flex-wrap: wrap; font-size: .9rem; }
+.race-key button { margin-left: auto; min-height: 34px; }
+.race-side { min-width: 0; }
+.race-agenda { padding: 16px; scroll-margin-top: 125px; overflow-wrap: anywhere; }
+.race-agenda h2 { font-size: 2.45rem; margin-left: 4px; }
+.race-agenda > p { margin: 6px 0 16px; color: var(--text-secondary); }
+.race-agenda .event-card { background: var(--bg-canvas); border-radius: 10px; margin-top: 12px; scroll-margin-top: 130px; }
+.race-agenda .event-cover { height: auto; aspect-ratio: 2.55; }
+.race-agenda .event-card.is-expanded .event-cover { aspect-ratio: auto; }
+.race-agenda .event-cover.has-photo::after { background: linear-gradient(0deg,#0004,transparent 50%); }
+.race-agenda .race-fav { position: absolute; top: 8px; right: 8px; z-index: 4; color: white; background: #101113c9; border-color: #ffffff60; }
+.race-fav[aria-pressed="true"] .ui-icon { fill: var(--accent); color: var(--accent); }
+.race-fav .ui-icon { width: 20px; height: 20px; }
+.race-summary { padding: 12px 14px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 10px; align-items: center; }
+.race-summary h3 { font-size: 1.42rem; grid-column: 1/-1; }
+.race-summary h3 button { color: inherit; font: inherit; text-align: left; background: none; border: none; padding: 0; cursor: pointer; overflow-wrap: anywhere; }
+.race-summary h3 button:hover { color: var(--accent); }
+.race-meta { font-size: .89rem; gap: 7px; flex-wrap: wrap; }
+.race-meta span { font-size: .79rem; border: 1px solid var(--border-subtle); border-radius: 5px; padding: 4px 8px; }
+.race-arrow { grid-area: 2/2; }
+.race-arrow[aria-expanded=true] svg { transform: rotate(-90deg); }
+.race-summary time { font-size: .85rem; grid-column: 1/-1; }
+.race-agenda .event-details-grid, .race-agenda .form-grid { grid-template-columns: minmax(0,1fr); }
+.race-agenda .field input { min-width: 0; width: 100%; }
+.race-empty { display: grid; justify-items: start; gap: 16px; padding: 14px 0; }
+.race-empty button { display: flex; gap: 6px; align-items: center; }
+.race-channels { margin-top: 14px; padding: 14px 16px; }
+.race-channels summary { justify-content: space-between; font: 700 1.38rem "Open Sans Condensed", sans-serif; cursor: pointer; }
+.race-channels summary svg { transform: rotate(-45deg); }
+.race-channels[open] summary svg { transform: rotate(90deg); }
+.race-channels .channel-list { margin-top: 14px; }
+@media (max-width: 1230px) {
+  .race-toolbar { flex-direction: column; gap: 12px; padding: 12px; }
+  .race-filters, .race-switch { width: 100%; }
+  .race-day { padding: 6px; }
+  .race-layout { gap: 12px; }
+  .race-tag { font-size: .73rem; padding: 2px 3px; }
+  .race-tag::before { display: none; }
+}
+@media (max-width: 860px) {
+  .race-layout { grid-template-columns: minmax(0,1fr); }
+  .race-day { min-height: 80px; }
+  .race-agenda .event-cover { aspect-ratio: 3; }
+}
+@media (max-width: 640px) {
+  .calendar-heading { gap: 8px; }
+  .calendar-heading h1 { font-size: clamp(1.47rem,7.2vw,2.4rem); }
+  .calendar-heading span { padding: 0; border: 0; font-size: .9rem; }
+  .race-switch h2, .race-agenda h2 { font-size: 1.75rem; }
+  .race-toolbar { padding: 8px; }
+  .race-filters { gap: 5px; }
+  .race-filters .cselect-trigger { padding: 6px; gap: 3px; font-size: .78rem; }
+  .race-filters .cselect-wrap:nth-child(2) .cselect-menu { left: 50%; transform: translateX(-50%); }
+  .race-grid strong { padding: 6px 0; font-size: .94rem; }
+  .race-day { min-height: 49px; font-size: .94rem; text-align: center; padding: 5px 1px; gap: 4px; }
+  .race-day[aria-current] b::after { margin-left: 2px; width: 4px; height: 4px; }
+  .race-marks { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; align-items: center; }
+  .race-tag { width: 7px; height: 7px; background: var(--mark); padding: 0; font-size: 0; border: 0; }
+  .race-key { font-size: .76rem; gap: 5px 10px; padding: 8px; }
+  .race-key button { margin: 0; }
+  .race-agenda { padding: 12px; }
+  .race-agenda .event-cover { aspect-ratio: 2.1; }
 }

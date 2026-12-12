@@ -5124,6 +5124,7 @@ window.ENDURO_DATA = {
   events: [
     {
       "id": "e1",
+      "startDate": "2026-05-05",
       "image": "./assets/events/e1.jpg",
       "images": ["./assets/events/e1.jpg", "./assets/events/e1_2.jpg", "./assets/events/e1_3.jpg"],
       "day": "05",
@@ -5190,6 +5191,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e3",
+      "startDate": "2026-06-14",
       "image": "./assets/events/e3.jpg",
       "images": ["./assets/events/e3.jpg"],
       "day": "14",
@@ -5217,6 +5219,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e4",
+      "startDate": "2026-06-18",
       "image": "./assets/events/e4.jpg",
       "images": ["./assets/events/e4.jpg", "./assets/events/e4_2.jpg", "./assets/events/e4_3.jpg"],
       "day": "18",
@@ -5274,6 +5277,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e6",
+      "startDate": "2026-08-15",
       "image": "./assets/events/e6.jpg",
       "images": ["./assets/events/e6.jpg"],
       "day": "15",
@@ -5301,6 +5305,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e7",
+      "startDate": "2026-10-03",
       "image": "./assets/events/e7.jpg",
       "images": ["./assets/events/e7.jpg"],
       "day": "03",
@@ -5358,6 +5363,8 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e9",
+      "startDate": "2026-12-05",
+      "city": "Яхрома",
       "image": "./assets/events/e9.jpg",
       "images": ["./assets/events/e9.jpg"],
       "day": "05",
@@ -5394,6 +5401,8 @@ window.ENDURO_DATA = {
     },
     {
       "id": "e10",
+      "startDate": "2026-12-12",
+      "city": "Брёхово",
       "image": "./assets/events/e10.jpg",
       "images": ["./assets/events/e10.jpg"],
       "day": "12",

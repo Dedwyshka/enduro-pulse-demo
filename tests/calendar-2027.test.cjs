@@ -28,25 +28,26 @@ function setup() {
       openEventReviewsIds: [], expandedEventId: "e8",
     },
     mapLiveRaceToEvent: ({ id }) => ({ id, type: "Турнир РФ" }),
-    esc: String, matchesQuery: () => true, getEntityImages: () => [],
+    uiIcon: () => "", esc: String, matchesQuery: () => true, getEntityImages: () => [],
     renderEntityCarousel: () => "", renderEventCoverSvg: () => "",
     renderEmptyState: () => "", renderStars: () => "<old-rating>",
   });
-  vm.runInContext(extract("applyLiveRacesAndLocals") + "\n" + extract("renderEventsView"), context);
+  vm.runInContext(["applyLiveRacesAndLocals", "calendarPlace", "eventRegion", "eventCalendar", "renderEventsView"].map(extract).join("\n"), context);
   return context;
 }
 
 function checkCards(context) {
-  const html = context.renderEventsView();
   for (const [id, [start, end, label]] of Object.entries(expected)) {
+    context.state.expandedEventId = id;
+    const html = context.renderEventsView();
     const ev = context.DATA.events.find((x) => x.id === id);
     assert.deepEqual([ev.startDate, ev.endDate, ev.dateLabel], [start, end, label]);
     assert.match(ev.details.schedule, new RegExp(label));
     assert.equal(ev.reviewsCount, 0);
     assert.ok(html.includes('datetime="' + start + '">' + label + "</time>"));
+    assert.ok(!html.includes("<old-rating>"));
+    assert.ok(!html.includes("4 гоночных дня"));
   }
-  assert.ok(!html.includes("<old-rating>"));
-  assert.ok(!html.includes("4 гоночных дня"));
 }
 
 test("all three world race cards render the 2027 dates and no legacy rating", () => {
@@ -57,4 +58,26 @@ test("race feed refresh retains the new static cards", () => {
   const context = setup();
   context.applyLiveRacesAndLocals(JSON.parse(read("assets/live-races.json")), null);
   checkCards(context);
+});
+
+test("Многодневный заезд попадает в оба месяца и не повторяется после финиша", () => {
+  const { eventCalendar } = setup();
+  const events = [{ id: "a", startDate: "2026-12-31", endDate: "2027-01-02" }, { id: "b", startDate: "2027-01-02" }];
+  const dec = eventCalendar(events, "2026-12-12");
+  assert.equal(dec.offset, 1);
+  assert.equal(dec.selected.date, "2026-12-31");
+  assert.equal(dec.next, "2027-01");
+  const jan = eventCalendar(events, "2026-12-12", dec.next, "2027-01-02");
+  assert.equal(jan.prev, "2026-12");
+  assert.equal(jan.days[0].events.length, 1);
+  assert.equal(jan.selected.events.length, 2);
+  assert.equal(jan.days[2].events.length, 0);
+});
+
+test("Пустой календарь и високосный февраль", () => {
+  const { eventCalendar } = setup();
+  const feb = eventCalendar([], "2028-02-29");
+  assert.equal(feb.days.length, 29);
+  assert.equal(feb.selected.date, "2028-02-29");
+  assert.equal(feb.selected.events.length, 0);
 });
