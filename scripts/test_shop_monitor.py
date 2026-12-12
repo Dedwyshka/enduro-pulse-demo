@@ -13,11 +13,24 @@ from shop_monitor import (
     read_gallery,
     read_product,
     refresh,
+    record_price,
 )
 
 
 URL = "https://shop.example/product/boots"
 NOW = "2026-12-03T19:00:00+00:00"
+
+
+class PriceHistoryTest(unittest.TestCase):
+    def test_merge_and_expire(self):
+        offer = {"price": 11, "priceCheckedAt": "2026-12-05"}
+        last = {"price": 12, "priceCheckedAt": "2026-12-12", "history": [["2026-10-30", 10]]}
+        record_price(offer, last, datetime(2026, 12, 12), ["2026-12-11", 15])
+        self.assertEqual(offer["history"], [("2026-12-05", 11), ("2026-12-11", 15), ("2026-12-12", 12)])
+        offer.update(price=13, priceCheckedAt="2026-12-12")
+        record_price(offer, offer, datetime(2026, 12, 12))
+        self.assertEqual(offer["history"][-1], ("2026-12-12", 13))
+        self.assertEqual(len(offer["history"]), 3)
 
 
 class ShopMonitorTest(unittest.TestCase):

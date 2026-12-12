@@ -349,6 +349,43 @@
     try { localStorage.setItem("ep-owner-profile",JSON.stringify(list.map(({password,...profile})=>profile))); } catch {}
   }
 
+  // The old demo had one browser-wide list. Only offer an explicit local copy.
+  function legacyProfile(nick="") {
+    try {
+      const accounts=JSON.parse(localStorage.getItem(ACCOUNTS_STORAGE_KEY)||"[]");
+      const saved=JSON.parse(localStorage.getItem(USERDATA_STORAGE_KEY)||"null");
+      if (!saved || !Array.isArray(accounts)) return null;
+      const candidates=accounts.filter(x=>x?.nick && x.nick!=="MotoRider_77" && !x.serverOwner);
+      if(!nick)return candidates.length ? {available:true} : null;
+      const account=candidates.find(x=>x.nick.toLowerCase()===nick.toLowerCase());
+      if(!account || state.seen.legacyImported)return null;
+      return {saved,profile:saved.users?.[account.nick]||account};
+    } catch {return null;}
+  }
+
+  function importDemo(){
+    const legacy=legacyProfile(state.session?.nick);
+    if(!legacy?.saved||state.session?.serverOwner)return false;
+    const {saved,profile}=legacy;
+    const merge=(a,b)=>[...new Set([...a,...(Array.isArray(b)?b.filter(x=>typeof x==="string"):[])])];
+    for(const k of ["shops","events","rentals"])state.favorites[k]=merge(state.favorites[k],saved.favorites?.[k]);
+    for(const k of ["likedNewsIds","likedCommentKeys","likedForumPostIds"])state[k]=merge(state[k],saved[k]);
+    for(const w of Array.isArray(saved.wishlist)?saved.wishlist:[]){
+      if(!w?.productId||state.wishlist.some(i=>i.productId===w.productId&&i.variantLabel===w.variantLabel))continue;
+      const p=DATA.products.find(p=>p.id===w.productId&&!p.archived);
+      if(!p)continue;
+      state.wishlist.push({id:"wl-"+crypto.randomUUID(),productId:p.id,productName:p.name,
+        variantLabel:String(w.variantLabel||""),mode:["discount","below","instock"].includes(w.mode)?w.mode:"discount",
+        targetPrice:Number(w.targetPrice)||null,createdAt:"Из демоверсии"});
+    }
+    const model=typeof profile.bike==="string"?profile.bike.trim():"";
+    if(model && !state.garage.length)getCurrentUser().bike=model;
+    sanitizeUserData();
+    state.seen.legacyImported=true;
+    if(!saveUserData()){delete state.seen.legacyImported;return false;}
+    return true;
+  }
+
   function prefKey() { return USERDATA_STORAGE_KEY + (state.session ? ":user:"+state.session.nick : ":guest"); }
 
   function loadSession() {
@@ -451,8 +488,9 @@
           channelsConfig: state.channelsConfig
         })
       );
+      return true;
     } catch (_) {
-      // ignore
+      return false;
     }
   }
 
@@ -5429,6 +5467,7 @@
         <div class="shop-card-name">
           <span>${esc(getSubcategoryLabel(product.category, product.subcategory) || product.brand)}</span>
           <h3>${esc(product.name)}</h3>
+          ${club.fitLabel(product)}
           ${product.reviewsCount ? renderStars(product.rating, product.reviewsCount) : ""}
         </div>
         <div class="shop-card-price">
@@ -5685,6 +5724,7 @@
             </table>
           </div>
 
+          ${club.fitLabel(activeProduct,true)}
           ${club.history(activeVariant)}
           ${renderShopProductDetails(activeProduct)}
 
@@ -6728,11 +6768,13 @@
               </label>
             </div>
             <button class="btn btn-primary" type="submit">Войти</button>
+            ${legacyProfile()?'<button class="link-btn" type="button" data-auth-tab="register">Перейти из демоверсии с новым паролем</button>':""}
           </form>
         `;
       } else if (isReg) {
         bodyAuthHtml = `
           <form id="authRegisterForm" class="form-stack" novalidate>
+            ${legacyProfile()?'<label class="field"><span><input type="checkbox" id="importDemo"> Перенести данные демоверсии</span><small>Укажи прежний ник и задай новый пароль. На этом устройстве скопируются модель байка, лайки, избранное и желаемое. В демоверсии списки были общими для этого браузера.</small></label>':""}
             <div class="form-grid">
               <div class="field">
                 <label for="regNick">Никнейм *</label>
@@ -6896,6 +6938,7 @@
           <div class="settings-main">
             <div class="settings-body">
               <section id="settingsPanel-profile" class="settings-panel ${activeSettingsTab === "profile" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="profile">
+                ${!state.session?.serverOwner && legacyProfile(user.nick)?.saved?'<div class="field"><small>Списки демоверсии были общими для этого браузера. Перенос объединит их с твоими и скопирует модель байка.</small><button type="button" class="btn" data-import-demo>Перенести избранное, лайки и желаемое</button></div>':""}
                 <div class="settings-panel-head">
                   <h3 class="settings-panel-title">Профиль</h3>
                   <p class="settings-panel-desc">Основные данные райдера, контакты и техника</p>
@@ -9086,6 +9129,11 @@
 
   // Modal Body Events (Rental Modal, Auth Modal, Settings Modal, Report Modal)
   modalBody.addEventListener("click", (e) => {
+    if(e.target.closest("[data-import-demo]")){
+      if(importDemo()){closeModal(true);renderActiveView();showToast("Данные демоверсии перенесены");}
+      else showToast("Не удалось сохранить перенос. Проверь место в браузере.");
+      return;
+    }
     const lbTarget = e.target.closest("[data-lightbox-src]");
     if (lbTarget) {
       e.stopPropagation();
@@ -9596,6 +9644,8 @@
           if(state.session?.serverOwner) void refreshCommunity();
           return;
         }
+        const migrate=method==="register" && document.getElementById("importDemo")?.checked;
+        if(migrate&&!legacyProfile(nick)?.saved)return showToast("В этом браузере нет демопрофиля с таким ником");
         state.rememberMe=method==="login" && document.getElementById("loginRemember").checked;
         const result=await riderRequest(method,{nick,password,remember:state.rememberMe,code:val("forgotCode")});
         if(!result)return;
@@ -9606,6 +9656,7 @@
         const profile={...getUserProfile(result.nick),registeredAt:result.created};
         if(method==="register") Object.assign(profile,{avatarPreset:state.authDraftAvatarPreset||"helmet",avatarUrl:state.authDraftAvatarUrl||null});
         completeLogin(profile);
+        if(migrate)showToast(importDemo()?"Данные демоверсии перенесены":"Не удалось сохранить перенос. Проверь место в браузере.");
         applyCommunity(verify);
         renderActiveView();
       } finally {submit.disabled=false;}

@@ -7199,3 +7199,10 @@ body:has(.rentals-heading, .calendar-heading) :is(.container, .topbar-inner, .si
 #clubPlaces button{text-align:left;white-space:normal}
 
 [data-theme="dark"] #clubMap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.88) saturate(.65)}
+
+.club-line i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%}
+.fit-good,.fit-unknown{display:block;font-size:12px;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.fit-good{color:var(--ok);font-weight:700}
+.fit-unknown{color:var(--text-secondary)}
+#clubBike input[name="model"]{flex:3 1 230px}
+#clubBike input[name="year"]{max-width:130px}

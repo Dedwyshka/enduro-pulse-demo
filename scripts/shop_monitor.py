@@ -1,6 +1,7 @@
 """Refresh offers and product details from known merchant product pages."""
 
 import argparse
+import hashlib
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -745,10 +746,17 @@ def keep_details(product, *observations):
         product["details"] = details
 
 
-def record_price(offer, previous, now):
+def snapshot_key(key):
+    return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()[:24]
+
+
+def record_price(offer, previous, now, archived=None):
     cutoff = (now - timedelta(days=29)).date().isoformat()
-    history = dict(previous.get("history", []))
-    for sample in (previous, offer):
+    history = dict(offer.get("history", []))
+    if archived:
+        history[archived[0]] = archived[1]
+    history.update(previous.get("history", []))
+    for sample in sorted((previous, offer), key=lambda x: x.get("priceCheckedAt") or ""):
         stamp = sample.get("priceCheckedAt")
         if stamp and sample.get("price") is not None:
             history[stamp[:10]] = sample["price"]
@@ -757,6 +765,9 @@ def record_price(offer, previous, now):
 
 
 def refresh(catalog, previous, now, force=False):
+    # Same product, variant, store and URL only. Never infer prices between observations.
+    snapshot = Path(__file__).with_name("price-snapshot-20261211.json")
+    archive = json.loads(snapshot.read_text(encoding="utf-8")) if now.date().isoformat() <= "2027-01-09" else {}
     saved = previous.get("monitor")
     saved_offers = dict(catalog_offers(previous))
     saved_photos = {product["id"]: product.get("images", []) for product in previous["products"]}
@@ -767,8 +778,8 @@ def refresh(catalog, previous, now, force=False):
     for key, offer in catalog_offers(catalog):
         url = offer["url"]
         previous_offer = saved_offers.get(key, {})
+        record_price(offer, previous_offer, now, archive.get(snapshot_key(key)))
         keep_latest(offer, previous_offer)
-        record_price(offer, previous_offer, now)
         offers_by_host[product_url(url)[0]].setdefault((url, key[1]), []).append((key[0], offer))
 
     due_before = (now - INTERVAL).isoformat(timespec="seconds")
