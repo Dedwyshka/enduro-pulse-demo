@@ -7436,6 +7436,7 @@
 
       yandexLeafletMap = L.map(yandexMapContainer, {
         crs: L.CRS.EPSG3395,
+        zoomAnimation: false,
         center: [55.7558, 37.6176],
         zoom: 9,
         zoomControl: true,
@@ -7486,7 +7487,7 @@
       yandexLastFilterKey = filterKey;
       if (!opts.flyToId && !opts.fitAll && withCoords.length > 0 && !state.selectedRentalId) {
         const bounds = L.latLngBounds(withCoords.map((r) => [Number(r.lat), Number(r.lng)]));
-        yandexLeafletMap.fitBounds(bounds, { padding: [44, 44], maxZoom: 11 });
+        yandexLeafletMap.fitBounds(bounds, { padding: [44, 44], maxZoom: 11, animate: false });
       }
     } else {
       withCoords.forEach((r) => {
@@ -7508,7 +7509,7 @@
     if (opts.fitAll && withCoords.length > 0) {
       yandexLeafletMap.closePopup();
       const bounds = L.latLngBounds(withCoords.map((r) => [Number(r.lat), Number(r.lng)]));
-      yandexLeafletMap.fitBounds(bounds, { padding: [44, 44], maxZoom: 11 });
+      yandexLeafletMap.fitBounds(bounds, { padding: [44, 44], maxZoom: 11, animate: false });
     } else if (opts.flyToId && yandexMarkersById[opts.flyToId]) {
       const target = withCoords.find((r) => r.id === opts.flyToId);
       if (target) {
