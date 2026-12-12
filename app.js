@@ -3344,10 +3344,11 @@
 
   async function signInAsLinkedOwner(form, accounts, email, password) {
     try {
-      const response = await fetch(NEWS_ADMIN_SESSION_URL, {
+      const remember = Boolean(form.querySelector("#loginRemember")?.checked);
+      const response = await fetch(NEWS_ADMIN_SESSION_URL + (remember ? "?remember=1" : ""), {
         method: "POST",
         body: new URLSearchParams({ username: email, password }),
-        credentials: "omit",
+        credentials: remember ? "include" : "omit",
         signal: AbortSignal.timeout(10000),
       });
       if (!form.isConnected) return;
@@ -3359,9 +3360,14 @@
       if (!response.ok) throw new Error("Admin sign-in unavailable");
       const { token, expiresAt, account } = await response.json();
       if (!form.isConnected) return;
-      if (account?.email !== email || !setSiteAdminSession(token, expiresAt, account)) throw new Error("Invalid admin session");
+      if (account?.email !== email || !setSiteAdminSession(token, expiresAt, account, remember)) throw new Error("Invalid admin session");
+      if (remember) {
+        try { localStorage.setItem(NEWS_ADMIN_BROWSER_KEY, "linked"); } catch (_) {}
+      } else {
+        disconnectSiteAdminBrowser();
+      }
       const profile = getLinkedOwnerProfile(accounts, account);
-      state.rememberMe = Boolean(form.querySelector("#loginRemember")?.checked);
+      state.rememberMe = remember;
       state.authDraftPhone = "";
       state.authError = "";
       completeLogin(profile, `Вы вошли как ${profile.nick}`, true);

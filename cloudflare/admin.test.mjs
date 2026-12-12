@@ -244,3 +244,24 @@ test("cover history survives a new session, rejects guests and deduplicates retr
     assert.equal(dedicated.status, 200);
   } finally { db.close(); }
 });
+
+test("Вход владельца с галочкой восстанавливается после закрытия вкладки до истечения cookie", async (t) => {
+  const start = Date.UTC(2026, 11, 12);
+  const clock = t.mock.method(Date, "now", () => start);
+  const headers = { Origin: "https://dedwyshka.github.io" };
+  const signIn = password => handleAdminRequest(request("/api/admin/session?remember=1", {
+    method: "POST", headers, body: new URLSearchParams({ username: "owner@example.test", password }),
+  }), env);
+  assert.equal((await signIn("wrong")).headers.get("set-cookie"), null);
+  const response = await signIn("test-password");
+  assert.equal(response.headers.get("access-control-allow-credentials"), "true");
+  const cookie = response.headers.get("set-cookie");
+  assert.match(cookie, /^__Host-enduro-site-admin=.*Max-Age=7776000; Path=\/; HttpOnly; Secure; SameSite=None; Partitioned/);
+  const restore = () => handleAdminRequest(request("/api/admin/browser-session", {
+    headers: { ...headers, Cookie: cookie.split(";")[0] },
+  }), env);
+  clock.mock.mockImplementation(() => start + 86400000);
+  assert.equal((await restore()).status, 200);
+  clock.mock.mockImplementation(() => start + 91 * 86400000);
+  assert.equal((await restore()).status, 401);
+});

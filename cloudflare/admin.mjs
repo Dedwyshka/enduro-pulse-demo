@@ -194,10 +194,16 @@ async function handleBrowserSession(request, url, env, account, secret) {
 async function handleSiteSession(request, account, passwordDigest, secret) {
   if (request.headers.get("origin") !== siteOrigin) return new Response(null, { status: 403, headers: headers() });
   const corsHeaders = siteApiHeaders();
+  const remember = new URL(request.url).searchParams.get("remember") === "1";
+  if (remember) corsHeaders["Access-Control-Allow-Credentials"] = "true";
   if (request.method === "OPTIONS") return siteApiPreflight(corsHeaders);
   if (request.method === "POST") {
     const status = await checkCredentials(request, account, passwordDigest);
     if (status !== 200) return new Response(null, { status, headers: corsHeaders });
+    if (remember) {
+      const { token } = await createSession(secret, sessionSeconds, "browser.");
+      corsHeaders["Set-Cookie"] = `${browserCookieName}=${token}; Max-Age=${sessionSeconds}; ${browserCookieAttributes}`;
+    }
     const session = await createSession(secret, siteSessionSeconds, "news.");
     return Response.json({ ...session, account }, { headers: corsHeaders });
   }
