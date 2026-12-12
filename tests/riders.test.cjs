@@ -7,7 +7,7 @@ const path = require("node:path");
 function club(garage) {
   const scope=vm.createContext({window:{},document:{addEventListener(){}}});
   for(const name of ["bike-parts.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
-  return scope.window.createRiderClub({state:{garage}});
+  return scope.window.createRiderClub({state:{garage},esc:String,DATA:{forumPosts:[],news:[]}});
 }
 test("Артикул, модель и годы сверяются одновременно",()=>{
   const filter={name:"Фильтр HF655",brand:"HIFLO"};
@@ -26,4 +26,30 @@ test("Точка от организатора приоритетнее орие
   assert.equal(api.locateEvent({city:"УФА"}).place,"Уфа");
   assert.equal(api.locateEvent({city:"Не указан"}),null);
   assert.equal(api.locateEvent({id:"e10"}).place,"Брёхово");
+});
+
+test("В шапке профиля только достижения без рейтинга и баллов",()=>{
+  const api=club([]);
+  const nick="Райдер";
+  api.apply({entries:[
+    {kind:"post",author:nick,id:"first"},
+    {kind:"post",author:"Второй",id:"other"},
+    {kind:"reply",author:nick,target:"other",id:"reply"}
+  ],joins:[{event:"e2",author:nick}],reputation:[{recipient:nick,total:1}]});
+  const badges=api.achievements({nick},true);
+  assert.doesNotMatch(badges,/место|балл|рейтинг|award-score/i);
+  assert.match(badges,/Автор/);
+  assert.match(badges,/На старте/);
+  assert.match(badges,/Признание/);
+  assert.doesNotMatch(badges,/Наставник/);
+  assert.match(api.achievements({nick,awardStyle:"progress"},true),/1 \/ 3/);
+  assert.match(api.respectButton(nick),/Полезный автор/);
+  assert.doesNotMatch(api.achievements({nick},false),/data-profile-tab/);
+});
+
+test("Карта заездов без определения расстояний",()=>{
+  const api=club([]);
+  const html=api.mapPanel([{city:"Уфа",title:"Заезд"}]);
+  assert.match(html,/1 из 1/);
+  assert.doesNotMatch(html,/clubRadius|data-locate|От Москвы|Расстояние/);
 });

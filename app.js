@@ -132,7 +132,6 @@
     repostedNewsIds: [],
     repostedForumIds: [],
     reportedKeys: [],
-    reports: {},
     pendingFocusSelector: null,
     expandedNewsId: null,
     openCommentsNewsIds: [],
@@ -223,7 +222,7 @@
     }
   };
 
-  const cleanPrefs=structuredClone(Object.fromEntries(["favorites","wishlist","notifications","channelsConfig","seen","garage","interests","likedNewsIds","likedCommentKeys","likedForumPostIds","likedForumReplyKeys","likedReviewKeys","repostedNewsIds","repostedForumIds","reports","reportedKeys"].map(k=>[k,state[k]])));
+  const cleanPrefs=structuredClone(Object.fromEntries(["favorites","wishlist","notifications","channelsConfig","seen","garage","interests","likedNewsIds","likedCommentKeys","likedForumPostIds","likedForumReplyKeys","likedReviewKeys","repostedNewsIds","repostedForumIds","reportedKeys"].map(k=>[k,state[k]])));
   function switchPrefs(){
     Object.assign(state,structuredClone(cleanPrefs));
     state.newsFilter="all";state.newsPage=1;
@@ -952,7 +951,7 @@
     const reported = state.reportedKeys.includes(reportKey);
     return `
       <button class="report-btn ${reported ? "is-reported" : ""}" type="button" data-report-key="${esc(reportKey)}" data-report-label="${esc(targetLabel)}" ${reported ? "disabled" : ""} title="${reported ? "Жалоба отправлена" : "Пожаловаться"}">
-        <span>⚑</span>
+        <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-5 9 4 15 0v10c-6 4-10-5-15 0"/></svg>
         <span>${reported ? "Жалоба отправлена" : "Пожаловаться"}</span>
       </button>
     `;
@@ -1705,7 +1704,7 @@
   function enhanceCustomSelects(root) {
     if (!root) return;
     root.querySelectorAll("select:not(.cselect-native)").forEach((sel) => {
-      if (sel.id==="clubRadius" || sel.closest(".cselect-wrap")) return;
+      if (sel.closest(".cselect-wrap")) return;
       const wrap = document.createElement("div");
       wrap.className = "cselect-wrap";
       sel.parentNode.insertBefore(wrap, sel);
@@ -4501,7 +4500,7 @@
     }
     const chips = [
       { id: "all", label: "Все" },
-      ...(state.interests?[{id:"personal",label:"Моя лента"}]:[]),
+      ...(state.interests?[{id:"personal",label:"По интересам"}]:[]),
       { id: "new_bikes", label: "Новые байки" },
       { id: "gear_parts", label: "Экип и запчасти" },
       { id: "tournaments", label: "Турниры" },
@@ -4553,9 +4552,9 @@
         <button class="btn btn-sm" type="button" data-refresh-news="1">↻ Обновить ленту</button>
       </div>
 
+      ${dedicatedNewsAdmin ? '<a href="/reports" class="btn btn-sm" style="margin-bottom:14px">Жалобы</a>' : ""}
       ${canViewNewsCoverLog() ? renderNewsCoverLog() : ""}
 
-      ${club.interests()}
       <div class="chips-row" role="tablist" aria-label="Категории новостей">
         ${chips
           .map(
@@ -4855,8 +4854,13 @@
     return { x: 50, y: 50 };
   }
 
+  function normalizeRentalText(value) {
+    return String(value || "").toLowerCase().replaceAll("ё","е").replace(/[^a-zа-я0-9]+/g," ").trim();
+  }
+
   function getFilteredRentals() {
     const f = state.rentalsFilter;
+    const words = normalizeRentalText(f.query).split(" ").filter(Boolean);
     return DATA.rentals.filter((r) => {
       if (f.district !== "all" && r.district !== f.district) return false;
       if (f.bikeClass !== "all" && (!Array.isArray(r.classes) || !r.classes.includes(f.bikeClass))) return false;
@@ -4867,8 +4871,7 @@
       if (f.onlyGear && !r.hasGear) return false;
       if (f.onlyGuide && !r.hasGuide) return false;
       if (f.onlyFresh && !r.freshUpdate) return false;
-      return matchesQuery(
-        [
+      const fields = [
           r.name,
           r.district,
           r.address,
@@ -4879,9 +4882,9 @@
           ...(r.bikes || []).map((b) => b && b.name),
           ...getRentalLinks(r).map((l) => `${l.label} ${l.url}`),
           r.freshUpdate ? r.freshUpdate.text : ""
-        ],
-        state.searchQuery
-      );
+        ];
+      const search = normalizeRentalText(fields.join(" "));
+      return words.every(word => search.includes(word)) && matchesQuery(fields, state.searchQuery);
     });
   }
 
@@ -4953,6 +4956,10 @@
         <span class="rentals-total" role="status">${uiIcon("layers")} ${filtered.length} ${countForms[new Intl.PluralRules("ru").select(filtered.length)]}</span>
       </div>
 
+      <label class="rental-search">
+        ${uiIcon("search")}
+        <input id="rentalSearch" type="search" aria-label="Поиск по прокатам" aria-controls="rentalResults" autocomplete="off" placeholder="Название, адрес или мотоцикл" value="${esc(f.query || "")}">
+      </label>
       <div class="rentals-mobile-controls">
         <div class="mobile-view-switch" aria-label="Вид результатов" role="group">
           <button class="btn" type="button" data-rentals-mobile="list" aria-pressed="${state.rentalsMobileView === "list" || filtered.length === 0}">Список (${filtered.length})</button>
@@ -5011,9 +5018,15 @@
         </div>
       </div>
 
+      <div id="rentalResults">${renderRentalResults(filtered, selectedRental, externalUrl)}</div>
+    `;
+  }
+
+  function renderRentalResults(filtered, selectedRental, externalUrl) {
+    return `
       ${
         filtered.length === 0
-          ? renderEmptyState("Подходящих прокатов не найдено", "Ослабьте фильтры по бюджету, направлению или свежести завоза.")
+          ? renderEmptyState("Подходящих прокатов не найдено", "Измени запрос или сбрось фильтры.")
           : `
       <div class="rentals-split">
         <div class="rentals-list ${state.rentalsMobileView === "map" ? "mobile-hidden" : ""}">
@@ -5095,6 +5108,28 @@
       }
     `;
   }
+
+  viewRoot.addEventListener("input", (event) => {
+    if (event.target.id !== "rentalSearch") return;
+    state.rentalsFilter.query = event.target.value;
+    state.selectedRentalId = state.focusedRentalId = null;
+    state.selectedFromMap = false;
+    const filtered = getFilteredRentals();
+    const count = filtered.length;
+    const label = {one:"база",few:"базы",many:"баз"}[new Intl.PluralRules("ru").select(count)];
+    viewRoot.querySelector(".rentals-total").innerHTML = uiIcon("layers")+" "+count+" "+label;
+    const list = viewRoot.querySelector("[data-rentals-mobile=list]");
+    const map = viewRoot.querySelector("[data-rentals-mobile=map]");
+    list.textContent = "Список ("+count+")";
+    map.disabled = !count;
+    const mapActive = count>0 && state.rentalsMobileView==="map";
+    list.setAttribute("aria-pressed", String(!mapActive));
+    map.setAttribute("aria-pressed", String(mapActive));
+    hideBikeTooltip();
+    const {externalUrl} = buildYandexMapUrls(filtered, null);
+    viewRoot.querySelector("#rentalResults").innerHTML = renderRentalResults(filtered,null,externalUrl);
+    syncYandexLeafletMap(filtered,{fitAll:true});
+  });
 
   // Floating Bike Tooltip
   function resolveBikePhoto(bikeName) {
@@ -6169,7 +6204,6 @@
           .join("")}
       </div>
 
-      ${club.ranks()}
       <div class="forum-layout">
         <form id="forumComposerForm" class="forum-composer">
           <div style="display:flex; gap:10px; align-items:flex-start;">
@@ -6471,6 +6505,7 @@
             <div class="rider-details">
               <div class="profile-avatar-xl" style="${profile.avatarRing ? `border-color:${esc(profile.avatarRing)}` : ""}">${renderAvatarInner(profile)}</div>
               <h1>${esc(profile.nick)}${profile.riderNumber ? ` <span class="rider-tag">#${esc(profile.riderNumber)}</span>` : ""}</h1>
+              ${club.achievements(profile,isOwn)}
               ${profile.status ? `<p class="rider-status">${esc(profile.status)}</p>` : ""}
               <div class="rider-facts">
                 <div>${uiIcon("pin")} ${esc(profile.city || "Москва / МО")}</div>
@@ -6480,7 +6515,7 @@
                 ${priv.showPhone && profile.phone ? `<div>${esc(profile.phone)}</div>` : ""}
                 ${priv.showBirthday && profile.birthday ? `<div>День рождения · ${esc(profile.birthday)}</div>` : ""}
               </div>
-              ${isOwn ? `<button class="btn btn-primary rider-edit" type="button" data-open-settings="1">Редактировать профиль</button>` : ""}
+              ${isOwn ? `<button class="btn btn-primary rider-edit" type="button" data-open-settings="1">Редактировать профиль</button>` : club.respectButton(profile.nick)}
             </div>
           </section>
           <section class="rider-activity">
@@ -6932,6 +6967,10 @@
                 ${iconBell()}
                 <span>Уведомления</span>
               </button>
+              <button type="button" role="tab" data-settings-tab="feed" aria-controls="settingsPanel-feed"
+                class="settings-nav-btn ${activeSettingsTab === "feed" ? "is-active" : ""}" aria-selected="${activeSettingsTab === "feed"}">
+                ${uiIcon("layers")}<span>Моя лента</span>
+              </button>
             </nav>
           </aside>
 
@@ -6982,6 +7021,12 @@
               </section>
 
               <section id="settingsPanel-appearance" class="settings-panel ${activeSettingsTab === "appearance" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="appearance">
+                <div class="field award-choice">
+                  <label for="awardStyle">Достижения в шапке профиля</label>
+                  <select id="awardStyle">
+                    ${[["patch","Нашивки"],["compact","Компактные значки"],["progress","Прогресс"]].map(([id,title])=>`<option value="${id}" ${(user.awardStyle||"patch")===id?"selected":""}>${title}</option>`).join("")}
+                  </select>
+                </div>
                 <div class="settings-panel-head">
                   <h3 class="settings-panel-title">Внешний вид</h3>
                   <p class="settings-panel-desc">Аватар и баннер в шапке вашего профиля</p>
@@ -7106,6 +7151,14 @@
                   </label>
                   </fieldset>
                   <p class="privacy-hint">Доступно при публичном профиле</p>
+                </div>
+              </section>
+              <section id="settingsPanel-feed" class="settings-panel ${activeSettingsTab === "feed" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="feed">
+                <div class="settings-panel-head"><h3 class="settings-panel-title">Моя лента</h3></div>
+                <div class="field">
+                  <label for="feedInterests">Марки, дисциплины и регионы</label>
+                  <input id="feedInterests" type="text" maxlength="120" value="${esc(state.interests)}" placeholder="KTM, ралли, Москва" aria-describedby="feedHint">
+                  <p id="feedHint" class="field-hint">Раздели темы запятыми. В новостях нажми «По интересам», чтобы увидеть материалы хотя бы по одной теме. Очисти поле и сохрани настройки, чтобы убрать подборку.</p>
                 </div>
               </section>
               <section id="settingsPanel-notifications" class="settings-panel ${activeSettingsTab === "notifications" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="notifications">
@@ -7359,6 +7412,8 @@
     }
   }
 
+  const yandexTiles = "https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x={x}&y={y}&z={z}&scale=1&lang=ru_RU";
+
   function syncYandexLeafletMap(filtered, options) {
     const opts = options || {};
     const slot = viewRoot.querySelector("#yandexLeafletSlot");
@@ -7387,7 +7442,7 @@
         attributionControl: false
       });
 
-      L.tileLayer("https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x={x}&y={y}&z={z}&scale=1&lang=ru_RU", {
+      L.tileLayer(yandexTiles, {
         maxZoom: 18,
         minZoom: 4,
         tileSize: 256
@@ -9690,6 +9745,7 @@
       const oldNick = user.nick;
       const newNick = (nickInput ? nickInput.value.trim() : "") || oldNick;
 
+      user.awardStyle = document.getElementById("awardStyle").value;
       user.status = document.getElementById("setStatus").value.trim();
       user.nick = newNick;
       user.initials = getInitials(newNick);
@@ -9712,6 +9768,13 @@
         showBirthday: document.getElementById("privBirthday").checked,
         showLiked: document.getElementById("privLiked").checked
       };
+      const topics = document.getElementById("feedInterests").value.split(",").map(topic=>topic.trim()).filter(Boolean);
+      const interests = [...new Set(topics)].join(", ");
+      if(state.interests !== interests) {
+        state.interests = interests;
+        state.newsPage = 1;
+        state.newsFilter = interests ? "personal" : "all";
+      }
       modalBody.querySelectorAll("[data-settings-channel]").forEach((input) => {
         state.channelsConfig[input.dataset.settingsChannel] = input.checked;
       });
@@ -9747,7 +9810,7 @@
         saveAccounts(accounts);
       }
 
-      saveUserData();
+      if (!saveUserData()) return showToast("Не удалось сохранить настройки. Проверь место в браузере.");
       updateAuthTopbar();
       closeModal(true);
       if (state.activeTab === "profile" && state.viewingProfileNick === oldNick) {
@@ -9769,7 +9832,7 @@
       const details = detailsEl ? detailsEl.value.trim() : "";
       if (!await publishEntry(e.target,"report",key,reason+" "+details)) return;
       if (key) {
-        state.reports[key] = { reason, details, createdAt: "Только что" };
+
         if (!state.reportedKeys.includes(key)) {
           state.reportedKeys.push(key);
         }
@@ -9780,7 +9843,7 @@
       } else {
         renderActiveView();
       }
-      showToast("Жалоба отправлена модераторам");
+      showToast("Жалоба отправлена администратору");
     }
   });
 
@@ -10288,8 +10351,8 @@
   });
 
   const club = window.createRiderClub({
-    state,DATA,esc,showToast,saveUserData,renderNotifications,getUserProfile,renderActiveView,
-    requireAuth,navigateTo,canViewNewsCoverLog,access:()=>newsAdminToken,
+    state,DATA,esc,showToast,saveUserData,renderNotifications,getUserProfile,renderActiveView,yandexTiles,
+    requireAuth,navigateTo,access:()=>newsAdminToken,
     endpoint:new URL("/api/riders/",NEWS_ADMIN_SESSION_URL).href
   });
   const {request:riderRequest,apply:applyCommunity,publish:publishEntry,recovery:showRecovery}=club;

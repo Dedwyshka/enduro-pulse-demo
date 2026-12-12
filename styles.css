@@ -7206,3 +7206,31 @@ body:has(.rentals-heading, .calendar-heading) :is(.container, .topbar-inner, .si
 .fit-unknown{color:var(--text-secondary)}
 #clubBike input[name="model"]{flex:3 1 230px}
 #clubBike input[name="year"]{max-width:130px}
+
+.rental-search{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:44px;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:10px;color:var(--text-secondary);margin:0 0 16px}
+.rental-search:focus-within{border-color:var(--accent)}
+.rental-search .ui-icon{width:18px;height:18px;flex:none}
+.rental-search #rentalSearch{flex:1;min-width:0;background:transparent;color:var(--text-primary);padding:11px 0;border:none;box-shadow:none;outline:none;font-size:16px}
+#feedHint{line-height:1.55;margin-top:6px}
+@media(min-width:1200px){
+  .rentals-heading{padding-right:365px;min-height:54px}
+  .rentals-heading + .rental-search{position:absolute;right:0;top:5px;width:345px}
+  #viewRoot:has(.rentals-heading){position:relative}
+}
+@media(max-width:760px){.settings-nav-btn[data-settings-tab="feed"]{grid-column:1/-1}}
+
+.achievements{margin:12px 0 16px}
+.achievements>small{color:var(--text-secondary);line-height:1.55}
+.award-set{display:flex;flex-wrap:wrap;gap:10px 6px}
+.award{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;font-weight:650}
+.medal{color:var(--metal);width:38px;height:42px;flex:none}
+.awards-patch .award{flex-direction:column;flex:1 0 68px}
+.awards-compact .award{border:1px solid var(--border-subtle);border-radius:8px;padding:4px 7px;background:var(--bg-canvas)}
+.awards-compact .medal{width:20px;height:23px}
+.awards-progress .award{width:100%;gap:9px}
+.awards-progress .award-set{gap:7px}
+.awards-progress .medal{width:25px;height:27px}
+.awards-progress .award small{margin-left:auto;font-size:12px;color:var(--text-secondary)}
+.award.pending{color:var(--text-secondary)}
+.award.pending .medal{color:var(--text-muted)}
+.award-choice{margin-bottom:20px}

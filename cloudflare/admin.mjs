@@ -309,6 +309,36 @@ export class CoverHistory {
   }
 }
 
+async function reportsPage(request, url, env, secret) {
+  const h=headers({"Content-Type":"text/html; charset=utf-8","Referrer-Policy":"no-referrer",
+    "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"});
+  if (!await getSessionExpiry(cookieToken(request),secret)) return loginPage();
+  const post=request.method==="POST";
+  if(post && request.headers.get("origin")!==url.origin)return new Response(null,{status:403,headers:h});
+  if(!post && request.method!=="GET")return new Response(null,{status:405,headers:h});
+  const target=post?new URLSearchParams(await readRequestText(request,512)||"").get("id"):null;
+  if(post&&!target)return new Response(null,{status:400,headers:h});
+  const response=await env.RIDERS.getByName("community").fetch("https://riders/",{
+    method:"POST",body:JSON.stringify({moderator:true,action:post?"resolve":"reports",data:{target}})
+  });
+  if(!response.ok)return new Response("Не удалось обновить жалобы.",{status:response.status,headers:h});
+  if(post)return new Response(null,{status:303,headers:{...h,Location:"/reports"}});
+  const {reports}=await response.json();
+  const escape=value=>String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+  const cards=reports.map(row=>{
+    const time=new Date(row.created).toLocaleString("ru-RU",{timeZone:"Europe/Moscow"});
+    return `<article><small>${escape(time)} МСК · Отправитель ${escape(row.author)}</small>
+      <h2>${escape(row.target)}</h2><p>${escape(JSON.parse(row.body).text)}</p>
+      <form method="post" action="/reports"><input type="hidden" name="id" value="${escape(row.id)}"><button>Закрыть жалобу</button></form></article>`;
+  }).join("");
+  return new Response(`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Жалобы · ENDURO.PULSE</title>
+    <style>body{margin:40px auto;padding:0 20px;max-width:760px;background:#0d0e10;color:#fafafa;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+    a,small{color:#bdc1c6}article{padding:22px;border:1px solid #34383c;background:#17191c;border-radius:12px;margin:12px 0}
+    p{white-space:pre-wrap}h2{font-size:18px}button{background:#ff493e;color:#160908;border:0;border-radius:8px;font-weight:bold;padding:12px;cursor:pointer}</style>
+    <a href="/#/news">← В админку</a><h1>Жалобы · ${reports.length}</h1>${cards||"<p>Открытых жалоб нет.</p>"}</html>`,{headers:h});
+}
+
 export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   const { ADMIN_USERNAME: username, ADMIN_EMAIL: email, ADMIN_PASSWORD_SHA256: passwordDigest, ADMIN_SESSION_SECRET: secret } = env;
   if (!username || !email || !/^[a-f0-9]{64}$/.test(passwordDigest || "") || !secret) {
@@ -316,6 +346,7 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   }
   const account = { nick: username, email: email.trim().toLowerCase() };
   const url = new URL(request.url);
+  if (url.pathname==="/reports") return reportsPage(request,url,env,secret);
   if (url.pathname.startsWith("/api/riders/")) {
     const origin = request.headers.get("origin");
     if (origin !== siteOrigin && origin !== url.origin) return new Response(null,{status:403});

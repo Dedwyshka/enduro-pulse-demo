@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import {test} from "node:test";
 import {strict as assert} from "node:assert";
 import {DatabaseSync} from "node:sqlite";
@@ -32,7 +33,20 @@ test("Регистрация, изоляция, публикация, жалоб
   assert.equal((await call("publish",{kind:"post",text:"hello",as:nick},a.cookie)).status,200);
   assert.equal((await call("publish",{kind:"report",target:"test",text:"private",as:nick},a.cookie)).status,200);
   assert.equal((await call("load")).body.entries.length,1);
-  assert.equal((await call("load")).body.reports.length,0);
+  assert.ok(!("reports" in (await call("load")).body));
+  assert.equal((await call("reports",{moderator:true},a.cookie)).status,403);
+  const adminReq=(path,options={})=>handleAdminRequest(new Request("https://unit.test"+path,options),env);
+  assert.ok(!(await (await adminReq("/reports")).text()).includes("private"));
+  env.ADMIN_PASSWORD_SHA256=createHash("sha256").update(password).digest("hex");
+  const owner=await adminReq("/login",{method:"POST",headers:{origin:"https://unit.test"},body:new URLSearchParams({username:"Owner",password})});
+  const cookie=owner.headers.get("set-cookie").split(";")[0];
+  const reports=async()=>await (await adminReq("/reports",{headers:{cookie}})).text();
+  const html=await reports();
+  assert.ok(html.includes("private"));
+  const id=html.match(/name="id" value="([^"]+)"/)[1];
+  assert.equal((await adminReq("/reports",{method:"POST",headers:{cookie,origin:"https://unit.test"},body:new URLSearchParams({id})})).status,303);
+  assert.ok(!(await reports()).includes("private"));
+  assert.equal((await call("load")).body.entries.length,1);
   const payload={nick,password:crypto.randomUUID(),code:a.body.recovery};
   const b=await call("recover",payload);
   assert.equal(b.status,200);assert.notEqual(b.body.recovery,payload.code);

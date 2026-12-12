@@ -1,8 +1,8 @@
 // Community client, initialized after the main application state.
 window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, renderNotifications,
-  getUserProfile, renderActiveView, requireAuth, navigateTo, canViewNewsCoverLog, access, endpoint}) {
-  let entries=[], reputation=[], joins=[], reports=[], map=null, origin=[55.751,37.618], radius=0;
-  let mapOpen=false, nearMe=false, onlyBike=false;
+  getUserProfile, renderActiveView, requireAuth, navigateTo, access, endpoint, yandexTiles}) {
+  let entries=[], reputation=[], joins=[], map=null;
+  let mapOpen=false, onlyBike=false;
   const money=n=>Number(n).toLocaleString("ru-RU")+" ₽";
   const terms=s=>s.toLowerCase().split(",").map(x=>x.trim()).filter(Boolean);
   async function request(action,data={},silent=false) {
@@ -89,7 +89,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     }
   }
   function apply(result){
-    entries=result.entries;reputation=result.reputation||[];joins=result.joins;reports=result.reports;
+    entries=result.entries;reputation=result.reputation||[];joins=result.joins;
     merge();evaluate();
   }
   async function publish(form,kind,target,text,extra={}){
@@ -163,26 +163,47 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       return '<strong>'+esc(o.store)+' · '+esc(variant.label)+'</strong>'+summary+chart+'<p>'+points.map(([d,p])=>esc(d.slice(5).split("-").reverse().join("."))+" · "+money(p)).join(" / ")+'</p>';
     }).join("")||"Проверенных предложений пока нет.");
   }
-  function interests(){
-    return panel("Моя лента"+(state.interests?" · "+state.interests:""),'<form id="clubFeed" class="club-line"><input aria-label="Интересы через запятую" name="topics" maxlength="120" value="'+esc(state.interests)+'" placeholder="KTM, ралли, Москва"><button class="btn btn-primary">Сохранить</button><button type="button" class="btn" data-all-news>Все новости</button></form><p>Укажи марки, дисциплины или регионы через запятую.</p>',state.newsFilter==="personal");
-  }
   function matches(n){
     const text=[n.title,n.summary,n.categoryLabel,n.category,n.text,n.body,...(n.paragraphs||[])].join(" ").toLowerCase();
     return terms(state.interests).some(t=>text.includes(t));
   }
-  function ranks(){
-    const scores=new Map();
-    function stats(nick){if(!scores.has(nick))scores.set(nick,{posts:0,replies:0,rides:0});return scores.get(nick);}
-    for(const e of entries){
-      if(e.kind==="post")stats(e.author).posts++;
-      if(e.kind==="reply"&&entries.some(p=>p.id===e.target&&p.author!==e.author))stats(e.author).replies++;
-    }
-    for(const j of joins)stats(j.author).rides++;
-    for(const vote of reputation)Object.assign(stats(vote.recipient),vote);
-    const rows=[...scores].map(([nick,s])=>({...s,nick,score:s.posts+2*s.replies+s.rides+3*(s.total||0)})).sort((a,b)=>b.score-a.score).slice(0,20);
-    const queue=canViewNewsCoverLog()?panel("Жалобы · "+reports.length,reports.map(x=>'<div class="club-line">'+esc(x.target)+" · "+esc(JSON.parse(x.body).text)+'<button class="btn" data-resolve="'+esc(x.id)+'">Закрыть</button></div>').join("")||"Новых жалоб нет."):"";
-    return queue+panel("Рейтинг райдеров",'<p>Пост и отметка участия дают по баллу, ответ другому райдеру — два. Участие отмечают сами райдеры. За полезные посты можно один раз дать автору три балла репутации.</p>'+
-      (rows.map((r,i)=>'<div class="club-line"><strong>'+(i+1)+'. '+esc(r.nick)+'</strong><span>'+r.score+' б. · '+r.posts+' пост. · '+r.replies+' отв. · '+r.rides+' заезд.</span><small>'+[r.posts&&"Автор",r.replies>=3&&"Наставник",r.rides>=1&&"На старте"].filter(Boolean).join(" / ")+'</small>'+(r.nick!==state.session?.nick&&(r.posts||r.replies)?'<button class="btn btn-sm" aria-pressed="'+Boolean(r.mine)+'" data-respect="'+esc(r.nick)+'">'+(r.mine?'Отозвать голос':'Полезный автор')+' · '+(r.total||0)+'</button>':'<span>Репутация · '+(r.total||0)+'</span>')+'</div>').join("")||"Здесь появятся первые участники форума и заездов."));
+  function respectButton(nick){
+    if(!entries.some(x=>x.author===nick&&(x.kind==="post"||x.kind==="reply")))return "";
+    const mine=Boolean(reputation.find(x=>x.recipient===nick)?.mine);
+    return `<button type="button" class="btn rider-edit" aria-pressed="${mine}" data-respect="${esc(nick)}">${mine?"Отозвать голос":"Полезный автор"}</button>`;
+  }
+  function medal(icon){
+    const paths={
+      pen:'<path d="M5 19l1-5L16 4l4 4L10 18zM14 6l4 4M4 21h16"/>',
+      flag:'<path d="M5 21V4m0 1c5-5 9 4 15 0v10c-6 4-10-5-15 0M10 5v9m5-8v10M5 10c6-4 9 4 15 0"/>',
+      advice:'<path d="M4 4h16v12h-9l-5 4v-4H4zM8 10l3 3 5-6"/>',
+      star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>'
+    };
+    return '<svg class="medal" viewBox="0 0 42 46" aria-hidden="true"><path d="M21 1 40 8v22L21 45 2 30V8Z" fill="currentColor"/><path d="M21 4 37 10v18L21 41 5 28V10Z" fill="#17181d"/><path d="M8 27 21 37 34 27v2L21 39 8 29Z" fill="currentColor"/><g transform="translate(9 7)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+paths[icon]+'</g></svg>';
+  }
+  function achievements(profile,own){
+    const nick=profile.nick;
+    const foreignPosts=new Set(entries.filter(x=>x.kind==="post"&&x.author!==nick).map(x=>x.id));
+    const r={
+      posts:entries.filter(x=>x.kind==="post"&&x.author===nick).length,
+      replies:entries.filter(x=>x.kind==="reply"&&x.author===nick&&foreignPosts.has(x.target)).length,
+      rides:joins.filter(j=>j.author===nick).length,
+      total:reputation.find(x=>x.recipient===nick)?.total||0
+    };
+    const awards=[
+      ["pen","Автор",r.posts,1,"Опубликовать пост","#ff785d"],
+      ["flag","На старте",r.rides,1,"Отметить участие в заезде","#60d8ba"],
+      ["advice","Наставник",r.replies,3,"Ответить на чужие посты три раза","#8cbfff"],
+      ["star","Признание",r.total||0,1,"Получить голос «Полезный автор»","#ffca58"]
+    ];
+    const style=["compact","progress"].includes(profile.awardStyle)?profile.awardStyle:"patch";
+    const earned=awards.filter(a=>a[2]>=a[3]);
+    const shown=own&&style==="progress"?awards:earned;
+    const marks=shown.map(([icon,name,value,goal,hint,color])=>`<span class="award${value<goal?" pending":""}" style="--metal:${color}" title="${hint}">${medal(icon)}<span>${name}</span>${style==="progress"?'<small>'+Math.min(value,goal)+' / '+goal+'</small>':""}</span>`).join("");
+    if(!marks&&!own)return "";
+    return `<div class="achievements awards-${style}" aria-label="Достижения">
+      ${marks?'<div class="award-set">'+marks+'</div>':'<small>Опубликуй первый пост, чтобы получить нашивку «Автор».</small>'}
+    </div>`;
   }
   function joinButton(ev){
     const people=joins.filter(j=>j.event===ev.id);
@@ -216,21 +237,22 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   function mapPanel(list){
     mapped=list.map(locateEvent).filter(Boolean);
     const n=mapped.length,approx=mapped.filter(e=>e.place).length;
-    return panel("Карта событий · "+n+" из "+list.length,'<div class="club-line"><button class="btn" data-locate>От меня</button><button class="btn" data-moscow>От Москвы</button><select aria-label="Радиус поиска" id="clubRadius">'+[0,50,100,250,500,1000].map(r=>'<option value="'+r+'" '+(r===radius?'selected':'')+'>'+(r?r+" км":"Все расстояния")+'</option>').join("")+'</select></div><div class="club-line"><span><i style="background:#ff493e"></i>По данным организаторов · '+(n-approx)+'</span><span><i style="background:#f6b644"></i>Район события · '+approx+'</span></div><p>Расстояние по прямой '+(nearMe?"от тебя":"от центра Москвы")+'. Жёлтые метки показывают только населённый пункт. Уточни место старта у организатора.</p><div id="clubMap"></div><div id="clubPlaces"></div><small>Ориентиры по данным <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>',mapOpen);
+    return panel("Карта событий · "+n+" из "+list.length,'<div class="club-line"><span><i style="background:#ff493e"></i>По данным организаторов · '+(n-approx)+'</span><span><i style="background:#f6b644"></i>Район события · '+approx+'</span></div><p>Жёлтые метки показывают только населённый пункт. Уточни место старта у организатора.</p><div id="clubMap"></div><div id="clubPlaces"></div><small>Ориентиры по данным <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>',mapOpen);
   }
   let mapped=[];
   function draw(){
     const root=document.querySelector("#clubMap");if(!root?.isConnected||!window.L)return;
     map?.remove();
-    map=L.map(root,{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false}).setView(origin,7);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:18}).addTo(map);
+    map=L.map(root,{crs:L.CRS.EPSG3395,scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false}).setView([55.7558,37.6176],7);
+    map.attributionControl.setPrefix(false);
+    L.tileLayer(yandexTiles,{attribution:'<a href="https://yandex.ru/maps/" target="_blank" rel="noopener">© Яндекс</a>',maxZoom:18}).addTo(map);
     const points=[];
     const places=document.querySelector("#clubPlaces");places.replaceChildren();
     const groups=new Map();
-    for(const e of mapped.map(ev=>({...ev,km:map.distance(origin,[ev.coords.lat,ev.coords.lng])/1000})).filter(e=>!radius||e.km<=radius).sort((a,b)=>a.km-b.km)){
+    for(const e of [...mapped].sort((a,b)=>a.startDate.localeCompare(b.startDate)||a.title.localeCompare(b.title,"ru"))){
       const pos=[e.coords.lat,e.coords.lng];
       const b=document.createElement("button");b.className="link-btn";b.dataset.lkOpenEvent=e.id;
-      b.textContent=(e.place?"≈ ":"")+Math.round(e.km)+" км · "+e.startDate+" · "+e.title;
+      b.textContent=e.startDate.split("-").reverse().join(".")+" · "+e.title;
       if(e.place)b.style.color="var(--text-primary)";
       const row=document.createElement("div");row.append(b);
       if(e.place){
@@ -250,7 +272,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       groups.get(key).append(popup);
     }
     if(points.length)map.fitBounds(points,{padding:[22,22],maxZoom:11,animate:false});
-    else places.textContent="Рядом нет событий с координатами. Увеличь радиус.";
+    else places.textContent="Для выбранных событий пока нет координат.";
   }
   function mount(){
     map?.remove();map=null;
@@ -259,31 +281,22 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       const panel=root.closest("details");
       panel.ontoggle=()=>{if(!panel.isConnected)return;mapOpen=panel.open;if(mapOpen && !map)draw();};
       if(panel.open && !map)draw();
-      document.querySelector("#clubRadius").onchange=e=>{radius=+e.target.value;draw();};
     }
   }
   document.addEventListener("submit",e=>{
-    if(!["clubFeed","clubBike"].includes(e.target.id))return;
+    if(e.target.id!=="clubBike")return;
     e.preventDefault();if(!requireAuth("Войди, чтобы сохранить настройки."))return;
     const form=new FormData(e.target);
-    if(e.target.id==="clubFeed"){
-      state.interests=form.get("topics").trim();state.newsPage=1;state.newsFilter=state.interests?"personal":"all";
-    }else{
-      const model=form.get("model").trim();if(!model)return;
-      const year=Number(form.get("year"));
-      if(state.garage.some(b=>normalized(b.model)===normalized(model)&&b.year===year))return showToast("Этот мотоцикл уже в гараже");
-      state.garage.push({model,year});onlyBike=true;
-      candidates=!DATA.products.some(p=>!p.archived&&fit(p).confirmed);
-    }
+    const model=form.get("model").trim();if(!model)return;
+    const year=Number(form.get("year"));
+    if(state.garage.some(b=>normalized(b.model)===normalized(model)&&b.year===year))return showToast("Этот мотоцикл уже в гараже");
+    state.garage.push({model,year});onlyBike=true;
+    candidates=!DATA.products.some(p=>!p.archived&&fit(p).confirmed);
     saveUserData();renderActiveView();
   });
   document.addEventListener("click",async e=>{
     const d=e.target.closest("button")?.dataset;if(!d)return;
-    if("locate" in d){
-      navigator.geolocation.getCurrentPosition(p=>{origin=[p.coords.latitude,p.coords.longitude];nearMe=true;renderActiveView();},()=>showToast("Геопозиция недоступна. Можно считать от Москвы."),{timeout:8000});return;
-    }else if("moscow" in d){origin=[55.751,37.618];nearMe=false;}
-    else if("allNews" in d){state.newsFilter="all";state.newsPage=1;}
-    else if(d.fit){onlyBike=d.fit!=="all";candidates=d.fit==="possible";}
+    if(d.fit){onlyBike=d.fit!=="all";candidates=d.fit==="possible";}
     else if("bikeRemove" in d){state.garage.splice(+d.bikeRemove,1);onlyBike=!!state.garage.length;saveUserData();}
     else if(d.join){
       if(!requireAuth("Войди, чтобы отметить участие."))return;
@@ -298,13 +311,10 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       if(!await request("respect",{target:d.respect,vote}))return;
       const result=await request("load");if(result)apply(result);
       showToast(vote?"Голос учтён":"Голос отозван");
-    }else if(d.resolve){
-      if(!await request("resolve",{target:d.resolve}))return;
-      reports=reports.filter(x=>x.id!==d.resolve);
     }else return;
     renderActiveView();
   });
-  return {request,apply,publish,recovery,garage,bikeMatch,history,interests,matches,ranks,joinButton,mount,merge,evaluate,
+  return {request,apply,publish,recovery,garage,bikeMatch,history,matches,achievements,respectButton,joinButton,mount,merge,evaluate,
     mapPanel,fitLabel,fit,locateEvent};
 };
 

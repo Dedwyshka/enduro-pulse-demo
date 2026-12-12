@@ -26,7 +26,7 @@ export class Riders {
       CREATE TABLE IF NOT EXISTS joins(event TEXT,author TEXT,PRIMARY KEY(event,author));`);
   }
   async fetch(request) {
-    const {action,data={},token,admin,ip}=await request.json();
+    const {action,data={},token,admin,ip,moderator}=await request.json();
     const q=this.query, now=Date.now();
     const session=await digest(token||"");
     const me=admin ? {nick:this.owner,created:null} : q("SELECT nick,created FROM riders JOIN sessions ON uid=id WHERE token=? AND expires>?",session,now)[0];
@@ -68,11 +68,16 @@ export class Riders {
       });
       return Response.json({nick:current?.nick||nick,created:current?.created||now,recovery,next});
     }
+    if(action==="reports"||action==="resolve"){
+      if(!moderator)return fail("Нет доступа",403);
+      if(action==="reports")return Response.json({reports:q("SELECT * FROM entries WHERE kind='report' ORDER BY created DESC LIMIT 200")});
+      q("UPDATE entries SET kind='closed' WHERE kind='report' AND id=?",clean(data.target,200));
+      return Response.json({ok:true});
+    }
     if(action==="load"){
       const entries=q("SELECT * FROM entries WHERE kind NOT IN ('report','closed') ORDER BY created DESC LIMIT 2000").map(x=>({...JSON.parse(x.body),id:x.id,kind:x.kind,target:x.target,author:x.author,created:x.created}));
-      const reports=admin?q("SELECT * FROM entries WHERE kind='report' ORDER BY created DESC LIMIT 200"):[];
       const reputation=q("SELECT recipient,count(*) AS total,max(sender=?) AS mine FROM respect GROUP BY recipient",me?.nick||"");
-      return Response.json({me,entries,reports,reputation,joins:q("SELECT * FROM joins LIMIT 5000")});
+      return Response.json({me,entries,reputation,joins:q("SELECT * FROM joins LIMIT 5000")});
     }
     if(!me||data.as!==me.nick)return fail("Сессия изменилась. Обнови страницу и войди снова.",401);
     if(limited("write:"+me.nick,70))return fail("Слишком много действий, попробуй позже.",429);
@@ -86,10 +91,6 @@ export class Riders {
     if(action==="join"&&target){
       if(data.join)q("INSERT OR IGNORE INTO joins VALUES(?,?)",target,me.nick);
       else q("DELETE FROM joins WHERE event=? AND author=?",target,me.nick);
-      return Response.json({ok:true});
-    }
-    if(action==="resolve"&&admin){
-      q("UPDATE entries SET kind='closed' WHERE kind='report' AND id=?",target);
       return Response.json({ok:true});
     }
     if(action!=="publish"||!["post","reply","comment","report","products","rentals","events"].includes(kind))return fail("Неизвестная операция.");
