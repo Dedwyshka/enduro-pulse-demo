@@ -142,7 +142,43 @@ test("validates decoded cover dimensions, retries on a new refresh and reuses re
   assert.match(rejected.find(entry => entry.url === invalid[1]).reason, /640×359/);
   assert.match(rejected.find(entry => entry.url === invalid[2]).reason, /загрузить или декодировать/);
   assert.match(rejected.find(entry => entry.url === invalid[3]).reason, /10 секунд/);
-  assert.deepEqual([...new Set(scheduledTimeouts)], [10000]);
+  assert.deepEqual([...new Set(scheduledTimeouts)], [10000, 800]);
+  assert.equal(requests.filter(([src])=>src===invalid[3]).length,2);
   broken = false;
   assert.equal(await checkCover()(invalid[2]), true);
+});
+
+test("Четыре слота на две проверки, один повтор и итог после тайм-аута",async()=>{
+  let active=0, peak=0, tries=0;
+  const logs=[];
+  class Photo{
+    removeAttribute(){}
+    decode(){
+      if(this.src.endsWith("slow")&&!tries++)return new Promise(()=>{});
+      peak=Math.max(peak,++active);
+      this.naturalWidth=800;this.naturalHeight=500;
+      return new Promise(ok=>setTimeout(()=>{active--;ok()},3));
+    }
+  }
+  const factory=vm.runInNewContext(["getImageRequest","hasNewsCoverDimensions","createNewsCoverValidator"].map(appFunction).join("\n")+"\ncreateNewsCoverValidator",{
+    URL,Image:Photo,setTimeout:(fn,ms)=>setTimeout(fn,ms===10000?40:1),clearTimeout});
+  const checks=[factory(e=>logs.push(e)),factory()];
+  assert.ok((await Promise.all(Array.from({length:32},(_,i)=>checks[i%2]("https://test.invalid/"+i)))).every(Boolean));
+  assert.equal(peak,4);
+  assert.equal(await checks[0]("https://test.invalid/slow",{title:"Новость",source:"Тест"}),true);
+  assert.equal(tries,2);assert.equal(logs[0].outcome,"retry-ok");assert.equal(logs[0].attempts,2);
+});
+
+test("HTTP 404 снимает старую обложку без повтора, запасная отмечается как успешная",async()=>{
+ const entries=[];let calls=0;
+ const ctx={URL,AbortController,Image:class {async decode(){this.naturalWidth=800;this.naturalHeight=500}},
+  fetch:async()=>{calls++;return {status:404,ok:false}},setTimeout,clearTimeout};
+ const check=vm.runInNewContext(["getImageRequest","hasNewsCoverDimensions","createNewsCoverValidator"].map(appFunction).join("\n")+"\ncreateNewsCoverValidator",ctx)(e=>entries.push(e));
+ const a={title:"Статья",source:"Источник",stage:"Кэш"},url="./assets/live-news/old.jpg";
+ assert.equal(await check(url,a),false);
+ assert.equal(await check(url,a),false);
+ assert.ok(check.gone.has(url));assert.equal(calls,1);
+ assert.equal(entries[0].http,404);assert.equal(entries[0].attempts,1);
+ assert.equal(await check("https://img.example/other.jpg",a),true);
+ assert.ok(check.recovered(a));
 });

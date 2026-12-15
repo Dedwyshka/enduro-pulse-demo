@@ -39,6 +39,45 @@ def copy_snapshots(source, target):
             print(f"::warning::Пропущен недоступный снимок {name} ({type(exc).__name__})")
 
 
+def retain_covers(previous, out, backup):
+    # The archive index lives only in Actions cache. Age starts on removal.
+    def names(folder):
+        feed = folder / "live-news.json"
+        if not feed.is_file():
+            return set()
+        return set(re.findall(r"\./assets/live-news/(live_[a-z0-9_]+-[a-f0-9]{12}\.(?:jpg|png|gif|webp))",feed.read_text(encoding="utf-8")))
+
+    current = names(out)
+    if not current and not (out/"live-news.json").exists():
+        return
+    now = int(datetime.now(timezone.utc).timestamp())
+    index = previous / "cover-archive.json"
+    try:
+        archived = json.loads(index.read_text()) if index.exists() else {}
+    except (ValueError, OSError):
+        archived = {}
+    for name in names(previous) - current:
+        archived[name] = [0, now]
+    kept = {}
+    budget = 64 * 1024 * 1024
+    for name, (age, removed) in sorted(archived.items(),key=lambda row:row[1][1],reverse=True):
+        if name in current or not re.fullmatch(r"live_[a-z0-9_]+-[a-f0-9]{12}\.(?:jpg|png|gif|webp)", name):
+            continue
+        rel = Path("live-news") / name
+        src = previous / rel
+        if age >= 4 or now-removed >= 72*3600 or not src.is_file() or src.stat().st_size > budget:
+            # copy_snapshots may already have copied a newly retired cover.
+            (out/rel).unlink(missing_ok=True)
+            continue
+        budget -= src.stat().st_size
+        for folder in (backup,out):
+            (folder/rel).parent.mkdir(exist_ok=True,parents=True)
+            shutil.copyfile(src,folder/rel)
+        kept[name] = [age+1, removed]
+    (backup/"cover-archive.json").write_text(json.dumps(kept))
+    print("Архив обложек",len(kept),"файлов")
+
+
 def update(out, cache, force=False):
     copy_snapshots(cache,out)
 
@@ -101,3 +140,4 @@ if __name__=="__main__":
     if backup.exists():
         backup.rename(".feed-used")
     copy_snapshots(assets,backup)
+    retain_covers(Path(".feed-used"),assets,backup)

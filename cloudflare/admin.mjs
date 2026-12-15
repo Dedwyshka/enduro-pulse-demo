@@ -334,7 +334,23 @@ export class CoverHistory {
     const clean = entries.map((entry) => {
       const { title, source, reason } = entry || {};
       if (![title, source, reason].every((value) => typeof value === "string" && value.trim() && value.length <= 2048)) return null;
-      return { title, source, reason };
+      const cleanEntry={title,source,reason};
+      if (["failed","retry-ok","fallback-ok"].includes(entry.outcome)) {
+        cleanEntry.outcome=entry.outcome;
+        for(const field of ["stage","articleId","finalReason","firstReason"]){
+          if(typeof entry[field]==="string" && entry[field])cleanEntry[field]=entry[field].slice(0,200);
+        }
+        for(const field of ["ms","waitMs","firstMs","attempts","http","width","height"]){
+          if(Number.isSafeInteger(entry[field])&&entry[field]>=0)cleanEntry[field]=entry[field];
+        }
+        if(typeof entry.url==="string"){
+          try {
+            const url=new URL(entry.url,"https://dedwyshka.github.io/enduro-pulse-demo/");
+            if(["https:","http:"].includes(url.protocol))cleanEntry.url=(url.origin+url.pathname).slice(0,1024);
+          } catch {}
+        }
+      }
+      return cleanEntry;
     });
     if (clean.includes(null)) return new Response(null, { status: 400 });
     const now = Date.now();

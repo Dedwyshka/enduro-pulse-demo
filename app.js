@@ -2976,49 +2976,112 @@
   }
 
   function createNewsCoverValidator(onRejected) {
-    const checks = createNewsCoverValidator.cache ??= new Map();
-    if(checks.size>500)checks.clear();
-    const reported = new Set();
-    const timeoutMs = 10000;
-    const loadError = "Не удалось загрузить или декодировать изображение";
-    return async (url, article) => {
-      if (!url) return false;
-      if (!checks.has(url)) {
-        const check = new Promise((resolve) => {
-          const { src, referrerPolicy } = getImageRequest(url);
-          const img = new Image();
-          img.referrerPolicy = referrerPolicy;
-          img.src = src;
-          const timeout = setTimeout(() => {
-            resolve(`Изображение не загрузилось за ${timeoutMs / 1000} секунд`);
-            img.removeAttribute("src");
-          }, timeoutMs);
-          img.decode().then(() => hasNewsCoverDimensions(img)
-            ? ""
-            : `${img.naturalWidth}×${img.naturalHeight} пикселей при минимуме 640×360`, () => loadError).then((reason) => {
-            clearTimeout(timeout);
-            resolve(reason);
-          });
-        }).catch(() => loadError);
-        checks.set(url, check);
-        check.then(reason=>{if(reason&&checks.get(url)===check)checks.delete(url);});
+    // Shared across the feed, browser cache and publisher lookups.
+    const shared = createNewsCoverValidator.cache ??= {active:0, queue:[], tasks:new Map(), passed:new Map()};
+    const reported = new Set(), local = new Map(), recovered = new Set(), gone = new Set();
+    function schedule(work) {
+      return new Promise(resolve => {
+        const run = async () => {
+          shared.active++;
+          try { resolve(await work()); }
+          finally { shared.active--; shared.queue.shift()?.(); }
+        };
+        if (shared.active < 4) run(); else shared.queue.push(run);
+      });
+    }
+    function attempt(url) {
+      return new Promise(resolve => {
+        const {src,referrerPolicy}=getImageRequest(url);
+        const img=new Image();
+        const localFile=src.startsWith("./assets/live-news/") && typeof fetch==="function" && typeof URL.createObjectURL==="function";
+        const controller=localFile ? new AbortController() : null;
+        let done=false, blobUrl, http;
+        const start=Date.now();
+        function finish(reason,timeout=false) {
+          if(done)return;
+          done=true;
+          clearTimeout(timer);
+          if(timeout){controller?.abort();img.removeAttribute("src");}
+          if(blobUrl)URL.revokeObjectURL(blobUrl);
+          if(!http && typeof performance!=="undefined" && typeof location!=="undefined"){
+            http=performance.getEntriesByName?.(new URL(src,location.href).href)?.at(-1)?.responseStatus||undefined;
+          }
+          resolve({reason,timeout,http,width:img.naturalWidth||0,height:img.naturalHeight||0,ms:Date.now()-start});
+        }
+        const timer=setTimeout(()=>finish("Изображение не загрузилось за 10 секунд",true),10000);
+        (async()=>{
+          if(localFile){
+            const response=await fetch(src,{signal:controller.signal});
+            http=response.status;
+            if(!response.ok)return finish("HTTP "+http);
+            const blob=await response.blob();
+            if(done)return;
+            blobUrl=URL.createObjectURL(blob);
+          }
+          img.referrerPolicy=referrerPolicy;
+          img.src=blobUrl||src;
+          await img.decode();
+          finish(hasNewsCoverDimensions(img)?"":`${img.naturalWidth}×${img.naturalHeight} пикселей при минимуме 640×360`);
+        })().catch(()=>finish("Не удалось загрузить или декодировать изображение"));
+      });
+    }
+    async function verify(url) {
+      let waitMs=0;
+      const run=()=>{
+        const queued=Date.now();
+        return schedule(()=>{waitMs+=Date.now()-queued;return attempt(url);});
+      };
+      const first=await run();
+      if(!first.timeout)return {...first,attempts:1,waitMs};
+      await new Promise(resolve=>setTimeout(resolve,800));
+      const last=await run();
+      return {...last,attempts:2,waitMs,ms:first.ms+last.ms,
+        firstReason:first.reason,firstMs:first.ms};
+    }
+    const check = async (url, article) => {
+      if(!url)return false;
+      const identity=article&&JSON.stringify([article.title,article.source]);
+      if(!local.has(url) && shared.passed.get(url)>Date.now()){
+        if(identity)recovered.add(identity);
+        return true;
       }
-      const reason = await checks.get(url);
-      if (reason && article && onRejected) {
-        const key = JSON.stringify([article.title, article.source, url]);
-        if (!reported.has(key)) {
+      if(!local.has(url)){
+        let task=shared.tasks.get(url);
+        if(!task){
+          task=verify(url);
+          shared.tasks.set(url,task);
+          task.then(result=>{
+            shared.tasks.delete(url);
+            if(!result.reason){
+              if(shared.passed.size>=500)shared.passed.delete(shared.passed.keys().next().value);
+              shared.passed.set(url,Date.now()+60000);
+            }
+          });
+        }
+        local.set(url,task);
+      }
+      const result=await local.get(url);
+      if(result.http===404||result.http===410)gone.add(url);
+      if(!result.reason && identity)recovered.add(identity);
+      if(article && onRejected && (result.reason||result.firstReason)){
+        const key=JSON.stringify([identity,url]);
+        if(!reported.has(key)){
           reported.add(key);
-          onRejected({ ...article, url, reason });
+          onRejected({...article,...result,url,reason:result.firstReason||result.reason,
+            finalReason:result.reason,outcome:result.reason?"failed":"retry-ok"});
         }
       }
-      return !reason;
+      return !result.reason;
     };
+    check.gone=gone;
+    check.recovered=entry=>recovered.has(JSON.stringify([entry.title,entry.source]));
+    return check;
   }
 
-  async function filterNewsCovers(item, checkCover) {
+  async function filterNewsCovers(item, checkCover, stage="Лента") {
     const images = getEntityImages(item);
     const source = item.sources?.map((entry) => entry?.name || entry?.url).filter(Boolean).join(", ");
-    const article = { title: item.title, source: source || "Источник не указан" };
+    const article = { title: item.title, source: source || "Источник не указан", stage, articleId:item.id };
     const valid = await Promise.all(images.map((url) => checkCover(url, article)));
     item.images = images.filter((_, index) => valid[index]);
     item.image = item.images[0] || "";
@@ -4296,7 +4359,7 @@
     const entries = posts.map((item) => ({
       item,
       link: feedUrl(item.link),
-      article: { title: feedText(item.title), source: source.name },
+      article: { title: feedText(item.title), source: source.name, stage:"Издатель" },
       images: [item.coverVariants, feedUrl(item.enclosure?.link), feedUrl(item.thumbnail)].flat().filter(Boolean)
     })).filter(({ item, link }) => {
       if (!link || isPromoNews(link, feedText(item.title), feedText(item.description || item.content))) return false;
@@ -4326,7 +4389,7 @@
       : Promise.resolve(new Map());
     const items = await Promise.allSettled(entries.map(async ({ item, link, article }, index) => {
       const cover = directCovers[index] || (await coversRequest).get(link);
-      if (!directCovers[index] && !(await checkCover(cover, article))) return null;
+      if (!directCovers[index] && !(await checkCover(cover, {...article,stage:"Запасной источник"}))) return null;
       const known = knownByUrl.get(link);
       if (known) {
         return { id: known.id, title: known.title, image: cover, sources: known.sources };
@@ -4441,15 +4504,25 @@
     const snapshotRequest = getNewsJson(publishedNewsFeed || "./api/live-news", publishedNewsFeed ? 6500 : 30000).catch(() => null);
     const glossary = publishedNewsFeed ? await loadMotoGlossary().catch(() => null) : null;
 
-    function add(item) {
+    function removeGone(item) {
+      const images=getEntityImages(item);
+      const kept=images.filter(url=>!checkCover.gone?.has(url));
+      if(kept.length===images.length)return false;
+      item.images=kept;
+      item.image=kept[0]||"";
+      return true;
+    }
+
+    function add(item, fresh=false) {
       if (isPromoNormalizedNews(item)) return;
       applyNewsTextOverrides(item, glossary);
       const title = item.title.trim().toLowerCase();
       const urls = (item.sources || []).map((source) => feedUrl(source.url)).filter(Boolean);
       const existing = existingById.get(item.id) || urls.map((url) => existingByUrl.get(url)).find(Boolean);
       if (existing) {
+        if (removeGone(existing)) updatedCovers++;
         if (applyNewsTextOverrides(existing, glossary)) updatedText = true;
-        if (!getEntityImages(existing).length && getEntityImages(item).length) {
+        if (getEntityImages(item).length && (!getEntityImages(existing).length || (fresh && item.image !== existing.image))) {
           existing.image = item.image;
           existing.images = item.images || [item.image];
           updatedCovers += 1;
@@ -4467,12 +4540,12 @@
       addedCount += 1;
     }
 
-    async function addItems(rawItems, limit = Infinity) {
+    async function addItems(rawItems, limit = Infinity, stage="Лента") {
       const items = rawItems.map(normalizeLiveNewsItem).filter(Boolean);
-      const checked = initialLoad && initialPublishedNewsPending && !canViewNewsCoverLog()
-        ? items : await Promise.all(items.map((item) => filterNewsCovers(item, checkCover)));
+      const checked = stage==="Лента" && initialLoad && initialPublishedNewsPending && !canViewNewsCoverLog()
+        ? items : await Promise.all(items.map((item) => filterNewsCovers(item, checkCover, stage)));
       for (const item of checked) {
-        add(item);
+        add(item,stage==="Лента");
         if (addedCount >= limit) break;
       }
     }
@@ -4494,7 +4567,19 @@
     if (publishedNewsFeed && initialLoad) {
       try {
         const cached = JSON.parse(localStorage.getItem(publishedNewsCacheKey) || "[]");
-        if (Array.isArray(cached)) await addItems(cached);
+        if (Array.isArray(cached)) {
+          const stale=cached.filter(item=>{
+            if(!item)return false;
+            const fresh=existingById.get(item.id);
+            if(fresh && upgradeExistingNewsContent(fresh,item))updatedContent++;
+            return !fresh && !(Array.isArray(item.sources)&&item.sources.some(src=>existingByUrl.has(feedUrl(src?.url))));
+          });
+          if(stale.length && snapshotAvailable){
+            initialPublishedNewsPending=false;
+            if(["news","home","search"].includes(state.activeTab))syncFromHash();
+          }
+          await addItems(stale,Infinity,"Кэш");
+        }
       } catch (_) {
         // Storage can be disabled or cleared.
       }
@@ -4514,7 +4599,7 @@
         }
         checkedSources += 1;
         incomplete ||= result.value.incomplete;
-        await addItems(result.value.items);
+        await addItems(result.value.items,Infinity,"Издатель");
       }
     } else if (!publishedNewsFeed && Array.isArray(DATA.newsIncomingQueue)) {
       const batchSize = manual ? DATA.newsIncomingQueue.length : 2;
@@ -4524,7 +4609,7 @@
       }
     }
 
-    if (publishedNewsFeed && (addedCount || updatedCovers || updatedText || updatedContent)) {
+    if (publishedNewsFeed && (initialLoad || addedCount || updatedCovers || updatedText || updatedContent)) {
       try {
         const recent = getSortedNews().filter((item) => /^live_[a-z0-9_]+$/.test(item.id)).slice(0, 40);
         localStorage.setItem(publishedNewsCacheKey, JSON.stringify(recent));
@@ -4538,15 +4623,27 @@
     if (initialLoad) initialPublishedNewsPending = false;
     if (!canViewNewsCoverLog()) coverRejections.length = 0;
     if (coverRejections.length) {
-      newsCoverHistory.pending.push({
-        id: crypto.randomUUID(),
-        recordedAt: Date.now(),
-        entries: coverRejections.map(({ title, source, reason }) => ({
+      const hasCover=entry=>checkCover.recovered?.(entry) ||
+        (entry.articleId && getEntityImages(existingById.get(entry.articleId)).length>0);
+      const entries=coverRejections.map(({ title, source, reason, url, outcome, timeout, ...details }) => ({
+          ...details, url:url.split(/[?#]/)[0].slice(0,1024),
+          outcome:outcome==="failed" && hasCover({title,source,articleId:details.articleId}) ? "fallback-ok" : outcome,
           title: title.trim().slice(0, 2048) || "Заголовок не указан",
           source: source.trim().slice(0, 2048) || "Источник не указан",
           reason,
-        })),
-      });
+        }));
+      // Keep requests below the history API byte limit even with long UTF-8 titles.
+      let batch, bytes=0;
+      for(const entry of entries){
+        const size=new TextEncoder().encode(JSON.stringify(entry)).length+1;
+        if(!batch||bytes+size>480*1024||batch.entries.length>=512){
+          batch={id:crypto.randomUUID(),recordedAt:Date.now(),entries:[]};
+          newsCoverHistory.pending.push(batch);
+          bytes=0;
+        }
+        batch.entries.push(entry);
+        bytes+=size;
+      }
       rememberPendingNewsCoverHistory(newsCoverHistory);
       void saveNewsCoverHistory();
     }
@@ -4601,7 +4698,7 @@
               : "Обновлены обложки: " + updatedCovers
         );
       } else if (manual && coverRejections.length) {
-        showToast("Отброшены обложки: " + coverRejections.length);
+        showToast("Записей в журнале обложек: " + coverRejections.length);
       }
     } else {
       syncExpiredNewsBadges();
@@ -4636,13 +4733,18 @@
             const date = new Date(recordedAt);
             return `<section class="news-cover-log-batch">
               <h2><time datetime="${date.toISOString()}">${esc(dateFormat.format(date))}</time></h2>
-              <ul role="list">${entries.map(({ title, source, reason }) => `
+              <ul role="list">${entries.map(({ title, source, reason, ...info }) => `
                 <li>
                   <div class="news-cover-log-article">
                     <strong>${esc(title)}</strong>
                     <span>${esc(source)}</span>
                   </div>
-                  <span class="news-cover-log-reason">${esc(reason)}</span>
+                  <span class="news-cover-log-reason">${esc(reason)}
+                    ${info.outcome ? `<br><strong>${esc(({"retry-ok":"Повтор успешен","fallback-ok":"Есть другая обложка",failed:"Нет прошедшей проверку обложки"})[info.outcome])}</strong>
+                    ${info.attempts===2 && info.finalReason ? esc(" · "+info.finalReason) : ""}
+                    <br>${esc([info.stage,info.http?"HTTP "+info.http:"HTTP недоступен",info.attempts+" попыт.",info.ms+" мс загрузки","очередь "+info.waitMs+" мс",info.width?info.width+"×"+info.height:""].filter(Boolean).join(" · "))}
+                    <br><span style="overflow-wrap:anywhere">${esc(info.url)}</span>` : ""}
+                  </span>
                 </li>
               `).join("")}</ul>
             </section>`;
@@ -10197,7 +10299,20 @@
     const item = DATA.news.find((news) => news.id === img.dataset.fallbackNews);
     const src = img.getAttribute("src");
     if (item) {
-      item.images = getEntityImages(item).filter((url) => getImageRequest(url).src !== src);
+      try {
+        const cache=JSON.parse(localStorage.getItem(publishedNewsCacheKey)||"[]");
+        const saved=cache.find(entry=>entry.id===item.id);
+        if(saved && getEntityImages(saved).some(url=>getImageRequest(url).src===src)){
+          saved.images=getEntityImages(saved).filter(url=>getImageRequest(url).src!==src);
+          saved.image=saved.images[0]||"";
+          localStorage.setItem(publishedNewsCacheKey,JSON.stringify(cache));
+        }
+      } catch {}
+      item.images = getEntityImages(item).filter((url) => {
+        if(getImageRequest(url).src!==src)return true;
+        createNewsCoverValidator.cache?.passed.delete(url);
+        return false;
+      });
       item.image = item.images[0] || "";
     }
     img.closest(".news-card-feed, .home-news-feature")?.classList.add("is-no-media");

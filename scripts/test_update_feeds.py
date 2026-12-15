@@ -21,3 +21,22 @@ class PublishTest(unittest.TestCase):
                 updater.update(out,cache)
             self.assertEqual(json.loads((out/"live-news.json").read_text()),news)
             self.assertTrue((out/"shop-catalog.js").exists())
+
+    def test_archive_survives_multiple_releases_then_expires(self):
+        with TemporaryDirectory() as temp:
+            root=Path(temp)
+            cache=root/"cache"
+            name="live_news_a-0123456789ab.jpg"
+            (cache/"live-news").mkdir(parents=True)
+            (cache/"live-news"/name).write_bytes(b"old")
+            (cache/"live-news.json").write_text(json.dumps({"items":[{"image":"./assets/live-news/"+name}]}))
+            for i in range(1,6):
+                out=root/str(i)
+                updater.copy_snapshots(cache,out)
+                (out/"live-news.json").write_text('{"items":[]}')
+                nxt=root/("cache"+str(i))
+                updater.copy_snapshots(out,nxt)
+                updater.retain_covers(cache,out,nxt)
+                self.assertEqual((out/"live-news"/name).exists(),i<=4)
+                self.assertEqual((nxt/"live-news"/name).exists(),i<=4)
+                cache=nxt

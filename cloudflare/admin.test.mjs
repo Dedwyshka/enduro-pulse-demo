@@ -205,7 +205,7 @@ test("cover history survives a new session, rejects guests and deduplicates retr
       headers: { Origin: siteOrigin },
       body: new URLSearchParams({ username: "test-owner", password: "test-password" }),
     }), historyEnv)).json()).token;
-    const entries = [{ title: "Тестовая новость", source: "Тестовый источник", reason: "300×200 пикселей при минимуме 640×360" }];
+    const entries = [{ url:"https://example.org/photo.jpg",stage:"Кэш",outcome:"retry-ok",attempts:2,ms:10500,waitMs:55,http:200,width:840,height:500,title: "Тестовая новость", source: "Тестовый источник", reason: "300×200 пикселей при минимуме 640×360" }];
     const data = { id: crypto.randomUUID(), entries, recordedAt: Date.now() - 60000 };
     assert.equal((await ask()).status, 401);
     assert.equal((await ask("", { method: "POST", data })).status, 401);
@@ -213,7 +213,8 @@ test("cover history survives a new session, rejects guests and deduplicates retr
     assert.equal((await ask("", { token, origin: "https://elsewhere.example" })).status, 403);
     const preflight = await ask("", { method: "OPTIONS" });
     assert.equal(preflight.status, 204);
-    const first = await (await ask("", { token, method: "POST", data })).json();
+    const submitted={...data,entries:entries.map(e=>({...e,url:e.url+"?private=remove#drop"}))};
+    const first = await (await ask("", { token, method: "POST", data:submitted })).json();
     assert.deepEqual(first.entries, entries);
     assert.equal(first.recordedAt, data.recordedAt);
     assert.deepEqual(await (await ask("", { token, method: "POST", data })).json(), first);
