@@ -5,16 +5,17 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   let mapOpen=false, onlyBike=false;
   const money=n=>Number(n).toLocaleString("ru-RU")+" ₽";
   const terms=s=>s.toLowerCase().split(",").map(x=>x.trim()).filter(Boolean);
-  async function request(action,data={},silent=false) {
+  async function request(action,data={},silent=false,signal) {
     try {
       const headers={"Content-Type":"application/json"};
       if(access()) headers.Authorization="Bearer "+access();
-      const res=await fetch(endpoint+action,{method:"POST",headers,credentials:"include",signal:AbortSignal.timeout(14000),
+      const res=await fetch(endpoint+action,{method:"POST",headers,credentials:"include",signal:signal?AbortSignal.any([signal,AbortSignal.timeout(14000)]):AbortSignal.timeout(14000),
         body:JSON.stringify({...data,as:state.session?.nick})});
       const result=await res.json();
+      if(signal?.aborted)return null;
       if(!res.ok){if(!silent)showToast(result.error||"Не удалось сохранить. Попробуй ещё раз.");return null;}
       return result;
-    } catch { if(!silent)showToast("Нет ответа сервера. Данные не отправлены.");return null; }
+    } catch { if(!silent&&!signal?.aborted)showToast("Нет ответа сервера. Результат неизвестен. Проверь данные перед повтором.");return null; }
   }
   function recovery(code){
     const dialog=document.createElement("dialog");
@@ -36,9 +37,10 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   function evaluate(){
     const nick=state.session?.nick;
     if(!nick)return;
+    const byId=new Map(entries.map(x=>[x.id,x]));
     for(const entry of entries){
       if(entry.author===nick)continue;
-      const parent=entries.find(x=>x.id===entry.target);
+      const parent=byId.get(entry.target);
       if(entry.replyTo===nick||parent?.author===nick){
         const forum=entry.kind==="reply";
         notify(entry.id,entry.author+" ответил",entry.text.slice(0,100),forum?"forum":"news",entry.target,{openThread:forum,openComments:!forum});
@@ -50,13 +52,20 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       if(!(idx>=0))continue;
       const best=p.variants[idx].offers.filter(o=>o.inStock===true&&o.price>0).sort((a,b)=>a.price-b.price)[0];
       const key="price:"+wish.id;
-      const previous=state.seen[key];
-      const hit=best&&(wish.mode==="below"?best.price<=wish.targetPrice:wish.mode==="discount"?best.price<best.oldPrice||best.price<previous:true);
-      if(hit&&previous!==best.price)notify(key+":"+best.price+":"+best.priceCheckedAt,p.name,wish.variantLabel+" · "+money(best.price),"shops",p.id,{variantIdx:idx});
-      state.seen[key]=best?.price||0;
+      const prev=state.seen[key];
+      const available=p.variants[idx].offers.some(o=>o.inStock===true);
+      const absent=p.variants[idx].offers.length>0&&p.variants[idx].offers.every(o=>o.inStock===false);
+      const price=best?.price;
+      const previous=typeof prev==="number"?prev:prev?.price;
+      const before=typeof prev==="number"?prev>0:prev?.available;
+      const hit=wish.mode==="instock"?available&&before===false:
+        wish.mode==="below"?wish.targetPrice>0&&previous>wish.targetPrice&&price<=wish.targetPrice:
+        wish.mode==="discount"&&previous>0&&price<previous;
+      if(hit)notify(key+":"+Date.now(),p.name,wish.variantLabel+(price?" · "+money(price):" · В наличии"),"shops",p.id,{variantIdx:idx});
+      state.seen[key]={price:price??previous,available:available?true:absent?false:before};
     }
     for(const ev of DATA.events){
-      if(!state.favorites.events.includes(ev.id)&&!joins.some(j=>j.author===nick&&j.event===ev.id))continue;
+      if(!state.favorites.events.includes(ev.id)&&!joins.some(j=>j.mine&&j.event===ev.id))continue;
       const key="race:"+ev.id, prev=state.seen[key];
       if(prev&&prev!==ev.startDate)notify(key+ev.startDate,"Дата изменилась",ev.title+" · "+ev.startDate,"events",ev.id);
       const days=(Date.parse(ev.startDate)-Date.now())/86400000;
@@ -65,54 +74,108 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     }
     saveUserData();renderNotifications();
   }
+  let nextCursor=null,ratings=[],pending=[],loadedOlder=false;
+  const operations=new Map(), baseline=new WeakMap();
   function merge(){
-    for(const x of [...entries].reverse()){
-      const row={...x,time:new Date(x.created).toLocaleString("ru-RU"),likes:0};
-      if(x.kind==="post"&&!DATA.forumPosts.some(p=>p.id===x.id)){
-        DATA.forumPosts.unshift({...row,handle:"@"+x.author,replies:[],reposts:0,views:1,accent:"#ff493e"});
-      }
+    if(!pending.length)return;
+    const indexes=new Map(),known=new WeakMap();
+    const lookup=field=>{
+      if(!indexes.has(field))indexes.set(field,new Map((DATA[field]||[]).map(x=>[x.id,x])));
+      return indexes.get(field);
+    };
+    const format=x=>({...x,time:new Date(x.created).toLocaleString("ru-RU"),likes:0});
+    const posts=lookup("forumPosts"),fresh=[];
+    for(const x of pending){
+      if(x.kind!=="post"||posts.has(x.id))continue;
+      const post={...format(x),handle:"@"+x.author,replies:[],reposts:0,views:1,accent:"#ff493e"};
+      posts.set(x.id,post);fresh.push(post);
     }
-    for(const x of [...entries].reverse()){
-      const row={...x,time:new Date(x.created).toLocaleString("ru-RU"),likes:0};
+    if(fresh.length){
+      DATA.forumPosts.unshift(...fresh);
+      DATA.forumPosts.sort((a,b)=>(b.created||0)-(a.created||0));
+    }
+    const waiting=[];
+    for(const x of [...pending].reverse()){
       const review=["products","events","rentals"].includes(x.kind);
-      const items=review?DATA[x.kind]:x.kind==="reply"?DATA.forumPosts:x.kind==="comment"?DATA.news:null;
-      const parent=items?.find(i=>i.id===x.target);
-      if(!parent)continue;
+      const field=review?x.kind:x.kind==="reply"?"forumPosts":x.kind==="comment"?"news":null;
+      if(!field)continue;
+      const parent=lookup(field).get(x.target);
+      if(!parent){waiting.push(x);continue;}
       const list=parent[review?"reviews":x.kind==="reply"?"replies":"comments"]??=[];
-      if(list.some(i=>i.id===x.id))continue;
+      if(!known.has(list))known.set(list,new Set(list.map(v=>v.id)));
+      if(known.get(list).has(x.id))continue;
+      known.get(list).add(x.id);
       if(review){
-        const n=parent.reviewsCount??list.length;
-        parent.rating=Math.round(((parent.rating||0)*n+x.rating)*10/(n+1))/10;
-        parent.reviewsCount=n+1;
-        list.unshift(row);
-      }else list.push(row);
+        rememberRating(parent);
+        list.unshift(format(x));
+      }else list.push(format(x));
+    }
+    pending=waiting.reverse();
+    for(const row of ratings){
+      const parent=lookup(row.kind).get(row.target);
+      if(!parent)continue;
+      const base=rememberRating(parent);
+      parent.reviewsCount=base.count+row.total;
+      parent.rating=Math.round((base.points+row.points)*10/parent.reviewsCount)/10;
     }
   }
-  function apply(result){
-    entries=result.entries;reputation=result.reputation||[];joins=result.joins;
+  function rememberRating(parent){
+    if(!baseline.has(parent)){
+      const count=parent.reviewsCount??parent.reviews?.length??0;
+      baseline.set(parent,{count,points:count*(parent.rating||0)});
+    }
+    return baseline.get(parent);
+  }
+  function apply(result,older=false){
+    const previous=new Set(entries.map(x=>x.id));
+    const incoming=result.entries.filter(x=>!previous.has(x.id));
+    if(older)loadedOlder=true;
+    entries=[...new Map((older?[...entries,...result.entries]:[...result.entries,...entries]).map(x=>[x.id,x])).values()];
+    if(older||!loadedOlder)nextCursor=result.nextCursor||null;
+    ratings=result.ratings||[];
+    pending.push(...incoming);
+    reputation=result.reputation||[];
+    const totals=new Map();
+    for(const row of result.joins||[]){
+      const current=totals.get(row.event)||{event:row.event,count:0,mine:false};
+      current.count+=row.count??1;
+      current.mine ||= row.mine===true || Boolean(row.author&&row.author===state.session?.nick);
+      totals.set(row.event,current);
+    }
+    joins=[...totals.values()];
     merge();evaluate();
   }
   async function publish(form,kind,target,text,extra={}){
     if(form.dataset.sending)return false;
+    const session=state.session;
     form.dataset.sending="1";
-    const r=await request("publish",{kind,target,text,...extra});
+    const key=JSON.stringify([session?.nick,kind,target,text,extra]);
+    if(!operations.has(key))operations.set(key,crypto.randomUUID());
+    const r=await request("publish",{kind,target,text,...extra,operation:operations.get(key)});
     delete form.dataset.sending;
-    if(!r)return false;
+    if(!r||session!==state.session)return false;
+    operations.delete(key);
+    if(["products","events","rentals"].includes(kind)){
+      const parent=DATA[kind].find(x=>x.id===target);
+      if(parent)rememberRating(parent);
+    }
     if(["post","reply","comment"].includes(kind)){
-      entries.unshift({...r,kind,target,text,author:state.session.nick,...extra});merge();
+      if(!entries.some(x=>x.id===r.id)){
+        const row={...r,kind,target,text,author:session.nick,...extra};
+        entries.unshift(row);pending.push(row);merge();
+      }
     }
     return r;
   }
   function panel(title,body,open=false){
     return '<details class="club-panel" '+(open?'open':'')+'><summary>'+esc(title)+'</summary><div class="club-body">'+body+'</div></details>';
   }
-  const applications=window.RIDER_PARTS||{};
-  const models=[...new Set(Object.values(applications).flat().map(x=>x[0]))].sort();
+
   const normalized=s=>String(s).toLowerCase().replace(/[^a-zа-яё0-9]/gi,"");
   const partCode=p=>/^hiflo$/i.test(p.brand)?p.name.toUpperCase().replaceAll("С","C").match(/\bHFF?\d{3,4}C?\b/)?.[0]:"";
   let candidates=false;
   function fit(p){
-    const code=partCode(p),rows=applications[code]||[];
+    const code=partCode(p),rows=window.RIDER_PARTS?.[code]||[];
     for(const bike of state.garage){
       const exact=rows.filter(([name])=>normalized(name)===normalized(bike.model));
       const match=exact.find(([,start,end])=>bike.year>=start&&bike.year<=end);
@@ -130,11 +193,12 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     }else if(state.garage.length&&(details||onlyBike)){
       result='<small class="fit-unknown">Совместимость по году не подтверждена</small>';
     }
-    if(details&&applications[code])result+='<p><a class="link-btn" href="https://www.hiflofiltro.com/catalogue/filter/'+code+'" target="_blank" rel="noopener">Проверить '+code+' у производителя</a></p>';
+    if(details&&window.RIDER_PARTS?.[code])result+='<p><a class="link-btn" href="https://www.hiflofiltro.com/catalogue/filter/'+code+'" target="_blank" rel="noopener">Проверить '+code+' у производителя</a></p>';
     return result;
   }
   function garage(){
     const bikes=state.garage.map((b,i)=>'<div class="club-line"><strong>'+esc(b.model)+' · '+b.year+'</strong><button class="btn btn-sm" data-bike-remove="'+i+'">Убрать</button></div>').join("");
+    const models=[...new Set(Object.values(window.RIDER_PARTS||{}).flat().map(x=>x[0]))].sort();
     const suggestions=models.map(m=>'<option value="'+esc(m)+'"></option>').join("");
     const count=state.garage.length?DATA.products.filter(p=>!p.archived&&fit(p).confirmed).length:0;
     return panel("Мой гараж"+(state.garage.length?" · "+state.garage.length:""),bikes+
@@ -190,7 +254,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     const r={
       posts:entries.filter(x=>x.kind==="post"&&x.author===nick).length,
       replies:entries.filter(x=>x.kind==="reply"&&x.author===nick&&foreignPosts.has(x.target)).length,
-      rides:joins.filter(j=>j.author===nick).length,
+      rides:own&&nick===state.session?.nick?joins.filter(j=>j.mine).length:0,
       total:reputation.find(x=>x.recipient===nick)?.total||0
     };
     const awards=[
@@ -209,8 +273,8 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     </div>`;
   }
   function joinButton(ev){
-    const people=joins.filter(j=>j.event===ev.id);
-    return '<button class="btn btn-sm" data-join="'+esc(ev.id)+'">'+(people.some(j=>j.author===state.session?.nick)?"Снять отметку":"Участвую")+' · '+people.length+'</button>';
+    const row=joins.find(j=>j.event===ev.id);
+    return '<button class="btn btn-sm" data-join="'+esc(ev.id)+'">'+(row?.mine&&state.session?"Снять отметку":"Участвую")+' · '+(row?.count||0)+'</button>';
   }
   // GeoNames cities500 (CC BY 4.0), settlement centres only. Never use as a start pin.
   const placesByEvent={
@@ -299,15 +363,24 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   });
   document.addEventListener("click",async e=>{
     const d=e.target.closest("button")?.dataset;if(!d)return;
-    if(d.fit){onlyBike=d.fit!=="all";candidates=d.fit==="possible";}
+    if("olderEntries" in d){
+      const button=e.target.closest("button"),session=state.session;
+      if(!nextCursor||button.disabled)return;
+      button.disabled=true;
+      const result=await request("load",{cursor:nextCursor});
+      button.disabled=false;
+      if(!result||session!==state.session)return;
+      apply(result,true);
+    }else if(d.fit){onlyBike=d.fit!=="all";candidates=d.fit==="possible";}
     else if("bikeRemove" in d){state.garage.splice(+d.bikeRemove,1);onlyBike=!!state.garage.length;saveUserData();}
     else if(d.join){
       if(!requireAuth("Войди, чтобы отметить участие."))return;
-      const author=state.session.nick,event=d.join;
-      const join=!joins.some(x=>x.event===event&&x.author===author);
-      if(!await request("join",{target:event,join}))return;
-      joins=joins.filter(x=>x.event!==event||x.author!==author);
-      if(join)joins.push({event,author});evaluate();
+      const session=state.session,event=d.join;
+      const join=!joins.some(x=>x.event===event&&x.mine);
+      if(!await request("join",{target:event,join})||session!==state.session)return;
+      const result=await request("load");
+      if(!result||session!==state.session||result.me?.nick!==session.nick)return;
+      apply(result);
     }else if(d.respect){
       if(!requireAuth("Войди, чтобы оценить автора."))return;
       const vote=!reputation.find(v=>v.recipient===d.respect)?.mine;
@@ -317,7 +390,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     }else return;
     renderActiveView();
   });
-  return {request,apply,publish,recovery,garage,bikeMatch,history,matches,awardStyle,achievements,respectButton,joinButton,mount,merge,evaluate,
+  return {moreButton:()=>nextCursor?'<button class="btn" type="button" data-older-entries>Загрузить более ранние записи</button>':"",resetBikeFilter(){onlyBike=false;candidates=false;},resetSession(){operations.clear();joins=joins.map(({event,count})=>({event,count}));reputation=[];onlyBike=false;},request,apply,publish,recovery,garage,bikeMatch,history,matches,awardStyle,achievements,respectButton,joinButton,mount,merge,evaluate,
     mapPanel,fitLabel,fit,locateEvent};
 };
 

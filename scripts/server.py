@@ -2177,6 +2177,7 @@ def fetch_live_news(
     skip_ids: set[str] | None = None,
     reuse_image_ids: set[str] | None = None,
     require_source: bool = False,
+    source_status: dict | None = None,
 ) -> list[dict]:
     now = time.monotonic()
     with _LIVE_NEWS_LOCK:
@@ -2232,7 +2233,9 @@ def fetch_live_news(
     source_reached = False
     seen_raw_ids: set[str] = set()
     with ThreadPoolExecutor(max_workers=min(len(LIVE_NEWS_FEEDS), 10)) as feed_pool:
-        for batch in feed_pool.map(_load_feed, LIVE_NEWS_FEEDS):
+        for feed,batch in zip(LIVE_NEWS_FEEDS,feed_pool.map(_load_feed, LIVE_NEWS_FEEDS)):
+            if source_status is not None:
+                source_status[feed[0]]=batch is not None
             if batch is None:
                 continue
             source_reached = True
@@ -2458,7 +2461,8 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
     fetch_kwargs: dict = {"force": True, "skip_ids": rich_prev_ids, "require_source": True}
     if thin_prev_ids:
         fetch_kwargs["reuse_image_ids"] = thin_prev_ids
-    items = [dict(item) for item in fetch_live_news(**fetch_kwargs)]
+    status = {}
+    items = [dict(item) for item in fetch_live_news(source_status=status,**fetch_kwargs)]
     checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     if not items and not previous:
         raise SystemExit("Не удалось собрать новости на русском. Публикация пропущена.")
@@ -2550,7 +2554,17 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
                 if not asset.is_file():
                     asset.write_bytes(data)
 
-    snapshot = {"checkedAt": checked_at, "buildRunId": os.environ.get("GITHUB_RUN_ID"), "items": items}
+    for item in items:
+        if re.search(r"мотобот|мотошлем|экипиров|мотоперчат|очки |очков |джерси|мотокуртк|fxr.*(?:helium|podium)",item.get("title",""),re.I):
+            item.update(category="gear_parts",categoryLabel="Экип и запчасти")
+    prior = {}
+    if output.is_file():
+        try:
+            prior = json.loads(output.read_text(encoding="utf-8")).get("sourceSuccess",{})
+        except (ValueError,OSError,AttributeError):
+            pass
+    successes = {name:checked_at if ok else prior.get(name) for name,ok in status.items()}
+    snapshot = {"sourceSuccess":successes,"lastSuccessAt":checked_at,"attemptedAt":checked_at,"checkedAt": checked_at, "buildRunId": os.environ.get("GITHUB_RUN_ID"), "items": items}
     output.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
     print(f"Опубликовано новостей: {len(items)}", flush=True)
 

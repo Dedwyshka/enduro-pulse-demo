@@ -5,12 +5,13 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const rootDir = path.join(__dirname, "..");
-const protoDir = path.join(rootDir, "..", "prototype");
+// The published repository is self-contained. Run the same contract against another checkout on request.
+const protoDir = process.env.ENDURO_COMPARE_PROTOTYPE;
 
 const app = readFileSync(path.join(rootDir, "app.js"), "utf8").replace(/\r\n/g, "\n");
-const protoApp = readFileSync(path.join(protoDir, "app.js"), "utf8").replace(/\r\n/g, "\n");
+const protoApp = protoDir && readFileSync(path.join(protoDir, "app.js"), "utf8").replace(/\r\n/g, "\n");
 const styles = readFileSync(path.join(rootDir, "styles.css"), "utf8").replace(/\r\n/g, "\n");
-const protoStyles = readFileSync(path.join(protoDir, "styles.css"), "utf8").replace(/\r\n/g, "\n");
+const protoStyles = protoDir && readFileSync(path.join(protoDir, "styles.css"), "utf8").replace(/\r\n/g, "\n");
 
 function extractFunction(src, name) {
   const match = src.match(new RegExp("^  function " + name + "\\([^\\n]*\\n[\\s\\S]*?^  }$", "m"));
@@ -47,7 +48,7 @@ function buildContext(src) {
 }
 
 const ctx = buildContext(app);
-const protoCtx = buildContext(protoApp);
+const protoCtx = protoDir && buildContext(protoApp);
 
 const EXPECTED_EMBLEMS = [
   // Pack 1 — Вектор Pro
@@ -70,14 +71,14 @@ const EXPECTED_EMBLEMS = [
   { id: "emblem:patch-checkered", label: "Финиш Патч", pack: "patch", src: "./assets/profile/emblem-patch-checkered.webp" }
 ];
 
-test("all 15 motorsport chevron presets match contract and stay synced with prototype", () => {
+test("all 15 motorsport chevron presets match contract", () => {
   const plain = (v) => JSON.parse(JSON.stringify(v));
   assert.equal(ctx.AVATAR_EMBLEM_PRESETS.length, 15);
   assert.deepEqual(
     plain(ctx.AVATAR_EMBLEM_PRESETS.map(({ id, label, pack, src }) => ({ id, label, pack, src }))),
     EXPECTED_EMBLEMS
   );
-  assert.deepEqual(
+  if (protoDir) assert.deepEqual(
     plain(protoCtx.AVATAR_EMBLEM_PRESETS.map(({ id, label, pack, src }) => ({ id, label, pack, src }))),
     EXPECTED_EMBLEMS
   );
@@ -90,25 +91,25 @@ test("all 15 motorsport chevron presets match contract and stay synced with prot
       { id: "patch", label: "Патчи Клуба" }
     ]
   );
-  assert.deepEqual(
+  if (protoDir) assert.deepEqual(
     plain(protoCtx.AVATAR_EMBLEM_PACKS.map(({ id, label }) => ({ id, label }))),
     plain(ctx.AVATAR_EMBLEM_PACKS.map(({ id, label }) => ({ id, label })))
   );
 });
 
-test("all 15 emblem .webp asset files exist on disk in both .enduro-combined-publish and prototype", () => {
+test("all 15 emblem .webp asset files exist on disk in the repository", () => {
   for (const emblem of EXPECTED_EMBLEMS) {
     const relPath = emblem.src.replace(/^\.\//, "");
     const pubPath = path.join(rootDir, relPath);
-    const prtPath = path.join(protoDir, relPath);
+    const prtPath = protoDir && path.join(protoDir, relPath);
 
     assert.ok(existsSync(pubPath), `Missing publish asset: ${relPath}`);
-    assert.ok(existsSync(prtPath), `Missing prototype asset: ${relPath}`);
+    if (protoDir) assert.ok(existsSync(prtPath), `Missing prototype asset: ${relPath}`);
 
     const pubSize = statSync(pubPath).size;
-    const prtSize = statSync(prtPath).size;
+    const prtSize = protoDir && statSync(prtPath).size;
     assert.ok(pubSize > 100, `Publish asset too small (${pubSize}B): ${relPath}`);
-    assert.equal(pubSize, prtSize, `Asset size mismatch between publish and prototype: ${relPath}`);
+    if (protoDir) assert.equal(pubSize, prtSize, `Asset size mismatch between publish and prototype: ${relPath}`);
   }
 });
 
@@ -123,13 +124,13 @@ test("normalizeAvatarPreset supports all legacy avatar IDs and all 15 emblem IDs
 
   for (const [oldId, expected] of Object.entries(legacyMap)) {
     assert.equal(ctx.normalizeAvatarPreset(oldId), expected, `legacy ${oldId}`);
-    assert.equal(protoCtx.normalizeAvatarPreset(oldId), expected, `prototype legacy ${oldId}`);
+    if (protoDir) assert.equal(protoCtx.normalizeAvatarPreset(oldId), expected, `prototype legacy ${oldId}`);
     assert.equal(ctx.getAvatarCategory(oldId), "emblem");
   }
 
   for (const emblem of EXPECTED_EMBLEMS) {
     assert.equal(ctx.normalizeAvatarPreset(emblem.id), emblem.id);
-    assert.equal(protoCtx.normalizeAvatarPreset(emblem.id), emblem.id);
+    if (protoDir) assert.equal(protoCtx.normalizeAvatarPreset(emblem.id), emblem.id);
     assert.equal(ctx.getAvatarCategory(emblem.id), "emblem");
   }
 
@@ -140,7 +141,7 @@ test("normalizeAvatarPreset supports all legacy avatar IDs and all 15 emblem IDs
 
 test("renderAvatarPresetVisual renders crisp webp img markup inside emblem surface (no polygonal SVG)", () => {
   assert.doesNotMatch(app, /function renderEmblemSvg\(/, "Old renderEmblemSvg should be removed from publish app.js");
-  assert.doesNotMatch(protoApp, /function renderEmblemSvg\(/, "Old renderEmblemSvg should be removed from prototype app.js");
+  if (protoDir) assert.doesNotMatch(protoApp, /function renderEmblemSvg\(/, "Old renderEmblemSvg should be removed from prototype app.js");
 
   for (const emblem of EXPECTED_EMBLEMS) {
     const html = ctx.renderAvatarPresetVisual(emblem.id, "77", "EP");
@@ -175,10 +176,10 @@ test("renderStudioAvatarTiles organizes emblem tab into 3 visual packs of 5 tile
   assert.doesNotMatch(customHtml, /class="settings-avatar-tile is-active"/);
 });
 
-test("styles.css defines dark emblem badge surface, contain framing, and 3-pack responsive picker layout in both builds", () => {
+test("styles.css defines dark emblem badge surface, contain framing, and 3-pack responsive picker layout", () => {
   for (const [name, css] of [
     ["publish", styles],
-    ["prototype", protoStyles]
+    ...(protoDir ? [["prototype", protoStyles]] : [])
   ]) {
     assert.match(css, /\.forum-avatar img/, `${name}: .forum-avatar img rule`);
     assert.match(css, /\.avatar-emblem-surface\s*\{[\s\S]*?#111418/, `${name}: #111418 emblem surface`);

@@ -1,0 +1,103 @@
+"""Обновление данных независимо от выпуска интерфейса. Кэш содержит только публичные снимки."""
+import json
+import os
+import re
+import shutil
+from datetime import datetime, timezone
+from pathlib import Path
+import races_monitor as races
+import server
+import shop_monitor as shop
+
+SITE = "https://dedwyshka.github.io/enduro-pulse-demo/assets/"
+FILES = ("live-news.json", "live-races.json", "locals-data.json", "shop-catalog.js")
+
+
+def copy_snapshots(source, target):
+    target.mkdir(exist_ok=True, parents=True)
+    for name in FILES:
+        path = source/name
+        if not path.is_file():
+            continue
+        try:
+            raw = path.read_text(encoding="utf-8")
+            if name.endswith(".js"):
+                catalog = shop.read_catalog(raw)
+                if not isinstance(catalog.get("products"), list):
+                    raise ValueError(name)
+                raw = shop.PREFIX + json.dumps(catalog,ensure_ascii=False,separators=(",",":")) + ";"
+            else:
+                snapshot = json.loads(raw)
+                if not isinstance(snapshot.get("feed" if name=="locals-data.json" else "items"), list):
+                    raise ValueError(name)
+                for rel in set(re.findall(r'\./assets/(live-(?:news|races)/[\w-]+\.(?:png|webp|gif|jpg))',raw)):
+                    if (source/rel).is_file():
+                        (target/rel).parent.mkdir(exist_ok=True,parents=True)
+                        shutil.copyfile(source/rel,target/rel)
+            (target/name).write_text(raw,encoding="utf-8")
+        except (ValueError,AttributeError,OSError) as exc:
+            print(f"::warning::Пропущен недоступный снимок {name} ({type(exc).__name__})")
+
+
+def update(out, cache, force=False):
+    copy_snapshots(cache,out)
+
+    def previous(name):
+        return (cache/name).resolve().as_uri() if (cache/name).is_file() and (out/name).is_file() else SITE+name
+
+    def news():
+        path=out/"live-news.json"
+        try:
+            server.export_news(path,previous("live-news.json"))
+        except (SystemExit,ValueError,OSError):
+            if path.exists():
+                raise
+            server.export_news(path)
+
+    def calendar():
+        paths=[str(cache/name) if (cache/name).exists() else SITE+name for name in FILES[1:3]]
+        snapshot,_=races.export_all(out/FILES[1],out/FILES[2],out/"live-races",*paths)
+        if snapshot.get("collectionFailed"):
+            print("::warning::Календарь не обновился. Сохранены предыдущие данные.")
+
+    def catalog():
+        source=Path(__file__).resolve().parents[1]/"assets/shop-catalog.js"
+        base=shop.read_catalog(source.read_text(encoding="utf-8"))
+        path=out/"shop-catalog.js"
+        if (cache/path.name).exists() and path.exists():
+            old=shop.read_catalog(path.read_text(encoding="utf-8"))
+        else:
+            try:
+                old=shop.read_catalog(shop.fetch(SITE+path.name)[0])
+            except (OSError,ValueError):
+                print("::warning::Нет прошлого каталога. Используется снимок из Git.")
+                old=shop.read_catalog(source.read_text(encoding="utf-8"))
+        shop.refresh(base,old,datetime.now(timezone.utc),force)
+        path.write_text(shop.PREFIX+json.dumps(base,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")
+
+    for label,job in [("Новости",news),("Календарь",calendar),("Магазины",catalog)]:
+        try:
+            job()
+        except (SystemExit,Exception) as exc:
+            print(f"::warning::{label} — обновление не выполнено ({type(exc).__name__}). Оставлен предыдущий снимок.")
+    for name in FILES[:3]:
+        if (out/name).exists():
+            data=json.loads((out/name).read_text(encoding="utf-8"))
+            print(name,"последний успех",data.get("lastSuccessAt",data.get("checkedAt")))
+            for source,stamp in data.get("sourceSuccess",{}).items():
+                print("  ",source,stamp or "нет успешной проверки")
+    if (out/"shop-catalog.js").is_file():
+        monitor=shop.read_catalog((out/"shop-catalog.js").read_text(encoding="utf-8")).get("monitor")
+        print("Последняя проверка магазина",monitor)
+    if os.environ.get("CLOUDFLARE_WATCHDOG")=="true":
+        print("::warning::Публикацию запустил запасной таймер. Проверь основной график и время успешного сбора.")
+
+
+if __name__=="__main__":
+    forced=(os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch" and os.environ.get("CLOUDFLARE_WATCHDOG")!="true") or os.environ.get("SCHEDULE_CRON")=="0 6,18 * * *"
+    assets=Path("public/assets")
+    update(assets,Path(".feed-backup"),forced)
+    backup=Path(".feed-backup")
+    if backup.exists():
+        backup.rename(".feed-used")
+    copy_snapshots(assets,backup)

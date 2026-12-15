@@ -422,3 +422,13 @@ class ShopMonitorTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class VariantSafetyTest(unittest.TestCase):
+    def test_conflicting_product_and_size_are_not_confirmations(self):
+        url = "https://moto85.ru/catalog/test/"
+        for path, sku in [("another/", "43"), ("", "42"), ("", "")]:
+            html = f'''<script type="application/ld+json">{{"@type":"Product","url":"{url}{path}",
+             "offers":{{"@type":"Offer","sku":"{sku}","price":555,"availability":"InStock"}}}}</script>
+             <meta itemprop="price" content="555">'''
+            self.assertEqual(read_product(html, url, "43"), (None, None))
+        self.assertEqual(read_product(html.replace('"sku":""','"sku":"43"'),url,"43"),(555,True))

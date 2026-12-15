@@ -54,12 +54,12 @@ _RU_MONTHS = {
 }
 _MONTH_PATTERN = "|".join(_RU_MONTHS)
 _TG_HEADER_RE = re.compile(
-    rf"(?P<d1>\d{{1,2}})(?:\s*[-–—]\s*(?P<d2>\d{{1,2}}))?\s+(?P<mon>{_MONTH_PATTERN})\s+(?P<year>20\d{{2}})\s*[–—\-:]\s*(?P<title>[^\n]+)",
+    rf"(?P<d1>\d{{1,2}})(?:(?:\s+(?P<first_mon>{_MONTH_PATTERN})(?:\s+(?P<first_year>20\d{{2}}))?)?\s*[-–—]\s*(?P<d2>\d{{1,2}}))?\s+(?P<mon>{_MONTH_PATTERN})\s+(?P<year>20\d{{2}})\s*[–—\-:]\s*(?P<title>[^\n]+)",
     re.I,
 )
 
 _TG_SKIP_RE = re.compile(
-    r"планируем выходные|завершаем сезон правильно|эндуро[\s\-]?тур|новогодний\s+эндуро\s+тур|"
+    r"планируем выходные|завершаем сезон правильно|эндуро[\s\-]?тур\b|новогодний\s+эндуро\s+тур\b|"
     r"геленджик\s+жд[её]т|продам\b|календарь\s+зимнего\s+чемпионата|все\s+включено|вс[её]\s+включено",
     re.I,
 )
@@ -598,7 +598,16 @@ def parse_enduro_club_list(html_text: str, today: date) -> list[dict]:
 
 def enrich_enduro_club_detail(item: dict, detail_html: str, today: date) -> dict:
     updated = dict(item)
-    is_past = date.fromisoformat(updated["startDate"]) < today
+    start = date.fromisoformat(updated["startDate"])
+    for match in re.finditer(rf"\b(\d{{1,2}})\s*[-–—]\s*(\d{{1,2}})\s+({_MONTH_PATTERN})\s+(20\d{{2}})", _clean_html(detail_html), re.I):
+        d1,d2,month,year=match.groups()
+        if (int(year),_RU_MONTHS[month.lower()],int(d1)) == (start.year,start.month,start.day) and int(d2)>start.day:
+            try:
+                updated["endDate"]=start.replace(day=int(d2)).isoformat()
+            except ValueError:
+                continue
+            break
+    is_past = date.fromisoformat(updated.get("endDate") or updated["startDate"]) < today
 
     # Реальный статус регистрации по кнопкам header_reg_button
     if is_past:
@@ -607,6 +616,8 @@ def enrich_enduro_club_detail(item: dict, detail_html: str, today: date) -> dict
         btn_texts = [_clean_html(m).lower() for m in re.findall(r'<a[^>]*id="header_reg_button"[^>]*>([\s\S]*?)</a>', detail_html, re.I)]
         if any("закрыт" in b for b in btn_texts):
             reg_status = "closed"
+        elif any(re.search("не открыт|откроется|скоро|начн[её]тся",b) for b in btn_texts):
+            reg_status = "announced"
         elif any("регистрац" in b for b in btn_texts):
             reg_status = "open"
         else:
@@ -842,8 +853,12 @@ def parse_raceenduro_posts(posts: list[dict], today: date) -> list[dict]:
         d1 = int(m.group("d1"))
         d2 = int(m.group("d2")) if m.group("d2") else d1
         try:
-            start_dt = date(year, month, d1)
-            end_dt = date(year, month, d2) if d2 >= d1 else start_dt
+            first_month = _RU_MONTHS.get((m.group("first_mon") or "").lower(),month)
+            first_year = int(m.group("first_year") or year - int(first_month > month))
+            start_dt = date(first_year, first_month, d1)
+            end_dt = date(year, month, d2)
+            if end_dt < start_dt:
+                continue
         except ValueError:
             continue
         start_iso, end_iso = start_dt.isoformat(), end_dt.isoformat()
@@ -890,10 +905,14 @@ def parse_raceenduro_posts(posts: list[dict], today: date) -> list[dict]:
                 summary_lines.append(ln)
 
         city, region = _split_city_region(location_text)
-        is_past = start_dt < today
+        is_past = end_dt < today
         if is_past:
             reg_status = "finished"
-        elif "регистрация" in text.lower():
+        elif re.search(r"регистрац\w*.{0,32}(?:закрыт|завершен|завершён|прекращен)",text,re.I):
+            reg_status = "closed"
+        elif re.search(r"регистрац\w*.{0,32}(?:не открыт|откроется|начнётся|начнется|скоро|открывается|открытие)",text,re.I):
+            reg_status = "announced"
+        elif re.search(r"регистрация\s+открыта|ид[её]т регистрация",text,re.I):
             reg_status = "open"
         else:
             reg_status = "announced"
@@ -1007,6 +1026,10 @@ def _is_duplicate_race(a: dict, b: dict) -> bool:
     ta, tb = _title_tokens(a["title"]), _title_tokens(b["title"])
     shared = ta & tb
     ca, cb = _norm_city(a.get("city") or ""), _norm_city(b.get("city") or "")
+    if a.get("source") and a["source"]==b.get("source") and a.get("id") and b.get("id") and a["id"]!=b["id"]:
+        return False
+    if ca and cb and ca!=cb and ca not in cb and cb not in ca:
+        return False
     same_city = bool(ca and cb and (ca == cb or ca in cb or cb in ca))
     if same_city and (shared or (not ta and not tb)):
         return True
@@ -1073,11 +1096,11 @@ def deduplicate_races(items: list[dict]) -> list[dict]:
 def sort_races(items: list[dict], today: date) -> list[dict]:
     today_iso = today.isoformat()
     upcoming = sorted(
-        (r for r in items if r["startDate"] >= today_iso),
+        (r for r in items if (r.get("endDate") or r["startDate"]) >= today_iso),
         key=lambda r: (r["startDate"], r["title"].lower()),
     )
     past = sorted(
-        (r for r in items if r["startDate"] < today_iso),
+        (r for r in items if (r.get("endDate") or r["startDate"]) < today_iso),
         key=lambda r: (r["startDate"], r["title"].lower()),
         reverse=True,
     )
@@ -1207,6 +1230,8 @@ def export_all(
         f_vse = pool.submit(fetch_vseenduro_feed)
         ec_items, mo_items, tg_items, vse_items = f_ec.result(), f_mo.result(), f_tg.result(), f_vse.result()
 
+    races_ok = any(batch is not None for batch in (ec_items,mo_items,tg_items))
+    locals_ok = vse_items is not None
     raw_races: list[dict] = []
     for source_name, batch in (("enduro-club", ec_items), ("marshalone", mo_items), ("tg-raceenduro", tg_items)):
         if batch is not None:
@@ -1266,11 +1291,27 @@ def export_all(
         "feed": locals_feed,
     }
 
-    if races_out:
+    def mark_result(snapshot, previous, success):
+        if not success:
+            snapshot = {**snapshot, **(previous or {})}
+        snapshot["attemptedAt"] = checked_at
+        last = checked_at if success else (previous or {}).get("lastSuccessAt", (previous or {}).get("checkedAt"))
+        snapshot["checkedAt"] = snapshot["lastSuccessAt"] = last
+        snapshot["collectionFailed"] = not success
+        return snapshot
+
+    races_snapshot = mark_result(races_snapshot, prev_races_data, races_ok)
+    locals_snapshot = mark_result(locals_snapshot, prev_locals_data, locals_ok)
+    prior = (prev_races_data or {}).get("sourceSuccess",{})
+    races_snapshot["sourceSuccess"] = {
+        name:checked_at if batch is not None else prior.get(name)
+        for name,batch in zip(SOURCES,(ec_items,mo_items,tg_items))
+    }
+    if races_out and (races_ok or prev_races_data):
         races_out.parent.mkdir(parents=True, exist_ok=True)
         races_out.write_text(json.dumps(races_snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"Экспортировано гонок: {len(clean_races)} -> {races_out}", flush=True)
-    if locals_out:
+    if locals_out and (locals_ok or prev_locals_data):
         locals_out.parent.mkdir(parents=True, exist_ok=True)
         locals_out.write_text(json.dumps(locals_snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
         print(

@@ -56,3 +56,81 @@ test("Регистрация, изоляция, публикация, жалоб
   await call("logout",{},b.cookie);
   assert.equal((await call("load",{},b.cookie)).body.me,undefined);
 });
+
+test("SEC-01 гость видит только числа, участник видит свою отметку",async()=>{
+ const {env,db}=fixture();
+ db.exec("INSERT INTO joins VALUES ('a','Demo'),('a','Other'),('b','Other')");
+ const api=async(action,data={},cookie="")=>handleAdminRequest(new Request("https://unit.test/api/riders/"+action,{method:"POST",
+ headers:{origin:"https://dedwyshka.github.io","content-type":"application/json",cookie},body:JSON.stringify(data)}),env);
+ const guest=await (await api("load")).json();
+ assert.deepEqual(guest.joins,[{event:"a",count:2},{event:"b",count:1}]);
+ const login=await api("register",{nick:"Demo",password:crypto.randomUUID()});
+ const own=await (await api("load",{},login.headers.get("set-cookie").split(";")[0])).json();
+ assert.deepEqual(own.joins,[{event:"a",count:2,mine:true},{event:"b",count:1,mine:false}]);
+ assert.doesNotMatch(JSON.stringify(own),/Other/);
+});
+test("SEC-05 перевыпуск резервного кода требует текущий пароль и заменяет старый код",async()=>{
+ const {env}=fixture();const action=async(action,data,token)=>env.RIDERS.getByName("community").fetch("https://unit.test",{method:"POST",body:JSON.stringify({action,data,token})});
+ const password=crypto.randomUUID(),nick="Demo";
+ const {next,recovery}=await (await action("register",{nick,password})).json();
+ assert.equal((await action("renewRecovery",{as:nick,password:"invalid"},next)).status,401);
+ const renewed=await (await action("renewRecovery",{as:nick,password},next)).json();
+ assert.ok(renewed.recovery&&renewed.recovery!==recovery);
+ assert.equal((await action("recover",{nick,password,code:recovery})).status,401);
+ assert.equal((await action("recover",{nick,password,code:renewed.recovery})).status,200);
+});
+test("SEC-03 завершённая сессия отдельной админки отозвана на сервере", async()=>{
+ const {env}=fixture();const password=crypto.randomUUID();env.ADMIN_PASSWORD_SHA256=createHash("sha256").update(password).digest("hex");
+ const post=(path,cookie="")=>handleAdminRequest(new Request("https://unit.test/"+path,{method:"POST",headers:{origin:"https://unit.test",cookie},body:new URLSearchParams({username:"Owner",password})}),env);
+ const cookie=(await post("login")).headers.get("set-cookie").split(";")[0];
+ await post("logout",cookie);
+ const result=await handleAdminRequest(new Request("https://unit.test/reports",{headers:{cookie}}),env);
+ assert.doesNotMatch(await result.text(),/Закрыть жалобу|<h1>Жалобы/);
+ for(let i=0;i<12;i++)await post("login");
+ assert.equal((await post("login")).status,429);
+});
+
+test("SEC-03 настроенный второй фактор обязателен на обоих входах и одноразовый",async t=>{
+  const {env}=fixture();
+  t.mock.method(Date,"now",()=>1234567890000);
+  env.ADMIN_TOTP_BASE32="GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+  const password=crypto.randomUUID();
+  env.ADMIN_PASSWORD_SHA256=createHash("sha256").update(password).digest("hex");
+  const sign=(otp,site=false)=>handleAdminRequest(new Request("https://unit.test"+(site?"/api/admin/session":"/login"),{
+    method:"POST",headers:{origin:site?"https://dedwyshka.github.io":"https://unit.test"},
+    body:new URLSearchParams({username:"Owner",password,otp})
+  }),env);
+  assert.equal((await sign("")).status,401);
+  assert.equal((await sign("",true)).status,401);
+  assert.equal((await sign("005924",true)).status,200);
+  assert.equal((await sign("005924")).status,401);
+});
+test("SOC-01–04 оценка без текста, повтор операции, контекст и страницы",async()=>{
+ const {env,db}=fixture(),nick="Demo";
+ const api=async(action,data={},token,moderator=false)=>env.RIDERS.getByName("community").fetch("https://unit.test",{method:"POST",body:JSON.stringify({action,data,token,moderator})});
+ const {next}=await (await api("register",{nick,password:crypto.randomUUID()})).json();
+ const review={as:nick,kind:"rentals",target:"r1",rating:4,text:"",operation:crypto.randomUUID()};
+ const first=await (await api("publish",review,next)).json();
+ assert.ok(first.id);assert.equal((await (await api("publish",review,next)).json()).id,first.id);
+ assert.equal((await api("publish",{...review,text:"other"},next)).status,409);
+ await api("publish",{as:nick,kind:"report",text:"причина",target:"review:rentals:r1:"+first.id},next);
+ await api("publish",{...review,text:"новый",operation:crypto.randomUUID()},next);
+ const row=(await (await api("reports",{},null,true)).json()).reports[0];
+ assert.equal(row.context.id,first.id);assert.equal(row.context.rating,4);
+ db.exec("INSERT INTO entries VALUES ('parent','post','','Demo','{}',1)");
+ const put=db.prepare("INSERT INTO entries VALUES (?, 'post','','Demo','{}',?)");
+ for(let i=0;i<2001;i++)put.run("p"+i,2+i);
+ db.exec("INSERT INTO entries VALUES ('child','reply','parent','Demo','{}',2100)");
+ const page=await (await api("load")).json();
+ assert.equal(page.ratings[0].total,2);
+ assert.ok(page.entries.some(x=>x.id==="parent"));assert.ok(page.nextCursor);
+ const older=await (await api("load",{cursor:page.nextCursor})).json();
+ assert.ok(older.entries.some(x=>x.id==="p0"));assert.ok(!older.entries.some(x=>x.id==="child"));
+});
+test("Клуб загружается независимо от настроек входа владельца",async()=>{
+ const {env}=fixture();
+ delete env.ADMIN_PASSWORD_SHA256;
+ const res=await handleAdminRequest(new Request("https://unit.test/api/riders/load",{method:"POST",headers:{origin:"https://dedwyshka.github.io","content-type":"application/json"},body:"{}"}),env);
+ assert.equal(res.status,200);assert.deepEqual((await res.json()).entries,[]);
+ assert.equal((await handleAdminRequest(new Request("https://unit.test/"),env)).status,503);
+});

@@ -53,29 +53,20 @@ test("owner gets a protected session and only authenticated HTML enables the jou
   assert.match(signedOut.headers.get("set-cookie"), /Max-Age=0/);
 });
 
-test("dedicated admin remembers this browser and renews the cookie when it is used near expiry", async (t) => {
-  const day = 24 * 60 * 60;
-  const clock = t.mock.method(Date, "now", () => Date.UTC(2026, 11, 11));
-  const upstream = async () => new Response("<html><head></head></html>");
-  const signedIn = await handleAdminRequest(login(), env, upstream);
-  const cookie = signedIn.headers.get("set-cookie");
-  assert.match(cookie, new RegExp(`Max-Age=${90 * day};`));
-  const session = cookie.split(";")[0];
-  const open = value => handleAdminRequest(request("/", { headers: { Cookie: value } }), env, upstream);
-
-  clock.mock.mockImplementation(() => Date.UTC(2026, 11, 12));
-  assert.equal((await open(session)).headers.get("set-cookie"), null);
-
-  clock.mock.mockImplementation(() => Date.UTC(2026, 11, 11) + 80 * day * 1000);
-  const renewed = await open(session);
-  assert.match(await renewed.text(), /name="enduro-admin"/);
-  const replacement = renewed.headers.get("set-cookie");
-  assert.match(replacement, new RegExp(`Max-Age=${90 * day}; Path=/; HttpOnly; Secure; SameSite=Lax`));
-  assert.notEqual(replacement.split(";")[0], session);
-
-  clock.mock.mockImplementation(() => Date.UTC(2026, 11, 11) + 91 * day * 1000);
-  assert.doesNotMatch(await (await open(session)).text(), /name="enduro-admin"/);
-  assert.match(await (await open(replacement.split(";")[0])).text(), /name="enduro-admin"/);
+test("У отдельной админки срок 12 часов без продления", async (t) => {
+  const start=Date.UTC(2026,11,11);
+  const clock=t.mock.method(Date,"now",()=>start);
+  const upstream=async()=>new Response("<html><head></head></html>");
+  const signedIn=await handleAdminRequest(login(),env,upstream);
+  const raw=signedIn.headers.get("set-cookie");
+  assert.match(raw,/Max-Age=43200;/);
+  const open=()=>handleAdminRequest(request("/",{headers:{cookie:raw.split(";")[0]}}),env,upstream);
+  clock.mock.mockImplementation(()=>start+11*3600000);
+  const page=await open();
+  assert.match(await page.text(),/name="enduro-admin"/);
+  assert.equal(page.headers.get("set-cookie"),null);
+  clock.mock.mockImplementation(()=>start+12*3600000);
+  assert.doesNotMatch(await (await open()).text(),/name="enduro-admin"/);
 });
 
 test("the public website can create and verify a separately scoped owner session", async () => {
@@ -264,4 +255,14 @@ test("Вход владельца с галочкой восстанавлива
   assert.equal((await restore()).status, 200);
   clock.mock.mockImplementation(() => start + 91 * 86400000);
   assert.equal((await restore()).status, 401);
+});
+
+test("Настроенный PBKDF2 имеет приоритет и не допускает откат при ошибке",async()=>{
+  const {pbkdf2Sync}=await import("node:crypto");
+  const salt="12".repeat(16);
+  const hash=pbkdf2Sync("new-password",salt,100000,32,"sha256").toString("hex");
+  const config={...env,ADMIN_PASSWORD_PBKDF2:"pbkdf2-sha256:"+salt+":"+hash};
+  assert.equal((await handleAdminRequest(login("new-password"),config)).status,303);
+  assert.equal((await handleAdminRequest(login(),config)).status,401);
+  assert.equal((await handleAdminRequest(login(),{...config,ADMIN_PASSWORD_PBKDF2:"invalid"})).status,503);
 });

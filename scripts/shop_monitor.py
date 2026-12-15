@@ -576,10 +576,13 @@ def merchant_offer(page, host, price, stock):
     return price, stock
 
 
-def read_product(html, url, label=None, *, page=None):
+def read_product(html, url, label=None, *, page=None, shared=False):
     host, _, query = product_url(url)
     page = page if page is not None else parse_page(html, url)
+    require_size = shared or (host == "moto85.ru" and bool(label))
     if host == "rollingmoto.ru":
+        if shared:
+            return None, None
         matching = [o for o in page.rolling_offers if any(exact_url(value, url) for value in o["url"])]
         prices = (price_value(unanimous(o["price"]), unanimous(o["priceCurrency"])) for o in matching if set(o["priceCurrency"]) == {"RUB"})
         stocks = (stock_value(unanimous(o["availability"])) for o in matching)
@@ -587,7 +590,7 @@ def read_product(html, url, label=None, *, page=None):
     nodes = list(objects(page.data))
     products = [node for node in nodes if schema_type(node, "Product")]
     matching = [node for node in products if exact_url(node.get("url") or node.get("@id"), url)]
-    if len(products) > 1 and not matching:
+    if products and not matching and (len(products) > 1 or products[0].get("url") or products[0].get("@id")):
         return None, None
     variant = bool(query) and host != "motorrika.ru"
     canonical_match = any(exact_url(value, url) for value in page.meta["og:url"])
@@ -618,10 +621,12 @@ def read_product(html, url, label=None, *, page=None):
                                 and product_url(urljoin(url, str(inner.get("url"))))[:2] == product_url(url)[:2])
                         )
                     )
-                if host == "bikeland.ru" and not variant and exact_url(offer.get("url"), url):
+                if host == "bikeland.ru" and not require_size and not variant and exact_url(offer.get("url"), url):
                     low = price_value(offer.get("lowPrice"), offer.get("priceCurrency"))
                     high = price_value(offer.get("highPrice"), offer.get("priceCurrency"))
                     offers.append(dict(offer, price=low if low == high else None))
+                continue
+            if require_size and (not label or str(offer.get("sku") or "").strip().casefold() != label.strip().casefold()):
                 continue
             offer_url = offer.get("url")
             if offer_url and not exact_url(offer_url, url):
@@ -632,7 +637,7 @@ def read_product(html, url, label=None, *, page=None):
     price = unanimous(price_value(o.get("price"), o.get("priceCurrency")) for o in offers)
     stock = unanimous(stock_value(o.get("availability")) for o in offers)
     is_product = page.product_scope or products or "product" in page.meta["og:type"]
-    if variant or not is_product or len(products) > 1 or len(offers) > 1:
+    if require_size or (products and not offers and any(p.get("offers") for p in products)) or variant or not is_product or len(products) > 1 or len(offers) > 1:
         return price, stock
     structured = page.meta
     if price is None:
@@ -658,12 +663,12 @@ def fetch(url, limit=PAGE_LIMIT):
         return decoded, response.geturl()
 
 
-def check_offer(url, label):
+def check_offer(url, label, shared=False):
     try:
         html, final_url = fetch(url)
         if product_url(url) == product_url(final_url):
             page = parse_page(html, url)
-            price, stock = read_product(html, url, label, page=page)
+            price, stock = read_product(html, url, label, page=page, shared=shared)
             return price, stock, read_gallery(html, url, page=page), read_details(html, url, page=page)
     except (OSError, ValueError) as error:
         print(f"{urlsplit(url).hostname}: {error}")
@@ -774,12 +779,14 @@ def refresh(catalog, previous, now, force=False):
     saved_details = {product["id"]: product.get("details") for product in previous["products"]}
     new_photos = defaultdict(list)
     new_details = defaultdict(list)
+    labels_by_url = defaultdict(set)
     offers_by_host = defaultdict(dict)
     for key, offer in catalog_offers(catalog):
         url = offer["url"]
         previous_offer = saved_offers.get(key, {})
         record_price(offer, previous_offer, now, archive.get(snapshot_key(key)))
         keep_latest(offer, previous_offer)
+        labels_by_url[url].add(key[1])
         offers_by_host[product_url(url)[0]].setdefault((url, key[1]), []).append((key[0], offer))
 
     due_before = (now - INTERVAL).isoformat(timespec="seconds")
@@ -803,7 +810,7 @@ def refresh(catalog, previous, now, force=False):
         return
 
     def check_store(urls):
-        return {key: check_offer(*key) for key in urls}
+        return {key: check_offer(*key, shared=len(labels_by_url[key[0]]) > 1) for key in urls}
 
     timestamp = now.isoformat(timespec="seconds")
     prices = stocks = total = 0

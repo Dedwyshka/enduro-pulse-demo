@@ -7,9 +7,10 @@ async function fetchFeedStatus(rawUrl, now, request) {
   const payload = await request(url, { signal: AbortSignal.timeout(8_000) })
     .then((response) => response.ok ? response.json() : null)
     .catch(() => null);
-  const checkedAt = Date.parse(payload?.checkedAt);
+  const last = payload&&Object.hasOwn(payload,"lastSuccessAt")?payload.lastSuccessAt:payload?.checkedAt;
+  const checkedAt = Date.parse(last);
   const fresh = Array.isArray(payload?.items) && checkedAt <= now && now - checkedAt < MAX_FEED_AGE_MS;
-  return { fresh, checkedAt: payload?.checkedAt ?? null };
+  return { fresh, checkedAt: last ?? null };
 }
 
 export async function checkNewsAndDispatch(env, now = Date.now(), request = fetch) {
@@ -37,6 +38,9 @@ export async function checkNewsAndDispatch(env, now = Date.now(), request = fetc
   const response = await request(`${workflow}/runs?branch=main&per_page=10`, { headers, signal: AbortSignal.timeout(8_000) });
   if (!response.ok) throw new Error(`GitHub workflow runs: HTTP ${response.status}`);
   const { workflow_runs: runs } = await response.json();
+  if(runs.length>=3&&!runs.some(run=>run.event==="schedule"&&run.conclusion==="success")){
+    console.warn("Нет успешных плановых запусков среди последних "+runs.length+" публикаций");
+  }
   if (runs.some((run) => run.status !== "completed")) return { action: "active-run", staleFeeds };
   if (runs.some((run) => now - Date.parse(run.updated_at) < DISPATCH_COOLDOWN_MS)) return { action: "recent-run", staleFeeds };
 

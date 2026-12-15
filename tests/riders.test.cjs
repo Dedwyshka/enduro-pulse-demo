@@ -4,10 +4,10 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 const path = require("node:path");
 
-function club(garage) {
+function club(garage,session) {
   const scope=vm.createContext({window:{},document:{addEventListener(){}}});
   for(const name of ["bike-parts.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
-  return scope.window.createRiderClub({state:{garage},esc:String,DATA:{forumPosts:[],news:[]}});
+  return scope.window.createRiderClub({state:{garage,session,favorites:{events:[]},wishlist:[],seen:{}},saveUserData(){},renderNotifications(){},esc:String,DATA:{forumPosts:[],news:[],events:[]}});
 }
 test("Артикул, модель и годы сверяются одновременно",()=>{
   const filter={name:"Фильтр HF655",brand:"HIFLO"};
@@ -29,13 +29,13 @@ test("Точка от организатора приоритетнее орие
 });
 
 test("В шапке профиля только достижения без рейтинга и баллов",()=>{
-  const api=club([]);
   const nick="Райдер";
+  const api=club([],{nick});
   api.apply({entries:[
     {kind:"post",author:nick,id:"first"},
     {kind:"post",author:"Второй",id:"other"},
     {kind:"reply",author:nick,target:"other",id:"reply"}
-  ],joins:[{event:"e2",author:nick}],reputation:[{recipient:nick,total:1}]});
+  ],joins:[{event:"e2",count:3,mine:true}],reputation:[{recipient:nick,total:1}]});
   const badges=api.achievements({nick},true);
   assert.match(badges,/awards-compact/);
   assert.match(api.achievements({nick},false),/awards-compact/);
@@ -44,6 +44,10 @@ test("В шапке профиля только достижения без ре
   assert.doesNotMatch(badges,/место|балл|рейтинг|award-score/i);
   assert.match(badges,/Автор/);
   assert.match(badges,/На старте/);
+  assert.match(api.joinButton({id:"e2"}),/Снять отметку · 3/);
+  assert.doesNotMatch(api.achievements({nick:"Другой"},false),/На старте/);
+  api.resetSession();
+  assert.match(api.joinButton({id:"e2"}),/Участвую · 3/);
   assert.match(badges,/Признание/);
   assert.doesNotMatch(badges,/Наставник/);
   assert.match(api.achievements({nick,awardStyle:"progress"},true),/1 \/ 3/);
@@ -56,4 +60,29 @@ test("Карта заездов без определения расстояни
   const html=api.mapPanel([{city:"Уфа",title:"Заезд"}]);
   assert.match(html,/1 из 1/);
   assert.doesNotMatch(html,/clubRadius|data-locate|От Москвы|Расстояние/);
+});
+test("Появление и скидка срабатывают только при переходе",()=>{
+ const scope=vm.createContext({window:{},document:{addEventListener(){}}});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+ const offer={inStock:true,price:100,oldPrice:150};
+ const state={session:{nick:"Demo"},wishlist:["discount","instock","below"].map(mode=>({mode,id:mode,productId:"p",variantLabel:"42",targetPrice:90})),notifications:[],channelsConfig:{site:true},seen:{}};
+ const api=scope.window.createRiderClub({state,DATA:{events:[],products:[{id:"p",variants:[{label:"42",offers:[offer]}]}]},saveUserData(){},renderNotifications(){}});
+ api.evaluate();offer.price=110;api.evaluate();assert.equal(state.notifications.length,0);
+ offer.price=85;api.evaluate();assert.equal(state.notifications.length,2);
+ offer.inStock=false;api.evaluate();offer.inStock=true;offer.price=105;api.evaluate();assert.equal(state.notifications.length,3);
+ assert.match(state.notifications[0].id,/instock/);
+});
+test("Повторная отрисовка не перебирает 2000 постов",()=>{
+ const scope=vm.createContext({window:{},document:{addEventListener(){}}});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+ const DATA={forumPosts:[]};
+ const api=scope.window.createRiderClub({state:{},DATA});
+ api.apply({entries:Array.from({length:2000},(_,i)=>({id:"id"+i,created:2000-i,kind:"post",author:"Demo"}))});
+ assert.equal(DATA.forumPosts.length,2000);
+ let count=0;
+ for(const p of DATA.forumPosts){
+   const id=p.id;Object.defineProperty(p,"id",{get(){count++;return id}});
+ }
+ api.merge();
+ assert.equal(count,0);
 });

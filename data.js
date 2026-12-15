@@ -1173,7 +1173,7 @@ window.ENDURO_DATA = {
       "rating": 4.9,
       "reviewsCount": 24,
       "freshUpdate": {
-        "date": "2 дня назад",
+        "updatedAt": null,
         "text": "Обновили зимнюю шипованную резину Mitas и завезли комплекты утеплённых перчаток"
       },
       "bikes": [
@@ -1262,7 +1262,7 @@ window.ENDURO_DATA = {
       "rating": 4.8,
       "reviewsCount": 31,
       "freshUpdate": {
-        "date": "3 дня назад",
+        "updatedAt": null,
         "text": "Завезли свежую партию полноразмерных эндуро 250–300сс и новые шлемы"
       },
       "bikes": [
@@ -1346,7 +1346,7 @@ window.ENDURO_DATA = {
       "rating": 4.7,
       "reviewsCount": 29,
       "freshUpdate": {
-        "date": "Неделю назад",
+        "updatedAt": null,
         "text": "Подготовили песчаные подъёмы и свежие маршруты по оврагам Лыткаринского леса"
       },
       "bikes": [
@@ -1431,7 +1431,7 @@ window.ENDURO_DATA = {
       "rating": 4.8,
       "reviewsCount": 22,
       "freshUpdate": {
-        "date": "4 дня назад",
+        "updatedAt": null,
         "text": "Обновили мотоботы 41–45 размеров и поставили свежую мягкую резину на эндуро-парк"
       },
       "bikes": [
@@ -1513,7 +1513,7 @@ window.ENDURO_DATA = {
       "rating": 4.7,
       "reviewsCount": 16,
       "freshUpdate": {
-        "date": "5 дней назад",
+        "updatedAt": null,
         "text": "Открыта запись на субботние и воскресные группы для новичков и среднего уровня"
       },
       "bikes": [
@@ -1595,7 +1595,7 @@ window.ENDURO_DATA = {
       "rating": 4.6,
       "reviewsCount": 18,
       "freshUpdate": {
-        "date": "6 дней назад",
+        "updatedAt": null,
         "text": "Добавили новые лесные петли в направлении Звенигорода и обновили защиту тела"
       },
       "bikes": [
@@ -1679,7 +1679,7 @@ window.ENDURO_DATA = {
       "rating": 4.8,
       "reviewsCount": 26,
       "freshUpdate": {
-        "date": "3 дня назад",
+        "updatedAt": null,
         "text": "Подготовлены зимние маршруты и проведено полное ТО передней вилки на парке 300cc"
       },
       "bikes": [
@@ -1763,7 +1763,7 @@ window.ENDURO_DATA = {
       "rating": 4.7,
       "reviewsCount": 14,
       "freshUpdate": {
-        "date": "5 дней назад",
+        "updatedAt": null,
         "text": "Завезли новые комплекты наколенников и обновили цепи DID на основном парке"
       },
       "bikes": [
@@ -1825,6 +1825,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "r9",
+      "classPrices": {"soft_enduro": 9000, "hard_enduro": 12500},
       "name": "MotoAcademy — Брёхово",
       "district": "Северо-Запад / Пятницкое и Ленинградское ш.",
       "address": "г.о. Солнечногорск, д. Брёхово (Пятницкое ш.)",
@@ -1847,7 +1848,7 @@ window.ENDURO_DATA = {
       "rating": 4.9,
       "reviewsCount": 21,
       "freshUpdate": {
-        "date": "Вчера",
+        "updatedAt": null,
         "text": "Открыты зимние тренировки по технике баланса на стадионе и лесные хард-выезды"
       },
       "bikes": [
@@ -1929,7 +1930,7 @@ window.ENDURO_DATA = {
       "rating": 4.7,
       "reviewsCount": 15,
       "freshUpdate": {
-        "date": "4 дня назад",
+        "updatedAt": null,
         "text": "Обновили маршруты «Фрирайд» по сосновым просекам Богородского округа"
       },
       "bikes": [
@@ -2014,7 +2015,7 @@ window.ENDURO_DATA = {
       "rating": 4.9,
       "reviewsCount": 31,
       "freshUpdate": {
-        "date": "Вчера",
+        "updatedAt": null,
         "text": "Открыта запись на выходные заезды в Поярково, доступны форматы для новичков и тренировок"
       },
       "bikes": [
@@ -2107,7 +2108,7 @@ window.ENDURO_DATA = {
       "rating": 4.8,
       "reviewsCount": 19,
       "freshUpdate": {
-        "date": "3 дня назад",
+        "updatedAt": null,
         "text": "Обновлены маршруты вдоль долины Москва-реки, в прокате питбайки с автоматом для первого раза"
       },
       "bikes": [
@@ -2196,7 +2197,7 @@ window.ENDURO_DATA = {
       "rating": 4.9,
       "reviewsCount": 42,
       "freshUpdate": {
-        "date": "2 дня назад",
+        "updatedAt": null,
         "text": "В парке доступны GR8 300 Lite и турэндуро Voge 300 Rally для смешанных лесных выездов"
       },
       "bikes": [
@@ -2260,6 +2261,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "r14",
+      "classPrices": {"pitbike": 4000, "soft_enduro": 6000},
       "name": "МотоБайкЛэнд — Серпухов",
       "district": "Юг / Симферопольское ш. (М-2)",
       "address": "г.о. Серпухов, пос. Мирный, ул. Механизаторов",
@@ -2283,7 +2285,7 @@ window.ENDURO_DATA = {
       "rating": 4.8,
       "reviewsCount": 27,
       "freshUpdate": {
-        "date": "4 дня назад",
+        "updatedAt": null,
         "text": "Открыты 2- и 3-часовые лесные маршруты вдоль Оки и Приокско-террасного направления"
       },
       "bikes": [
@@ -2347,6 +2349,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "r15",
+      "classPrices": {"adv_tour":11000},
       "name": "Project 18 — Турэндуро (Москва)",
       "district": "Москва / Юго-Запад (Калужская)",
       "address": "г. Москва, ул. Профсоюзная, 84/32, стр. 14",
@@ -2370,7 +2373,7 @@ window.ENDURO_DATA = {
       "rating": 4.9,
       "reviewsCount": 36,
       "freshUpdate": {
-        "date": "Вчера",
+        "updatedAt": null,
         "text": "В парке свежие CFMOTO 450MT и подготовленные Yamaha Tenere 700 под грейдер-туры"
       },
       "bikes": [
@@ -2469,7 +2472,7 @@ window.ENDURO_DATA = {
       "rating": 4.8,
       "reviewsCount": 22,
       "freshUpdate": {
-        "date": "5 дней назад",
+        "updatedAt": null,
         "text": "Выдача BMW R1250GS Adventure и F800GS с алюминиевыми кофрами под дальняки и МО"
       },
       "bikes": [
@@ -2563,7 +2566,7 @@ window.ENDURO_DATA = {
       "rating": 4.9,
       "reviewsCount": 28,
       "freshUpdate": {
-        "date": "2 дня назад",
+        "updatedAt": null,
         "text": "В парке свежие Kayo K1/K5/K6 300 и электроэндуро; на базе тёплая раздевалка, душ и парковка"
       },
       "bikes": [
@@ -2632,6 +2635,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "r18",
+      "classPrices": {"hard_enduro": 6000},
       "mapNum": 18,
       "name": "Эндуро Федерация — Дзержинский",
       "district": "Юго-Восток / Новорязанское ш.",
@@ -2662,7 +2666,7 @@ window.ENDURO_DATA = {
       "rating": 4.9,
       "reviewsCount": 47,
       "freshUpdate": {
-        "date": "Вчера",
+        "updatedAt": null,
         "text": "Более 40 байков GR7/GR8, BSE и Kayo в строю, зимой вся техника на шипах Mitas"
       },
       "bikes": [
@@ -2761,7 +2765,7 @@ window.ENDURO_DATA = {
       "rating": 4.9,
       "reviewsCount": 33,
       "freshUpdate": {
-        "date": "3 дня назад",
+        "updatedAt": null,
         "text": "Свежий парк эндуро 2025 года, абонементы от 20 000 ₽ и аренда техники под гонки «под ключ»"
       },
       "bikes": [
@@ -2846,7 +2850,7 @@ window.ENDURO_DATA = {
       "rating": 4.9,
       "reviewsCount": 54,
       "freshUpdate": {
-        "date": "Вчера",
+        "updatedAt": null,
         "text": "Открыта запись на обучение с нуля и маршруты «Практичный Лис» / «Суровый Лис» в парке «Русь»"
       },
       "bikes": [
@@ -2925,6 +2929,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "r21",
+      "classPrices": {"pitbike":3500,"soft_enduro":3500,"hard_enduro":3500},
       "mapNum": 21,
       "name": "ЭндуроЛидер — Балашиха (Салтыковка)",
       "district": "Восток / Носовихинское ш.",
@@ -2955,7 +2960,7 @@ window.ENDURO_DATA = {
       "rating": 5.0,
       "reviewsCount": 41,
       "freshUpdate": {
-        "date": "Сегодня",
+        "updatedAt": null,
         "text": "В парке новые эндуро 2025–2026 года (JHL LX3 PR300 / Z1), работаем ежедневно 09:00–23:00"
       },
       "bikes": [
@@ -3029,6 +3034,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "r22",
+      "classPrices": {"pitbike":4000,"soft_enduro":4000,"hard_enduro":4000},
       "mapNum": 22,
       "name": "Prokatpit — Дзержинский (Карьер)",
       "district": "Юго-Восток / Новорязанское ш.",
@@ -3059,7 +3065,7 @@ window.ENDURO_DATA = {
       "rating": 4.8,
       "reviewsCount": 25,
       "freshUpdate": {
-        "date": "3 дня назад",
+        "updatedAt": null,
         "text": "Открыты песчаные маршруты по Дзержинскому карьеру, есть автоматы и полуавтоматы для новичков"
       },
       "bikes": [
@@ -3114,6 +3120,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "r23",
+      "classPrices": {"soft_enduro":8000,"hard_enduro":8000},
       "mapNum": 23,
       "name": "Ерино Родео — Новая Москва",
       "district": "Юг / Симферопольское ш.",
@@ -3144,7 +3151,7 @@ window.ENDURO_DATA = {
       "rating": 4.9,
       "reviewsCount": 38,
       "freshUpdate": {
-        "date": "2 дня назад",
+        "updatedAt": null,
         "text": "В прокате австрийские KTM / Husqvarna / GasGas, тёплые раздевалки, душ и зона отдыха"
       },
       "bikes": [
@@ -3234,7 +3241,7 @@ window.ENDURO_DATA = {
       "rating": 4.8,
       "reviewsCount": 21,
       "freshUpdate": {
-        "date": "4 дня назад",
+        "updatedAt": null,
         "text": "Открыта запись на лесные маршруты Богородского округа: форматы «Лайт», «Хард» и индивидуальные заезды"
       },
       "bikes": [
@@ -3324,7 +3331,7 @@ window.ENDURO_DATA = {
       "rating": 4.9,
       "reviewsCount": 19,
       "freshUpdate": {
-        "date": "5 дней назад",
+        "updatedAt": null,
         "text": "Открыта запись на индивидуальные тренировки на эндуро-стадионе и 5-часовые выезды по карьерам"
       },
       "bikes": [
@@ -3411,7 +3418,7 @@ window.ENDURO_DATA = {
       "rating": 4.8,
       "reviewsCount": 63,
       "freshUpdate": {
-        "date": "Сегодня",
+        "updatedAt": null,
         "text": "Еженедельные сборы на прохваты по Подмосковью, обмен треками и подборка активных прокатов"
       },
       "bikes": [
@@ -3466,6 +3473,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "r27",
+      "classPrices": {"pitbike": 4500, "soft_enduro": 6000, "hard_enduro": 6000},
       "mapNum": 27,
       "name": "Ride Tour Enduro / СТК «СТАРТ» — Тучково",
       "district": "Запад / Минское ш.",
@@ -3496,7 +3504,7 @@ window.ENDURO_DATA = {
       "rating": 4.9,
       "reviewsCount": 29,
       "freshUpdate": {
-        "date": "2 дня назад",
+        "updatedAt": null,
         "text": "Открыты заезды на трассе СТК «СТАРТ» в Тучково: лесные участки, песок, брёвна и парк KEWS PR300"
       },
       "bikes": [

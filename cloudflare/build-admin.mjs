@@ -1,0 +1,11 @@
+import {readFileSync,writeFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+const paths=["index.html","styles.css","app.js","data.js","assets/riders.js","assets/bike-parts.js","assets/shop-catalog.js","assets/vendor/leaflet.js","assets/vendor/leaflet.css"];
+const files=Object.fromEntries(paths.map(path=>["/"+path,readFileSync(new URL("../"+path,import.meta.url),"utf8")]));
+for(const [,path] of files["/index.html"].matchAll(/(?:src|href)="\.\/([^"?]+\.(?:css|js))/g)){
+  if(!files["/"+path])throw Error("В сборке нет "+path);
+}
+const content=JSON.stringify(files);
+const version=createHash("sha256").update(content).digest("hex").slice(0,16);
+writeFileSync(new URL("./admin-ui.generated.mjs",import.meta.url),"export const version="+JSON.stringify(version)+";\nexport default "+content+";\n");
+console.log("Сборка интерфейса владельца",version);

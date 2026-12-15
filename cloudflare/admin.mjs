@@ -4,7 +4,7 @@ const siteOrigin = new URL(site).origin;
 const cookieName = "__Host-enduro-admin";
 const browserCookieName = "__Host-enduro-site-admin";
 const sessionSeconds = 90 * 24 * 60 * 60;
-const sessionRenewalMs = 14 * 24 * 60 * 60 * 1000;
+const adminSeconds = 12 * 60 * 60;
 const siteSessionSeconds = 60 * 60;
 const encoder = new TextEncoder();
 const cookieAttributes = "Path=/; HttpOnly; Secure; SameSite=Lax";
@@ -24,7 +24,7 @@ function headers(extra = {}) {
   };
 }
 
-function loginPage(error = false, status = 200) {
+function loginPage(error = false, status = 200, otp = false) {
   return new Response(`<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Вход администратора · Enduro Pulse</title>
@@ -36,10 +36,11 @@ button{background:#ff655a;color:#191311;font-weight:700;cursor:pointer;border-co
 :focus-visible{outline:2px solid #ff948c;outline-offset:3px}[role=alert]{color:#ff948c}
 </style></head>
 <body><main><span>Enduro Pulse</span><h1>Вход администратора</h1>
-${error ? '<p role="alert">Неверный логин или пароль.</p>' : ''}
+${error ? '<p role="alert">Проверь данные для входа.</p>' : ''}
 <form action="/login" method="post">
 <label>Почта или логин<input name="username" autocomplete="username" required maxlength="128"></label>
 <label>Пароль<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
+${otp?'<label>Код из приложения<input name="otp" autocomplete="one-time-code" inputmode="numeric" required maxlength="6"></label>':""}
 <button type="submit">Войти</button>
 </form></main></body></html>`, {
     status,
@@ -63,8 +64,8 @@ async function createSession(secret, lifetime = sessionSeconds, prefix = "") {
 }
 
 async function createAdminCookie(secret) {
-  const { token } = await createSession(secret);
-  return `${cookieName}=${token}; Max-Age=${sessionSeconds}; ${cookieAttributes}`;
+  const { token } = await createSession(secret, adminSeconds);
+  return `${cookieName}=${token}; Max-Age=${adminSeconds}; ${cookieAttributes}`;
 }
 
 async function getSessionExpiry(token, secret, prefix = "") {
@@ -76,8 +77,18 @@ async function getSessionExpiry(token, secret, prefix = "") {
   return valid ? Number(match[1]) * 1000 : 0;
 }
 
+const saltedPassword = /^pbkdf2-sha256:([a-f0-9]{32}):([a-f0-9]{64})$/;
+
 async function passwordMatches(password, expected) {
-  const actual = hex(await crypto.subtle.digest("SHA-256", encoder.encode(password)));
+  const match=saltedPassword.exec(expected);
+  let actual;
+  if(match){
+    const key=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);
+    actual=hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:encoder.encode(match[1]),iterations:100000,hash:"SHA-256"},key,256));
+    expected=match[2];
+  }else{
+    actual=hex(await crypto.subtle.digest("SHA-256",encoder.encode(password)));
+  }
   let different = 0;
   for (let index = 0; index < actual.length; index += 1) {
     different |= actual.charCodeAt(index) ^ expected.charCodeAt(index);
@@ -108,14 +119,44 @@ async function readRequestText(request, maxBytes) {
   return body + decoder.decode();
 }
 
-async function checkCredentials(request, account, passwordDigest) {
+async function adminControl(env,adminControl,options={}){
+  const res=await env.RIDERS.getByName("community").fetch("https://riders/",{
+    method:"POST",body:JSON.stringify({adminControl,...options})
+  });
+  if(!res.ok)throw new Error("Проверка сессии недоступна");
+  return res.json();
+}
+
+// TOTP, RFC 6238. Use a 160-bit Base32 secret. Claim the step atomically across both forms.
+async function verifyOwnerCode(env,code){
+  const secret=env.ADMIN_TOTP_BASE32;
+  if(!env.RIDERS||!/^[A-Z2-7]{32}$/.test(secret)||!/^\d{6}$/.test(code))return false;
+  const bits=[...secret].map(ch=>"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(ch).toString(2).padStart(5,"0")).join("");
+  const raw=Uint8Array.from(bits.match(/.{8}/g),b=>parseInt(b,2));
+  const key=await crypto.subtle.importKey("raw",raw,{name:"HMAC",hash:"SHA-1"},false,["sign"]);
+  const now=Math.floor(Date.now()/30000);
+  for(const step of [now,now-1,now+1]){
+    const counter=new DataView(new ArrayBuffer(8));
+    counter.setBigUint64(0,BigInt(step));
+    const hash=new DataView(await crypto.subtle.sign("HMAC",key,counter));
+    const value=(hash.getUint32(hash.getUint8(19)&15)&0x7fffffff)%1000000;
+    if(value===Number(code))return (await adminControl(env,"otp",{data:{step}})).allowed;
+  }
+  return false;
+}
+
+async function checkCredentials(request, account, passwordDigest, env) {
+  const ip=request.headers.get("cf-connecting-ip")||"local";
+  if(env.RIDERS&&!(await adminControl(env,"attempt",{ip})).allowed)return 429;
   if (!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) return 415;
   const body = await readRequestText(request, 4096);
   if (body === null) return 413;
   const form = new URLSearchParams(body);
   const identifier = (form.get("username") || "").trim().toLowerCase();
   const validPassword = await passwordMatches(form.get("password") || "", passwordDigest);
-  return validPassword && (identifier === account.email || identifier === account.nick.toLowerCase()) ? 200 : 401;
+  if(!validPassword||(identifier!==account.email&&identifier!==account.nick.toLowerCase()))return 401;
+  if(env.ADMIN_TOTP_BASE32!=null&&!await verifyOwnerCode(env,form.get("otp")||""))return 401;
+  return 200;
 }
 
 function siteApiHeaders() {
@@ -192,14 +233,14 @@ async function handleBrowserSession(request, url, env, account, secret) {
   return Response.json({ ...await createSession(secret, siteSessionSeconds, "news."), account }, { headers: responseHeaders });
 }
 
-async function handleSiteSession(request, account, passwordDigest, secret) {
+async function handleSiteSession(request, account, passwordDigest, secret, env) {
   if (request.headers.get("origin") !== siteOrigin) return new Response(null, { status: 403, headers: headers() });
   const corsHeaders = siteApiHeaders();
   const remember = new URL(request.url).searchParams.get("remember") === "1";
   if (remember) corsHeaders["Access-Control-Allow-Credentials"] = "true";
   if (request.method === "OPTIONS") return siteApiPreflight(corsHeaders);
   if (request.method === "POST") {
-    const status = await checkCredentials(request, account, passwordDigest);
+    const status = await checkCredentials(request, account, passwordDigest, env);
     if (status !== 200) return new Response(null, { status, headers: corsHeaders });
     if (remember) {
       const { token } = await createSession(secret, sessionSeconds, "browser.");
@@ -312,23 +353,24 @@ export class CoverHistory {
 async function reportsPage(request, url, env, secret) {
   const h=headers({"Content-Type":"text/html; charset=utf-8","Referrer-Policy":"no-referrer",
     "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"});
-  if (!await getSessionExpiry(cookieToken(request),secret)) return loginPage();
+  if (!await getSessionExpiry(cookieToken(request),secret)) return loginPage(false,200,env.ADMIN_TOTP_BASE32!=null);
   const post=request.method==="POST";
   if(post && request.headers.get("origin")!==url.origin)return new Response(null,{status:403,headers:h});
   if(!post && request.method!=="GET")return new Response(null,{status:405,headers:h});
   const target=post?new URLSearchParams(await readRequestText(request,512)||"").get("id"):null;
   if(post&&!target)return new Response(null,{status:400,headers:h});
   const response=await env.RIDERS.getByName("community").fetch("https://riders/",{
-    method:"POST",body:JSON.stringify({moderator:true,action:post?"resolve":"reports",data:{target}})
+    method:"POST",body:JSON.stringify({moderator:true,action:post?"resolve":"reports",data:{target,cursor:url.searchParams.get("cursor")}})
   });
   if(!response.ok)return new Response("Не удалось обновить жалобы.",{status:response.status,headers:h});
   if(post)return new Response(null,{status:303,headers:{...h,Location:"/reports"}});
-  const {reports}=await response.json();
+  const {reports,nextCursor}=await response.json();
   const escape=value=>String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
   const cards=reports.map(row=>{
     const time=new Date(row.created).toLocaleString("ru-RU",{timeZone:"Europe/Moscow"});
     return `<article><small>${escape(time)} МСК · Отправитель ${escape(row.author)}</small>
       <h2>${escape(row.target)}</h2><p>${escape(JSON.parse(row.body).text)}</p>
+      ${row.context?`<blockquote>Отзыв · ${escape(row.context.author)} · ${escape(row.context.rating)}/5<br>${escape(row.context.text||"Без текста")}</blockquote>`:/^(review|rental):/.test(row.target)?"<p>Исходный отзыв не подтверждён. Нужна ручная сверка.</p>":""}
       <form method="post" action="/reports"><input type="hidden" name="id" value="${escape(row.id)}"><button>Закрыть жалобу</button></form></article>`;
   }).join("");
   return new Response(`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -336,16 +378,30 @@ async function reportsPage(request, url, env, secret) {
     <style>body{margin:40px auto;padding:0 20px;max-width:760px;background:#0d0e10;color:#fafafa;font:16px/1.5 system-ui;overflow-wrap:anywhere}
     a,small{color:#bdc1c6}article{padding:22px;border:1px solid #34383c;background:#17191c;border-radius:12px;margin:12px 0}
     p{white-space:pre-wrap}h2{font-size:18px}button{background:#ff493e;color:#160908;border:0;border-radius:8px;font-weight:bold;padding:12px;cursor:pointer}</style>
-    <a href="/#/news">← В админку</a><h1>Жалобы · ${reports.length}</h1>${cards||"<p>Открытых жалоб нет.</p>"}</html>`,{headers:h});
+    <a href="/#/news">← В админку</a><h1>Жалобы · ${reports.length}</h1>${cards||"<p>Открытых жалоб нет.</p>"}${nextCursor?`<a href="/reports?cursor=${encodeURIComponent(nextCursor)}">Ещё жалобы</a>`:""}</html>`,{headers:h});
 }
 
 export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
-  const { ADMIN_USERNAME: username, ADMIN_EMAIL: email, ADMIN_PASSWORD_SHA256: passwordDigest, ADMIN_SESSION_SECRET: secret } = env;
-  if (!username || !email || !/^[a-f0-9]{64}$/.test(passwordDigest || "") || !secret) {
-    return new Response("Вход администратора пока не настроен.", { status: 503, headers: headers() });
-  }
-  const account = { nick: username, email: email.trim().toLowerCase() };
+  const { ADMIN_USERNAME: username, ADMIN_EMAIL: email, ADMIN_SESSION_SECRET: secret } = env;
+  const passwordDigest=env.ADMIN_PASSWORD_PBKDF2 ?? env.ADMIN_PASSWORD_SHA256;
   const url = new URL(request.url);
+  const adminReady=Boolean(username&&email&&secret&&(env.ADMIN_PASSWORD_PBKDF2!=null?saltedPassword:/^[a-f0-9]{64}$/).test(passwordDigest||""));
+  if(!adminReady&&!url.pathname.startsWith("/api/riders/")){
+    return new Response("Вход администратора пока не настроен.",{status:503,headers:headers()});
+  }
+  const account=adminReady?{nick:username,email:email.trim().toLowerCase()}:null;
+  const token=cookieToken(request);
+  if(adminReady&&token&&env.RIDERS){
+    const expires=await getSessionExpiry(token,secret);
+    if(expires){
+      const logout=request.method==="POST"&&url.pathname==="/logout"&&request.headers.get("origin")===url.origin;
+      const {revoked}=await adminControl(env,logout?"revoke":"check",{token,data:{expires}});
+      if(!logout&&(revoked||expires>Date.now()+adminSeconds*1000)){
+        request=new Request(request,{headers:new Headers(request.headers)});
+        request.headers.delete("cookie");
+      }
+    }
+  }
   if (url.pathname==="/reports") return reportsPage(request,url,env,secret);
   if (url.pathname.startsWith("/api/riders/")) {
     const origin = request.headers.get("origin");
@@ -356,8 +412,11 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
     let data;
     try { data=JSON.parse(await readRequestText(request,20000)); } catch {}
     if (!data || typeof data !== "object") return new Response(null,{status:400,headers:h});
-    const admin=Boolean(origin === siteOrigin ? await getSessionExpiry(bearerToken(request),secret,"news.") : await getSessionExpiry(cookieToken(request),secret));
+    const admin=adminReady&&Boolean(origin === siteOrigin ? await getSessionExpiry(bearerToken(request),secret,"news.") : await getSessionExpiry(cookieToken(request),secret));
     const action=url.pathname.split("/").pop();
+    if(!env.RIDERS||(["register","recover","login","renewRecovery"].includes(action)&&(!username||!(env.RIDER_PEPPER||secret)))){
+      return Response.json({error:"Клуб временно недоступен. Попробуй позже."},{status:503,headers:h});
+    }
     const token=cookieToken(request,"__Host-rider");
     const result=await env.RIDERS.getByName("community").fetch("https://riders/",{method:"POST",body:JSON.stringify({
       action,data,token,admin,ip:request.headers.get("cf-connecting-ip") || "local"
@@ -370,7 +429,7 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   if (["/api/admin/browser-session", "/api/admin/browser-session/logout"].includes(url.pathname)) {
     return handleBrowserSession(request, url, env, account, secret);
   }
-  if (url.pathname === "/api/admin/session") return handleSiteSession(request, account, passwordDigest, secret);
+  if (url.pathname === "/api/admin/session") return handleSiteSession(request, account, passwordDigest, secret, env);
   if (url.pathname === "/api/admin/cover-history") return serveCoverHistory(request, url, env, secret);
   const isPage = url.pathname === "/" || url.pathname === "/index.html";
   if (request.method === "POST") {
@@ -379,8 +438,9 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
       return redirect("/", `${cookieName}=; Max-Age=0; ${cookieAttributes}`);
     }
     if (url.pathname === "/login") {
-      const status = await checkCredentials(request, account, passwordDigest);
-      if (status === 401) return loginPage(true, status);
+      const status = await checkCredentials(request, account, passwordDigest, env);
+      if(status===429)return new Response("Слишком много попыток. Повтори через 10 минут.",{status,headers:headers()});
+      if (status === 401) return loginPage(true, status,env.ADMIN_TOTP_BASE32!=null);
       if (status !== 200) return new Response(null, { status, headers: headers() });
       return redirect("/#/news", await createAdminCookie(secret));
     }
@@ -388,16 +448,15 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   if (request.method !== "GET") return new Response(null, { status: 405, headers: headers() });
   const expiresAt = await getSessionExpiry(cookieToken(request), secret);
   if (!expiresAt) {
-    return isPage ? loginPage() : new Response(null, { status: 401, headers: headers() });
+    return isPage ? loginPage(false,200,env.ADMIN_TOTP_BASE32!=null) : new Response(null, { status: 401, headers: headers() });
   }
   if (isPage) {
     const upstream = await upstreamFetch(site + "/");
     if (!upstream.ok) return new Response("Сайт временно недоступен.", { status: 502, headers: headers() });
     const html = await upstream.text();
     const responseHeaders = headers({ "Content-Type": "text/html; charset=utf-8" });
-    if (expiresAt - Date.now() <= sessionRenewalMs) {
-      responseHeaders["Set-Cookie"] = await createAdminCookie(secret);
-    }
+    if(upstream.headers.has("X-Enduro-Version"))responseHeaders["X-Enduro-Version"]=upstream.headers.get("X-Enduro-Version");
+
     return new Response(html.replace("</head>", '<meta name="enduro-admin" content="1"></head>'), {
       headers: responseHeaders,
     });

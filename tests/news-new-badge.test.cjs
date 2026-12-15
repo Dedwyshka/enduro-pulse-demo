@@ -398,7 +398,7 @@ test("app.js and index.html wire up badge rendering, read triggers, live expiry,
   assert.match(app, /viewRoot\.addEventListener\("auxclick"/);
 
   // Periodic timer and visibilitychange trigger syncExpiredNewsBadges
-  assert.match(app, /setInterval\(\(\) => \{\s*syncExpiredNewsBadges\(\);\s*refreshNewsFeed\(false\);\s*\}, 45000\);/);
+  assert.match(app, /setInterval\(\(\) => \{\s*if\(document.hidden\)return;\s*syncExpiredNewsBadges\(\);\s*refreshNewsFeed\(false\);\s*\}, 45000\);/);
   assert.match(app, /document\.addEventListener\("visibilitychange",\s*\(\) => \{\s*if \(document\.visibilityState === "visible"\) \{\s*syncExpiredNewsBadges\(\);\s*\}\s*\}\);/);
 
   // index.html cache-busting query bumped

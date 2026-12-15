@@ -83,3 +83,9 @@ test("a rejected GitHub dispatch fails the cron invocation", async () => {
   const { request } = fakeNetwork({ dispatchStatus: 403 });
   await assert.rejects(checkNewsAndDispatch(env, now, request), /GitHub dispatch: HTTP 403/);
 });
+test("Свежая попытка при неудаче не маскирует старый календарь",async()=>{
+ const network=fakeNetwork({checkedAt:"2026-12-05T15:59:00Z"});
+ const request=(url,options)=>String(url).includes("live-races.json")?Response.json({checkedAt:"2026-12-05T15:59:00Z",lastSuccessAt:null,items:[]}):network.request(url,options);
+ const result=await checkNewsAndDispatch(env,now,async(...args)=>request(...args));
+ assert.deepEqual(result.staleFeeds,["live-races"]);
+});

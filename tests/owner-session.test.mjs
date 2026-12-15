@@ -49,7 +49,7 @@ for (const remember of [true, false]) test("Перезапуск Opera, запо
       section("function canViewNewsCoverLog()", "function createNewsCoverHistory()"),
       section("function createNewsCoverHistory()", "\n  }") + "\n  }",
       section("function completeLogin(", "function readImageFile("),
-      "state.session = loadSession();",
+      "state.session = null;",
     ].join("\n"), ctx);
     return ctx;
   }

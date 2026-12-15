@@ -1,5 +1,5 @@
 name = "enduro-pulse-admin"
-main = "admin.mjs"
+main = "admin-entry.mjs"
 compatibility_date = "2026-12-11"
 workers_dev = true
 preview_urls = false
@@ -22,3 +22,6 @@ class_name = "Riders"
 [[migrations]]
 tag = "riders-v1"
 new_sqlite_classes = ["Riders"]
+
+[build]
+command = "node build-admin.mjs"

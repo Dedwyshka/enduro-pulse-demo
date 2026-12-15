@@ -6,26 +6,51 @@
     throw new Error("ENDURO_DATA is not loaded");
   }
 
-  const verifiedCatalog = window.ENDURO_SHOP_CATALOG;
-  if (verifiedCatalog) {
-    const activeIds = new Set(verifiedCatalog.products.map((product) => product.id));
-    const archived = DATA.products.filter((product) => !activeIds.has(product.id)).map((product) => ({
-      ...product,
-      archived: true,
-      variants: product.variants.map((variant) => ({ ...variant, offers: [] }))
+  let verifiedCatalog=null,shopMonitor=null,shopCatalogProducts=[];
+  let catalogLoading=null,catalogFailed=false;
+  const SHOP_PAGE_SIZE=24;
+  function installCatalog(catalog){
+    if(!Array.isArray(catalog?.products)||!catalog.products.length)throw Error("Пустой каталог");
+    const ids=new Set(catalog.products.map(p=>p.id));
+    const archived=DATA.products.filter(p=>!ids.has(p.id)).map(p=>({
+      ...p,archived:true,variants:p.variants.map(v=>({...v,offers:[]}))
     }));
-    DATA.products = verifiedCatalog.products.concat(archived);
+    const brands=new Map();
+    for(const p of catalog.products){
+      if(!p.brand)continue;
+      const key=p.brand.trim().toLowerCase();
+      if(!brands.has(key))brands.set(key,p.brand.trim());
+      p.brand=brands.get(key);
+    }
+    shopCatalogProducts=catalog.products;
+    DATA.products=shopCatalogProducts.concat(archived);
+    verifiedCatalog=catalog;
+    shopMonitor=catalog.monitor;
   }
-  const shopCatalogProducts = DATA.products.filter((product) => !product.archived);
-  const brands = new Map();
-  for (const product of shopCatalogProducts) {
-    if (!product.brand) continue;
-    const key = product.brand.trim().toLowerCase();
-    if (!brands.has(key)) brands.set(key, product.brand.trim());
-    product.brand = brands.get(key);
+  if(window.ENDURO_SHOP_CATALOG?.products?.length)installCatalog(window.ENDURO_SHOP_CATALOG);
+  function loadAsset(src){
+    return new Promise((resolve,reject)=>{
+      const tag=document.createElement("script");
+      tag.src=src;tag.onload=resolve;tag.onerror=reject;
+      document.head.appendChild(tag);
+    });
   }
-  const SHOP_PAGE_SIZE = 24;
-  const shopMonitor = verifiedCatalog?.monitor;
+  function ensureCatalog(){
+    if(verifiedCatalog||catalogLoading||catalogFailed)return;
+    const parts=loadAsset("./assets/bike-parts.js?v=20261212-feed-map").catch(()=>null);
+    catalogLoading=Promise.all([parts,loadAsset("./assets/shop-catalog.js?v=20261215-audit5")])
+      .then(()=>installCatalog(window.ENDURO_SHOP_CATALOG))
+      .catch(()=>{catalogFailed=true;})
+      .then(()=>{
+        catalogLoading=null;
+        if(!catalogFailed){club.merge();club.evaluate();}
+        if(state.activeTab==="shops"&&!catalogFailed&&location.hash.startsWith("#/shops/item/"))syncFromHash();
+        else if(["home","shops","profile","search"].includes(state.activeTab))renderActiveView();
+        if(state.lkOpen)renderLkPanel();
+        if(!globalSearchDropdown.classList.contains("hidden"))renderGlobalSearchDropdown(globalSearchInput.value);
+        if(catalogFailed&&state.activeTab!=="shops")showToast("Каталог пока недоступен. Остальные разделы работают.");
+      });
+  }
   const shopMonitorDate = new Intl.DateTimeFormat("ru-RU", {
     dateStyle: "short", timeStyle: "short", timeZone: "Europe/Moscow",
   });
@@ -123,7 +148,7 @@
     searchQuery: "",
     globalSearchDraft: "",
     theme: loadSavedTheme(),
-    session: loadSession(), // null => guest mode, or { nick }
+    session: null, // Restore the owner only after server confirmation.
     readNewsMap: {},
     rememberMe: true,
     likedNewsIds: [], likedCommentKeys: [], likedForumPostIds: [],
@@ -135,6 +160,7 @@
     pendingFocusSelector: null,
     expandedNewsId: null,
     openCommentsNewsIds: [],
+    commentDrafts:new Map(),
     newsPhotoIndex: {},
     eventPhotoIndex: {},
     justSwipedAt: 0,
@@ -223,13 +249,56 @@
   };
 
   const cleanPrefs=structuredClone(Object.fromEntries(["favorites","wishlist","notifications","channelsConfig","seen","garage","interests","likedNewsIds","likedCommentKeys","likedForumPostIds","likedForumReplyKeys","likedReviewKeys","repostedNewsIds","repostedForumIds","reportedKeys"].map(k=>[k,state[k]])));
+  function clearPrivateView(){
+    const nick=state.session?.nick;
+    if(nick)delete DATA.users[nick];
+    clearBulkUndo();
+    state.profileSelectedKeys.clear();
+    state.commentDrafts.clear();
+    state.replyingTo={newsId:null,commentId:null,author:null};
+    toggleLkPanel(false);
+    profileDropdown.replaceChildren();
+    topbarAvatar.replaceChildren();
+    topbarNick.textContent="";
+    toggleNotifDropdown(false);
+    notifList.replaceChildren();
+    closeWishlistPopover();
+    if(state.modal.type)closeModal(true);
+    document.querySelectorAll("dialog.club-dialog").forEach(d=>d.remove());
+    state.settingsDraftAvatarUrl=state.settingsDraftBannerUrl=null;
+    state.authDraftNick=state.authDraftPhone="";
+    state.authDraftAvatarUrl=null;
+    club.resetSession();
+  }
+
+  function expireRider(){
+    clearPrivateView();
+    state.session=null;
+    switchPrefs();
+    updateAuthTopbar();
+    renderActiveView();
+  }
+
+  async function logoutProfile(){
+    const session=state.session;
+    if(!session)return;
+    const pending=session.serverOwner?null:riderRequest("logout");
+    disconnectSiteAdminBrowser();
+    if(session.serverOwner)clearSiteAdminSession();
+    else expireRider();
+    saveSession();
+    try { localStorage.setItem("ep-logout",JSON.stringify({nick:session.nick,time:Date.now()})); } catch {}
+    if(pending&&!await pending)return showToast("Профиль закрыт. Сервер не подтвердил выход. Повтори выход после подключения.");
+    showToast("Вы вышли из аккаунта");
+  }
+
   function switchPrefs(){
     Object.assign(state,structuredClone(cleanPrefs));
     state.newsFilter="all";state.newsPage=1;
     state.readNewsMap=loadReadNews();
     loadUserData();
   }
-  loadAccounts();
+  cleanStoredProfiles();
   loadUserData();
   state.readNewsMap=loadReadNews();
 
@@ -319,33 +388,47 @@
   function calcPasswordStrength(pass) {
     const val = String(pass || "");
     if (!val) return { score: 0, label: "", pct: 0, color: "var(--border-strong)" };
+    if (val.length < 12 || val.length > 128) return { score: 1, label: "От 12 до 128 символов", pct: 33, color: "var(--bad)" };
     let pts = 0;
     if (val.length >= 6) pts += 1;
     if (val.length >= 9) pts += 1;
     if (/[A-ZА-Я]/.test(val) && /[a-zа-я]/.test(val)) pts += 1;
     if (/\d/.test(val)) pts += 1;
     if (/[^A-Za-zА-Яа-я0-9]/.test(val)) pts += 1;
-    if (val.length < 6 || pts <= 1) return { score: 1, label: "Слабый", pct: 33, color: "var(--bad)" };
+    if (pts <= 1) return { score: 1, label: "Слабый", pct: 33, color: "var(--bad)" };
     if (pts <= 3) return { score: 2, label: "Средний", pct: 66, color: "var(--warn)" };
     return { score: 3, label: "Надёжный", pct: 100, color: "var(--ok)" };
   }
 
   // Legacy demo accounts are never accepted as credentials.
-  function loadAccounts() {
+  function cleanStoredProfiles(){
     try {
-      for (const key of [ACCOUNTS_STORAGE_KEY, USERDATA_STORAGE_KEY]) {
-        const value = JSON.parse(localStorage.getItem(key) || "null");
-        if (!value) continue;
-        const profiles = Array.isArray(value) ? value : Object.values(value.users || {});
-        for (const profile of profiles) if (profile) delete profile.password;
-        localStorage.setItem(key, JSON.stringify(value));
+      const keys=[ACCOUNTS_STORAGE_KEY,USERDATA_STORAGE_KEY,"ep-owner-profile"];
+      for(let i=0;i<localStorage.length;i++){
+        const key=localStorage.key(i);
+        if(key?.startsWith(USERDATA_STORAGE_KEY+":"))keys.push(key);
       }
-      return JSON.parse(localStorage.getItem("ep-owner-profile") || "[]");
-    } catch { return []; }
+      for(const key of keys){
+        try {
+          const raw=localStorage.getItem(key);
+          if(!raw)continue;
+          const value=JSON.parse(raw);
+          if(Array.isArray(value))value.forEach((v,i)=>value[i]=storedProfile(v));
+          else for(const [id,v] of Object.entries(value.users||{}))value.users[id]=storedProfile(v);
+          const safe=JSON.stringify(value);
+          if(raw!==safe)localStorage.setItem(key,safe);
+        }catch{state.profileCleanupFailed=true;}
+      }
+    }catch{state.profileCleanupFailed=true;}
+  }
+
+  function loadAccounts() {
+    try { return JSON.parse(localStorage.getItem("ep-owner-profile") || "[]").map(storedProfile); }
+    catch { return []; }
   }
 
   function saveAccounts(list) {
-    try { localStorage.setItem("ep-owner-profile",JSON.stringify(list.map(({password,...profile})=>profile))); } catch {}
+    try { localStorage.setItem("ep-owner-profile",JSON.stringify(list.map(storedProfile))); } catch {}
   }
 
   // The old demo had one browser-wide list. Only offer an explicit local copy.
@@ -411,7 +494,21 @@
     }
   }
 
+  function storedProfile(profile){
+    const {password,...safe}=profile||{};
+    return safe;
+  }
+
+  function snapshotPrefs(){
+    const {notifications,seen,garage,interests,wishlist,favorites,likedNewsIds,likedCommentKeys,
+      likedForumPostIds,likedForumReplyKeys,likedReviewKeys,repostedNewsIds,repostedForumIds,channelsConfig}=state;
+    return structuredClone({users:state.session?{[state.session.nick]:storedProfile(getCurrentUser())}:{},
+      notifications,seen,garage,interests,wishlist,favorites,likedNewsIds,likedCommentKeys,
+      likedForumPostIds,likedForumReplyKeys,likedReviewKeys,repostedNewsIds,repostedForumIds,channelsConfig});
+  }
+
   function loadUserData() {
+    state.prefBase=null;
     try {
       let raw = window.localStorage.getItem(prefKey());
       if (!raw && state.session?.serverOwner) {
@@ -419,14 +516,13 @@
         const profile = old?.users?.[state.session.nick];
         if(profile) raw=JSON.stringify({...old,users:{[state.session.nick]:profile}});
       }
-      if (!raw) return;
-      const saved = JSON.parse(raw);
+      const saved = JSON.parse(raw||"{}");
       for(const field of ["notifications","seen","garage","interests"]) if(saved[field]) state[field]=saved[field];
-      if (saved.users && typeof saved.users === "object") {
-        Object.keys(saved.users).forEach((k) => {
-          DATA.users[k] = { ...(DATA.users[k] || {}), ...saved.users[k] };
-        });
+      const nick=state.session?.nick;
+      if(nick && Object.hasOwn(saved.users||{},nick)){
+        DATA.users[nick]={...DATA.users[nick],...storedProfile(saved.users[nick])};
       }
+      for(const field of ["likedForumReplyKeys","likedReviewKeys"])if(Array.isArray(saved[field]))state[field]=saved[field];
       if (Array.isArray(saved.wishlist)) state.wishlist = saved.wishlist;
       if (saved.favorites) state.favorites = { ...state.favorites, ...saved.favorites };
       if (Array.isArray(saved.likedNewsIds)) state.likedNewsIds = saved.likedNewsIds;
@@ -439,16 +535,16 @@
       // ignore
     }
     sanitizeUserData();
+    state.prefBase=snapshotPrefs();
   }
 
   function getValidFavorites() {
-    const shopIds = new Set(DATA.products.map((p) => p.id));
-    const eventIds = new Set(DATA.events.map((e) => e.id));
+
     const rentalIds = new Set(DATA.rentals.map((r) => r.id));
     const uniqValid = (arr, validSet) =>
       Array.from(new Set(Array.isArray(arr) ? arr : [])).filter((id) => validSet.has(id));
     return {
-      shops: uniqValid(state.favorites && state.favorites.shops, shopIds),
+      shops: [...new Set((state.favorites?.shops || []).filter(id=>typeof id==="string"&&id))],
       events: Array.from(new Set(state.favorites?.events || [])),
       rentals: uniqValid(state.favorites && state.favorites.rentals, rentalIds)
     };
@@ -457,40 +553,74 @@
   function sanitizeUserData() {
     state.favorites = getValidFavorites();
     const newsIds = new Set(DATA.news.map((n) => n.id));
-    const forumIds = new Set(DATA.forumPosts.map((fp) => fp.id));
     const validComments = new Set();
     DATA.news.forEach((n) => {
       (n.comments || []).forEach((c) => validComments.add(`${n.id}:${c.id}`));
     });
-    const productIds = new Set(DATA.products.map((p) => p.id));
 
     state.likedNewsIds = Array.from(new Set(state.likedNewsIds || [])).filter((id) => newsIds.has(id) || String(id).startsWith("live_"));
     state.likedCommentKeys = Array.from(new Set(state.likedCommentKeys || [])).filter((k) => validComments.has(k) || String(k).startsWith("live_"));
     state.likedForumPostIds = Array.from(new Set(state.likedForumPostIds || []));
-    state.wishlist = (state.wishlist || []).filter((w) => w && productIds.has(w.productId));
+    state.wishlist = (state.wishlist || []).filter((w) => typeof w?.productId==="string" && w.productId);
+  }
+
+  // Apply only local edits to the newest snapshot, including explicit deletions.
+  function mergePrefs(base,local,remote){
+    const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    if(remote===undefined||same(remote,base)||same(local,remote))return local;
+    if(same(local,base))return remote;
+    if(Array.isArray(local)&&Array.isArray(base)&&Array.isArray(remote)){
+      const key=v=>v?.id??JSON.stringify(v);
+      const old=new Map(base.map(v=>[key(v),v]));
+      const next=new Map(local.map(v=>[key(v),v]));
+      const current=new Map(remote.map(v=>[key(v),v]));
+      for(const k of old.keys())if(!next.has(k))current.delete(k);
+      const added=[];
+      for(const [k,v] of next){
+        if(!old.has(k)&&!current.has(k))added.push(v);
+        else if(!same(old.get(k),v)&&current.has(k))current.set(k,v);
+      }
+      return added.concat([...current.values()]);
+    }
+    if(local&&remote&&typeof local==="object"&&typeof remote==="object"&&!Array.isArray(local)){
+      const result={...remote};
+      for(const k of Object.keys(base||{}))if(!Object.hasOwn(local,k))delete result[k];
+      for(const [k,v] of Object.entries(local))result[k]=mergePrefs(base?.[k],v,remote[k]);
+      return result;
+    }
+    return local;
   }
 
   function saveUserData() {
     try {
-      window.localStorage.setItem(
-        prefKey(),
-        JSON.stringify({
-          users: state.session ? { [state.session.nick]:getCurrentUser() } : {},
-          notifications:state.notifications, seen:state.seen, garage:state.garage, interests:state.interests,
-          wishlist: state.wishlist,
-          favorites: state.favorites,
-          likedNewsIds: state.likedNewsIds,
-          likedCommentKeys: state.likedCommentKeys,
-          likedForumPostIds: state.likedForumPostIds,
-          repostedNewsIds: state.repostedNewsIds,
-          repostedForumIds: state.repostedForumIds,
-          channelsConfig: state.channelsConfig
-        })
-      );
+      const key=prefKey();
+      const raw=window.localStorage.getItem(key);
+      const latest=JSON.parse(raw||"{}");
+      const local=snapshotPrefs();
+      const merged={...latest};
+      for(const field of Object.keys(local)){
+        merged[field]=mergePrefs(state.prefBase?.[field],local[field],latest[field]);
+      }
+      const nick=state.session?.nick;
+      merged.users=nick?{[nick]:storedProfile(merged.users?.[nick]||local.users[nick])}:{};
+      const serialized=JSON.stringify(merged);
+      if(serialized!==raw)window.localStorage.setItem(key,serialized);
+      for(const field of Object.keys(local)){
+        if(field!=="users"&&JSON.stringify(local[field])!==JSON.stringify(merged[field]))state[field]=merged[field];
+      }
+      if(nick)Object.assign(getCurrentUser(),merged.users[nick]);
+      state.prefBase=structuredClone(merged);
       return true;
     } catch (_) {
       return false;
     }
+  }
+
+  function saveChange(undo){
+    if(saveUserData())return true;
+    undo();
+    showToast("Не удалось сохранить. Проверь доступ к хранилищу и свободное место.");
+    return false;
   }
 
   function getCurrentUser() {
@@ -947,6 +1077,16 @@
     `;
   }
 
+  function reviewKey(kind,parent,review){
+    if(review.id)return "review:"+kind+":"+parent+":"+review.id;
+    // Local demo reviews predate server IDs. Never identify them by list position.
+    let hash=2166136261;
+    for(const ch of JSON.stringify([review.author,review.text,review.rating,review.time])){
+      hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+    }
+    return "review:"+kind+":"+parent+":demo-"+(hash>>>0).toString(16);
+  }
+
   function renderReportBtn(reportKey, targetLabel) {
     const reported = state.reportedKeys.includes(reportKey);
     return `
@@ -1383,6 +1523,7 @@
           state.shopsSelectedId = null;
         } else if (sub === "item" && sub2 && DATA.products.some((p) => p.id === sub2)) {
           state.shopsMode = "catalog";
+          if(state.shopsSelectedId!==sub2)state.shopsFilter.variantIdx=defaultVariantIndex(sub2);
           state.shopsSelectedId = sub2;
           state.shopsFilter.productId = sub2;
         } else {
@@ -1701,6 +1842,10 @@
     });
   }
 
+  function restoreFilterFocus(id){
+    const field=document.getElementById(id);
+    (field?.matches(".cselect-native")?field.nextElementSibling:field)?.focus({preventScroll:true});
+  }
   function enhanceCustomSelects(root) {
     if (!root) return;
     root.querySelectorAll("select:not(.cselect-native)").forEach((sel) => {
@@ -1869,13 +2014,13 @@
 
   function getTotalLikesCount() {
     const newsIds = new Set(DATA.news.map((n) => n.id));
-    const forumIds = new Set(DATA.forumPosts.map((fp) => fp.id));
     const validComments = new Set();
     DATA.news.forEach((n) => {
       (n.comments || []).forEach((c) => validComments.add(`${n.id}:${c.id}`));
     });
     const newsCount = state.likedNewsIds.filter((id) => newsIds.has(id)).length;
     const commentCount = state.likedCommentKeys.filter((k) => validComments.has(k)).length;
+    const forumIds = new Set(DATA.forumPosts.map((fp) => fp.id));
     const forumCount = state.likedForumPostIds.filter((id) => forumIds.has(id)).length;
     return newsCount + commentCount + forumCount;
   }
@@ -1916,6 +2061,7 @@
 
   function renderLkPanel() {
     if (!state.lkOpen) return;
+    ensureCatalog();
     const user = getCurrentUser();
     if (!user) return;
 
@@ -2763,7 +2909,7 @@
       <div class="home-secondary-grid">
         <section class="home-list-panel">
           <div class="panel-head">
-            <h2 class="panel-title">Обновления прокатов</h2>
+            <h2 class="panel-title">О прокатах</h2>
             <button class="link-btn" type="button" data-nav-jump="rentals">Карта</button>
           </div>
           <div class="home-secondary-scroll">
@@ -2825,7 +2971,8 @@
   }
 
   function createNewsCoverValidator(onRejected) {
-    const checks = new Map();
+    const checks = createNewsCoverValidator.cache ??= new Map();
+    if(checks.size>500)checks.clear();
     const reported = new Set();
     const timeoutMs = 10000;
     const loadError = "Не удалось загрузить или декодировать изображение";
@@ -2849,6 +2996,7 @@
           });
         }).catch(() => loadError);
         checks.set(url, check);
+        check.then(reason=>{if(reason&&checks.get(url)===check)checks.delete(url);});
       }
       const reason = await checks.get(url);
       if (reason && article && onRejected) {
@@ -3138,7 +3286,8 @@
     };
     const rawSummary = cleanParagraphs(item.summary);
     const rawFull = cleanParagraphs(item.fullText);
-    const category = item.category || "new_bikes";
+    const gear=/мотобот|мотошлем|экипиров|мотоперчат|очки |очков |защитные очки|джерси|мотокуртк|fxr.*(?:helium|podium)/i.test(title);
+    const category = gear?"gear_parts":item.category || "new_bikes";
     const region = item.region && !(category === "ru_scene" && item.region === "Мир")
       ? item.region
       : category === "ru_scene" ? "РФ" : "Мир";
@@ -3153,7 +3302,7 @@
       images: imgs,
       title,
       category,
-      categoryLabel: item.categoryLabel || "Новые байки",
+      categoryLabel: gear?"Экип и запчасти":item.categoryLabel || "Новые байки",
       region,
       published,
       publishedIso,
@@ -3209,12 +3358,13 @@
     newsCoverHistory = createNewsCoverHistory();
     try { sessionStorage.removeItem(NEWS_ADMIN_SESSION_KEY); } catch (_) {}
     if (state.session?.serverOwner) {
+      if(typeof clearPrivateView==="function")clearPrivateView();
       state.session = null;
       if(typeof switchPrefs==="function")switchPrefs();
       saveSession();
       updateAuthTopbar();
     }
-    if (render && state.activeTab === "news") renderActiveView();
+    if (render) renderActiveView();
   }
 
   function setSiteAdminSession(token, expiresAt, account, linkedBrowser = false) {
@@ -3320,7 +3470,8 @@
     if (await restoreBrowserAdminSession()) return;
     try {
       const token = sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY);
-      if (!token || !state.session?.serverOwner) {
+      const savedOwner=state.session||loadSession();
+      if (!token || !savedOwner?.serverOwner) {
         if (token || state.session?.serverOwner) clearSiteAdminSession();
         return;
       }
@@ -3331,7 +3482,11 @@
       if (response.ok) {
         const { expiresAt, account } = await response.json();
         if (newsAdminExpiry) return;
-        if (getCurrentUser()?.email?.toLowerCase() === account?.email && setSiteAdminSession(token, expiresAt, account)) return;
+        if (savedOwner.nick === account?.nick && !state.session && setSiteAdminSession(token, expiresAt, account)) {
+          state.rememberMe=false;
+          completeLogin(getLinkedOwnerProfile(loadAccounts(),account),null,true);
+          return;
+        }
       }
     } catch (_) {
       // Без подтверждения сервера журнал остаётся скрытым.
@@ -3348,7 +3503,7 @@
   }
 
   function getLinkedOwnerProfile(accounts, account) {
-    const index = accounts.findIndex((profile) => profile.email?.trim().toLowerCase() === account.email);
+    const index = accounts.findIndex((profile) => profile.nick === account.nick || profile.email?.trim().toLowerCase() === account.email);
     let nick = index >= 0 ? accounts[index].nick : account.nick;
     if (index < 0) {
       for (let suffix = 2; DATA.users[nick] && DATA.users[nick].email?.toLowerCase() !== account.email; suffix += 1) {
@@ -3368,13 +3523,13 @@
       const remember = Boolean(form.querySelector("#loginRemember")?.checked);
       const response = await fetch(NEWS_ADMIN_SESSION_URL + (remember ? "?remember=1" : ""), {
         method: "POST",
-        body: new URLSearchParams({ username: email, password }),
+        body: new URLSearchParams({ username: email, password, otp: form.querySelector("#ownerCode")?.value||"" }),
         credentials: remember ? "include" : "omit",
         signal: AbortSignal.timeout(10000),
       });
       if (!form.isConnected) return;
-      if (response.status === 401) {
-        state.authError = "Неверная почта или пароль.";
+      if (response.status === 401 || response.status === 429) {
+        state.authError = response.status===429?"Слишком много попыток. Повтори через 10 минут.":"Проверь почту, пароль и код, если включена двухфакторная защита.";
         renderModalContent();
         return;
       }
@@ -4255,6 +4410,7 @@
   }
 
   async function refreshNewsFeed(manual) {
+    if(!manual&&document.hidden)return;
     if (state.newsRefreshing) {
       if (manual) showToast("Лента уже обновляется…");
       return;
@@ -4320,7 +4476,11 @@
       const { items } = (await snapshotRequest) || {};
       if (Array.isArray(items)) {
         snapshotAvailable = true;
-        await addItems(items, publishedNewsFeed ? Infinity : 3);
+        const signature=JSON.stringify(items);
+        if(manual||initialLoad||state.newsSignature!==signature){
+          await addItems(items, publishedNewsFeed ? Infinity : 3);
+          if(!initialLoad&&!coverRejections.length)state.newsSignature=signature;
+        }
       }
     } catch (_) {
       // Keep the current feed visible when its snapshot is unavailable.
@@ -4748,7 +4908,7 @@
 
                   <form class="news-comment-form form-stack" data-news-id="${esc(n.id)}">
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                      <input class="comment-text-input" type="text" placeholder="${replyTarget ? `Ответить @${esc(replyTarget.author)}...` : "Напишите комментарий..."}" style="flex:1; min-width:200px; padding:8px 10px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-surface); font-size:13px;" required>
+                      <input class="comment-text-input" type="text" value="${esc(state.commentDrafts?.get(n.id)||"")}" placeholder="${replyTarget ? `Ответить @${esc(replyTarget.author)}...` : "Напишите комментарий..."}" style="flex:1; min-width:200px; padding:8px 10px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-surface); font-size:13px;" required>
                       <button class="btn btn-primary" type="submit">Отправить</button>
                     </div>
                   </form>
@@ -4825,8 +4985,19 @@
     return result;
   }
 
+  function rentalPrice(rental){
+    const type=state.rentalsFilter.bikeClass;
+    if(type==="all"||!type)return rental.minPrice;
+    return rental.classPrices?.[type]??(rental.classes?.length===1?rental.minPrice:null);
+  }
+
+  function freshRental(r,now=Date.now()){
+    const age=now-Date.parse(r.freshUpdate?.updatedAt);
+    return age>=0&&age<7*86400000;
+  }
+
   function formatRentalMinPrice(rental) {
-    const val = rental ? Number(rental.minPrice) : NaN;
+    const val = rental ? Number(rentalPrice(rental)) : NaN;
     return Number.isFinite(val) && val > 0 ? `от ${formatPrice(val)}` : "По запросу";
   }
 
@@ -4865,12 +5036,12 @@
       if (f.district !== "all" && r.district !== f.district) return false;
       if (f.bikeClass !== "all" && (!Array.isArray(r.classes) || !r.classes.includes(f.bikeClass))) return false;
       if (f.maxBudget !== "all") {
-        const price = Number(r.minPrice);
+        const price = Number(rentalPrice(r));
         if (!Number.isFinite(price) || price <= 0 || price > Number(f.maxBudget)) return false;
       }
       if (f.onlyGear && !r.hasGear) return false;
       if (f.onlyGuide && !r.hasGuide) return false;
-      if (f.onlyFresh && !r.freshUpdate) return false;
+      if (f.onlyFresh && !freshRental(r)) return false;
       const fields = [
           r.name,
           r.district,
@@ -4915,6 +5086,7 @@
     const withCoords = (filteredRentals || []).filter(
       (r) => Number.isFinite(Number(r.lat)) && Number.isFinite(Number(r.lng))
     );
+    if(!focusedRental&&withCoords.length===1)focusedRental=withCoords[0];
     const pts = withCoords.map((r) => {
       const num = getRentalNum(r);
       const marker = focusedRental && focusedRental.id === r.id ? `pm2rdl${num}` : `pm2orl${num}`;
@@ -4927,7 +5099,7 @@
       : `https://yandex.ru/map-widget/v1/?ll=37.6176,55.7558&z=9${ptParam}`;
     const externalUrl = hasFocused
       ? `https://yandex.ru/maps/?pt=${focusedRental.lng},${focusedRental.lat}&z=13&l=map`
-      : `https://yandex.ru/maps/?ll=37.6176,55.7558&z=9&l=map`;
+      : "";
     return { widgetUrl, externalUrl };
   }
 
@@ -5013,11 +5185,12 @@
           </label>
           <label class="check-label">
             <input id="rentalOnlyFresh" type="checkbox" ${f.onlyFresh ? "checked" : ""}>
-            <span>Свежие завозы</span>
+            <span>За последние 7 дней</span>
           </label>
         </div>
       </div>
 
+      ${f.bikeClass!=="all"&&f.maxBudget!=="all"?"<small>Показаны только базы с известным тарифом для выбранного класса.</small>":""}
       <div id="rentalResults">${renderRentalResults(filtered, selectedRental, externalUrl)}</div>
     `;
   }
@@ -5068,7 +5241,7 @@
               ${isSelected ? `
                 <div class="rental-inline-details">
                   <strong>${esc(r.priceNote || formatRentalMinPrice(r))}</strong>
-                  ${r.freshUpdate?.text ? `<div>${esc(r.freshUpdate.date || "Новости базы")} · ${esc(r.freshUpdate.text)}</div>` : ""}
+                  ${r.freshUpdate?.text ? `<div>${esc(r.freshUpdate.updatedAt || "О базе")} · ${esc(r.freshUpdate.text)}</div>` : ""}
                   <div class="sources-row">${links.map(s => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join("")}</div>
                 </div>` : ""}
             </article>
@@ -5082,7 +5255,7 @@
             <div class="map-mode-tabs">
               <button class="btn btn-sm" type="button" data-focus-rental-map="all">Все базы (${filtered.length})</button>
             </div>
-            <a class="link-btn" href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer">Открыть в Яндекс.Картах ↗</a>
+            ${externalUrl?`<a class="link-btn" href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer">Открыть в Яндекс.Картах ↗</a>`:"<small>Выбери базу для открытия в Яндекс.Картах</small>"}
           </div>
           <div id="yandexLeafletSlot"></div>
           ${
@@ -5261,7 +5434,7 @@
           </div>
           <div class="price-stepper">
             <button type="button" class="price-stepper-btn" data-price-step="-500" aria-label="Уменьшить на 500 ₽">−</button>
-            <input id="inlineAlertPrice" type="number" min="500" step="500" value="${suggestedPrice}">
+            <input id="inlineAlertPrice" type="number" min="500" step="1" ${state.alertDraftMode==="below"?"required":"disabled"} value="${suggestedPrice}">
             <span class="price-stepper-unit">₽</span>
             <button type="button" class="price-stepper-btn" data-price-step="500" aria-label="Увеличить на 500 ₽">+</button>
           </div>
@@ -5341,7 +5514,7 @@
                   <button type="button" class="seg-btn ${w.mode === "instock" ? "is-active" : ""}" data-wl-mode-btn="1" data-wl-mode-id="${esc(w.id)}" data-wl-mode="instock" role="radio" aria-checked="${w.mode === "instock" ? "true" : "false"}">В наличии</button>
                 </div>
                 <div style="display:flex; gap:6px;">
-                  <button class="btn btn-sm" type="button" data-open-shop-product="${esc(w.productId)}">К товару</button>
+                  <button class="btn btn-sm" type="button" data-open-shop-product="${esc(w.productId)}" data-variant-idx="${Math.max(0,DATA.products.find(p=>p.id===w.productId)?.variants.findIndex(v=>v.label===w.variantLabel)??0)}">К товару</button>
                   <button class="btn btn-sm" type="button" data-remove-wishlist="${esc(w.id)}" style="color:var(--bad);">Удалить</button>
                 </div>
               </div>
@@ -5492,7 +5665,7 @@
     const inWishlist = state.wishlist.some((entry) => entry.productId === product.id);
     const discount = offers.some((offer) => offer.inStock && offer.oldPrice > offer.price);
     const id = esc(product.id);
-    const variant = variants[0];
+    const variant = variants.find(v=>v.offers.some(o=>o.inStock&&Number.isFinite(o.price)&&o.price===price))||variants[0];
     const variantIndex = Math.max(0, product.variants.indexOf(variant));
     const favLabel = isFav ? "Убрать из избранного" : "В избранное";
     const wishLabel = inWishlist ? "Настроить уведомление" : "В желаемое";
@@ -5520,7 +5693,33 @@
       </article>`;
   }
 
+  function defaultVariantIndex(id){
+    const product=DATA.products.find(p=>p.id===id);
+    const price=product&&getProductMinInStock(product);
+    return Math.max(0,product?.variants.findIndex(v=>v.offers.some(o=>o.inStock&&o.price===price))??0);
+  }
+
+  function confirmationText(offer,field){
+    const checked=Date.parse(offer[field]);
+    const failed=Date.parse(offer.lastAttemptedAt)>checked;
+    if(!Number.isFinite(checked))return "нет подтверждения";
+    return shopMonitorDate.format(new Date(checked))+" МСК"+(failed?" · не удалось перепроверить":"");
+  }
+
+  function shopCoverage(now=Date.now()){
+    const pairs=new Map();
+    for(const p of shopCatalogProducts)for(const v of p.variants)for(const o of v.offers){
+      pairs.set(JSON.stringify([o.url,v.label]),o);
+    }
+    const recent=value=>{const age=now-Date.parse(value);return age>=0&&age<=43200000;};
+    const confirmed=[...pairs.values()].filter(o=>recent(o.priceCheckedAt)&&recent(o.stockCheckedAt)).length;
+    return "За 12 часов цена и наличие подтверждены для "+confirmed+" из "+pairs.size+" вариантов";
+  }
+
   function renderShopsView() {
+    if(!verifiedCatalog&&!catalogFailed)return renderEmptyState("Загружаем каталог","");
+    if(!verifiedCatalog)return renderEmptyState("Каталог не загрузился","Избранное и желаемое сохранены.")+
+      '<button class="btn" type="button" data-retry-catalog>Загрузить заново</button>';
     const categories = [{ id: "all", label: "Все категории" }, ...(DATA.shopCategories || [])];
     const activeCat = state.shopsFilter.category;
     const subcats = (DATA.shopSubcategories && DATA.shopSubcategories[activeCat]) || [];
@@ -5734,6 +5933,8 @@
                     <tr class="${isBest ? "offer-best" : ""}">
                       <td>
                         <strong>${esc(o.store)}</strong>
+                        <div><small>Цена · ${confirmationText(o,"priceCheckedAt")}</small></div>
+                        <div><small>Наличие · ${confirmationText(o,"stockCheckedAt")}</small></div>
                         ${isBest ? `<span class="pill pill-ok" style="margin-left:6px;">Лучшая цена</span>` : ""}
                       </td>
                       <td>
@@ -5787,7 +5988,7 @@
                             ${iconHeart(rLiked)}
                             <span>${rv.likes || 0}</span>
                           </button>
-                          ${renderReportBtn(`review:${rk}`, rv.author)}
+                          ${renderReportBtn(reviewKey("products",activeProduct.id,rv),rv.author)}
                         </div>
                       </div>
                     `;
@@ -5858,7 +6059,7 @@
         <div>
           <h1>Мотомагазины</h1>
           <p class="section-sub">${shopMonitor
-            ? `Автопроверка ${shopMonitorDate.format(new Date(shopMonitor.checkedAt))} МСК · Из ${shopMonitor.total} проверенных предложений цены подтверждены у ${shopMonitor.prices}, наличие у ${shopMonitor.stocks}`
+            ? `${shopCoverage()}. Последняя проверка ${shopMonitorDate.format(new Date(shopMonitor.checkedAt))} МСК · Из ${shopMonitor.total} проверенных предложений цены подтверждены у ${shopMonitor.prices}, наличие у ${shopMonitor.stocks}`
             : verifiedCatalog ? `Цены и наличие сверены с витринами магазинов ${new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeZone: "UTC" }).format(new Date(verifiedCatalog.checkedOn + "T00:00:00Z"))}` : "Сравнение цен по размерам, список желаемого и отзывы покупателей."}</p>
         </div>
         <div class="chips-row" style="margin-bottom:0;">
@@ -5892,7 +6093,7 @@
     const ordered = events.slice().sort((a,b) => a.startDate.localeCompare(b.startDate));
     const onDay = (ev, date) => ev.startDate <= date && (ev.endDate || ev.startDate) >= date;
     const target = ordered.find(ev => ev.id === expandedId);
-    const nearest = ordered.find(ev => (ev.endDate || ev.startDate) >= today) || ordered.at(-1);
+    const nearest = ordered.find(ev => (ev.endDate || ev.startDate) >= today);
     const initial = target?.startDate || (nearest && !onDay(nearest, today) ? nearest.startDate : today);
     const current = month || (day || initial).slice(0, 7);
     const [year, number] = current.split("-").map(Number);
@@ -5907,7 +6108,7 @@
     const first = days.find(d => d.events.length);
     const selected = days.find(d => d.date === day) || days.find(d => d.date === initial) || first || days[0];
     return { current, offset, days, selected, prev: iso(-1, 1).slice(0, 7), next: iso(1, 1).slice(0, 7),
-      jump: ordered.find(ev => ev.startDate > selected.date)?.startDate || ordered.at(-1)?.startDate };
+      jump: ordered.find(ev => ev.startDate > selected.date&&ev.startDate>=today)?.startDate || null };
   }
 
   function calendarPlace(ev) {
@@ -5935,6 +6136,8 @@
       { id: "all", label: "Все форматы" },
       { id: "Прохват МО", label: "Прохват МО" },
       { id: "Тренировка МО", label: "Тренировка МО" },
+      { id:"Прохват РФ",label:"Прохват РФ" },
+      { id:"Тренировка РФ",label:"Тренировка РФ" },
       { id: "Турнир РФ", label: "Турнир РФ" },
       { id: "Турнир Мир", label: "Турнир Мир" }
     ];
@@ -5942,7 +6145,7 @@
     const filteredEvents = DATA.events.filter((ev) => {
       if (!ev.startDate) return false;
       if (state.eventsFilter.region && state.eventsFilter.region !== "all" && eventRegion(ev) !== state.eventsFilter.region) return false;
-      if (state.eventsFilter.level !== "all" && ev.level !== state.eventsFilter.level) return false;
+      if (state.eventsFilter.level !== "all" && !(ev.levels||[ev.level]).includes(state.eventsFilter.level)) return false;
       if (state.eventsFilter.type !== "all" && ev.type !== state.eventsFilter.type) return false;
       return matchesQuery([ev.title, ev.type, ev.levelLabel, ev.location, ev.sourceName], state.searchQuery);
     });
@@ -6007,7 +6210,7 @@
             ${!selected.events.length ? `<div class="race-empty">
               ${filteredEvents.length ? "На эту дату нет заездов." : "По этим фильтрам событий нет."}
               ${!filteredEvents.length ? '<button class="link-btn" type="button" data-calendar-reset>Сбросить фильтры</button>' :
-                `<button type="button" class="link-btn" data-day="${cal.jump}">К дате с событиями ${uiIcon("arrow")}</button>`}
+                cal.jump?`<button type="button" class="link-btn" data-day="${cal.jump}">К дате с событиями ${uiIcon("arrow")}</button>`:"Предстоящих заездов нет."}
             </div>` : ""}
             ${selected.events
               .map((ev) => {
@@ -6032,7 +6235,7 @@
                   isExpanded
                     ? `
                   <div class="event-details-panel">
-                    ${typeof club!=="undefined"?club.joinButton(ev):""}
+                    ${(ev.endDate||ev.startDate)<today?"<span>Заезд завершён</span>":typeof club!=="undefined"?club.joinButton(ev):""}
                     <strong>${esc(ev.type)} · ${esc(ev.location)}</strong>
                     ${ev.reviewsCount ? renderStars(ev.rating, ev.reviewsCount) : ""}
                     <button class="link-btn" type="button" data-toggle-event-reviews="${esc(ev.id)}" aria-expanded="${reviewsOpen}">Отзывы (${ev.reviews.length})</button>
@@ -6078,7 +6281,7 @@
                                     ${iconHeart(rLiked)}
                                     <span>${rv.likes || 0}</span>
                                   </button>
-                                  ${renderReportBtn(`review:${rk}`, rv.author)}
+                                  ${renderReportBtn(reviewKey("events",ev.id,rv),rv.author)}
                                 </div>
                               </div>
                             `;
@@ -6158,7 +6361,7 @@
     const escaped = esc(text);
     return escaped
       .replace(/(#[A-Za-zА-Яа-я0-9_]+)/g, (tag) => `<button class="forum-tag-link" type="button" data-forum-filter="${tag}">${tag}</button>`)
-      .replace(/(@[A-Za-zА-Яа-я0-9_.-]+)/g, (mention) => {
+      .replace(/(@\p{L}[\p{L}0-9_-]{2,31})(?![\p{L}0-9_-])/gu, (mention) => {
         const nick = mention.slice(1);
         return `<button class="forum-mention-link" type="button" data-open-profile="${nick}">${mention}</button>`;
       });
@@ -6336,6 +6539,7 @@
                 })
                 .join("")
         }
+        ${club.moreButton()}
       </div>
     `;
   }
@@ -6353,7 +6557,7 @@
     DATA.products.forEach((p) => {
       (p.reviews || []).forEach((rv) => {
         if (rv.author === nick) {
-          out.push({ kind: "Магазин", title: p.name, rating: rv.rating, text: rv.text, hash: "#/shops" });
+          out.push({ kind: "Магазин", title: p.name, rating: rv.rating, text: rv.text, hash: `#/shops/item/${encodeURIComponent(p.id)}` });
         }
       });
     });
@@ -6371,6 +6575,10 @@
     const nick = state.viewingProfileNick || (state.session && state.session.nick) || "MotoRider_77";
     const profile = getUserProfile(nick);
     const isOwn = Boolean(state.session && state.session.nick === profile.nick);
+    if(!isOwn&&!Object.hasOwn(DATA.users,nick)&&!DATA.forumPosts.some(p=>p.author===nick||p.replies?.some(r=>r.author===nick))&&
+        !DATA.news.some(n=>n.comments?.some(c=>c.author===nick))&&!collectUserReviews(nick).length){
+      return renderEmptyState("Профиль не найден","Проверь ник или загрузи более ранние публикации на форуме.");
+    }
     const priv = profile.privacy || { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true };
 
     if (!isOwn && priv.profilePublic === false) {
@@ -6538,6 +6746,7 @@
     document.body.classList.toggle("overlay-open", imageOpen || dialogOpen);
   }
 
+  let modalReturnFocus=null;
   let authReturnFocus = null;
   let authInertElements = [];
 
@@ -6556,7 +6765,15 @@
   }
 
   // Modals (Rental Detail, Auth Login/Register, Account Settings, Report)
+  let pendingAuth=null;
+  function cancelAuth(){
+    pendingAuth?.abort();
+    pendingAuth=null;
+    Object.assign(state,{authDraftNick:"",authDraftPhone:"",authDraftAvatarUrl:null,authDraftAvatarPreset:"plate:ktm",authError:""});
+  }
+
   function openModal(type, id, meta, trigger = document.activeElement) {
+    if(state.modal.type==="auth")cancelAuth();
     if (state.modal.type === "auth" && type !== "auth") endAuthFocus();
     state.modal = { type, id: id || null, meta: meta || null };
     if (type === "auth") {
@@ -6585,6 +6802,10 @@
     if (modalShell) modalShell.classList.toggle("is-settings-modal", type === "settings");
     renderModalContent();
     modalOverlay.classList.remove("hidden");
+    if (type !== "auth"){
+      modalReturnFocus=trigger;
+      modalCloseBtn.focus({preventScroll:true});
+    }
     if (type === "auth") {
       authInertElements.push(...Array.from(document.body.children).filter((element) =>
         element instanceof HTMLElement && element !== modalOverlay && !element.inert && !element.matches("script, #toast")
@@ -6597,17 +6818,25 @@
 
   function closeModal(skipHashReset) {
     hideBikeTooltip();
+    const rentalId=state.modal.id;
     const wasRental = state.modal.type === "rental";
     const wasAuth = state.modal.type === "auth";
     state.modal = { type: null, id: null, meta: null };
     if (modalShell) modalShell.classList.remove("is-settings-modal");
     modalOverlay.classList.add("hidden");
     modalBody.innerHTML = "";
-    if (wasAuth) endAuthFocus();
+    if(wasAuth){cancelAuth();endAuthFocus();}
+    state.settingsDraftAvatarUrl=state.settingsDraftBannerUrl=null;
     setOverlayState();
     if (!skipHashReset && wasRental && window.location.hash.startsWith("#/rentals/")) {
-      navigateTo("#/rentals");
+      window.history.replaceState(null,"","#/rentals");
     }
+    if(!wasAuth&&!skipHashReset){
+      const trigger=modalReturnFocus?.isConnected?modalReturnFocus:
+        wasRental?[...viewRoot.querySelectorAll("[data-open-rental]")].find(el=>el.dataset.openRental===rentalId&&el.getClientRects().length):null;
+      (trigger||viewRoot).focus({preventScroll:true});
+    }
+    modalReturnFocus=null;
   }
 
   function renderModalContent() {
@@ -6651,7 +6880,7 @@
 
         ${
           rental.freshUpdate && rental.freshUpdate.text
-            ? `<div class="rental-fresh" style="margin-top:12px;"><strong style="color:var(--accent);">Свежий завоз${rental.freshUpdate.date ? ` (${esc(rental.freshUpdate.date)})` : ""}:</strong> ${esc(rental.freshUpdate.text)}</div>`
+            ? `<div class="rental-fresh" style="margin-top:12px;"><strong style="color:var(--accent);">${freshRental(rental)?"Свежий завоз":"О базе"}:</strong> ${esc(rental.freshUpdate.text)}</div>`
             : ""
         }
 
@@ -6718,7 +6947,7 @@
                     </div>
                     ${rv.text ? `<div style="margin:6px 0;">${esc(rv.text)}</div>` : ""}
                     <div style="display:flex; justify-content:flex-end; ${rv.text ? "" : "margin-top:6px;"}">
-                      ${renderReportBtn(`rental:${rental.id}:${idx}`, rv.author)}
+                      ${renderReportBtn(reviewKey("rentals",rental.id,rv),rv.author)}
                     </div>
                   </div>
                 `
@@ -6771,7 +7000,7 @@
         const visible = Boolean(state.showPass[passKey]);
         return `
           <div class="pass-wrap">
-            <input id="${esc(inputId)}" type="${visible ? "text" : "password"}" placeholder="${esc(placeholder)}" ${minLen ? `minlength="${minLen}"` : ""} ${isRequired ? "required" : ""} ${valueAttr ? `value="${esc(valueAttr)}"` : ""}>
+            <input id="${esc(inputId)}" type="${visible ? "text" : "password"}" placeholder="${esc(placeholder)}" ${minLen ? `minlength="${minLen}" maxlength="128"` : ""} ${isRequired ? "required" : ""} ${valueAttr ? `value="${esc(valueAttr)}"` : ""}>
             <button class="pass-toggle-btn" type="button" data-toggle-pass="${esc(passKey)}" aria-label="${visible ? "Скрыть пароль" : "Показать пароль"}" title="${visible ? "Скрыть пароль" : "Показать пароль"}">
               ${iconEye(visible)}
             </button>
@@ -6794,6 +7023,9 @@
                 <button class="link-btn" type="button" data-auth-tab="forgot">Забыли пароль?</button>
               </div>
               ${renderPassField("loginPassword", "login", "Введите пароль", 0, true)}
+              <label id="ownerCodeField" class="${state.authDraftPhone?.includes("@")?"":"hidden"}">Код из приложения, если включён второй фактор
+                <input id="ownerCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+              </label>
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -6830,7 +7062,7 @@
               </div>
               <div class="field">
                 <label for="regPasswordConfirm">Повторите пароль *</label>
-                ${renderPassField("regPasswordConfirm", "regConfirm", "Повтор пароля", 6, true)}
+                ${renderPassField("regPasswordConfirm", "regConfirm", "Повтор пароля", 12, true)}
                 <div id="regConfirmError" class="field-error hidden"></div>
               </div>
             </div>
@@ -6977,6 +7209,12 @@
           <div class="settings-main">
             <div class="settings-body">
               <section id="settingsPanel-profile" class="settings-panel ${activeSettingsTab === "profile" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="profile">
+                <p class="form-hint">Почта, телефон, дата рождения и загруженные фото остаются в этом браузере после выхода. При очистке данных сайта они могут пропасть.</p>
+                ${!state.session?.serverOwner?`<details class="field"><summary>Заменить резервный код</summary>
+                  <p>Старый код перестанет действовать. Если ответ потеряется, войди с действующим паролем и запроси новый код.</p>
+                  <label for="renewPassword">Текущий пароль</label>
+                  <input type="password" id="renewPassword" autocomplete="current-password" maxlength="128">
+                  <button type="button" class="btn" data-renew-recovery>Получить новый код</button></details>`:""}
                 ${!state.session?.serverOwner && legacyProfile(user.nick)?.saved?'<div class="field"><small>Списки демоверсии были общими для этого браузера. Перенос объединит их с твоими и скопирует модель байка.</small><button type="button" class="btn" data-import-demo>Перенести избранное, лайки и желаемое</button></div>':""}
                 <div class="settings-panel-head">
                   <h3 class="settings-panel-title">Профиль</h3>
@@ -7324,7 +7562,7 @@
   function makeYandexPinIcon(r, isSel) {
     return L.divIcon({
       className: "ymap-div-icon",
-      html: `<div class="ymap-pin ${isSel ? "is-selected" : ""}">${Number(r.minPrice) > 0 ? esc(formatPrice(r.minPrice)) : "Запрос"}</div>`,
+      html: `<div class="ymap-pin ${isSel ? "is-selected" : ""}">${Number(rentalPrice(r)) > 0 ? esc(formatPrice(rentalPrice(r))) : "Запрос"}</div>`,
       iconSize: [74, 30],
       iconAnchor: [37, 36]
     });
@@ -7544,6 +7782,7 @@
 
   // Main View Switch
   function renderActiveView(mapOpts) {
+    if(["home","shops","profile","search"].includes(state.activeTab)||state.wishlist.length)ensureCatalog();
     club.merge();
     hideBikeTooltip();
     closeWishlistPopover();
@@ -7578,16 +7817,17 @@
     if (!requireAuth("Войдите, чтобы ставить лайки новостям.")) return;
     const item = DATA.news.find((n) => n.id === newsId);
     if (!item) return;
+    const previous=state.likedNewsIds.slice(), likes=item.likes;
     const idx = state.likedNewsIds.indexOf(newsId);
     if (idx === -1) {
       state.likedNewsIds.push(newsId);
       item.likes += 1;
-      showToast("Добавлено в понравившиеся");
     } else {
       state.likedNewsIds.splice(idx, 1);
       item.likes = Math.max(0, item.likes - 1);
     }
-    saveUserData();
+    if(!saveChange(()=>{state.likedNewsIds=previous;item.likes=likes;}))return;
+    if(idx===-1)showToast("Добавлено в понравившиеся");
     renderActiveView();
     renderLkPanel();
   }
@@ -7599,16 +7839,17 @@
     const comment = item && item.comments ? item.comments.find((c) => c.id === commentId) : null;
     if (!comment) return;
 
+    const previous=state.likedCommentKeys.slice(), likes=comment.likes;
     const idx = state.likedCommentKeys.indexOf(commentKey);
     if (idx === -1) {
       state.likedCommentKeys.push(commentKey);
       comment.likes = (comment.likes || 0) + 1;
-      showToast("Добавлено в понравившиеся");
     } else {
       state.likedCommentKeys.splice(idx, 1);
       comment.likes = Math.max(0, (comment.likes || 1) - 1);
     }
-    saveUserData();
+    if(!saveChange(()=>{state.likedCommentKeys=previous;comment.likes=likes;}))return;
+    if(idx===-1)showToast("Добавлено в понравившиеся");
     renderActiveView();
     renderLkPanel();
   }
@@ -7617,6 +7858,7 @@
     if (!requireAuth("Войдите, чтобы оценивать посты на форуме.")) return;
     const fp = DATA.forumPosts.find((p) => p.id === postId);
     if (!fp) return;
+    const previous=state.likedForumPostIds.slice(), likes=fp.likes;
     const idx = state.likedForumPostIds.indexOf(postId);
     if (idx === -1) {
       state.likedForumPostIds.push(postId);
@@ -7625,7 +7867,7 @@
       state.likedForumPostIds.splice(idx, 1);
       fp.likes = Math.max(0, fp.likes - 1);
     }
-    saveUserData();
+    if(!saveChange(()=>{state.likedForumPostIds=previous;fp.likes=likes;}))return;
     renderActiveView();
     renderLkPanel();
   }
@@ -7637,6 +7879,7 @@
     const rep = fp && fp.replies ? fp.replies.find((r) => r.id === replyId) : null;
     if (!rep) return;
 
+    const previous=state.likedForumReplyKeys.slice(), likes=rep.likes;
     const idx = state.likedForumReplyKeys.indexOf(replyKey);
     if (idx === -1) {
       state.likedForumReplyKeys.push(replyKey);
@@ -7645,6 +7888,7 @@
       state.likedForumReplyKeys.splice(idx, 1);
       rep.likes = Math.max(0, (rep.likes || 1) - 1);
     }
+    if(!saveChange(()=>{state.likedForumReplyKeys=previous;rep.likes=likes;}))return;
     renderActiveView();
   }
 
@@ -7656,6 +7900,7 @@
     const rev = entity && entity.reviews ? entity.reviews.find((r) => r.id === reviewId) : null;
     if (!rev) return;
 
+    const previous=state.likedReviewKeys.slice(), likes=rev.likes;
     const idx = state.likedReviewKeys.indexOf(reviewKey);
     if (idx === -1) {
       state.likedReviewKeys.push(reviewKey);
@@ -7664,6 +7909,7 @@
       state.likedReviewKeys.splice(idx, 1);
       rev.likes = Math.max(0, (rev.likes || 1) - 1);
     }
+    if(!saveChange(()=>{state.likedReviewKeys=previous;rev.likes=likes;}))return;
     renderActiveView();
   }
 
@@ -7672,15 +7918,11 @@
     const arr = state.favorites[kind];
     if (!arr) return;
     const idx = arr.indexOf(id);
-    if (idx === -1) {
-      arr.push(id);
-      showToast("Добавлено в избранное");
-    } else {
-      arr.splice(idx, 1);
-      showToast("Убрано из избранного");
-    }
-    state.favorites = getValidFavorites();
-    saveUserData();
+    const previous=arr.slice();
+    if(idx===-1)arr.push(id);
+    else arr.splice(idx,1);
+    if(!saveChange(()=>state.favorites[kind]=previous))return;
+    showToast(idx===-1?"Добавлено в избранное":"Убрано из избранного");
     renderActiveView();
     renderModalContent();
     renderLkPanel();
@@ -7716,6 +7958,7 @@
       disconnectSiteAdminBrowser();
       if (newsAdminToken) clearSiteAdminSession(false);
     }
+    if(state.session&&state.session.nick!==userProfile.nick)clearPrivateView();
     DATA.users[userProfile.nick] = userProfile;
     state.session = serverOwner ? { nick: userProfile.nick, serverOwner: true } : { nick: userProfile.nick };
     saveSession();
@@ -7743,6 +7986,7 @@
     if (!topbarEl || !menuButton) return;
     topbarEl.classList.toggle("menu-open", open);
     menuButton.setAttribute("aria-expanded", String(open));
+    if(open)document.querySelector("#sectionNav button")?.focus({preventScroll:true});
   }
   if (menuButton && topbarEl) {
     menuButton.addEventListener("click", () => setMobileMenu(!topbarEl.classList.contains("menu-open")));
@@ -7794,11 +8038,6 @@
       const q = (globalSearchInput ? globalSearchInput.value : "").trim();
       closeGlobalSearchDropdown();
       if (!q) return;
-      const explicitSec = getExplicitSectionMatch(q);
-      if (explicitSec) {
-        jumpToSearchSection(explicitSec.id, explicitSec.label);
-        return;
-      }
       state.searchQuery = q;
       state.globalSearchDraft = q;
       setMobileMenu(false);
@@ -7821,6 +8060,7 @@
 
   if (globalSearchInput) {
     globalSearchInput.addEventListener("input", (e) => {
+      if(e.target.value.trim().length>=2)ensureCatalog();
       state.globalSearchDraft = e.target.value;
       renderGlobalSearchDropdown(state.globalSearchDraft);
     });
@@ -7866,7 +8106,7 @@
         state.shopsFilter.subcategory = "all";
         state.shopsSelectedId = targetId;
         state.shopsFilter.productId = targetId;
-        state.shopsFilter.variantIdx = 0;
+        state.shopsFilter.variantIdx = defaultVariantIndex(targetId);
         state.shopsFilter.galleryIdx = 0;
         navigateTo(`#/shops/item/${encodeURIComponent(targetId)}`);
         return;
@@ -8031,17 +8271,7 @@
     }
 
     if (e.target.closest("[data-logout]")) {
-      if (!state.session?.serverOwner && !await riderRequest("logout")) return;
-      clearBulkUndo();
-      disconnectSiteAdminBrowser();
-      state.session = null;
-      clearSiteAdminSession(false);
-      switchPrefs();
-      saveSession();
-      toggleLkPanel(false);
-      updateAuthTopbar();
-      renderActiveView();
-      showToast("Вы вышли из аккаунта");
+      await logoutProfile();
       return;
     }
 
@@ -8085,7 +8315,7 @@
       state.shopsFilter.category = "all";
       state.shopsSelectedId = targetId;
       state.shopsFilter.productId = targetId;
-      state.shopsFilter.variantIdx = 0;
+      state.shopsFilter.variantIdx = defaultVariantIndex(targetId);
       state.shopsFilter.galleryIdx = 0;
       navigateTo(`#/shops/item/${encodeURIComponent(targetId)}`);
       return;
@@ -8183,7 +8413,7 @@
     if (state.lkOpen && !e.target.closest(".profile-wrap")) {
       toggleLkPanel(false);
     }
-    if (state.openShopAlertKey && !e.target.closest("#wishlistPopoverRoot") && !e.target.closest("[data-open-alert-menu]")) {
+    if (state.openShopAlertKey && !e.target.closest("#wishlistPopoverRoot") && !e.target.closest("[data-open-alert-menu], [data-wl-mode-btn]")) {
       closeWishlistPopover();
     }
     if (globalSearchDropdown && !globalSearchDropdown.classList.contains("hidden") && !e.target.closest(".search-box")) {
@@ -8195,7 +8425,7 @@
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Tab" && state.modal.type === "auth") {
+    if (e.key === "Tab" && state.modal.type && !document.querySelector("dialog[open]") && (!lightboxOverlay||lightboxOverlay.classList.contains("hidden"))) {
       const controls = Array.from(modalOverlay.querySelectorAll("button, input, select, textarea, a[href], [tabindex]"))
         .filter((control) => control.tabIndex >= 0 && !control.matches(":disabled") && control.getClientRects().length);
       const first = controls[0];
@@ -8228,6 +8458,12 @@
   window.addEventListener("hashchange", syncFromHash);
 
   // Delegated interactions inside viewRoot
+  viewRoot.addEventListener("input",e=>{
+    if(!e.target.matches(".comment-text-input"))return;
+    const id=e.target.form.dataset.newsId;
+    if(e.target.value)state.commentDrafts.set(id,e.target.value);
+    else state.commentDrafts.delete(id);
+  });
   viewRoot.addEventListener("click", async (e) => {
     const coverLocBtn = e.target.closest("[data-cover-location]");
     if (coverLocBtn) {
@@ -8289,16 +8525,7 @@
     }
 
     if (e.target.closest("[data-logout]")) {
-      if (!state.session?.serverOwner && !await riderRequest("logout")) return;
-      clearBulkUndo();
-      disconnectSiteAdminBrowser();
-      state.session = null;
-      clearSiteAdminSession(false);
-      switchPrefs();
-      saveSession();
-      updateAuthTopbar();
-      renderActiveView();
-      showToast("Вы вышли из аккаунта");
+      await logoutProfile();
       return;
     }
 
@@ -8339,6 +8566,7 @@
 
     const navJump = e.target.closest("[data-nav-jump]");
     if (navJump) {
+      if(navJump.dataset.navJump==="news"){state.newsFilter="all";state.newsPage=1;state.searchQuery="";}
       navigateTo(`#/${navJump.dataset.navJump}`);
       return;
     }
@@ -8449,16 +8677,14 @@
         if (idx === -1) {
           state.repostedNewsIds.push(item.id);
           item.reposts += 1;
+          let copied=false;
           try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(`${window.location.href.split("#")[0]}#/news/${item.id}`).catch(() => {});
-            }
-          } catch (_) {
-            // ignore
-          }
+            await navigator.clipboard.writeText(`${window.location.href.split("#")[0]}#/news/${item.id}`);
+            copied=true;
+          } catch {}
           saveUserData();
           renderActiveView();
-          showToast("Ссылка скопирована");
+          showToast(copied?"Ссылка скопирована":"Не удалось скопировать ссылку");
         } else {
           state.repostedNewsIds.splice(idx, 1);
           item.reposts = Math.max(0, item.reposts - 1);
@@ -8535,6 +8761,10 @@
     if (focusMapBtn) {
       e.stopPropagation();
       const targetId = focusMapBtn.dataset.focusRentalMap;
+      if(targetId!=="all"&&!getFilteredRentals().some(r=>r.id===targetId)){
+        state.rentalsFilter={query:"",district:"all",bikeClass:"all",maxBudget:"all",onlyGear:false,onlyGuide:false,onlyFresh:false};
+        state.searchQuery="";
+      }
       if (targetId === "all") {
         state.focusedRentalId = null;
         state.selectedRentalId = null;
@@ -8609,9 +8839,18 @@
       if (!requireAuth()) return;
       const wl = state.wishlist.find((w) => w.id === wlModeBtn.dataset.wlModeId);
       const nextMode = wlModeBtn.dataset.wlMode;
+      if(wl&&nextMode==="below"){
+        const product=DATA.products.find(p=>p.id===wl.productId);
+        if(!product)return showToast("Товар временно недоступен");
+        state.alertDraftMode="below";
+        openWishlistPopover(wlModeBtn,product,wl.variantLabel,"wish:"+wl.id,getProductMinInStock(product,wl.variantLabel));
+        if(wl.targetPrice)wishlistPopoverRoot.querySelector("#inlineAlertPrice").value=wl.targetPrice;
+        return;
+      }
       if (wl && nextMode && wl.mode !== nextMode) {
+        const previous=wl.mode;
         wl.mode = nextMode;
-        saveUserData();
+        if(!saveChange(()=>wl.mode=previous))return;
         renderActiveView();
         showToast("Условие оповещения обновлено");
       }
@@ -8621,8 +8860,9 @@
     const removeWlBtn = e.target.closest("[data-remove-wishlist]");
     if (removeWlBtn) {
       if (!requireAuth()) return;
+      const previous=state.wishlist;
       state.wishlist = state.wishlist.filter((w) => w.id !== removeWlBtn.dataset.removeWishlist);
-      saveUserData();
+      if(!saveChange(()=>state.wishlist=previous))return;
       renderActiveView();
       showToast("Удалено из списка желаемого");
       return;
@@ -8652,7 +8892,7 @@
       state.shopsFilter.category = "all";
       state.shopsSelectedId = targetId;
       state.shopsFilter.productId = targetId;
-      state.shopsFilter.variantIdx = Number(openShopProductEl.dataset.variantIdx || 0);
+      state.shopsFilter.variantIdx=Number(openShopProductEl.dataset.variantIdx??defaultVariantIndex(targetId));
       state.shopsFilter.galleryIdx = 0;
       navigateTo(`#/shops/item/${encodeURIComponent(targetId)}`);
       return;
@@ -8685,7 +8925,9 @@
       return;
     }
 
+    if(e.target.closest("[data-retry-catalog]")){catalogFailed=false;renderActiveView();return;}
     if (e.target.closest("[data-shop-reset]")) {
+      club.resetBikeFilter();
       Object.assign(state.shopsFilter, { brand: "", size: "", maxPrice: "", query: "", subcategory: "all" });
       state.shopVisibleCounts.clear();
       renderActiveView();
@@ -8764,6 +9006,7 @@
     // Events
     const dateBtn = e.target.closest("[data-day], [data-month], [data-calendar-reset]");
     if (dateBtn) {
+      history.replaceState(null,"","#/events");
       state.expandedEventId = null;
       state.eventDay = dateBtn.dataset.day || null;
       state.eventMonth = dateBtn.dataset.month || state.eventDay?.slice(0, 7) || null;
@@ -8791,6 +9034,7 @@
       const evId = toggleEvExpand.dataset.toggleEventExpand;
       state.eventDay = viewRoot.querySelector('.race-day[aria-pressed="true"]')?.dataset.day;
       state.expandedEventId = state.expandedEventId === evId ? null : evId;
+      history.replaceState(null,"",state.expandedEventId?"#/events/"+encodeURIComponent(evId):"#/events");
       if (!state.expandedEventId) state.openEventReviewsIds = state.openEventReviewsIds.filter(id => id !== evId);
       renderActiveView();
       return;
@@ -8838,16 +9082,14 @@
         if (idx === -1) {
           state.repostedForumIds.push(fp.id);
           fp.reposts += 1;
+          let copied=false;
           try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(`${window.location.href.split("#")[0]}#/forum/${fp.id}`).catch(() => {});
-            }
-          } catch (_) {
-            // ignore
-          }
+            await navigator.clipboard.writeText(`${window.location.href.split("#")[0]}#/forum/${fp.id}`);
+            copied=true;
+          } catch {}
           saveUserData();
           renderActiveView();
-          showToast("Ссылка на пост скопирована");
+          showToast(copied?"Ссылка на пост скопирована":"Не удалось скопировать ссылку");
         } else {
           state.repostedForumIds.splice(idx, 1);
           fp.reposts = Math.max(0, fp.reposts - 1);
@@ -8908,7 +9150,7 @@
       state.shopsFilter.sort = e.target.value;
       state.shopVisibleCounts.clear();
       renderActiveView();
-      viewRoot.querySelector("[data-shop-sort]")?.focus({ preventScroll: true });
+      viewRoot.querySelector("[data-shop-sort]")?.nextElementSibling?.focus({ preventScroll: true });
       return;
     }
 
@@ -8937,6 +9179,7 @@
     if (e.target.matches("[data-calendar-filter]")) {
       const key = e.target.dataset.calendarFilter;
       state.eventsFilter[key] = e.target.value;
+      history.replaceState(null,"","#/events");
       state.eventMonth = state.eventDay = state.expandedEventId = null;
       renderActiveView();
       viewRoot.querySelector('[data-calendar-filter="' + key + '"]')?.nextElementSibling?.focus({preventScroll:true});
@@ -8946,31 +9189,46 @@
       state.rentalsFilter.district = e.target.value;
       state.focusedRentalId = null;
       renderActiveView({ fitAll: true });
+      restoreFilterFocus(id);
     } else if (id === "rentalClass") {
       state.rentalsFilter.bikeClass = e.target.value;
       state.focusedRentalId = null;
       renderActiveView({ fitAll: true });
+      restoreFilterFocus(id);
     } else if (id === "rentalBudget") {
       state.rentalsFilter.maxBudget = e.target.value;
       state.focusedRentalId = null;
       renderActiveView({ fitAll: true });
+      restoreFilterFocus(id);
     } else if (id === "rentalOnlyGear") {
       state.rentalsFilter.onlyGear = e.target.checked;
       state.focusedRentalId = null;
       renderActiveView({ fitAll: true });
+      restoreFilterFocus(id);
     } else if (id === "rentalOnlyGuide") {
       state.rentalsFilter.onlyGuide = e.target.checked;
       state.focusedRentalId = null;
       renderActiveView({ fitAll: true });
+      restoreFilterFocus(id);
     } else if (id === "rentalOnlyFresh") {
       state.rentalsFilter.onlyFresh = e.target.checked;
       state.focusedRentalId = null;
       renderActiveView({ fitAll: true });
+      restoreFilterFocus(id);
     } else if (e.target.classList.contains("wishlist-mode-select")) {
       const wl = state.wishlist.find((w) => w.id === e.target.dataset.wlModeId);
       if (wl) {
+        const previous=wl.mode;
+        if(e.target.value==="below"){
+          e.target.value=previous;
+          const product=DATA.products.find(p=>p.id===wl.productId);
+          if(!product)return showToast("Товар временно недоступен");
+          state.alertDraftMode="below";
+          openWishlistPopover(e.target,product,wl.variantLabel,"wish:"+wl.id,getProductMinInStock(product,wl.variantLabel));
+          return;
+        }
         wl.mode = e.target.value;
-        saveUserData();
+        if(!saveChange(()=>{wl.mode=previous;e.target.value=previous;}))return;
         renderActiveView();
         showToast("Условие оповещения обновлено");
       }
@@ -8979,10 +9237,12 @@
       const file = e.target.files && e.target.files[0];
       if (u && file) {
         readImageFile(file, (dataUrl) => {
+          if(u!==getCurrentUser())return;
+          const previous=u.bannerUrl;
           u.bannerUrl = dataUrl;
-          saveUserData();
+          if(!saveUserData()){u.bannerUrl=previous;return showToast('Не удалось сохранить изображение. Проверь место в браузере.');}
           renderActiveView();
-          showToast("Баннер профиля обновлён");
+          showToast("Фон сохранён в этом браузере");
         });
       }
     } else if (id === "profileAvatarFile") {
@@ -8990,11 +9250,13 @@
       const file = e.target.files && e.target.files[0];
       if (u && file) {
         readImageFile(file, (dataUrl) => {
+          if(u!==getCurrentUser())return;
+          const previous=u.avatarUrl;
           u.avatarUrl = dataUrl;
-          saveUserData();
+          if(!saveUserData()){u.avatarUrl=previous;return showToast('Не удалось сохранить изображение. Проверь место в браузере.');}
           updateAuthTopbar();
           renderActiveView();
-          showToast("Аватар обновлён");
+          showToast("Фото сохранено в этом браузере");
         });
       }
     }
@@ -9032,6 +9294,7 @@
       if (!text) return showToast("Введите текст комментария");
 
       if (!await publishEntry(e.target,"comment",newsId,text,{replyTo:replyAuthor})) return;
+      state.commentDrafts.delete(newsId);
       state.replyingTo = { newsId: null, commentId: null, author: null };
       renderActiveView();
       showToast("Комментарий опубликован");
@@ -9050,6 +9313,7 @@
 
       const savedReview=await publishEntry(e.target,"products",product.id,text,{rating});
       if(!savedReview)return;
+      if(product.reviews?.some(v=>v.id===savedReview.id))return showToast("Отзыв уже сохранён");
       const prevCount = product.reviewsCount || 0;
       const nextCount = prevCount + 1;
       product.rating = Math.round((((product.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
@@ -9072,6 +9336,7 @@
 
       const savedReview=await publishEntry(e.target,"events",ev.id,text,{rating});
       if(!savedReview)return;
+      if(ev.reviews?.some(v=>v.id===savedReview.id))return showToast("Отзыв уже сохранён");
       const prevCount = ev.reviewsCount || 0;
       const nextCount = prevCount + 1;
       ev.rating = Math.round((((ev.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
@@ -9137,7 +9402,13 @@
             lbl.classList.toggle("is-selected", Boolean(inp && inp.checked));
           });
           const field = form.querySelector("[data-threshold-field]");
-          if (field) field.classList.toggle("hidden", state.alertDraftMode !== "below");
+          if (field) {
+            const active=state.alertDraftMode==="below";
+            field.classList.toggle("hidden",!active);
+            const input=field.querySelector("input");
+            input.disabled=!active;
+            input.required=active;
+          }
         }
       }
     });
@@ -9155,10 +9426,11 @@
       const mode = modeInput ? modeInput.value : "discount";
       const priceInput = e.target.querySelector("#inlineAlertPrice");
       const targetPrice = mode === "below" && priceInput ? Number(priceInput.value) : null;
-      if (mode === "below" && (!targetPrice || targetPrice <= 0)) {
+      if (mode === "below" && (!Number.isInteger(targetPrice) || targetPrice < 500)) {
         return showToast("Укажите корректный порог цены в ₽");
       }
 
+      const previousWishlist=structuredClone(state.wishlist);
       const existing = state.wishlist.find((w) => w.productId === product.id && w.variantLabel === variantLabel);
       if (existing) {
         existing.mode = mode;
@@ -9175,8 +9447,8 @@
         });
       }
 
+      if(!saveChange(()=>state.wishlist=previousWishlist))return;
       closeWishlistPopover();
-      saveUserData();
       renderActiveView();
       club.evaluate();
       showToast("Добавлено в список желаемого");
@@ -9184,7 +9456,21 @@
   }
 
   // Modal Body Events (Rental Modal, Auth Modal, Settings Modal, Report Modal)
-  modalBody.addEventListener("click", (e) => {
+  modalBody.addEventListener("click", async (e) => {
+    const renew=e.target.closest("[data-renew-recovery]");
+    if(renew){
+      const session=state.session;
+      const field=modalBody.querySelector("#renewPassword");
+      if(!field.value){field.focus();return showToast("Введи текущий пароль.");}
+      const password=field.value;
+      field.value="";
+      renew.disabled=true;
+      try {
+        const result=await riderRequest("renewRecovery",{password});
+        if(session===state.session&&renew.isConnected&&result?.recovery)showRecovery(result.recovery);
+      }finally{renew.disabled=false;}
+      return;
+    }
     if(e.target.closest("[data-import-demo]")){
       if(importDemo()){closeModal(true);renderActiveView();showToast("Данные демоверсии перенесены");}
       else showToast("Не удалось сохранить перенос. Проверь место в браузере.");
@@ -9200,6 +9486,10 @@
     const focusMapBtn = e.target.closest("[data-focus-rental-map]");
     if (focusMapBtn) {
       const targetId = focusMapBtn.dataset.focusRentalMap;
+      if(targetId!=="all"&&!getFilteredRentals().some(r=>r.id===targetId)){
+        state.rentalsFilter={query:"",district:"all",bikeClass:"all",maxBudget:"all",onlyGear:false,onlyGuide:false,onlyFresh:false};
+        state.searchQuery="";
+      }
       state.activeTab = "rentals";
       syncNavActiveState();
       if (targetId === "all") {
@@ -9249,6 +9539,7 @@
 
     const authTabBtn = e.target.closest("[data-auth-tab]");
     if (authTabBtn) {
+      cancelAuth();
       state.authModalTab = authTabBtn.dataset.authTab;
       state.authError = "";
       if (state.authModalTab === "telegram") state.tgStep = 1;
@@ -9515,6 +9806,7 @@
       const file = e.target.files && e.target.files[0];
       if (file) {
         readImageFile(file, (url) => {
+          if(!e.target.isConnected)return;
           state.authDraftAvatarUrl = url;
           markFileUploaded("data-reg-avatar-preset", "regAvatarFile", "Фото загружено");
         });
@@ -9523,6 +9815,7 @@
       const file = e.target.files && e.target.files[0];
       if (file) {
         readImageFile(file, (url) => {
+          if(!e.target.isConnected)return;
           state.settingsDraftAvatarUrl = url;
           markFileUploaded("data-set-avatar-preset", "setAvatarFile", "Своё фото загружено");
           markSettingsUploadState("avatar", "Своё фото загружено");
@@ -9541,6 +9834,7 @@
       const file = e.target.files && e.target.files[0];
       if (file) {
         readImageFile(file, (url) => {
+          if(!e.target.isConnected)return;
           state.settingsDraftBannerUrl = url;
           markFileUploaded("data-set-banner-draft", "setBannerFile", "Свой фон загружен");
           markSettingsUploadState("banner", "Свой фон загружен");
@@ -9570,7 +9864,10 @@
       return;
     }
 
-    if (id === "loginIdentifier") state.authDraftPhone = e.target.value;
+    if (id === "loginIdentifier") {
+      state.authDraftPhone = e.target.value;
+      document.getElementById("ownerCodeField")?.classList.toggle("hidden",!e.target.value.includes("@"));
+    }
     if (id === "regNick") {
       const nick = e.target.value.trim();
       state.authDraftNick = e.target.value;
@@ -9601,7 +9898,7 @@
         label.textContent = st.label;
       }
 
-      setInlineFieldError("regPassError", pass && pass.length < 12 ? "Пароль должен быть от 12 символов" : "");
+      setInlineFieldError("regPassError", pass && (pass.length < 12 || pass.length > 128) ? "Пароль должен содержать от 12 до 128 символов" : "");
       setInlineFieldError("regConfirmError", conf && conf !== pass ? "Пароли не совпадают" : "");
       return;
     }
@@ -9672,6 +9969,7 @@
       if (!Array.isArray(rental.reviews)) rental.reviews = [];
       const savedReview=await publishEntry(e.target,"rentals",rental.id,text,{rating});
       if(!savedReview)return;
+      if(rental.reviews?.some(v=>v.id===savedReview.id))return showToast("Отзыв уже сохранён");
       const prevCount = getRentalReviewsCount(rental);
       const nextCount = prevCount + 1;
       rental.rating = Math.round((((rental.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
@@ -9693,20 +9991,28 @@
       const nick=(val("loginIdentifier")||val("regNick")||val("recoveryNick")).trim();
       const password=val("loginPassword")||val("regPassword")||val("forgotNewPass");
       if(method==="register" && password!==val("regPasswordConfirm"))return showToast("Пароли не совпадают");
+      if(method!=="login"&&(password.length<12||password.length>128))return showToast("Пароль должен содержать от 12 до 128 символов.");
+      pendingAuth?.abort();
+      const controller=pendingAuth=new AbortController();
+      const active=()=>f.isConnected&&pendingAuth===controller&&state.modal.type==="auth";
       submit.disabled=true;
       try {
-        if(method==="login" && await isLinkedOwnerEmail(nick)){
+        const owner=method==="login" && await isLinkedOwnerEmail(nick);
+        if(!active())return;
+        if(owner){
           await signInAsLinkedOwner(f,loadAccounts(),nick.toLowerCase(),password);
           if(state.session?.serverOwner) void refreshCommunity();
           return;
         }
         const migrate=method==="register" && document.getElementById("importDemo")?.checked;
         if(migrate&&!legacyProfile(nick)?.saved)return showToast("В этом браузере нет демопрофиля с таким ником");
-        state.rememberMe=method==="login" && document.getElementById("loginRemember").checked;
-        const result=await riderRequest(method,{nick,password,remember:state.rememberMe,code:val("forgotCode")});
-        if(!result)return;
-        if(result.recovery) showRecovery(result.recovery);
-        const verify=await riderRequest("load");
+        const remember=method==="login" && document.getElementById("loginRemember").checked;
+        const result=await riderRequest(method,{nick,password,remember,code:val("forgotCode")},false,controller.signal);
+        if(!active()||!result)return;
+        const verify=await riderRequest("load",{},false,controller.signal);
+        if(!active())return;
+        if(result.recovery)showRecovery(result.recovery);
+        state.rememberMe=remember;
         if(!verify?.me || verify.me.nick!==result.nick)return showToast("Разреши cookie сайта и войди снова");
         state.authError="";
         const profile={...getUserProfile(result.nick),registeredAt:result.created};
@@ -9715,7 +10021,7 @@
         if(migrate)showToast(importDemo()?"Данные демоверсии перенесены":"Не удалось сохранить перенос. Проверь место в браузере.");
         applyCommunity(verify);
         renderActiveView();
-      } finally {submit.disabled=false;}
+      } finally {if(pendingAuth===controller)pendingAuth=null;submit.disabled=false;}
       return;
     }
 
@@ -10037,9 +10343,10 @@
       ? ` Также в: ${race.extraUrls.map((u) => u.label).filter(Boolean).join(", ")}.`
       : "";
     const isTraining = /тренир|сборы|мастер-класс/i.test(`${race.title || ""} ${race.discipline || ""}`);
-    const type = race.isMskMo
-      ? (isTraining ? "Тренировка МО" : "Прохват МО")
-      : "Турнир РФ";
+    const isRide=/прохват|покатушк|выезд/i.test(race.title||"");
+    const area=race.isMskMo?"МО":"РФ";
+    const type=isTraining?"Тренировка "+area:isRide?"Прохват "+area:"Турнир РФ";
+    const levels=new Map([lvl,...classes.filter(c=>/бронза|нович|питбайк|дети|юниор|начинающ|профи|золото|gold|pro|хард|hard|лайт|light|серебро|хобби/i.test(c)).map(c=>detectLiveEventLevel([c],"",""))].map(x=>[x.level,x.label]));
 
     return {
       id: race.id, coords: race.coords,
@@ -10054,7 +10361,8 @@
       title: race.title || "Эндуро-гонка",
       type,
       level: lvl.level,
-      levelLabel: lvl.label,
+      levels:[...levels.keys()],
+      levelLabel: [...levels.values()].join(" · "),
       location,
       sourceName: race.sourceLabel || "Enduro Club",
       url: race.url || "https://enduro-club.ru/",
@@ -10098,17 +10406,16 @@
     const nextEvents = [];
     const seenEventIds = new Set();
 
-    if (racesPayload && Array.isArray(racesPayload.items) && racesPayload.items.length > 0) {
+    if (Array.isArray(racesPayload?.items)) {
       const upcoming = racesPayload.items.filter((r) => r && r.registrationStatus !== "finished");
-      const activeRaces = upcoming.length > 0 ? upcoming : racesPayload.items.slice(0, 15);
-      activeRaces.forEach((race) => {
+      upcoming.forEach((race) => {
         if (!race || !race.id || seenEventIds.has(race.id)) return;
         seenEventIds.add(race.id);
         nextEvents.push(mapLiveRaceToEvent(race, existingById));
       });
     }
 
-    if (nextEvents.length > 0) {
+    if (Array.isArray(racesPayload?.items)) {
       // Сохраняем родные прохваты/тренировки МО и мировые турниры из data.js (никаких блог-постов и фильмов)
       BASE_EVENTS_SNAPSHOT.forEach((ev) => {
         if (
@@ -10182,8 +10489,15 @@
         applyLiveRacesAndLocals(racesData, localsData);
         if (sig !== lastLiveRacesSignature) {
           lastLiveRacesSignature = sig;
-          if (state.activeTab === "events" || state.activeTab === "home" || state.activeTab === "lk") {
+          if(globalSearchInput.value&&!globalSearchDropdown.classList.contains("hidden"))renderGlobalSearchDropdown(globalSearchInput.value);
+          if(state.lkOpen)renderLkPanel();
+          if (["events","home","profile","search"].includes(state.activeTab)) {
+            const drafts=[...viewRoot.querySelectorAll("textarea,input[type=text]")].map(el=>[el.id||el.closest("[data-event-id]")?.dataset.eventId,el.value,el===document.activeElement]);
             renderActiveView();
+            for(const el of viewRoot.querySelectorAll("textarea,input[type=text]")){
+              const draft=drafts.find(([id])=>id&&id===(el.id||el.closest("[data-event-id]")?.dataset.eventId));
+              if(draft){el.value=draft[1];if(draft[2])el.focus({preventScroll:true});}
+            }
           }
         }
       } finally {
@@ -10360,21 +10674,28 @@
   async function refreshCommunity(initial=false){
     const session=state.session;
     const result=await riderRequest("load",{},true);
-    if(!result||session!==state.session)return;
-    if(initial && result.me && !state.session && !dedicatedNewsAdmin){
+    if(!result){
+      if(initial)showToast("Клуб пока недоступен. Профиль и обсуждения могут быть неполными.");
+      return;
+    }
+    if(session!==state.session||pendingAuth)return;
+    if(!state.session&&state.modal.type==="auth")return;
+    if(initial && result.me && !state.session && !dedicatedNewsAdmin && state.modal.type!=="auth"){
       state.session={nick:result.me.nick};
       DATA.users[result.me.nick]={...getUserProfile(result.me.nick),registeredAt:result.me.created};
       switchPrefs();
       updateAuthTopbar();
     }
     if(!state.session?.serverOwner && state.session && state.session.nick!==result.me?.nick){
-      state.session=null;switchPrefs();updateAuthTopbar();
+      expireRider();
+      return;
     }
     applyCommunity(result);
     if(![...viewRoot.querySelectorAll("textarea,input[type=text]")].some(el=>el.value||el.matches(":focus")) &&
        (initial || state.activeTab==="forum" && !viewRoot.querySelector("details[open]")))renderActiveView();
   }
   // Boot
+  if(state.profileCleanupFailed)showToast("Не удалось очистить старые данные профиля в браузере.");
   hydrateCachedRacesAndLocals();
   sanitizeUserData();
   applyTheme(state.theme);
@@ -10394,15 +10715,34 @@
   refreshRacesAndLocals();
   setInterval(()=>{if(!document.hidden && state.session) void refreshCommunity();},60000);
   setInterval(() => {
+    if(document.hidden)return;
     syncExpiredNewsBadges();
     refreshNewsFeed(false);
   }, 45000);
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden&&initialPublishedNewsPending)void refreshNewsFeed(false);
+    if(!document.hidden&&state.session&&!state.session.serverOwner)void refreshCommunity();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
       syncExpiredNewsBadges();
     }
   });
   window.addEventListener("storage", (e) => {
+    if(e.key==="ep-logout"&&state.session&&e.newValue){
+      try{
+        if(JSON.parse(e.newValue).nick===state.session.nick){
+          if(state.session.serverOwner)clearSiteAdminSession();
+          else expireRider();
+        }
+      }catch{}
+      return;
+    }
+    if(e.key===prefKey()&&e.newValue&&e.newValue!==JSON.stringify(state.prefBase)){
+      loadUserData();
+      if(state.lkOpen)renderLkPanel();
+      if(!viewRoot.contains(document.activeElement)&&!viewRoot.querySelector("textarea"))renderActiveView();
+    }
     if (e.key === READ_NEWS_STORAGE_KEY+(state.session?.nick?":"+state.session.nick:"")) {
       state.readNewsMap = loadReadNews();
       syncExpiredNewsBadges();

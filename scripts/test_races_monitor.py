@@ -375,3 +375,43 @@ class RacesMonitorTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class RaceAuditTest(unittest.TestCase):
+    def parse(self, text, day=15):
+        return rm.parse_raceenduro_posts([dict(postNum=9,url="https://example.test",text=text)],date(2026,12,day))[0]
+
+    def test_registration_and_range(self):
+        for message,status in [("закрыта","closed"),("ещё не открыта","announced"),("откроется завтра","announced"),("открыта","open")]:
+            race=self.parse("20–22 декабря 2026 – Зимний спринт\nРегистрация "+message,21)
+            self.assertEqual(race["registrationStatus"],status)
+
+    def test_new_year_and_tournament(self):
+        item=self.parse("31 декабря – 2 января 2027 – Эндуро-турнир в Калуге")
+        self.assertEqual((item["startDate"],item["endDate"]),("2026-12-31","2027-01-02"))
+
+    def test_distinct_cities(self):
+        a=dict(id="1",title="Зимний спринт",city="Тула",startDate="2026-12-28")
+        self.assertFalse(rm._is_duplicate_race(a,dict(a,id="2",city="Казань")))
+
+    def test_enduro_club_two_days(self):
+        item=dict(title="NO FEAR",startDate="2027-04-10",endDate="2027-04-10")
+        html='<div id="page_main">Гонка проводится 10–11 апреля 2027 года.</div>'
+        self.assertEqual(rm.enrich_enduro_club_detail(item,html,TODAY)["endDate"],"2027-04-11")
+
+class SnapshotSafetyTest(unittest.TestCase):
+    def test_outage_preserves_success_including_items_outside_window(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"races.json"
+            old={"checkedAt":"2025-01-01T10:00:00Z","items":[{"id":"old","startDate":"2025-01-01","source":"enduro-club"}]}
+            path.write_text(json.dumps(old))
+            with (mock.patch.object(rm,"fetch_enduro_club",return_value=None),
+                  mock.patch.object(rm,"fetch_marshalone",return_value=None),
+                  mock.patch.object(rm,"fetch_tg_raceenduro",return_value=None),
+                  mock.patch.object(rm,"fetch_vseenduro_feed",return_value=None)):
+                result,_=rm.export_all(path,None,Path(folder),str(path),now_utc=NOW_UTC)
+                self.assertEqual(result["items"],old["items"])
+                self.assertEqual(result["lastSuccessAt"],old["checkedAt"])
+                self.assertNotEqual(result["attemptedAt"],result["lastSuccessAt"])
+                result,_=rm.export_all(path,None,Path(folder),now_utc=NOW_UTC)
+                self.assertIsNone(result["lastSuccessAt"])
+                self.assertEqual(json.loads(path.read_text())["items"],old["items"])

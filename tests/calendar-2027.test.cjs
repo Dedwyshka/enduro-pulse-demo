@@ -81,3 +81,10 @@ test("Пустой календарь и високосный февраль", (
   assert.equal(feb.selected.date, "2028-02-29");
   assert.equal(feb.selected.events.length, 0);
 });
+test("Переход не возвращает в архив, пустая лента убирает прошлую выгрузку",()=>{
+ const ctx=setup();
+ assert.equal(ctx.eventCalendar([{id:"a",startDate:"2026-12-12"}],"2026-12-15").jump,null);
+ ctx.applyLiveRacesAndLocals({items:[{id:"example"}]},null);
+ ctx.applyLiveRacesAndLocals({items:[]},null);
+ assert.ok(!ctx.DATA.events.some(e=>e.id==="example"));
+});
