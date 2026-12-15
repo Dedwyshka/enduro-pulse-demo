@@ -83,14 +83,15 @@ window.ENDURO_SHOP_CATALOG = {
       },
       "rating": 0,
       "reviewsCount": 0,
+      "excludedImages": ["https://www.rollingmoto.ru/upload/iblock/937/8tne4hpilmkwsbc11tw3qw93fgo6bmpf.jpg"],
       "images": [
-        "https://www.rollingmoto.ru/upload/iblock/937/8tne4hpilmkwsbc11tw3qw93fgo6bmpf.jpg",
         "https://www.rollingmoto.ru/upload/iblock/86f/xxkm60svhovgmfdn013llueytha7t1eq.jpeg",
         "https://www.rollingmoto.ru/upload/iblock/049/e2myru56wu00iv3b97ojgl9zk5htczrg.jpg"
       ],
       "variants": [
         {
           "label": "33, чёрный/оранжевый",
+          "images": ["https://www.rollingmoto.ru/upload/iblock/86f/xxkm60svhovgmfdn013llueytha7t1eq.jpeg", "https://www.rollingmoto.ru/upload/iblock/049/e2myru56wu00iv3b97ojgl9zk5htczrg.jpg"],
           "offers": [
             {
               "store": "Rolling Moto",
@@ -11009,6 +11010,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-72b4acc3ebf8c9db",
+      "colorUnconfirmed": true,
       "brand": "Acerbis",
       "name": "Acerbis Шлем кроссовый X-Track 22-06 Green/Black",
       "category": "equip",
@@ -11099,6 +11101,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-c91bbe228f4a489e",
+      "colorUnconfirmed": true,
       "brand": "Acerbis",
       "name": "Acerbis Защита спины Blazar Level 2 Black/Yellow",
       "category": "equip",
@@ -29267,6 +29270,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-9d9a0c788ed6de80",
+      "colorUnconfirmed": true,
       "brand": "LEATT",
       "name": "Очки Leatt Velocity 6.5 Enduro JW Red Clear 68%",
       "category": "equip",
@@ -30049,6 +30053,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-4d0bc820869578fe",
+      "colorUnconfirmed": true,
       "brand": "Troy Lee Designs",
       "name": "Мотошлем Troy Lee Designs SE5 ECE Carbon Optic Black 2025",
       "category": "equip",
@@ -34151,6 +34156,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-f79cbbbfae7cff9b",
+      "colorUnconfirmed": true,
       "brand": "Fox",
       "name": "Мотошлем Fox Racing V1 Radeon Helmet ECE green",
       "category": "equip",

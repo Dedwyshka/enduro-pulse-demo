@@ -38,7 +38,7 @@
   function ensureCatalog(){
     if(verifiedCatalog||catalogLoading||catalogFailed)return;
     const parts=loadAsset("./assets/bike-parts.js?v=20261212-feed-map").catch(()=>null);
-    catalogLoading=Promise.all([parts,loadAsset("./assets/shop-catalog.js?v=20261215-audit5")])
+    catalogLoading=Promise.all([parts,loadAsset("./assets/shop-catalog.js?v=20261215-colors")])
       .then(()=>installCatalog(window.ENDURO_SHOP_CATALOG))
       .catch(()=>{catalogFailed=true;})
       .then(()=>{
@@ -1343,9 +1343,14 @@
     return '<span style="background:#f1f5f9;color:#334155;padding:6px 10px;border-radius:6px;font-size:13px;font-weight:600;text-align:center;">Фото недоступно</span>';
   }
 
-  function renderProductPhotoHtml(product, photoIdx, fallbackView) {
+  function variantPhotos(product, variant) {
+    const images = variant?.images ?? product?.images;
+    return Array.isArray(images) ? images.filter(Boolean) : [];
+  }
+
+  function renderProductPhotoHtml(product, photoIdx, fallbackView, variant) {
     if (!product) return "";
-    const imgs = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
+    const imgs = variantPhotos(product, variant);
     const view = fallbackView || "side";
     if (imgs.length === 0) {
       return renderProductPhotoFallback(product, view);
@@ -1523,7 +1528,7 @@
           state.shopsSelectedId = null;
         } else if (sub === "item" && sub2 && DATA.products.some((p) => p.id === sub2)) {
           state.shopsMode = "catalog";
-          if(state.shopsSelectedId!==sub2)state.shopsFilter.variantIdx=defaultVariantIndex(sub2);
+          if(state.shopsSelectedId!==sub2) Object.assign(state.shopsFilter,{variantIdx:defaultVariantIndex(sub2),galleryIdx:0});
           state.shopsSelectedId = sub2;
           state.shopsFilter.productId = sub2;
         } else {
@@ -5496,7 +5501,7 @@
             return `
             <article class="wishlist-card">
               <div style="display:flex; gap:12px; align-items:center;">
-                <div class="wishlist-thumb-frame">${product ? renderProductPhotoHtml(product, 0, "side") : ""}</div>
+                <div class="wishlist-thumb-frame">${product ? renderProductPhotoHtml(product, 0, "side", product.variants.find(v=>v.label===w.variantLabel)) : ""}</div>
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:800; font-size:15px;">${esc(w.productName)}</div>
                   <div style="font-size:12px; color:var(--text-secondary);">Размер / версия: <strong class="mono">${esc(w.variantLabel)}</strong></div>
@@ -5671,10 +5676,11 @@
     const wishLabel = inWishlist ? "Настроить уведомление" : "В желаемое";
     return `
       <article class="shop-item-card" data-shop-card="${id}" data-variant-idx="${variantIndex}" data-price="${price ?? ""}">
-        <div class="shop-photo-frame">${renderProductPhotoHtml(product, 0, "side")}</div>
+        <div class="shop-photo-frame">${renderProductPhotoHtml(product, 0, "side", variant)}</div>
         <div class="shop-card-name">
           <span>${esc(getSubcategoryLabel(product.category, product.subcategory) || product.brand)}</span>
           <h3>${esc(product.name)}</h3>
+          ${product.colorUnconfirmed ? '<small>Цвет на фото не подтверждён</small>' : ""}
           ${club.fitLabel(product)}
           ${product.reviewsCount ? renderStars(product.rating, product.reviewsCount) : ""}
         </div>
@@ -5754,7 +5760,7 @@
     if (activeProduct) {
       const safeVariantIdx = Math.min(state.shopsFilter.variantIdx, Math.max(0, activeProduct.variants.length - 1));
       const activeVariant = activeProduct.variants[safeVariantIdx] || activeProduct.variants[0];
-      const imgs = Array.isArray(activeProduct.images) ? activeProduct.images.filter(Boolean) : [];
+      const imgs = variantPhotos(activeProduct, activeVariant);
       const hasPhotos = imgs.length > 0;
       const galleryItems = hasPhotos
         ? imgs.map((src, idx) => ({
@@ -5820,11 +5826,12 @@
         <div id="shopDetailPanel" class="panel">
           <div class="shop-product-hero">
             <div class="shop-gallery-col">
+              ${activeProduct.colorUnconfirmed ? '<p class="form-hint">Цвет на фото может отличаться. Уточните расцветку у продавца.</p>' : ""}
               <div class="shop-gallery-stage ${hasPhotos ? "is-photo" : ""}">
                 ${
                   curPhotoSrc
                     ? `<img class="shop-gallery-photo" src="${esc(curPhotoSrc)}" alt="${esc(activeProduct.name)}" loading="lazy" decoding="async" data-fallback-product="${esc(activeProduct.id)}" data-fallback-view="${esc(curGalleryItem.view)}" data-lightbox-src="${esc(curPhotoSrc)}" data-lightbox-caption="${esc(activeProduct.name)}">`
-                    : renderProductPhotoHtml(activeProduct, curGalleryItem.photoIdx, curGalleryItem.view)
+                    : renderProductPhotoHtml(activeProduct, curGalleryItem.photoIdx, curGalleryItem.view, activeVariant)
                 }
               </div>
               ${
@@ -5834,7 +5841,7 @@
                   .map(
                     (g, gIdx) => `
                   <button class="shop-thumb-square ${gIdx === safeGalleryIdx ? "is-active" : ""}" type="button" data-shop-gallery="${gIdx}" aria-label="${esc(activeProduct.name)} — фото ${gIdx + 1}">
-                    ${renderProductPhotoHtml(activeProduct, g.photoIdx, g.view)}
+                    ${renderProductPhotoHtml(activeProduct, g.photoIdx, g.view, activeVariant)}
                   </button>
                 `
                   )
@@ -6888,7 +6895,8 @@
           bikes.length > 0
             ? `
         <div class="modal-section">
-          <h3>Парк техники и тарифы (наведите на байк)</h3>
+          <h3>Парк техники и тарифы</h3>
+          <p class="form-hint">Нажмите на байк, чтобы посмотреть характеристики.</p>
           <ul class="fleet-list">
             ${bikes
               .map(
@@ -8995,6 +9003,7 @@
     const selectVariantBtn = e.target.closest("[data-select-variant]");
     if (selectVariantBtn) {
       state.shopsFilter.variantIdx = Number(selectVariantBtn.dataset.selectVariant);
+      state.shopsFilter.galleryIdx = 0;
       state.openShopAlertKey = null;
       renderActiveView();
       return;
