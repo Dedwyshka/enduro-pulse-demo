@@ -37,6 +37,7 @@ jobs:
           node-version: "24"
       - name: Проверка интерфейса и серверных обработчиков
         run: |
+          python -m pip install Pillow==12.2.0
           node cloudflare/build-admin.mjs
           node --test tests/*.cjs tests/*.mjs cloudflare/*.test.mjs
           python -B -m unittest discover -s scripts -p 'test_*.py'

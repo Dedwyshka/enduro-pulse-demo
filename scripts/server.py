@@ -2150,10 +2150,10 @@ def _build_localized_news_item(raw: dict, *, reuse_image: bool = False) -> dict 
         images_list: list[str] = []
     else:
         verified_img = _resolve_verified_image_url(raw["img_candidates"], link)
-        if not verified_img:
+        if not verified_img and raw["feed_name"] != "Zona Enduro":
             return None
-        proxied_img = "./api/img?url=" + quote(verified_img, safe="")
-        images_list = [proxied_img]
+        proxied_img = "./api/img?url=" + quote(verified_img, safe="") if verified_img else ""
+        images_list = [proxied_img] if proxied_img else []
 
     return {
         "id": raw["id"],
@@ -2427,6 +2427,45 @@ def _backfill_thin_item(item: dict) -> bool:
     return False
 
 
+def _zona_title_card(item: dict) -> bytes:
+    from io import BytesIO
+    from PIL import Image, ImageDraw, ImageFont
+    font_path = next((str(f) for f in (
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        Path("C:/Windows/Fonts/arialbd.ttf"),
+        Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
+    ) if f.exists()), "DejaVuSans-Bold.ttf")
+    canvas = Image.new("RGB", (1200, 675), "#11171d")
+    draw = ImageDraw.Draw(canvas)
+    accent = ("#ff6839", "#c4ee53", "#63ceff")[int(hashlib.sha256(item["id"].encode()).hexdigest()[:2], 16) % 3]
+    for x in range(600, 1650, 30):
+        draw.line((x, 0, x-390, 675), fill="#202830", width=4)
+    draw.polygon([(1040,675),(1200,398),(1200,675)], fill=accent)
+    font = partial(ImageFont.truetype, font_path)
+    draw.text((78,92), "ZONA ENDURO", font=font(36), fill=accent)
+    stamp = ".".join(reversed(item.get("publishedIso","")[:10].split("-")))
+    draw.text((1120,96), stamp, font=font(30), anchor="ra", fill="#c4cbd0")
+    for size in (68,60,52,44,38):
+        face = font(size)
+        lines = [""]
+        for word in item["title"][:220].split():
+            line = (lines[-1]+" "+word).strip()
+            if lines[-1] and draw.textlength(line, font=face)>1020:
+                lines.append(word)
+            else:
+                lines[-1]=line
+        if len(lines)*size*1.25 <= 330:
+            break
+    for i, line in enumerate(lines[:6]):
+        while draw.textlength(line, font=face)>1020:
+            line = line[:-2]+"…"
+        draw.text((76,188+int(i*size*1.25)),line,font=face,fill="#f6f7fa")
+    draw.text((80,545),"ENDURO  /  PULSE",font=font(26),fill=accent)
+    out = BytesIO()
+    canvas.save(out,format="JPEG",quality=90)
+    return out.getvalue()
+
+
 def export_news(output: Path, previous_feed: str | None = None) -> None:
     image_dir = output.parent / "live-news"
     raw_previous = _read_previous_news(previous_feed) if previous_feed else []
@@ -2464,6 +2503,9 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
 
     thin_prev_ids = {item["id"] for item in previous if _is_thin_news_item(item)}
     rich_prev_ids = {item["id"] for item in previous if item["id"] not in thin_prev_ids}
+    retry = {item["id"] for item in previous if item.get("coverKind") == "editorial"}
+    rich_prev_ids -= retry
+    thin_prev_ids -= retry
     fetch_kwargs: dict = {"force": True, "skip_ids": rich_prev_ids, "require_source": True}
     if thin_prev_ids:
         fetch_kwargs["reuse_image_ids"] = thin_prev_ids
@@ -2504,8 +2546,10 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             if _is_richer_news_content(item, old):
                 old["summary"] = item["summary"]
                 old["fullText"] = item["fullText"]
-            continue
-        if item_title in seen_titles or (item_urls & seen_urls):
+            if old["id"] not in retry or not item.get("image"):
+                continue
+            item["id"] = old["id"]
+        if not old and (item_title in seen_titles or (item_urls & seen_urls)):
             continue
         raw_image = item.get("image") or ""
         if raw_image.startswith("./api/img?"):
@@ -2522,8 +2566,23 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
                     pending_files[name] = data
             item["image"] = image
             item["images"] = [image] if image else []
+        if not item.get("image") and not old and item["id"].startswith("live_zonaenduro_"):
+            try:
+                card = _zona_title_card(item)
+            except (ImportError, OSError) as exc:
+                print(f"Zona Enduro — ошибка генерации обложки {exc}", flush=True)
+                continue
+            if _is_acceptable_image(card):
+                name = f"{item['id']}-{hashlib.sha256(card).hexdigest()[:12]}.jpg"
+                pending_files[name] = card
+                item["coverKind"] = "editorial"
+                item["image"] = "./assets/live-news/" + name
+                item["images"] = [item["image"]]
         if not item.get("image"):
             continue
+        if old:
+            item = dict(old, image=item["image"], images=item["images"])
+            item.pop("coverKind", None)
         by_id[item["id"]] = item
         seen_titles.add(item_title)
         seen_urls.update(item_urls)
@@ -2538,7 +2597,8 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
                   key=lambda item: item.get("publishedIso", ""), reverse=True)[:12]
     main_ids = {item["id"] for item in items}
     extra = [item for item in zona if item["id"] not in main_ids]
-    print(f"Zona Enduro — проверено обложек {len(zona)}, дополнительно к ленте {len(extra)}", flush=True)
+    cards = sum(i.get("coverKind") == "editorial" for i in zona)
+    print(f"Zona Enduro — фото {len(zona)-cards}, редакционных {cards}, проверено обложек {len(zona)}, дополнительно к ленте {len(extra)}", flush=True)
     still_thin = [item for item in items if _is_thin_news_item(item)]
     if still_thin:
         with ThreadPoolExecutor(max_workers=min(len(still_thin), 8)) as backfill_pool:

@@ -1021,6 +1021,23 @@ class NewsSourcesTest(unittest.TestCase):
 
 
 class ZonaPublicationTests(unittest.TestCase):
+    def test_zona_editorial_cover_replaced_by_real_image(self):
+        item = {"id":"live_zonaenduro_12345","title":"Билли Болт выиграл этап в Польше",
+                "publishedIso":"2026-12-10T00:00:00Z","sources":[{"name":"Zona Enduro","url":"https://zonaenduro.ro/bolt/"}]}
+        with TemporaryDirectory() as folder, patch.object(server,"fetch_live_news",return_value=[item]) as get:
+            path=Path(folder)/"live-news.json"
+            server.export_news(path)
+            first=json.loads(path.read_text(encoding="utf-8"))["items"][0]
+            self.assertEqual(first["coverKind"],"editorial")
+            self.assertTrue(server._is_acceptable_image((path.parent/"live-news"/Path(first["image"]).name).read_bytes()))
+            get.return_value=[dict(item,image="./api/img?url=https://zonaenduro.ro/bolt.jpg")]
+            with patch.object(server,"fetch_proxied_image",return_value=("image/jpeg",_make_jpeg(840,560))):
+                server.export_news(path,path.as_uri())
+            self.assertNotIn(item["id"], get.call_args.kwargs["skip_ids"])
+            updated=json.loads(path.read_text(encoding="utf-8"))["items"][0]
+            self.assertNotEqual(updated.get("coverKind"),"editorial")
+            self.assertTrue(updated["image"].endswith(".jpg"))
+
     def test_zona_outside_top_40_keeps_validated_file_and_survives_outage(self):
         image = _make_jpeg(840,560)
         def item(i):
