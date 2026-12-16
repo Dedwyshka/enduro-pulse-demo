@@ -2279,11 +2279,17 @@ def fetch_live_news(
 def _read_previous_news(previous_feed: str) -> list[dict]:
     try:
         with urllib.request.urlopen(previous_feed, timeout=9) as response:
-            items = json.load(response)["items"]
+            snapshot = json.load(response)
+            items = snapshot["items"]
     except (OSError, ValueError, KeyError) as error:
         raise SystemExit(f"Предыдущий выпуск недоступен. Публикация пропущена: {error}") from error
     if not isinstance(items, list):
         raise SystemExit("Предыдущий выпуск содержит некорректный список новостей.")
+    extra = snapshot.get("zonaItems")
+    if isinstance(extra, list):
+        ids = {item.get("id") for item in items if isinstance(item, dict)}
+        items.extend(item for item in extra[:12] if isinstance(item, dict) and
+                     str(item.get("id")).startswith("live_zonaenduro_") and item["id"] not in ids)
     return items
 
 
@@ -2525,6 +2531,14 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             by_url[u] = item["id"]
 
     items = _select_balanced_news(list(by_id.values()))
+    # Preserve the publisher's 12 most recent verified covers even outside the main feed.
+    zona = sorted((item for item in by_id.values()
+                   if item["id"].startswith("live_zonaenduro_")
+                   and (item.get("image") or "").startswith("./assets/live-news/")),
+                  key=lambda item: item.get("publishedIso", ""), reverse=True)[:12]
+    main_ids = {item["id"] for item in items}
+    extra = [item for item in zona if item["id"] not in main_ids]
+    print(f"Zona Enduro — проверено обложек {len(zona)}, дополнительно к ленте {len(extra)}", flush=True)
     still_thin = [item for item in items if _is_thin_news_item(item)]
     if still_thin:
         with ThreadPoolExecutor(max_workers=min(len(still_thin), 8)) as backfill_pool:
@@ -2532,7 +2546,7 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
         if upgraded_count:
             print(f"Дообогащено ранее опубликованных новостей: {upgraded_count}/{len(still_thin)}", flush=True)
 
-    for item in items:
+    for item in items + extra:
         if item["id"] in _NEWS_TITLE_OVERRIDES:
             item["title"] = _NEWS_TITLE_OVERRIDES[item["id"]]
         if item.get("category") == "ru_scene":
@@ -2564,7 +2578,7 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
         except (ValueError,OSError,AttributeError):
             pass
     successes = {name:checked_at if ok else prior.get(name) for name,ok in status.items()}
-    snapshot = {"sourceSuccess":successes,"lastSuccessAt":checked_at,"attemptedAt":checked_at,"checkedAt": checked_at, "buildRunId": os.environ.get("GITHUB_RUN_ID"), "items": items}
+    snapshot = {"zonaItems":extra,"sourceSuccess":successes,"lastSuccessAt":checked_at,"attemptedAt":checked_at,"checkedAt": checked_at, "buildRunId": os.environ.get("GITHUB_RUN_ID"), "items": items}
     output.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
     print(f"Опубликовано новостей: {len(items)}", flush=True)
 

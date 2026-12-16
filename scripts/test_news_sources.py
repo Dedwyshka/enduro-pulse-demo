@@ -1020,5 +1020,26 @@ class NewsSourcesTest(unittest.TestCase):
         self.assertNotEqual(am["summary"], am["fullText"])
 
 
+class ZonaPublicationTests(unittest.TestCase):
+    def test_zona_outside_top_40_keeps_validated_file_and_survives_outage(self):
+        image = _make_jpeg(840,560)
+        def item(i):
+            return {"id":f"live_zonaenduro_{i:020d}","image":"./api/img?url=https://zonaenduro.ro/wp-content/uploads/test.jpg",
+                    "title":f"Результаты эндуро {i}","publishedIso":f"2026-12-{i:02}T00:00:00Z",
+                    "sources":[{"name":"Zona Enduro","url":f"https://zonaenduro.ro/news-{i}/"}]}
+        with TemporaryDirectory() as folder, patch.object(server,"fetch_live_news",return_value=[item(i) for i in range(1,15)]) as get, \
+                patch.object(server,"fetch_proxied_image",return_value=("image/jpeg",image)), \
+                patch.object(server,"_select_balanced_news",return_value=[]):
+            path=Path(folder)/"live-news.json"
+            server.export_news(path)
+            first=json.loads(path.read_text(encoding="utf-8"))["zonaItems"]
+            self.assertEqual(len(first),12)
+            self.assertEqual(first[0]["id"],item(14)["id"])
+            self.assertEqual((path.parent/"live-news"/Path(first[0]["image"]).name).read_bytes(),image)
+            get.return_value=[]
+            server.export_news(path,path.as_uri())
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["zonaItems"],first)
+
+
 if __name__ == "__main__":
     unittest.main()

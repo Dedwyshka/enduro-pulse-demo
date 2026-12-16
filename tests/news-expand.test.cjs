@@ -686,3 +686,13 @@ test("cache key v3, index.html cache-busting, and expanded news CSS classes are 
   assert.doesNotMatch(stylesCss, /\.news-article-readtime\b/);
   assert.doesNotMatch(app, /formatNewsReadingTime|news-article-readtime|мин чтения/);
 });
+
+test("Zona Enduro вне первых 40 берётся из снимка один раз",async()=>{
+ const url="https://zonaenduro.ro/race/", image="./assets/live-news/live_zonaenduro_1-0123456789ab.webp";
+ const row={id:"live_zonaenduro_1",title:"Эндуро в горах",image,images:[image],sources:[{name:"Zona Enduro",url}]};
+ const {api,DATA}=createNewsSandbox({news:[],publishedNewsFeed:"./assets/live-news.json",
+   fetchImpl:async()=>({ok:true,json:async()=>({items:[],zonaItems:[row]})})});
+ await api.refreshNewsFeed(false);
+ assert.equal(DATA.news.filter(x=>x.id===row.id).length,1);
+ assert.equal(DATA.news.find(x=>x.id===row.id).image,image);
+});

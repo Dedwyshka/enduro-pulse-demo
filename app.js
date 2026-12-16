@@ -4494,6 +4494,7 @@
     let snapshotAvailable = false;
     let checkedSources = 0;
     let incomplete = false;
+    let zonaInSnapshot = false;
     const coverRejections = [];
     const checkCover = createNewsCoverValidator(canViewNewsCoverLog() ? (entry) => coverRejections.push(entry) : undefined);
     const existingById = new Map(DATA.news.map((item) => [item.id, item]));
@@ -4551,8 +4552,11 @@
     }
 
     try {
-      const { items } = (await snapshotRequest) || {};
-      if (Array.isArray(items)) {
+      const { items: main, zonaItems } = (await snapshotRequest) || {};
+      if (Array.isArray(main)) {
+        const extra = Array.isArray(zonaItems) ? zonaItems.slice(0,12) : [];
+        const items = main.concat(extra);
+        zonaInSnapshot = items.some(item=>item?.id?.startsWith("live_zonaenduro_") && item.image?.startsWith("./assets/live-news/"));
         snapshotAvailable = true;
         const signature=JSON.stringify(items);
         if(manual||initialLoad||state.newsSignature!==signature){
@@ -4591,7 +4595,8 @@
     }
     if (publishedNewsFeed && (manual || initialLoad || (!document.hidden && Date.now() >= nextPagesNewsCheckAt))) {
       nextPagesNewsCheckAt = Date.now() + 20 * 60 * 1000;
-      const results = await Promise.allSettled(pagesNewsSources.map((source) => fetchPagesNews(source, existingByUrl, checkCover)));
+      const sources = pagesNewsSources.filter(source=>source.slug!=="zonaenduro" || !zonaInSnapshot);
+      const results = await Promise.allSettled(sources.map((source) => fetchPagesNews(source, existingByUrl, checkCover)));
       for (const result of results) {
         if (result.status === "rejected") {
           incomplete = true;
