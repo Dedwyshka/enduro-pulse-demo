@@ -20,6 +20,8 @@ export class Riders {
     sql.exec(`CREATE TABLE IF NOT EXISTS riders(id INTEGER PRIMARY KEY,nick TEXT,key TEXT UNIQUE,salt TEXT,pw TEXT,recovery TEXT,created INTEGER);
       CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER,expires INTEGER);
       CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY,kind TEXT,target TEXT,author TEXT,body TEXT,created INTEGER);
+      CREATE TABLE IF NOT EXISTS hidden(entry TEXT PRIMARY KEY,report TEXT UNIQUE);
+      CREATE TABLE IF NOT EXISTS decisions(report TEXT,entry TEXT,decision TEXT,reason TEXT,moderator TEXT,created INTEGER);
       CREATE INDEX IF NOT EXISTS bytime ON entries(created);
       CREATE TABLE IF NOT EXISTS limits(key TEXT PRIMARY KEY,n INTEGER,expires INTEGER);
       CREATE TABLE IF NOT EXISTS respect(sender TEXT,recipient TEXT,PRIMARY KEY(sender,recipient));
@@ -81,37 +83,59 @@ export class Riders {
     }
     if(action==="reports"||action==="resolve"){
       if(!moderator)return fail("Нет доступа",403);
+      const context=row=>{
+        const parts=row.target.split(":");
+        const type=parts.shift(),id=parts.pop();
+        const kind=type==="review"?parts.shift():({forum:"post",freply:"reply",comment:"comment"})[type];
+        if(!id||!["post","reply","comment","products","events","rentals"].includes(kind))return;
+        const source=q("SELECT * FROM entries WHERE id=? AND kind=?",id,kind)[0];
+        if(!source || (kind!=="post" && source.target!==parts.join(":")))return;
+        const hidden=q("SELECT report FROM hidden WHERE entry=?",id)[0];
+        return {...JSON.parse(source.body),id,author:source.author,kind,hiddenBy:hidden?.report};
+      };
       if(action==="reports"){
         const cursor=clean(data.cursor,200);
         const reports=q("SELECT * FROM entries WHERE kind='report' AND (?='' OR (created,id)<(SELECT created,id FROM entries WHERE id=?)) ORDER BY created DESC,id DESC LIMIT 201",cursor,cursor);
         const nextCursor=reports.length>200?reports[199].id:null;
         reports.length=Math.min(200,reports.length);
-        for(const row of reports){
-          const match=/^review:(products|events|rentals):([^:]+):([^:]+)$/.exec(row.target);
-          if(!match)continue;
-          const [,kind,target,id]=match;
-          const source=q("SELECT * FROM entries WHERE id=? AND kind=? AND target=?",id,kind,target)[0];
-          if(source)row.context={...JSON.parse(source.body),id,author:source.author};
-        }
-        return Response.json({reports,nextCursor});
+        for(const row of reports)row.context=context(row);
+        const decisions=q("SELECT * FROM decisions ORDER BY rowid DESC LIMIT 50");
+        return Response.json({reports,nextCursor,decisions});
       }
-      q("UPDATE entries SET kind='closed' WHERE kind='report' AND id=?",clean(data.target,200));
+      const report=clean(data.target,200),decision=data.decision;
+      const reason=clean(data.reason,500);
+      const row=q("SELECT * FROM entries WHERE kind='report' AND id=?",report)[0];
+      if(!row||!["dismiss","hide","restore"].includes(decision))return fail("Проверь жалобу.");
+      const source=context(row);
+      if(!reason)return fail("Укажите причину решения.");
+      if(decision!=="dismiss"&&!source)return fail("Материал не найден.");
+      if(decision==="restore"?source.hiddenBy!==report:source?.hiddenBy===report || (decision==="hide"&&source?.hiddenBy))
+        return fail("Решение уже изменилось.",409);
+      this.state.storage.transactionSync(()=>{
+        if(decision==="hide")q("INSERT INTO hidden VALUES(?,?)",source.id,report);
+        else{
+          if(decision==="restore")q("DELETE FROM hidden WHERE report=?",report);
+          q("UPDATE entries SET kind='closed' WHERE id=?",report);
+        }
+        q("INSERT INTO decisions VALUES(?,?,?,?,?,?)",report,source?.id||null,decision,reason,this.owner,now);
+      });
       return Response.json({ok:true});
     }
     if(action==="load"){
       const cursor=clean(data.cursor,200);
-      const rows=q("SELECT * FROM entries WHERE kind NOT IN ('report','closed') AND (?='' OR (created,id)<(SELECT created,id FROM entries WHERE id=? AND kind NOT IN ('closed','report'))) ORDER BY created DESC,id DESC LIMIT 2001",cursor,cursor);
+      const rows=q("SELECT * FROM entries WHERE kind NOT IN ('report','closed') AND id NOT IN (SELECT entry FROM hidden) AND (kind!='reply' OR target NOT IN (SELECT entry FROM hidden)) AND (?='' OR (created,id)<(SELECT created,id FROM entries WHERE id=? AND kind NOT IN ('closed','report'))) ORDER BY created DESC,id DESC LIMIT 2001",cursor,cursor);
       const nextCursor=rows.length>2000?rows[1999].id:null;
       rows.length=Math.min(rows.length,2000);
       const ids=new Set(rows.map(x=>x.id));
       const missing=[...new Set(rows.filter(x=>x.kind==="reply"&&!ids.has(x.target)).map(x=>x.target))];
-      if(missing.length)rows.push(...q("SELECT * FROM entries WHERE kind='post' AND id IN (SELECT value FROM json_each(?)) ORDER BY created DESC,id DESC",JSON.stringify(missing)));
+      if(missing.length)rows.push(...q("SELECT * FROM entries WHERE kind='post' AND id NOT IN (SELECT entry FROM hidden) AND id IN (SELECT value FROM json_each(?)) ORDER BY created DESC,id DESC",JSON.stringify(missing)));
       const entries=rows.map(x=>({...JSON.parse(x.body),id:x.id,kind:x.kind,target:x.target,author:x.author,created:x.created}));
-      const ratings=q("SELECT kind,target,count(*) AS total,sum(json_extract(body,'$.rating')) AS points FROM entries WHERE kind IN ('products','events','rentals') GROUP BY kind,target");
+      const ratings=q("SELECT kind,target,count(*) AS total,sum(json_extract(body,'$.rating')) AS points FROM entries WHERE id NOT IN (SELECT entry FROM hidden) AND kind IN ('products','events','rentals') GROUP BY kind,target");
       const reputation=q("SELECT recipient,count(*) AS total,max(sender=?) AS mine FROM respect GROUP BY recipient",me?.nick||"");
       const joins=q("SELECT event,count(*) AS count,max(author=?) AS mine FROM joins GROUP BY event ORDER BY event",me?.nick||"")
         .map(({event,count,mine})=>me?{event,count,mine:Boolean(mine)}:{event,count});
-      return Response.json({me,entries,reputation,joins,ratings,nextCursor});
+      const hiddenIds=q("SELECT entry FROM hidden").map(row=>row.entry);
+      return Response.json({me,entries,reputation,joins,ratings,nextCursor,hiddenIds});
     }
     if(!me||data.as!==me.nick)return fail("Сессия изменилась. Обнови страницу и войди снова.",401);
     if(limited("write:"+me.nick,70))return fail("Слишком много действий, попробуй позже.",429);

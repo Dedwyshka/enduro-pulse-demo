@@ -7237,3 +7237,15 @@ body:has(.rentals-heading, .calendar-heading) :is(.container, .topbar-inner, .si
 .award.pending{color:var(--text-secondary)}
 .award.pending .medal{color:var(--text-muted)}
 .award-choice{margin-bottom:20px}
+
+/* Existing location carousel becomes a secondary block below the ride picker. */
+.home-location-book { margin-block: 24px; min-height: 0; }
+.home-location-book .cover-intro { gap: 16px; }
+.home-location-book .cover-intro h2 { margin: 0; font: 700 clamp(2rem, 3.2vw, 3.75rem)/1.07 "Open Sans Condensed", sans-serif; }
+.home-location-book .cover-photo { min-height: 230px; }
+@media (min-width: 1151px) and (max-width: 1250px) {
+  .main-nav .nav-btn { padding-inline: 5px; font-size: .8125rem; }
+}
+@media (min-width: 621px) and (max-width: 700px) {
+  .topbar .main-nav { flex-wrap: wrap; }
+}

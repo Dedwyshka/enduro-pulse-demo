@@ -34,11 +34,18 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     state.notifications.unshift({id,title,meta,nav,targetId,unread:true,time:new Date().toLocaleString("ru-RU"),...extra});
     state.notifications.length=Math.min(80,state.notifications.length);
   }
+  function verifiedOffer(offer){
+    const attempt=Date.parse(offer.lastAttemptedAt);
+    const age=Date.now()-attempt;
+    return age>=0 && age<=86400000 &&
+      Date.parse(offer.stockCheckedAt)===attempt && Date.parse(offer.priceCheckedAt)===attempt;
+  }
   function evaluate(){
     const nick=state.session?.nick;
     if(!nick)return;
     const byId=new Map(entries.map(x=>[x.id,x]));
-    for(const entry of entries){
+    // Incoming pages are newest first. Insert oldest first before trimming.
+    for(const entry of entries.slice().reverse()){
       if(entry.author===nick)continue;
       const parent=byId.get(entry.target);
       if(entry.replyTo===nick||parent?.author===nick){
@@ -50,11 +57,14 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       const p=DATA.products.find(x=>x.id===wish.productId);
       const idx=p?.variants.findIndex(v=>v.label===wish.variantLabel);
       if(!(idx>=0))continue;
-      const best=p.variants[idx].offers.filter(o=>o.inStock===true&&o.price>0).sort((a,b)=>a.price-b.price)[0];
+      const offers=p.variants[idx].offers;
+      const verified=offers.filter(verifiedOffer);
+      if(!verified.length)continue;
+      const best=verified.filter(o=>o.inStock===true&&o.price>0).sort((a,b)=>a.price-b.price)[0];
       const key="price:"+wish.id;
       const prev=state.seen[key];
-      const available=p.variants[idx].offers.some(o=>o.inStock===true);
-      const absent=p.variants[idx].offers.length>0&&p.variants[idx].offers.every(o=>o.inStock===false);
+      const available=verified.some(o=>o.inStock===true);
+      const absent=verified.length===offers.length&&verified.every(o=>o.inStock===false);
       const price=best?.price;
       const previous=typeof prev==="number"?prev:prev?.price;
       const before=typeof prev==="number"?prev>0:prev?.available;
@@ -67,9 +77,13 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     for(const ev of DATA.events){
       if(!state.favorites.events.includes(ev.id)&&!joins.some(j=>j.mine&&j.event===ev.id))continue;
       const key="race:"+ev.id, prev=state.seen[key];
-      if(prev&&prev!==ev.startDate)notify(key+ev.startDate,"Дата изменилась",ev.title+" · "+ev.startDate,"events",ev.id);
-      const days=(Date.parse(ev.startDate)-Date.now())/86400000;
-      if(days>=-1&&days<=2)notify("soon:"+key+ev.startDate,"Скоро старт",ev.title+" · "+ev.startDate,"events",ev.id);
+      if(prev&&prev!==ev.startDate){
+        const revision=state.seen[key+":revision"]=(state.seen[key+":revision"]||0)+1;
+        notify(key+":"+revision+":"+ev.startDate,"Дата изменилась",ev.title+" · "+ev.startDate,"events",ev.id);
+      }
+      const today=new Date(Date.now()+3*3600000).toISOString().slice(0,10);
+      const days=(Date.parse(ev.startDate)-Date.parse(today))/86400000;
+      if(days>=0&&days<=2)notify("soon:"+key+ev.startDate,"Скоро старт",ev.title+" · "+ev.startDate,"events",ev.id);
       state.seen[key]=ev.startDate;
     }
     saveUserData();renderNotifications();
@@ -77,7 +91,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   let nextCursor=null,ratings=[],pending=[],loadedOlder=false;
   const operations=new Map(), baseline=new WeakMap();
   function merge(){
-    if(!pending.length)return;
+    if(!pending.length&&!ratings.length)return;
     const indexes=new Map(),known=new WeakMap();
     const lookup=field=>{
       if(!indexes.has(field))indexes.set(field,new Map((DATA[field]||[]).map(x=>[x.id,x])));
@@ -126,7 +140,39 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     }
     return baseline.get(parent);
   }
+  function removeHidden(ids){
+    if(!ids?.length)return false;
+    const hidden=new Set(ids);
+    const visible=x=>!hidden.has(x.id)&&!(x.kind==="reply"&&hidden.has(x.target));
+    entries=entries.filter(visible);
+    pending=pending.filter(visible);
+    let changed=false;
+    const prune=list=>{
+      for(let i=(list?.length||0)-1;i>=0;i--){
+        if(!hidden.has(list[i].id))continue;
+        list.splice(i,1);
+        changed=true;
+      }
+    };
+    prune(DATA.forumPosts);
+    for(const post of DATA.forumPosts||[])prune(post.replies);
+    for(const item of DATA.news||[])prune(item.comments);
+    for(const field of ["products","events","rentals"]){
+      for(const parent of DATA[field]||[]){
+        if(!parent.reviews?.some(x=>hidden.has(x.id)))continue;
+        prune(parent.reviews);
+        const base=baseline.get(parent);
+        if(base){
+          parent.reviewsCount=base.count;
+          parent.rating=base.count?base.points/base.count:0;
+        }
+      }
+    }
+    if(state.notifications)prune(state.notifications);
+    return changed;
+  }
   function apply(result,older=false){
+    const changed=removeHidden(result.hiddenIds);
     const previous=new Set(entries.map(x=>x.id));
     const incoming=result.entries.filter(x=>!previous.has(x.id));
     if(older)loadedOlder=true;
@@ -144,6 +190,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     }
     joins=[...totals.values()];
     merge();evaluate();
+    return changed;
   }
   async function publish(form,kind,target,text,extra={}){
     if(form.dataset.sending)return false;

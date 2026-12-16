@@ -144,6 +144,7 @@
 
   const state = {
     activeTab: "home",
+    rideSearch: "",
     featuredRentalId: "r2",
     searchQuery: "",
     globalSearchDraft: "",
@@ -279,16 +280,38 @@
     renderActiveView();
   }
 
+  const logoutKey="ep-rider-logout-pending";
+  let logoutTask=null, localLogout=false;
+  function logoutPending(){
+    try{return localLogout||!!localStorage.getItem(logoutKey);}
+    catch{return true;}
+  }
+  async function finishLogout(){
+    if(logoutTask)return logoutTask;
+    if(!logoutPending())return true;
+    logoutTask=riderRequest("logout",{},true).then(result=>{
+      if(!result)return false;
+      localLogout=false;
+      try{localStorage.removeItem(logoutKey);}catch{return false;}
+      return true;
+    }).finally(()=>{logoutTask=null;});
+    return logoutTask;
+  }
+
   async function logoutProfile(){
     const session=state.session;
     if(!session)return;
-    const pending=session.serverOwner?null:riderRequest("logout");
-    disconnectSiteAdminBrowser();
+    if(!session.serverOwner){
+      localLogout=true;
+      try{localStorage.setItem(logoutKey,"1");}catch{}
+    }
+    const pending=session.serverOwner?disconnectSiteAdminBrowser(newsAdminToken):finishLogout();
+    if(!session.serverOwner)void disconnectSiteAdminBrowser();
     if(session.serverOwner)clearSiteAdminSession();
     else expireRider();
     saveSession();
     try { localStorage.setItem("ep-logout",JSON.stringify({nick:session.nick,time:Date.now()})); } catch {}
-    if(pending&&!await pending)return showToast("Профиль закрыт. Сервер не подтвердил выход. Повтори выход после подключения.");
+    if(!await pending)return showToast(session.serverOwner?"Профиль закрыт локально. Сервер не подтвердил выход владельца.":"Профиль закрыт. Сервер не подтвердил выход. После подключения попробуем ещё раз.");
     showToast("Вы вышли из аккаунта");
   }
 
@@ -591,6 +614,13 @@
     return local;
   }
 
+  function settingsVersion(){
+    try{
+      const data=JSON.parse(localStorage.getItem(prefKey())||"{}");
+      return JSON.stringify([data.users?.[state.session.nick],data.channelsConfig,data.interests]);
+    }catch{return null;}
+  }
+
   function saveUserData() {
     try {
       const key=prefKey();
@@ -601,6 +631,7 @@
       for(const field of Object.keys(local)){
         merged[field]=mergePrefs(state.prefBase?.[field],local[field],latest[field]);
       }
+      merged.wishlist=[...new Map(merged.wishlist.map(w=>[JSON.stringify([w.productId,w.variantLabel]),w])).values()];
       const nick=state.session?.nick;
       merged.users=nick?{[nick]:storedProfile(merged.users?.[nick]||local.users[nick])}:{};
       const serialized=JSON.stringify(merged);
@@ -1472,6 +1503,7 @@
       closeModal(true);
     }
 
+    state.rideSearch = route === "ride" ? rawQuery : "";
     if (route === "search") {
       const params = new URLSearchParams(rawQuery);
       const q = (params.get("q") || "").trim();
@@ -1513,6 +1545,8 @@
         } else {
           state.expandedNewsId = null;
         }
+      } else if (route === "ride") {
+        state.activeTab = "ride";
       } else if (route === "rentals") {
         state.activeTab = "rentals";
         if (sub && DATA.rentals.some((r) => r.id === sub)) {
@@ -1557,6 +1591,7 @@
     syncNavActiveState();
 
     renderActiveView();
+    if (route === "ride" && prevTab !== "ride") viewRoot.focus({ preventScroll: true });
 
     if (state.pendingScrollSelector) {
       const sel = state.pendingScrollSelector;
@@ -1853,7 +1888,7 @@
   }
   function enhanceCustomSelects(root) {
     if (!root) return;
-    root.querySelectorAll("select:not(.cselect-native)").forEach((sel) => {
+    root.querySelectorAll("select:not(.cselect-native):not([data-ride-native])").forEach((sel) => {
       if (sel.closest(".cselect-wrap")) return;
       const wrap = document.createElement("div");
       wrap.className = "cselect-wrap";
@@ -1921,9 +1956,24 @@
     return { list: state.likedForumPostIds, id, item: DATA.forumPosts.find((post) => post.id === id) };
   }
 
+  function bulkRollback(keys){
+    const undo=new Map(pendingBulkUndo);
+    const lists=new Map(), likes=new Map();
+    for(const key of keys){
+      const {list,item}=getBulkEntry(key);
+      if(!lists.has(list))lists.set(list,list.slice());
+      if(item)likes.set(item,item.likes);
+    }
+    return ()=>{
+      for(const [list,values] of lists)list.splice(0,list.length,...values);
+      for(const [item,count] of likes)item.likes=count;
+      pendingBulkUndo.clear();
+      for(const [key,value] of undo)pendingBulkUndo.set(key,value);
+    };
+  }
+
   function renderBulkChanges() {
     state.favorites = getValidFavorites();
-    saveUserData();
     renderActiveView();
     renderModalContent();
     renderLkPanel();
@@ -1944,6 +1994,7 @@
 
   function deleteBulkKeys(keys, scope, fromKeyboard) {
     if (!requireAuth("Войдите, чтобы управлять избранным и понравившимися.")) return;
+    const rollback=bulkRollback(keys);
     let removed = 0;
     for (const key of keys) {
       const { list, id, item } = getBulkEntry(key);
@@ -1958,8 +2009,8 @@
       pendingBulkUndo.set(key, { index, before, after });
       removed += 1;
     }
+    if (!removed || !saveChange(rollback)) return;
     (scope === "lk" ? state.lkSelectedKeys : state.profileSelectedKeys).clear();
-    if (!removed) return;
 
     renderBulkChanges();
     bulkUndoScope = scope;
@@ -1972,6 +2023,7 @@
   bulkUndoButton.addEventListener("click", (event) => {
     event.stopPropagation();
     if (!state.session || !pendingBulkUndo.size) return;
+    const rollback=bulkRollback(pendingBulkUndo.keys());
     let restored = 0;
     for (const [key, { index, before, after }] of Array.from(pendingBulkUndo).reverse()) {
       const { list, id, item } = getBulkEntry(key);
@@ -1984,6 +2036,7 @@
       restored += 1;
     }
 
+    if(!saveChange(rollback))return;
     const restoreFocus = document.activeElement === bulkUndoButton;
     clearBulkUndo();
     renderBulkChanges();
@@ -2822,16 +2875,18 @@
   function renderHomeView() {
     const [leadNews, ...otherNews] = initialPublishedNewsPending ? [] : getSortedNews();
     const [leadNewsImage] = getEntityImages(leadNews);
-    const events = DATA.events.slice(0, 6);
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
+    const events = DATA.events.filter(ev => ev.startDate && (ev.endDate || ev.startDate) >= today)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate)).slice(0, 6);
     const rentals = DATA.rentals.filter((r) => r.freshUpdate).slice(0, 6);
     const products = shopCatalogProducts.slice(0, 6);
     const discussions = DATA.forumPosts.slice(0, 6);
 
-    return `
-      <section class="roadbook" aria-labelledby="heroTitle">
+    const locationBook = `
+      <section class="roadbook home-location-book" aria-labelledby="homeLocationTitle">
         <div class="cover-intro">
           <p class="cover-region">${uiIcon("pin")} Московская область</p>
-          <h1 id="heroTitle">Где катать <br>эндуро?</h1>
+          ${window.EnduroRideHome ? '<h2 id="homeLocationTitle">Базы Подмосковья</h2>' : '<h1 id="homeLocationTitle">Где катать эндуро?</h1>'}
           <div class="cover-bottom">
             <p>Мотопрокаты Подмосковья, сравнение цен в магазинах, новости сцены и календарь прохватов.</p>
             <div class="cover-actions">
@@ -2847,7 +2902,7 @@
                 const rental = DATA.rentals.find((item) => item.id === id);
                 if (!rental) return "";
                 const selected = id === state.featuredRentalId;
-                return `<img class="location-image${selected ? " is-current" : ""}" data-location-image="${esc(id)}" src="${esc(rental.photo)}" alt="" width="900" height="600" fetchpriority="${selected ? "high" : "low"}">`;
+                return `<img class="location-image${selected ? " is-current" : ""}" data-location-image="${esc(id)}" src="${esc(rental.photo)}" alt="" width="900" height="600" ${window.EnduroRideHome ? 'loading="lazy" decoding="async"' : `fetchpriority="${selected ? "high" : "low"}"`}>`;
               })
               .join("")}
             <div class="location-details" aria-live="polite">${renderCoverCaption()}</div>
@@ -2861,9 +2916,32 @@
               .join("")}
           </div>
         </div>
-      </section>
+      </section>`;
 
+    return `
+      ${window.EnduroRideHome ? '<div id="homeRidePlanner"></div>' : locationBook}
       <div class="home-editorial-grid">
+        <section aria-labelledby="homeEventsTitle">
+          <div class="home-section-head">
+            <h2 id="homeEventsTitle" class="home-section-title">Ближайшие выезды</h2>
+            <button class="link-btn" type="button" data-nav-jump="events">Календарь</button>
+          </div>
+          <div class="home-list-panel home-events-list">
+            ${events.length ? "" : '<p class="section-sub">Ближайших дат пока нет. Все события есть в календаре.</p>'}
+            ${events
+              .map((ev) =>
+                renderHomeRow({
+                  title: ev.title,
+                  detail: ev.location,
+                  action: "data-lk-open-event",
+                  id: ev.id,
+                  aside: `<span class="home-date"><strong>${esc(ev.day)}</strong><small>${esc(ev.month)}</small></span>`
+                })
+              )
+              .join("")}
+          </div>
+        </section>
+
         <section aria-labelledby="homeNewsTitle">
           <div class="home-section-head">
             <h2 id="homeNewsTitle" class="home-section-title">Новости</h2>
@@ -2889,28 +2967,9 @@
               .join("")}
           </div>
         </section>
-
-        <section aria-labelledby="homeEventsTitle">
-          <div class="home-section-head">
-            <h2 id="homeEventsTitle" class="home-section-title">Прохваты и турниры</h2>
-            <button class="link-btn" type="button" data-nav-jump="events">Календарь</button>
-          </div>
-          <div class="home-list-panel home-events-list">
-            ${events
-              .map((ev) =>
-                renderHomeRow({
-                  title: ev.title,
-                  detail: ev.location,
-                  action: "data-lk-open-event",
-                  id: ev.id,
-                  aside: `<span class="home-date"><strong>${esc(ev.day)}</strong><small>${esc(ev.month)}</small></span>`
-                })
-              )
-              .join("")}
-          </div>
-        </section>
       </div>
 
+      ${window.EnduroRideHome ? locationBook : ""}
       <div class="home-secondary-grid">
         <section class="home-list-panel">
           <div class="panel-head">
@@ -2929,6 +2988,7 @@
             <button class="link-btn" type="button" data-nav-jump="shops">Каталог</button>
           </div>
           <div class="home-secondary-scroll">
+            ${!products.length?'<button class="btn" type="button" data-home-catalog>Показать товары</button>':""}
             ${products
               .map((p) => renderHomeRow({ title: p.name, detail: p.categoryLabel, action: "data-open-shop-product", id: p.id }))
               .join("")}
@@ -3451,12 +3511,18 @@
     return true;
   }
 
-  function disconnectSiteAdminBrowser() {
+  async function disconnectSiteAdminBrowser(token="") {
     try {
-      if (localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked") return;
+      if (!token && localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked") return true;
       localStorage.removeItem(NEWS_ADMIN_BROWSER_KEY);
-    } catch (_) { return; }
-    void fetch(NEWS_ADMIN_BROWSER_URL + "/logout", { method: "POST", credentials: "include", keepalive: true }).catch(() => {});
+    } catch (_) { if(!token)return false; }
+    try {
+      const response=await fetch(NEWS_ADMIN_BROWSER_URL + "/logout", {
+        method:"POST", credentials:"include", keepalive:true,
+        headers:token?{Authorization:"Bearer "+token}:{}, signal:AbortSignal.timeout(10000)
+      });
+      return response.ok;
+    } catch {return false;}
   }
 
   async function restoreBrowserAdminSession({ background = false } = {}) {
@@ -5514,13 +5580,13 @@
     state.openShopAlertKey = alertKey;
     const hasBasePrice = Number.isFinite(bestInStockPrice) && bestInStockPrice > 0;
     const suggestedPrice = hasBasePrice
-      ? Math.max(500, Math.round((bestInStockPrice * 0.9) / 100) * 100)
+      ? Math.max(1, Math.floor(bestInStockPrice * 90 / 100))
       : 35000;
     const presetPcts = hasBasePrice ? [5, 10, 15, 20] : [];
     const presetsHtml = presetPcts.length
       ? `<div class="price-presets">${presetPcts
           .map((pct) => {
-            const val = Math.max(500, Math.round((bestInStockPrice * (100 - pct) / 100) / 100) * 100);
+            const val = Math.max(1, Math.floor(bestInStockPrice * (100 - pct) / 100));
             return `<button type="button" class="price-preset-btn ${val === suggestedPrice ? "is-active" : ""}" data-price-preset="${val}">−${pct}%</button>`;
           })
           .join("")}</div>`
@@ -5546,7 +5612,7 @@
           </div>
           <div class="price-stepper">
             <button type="button" class="price-stepper-btn" data-price-step="-500" aria-label="Уменьшить на 500 ₽">−</button>
-            <input id="inlineAlertPrice" type="number" min="500" step="1" ${state.alertDraftMode==="below"?"required":"disabled"} value="${suggestedPrice}">
+            <input id="inlineAlertPrice" type="number" min="1" step="1" ${state.alertDraftMode==="below"?"required":"disabled"} value="${suggestedPrice}">
             <span class="price-stepper-unit">₽</span>
             <button type="button" class="price-stepper-btn" data-price-step="500" aria-label="Увеличить на 500 ₽">+</button>
           </div>
@@ -6900,6 +6966,7 @@
       state.tgStep = 1;
       state.showPass = { login: false, reg: false, regConfirm: false, forgot: false };
     } else if (type === "settings") {
+      state.settingsVersion=settingsVersion();
       const u = getCurrentUser();
       state.settingsTab = "profile";
       if (u) {
@@ -7897,7 +7964,7 @@
 
   // Main View Switch
   function renderActiveView(mapOpts) {
-    if(["home","shops","profile","search"].includes(state.activeTab)||state.wishlist.length)ensureCatalog();
+    if(["shops","profile","search"].includes(state.activeTab)||state.wishlist.length)ensureCatalog();
     club.merge();
     hideBikeTooltip();
     closeWishlistPopover();
@@ -7906,6 +7973,26 @@
     }
     if (state.activeTab === "home" || state.activeTab === "pulse") {
       viewRoot.innerHTML = renderHomeView();
+      const preview=viewRoot.querySelector("[data-home-catalog]");
+      if(preview)preview.onclick=()=>{
+        catalogFailed=false;
+        preview.disabled=true;
+        preview.textContent="Загружаем товары…";
+        ensureCatalog();
+      };
+      const mount = viewRoot.querySelector("#homeRidePlanner");
+      if (mount) window.EnduroRideHome?.render(mount, { events: DATA.events });
+    } else if (state.activeTab === "ride") {
+      viewRoot.innerHTML = "";
+      if (window.EnduroRidePlanner) {
+        window.EnduroRidePlanner.render(viewRoot, {
+          search: new URLSearchParams(state.rideSearch),
+          rentals: DATA.rentals,
+          events: DATA.events
+        });
+      } else {
+        viewRoot.innerHTML = '<h1>Мой выезд</h1><p>Подбор не загрузился. <a href="#/rentals">Открыть прокаты</a> или <a href="#/events">посмотреть календарь</a>.</p>';
+      }
     } else if (state.activeTab === "search") {
       viewRoot.innerHTML = renderGlobalSearchView(state.searchQuery);
     } else if (state.activeTab === "news") {
@@ -9542,7 +9629,7 @@
       const mode = modeInput ? modeInput.value : "discount";
       const priceInput = e.target.querySelector("#inlineAlertPrice");
       const targetPrice = mode === "below" && priceInput ? Number(priceInput.value) : null;
-      if (mode === "below" && (!Number.isInteger(targetPrice) || targetPrice < 500)) {
+      if (mode === "below" && (!Number.isInteger(targetPrice) || targetPrice < 1)) {
         return showToast("Укажите корректный порог цены в ₽");
       }
 
@@ -9588,6 +9675,11 @@
       return;
     }
     if(e.target.closest("[data-import-demo]")){
+      const session=state.session;
+      ensureCatalog();
+      await catalogLoading;
+      if(session!==state.session||state.modal.type!=="settings")return;
+      if(!verifiedCatalog)return showToast("Перенос отложен. Обнови страницу после загрузки каталога.");
       if(importDemo()){closeModal(true);renderActiveView();showToast("Данные демоверсии перенесены");}
       else showToast("Не удалось сохранить перенос. Проверь место в браузере.");
       return;
@@ -10113,6 +10205,8 @@
       const active=()=>f.isConnected&&pendingAuth===controller&&state.modal.type==="auth";
       submit.disabled=true;
       try {
+        if(logoutPending()&&!await finishLogout())return showToast("Не удалось завершить предыдущий выход. Проверь связь и доступ к хранилищу.");
+        if(!active())return;
         const owner=method==="login" && await isLinkedOwnerEmail(nick);
         if(!active())return;
         if(owner){
@@ -10122,6 +10216,12 @@
         }
         const migrate=method==="register" && document.getElementById("importDemo")?.checked;
         if(migrate&&!legacyProfile(nick)?.saved)return showToast("В этом браузере нет демопрофиля с таким ником");
+        if(migrate){
+          ensureCatalog();
+          await catalogLoading;
+          if(!active())return;
+          if(!verifiedCatalog)return showToast("Для переноса нужен каталог. Обнови страницу или перенеси данные позже в настройках.");
+        }
         const remember=method==="login" && document.getElementById("loginRemember").checked;
         const result=await riderRequest(method,{nick,password,remember,code:val("forgotCode")},false,controller.signal);
         if(!active()||!result)return;
@@ -10165,6 +10265,12 @@
         showToast("Проверьте формат электронной почты");
         return;
       }
+      if(!state.settingsVersion||state.settingsVersion!==settingsVersion()){
+        return showToast("Настройки изменились или недоступны. Открой их заново.");
+      }
+      const previous=structuredClone(user);
+      const {interests:oldInterests,newsPage,newsFilter,channelsConfig}=state;
+      state.channelsConfig={...channelsConfig};
       const oldNick = user.nick;
       const newNick = (nickInput ? nickInput.value.trim() : "") || oldNick;
 
@@ -10202,38 +10308,16 @@
         state.channelsConfig[input.dataset.settingsChannel] = input.checked;
       });
 
-      if (newNick !== oldNick) {
-        delete DATA.users[oldNick];
-        DATA.users[newNick] = user;
-        state.session = { nick: newNick };
-        DATA.forumPosts.forEach((fp) => {
-          if (fp.author === oldNick) fp.author = newNick;
-          (fp.replies || []).forEach((r) => {
-            if (r.author === oldNick) r.author = newNick;
-          });
-        });
-        DATA.news.forEach((n) => {
-          (n.comments || []).forEach((c) => {
-            if (c.author === oldNick) c.author = newNick;
-          });
-        });
-        [...DATA.rentals, ...DATA.products, ...DATA.events].forEach((ent) => {
-          (ent.reviews || []).forEach((rv) => {
-            if (rv.author === oldNick) rv.author = newNick;
-          });
-        });
-        saveSession();
-      } else {
-        DATA.users[user.nick] = user;
-      }
-
+      DATA.users[oldNick]=user;
+      if(!saveChange(()=>{
+        DATA.users[oldNick]=previous;
+        Object.assign(state,{interests:oldInterests,newsPage,newsFilter,channelsConfig});
+      }))return;
       const accIdx = accounts.findIndex((a) => a.nick === oldNick);
       if (state.session?.serverOwner && accIdx !== -1) {
         accounts[accIdx] = { ...accounts[accIdx], ...user };
         saveAccounts(accounts);
       }
-
-      if (!saveUserData()) return showToast("Не удалось сохранить настройки. Проверь место в браузере.");
       updateAuthTopbar();
       closeModal(true);
       if (state.activeTab === "profile" && state.viewingProfileNick === oldNick) {
@@ -10478,7 +10562,7 @@
     const levels=new Map([lvl,...classes.filter(c=>/бронза|нович|питбайк|дети|юниор|начинающ|профи|золото|gold|pro|хард|hard|лайт|light|серебро|хобби/i.test(c)).map(c=>detectLiveEventLevel([c],"",""))].map(x=>[x.level,x.label]));
 
     return {
-      id: race.id, coords: race.coords,
+      id: race.id, coords: race.coords, isMskMo: race.isMskMo === true,
       image: poster,
       images: poster ? [poster] : [],
       startDate: dt.iso,
@@ -10620,6 +10704,7 @@
           lastLiveRacesSignature = sig;
           if(globalSearchInput.value&&!globalSearchDropdown.classList.contains("hidden"))renderGlobalSearchDropdown(globalSearchInput.value);
           if(state.lkOpen)renderLkPanel();
+          if (state.activeTab === "ride" && !viewRoot.contains(document.activeElement)) renderActiveView();
           if (["events","home","profile","search"].includes(state.activeTab)) {
             const drafts=[...viewRoot.querySelectorAll("textarea,input[type=text]")].map(el=>[el.id||el.closest("[data-event-id]")?.dataset.eventId,el.value,el===document.activeElement]);
             renderActiveView();
@@ -10651,7 +10736,7 @@
       const inp = wrap && wrap.querySelector("#inlineAlertPrice");
       if (inp) {
         const cur = Number(inp.value) || 0;
-        const next = Math.max(500, Math.round((cur + Number(priceStep.dataset.priceStep)) / 100) * 100);
+        const next = Math.max(1, Math.round(cur + Number(priceStep.dataset.priceStep)));
         inp.value = String(next);
         wrap.querySelectorAll(".price-preset-btn").forEach((b) => {
           b.classList.toggle("is-active", Number(b.dataset.pricePreset) === next);
@@ -10802,12 +10887,15 @@
   const {request:riderRequest,apply:applyCommunity,publish:publishEntry,recovery:showRecovery}=club;
   async function refreshCommunity(initial=false){
     const session=state.session;
+    const pending=logoutPending();
+    if(pending&&!await finishLogout())return;
+    if(pending)initial=false;
     const result=await riderRequest("load",{},true);
     if(!result){
       if(initial)showToast("Клуб пока недоступен. Профиль и обсуждения могут быть неполными.");
       return;
     }
-    if(session!==state.session||pendingAuth)return;
+    if(session!==state.session||pendingAuth||logoutPending())return;
     if(!state.session&&state.modal.type==="auth")return;
     if(initial && result.me && !state.session && !dedicatedNewsAdmin && state.modal.type!=="auth"){
       state.session={nick:result.me.nick};
@@ -10819,10 +10907,11 @@
       expireRider();
       return;
     }
-    applyCommunity(result);
+    const removed=applyCommunity(result);
     if(![...viewRoot.querySelectorAll("textarea,input[type=text]")].some(el=>el.value||el.matches(":focus")) &&
-       (initial || state.activeTab==="forum" && !viewRoot.querySelector("details[open]")))renderActiveView();
+       (initial || removed || state.activeTab==="forum" && !viewRoot.querySelector("details[open]")))renderActiveView();
   }
+  window.addEventListener("online",()=>{if(logoutPending())void finishLogout();});
   // Boot
   if(state.profileCleanupFailed)showToast("Не удалось очистить старые данные профиля в браузере.");
   hydrateCachedRacesAndLocals();
@@ -10842,7 +10931,7 @@
     return refreshNewsFeed(false);
   });
   refreshRacesAndLocals();
-  setInterval(()=>{if(!document.hidden && state.session) void refreshCommunity();},60000);
+  setInterval(()=>{if(!document.hidden && (state.session||state.activeTab==="forum")) void refreshCommunity();},60000);
   setInterval(() => {
     if(document.hidden)return;
     syncExpiredNewsBadges();
@@ -10850,7 +10939,7 @@
   }, 45000);
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden&&initialPublishedNewsPending)void refreshNewsFeed(false);
-    if(!document.hidden&&state.session&&!state.session.serverOwner)void refreshCommunity();
+    if(!document.hidden&&(state.session||state.activeTab==="forum"))void refreshCommunity();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {

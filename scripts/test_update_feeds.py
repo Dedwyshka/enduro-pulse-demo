@@ -40,3 +40,21 @@ class PublishTest(unittest.TestCase):
                 self.assertEqual((out/"live-news"/name).exists(),i<=4)
                 self.assertEqual((nxt/"live-news"/name).exists(),i<=4)
                 cache=nxt
+
+    def test_release_requires_snapshots_and_local_media(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            with self.assertRaises(FileNotFoundError):
+                updater.validate_release(root)
+            stamp = "2026-12-01T10:00:00Z"
+            for name in updater.FILES[:3]:
+                (root / name).write_text(json.dumps(dict(checkedAt=stamp, items=[], directory=[], feed=[])))
+            (root / "shop-catalog.js").write_text('window.ENDURO_SHOP_CATALOG = {"products":[{"id":"p"}]};')
+            with self.assertRaises(ValueError):
+                updater.validate_release(root)
+            (root / "live-news.json").write_text(json.dumps(dict(checkedAt=stamp, items=[dict(id="n",image="./assets/live-news/a.jpg")])))
+            with self.assertRaises(ValueError):
+                updater.validate_release(root)
+            (root / "live-news").mkdir()
+            (root / "live-news/a.jpg").write_bytes(b"fixture")
+            updater.validate_release(root)

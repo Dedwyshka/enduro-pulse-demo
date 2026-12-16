@@ -89,3 +89,16 @@ test("Свежая попытка при неудаче не маскирует 
  const result=await checkNewsAndDispatch(env,now,async(...args)=>request(...args));
  assert.deepEqual(result.staleFeeds,["live-races"]);
 });
+
+test("Пустая новостная лента и сломанные записи не свежие, пустой календарь допустим",async()=>{
+ const checkedAt="2026-12-05T15:59:00Z";
+ for(const items of [[],[{}]]){
+   const network=fakeNetwork({checkedAt});
+   const result=await checkNewsAndDispatch(env,now,async(url,options)=>{
+     if(String(url).includes("live-news.json"))return Response.json({checkedAt,items});
+     if(String(url).includes("live-races.json"))return Response.json({checkedAt,items:[]});
+     return network.request(url,options);
+   });
+   assert.deepEqual(result.staleFeeds,["live-news"]);
+ }
+});

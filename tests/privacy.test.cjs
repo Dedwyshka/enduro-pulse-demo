@@ -55,10 +55,11 @@ test("SEC-06 поздний ответ не меняет сессию и не з
  const state={modal:{type:"auth"},session:null};
  let finish,login=false;
  const form={id:"authLoginForm",isConnected:true,querySelector:()=>({disabled:false})};
- const ctx=vm.createContext({state,AbortController,e:{target:form,preventDefault(){}},
+ const ctx=vm.createContext({state,localStorage:{getItem:()=>null},AbortController,e:{target:form,preventDefault(){}},
   document:{getElementById:()=>({value:"Demo",checked:true})},isLinkedOwnerEmail:async()=>false,
   riderRequest:async action=>action==="load"?{me:{nick:"Demo"}}:new Promise(resolve=>finish=resolve),
   completeLogin(){login=true;},getUserProfile:()=>({}),applyCommunity(){},renderActiveView(){}});
+ vm.runInContext(section("const logoutKey=","async function logoutProfile"),ctx);
  vm.runInContext(section("let pendingAuth=","function openModal("),ctx);
  const pending=vm.runInContext("(async()=>{"+section("const method = {authLoginForm:", "      } finally {if(pendingAuth")+
  "      } finally {submit.disabled=false;} }})()",ctx);
@@ -76,4 +77,45 @@ test("Разные изменения двух вкладок сохраняют
  a.state.wishlist=[];a.saveUserData();
  b.state.wishlist.push({id:"w2",productId:"sku2"});b.saveUserData();
  assert.deepEqual(JSON.parse(db.get(key)).wishlist.map(x=>x.id),["w2"]);
+});
+
+test("Выход без сети переживает перезагрузку и повторяется один раз",async()=>{
+ const db=new Map();
+ function client(online){
+   const t=tab(db);
+   t.localStorage.removeItem=k=>db.delete(k);
+   Object.assign(t,{calls:0,riderRequest:async action=>{
+     assert.equal(action,"logout");t.calls++;return online?{}:null;
+   },disconnectSiteAdminBrowser(){},expireRider(){t.state.session=null;},saveSession(){}});
+   vm.runInContext(section("const logoutKey=","function switchPrefs"),t);
+   return t;
+ }
+ const a=client(false);
+ await a.logoutProfile();
+ assert.equal(a.state.session,null);
+ const b=client(true);
+ assert.ok(b.logoutPending());
+ await Promise.all([b.finishLogout(),b.finishLogout()]);
+ assert.equal(b.calls,1);
+ assert.equal(b.logoutPending(),false);
+});
+test("Изменения профиля обнаруживаются, две подписки на размер объединяются",()=>{
+ const db=new Map(),a=tab(db),b=tab(db);
+ const version=b.settingsVersion();
+ a.DATA.users.Demo.city="Уфа";
+ for(const [t,id] of [[a,"first"],[b,"second"]]){
+   t.state.wishlist.push({id,productId:"sku",variantLabel:"42"});
+   assert.ok(t.saveUserData());
+ }
+ assert.notEqual(b.settingsVersion(),version);
+ assert.equal(JSON.parse(db.get(key)).wishlist.length,1);
+});
+test("При ошибке записи массовое удаление сохраняет список и историю отмены",()=>{
+ const t=tab(new Map());
+ vm.runInContext('const pendingBulkUndo=new Map();'+section("function getBulkEntry","function renderBulkChanges")+section("function deleteBulkKeys","bulkUndoButton.addEventListener"),t);
+ t.state.favorites.rentals=["r1","r2"];
+ t.localStorage.setItem=()=>{throw Error("quota")};
+ t.deleteBulkKeys(["fav:rentals:r1","fav:rentals:r2"],"profile",false);
+ assert.deepEqual(t.state.favorites.rentals,["r1","r2"]);
+ assert.equal(vm.runInContext("pendingBulkUndo.size",t),0);
 });

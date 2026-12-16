@@ -60,7 +60,7 @@ for (const remember of [true, false]) test("Перезапуск Opera, запо
   await second.restoreSiteAdminSession();
   assert.equal(Boolean(second.canViewNewsCoverLog()), remember);
   if (remember) {
-    second.disconnectSiteAdminBrowser();
+    await second.disconnectSiteAdminBrowser();
     second.clearSiteAdminSession();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(cookie, "");

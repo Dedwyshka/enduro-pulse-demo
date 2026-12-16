@@ -9,7 +9,12 @@ async function fetchFeedStatus(rawUrl, now, request) {
     .catch(() => null);
   const last = payload&&Object.hasOwn(payload,"lastSuccessAt")?payload.lastSuccessAt:payload?.checkedAt;
   const checkedAt = Date.parse(last);
-  const fresh = Array.isArray(payload?.items) && checkedAt <= now && now - checkedAt < MAX_FEED_AGE_MS;
+  const items=payload?.items;
+  const races=url.pathname.endsWith("/live-races.json");
+  const valid=Array.isArray(items) && (races || items.length>0) && items.every(item=>
+    races ? Boolean(item?.id)&&Number.isFinite(Date.parse(item.startDate))
+          : Number.isFinite(Date.parse(item?.publishedIso)));
+  const fresh = valid && !payload.collectionFailed && checkedAt <= now && now - checkedAt < MAX_FEED_AGE_MS;
   return { fresh, checkedAt: last ?? null };
 }
 

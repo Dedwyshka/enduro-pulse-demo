@@ -3,7 +3,6 @@ const site = "https://dedwyshka.github.io/enduro-pulse-demo";
 const siteOrigin = new URL(site).origin;
 const cookieName = "__Host-enduro-admin";
 const browserCookieName = "__Host-enduro-site-admin";
-const sessionSeconds = 90 * 24 * 60 * 60;
 const adminSeconds = 12 * 60 * 60;
 const siteSessionSeconds = 60 * 60;
 const encoder = new TextEncoder();
@@ -55,9 +54,11 @@ function signingKey(secret) {
   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
 
-async function createSession(secret, lifetime = sessionSeconds, prefix = "") {
+// Related signed tokens share a random identifier. Only validated tokens
+// may supply it for renewal or revocation.
+const sessionId = token => token.split(".").at(-2);
+async function createSession(secret, lifetime = adminSeconds, prefix = "", nonce = hex(crypto.getRandomValues(new Uint8Array(16)))) {
   const expires = Math.floor(Date.now() / 1000) + lifetime;
-  const nonce = hex(crypto.getRandomValues(new Uint8Array(16)));
   const payload = `${prefix}${expires}.${nonce}`;
   const signature = await crypto.subtle.sign("HMAC", await signingKey(secret), encoder.encode(payload));
   return { token: `${payload}.${hex(signature)}`, expiresAt: expires * 1000 };
@@ -184,10 +185,20 @@ async function connectSite(request, url, secret) {
   const challenge = url.searchParams.get("challenge") || "";
   if (!browserProofPattern.test(challenge)) return new Response(null, { status: 400, headers: headers() });
   const expiresAt = await getSessionExpiry(cookieToken(request), secret);
-  const code = expiresAt ? (await createSession(secret, 90, `connect.${challenge}.`)).token : "unavailable";
+  const code = expiresAt ? (await createSession(secret, 90, `connect.${challenge}.`, sessionId(cookieToken(request)))).token : "unavailable";
   return new Response(null, { status: 303, headers: headers({
     Location: `${site}/#admin-connect=${code}`, "Referrer-Policy": "no-referrer",
   }) });
+}
+
+async function linkedExpiry(token, secret, prefix, env, revoke=false) {
+  const expiry=await getSessionExpiry(token,secret,prefix);
+  if(!expiry || expiry>Date.now()+adminSeconds*1000)return 0;
+  if(!env.RIDERS)return expiry;
+  const {revoked}=await adminControl(env,revoke?"revoke":"check",{
+    token:sessionId(token),data:{expires:Date.now()+(adminSeconds+90)*1000}
+  });
+  return revoked?0:expiry;
 }
 
 async function handleBrowserSession(request, url, env, account, secret) {
@@ -196,12 +207,15 @@ async function handleBrowserSession(request, url, env, account, secret) {
   if (request.method === "OPTIONS") return siteApiPreflight(responseHeaders);
   if (url.pathname.endsWith("/logout")) {
     if (request.method !== "POST") return new Response(null, { status: 405, headers: responseHeaders });
+    await linkedExpiry(cookieToken(request,browserCookieName),secret,"browser.",env,true);
+    await linkedExpiry(bearerToken(request),secret,"news.",env,true);
     responseHeaders["Set-Cookie"] = `${browserCookieName}=; Max-Age=0; ${browserCookieAttributes}`;
     return new Response(null, { status: 204, headers: responseHeaders });
   }
   let expiresAt = 0;
+  let source=cookieToken(request,browserCookieName);
   if (request.method === "GET") {
-    expiresAt = await getSessionExpiry(cookieToken(request, browserCookieName), secret, "browser.");
+    expiresAt = await linkedExpiry(source,secret,"browser.",env);
   } else if (request.method === "POST") {
     const body = await readRequestText(request, 2048);
     if (body === null) return new Response(null, { status: 413, headers: responseHeaders });
@@ -210,7 +224,8 @@ async function handleBrowserSession(request, url, env, account, secret) {
     if (browserProofPattern.test(verifier)) {
       const challenge = hex(await crypto.subtle.digest("SHA-256", encoder.encode(verifier)));
       const code = form.get("code") || "";
-      expiresAt = await getSessionExpiry(code, secret, `connect.${challenge}.`);
+      source=code;
+      expiresAt = await linkedExpiry(code, secret, `connect.${challenge}.`,env);
       if (expiresAt) {
         if (!env.COVER_HISTORY) return new Response(null, { status: 503, headers: responseHeaders });
         const digest = hex(await crypto.subtle.digest("SHA-256", encoder.encode(code)));
@@ -226,11 +241,14 @@ async function handleBrowserSession(request, url, env, account, secret) {
     return new Response(null, { status: 405, headers: responseHeaders });
   }
   if (!expiresAt) return new Response(null, { status: 401, headers: responseHeaders });
-  if (request.method === "POST" || url.searchParams.get("background") !== "1") {
-    const { token } = await createSession(secret, sessionSeconds, "browser.");
-    responseHeaders["Set-Cookie"] = `${browserCookieName}=${token}; Max-Age=${sessionSeconds}; ${browserCookieAttributes}`;
+  const id=sessionId(source);
+  if (request.method === "POST") {
+    const browser = await createSession(secret, adminSeconds, "browser.", id);
+    expiresAt=browser.expiresAt;
+    responseHeaders["Set-Cookie"] = `${browserCookieName}=${browser.token}; Max-Age=${adminSeconds}; ${browserCookieAttributes}`;
   }
-  return Response.json({ ...await createSession(secret, siteSessionSeconds, "news."), account }, { headers: responseHeaders });
+  const remaining=Math.floor(expiresAt/1000)-Math.floor(Date.now()/1000);
+  return Response.json({ ...await createSession(secret, Math.min(siteSessionSeconds,remaining), "news.", id), account }, { headers: responseHeaders });
 }
 
 async function handleSiteSession(request, account, passwordDigest, secret, env) {
@@ -242,15 +260,15 @@ async function handleSiteSession(request, account, passwordDigest, secret, env) 
   if (request.method === "POST") {
     const status = await checkCredentials(request, account, passwordDigest, env);
     if (status !== 200) return new Response(null, { status, headers: corsHeaders });
-    if (remember) {
-      const { token } = await createSession(secret, sessionSeconds, "browser.");
-      corsHeaders["Set-Cookie"] = `${browserCookieName}=${token}; Max-Age=${sessionSeconds}; ${browserCookieAttributes}`;
-    }
     const session = await createSession(secret, siteSessionSeconds, "news.");
+    if (remember) {
+      const { token } = await createSession(secret, adminSeconds, "browser.", sessionId(session.token));
+      corsHeaders["Set-Cookie"] = `${browserCookieName}=${token}; Max-Age=${adminSeconds}; ${browserCookieAttributes}`;
+    }
     return Response.json({ ...session, account }, { headers: corsHeaders });
   }
   if (request.method === "GET") {
-    const expiresAt = await getSessionExpiry(bearerToken(request), secret, "news.");
+    const expiresAt = await linkedExpiry(bearerToken(request), secret, "news.",env);
     return expiresAt
       ? Response.json({ expiresAt, account }, { headers: corsHeaders })
       : new Response(null, { status: 401, headers: corsHeaders });
@@ -267,7 +285,7 @@ async function serveCoverHistory(request, url, env, secret) {
   if (!["GET", "POST"].includes(request.method)) return new Response(null, { status: 405, headers: responseHeaders });
   if (request.method === "POST" && !origin) return new Response(null, { status: 403, headers: responseHeaders });
   const expiresAt = fromSite
-    ? await getSessionExpiry(bearerToken(request), secret, "news.")
+    ? await linkedExpiry(bearerToken(request), secret, "news.",env)
     : await getSessionExpiry(cookieToken(request), secret);
   if (!expiresAt) return new Response(null, { status: 401, headers: responseHeaders });
   if (!env.COVER_HISTORY) return new Response(null, { status: 503, headers: responseHeaders });
@@ -367,34 +385,45 @@ export class CoverHistory {
 }
 
 async function reportsPage(request, url, env, secret) {
-  const h=headers({"Content-Type":"text/html; charset=utf-8","Referrer-Policy":"no-referrer",
+  const h=headers({"Content-Type":"text/html; charset=utf-8","Referrer-Policy":"same-origin",
     "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"});
   if (!await getSessionExpiry(cookieToken(request),secret)) return loginPage(false,200,env.ADMIN_TOTP_BASE32!=null);
   const post=request.method==="POST";
   if(post && request.headers.get("origin")!==url.origin)return new Response(null,{status:403,headers:h});
   if(!post && request.method!=="GET")return new Response(null,{status:405,headers:h});
-  const target=post?new URLSearchParams(await readRequestText(request,512)||"").get("id"):null;
+  const form=new URLSearchParams(post?await readRequestText(request,8192)||"":"");
+  const target=form.get("id");
   if(post&&!target)return new Response(null,{status:400,headers:h});
   const response=await env.RIDERS.getByName("community").fetch("https://riders/",{
-    method:"POST",body:JSON.stringify({moderator:true,action:post?"resolve":"reports",data:{target,cursor:url.searchParams.get("cursor")}})
+    method:"POST",body:JSON.stringify({moderator:true,action:post?"resolve":"reports",data:{target,decision:form.get("decision"),reason:form.get("reason"),cursor:url.searchParams.get("cursor")}})
   });
-  if(!response.ok)return new Response("Не удалось обновить жалобы.",{status:response.status,headers:h});
+  if(!response.ok){
+    const message=response.status===409?"Решение уже изменилось. Обновите список жалоб.":"Проверьте материал и укажите причину решения.";
+    return new Response(`<!doctype html><html lang="ru"><meta charset="utf-8"><p>${message}</p><a href="/reports">К жалобам</a></html>`,{status:response.status,headers:h});
+  }
   if(post)return new Response(null,{status:303,headers:{...h,Location:"/reports"}});
-  const {reports,nextCursor}=await response.json();
+  const {reports,nextCursor,decisions=[]}=await response.json();
   const escape=value=>String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
   const cards=reports.map(row=>{
     const time=new Date(row.created).toLocaleString("ru-RU",{timeZone:"Europe/Moscow"});
     return `<article><small>${escape(time)} МСК · Отправитель ${escape(row.author)}</small>
       <h2>${escape(row.target)}</h2><p>${escape(JSON.parse(row.body).text)}</p>
-      ${row.context?`<blockquote>Отзыв · ${escape(row.context.author)} · ${escape(row.context.rating)}/5<br>${escape(row.context.text||"Без текста")}</blockquote>`:/^(review|rental):/.test(row.target)?"<p>Исходный отзыв не подтверждён. Нужна ручная сверка.</p>":""}
-      <form method="post" action="/reports"><input type="hidden" name="id" value="${escape(row.id)}"><button>Закрыть жалобу</button></form></article>`;
+      ${row.context?`<blockquote>${escape(row.context.author)} · ${escape(row.context.id)}<br>${escape(row.context.text||"Без текста")}</blockquote>`:"<p>Материал не найден. Нужна ручная сверка.</p>"}
+      <form method="post" action="/reports"><input type="hidden" name="id" value="${escape(row.id)}">
+        <label>Причина решения <input name="reason" maxlength="500" required></label>
+        ${row.context?.hiddenBy===row.id?'<button name="decision" value="restore">Вернуть материал</button>':
+          (row.context&&!row.context.hiddenBy?'<button name="decision" value="hide">Скрыть материал</button> ':"")+
+          '<button name="decision" value="dismiss">Отклонить жалобу</button>'}
+      </form></article>`;
   }).join("");
+  const names={hide:"Скрыто",restore:"Возвращено",dismiss:"Отклонено"};
+  const log=decisions.map(d=>`<li>${escape(new Date(d.created).toISOString())} · ${escape(d.moderator)} · ${escape(names[d.decision])} · ${escape(d.entry||d.report)} · ${escape(d.reason)}</li>`).join("");
   return new Response(`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Жалобы · ENDURO.PULSE</title>
     <style>body{margin:40px auto;padding:0 20px;max-width:760px;background:#0d0e10;color:#fafafa;font:16px/1.5 system-ui;overflow-wrap:anywhere}
     a,small{color:#bdc1c6}article{padding:22px;border:1px solid #34383c;background:#17191c;border-radius:12px;margin:12px 0}
-    p{white-space:pre-wrap}h2{font-size:18px}button{background:#ff493e;color:#160908;border:0;border-radius:8px;font-weight:bold;padding:12px;cursor:pointer}</style>
-    <a href="/#/news">← В админку</a><h1>Жалобы · ${reports.length}</h1>${cards||"<p>Открытых жалоб нет.</p>"}${nextCursor?`<a href="/reports?cursor=${encodeURIComponent(nextCursor)}">Ещё жалобы</a>`:""}</html>`,{headers:h});
+    form{display:flex;flex-wrap:wrap;gap:12px}label{width:100%}input{display:block;width:100%;box-sizing:border-box;padding:10px;font:inherit}p{white-space:pre-wrap}h2{font-size:18px}button{background:#ff493e;color:#160908;border:0;border-radius:8px;font-weight:bold;padding:12px;cursor:pointer}</style>
+    <a href="/#/news">← В админку</a><h1>Жалобы · ${reports.length}</h1>${cards||"<p>Открытых жалоб нет.</p>"}${nextCursor?`<a href="/reports?cursor=${encodeURIComponent(nextCursor)}">Ещё жалобы</a>`:""}<details><summary>Последние решения</summary><ol>${log}</ol></details></html>`,{headers:h});
 }
 
 export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
@@ -411,7 +440,9 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
     const expires=await getSessionExpiry(token,secret);
     if(expires){
       const logout=request.method==="POST"&&url.pathname==="/logout"&&request.headers.get("origin")===url.origin;
-      const {revoked}=await adminControl(env,logout?"revoke":"check",{token,data:{expires}});
+      // Respect revocations recorded before linked session IDs were introduced.
+      const legacy=!logout && (await adminControl(env,"check",{token})).revoked;
+      const revoked=legacy || !await linkedExpiry(token,secret,"",env,logout);
       if(!logout&&(revoked||expires>Date.now()+adminSeconds*1000)){
         request=new Request(request,{headers:new Headers(request.headers)});
         request.headers.delete("cookie");
@@ -428,7 +459,7 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
     let data;
     try { data=JSON.parse(await readRequestText(request,20000)); } catch {}
     if (!data || typeof data !== "object") return new Response(null,{status:400,headers:h});
-    const admin=adminReady&&Boolean(origin === siteOrigin ? await getSessionExpiry(bearerToken(request),secret,"news.") : await getSessionExpiry(cookieToken(request),secret));
+    const admin=adminReady&&Boolean(origin === siteOrigin ? await linkedExpiry(bearerToken(request),secret,"news.",env) : await getSessionExpiry(cookieToken(request),secret));
     const action=url.pathname.split("/").pop();
     if(!env.RIDERS||(["register","recover","login","renewRecovery"].includes(action)&&(!username||!(env.RIDER_PEPPER||secret)))){
       return Response.json({error:"Клуб временно недоступен. Попробуй позже."},{status:503,headers:h});

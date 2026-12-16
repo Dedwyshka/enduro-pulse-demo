@@ -122,7 +122,7 @@ test("the verified owner email signs in to the linked account", async () => {
   assert.deepEqual(await restored.json(), { account, expiresAt });
 });
 
-test("only the signed-in owner can bind the main site browser, and visits renew the session for 90 days", async (t) => {
+test("only the signed-in owner can bind the main site browser, without extending the 12-hour session", async (t) => {
   const db = new DatabaseSync(":memory:");
   try {
     const day = 24 * 60 * 60 * 1000;
@@ -159,26 +159,20 @@ test("only the signed-in owner can bind the main site browser, and visits renew 
     assert.equal(granted.headers.get("access-control-allow-credentials"), "true");
     const cookie = granted.headers.get("set-cookie");
     assert.match(cookie, /^__Host-enduro-site-admin=browser\./);
-    assert.match(cookie, /Max-Age=7776000; Path=\/; HttpOnly; Secure; SameSite=None; Partitioned/);
+    assert.match(cookie, /Max-Age=43200; Path=\/; HttpOnly; Secure; SameSite=None; Partitioned/);
     assert.equal((await exchange(verifier)).status, 401);
 
     const savedCookie = cookie.split(";")[0];
-    clock.mock.mockImplementation(() => start + 3 * day);
+    clock.mock.mockImplementation(() => start + day / 4);
     const background = await browser("?background=1", { headers: { Cookie: savedCookie } });
     assert.equal(background.status, 200);
     assert.equal(background.headers.get("set-cookie"), null);
     const restored = await browser("", { headers: { Cookie: savedCookie } });
     assert.equal(restored.status, 200);
     assert.equal((await restored.json()).account.nick, env.ADMIN_USERNAME);
-    const renewed = restored.headers.get("set-cookie");
-    assert.match(renewed, /Max-Age=7776000;/);
-    const renewedCookie = renewed.split(";")[0];
-    assert.notEqual(renewedCookie, savedCookie);
-    clock.mock.mockImplementation(() => start + 91 * day);
+    assert.equal(restored.headers.get("set-cookie"),null);
+    clock.mock.mockImplementation(() => start + day / 2);
     assert.equal((await browser("", { headers: { Cookie: savedCookie } })).status, 401);
-    assert.equal((await browser("?background=1", { headers: { Cookie: renewedCookie } })).status, 200);
-    clock.mock.mockImplementation(() => start + 93 * day);
-    assert.equal((await browser("", { headers: { Cookie: renewedCookie } })).status, 401);
     assert.equal((await browser("", { headers: { Cookie: adminCookie } })).status, 401);
     assert.equal((await handleAdminRequest(request("/app.js", { headers: { Cookie: savedCookie } }), connectedEnv)).status, 401);
     const signOut = await browser("/logout", { method: "POST" });
@@ -248,13 +242,13 @@ test("Вход владельца с галочкой восстанавлива
   const response = await signIn("test-password");
   assert.equal(response.headers.get("access-control-allow-credentials"), "true");
   const cookie = response.headers.get("set-cookie");
-  assert.match(cookie, /^__Host-enduro-site-admin=.*Max-Age=7776000; Path=\/; HttpOnly; Secure; SameSite=None; Partitioned/);
+  assert.match(cookie, /^__Host-enduro-site-admin=.*Max-Age=43200; Path=\/; HttpOnly; Secure; SameSite=None; Partitioned/);
   const restore = () => handleAdminRequest(request("/api/admin/browser-session", {
     headers: { ...headers, Cookie: cookie.split(";")[0] },
   }), env);
-  clock.mock.mockImplementation(() => start + 86400000);
+  clock.mock.mockImplementation(() => start + 3600000);
   assert.equal((await restore()).status, 200);
-  clock.mock.mockImplementation(() => start + 91 * 86400000);
+  clock.mock.mockImplementation(() => start + 12 * 3600000);
   assert.equal((await restore()).status, 401);
 });
 

@@ -162,6 +162,13 @@ class NewsSourcesTest(unittest.TestCase):
         self.assertEqual(snapshot["buildRunId"], "12345")
         self.assertIn("checkedAt", snapshot)
 
+    def test_empty_feed_does_not_mask_failed_sources(self):
+        with patch.object(server, "LIVE_NEWS_FEEDS", [("Enduro21",), ("RGP MX",)]), \
+                patch.object(server, "_load_enduro21", return_value=[]), \
+                patch.object(server, "_load_rgpmx", side_effect=OSError("offline")):
+            with self.assertRaises(SystemExit):
+                server.fetch_live_news(force=True, require_source=True)
+
     def test_total_source_failure_does_not_publish_a_fresh_snapshot(self):
         previous = {"id": "existing", "title": "Сохранённая новость", "publishedIso": "2026-12-05T12:52:17Z"}
         with TemporaryDirectory() as folder, \

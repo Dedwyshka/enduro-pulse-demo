@@ -64,11 +64,16 @@ test("Карта заездов без определения расстояни
 test("Появление и скидка срабатывают только при переходе",()=>{
  const scope=vm.createContext({window:{},document:{addEventListener(){}}});
  vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
- const offer={inStock:true,price:100,oldPrice:150};
+ const now=new Date().toISOString();
+ const offer={inStock:true,price:100,oldPrice:150,priceCheckedAt:now,stockCheckedAt:now,lastAttemptedAt:now};
  const state={session:{nick:"Demo"},wishlist:["discount","instock","below"].map(mode=>({mode,id:mode,productId:"p",variantLabel:"42",targetPrice:90})),notifications:[],channelsConfig:{site:true},seen:{}};
  const api=scope.window.createRiderClub({state,DATA:{events:[],products:[{id:"p",variants:[{label:"42",offers:[offer]}]}]},saveUserData(){},renderNotifications(){}});
  api.evaluate();offer.price=110;api.evaluate();assert.equal(state.notifications.length,0);
- offer.price=85;api.evaluate();assert.equal(state.notifications.length,2);
+ offer.price=85;
+ offer.stockCheckedAt="2020-01-01";api.evaluate();
+ assert.equal(state.notifications.length,0);
+ assert.equal(state.seen["price:below"].price,110);
+ offer.stockCheckedAt=now;api.evaluate();assert.equal(state.notifications.length,2);
  offer.inStock=false;api.evaluate();offer.inStock=true;offer.price=105;api.evaluate();assert.equal(state.notifications.length,3);
  assert.match(state.notifications[0].id,/instock/);
 });
@@ -85,4 +90,29 @@ test("Повторная отрисовка не перебирает 2000 по�
  }
  api.merge();
  assert.equal(count,0);
+});
+
+test("Из 85 новых ответов остаются 80 самых свежих",()=>{
+ const scope=vm.createContext({window:{},document:{addEventListener(){}}});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+ const state={session:{nick:"Demo"},wishlist:[],notifications:[],channelsConfig:{site:true},seen:{}};
+ const api=scope.window.createRiderClub({state,DATA:{events:[],forumPosts:[],news:[]},saveUserData(){},renderNotifications(){}});
+ api.apply({entries:Array.from({length:85},(_,i)=>({id:"r"+i,created:85-i,kind:"reply",author:"A",replyTo:"Demo",text:"Ответ",target:"p"}))});
+ assert.equal(state.notifications.length,80);
+ assert.equal(state.notifications[0].id,"r0");
+ assert.equal(state.notifications.at(-1).id,"r79");
+});
+
+test("Открытая вкладка удаляет скрытую тему и принимает её после возврата",()=>{
+ const scope=vm.createContext({window:{},document:{addEventListener(){}}});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+ const DATA={forumPosts:[],news:[],events:[]};
+ const api=scope.window.createRiderClub({state:{},DATA});
+ const entries=[{id:"p",kind:"post",created:1,author:"Demo"},{id:"r",kind:"reply",target:"p",created:2,author:"Demo"}];
+ api.apply({entries});
+ assert.equal(DATA.forumPosts[0].replies.length,1);
+ assert.ok(api.apply({entries:[],hiddenIds:["p"]}));
+ assert.equal(DATA.forumPosts.length,0);
+ api.apply({entries,hiddenIds:[]});
+ assert.equal(DATA.forumPosts[0].replies.length,1);
 });

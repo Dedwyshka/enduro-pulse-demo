@@ -40,11 +40,15 @@ test("Регистрация, изоляция, публикация, жалоб
   env.ADMIN_PASSWORD_SHA256=createHash("sha256").update(password).digest("hex");
   const owner=await adminReq("/login",{method:"POST",headers:{origin:"https://unit.test"},body:new URLSearchParams({username:"Owner",password})});
   const cookie=owner.headers.get("set-cookie").split(";")[0];
-  const reports=async()=>await (await adminReq("/reports",{headers:{cookie}})).text();
+  const reports=async()=>{
+    const page=await adminReq("/reports",{headers:{cookie}});
+    assert.equal(page.headers.get("referrer-policy"),"same-origin");
+    return page.text();
+  };
   const html=await reports();
   assert.ok(html.includes("private"));
   const id=html.match(/name="id" value="([^"]+)"/)[1];
-  assert.equal((await adminReq("/reports",{method:"POST",headers:{cookie,origin:"https://unit.test"},body:new URLSearchParams({id})})).status,303);
+  assert.equal((await adminReq("/reports",{method:"POST",headers:{cookie,origin:"https://unit.test"},body:new URLSearchParams({id,decision:"dismiss",reason:"Материал не найден"})})).status,303);
   assert.ok(!(await reports()).includes("private"));
   assert.equal((await call("load")).body.entries.length,1);
   const payload={nick,password:crypto.randomUUID(),code:a.body.recovery};
@@ -133,4 +137,45 @@ test("Клуб загружается независимо от настроек
  const res=await handleAdminRequest(new Request("https://unit.test/api/riders/load",{method:"POST",headers:{origin:"https://dedwyshka.github.io","content-type":"application/json"},body:"{}"}),env);
  assert.equal(res.status,200);assert.deepEqual((await res.json()).entries,[]);
  assert.equal((await handleAdminRequest(new Request("https://unit.test/"),env)).status,503);
+});
+
+test("Выход владельца завершает связанные сессии сайта",async()=>{
+ const {env,db}=fixture();
+ try{
+   const password=crypto.randomUUID();
+   env.ADMIN_PASSWORD_SHA256=createHash("sha256").update(password).digest("hex");
+   const api=(path,headers={},method="GET",body)=>handleAdminRequest(new Request("https://unit.test/api/admin/"+path,{
+     method,headers:{Origin:"https://dedwyshka.github.io",...headers},body
+   }),env);
+   const login=await api("session?remember=1",{},"POST",new URLSearchParams({username:"Owner",password}));
+   const cookie=login.headers.get("set-cookie").split(";")[0];
+   const authorization="Bearer "+(await login.json()).token;
+   assert.equal((await api("session",{authorization})).status,200);
+   assert.equal((await api("browser-session/logout",{cookie,authorization},"POST")).status,204);
+   assert.equal((await api("session",{authorization})).status,401);
+   assert.equal((await api("browser-session",{cookie})).status,401);
+ }finally{db.close();}
+});
+
+test("Модерация скрывает тему с ответами, возврат восстанавливает, отказ сохраняет",async()=>{
+ const {env,db}=fixture();
+ try{
+   const api=async(action,data={},moderator=false)=>env.RIDERS.getByName("community").fetch("https://unit.test",{method:"POST",body:JSON.stringify({action,data,moderator})});
+   db.exec("INSERT INTO entries VALUES ('p','post','','A','{}',1),('r','reply','p','B','{}',2),('a','report','forum:p','B','{}',3),('b','report','forum:p','C','{}',4)");
+   const decision=(target,decision,reason="Причина")=>api("resolve",{target,decision,reason},true);
+   assert.equal((await api("resolve",{target:"a",decision:"hide"})).status,403);
+   for(const action of ["hide","dismiss","restore"])
+     assert.equal((await decision("a",action,"  ")).status,400);
+   assert.equal((await api("resolve",{target:"a",reason:"Нет действия"},true)).status,400);
+   assert.equal((await decision("a","hide")).status,200);
+   const guest=await (await api("load")).json();
+   assert.deepEqual(guest.entries,[]);
+   assert.deepEqual(guest.hiddenIds,["p"]);
+   assert.equal((await decision("b","dismiss")).status,200);
+   assert.equal((await decision("a","restore")).status,200);
+   assert.equal((await (await api("load")).json()).entries.length,2);
+   const log=await (await api("reports",{},true)).json();
+   assert.deepEqual(log.decisions.map(x=>x.decision),["restore","dismiss","hide"]);
+   assert.equal(log.reports.length,0);
+ }finally{db.close();}
 });

@@ -2231,12 +2231,16 @@ def fetch_live_news(
             return None
 
     source_reached = False
+    failed_sources = False
     seen_raw_ids: set[str] = set()
     with ThreadPoolExecutor(max_workers=min(len(LIVE_NEWS_FEEDS), 10)) as feed_pool:
         for feed,batch in zip(LIVE_NEWS_FEEDS,feed_pool.map(_load_feed, LIVE_NEWS_FEEDS)):
             if source_status is not None:
                 source_status[feed[0]]=batch is not None
             if batch is None:
+                failed_sources = True
+                continue
+            if not batch:
                 continue
             source_reached = True
             for item in batch:
@@ -2245,8 +2249,8 @@ def fetch_live_news(
                     continue
                 seen_raw_ids.add(item_id)
                 raw_entries.append(item)
-    if require_source and not source_reached:
-        raise SystemExit("Все источники новостей недоступны. Публикация пропущена.")
+    if require_source and failed_sources and not source_reached:
+        raise SystemExit("Нет материалов для подтверждения обновления при сбое источников.")
 
     collected: list[dict] = []
     seen_titles: set[str] = set()

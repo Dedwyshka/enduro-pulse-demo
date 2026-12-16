@@ -132,10 +132,43 @@ def update(out, cache, force=False):
         print("::warning::Публикацию запустил запасной таймер. Проверь основной график и время успешного сбора.")
 
 
+def validate_release(assets):
+    """Stop before publishing or rotating the backup if a required feed is broken."""
+    def check_media(value):
+        if isinstance(value, dict):
+            for item in value.values():
+                check_media(item)
+        elif isinstance(value, list):
+            for item in value:
+                check_media(item)
+        elif isinstance(value, str) and value.startswith(("./assets/live-news/", "./assets/live-races/")):
+            path = (assets / value.removeprefix("./assets/")).resolve()
+            if not path.is_relative_to(assets.resolve()) or not path.is_file() or not path.stat().st_size:
+                raise ValueError(f"Нет локального медиа: {value}")
+
+    for name in FILES:
+        raw = (assets / name).read_text(encoding="utf-8")
+        data = shop.read_catalog(raw) if name == "shop-catalog.js" else json.loads(raw)
+        fields = {"locals-data.json": ["directory", "feed"], "shop-catalog.js": ["products"]}.get(name, ["items"])
+        for field in fields:
+            rows = data.get(field)
+            if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+                raise ValueError(f"Некорректный список {name} / {field}")
+            if field == "products" or name == "live-news.json":
+                if not rows or not all(row.get("id") for row in rows):
+                    raise ValueError(f"Нет корректных записей в {name}")
+            if name == "live-races.json" and any(not row.get("id") or not row.get("startDate") for row in rows):
+                raise ValueError("Нет идентификатора или даты гонки")
+        if name != "shop-catalog.js" and not data.get("lastSuccessAt", data.get("checkedAt")):
+            raise ValueError(f"Нет успешной выгрузки {name}")
+        check_media(data)
+
+
 if __name__=="__main__":
     forced=(os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch" and os.environ.get("CLOUDFLARE_WATCHDOG")!="true") or os.environ.get("SCHEDULE_CRON")=="0 6,18 * * *"
     assets=Path("public/assets")
     update(assets,Path(".feed-backup"),forced)
+    validate_release(assets)
     backup=Path(".feed-backup")
     if backup.exists():
         backup.rename(".feed-used")
