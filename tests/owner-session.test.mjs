@@ -18,11 +18,19 @@ function storage() {
 
 for (const remember of [true, false]) test("Перезапуск Opera, запомнить владельца " + remember, async () => {
   const localStorage = storage();
+  const submissions = [];
+  const document = {
+    body: { append() {} },
+    createElement: tag => tag === "input" ? {} : {
+      append(field) { this.field = field; }, remove() {},
+      submit() { submissions.push(this); }
+    }
+  };
   let cookie = "";
   async function fetch(url, options) {
     const headers = { Origin: "https://dedwyshka.github.io", ...options.headers };
     if (options.credentials === "include") headers.Cookie = cookie;
-    const result = await handleAdminRequest(new Request(url, { ...options, headers }), env);
+    const result = await handleAdminRequest(new Request(url, { ...options, headers }), {...env,COVER_HISTORY:{}});
     if (options.credentials === "include") {
       assert.equal(result.headers.get("access-control-allow-credentials"), "true");
       const next = result.headers.get("set-cookie");
@@ -30,11 +38,10 @@ for (const remember of [true, false]) test("Перезапуск Opera, запо
     }
     return result;
   }
-  function newTab() {
-    const sessionStorage = storage();
+  function newTab(sessionStorage = storage()) {
     const noop = () => {};
     const ctx = vm.createContext({
-      localStorage, sessionStorage, window: { localStorage, sessionStorage }, fetch, URL, URLSearchParams, AbortSignal,
+      document, localStorage, sessionStorage, window: { localStorage, sessionStorage }, fetch, URL, URLSearchParams, AbortSignal,
       dedicatedNewsAdmin: false, state: {}, DATA: { users: {} }, setTimeout: noop, clearTimeout: noop,
       getCurrentUser: () => ({ email: env.ADMIN_EMAIL }), getUserProfile: () => ({}), loadAccounts: () => [],
       saveAccounts: noop, saveUserData: noop, updateAuthTopbar: noop, closeModal: noop, renderActiveView: noop,
@@ -56,6 +63,17 @@ for (const remember of [true, false]) test("Перезапуск Opera, запо
   const first = newTab();
   await first.signInAsLinkedOwner({ isConnected: true, querySelector: () => ({ checked: remember }) }, [], env.ADMIN_EMAIL, "test-password");
   assert.ok(first.canViewNewsCoverLog());
+  assert.equal(submissions.length,1);
+  assert.equal(submissions[0].method,"post");
+  assert.equal(submissions[0].action,"https://enduro-pulse-admin.enduro-pulse-ops-95eb.workers.dev/admin-handoff");
+  assert.equal(submissions[0].field.name,"code");
+  assert.match(submissions[0].field.value,/^handoff\.site\./);
+  const returned = newTab(first.sessionStorage);
+  await returned.restoreSiteAdminSession();
+  assert.ok(returned.canViewNewsCoverLog());
+  assert.equal(submissions.length,1);
+  await returned.openAdminReports();
+  assert.match(submissions[1].field.value,/^handoff\.reports\./);
   const second = newTab();
   await second.restoreSiteAdminSession();
   assert.equal(Boolean(second.canViewNewsCoverLog()), remember);

@@ -3,7 +3,7 @@ import {test} from "node:test";
 import {strict as assert} from "node:assert";
 import {DatabaseSync} from "node:sqlite";
 import {Riders} from "./community.mjs";
-import {handleAdminRequest} from "./admin.mjs";
+import {CoverHistory,handleAdminRequest} from "./admin.mjs";
 
 export function fixture() {
   const db=new DatabaseSync(":memory:");
@@ -137,6 +137,48 @@ test("Клуб загружается независимо от настроек
  const res=await handleAdminRequest(new Request("https://unit.test/api/riders/load",{method:"POST",headers:{origin:"https://dedwyshka.github.io","content-type":"application/json"},body:"{}"}),env);
  assert.equal(res.status,200);assert.deepEqual((await res.json()).entries,[]);
  assert.equal((await handleAdminRequest(new Request("https://unit.test/"),env)).status,503);
+});
+
+test("Единый вход владельца, одноразовый переход к жалобам и общий выход",async()=>{
+  const {env,db}=fixture();
+  try {
+    const history=new CoverHistory({storage:{sql:{exec(sql,...params){
+      const rows=db.prepare(sql).all(...params);
+      return {toArray:()=>rows};
+    }}}});
+    env.COVER_HISTORY={getByName:()=>history};
+    const password=crypto.randomUUID();
+    env.ADMIN_PASSWORD_SHA256=createHash("sha256").update(password).digest("hex");
+    const origin="https://dedwyshka.github.io";
+    const call=(path,headers={},data)=>handleAdminRequest(new Request("https://unit.test"+path,{
+      method:data?"POST":"GET",headers:{origin,...headers},body:data&&new URLSearchParams(data)
+    }),env);
+    const login=await call("/api/admin/session",{},{username:"Owner",password});
+    const {token,ticket}=await login.json();
+    const authorization="Bearer "+token;
+    const redeem=(code,headers={})=>call("/admin-handoff",headers,{code});
+    assert.equal((await redeem(ticket,{origin:"https://another.test"})).status,403);
+    assert.equal((await redeem(token)).status,401);
+    assert.equal((await redeem(ticket.replace(".site.",".reports."))).status,401);
+    const linked=await redeem(ticket);
+    assert.equal(linked.status,303);
+    assert.equal(linked.headers.get("location"),origin+"/enduro-pulse-demo/#/news");
+    assert.match(linked.headers.get("set-cookie"),/HttpOnly; Secure; SameSite=Lax/);
+    assert.equal((await redeem(ticket)).status,401);
+    const reports=async response=>(await call("/reports",{cookie:response.headers.get("set-cookie").split(";")[0]})).text();
+    assert.match(await reports(linked),/Последние решения/);
+    const path="/api/admin/session?handoff=reports";
+    assert.equal((await call(path)).status,401);
+    const issue=async()=>(await (await call(path,{authorization})).json()).ticket;
+    const opened=await redeem(await issue());
+    assert.equal(opened.headers.get("location"),"/reports");
+    assert.match(await reports(opened),/Последние решения/);
+    const pending=await issue();
+    assert.equal((await call("/api/admin/browser-session/logout",{authorization},{})).status,204);
+    assert.equal((await redeem(pending)).status,401);
+    assert.match(await reports(opened),/Вход администратора/);
+    assert.equal((await call(path,{authorization})).status,401);
+  } finally {db.close();}
 });
 
 test("Выход владельца завершает связанные сессии сайта",async()=>{

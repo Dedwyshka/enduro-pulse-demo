@@ -2138,6 +2138,7 @@
         <button class="lk-menu-row" type="button" data-open-profile="${esc(user.nick)}">${iconSettingsProfile()} <span>Мой профиль</span>${uiIcon("chevron")}</button>
         <button class="lk-menu-row" type="button" data-lk-tab="favorites">${uiIcon("bookmark")} <span>Избранное</span><small>${getTotalFavoritesCount()}</small>${uiIcon("chevron")}</button>
         <button class="lk-menu-row" type="button" data-lk-tab="likes">${iconHeart(false)} <span>Понравилось</span><small>${getTotalLikesCount()}</small>${uiIcon("chevron")}</button>
+        ${!dedicatedNewsAdmin && canViewNewsCoverLog() ? `<button class="lk-menu-row" type="button" data-admin-reports>${uiIcon("layers")} <span>Модерация жалоб</span>${uiIcon("chevron")}</button>` : ""}
         <button class="lk-menu-row" type="button" data-open-settings="1">${iconGear()} <span>Настройки</span>${uiIcon("chevron")}</button>
         <button class="lk-menu-row lk-menu-logout" type="button" data-logout="1">${uiIcon("logout")} <span>Выйти</span></button>
       `;
@@ -3616,7 +3617,7 @@
       if (response.ok) {
         const { expiresAt, account } = await response.json();
         if (newsAdminExpiry) return;
-        if (savedOwner.nick === account?.nick && !state.session && setSiteAdminSession(token, expiresAt, account)) {
+        if (!state.session && setSiteAdminSession(token, expiresAt, account)) {
           state.rememberMe=false;
           completeLogin(getLinkedOwnerProfile(loadAccounts(),account),null,true);
           return;
@@ -3652,6 +3653,37 @@
     return profile;
   }
 
+  function submitAdminTicket(ticket) {
+    const form = document.createElement("form");
+    form.method = "post";
+    form.action = new URL("/admin-handoff", NEWS_ADMIN_SESSION_URL).href;
+    const code = document.createElement("input");
+    code.type = "hidden";
+    code.name = "code";
+    code.value = ticket;
+    form.append(code);
+    document.body.append(form);
+    try { form.submit(); } finally { form.remove(); }
+  }
+
+  async function openAdminReports() {
+    if (dedicatedNewsAdmin || !canViewNewsCoverLog()) return;
+    const token = newsAdminToken;
+    try {
+      const response = await fetch(NEWS_ADMIN_SESSION_URL + "?handoff=reports", {
+        headers: { Authorization: "Bearer " + token }, credentials: "omit",
+        cache: "no-store", signal: AbortSignal.timeout(8000)
+      });
+      if (response.status === 401) return showToast("Сессия истекла. Обнови страницу.");
+      if (!response.ok) throw new Error("Handoff failed");
+      const { ticket } = await response.json();
+      if (!ticket) throw new Error("Missing ticket");
+      if (token === newsAdminToken && canViewNewsCoverLog()) submitAdminTicket(ticket);
+    } catch {
+      showToast("Не удалось открыть жалобы. Попробуй ещё раз.");
+    }
+  }
+
   async function signInAsLinkedOwner(form, accounts, email, password) {
     try {
       const remember = Boolean(form.querySelector("#loginRemember")?.checked);
@@ -3668,7 +3700,7 @@
         return;
       }
       if (!response.ok) throw new Error("Admin sign-in unavailable");
-      const { token, expiresAt, account } = await response.json();
+      const { token, expiresAt, account, ticket } = await response.json();
       if (!form.isConnected) return;
       if (account?.email !== email || !setSiteAdminSession(token, expiresAt, account, remember)) throw new Error("Invalid admin session");
       if (remember) {
@@ -3681,6 +3713,12 @@
       state.authDraftPhone = "";
       state.authError = "";
       completeLogin(profile, `Вы вошли как ${profile.nick}`, true);
+      try {
+        if (ticket && sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY) === token && loadSession()?.serverOwner) {
+          submitAdminTicket(ticket);
+          return;
+        }
+      } catch { /* При запрете хранения данных остаёмся на основном сайте. */ }
       navigateTo("#/news");
       openNewsCoverHistory();
       if (state.newsRefreshing) adminRefreshPending = true;
@@ -8459,6 +8497,10 @@
 
   profileDropdown.addEventListener("click", async (e) => {
     e.stopPropagation();
+    if (e.target.closest("[data-admin-reports]")) {
+      toggleLkPanel(false);
+      return openAdminReports();
+    }
 
     const openProfile = e.target.closest("[data-open-profile]");
     if (openProfile) {

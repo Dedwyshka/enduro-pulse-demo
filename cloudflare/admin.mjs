@@ -228,13 +228,7 @@ async function handleBrowserSession(request, url, env, account, secret) {
       expiresAt = await linkedExpiry(code, secret, `connect.${challenge}.`,env);
       if (expiresAt) {
         if (!env.COVER_HISTORY) return new Response(null, { status: 503, headers: responseHeaders });
-        const digest = hex(await crypto.subtle.digest("SHA-256", encoder.encode(code)));
-        const redemption = await env.COVER_HISTORY.getByName("site-admin-connections").fetch(
-          new Request("https://internal/redeem-site-connection", {
-            method: "POST", body: JSON.stringify({ digest, expiresAt }),
-          }),
-        );
-        if (!redemption.ok) expiresAt = 0;
+        if (!await redeemConnection(env, code, expiresAt)) expiresAt = 0;
       }
     }
   } else {
@@ -251,6 +245,43 @@ async function handleBrowserSession(request, url, env, account, secret) {
   return Response.json({ ...await createSession(secret, Math.min(siteSessionSeconds,remaining), "news.", id), account }, { headers: responseHeaders });
 }
 
+// A top-level POST sets the first-party cookie even with partitioned browser storage.
+async function adminTicket(secret, token, expiresAt, target) {
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  const prefix = `handoff.${target}.${expiresAt}.${salt}.`;
+  return (await createSession(secret, 60, prefix, sessionId(token))).token;
+}
+
+async function acceptAdminTicket(request, env, secret) {
+  if (request.method !== "POST" || request.headers.get("origin") !== siteOrigin)
+    return new Response(null, {status:403, headers:headers()});
+  const body = await readRequestText(request, 1024);
+  const code = new URLSearchParams(body || "").get("code") || "";
+  const match = /^handoff\.(site|reports)\.(\d{13})\.[a-f0-9]{32}\./.exec(code);
+  const expiry = match && await linkedExpiry(code, secret, match[0], env);
+  const remaining = match && Math.floor(Number(match[2])/1000) - Math.floor(Date.now()/1000);
+  if (!expiry || remaining <= 0 || remaining > siteSessionSeconds ||
+      !await redeemConnection(env, code, expiry)) {
+    return new Response("Переход устарел. Открой раздел заново из профиля.", {
+      status:401, headers:headers({"Content-Type":"text/plain; charset=utf-8"})
+    });
+  }
+  const {token} = await createSession(secret, remaining, "", sessionId(code));
+  return redirect(match[1] === "reports" ? "/reports" : site + "/#/news",
+    `${cookieName}=${token}; Max-Age=${remaining}; ${cookieAttributes}`);
+}
+
+async function redeemConnection(env, code, expiresAt) {
+  if (!env.COVER_HISTORY) return false;
+  const digest = hex(await crypto.subtle.digest("SHA-256", encoder.encode(code)));
+  const redemption = await env.COVER_HISTORY.getByName("site-admin-connections").fetch(
+    new Request("https://internal/redeem-site-connection", {
+      method: "POST", body: JSON.stringify({ digest, expiresAt }),
+    }),
+  );
+  return redemption.ok;
+}
+
 async function handleSiteSession(request, account, passwordDigest, secret, env) {
   if (request.headers.get("origin") !== siteOrigin) return new Response(null, { status: 403, headers: headers() });
   const corsHeaders = siteApiHeaders();
@@ -265,10 +296,15 @@ async function handleSiteSession(request, account, passwordDigest, secret, env) 
       const { token } = await createSession(secret, adminSeconds, "browser.", sessionId(session.token));
       corsHeaders["Set-Cookie"] = `${browserCookieName}=${token}; Max-Age=${adminSeconds}; ${browserCookieAttributes}`;
     }
-    return Response.json({ ...session, account }, { headers: corsHeaders });
+    const ticket = env.COVER_HISTORY && await adminTicket(secret, session.token, session.expiresAt, "site");
+    return Response.json({ ...session, account, ticket }, { headers: corsHeaders });
   }
   if (request.method === "GET") {
     const expiresAt = await linkedExpiry(bearerToken(request), secret, "news.",env);
+    if (expiresAt && new URL(request.url).searchParams.get("handoff") === "reports") {
+      const ticket = await adminTicket(secret, bearerToken(request), expiresAt, "reports");
+      return Response.json({ ticket }, { headers: corsHeaders });
+    }
     return expiresAt
       ? Response.json({ expiresAt, account }, { headers: corsHeaders })
       : new Response(null, { status: 401, headers: corsHeaders });
@@ -449,6 +485,7 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
       }
     }
   }
+  if (url.pathname==="/admin-handoff") return acceptAdminTicket(request,env,secret);
   if (url.pathname==="/reports") return reportsPage(request,url,env,secret);
   if (url.pathname.startsWith("/api/riders/")) {
     const origin = request.headers.get("origin");
