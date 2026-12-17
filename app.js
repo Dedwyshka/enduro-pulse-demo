@@ -328,6 +328,16 @@
   async function logoutProfile(){
     const session=state.session;
     if(!session)return;
+    if(typeof dedicatedNewsAdmin!=="undefined"&&dedicatedNewsAdmin&&session.serverOwner){
+      clearSiteAdminSession(false);
+      saveSession();
+      const form=document.createElement("form");
+      form.method="post";
+      form.action="/logout";
+      document.body.append(form);
+      try{form.submit();}finally{form.remove();}
+      return;
+    }
     if(session.serverOwner){
       pendingOwnerProof=newsAdminLogoutProof;
       if(pendingOwnerProof){
@@ -2116,7 +2126,7 @@
         <button class="lk-menu-row" type="button" data-open-profile="${esc(user.nick)}">${iconSettingsProfile()} <span>Мой профиль</span>${uiIcon("chevron")}</button>
         <button class="lk-menu-row" type="button" data-lk-tab="favorites">${uiIcon("bookmark")} <span>Избранное</span><small>${getTotalFavoritesCount()}</small>${uiIcon("chevron")}</button>
         <button class="lk-menu-row" type="button" data-lk-tab="likes">${iconHeart(false)} <span>Понравилось</span><small>${getTotalLikesCount()}</small>${uiIcon("chevron")}</button>
-        ${!dedicatedNewsAdmin && canViewNewsCoverLog() ? `<button class="lk-menu-row" type="button" data-admin-reports>${uiIcon("layers")} <span>Модерация жалоб</span>${uiIcon("chevron")}</button>` : ""}
+        ${canViewNewsCoverLog() ? `<button class="lk-menu-row" type="button" data-admin-reports>${uiIcon("layers")} <span>Модерация жалоб</span>${uiIcon("chevron")}</button>` : ""}
         <button class="lk-menu-row" type="button" data-open-settings="1">${iconGear()} <span>Настройки</span>${uiIcon("chevron")}</button>
         <button class="lk-menu-row lk-menu-logout" type="button" data-logout="1">${uiIcon("logout")} <span>Выйти</span></button>
       `;
@@ -3426,7 +3436,9 @@
 
   const publishedNewsFeed = document.querySelector('meta[name="enduro-news-feed"]')?.content;
   const dedicatedNewsAdmin = document.querySelector('meta[name="enduro-admin"]')?.content === "1";
-  const NEWS_ADMIN_SESSION_URL = "https://enduro-pulse-admin.enduro-pulse-ops-95eb.workers.dev/api/admin/session";
+  const NEWS_ADMIN_SESSION_URL = dedicatedNewsAdmin && typeof location === "object" && location?.origin && location.origin !== "null"
+    ? new URL("/api/admin/session", location.origin).href
+    : "https://enduro-pulse-admin.enduro-pulse-ops-95eb.workers.dev/api/admin/session";
   const NEWS_ADMIN_BROWSER_URL = new URL("/api/admin/browser-session", NEWS_ADMIN_SESSION_URL).href;
   const NEWS_ADMIN_BROWSER_KEY = "enduro-pulse-admin-browser";
   const NEWS_ADMIN_CONNECT_KEY = "enduro-pulse-admin-connect";
@@ -3452,8 +3464,8 @@
   const WP_RESIZE_SUFFIX_RE = /-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp|gif)$)/i;
 
   function canViewNewsCoverLog() {
-    return dedicatedNewsAdmin || (newsAdminExpiry > Date.now() && state.session?.serverOwner
-      && getCurrentUser()?.email?.toLowerCase() === newsAdminEmail);
+    return newsAdminExpiry > Date.now() && Boolean(state.session?.serverOwner)
+      && getCurrentUser()?.email?.toLowerCase() === newsAdminEmail;
   }
 
   function clearSiteAdminSession(render = true) {
@@ -3475,24 +3487,33 @@
   }
 
   function setSiteAdminSession(token, expiresAt, account, linkedBrowser = false, logoutProof = "") {
-    if (ownerLogoutPending()) return false;
-    if (typeof token !== "string" || !token || !Number.isFinite(expiresAt) || expiresAt <= Date.now() || !account?.email) return false;
-    newsAdminToken = token;
-    newsAdminLogoutProof = logoutProof;
-    newsAdminEmail = account.email;
+    if (!dedicatedNewsAdmin && ownerLogoutPending()) return false;
+    if ((!dedicatedNewsAdmin && (typeof token !== "string" || !token)) || !Number.isFinite(expiresAt) || expiresAt <= Date.now() || !account?.email) return false;
+    newsAdminToken = typeof token === "string" ? token : "";
+    newsAdminLogoutProof = logoutProof || "";
+    newsAdminEmail = account.email.trim().toLowerCase();
     newsAdminExpiry = expiresAt;
-    try { sessionStorage.setItem(NEWS_ADMIN_SESSION_KEY, token); } catch (_) {}
+    if (newsAdminToken) {
+      try { sessionStorage.setItem(NEWS_ADMIN_SESSION_KEY, newsAdminToken); } catch (_) {}
+    }
     clearTimeout(newsAdminExpiryTimer);
     newsAdminExpiryTimer = setTimeout(() => {
-      if (linkedBrowser) void restoreBrowserAdminSession({ background: true }).then((restored) => {
-        if (!restored && newsAdminExpiry <= Date.now()) clearSiteAdminSession();
-      });
-      else clearSiteAdminSession();
-    }, expiresAt - Date.now());
+      if (dedicatedNewsAdmin) {
+        clearSiteAdminSession();
+        if (typeof window === "object" && window.location?.reload) window.location.reload();
+      } else if (linkedBrowser) {
+        void restoreBrowserAdminSession({ background: true }).then((restored) => {
+          if (!restored && newsAdminExpiry <= Date.now()) clearSiteAdminSession();
+        });
+      } else {
+        clearSiteAdminSession();
+      }
+    }, Math.max(0, expiresAt - Date.now()));
     return true;
   }
 
   async function disconnectSiteAdminBrowser(token="", proof="") {
+    if (dedicatedNewsAdmin) return true;
     try {
       if (!proof && !token && localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked") return true;
       localStorage.removeItem(NEWS_ADMIN_BROWSER_KEY);
@@ -3584,7 +3605,31 @@
   }
 
   async function restoreSiteAdminSession() {
-    if (dedicatedNewsAdmin) return;
+    if (dedicatedNewsAdmin) {
+      try {
+        const response = await fetch(NEWS_ADMIN_SESSION_URL, {
+          credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(6000),
+        });
+        if (newsAdminExpiry) return;
+        if (response.ok) {
+          const { expiresAt, account, logoutProof } = await response.json();
+          if (newsAdminExpiry) return;
+          if (!state.session && setSiteAdminSession("", expiresAt, account, false, logoutProof || "")) {
+            state.rememberMe = false;
+            completeLogin(getLinkedOwnerProfile(loadAccounts(), account), null, true);
+            return;
+          }
+        } else if (response.status === 401) {
+          clearSiteAdminSession();
+          if (typeof window === "object" && window.location?.reload) window.location.reload();
+          return;
+        }
+      } catch (_) {
+        // Без подтверждения сервера права администратора не показываются.
+      }
+      if (!newsAdminExpiry && state.session?.serverOwner) clearSiteAdminSession();
+      return;
+    }
     if (ownerLogoutPending()) {
       clearSiteAdminSession(false);
       showToast("Выход владельца ждёт связи с сервером.");
@@ -3610,6 +3655,8 @@
           completeLogin(getLinkedOwnerProfile(loadAccounts(),account),null,true);
           return;
         }
+      } else if (response.status === 401) {
+        try { sessionStorage.removeItem(NEWS_ADMIN_SESSION_KEY); } catch (_) {}
       }
     } catch (_) {
       // Без подтверждения сервера журнал остаётся скрытым.
@@ -3655,7 +3702,11 @@
   }
 
   async function openAdminReports() {
-    if (dedicatedNewsAdmin || !canViewNewsCoverLog()) return;
+    if (!canViewNewsCoverLog()) return;
+    if (dedicatedNewsAdmin) {
+      if (typeof window === "object" && window.location?.assign) window.location.assign("/reports");
+      return;
+    }
     const token = newsAdminToken;
     try {
       const response = await fetch(NEWS_ADMIN_SESSION_URL + "?handoff=reports", {
@@ -3674,11 +3725,11 @@
 
   async function signInAsLinkedOwner(form, accounts, email, password) {
     try {
-      const remember = Boolean(form.querySelector("#loginRemember")?.checked);
+      const remember = !dedicatedNewsAdmin && Boolean(form.querySelector("#loginRemember")?.checked);
       const response = await fetch(NEWS_ADMIN_SESSION_URL + (remember ? "?remember=1" : ""), {
         method: "POST",
         body: new URLSearchParams({ username: email, password, otp: form.querySelector("#ownerCode")?.value||"" }),
-        credentials: remember ? "include" : "omit",
+        credentials: dedicatedNewsAdmin ? "same-origin" : remember ? "include" : "omit",
         signal: AbortSignal.timeout(10000),
       });
       if (!form.isConnected) return;
@@ -3690,10 +3741,10 @@
       if (!response.ok) throw new Error("Admin sign-in unavailable");
       const { token, expiresAt, account, ticket, logoutProof } = await response.json();
       if (!form.isConnected) return;
-      if (account?.email !== email || !setSiteAdminSession(token, expiresAt, account, remember, logoutProof)) throw new Error("Invalid admin session");
+      if (account?.email?.toLowerCase() !== email || !setSiteAdminSession(token, expiresAt, account, remember, logoutProof)) throw new Error("Invalid admin session");
       if (remember) {
         try { localStorage.setItem(NEWS_ADMIN_BROWSER_KEY, "linked"); } catch (_) {}
-      } else {
+      } else if (!dedicatedNewsAdmin) {
         disconnectSiteAdminBrowser();
       }
       const profile = getLinkedOwnerProfile(accounts, account);
@@ -3702,7 +3753,7 @@
       state.authError = "";
       completeLogin(profile, `Вы вошли как ${profile.nick}`, true);
       try {
-        if (ticket && sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY) === token && loadSession()?.serverOwner) {
+        if (!dedicatedNewsAdmin && ticket && sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY) === token && loadSession()?.serverOwner) {
           submitAdminTicket(ticket);
           return;
         }
@@ -3749,8 +3800,8 @@
       signal: AbortSignal.timeout(8000),
     });
     if (response.status === 401) {
-      if (dedicatedNewsAdmin) window.location.reload();
-      else clearSiteAdminSession();
+      clearSiteAdminSession();
+      if (dedicatedNewsAdmin && typeof window === "object" && window.location?.reload) window.location.reload();
     }
     if (!response.ok) throw new Error("Cover history is unavailable");
     return response.json();
@@ -4916,7 +4967,7 @@
         <button class="btn btn-sm" type="button" data-refresh-news="1">↻ Обновить ленту</button>
       </div>
 
-      ${dedicatedNewsAdmin ? '<a href="/reports" class="btn btn-sm" style="margin-bottom:14px">Жалобы</a>' : ""}
+      ${dedicatedNewsAdmin && canViewNewsCoverLog() ? '<a href="/reports" class="btn btn-sm" style="margin-bottom:14px">Жалобы</a>' : ""}
       ${canViewNewsCoverLog() ? renderNewsCoverLog() : ""}
 
       <div class="chips-row" role="tablist" aria-label="Категории новостей">
@@ -8564,14 +8615,15 @@
 
   function completeLogin(userProfile, toastMsg, serverOwner = false) {
     if (!serverOwner) {
-      disconnectSiteAdminBrowser();
-      if (newsAdminToken) clearSiteAdminSession(false);
+      if (typeof dedicatedNewsAdmin === "undefined" || !dedicatedNewsAdmin) disconnectSiteAdminBrowser();
+      if (newsAdminToken || newsAdminExpiry) clearSiteAdminSession(false);
     }
     if(state.session&&state.session.nick!==userProfile.nick)clearPrivateView();
     DATA.users[userProfile.nick] = userProfile;
     state.session = serverOwner ? { nick: userProfile.nick, serverOwner: true } : { nick: userProfile.nick };
     saveSession();
     if(typeof switchPrefs==="function") switchPrefs();
+    if(serverOwner && userProfile.email && DATA.users[userProfile.nick]) DATA.users[userProfile.nick].email = userProfile.email;
     const persisted = saveUserData();
     updateAuthTopbar();
     closeModal(true);

@@ -172,12 +172,40 @@ test("Единый вход владельца, одноразовый пере�
     const issue=async()=>(await (await call(path,{authorization})).json()).ticket;
     const opened=await redeem(await issue());
     assert.equal(opened.headers.get("location"),"/reports");
-    assert.match(await reports(opened),/Последние решения/);
+    const reportsHtml=await reports(opened);
+    assert.match(reportsHtml,/Последние решения/);
+    assert.match(reportsHtml,/href="https:\/\/dedwyshka\.github\.io\/enduro-pulse-demo\/#\/news">← На сайт<\/a>/);
+    assert.match(reportsHtml,/href="\/#\/news">В админку<\/a>/);
+    const reportsCookie=opened.headers.get("set-cookie").split(";")[0];
+    const dedicatedHydrate=await handleAdminRequest(new Request("https://unit.test/api/admin/session",{headers:{cookie:reportsCookie}}),env);
+    assert.equal(dedicatedHydrate.status,200);
+    assert.equal((await dedicatedHydrate.json()).dedicated,true);
     const pending=await issue();
     assert.equal((await call("/api/admin/browser-session/logout",{authorization},{})).status,204);
     assert.equal((await redeem(pending)).status,401);
     assert.match(await reports(opened),/Вход администратора/);
+    assert.equal((await handleAdminRequest(new Request("https://unit.test/api/admin/session",{headers:{cookie:reportsCookie}}),env)).status,401);
     assert.equal((await call(path,{authorization})).status,401);
+  } finally {db.close();}
+});
+
+test("Выход из отдельной админки отзывает и cookie, и связанный токен /api/admin/session",async()=>{
+  const {env,db}=fixture();
+  try {
+    const password=crypto.randomUUID();
+    env.ADMIN_PASSWORD_SHA256=createHash("sha256").update(password).digest("hex");
+    const signed=await handleAdminRequest(new Request("https://unit.test/api/admin/session",{
+      method:"POST",headers:{origin:"https://unit.test"},body:new URLSearchParams({username:"Owner",password}),
+    }),env);
+    assert.equal(signed.status,200);
+    const cookie=signed.headers.get("set-cookie").split(";")[0];
+    const {token}=await signed.json();
+    assert.equal((await handleAdminRequest(new Request("https://unit.test/api/admin/session",{headers:{cookie}}),env)).status,200);
+    assert.equal((await handleAdminRequest(new Request("https://unit.test/api/admin/session",{headers:{origin:"https://dedwyshka.github.io",authorization:"Bearer "+token}}),env)).status,200);
+    const out=await handleAdminRequest(new Request("https://unit.test/logout",{method:"POST",headers:{origin:"https://unit.test",cookie}}),env);
+    assert.equal(out.status,303);
+    assert.equal((await handleAdminRequest(new Request("https://unit.test/api/admin/session",{headers:{cookie}}),env)).status,401);
+    assert.equal((await handleAdminRequest(new Request("https://unit.test/api/admin/session",{headers:{origin:"https://dedwyshka.github.io",authorization:"Bearer "+token}}),env)).status,401);
   } finally {db.close();}
 });
 

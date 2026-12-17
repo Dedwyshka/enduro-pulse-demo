@@ -302,34 +302,57 @@ async function redeemConnection(env, code, expiresAt) {
   return redemption.ok;
 }
 
-async function handleSiteSession(request, account, passwordDigest, secret, env) {
-  if (request.headers.get("origin") !== siteOrigin) return new Response(null, { status: 403, headers: headers() });
-  const corsHeaders = siteApiHeaders();
-  const remember = new URL(request.url).searchParams.get("remember") === "1";
-  if (remember) corsHeaders["Access-Control-Allow-Credentials"] = "true";
-  if (request.method === "OPTIONS") return siteApiPreflight(corsHeaders);
+async function handleSiteSession(request, url, account, passwordDigest, secret, env) {
+  const origin = request.headers.get("origin");
+  const fromSite = origin === siteOrigin;
+  const fromAdmin = origin === url.origin || (!origin && request.method === "GET");
+  if (!fromSite && !fromAdmin) return new Response(null, { status: 403, headers: headers() });
+  const responseHeaders = fromSite ? siteApiHeaders() : headers();
+  const remember = url.searchParams.get("remember") === "1";
+  if (fromSite && remember) responseHeaders["Access-Control-Allow-Credentials"] = "true";
+  if (request.method === "OPTIONS") {
+    return fromSite ? siteApiPreflight(responseHeaders) : new Response(null, { status: 405, headers: responseHeaders });
+  }
   if (request.method === "POST") {
     const status = await checkCredentials(request, account, passwordDigest, env);
-    if (status !== 200) return new Response(null, { status, headers: corsHeaders });
+    if (status !== 200) return new Response(null, { status, headers: responseHeaders });
+    if (fromAdmin) {
+      const adminSession = await createSession(secret, adminSeconds);
+      const newsSession = await createSession(secret, siteSessionSeconds, "news.", sessionId(adminSession.token));
+      responseHeaders["Set-Cookie"] = `${cookieName}=${adminSession.token}; Max-Age=${adminSeconds}; ${cookieAttributes}`;
+      return Response.json({
+        token: newsSession.token,
+        expiresAt: adminSession.expiresAt,
+        account,
+        dedicated: true,
+        logoutProof: await logoutProof(secret, adminSession.token),
+      }, { headers: responseHeaders });
+    }
     const session = await createSession(secret, siteSessionSeconds, "news.");
     if (remember) {
       const { token } = await createSession(secret, adminSeconds, "browser.", sessionId(session.token));
-      corsHeaders["Set-Cookie"] = `${browserCookieName}=${token}; Max-Age=${adminSeconds}; ${browserCookieAttributes}`;
+      responseHeaders["Set-Cookie"] = `${browserCookieName}=${token}; Max-Age=${adminSeconds}; ${browserCookieAttributes}`;
     }
     const ticket = env.COVER_HISTORY && await adminTicket(secret, session.token, session.expiresAt, "site");
-    return Response.json({ ...session, account, ticket, logoutProof:await logoutProof(secret,session.token) }, { headers: corsHeaders });
+    return Response.json({ ...session, account, ticket, logoutProof: await logoutProof(secret, session.token) }, { headers: responseHeaders });
   }
   if (request.method === "GET") {
-    const expiresAt = await linkedExpiry(bearerToken(request), secret, "news.",env);
-    if (expiresAt && new URL(request.url).searchParams.get("handoff") === "reports") {
+    if (fromAdmin) {
+      const expiresAt = await getSessionExpiry(cookieToken(request), secret);
+      return expiresAt
+        ? Response.json({ expiresAt, account, dedicated: true }, { headers: responseHeaders })
+        : new Response(null, { status: 401, headers: responseHeaders });
+    }
+    const expiresAt = await linkedExpiry(bearerToken(request), secret, "news.", env);
+    if (expiresAt && url.searchParams.get("handoff") === "reports") {
       const ticket = await adminTicket(secret, bearerToken(request), expiresAt, "reports");
-      return Response.json({ ticket }, { headers: corsHeaders });
+      return Response.json({ ticket }, { headers: responseHeaders });
     }
     return expiresAt
-      ? Response.json({ expiresAt, account, logoutProof:env.RIDERS ? await logoutProof(secret,bearerToken(request)) : undefined }, { headers: corsHeaders })
-      : new Response(null, { status: 401, headers: corsHeaders });
+      ? Response.json({ expiresAt, account, logoutProof: env.RIDERS ? await logoutProof(secret, bearerToken(request)) : undefined }, { headers: responseHeaders })
+      : new Response(null, { status: 401, headers: responseHeaders });
   }
-  return new Response(null, { status: 405, headers: corsHeaders });
+  return new Response(null, { status: 405, headers: responseHeaders });
 }
 
 async function serveCoverHistory(request, url, env, secret) {
@@ -477,9 +500,9 @@ async function reportsPage(request, url, env, secret) {
   return new Response(`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Жалобы · ENDURO.PULSE</title>
     <style>body{margin:40px auto;padding:0 20px;max-width:760px;background:#0d0e10;color:#fafafa;font:16px/1.5 system-ui;overflow-wrap:anywhere}
-    a,small{color:#bdc1c6}article{padding:22px;border:1px solid #34383c;background:#17191c;border-radius:12px;margin:12px 0}
+    a,small{color:#bdc1c6}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}article{padding:22px;border:1px solid #34383c;background:#17191c;border-radius:12px;margin:12px 0}
     form{display:flex;flex-wrap:wrap;gap:12px}label{width:100%}input{display:block;width:100%;box-sizing:border-box;padding:10px;font:inherit}p{white-space:pre-wrap}h2{font-size:18px}button{background:#ff493e;color:#160908;border:0;border-radius:8px;font-weight:bold;padding:12px;cursor:pointer}</style>
-    <a href="/#/news">← В админку</a><h1>Жалобы · ${reports.length}</h1>${cards||"<p>Открытых жалоб нет.</p>"}${nextCursor?`<a href="/reports?cursor=${encodeURIComponent(nextCursor)}">Ещё жалобы</a>`:""}<details><summary>Последние решения</summary><ol>${log}</ol></details></html>`,{headers:h});
+    <nav><a href="${site}/#/news">← На сайт</a><a href="/#/news">В админку</a></nav><h1>Жалобы · ${reports.length}</h1>${cards||"<p>Открытых жалоб нет.</p>"}${nextCursor?`<a href="/reports?cursor=${encodeURIComponent(nextCursor)}">Ещё жалобы</a>`:""}<details><summary>Последние решения</summary><ol>${log}</ol></details></html>`,{headers:h});
 }
 
 export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
@@ -533,7 +556,7 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   if (["/api/admin/browser-session", "/api/admin/browser-session/logout"].includes(url.pathname)) {
     return handleBrowserSession(request, url, env, account, secret);
   }
-  if (url.pathname === "/api/admin/session") return handleSiteSession(request, account, passwordDigest, secret, env);
+  if (url.pathname === "/api/admin/session") return handleSiteSession(request, url, account, passwordDigest, secret, env);
   if (url.pathname === "/api/admin/cover-history") return serveCoverHistory(request, url, env, secret);
   const isPage = url.pathname === "/" || url.pathname === "/index.html";
   if (request.method === "POST") {

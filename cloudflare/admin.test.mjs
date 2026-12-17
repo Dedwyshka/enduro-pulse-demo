@@ -261,3 +261,48 @@ test("Настроенный PBKDF2 имеет приоритет и не доп
   assert.equal((await handleAdminRequest(login(),config)).status,401);
   assert.equal((await handleAdminRequest(login(),{...config,ADMIN_PASSWORD_PBKDF2:"invalid"})).status,503);
 });
+
+test("dedicated admin origin can hydrate via GET and sign in via POST /api/admin/session", async () => {
+  assert.equal((await handleAdminRequest(request("/api/admin/session"), env)).status, 401);
+  assert.equal((await handleAdminRequest(request("/api/admin/session", { headers: { Origin: origin } }), env)).status, 401);
+  assert.equal((await handleAdminRequest(request("/api/admin/session", {
+    method: "POST",
+    body: new URLSearchParams({ username: "test-owner", password: "test-password" }),
+  }), env)).status, 403);
+  assert.equal((await handleAdminRequest(request("/api/admin/session", {
+    method: "POST",
+    headers: { Origin: origin },
+    body: new URLSearchParams({ username: "test-owner", password: "wrong" }),
+  }), env)).status, 401);
+
+  const signedIn = await handleAdminRequest(request("/api/admin/session", {
+    method: "POST",
+    headers: { Origin: origin },
+    body: new URLSearchParams({ username: "owner@example.test", password: "test-password" }),
+  }), env);
+  assert.equal(signedIn.status, 200);
+  assert.equal(signedIn.headers.get("access-control-allow-origin"), null);
+  const setCookie = signedIn.headers.get("set-cookie");
+  assert.match(setCookie, /^__Host-enduro-admin=.*Max-Age=43200; Path=\/; HttpOnly; Secure; SameSite=Lax$/);
+  const payload = await signedIn.json();
+  assert.equal(payload.dedicated, true);
+  assert.equal(payload.ticket, undefined);
+  assert.deepEqual(payload.account, { nick: "test-owner", email: "owner@example.test" });
+  assert.ok(typeof payload.token === "string" && payload.token.startsWith("news."));
+  assert.ok(payload.expiresAt > Date.now());
+
+  const cookie = setCookie.split(";")[0];
+  for (const extra of [{}, { Origin: origin }]) {
+    const hydrated = await handleAdminRequest(request("/api/admin/session", {
+      headers: { Cookie: cookie, ...extra },
+    }), env);
+    assert.equal(hydrated.status, 200);
+    assert.equal(hydrated.headers.get("access-control-allow-origin"), null);
+    assert.equal(hydrated.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await hydrated.json(), {
+      expiresAt: payload.expiresAt,
+      account: { nick: "test-owner", email: "owner@example.test" },
+      dedicated: true,
+    });
+  }
+});
