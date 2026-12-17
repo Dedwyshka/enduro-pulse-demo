@@ -213,4 +213,15 @@ test("В собственном профиле и настройках пере�
   assert.match(settings,/id="setAvatarFile"[^>]+hidden/);
   assert.match(settings,/id="setBannerFile"[^>]+hidden/);
   assert.doesNotMatch(settings,/Загрузить фон|Загрузить фото/);
+
+  const avatarPencilHtml = vm.runInNewContext(fn("renderProfilePhotoPencil")+"\nrenderProfilePhotoPencil('avatar',true)");
+  assert.match(pencilHtml,/<svg width="12" height="12"/);
+  assert.match(avatarPencilHtml,/<svg width="11" height="11"/);
+  const css = fs.readFileSync(require.resolve("../styles.css"),"utf8");
+  const pencilCss = css.slice(css.indexOf(".profile-photo-anchor"));
+  assert.match(pencilCss,/\.profile-photo-pencil--banner\s*\{[^}]*width:\s*26px;\s*height:\s*26px;/);
+  assert.match(pencilCss,/\.profile-photo-pencil--avatar\s*\{[^}]*width:\s*21px;\s*height:\s*21px;/);
+  assert.match(pencilCss,/\.profile-photo-pencil::after\s*\{/);
+  assert.match(pencilCss,/\[data-theme="light"\]\s*\.profile-photo-pencil--avatar/);
+  assert.doesNotMatch(pencilCss,/width:\s*4[04]px/);
 });

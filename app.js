@@ -853,7 +853,8 @@
   function renderProfilePhotoPencil(kind, direct = false) {
     const label = kind === "banner" ? "Редактировать фон" : "Редактировать аватар";
     const action = direct ? "data-open-photo-settings" : "data-photo-pencil";
-    return `<button class="profile-photo-pencil profile-photo-pencil--${kind}" type="button" ${action}="${kind}" title="${label}" aria-label="${label}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.5 5.5 3 3M5 19l4.3-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L5 19Z"/></svg></button>`;
+    const size = kind === "banner" ? 12 : 11;
+    return `<button class="profile-photo-pencil profile-photo-pencil--${kind}" type="button" ${action}="${kind}" title="${label}" aria-label="${label}"><svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg></button>`;
   }
 
   function normalizeAvatarPreset(id) {
@@ -1637,6 +1638,7 @@
     if (!user) {
       authOpenBtn.classList.remove("hidden");
       profileBtn.classList.add("hidden");
+      profileBtn.removeAttribute("title");
       toggleLkPanel(false);
     } else {
       authOpenBtn.classList.add("hidden");
@@ -1644,6 +1646,7 @@
       topbarAvatar.innerHTML = renderAvatarInner(user);
       topbarAvatar.style.borderColor = user.avatarRing || "";
       topbarNick.textContent = user.nick;
+      profileBtn.title = user.nick;
     }
     renderNotifications();
   }
