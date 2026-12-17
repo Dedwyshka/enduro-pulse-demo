@@ -352,6 +352,7 @@ class RacesMonitorTest(unittest.TestCase):
                 mock.patch.object(rm, "fetch_enduro_club", return_value=None),
                 mock.patch.object(rm, "fetch_marshalone", return_value=[]),
                 mock.patch.object(rm, "fetch_tg_raceenduro", return_value=[]),
+                mock.patch.object(rm, "fetch_project18", return_value=[]),
                 mock.patch.object(rm, "fetch_vseenduro_feed", return_value=None),
             ):
                 races_snap, locals_snap = rm.export_all(
@@ -372,9 +373,6 @@ class RacesMonitorTest(unittest.TestCase):
             for broken in ("enduroprokat.moscow", "enduroclub_ru", "t.me/bouiny_est"):
                 self.assertNotIn(broken, urls)
 
-
-if __name__ == "__main__":
-    unittest.main()
 
 class RaceAuditTest(unittest.TestCase):
     def parse(self, text, day=15):
@@ -407,6 +405,7 @@ class SnapshotSafetyTest(unittest.TestCase):
             with (mock.patch.object(rm,"fetch_enduro_club",return_value=None),
                   mock.patch.object(rm,"fetch_marshalone",return_value=None),
                   mock.patch.object(rm,"fetch_tg_raceenduro",return_value=None),
+                  mock.patch.object(rm,"fetch_project18",return_value=None),
                   mock.patch.object(rm,"fetch_vseenduro_feed",return_value=None)):
                 result,_=rm.export_all(path,None,Path(folder),str(path),now_utc=NOW_UTC)
                 self.assertEqual(result["items"],old["items"])
@@ -415,3 +414,112 @@ class SnapshotSafetyTest(unittest.TestCase):
                 result,_=rm.export_all(path,None,Path(folder),now_utc=NOW_UTC)
                 self.assertIsNone(result["lastSuccessAt"])
                 self.assertEqual(json.loads(path.read_text())["items"],old["items"])
+
+
+class CalendarAutomationTest(unittest.TestCase):
+    CARD = """
+        <h2 class="title__inner">Март 2027</h2>
+        <div class="calendar__item" data-type="14,16,">
+          <div class="calendar__item-time">31.03 - 04.04</div>
+          <div class="calendar__item-place">Геленджик тренинг</div>
+          <div class="calendar__item-text calendar__item-text_type">короткий тур, тренировка</div>
+          <div class="calendar__item-pay">
+             <div class="calendar__item-text">90 000 ₽</div>
+          </div>
+          <a href="turyi/gelendzhik-trening-tur.html" class="calendar__item-info">Подробнее</a>
+        </div>"""
+
+    def test_project18_only_known_training_with_real_dates(self):
+        non_training = self.CARD.replace("тренировка", "по России")
+        abroad = self.CARD.replace("gelendzhik-trening-tur", "nepal")
+        races = rm.parse_project18_calendar(self.CARD * 2 + non_training + abroad, TODAY)
+        self.assertEqual(len(races), 1)
+        self.assertEqual((races[0]["startDate"], races[0]["endDate"]), ("2027-03-31", "2027-04-04"))
+        self.assertEqual(races[0]["registrationStatus"], "announced")
+        self.assertEqual(races[0]["feeText"], "90 000 ₽")
+        self.assertEqual(rm.parse_project18_calendar(abroad + non_training, TODAY), [])
+        self.assertIsNone(rm.parse_project18_calendar(self.CARD.replace("31.03", "32.03"), TODAY))
+        self.assertIsNone(rm.parse_project18_calendar("сервис недоступен", TODAY))
+
+    def test_marshalone_range_and_status(self):
+        row = dict(rUid="abc", date="2027-06-26", name='APOCALYPTO, 26-29 июня',
+                   sportType={"code": rm.MARSHALONE_MOTO_CODE}, competitorsCount=3)
+        race = rm.parse_marshalone_races([row], date(2027, 6, 28), NOW_MS)[0]
+        self.assertEqual((race["endDate"], race["registrationStatus"]), ("2027-06-29", "announced"))
+        self.assertEqual(rm.parse_marshalone_races([row], date(2027, 6, 30), NOW_MS)[0]["registrationStatus"], "finished")
+        for label in ("25-29 июня", "26-29 июня 2026", "26-32 июня", "26-29 июля"):
+            self.assertEqual(rm._marshalone_end(label, date(2027, 6, 26)), date(2027, 6, 26))
+
+    def test_telegram_pagination_finds_ride_but_not_ad_or_unrelated_channel(self):
+        def page(number, text):
+            return f'<div class="tgme_widget_message_wrap"><div data-post="raceenduro/{number}"><div class="tgme_widget_message_text">{text}</div></div></div>'
+        page1 = '<a data-before="52">' + page(52, "Объявление") + page(53, "25 декабря 2026 – Продам перчатки")
+        page2 = page(51, "28 декабря 2026 – Прохват<br/>Московская область, г. Москва")
+        with mock.patch.object(rm, "_http_get_text", side_effect=[page1, page2]) as get:
+            races = rm.fetch_tg_raceenduro(TODAY)
+        self.assertEqual([r["id"] for r in races], ["tg-raceenduro-51"])
+        self.assertTrue(races[0]["isMskMo"])
+        self.assertEqual(get.call_args.args[0], "https://t.me/s/raceenduro?before=52")
+        self.assertEqual(rm.parse_telegram_posts(page2, "otherchannel"), [])
+
+    def test_invalid_responses_are_not_valid_empty(self):
+        with mock.patch.object(rm, "_http_get_text", return_value='{"status":"ERROR","data":[]}'):
+            self.assertIsNone(rm.fetch_marshalone(TODAY, NOW_UTC))
+            self.assertIsNone(rm.fetch_enduro_club(TODAY))
+            self.assertIsNone(rm.fetch_tg_raceenduro(TODAY))
+            self.assertIsNone(rm.fetch_vseenduro_feed())
+        with mock.patch.object(rm, "_http_get_text", return_value='{"status":"SUCCESS","data":[]}'):
+            self.assertEqual(rm.fetch_marshalone(TODAY, NOW_UTC), [])
+
+    def export(self, old, ec=None, mo=None, tg=None, p18=None):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "races.json"
+            if old:
+                path.write_text(json.dumps(old))
+            with (mock.patch.object(rm, "fetch_enduro_club", return_value=ec),
+                  mock.patch.object(rm, "fetch_marshalone", return_value=mo),
+                  mock.patch.object(rm, "fetch_tg_raceenduro", return_value=tg),
+                  mock.patch.object(rm, "fetch_project18", return_value=p18),
+                  mock.patch.object(rm, "fetch_vseenduro_feed", return_value=[])):
+                snapshot, _ = rm.export_all(path, None, Path(folder), str(path), now_utc=NOW_UTC)
+            self.assertEqual(path.exists(), bool(old or snapshot["items"] or not snapshot["collectionFailed"]))
+            return snapshot
+
+    def test_partial_does_not_refresh_last_success_or_imply_cancellation(self):
+        old_stamp = "2026-12-01T10:00:00Z"
+        saved = dict(id="ec-1", title="Прохват", source="enduro-club", startDate="2026-12-25",
+                     url="https://enduro-club.ru/1", registrationStatus="open")
+        old = dict(checkedAt=old_stamp, items=[saved], sourceSuccess={"enduro-club": old_stamp})
+        partial = self.export(old, tg=[], p18=rm.parse_project18_calendar(self.CARD, TODAY))
+        self.assertTrue(partial["collectionFailed"])
+        self.assertEqual(partial["collectionStatus"], "partial")
+        self.assertEqual(partial["lastSuccessAt"], old_stamp)
+        self.assertEqual(partial["sourceSuccess"]["enduro-club"], old_stamp)
+        self.assertEqual(partial["sourceSuccess"]["project18"], partial["attemptedAt"])
+        self.assertEqual(len(partial["items"]), 2)
+        self.assertTrue(partial["items"][0]["stale"])
+        self.assertNotEqual(partial["items"][0]["registrationStatus"], "open")
+        self.assertFalse(any(k.startswith("_") for item in partial["items"] for k in item))
+
+    def test_no_successful_release_on_partial_empty(self):
+        partial = self.export(None, tg=[])
+        self.assertIsNone(partial["lastSuccessAt"])
+        self.assertEqual(partial["collectionStatus"], "partial")
+        empty = self.export(None, [], [], [], [])
+        self.assertFalse(empty["collectionFailed"])
+        self.assertEqual(empty["collectionStatus"], "empty")
+        self.assertEqual(empty["lastSuccessAt"], empty["attemptedAt"])
+
+    def test_detail_errors_keep_known_range_and_classes_without_fresh_status(self):
+        saved = dict(id="mo-x", title="Гонка", source="marshalone", startDate="2027-06-26",
+                     endDate="2027-06-29", classes=["Лайт"], url="https://marshalone.ru/card/x")
+        old = dict(checkedAt="2026-12-01T10:00:00Z", items=[saved])
+        broken = dict(saved, endDate=saved["startDate"], classes=[], _detailFailed=True)
+        run = self.export(old, [], [broken], [], [])
+        self.assertEqual(run["sourceStatus"]["marshalone"], "partial")
+        self.assertEqual(run["items"][0]["classes"], ["Лайт"])
+        self.assertEqual(run["items"][0]["endDate"], "2027-06-29")
+
+
+if __name__ == "__main__":
+    unittest.main()

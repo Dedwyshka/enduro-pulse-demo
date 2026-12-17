@@ -119,3 +119,34 @@ test("При ошибке записи массовое удаление сох�
  assert.deepEqual(t.state.favorites.rentals,["r1","r2"]);
  assert.equal(vm.runInContext("pendingBulkUndo.size",t),0);
 });
+
+test("P1-04: офлайн-выход владельца переживает перезагрузку и требует подтверждения отзыва",async()=>{
+  const db=new Map();
+  function client(){
+    const t=tab(db);
+    t.localStorage.removeItem=k=>db.delete(k);
+    Object.assign(t,{newsAdminToken:"private-bearer",newsAdminLogoutProof:"logout.only",calls:0,
+      clearSiteAdminSession(){t.state.session=null;},saveSession(){},
+      disconnectSiteAdminBrowser:async(token,proof)=>{
+        t.calls++;
+        assert.equal(proof,"logout.only");
+        return t.online===true;
+      }});
+    vm.runInContext(section("const logoutKey=","function switchPrefs"),t);
+    return t;
+  }
+  const a=client();
+  a.state.session={nick:"Owner",serverOwner:true};
+  await a.logoutProfile();
+  assert.equal(a.state.session,null);
+  assert.match(a.messages.at(-1),/ждёт связи/);
+  assert.ok(!JSON.stringify([...db]).includes("private-bearer"));
+  const b=client();
+  assert.ok(b.logoutPending());
+  assert.equal(await b.finishLogout(),false);
+  assert.ok(b.logoutPending());
+  b.online=true;
+  await Promise.all([b.finishLogout(),b.finishLogout()]);
+  assert.equal(b.calls,2);
+  assert.equal(b.logoutPending(),false);
+});

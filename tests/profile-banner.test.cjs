@@ -26,13 +26,12 @@ const ctx = vm.runInNewContext(
     appFunction("esc"),
     appConstBlock("BANNER_PHOTO_PRESETS"),
     appConstBlock("BANNER_GFX_PRESETS"),
-    appConstBlock("BANNER_PRESETS"),
     appFunction("normalizeBannerPreset"),
-    appFunction("getBannerCategory"),
     appFunction("renderGraphicBannerSvg"),
     appFunction("renderBannerPresetVisual"),
     appFunction("renderBannerArtwork"),
-    "({ BANNER_PHOTO_PRESETS, BANNER_GFX_PRESETS, BANNER_PRESETS, normalizeBannerPreset, getBannerCategory, renderGraphicBannerSvg, renderBannerPresetVisual, renderBannerArtwork });"
+    appFunction("renderStudioBannerTiles"),
+    "({ BANNER_PHOTO_PRESETS, BANNER_GFX_PRESETS, normalizeBannerPreset, renderGraphicBannerSvg, renderBannerPresetVisual, renderBannerArtwork, renderStudioBannerTiles });"
   ].join("\n"),
   {}
 );
@@ -100,7 +99,8 @@ test("custom uploaded banner URL and legacy preset normalization render cleanly"
   assert.equal(ctx.normalizeBannerPreset("alpine"), "gfx:topo");
   assert.equal(ctx.normalizeBannerPreset("rally"), "photo:forest");
   assert.equal(ctx.normalizeBannerPreset("sunset"), "photo:jump");
-  assert.equal(ctx.BANNER_PRESETS.length, 10);
+  assert.equal(ctx.normalizeBannerPreset("invalid"), "gfx:monolith");
+  assert.equal(ctx.normalizeBannerPreset(), "gfx:monolith");
 });
 
 test("styles.css defines profile banner scrim, frosted action button, z-index layering, and clean cover framing", () => {
@@ -110,4 +110,16 @@ test("styles.css defines profile banner scrim, frosted action button, z-index la
   assert.match(styles, /\.profile-banner-actions\s+\.btn\s*\{[\s\S]*?backdrop-filter:\s*blur\(/);
   assert.match(styles, /\.profile-avatar-xl\s*\{[\s\S]*?z-index:\s*2;/);
   assert.match(styles, /\.settings-banner-thumb\s+\.banner-gfx-meta\s*\{\s*display:\s*none;\s*\}/);
+});
+
+
+test("в выборе фона только пять графических вариантов, старый фотофон не выбран вместо них", () => {
+  const html = ctx.renderStudioBannerTiles("photo:forest", false);
+  assert.deepEqual([...html.matchAll(/data-set-banner-draft="([^"]+)"/g)].map(m=>m[1]),
+    Array.from(ctx.BANNER_GFX_PRESETS,p=>p.id));
+  assert.doesNotMatch(html, /photo:|banner-forest\.webp|aria-pressed="true"/);
+  assert.match(ctx.renderBannerArtwork({nick:"Rider",bannerPreset:"photo:forest"}), /src="\.\/assets\/profile\/banner-forest\.webp"/);
+  assert.match(ctx.renderStudioBannerTiles(undefined, false), /data-set-banner-draft="gfx:monolith" aria-pressed="true"/);
+  assert.doesNotMatch(ctx.renderStudioBannerTiles("gfx:monolith", true), /aria-pressed="true"/);
+  assert.match(styles, /@media \(max-width: 460px\)\s*\{\s*\.settings-banner-grid\s*\{\s*grid-template-columns: repeat\(3,/);
 });

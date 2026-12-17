@@ -6,6 +6,18 @@
     throw new Error("ENDURO_DATA is not loaded");
   }
 
+  function isNewsDigest(item) {
+    if (!item) return false;
+    const type = /^(?:news[-_ ]?)?(?:digest|round[-_ ]?up)$|^дайджест$/iu;
+    if ([item.kind, item.type, item.category].some(value => type.test(String(value || "").trim()))) return true;
+    const title = String(item.title || "").trim();
+    // Do not exclude a regular article just because its headline mentions a digest.
+    return /^[\s«"'“„]*(?:(?:(?:новостной|еженедельный|ежемесячный|мото|эндуро)[-\s]+)?дайджест|мотодайджест|эндуродайджест)(?=$|[^\p{L}\p{N}])/iu.test(title)
+      || /^[\s«"'“„]*(?:(?:news|weekly|monthly|enduro)\s+)+(?:digest|round[- ]?up)\b/iu.test(title);
+  }
+
+  DATA.news = DATA.news.filter(item => !isNewsDigest(item));
+
   let verifiedCatalog=null,shopMonitor=null,shopCatalogProducts=[];
   let catalogLoading=null,catalogFailed=false;
   const SHOP_PAGE_SIZE=24;
@@ -78,6 +90,7 @@
     { id: "plate:red", label: "Factory", bg: "#DC2626", fg: "#FFFFFF", stripe: "#0E1012" }
   ];
 
+  // Legacy artwork: render previously saved presets without offering them again.
   const AVATAR_PHOTO_PRESETS = [
     { id: "photo:trail", label: "Трейл", src: "./assets/profile/avatar-trail.webp" },
     { id: "photo:start", label: "Старт", src: "./assets/profile/avatar-start.webp" },
@@ -110,6 +123,7 @@
     { id: "emblem:patch-checkered", label: "Финиш Патч", pack: "patch", src: "./assets/profile/emblem-patch-checkered.webp" }
   ];
 
+  // Kept only for rendering old profiles and stored selections.
   const BANNER_PHOTO_PRESETS = [
     { id: "photo:forest", label: "Лес", src: "./assets/profile/banner-forest.webp", objectPosition: "50% 24%" },
     { id: "photo:arena", label: "Арена", src: "./assets/profile/banner-arena.webp", objectPosition: "50% 28%" },
@@ -127,16 +141,9 @@
   ];
 
   const AVATAR_PRESETS = [
-    { id: "plate:ktm", label: "Номер #77" },
-    { id: "photo:trail", label: "Трейл" },
     { id: "emblem:visor", label: "Шлем Pro" },
     { id: "emblem:shield", label: "Щит EP" },
     { id: "emblem:sprocket", label: "Звезда" }
-  ];
-
-  const BANNER_PRESETS = [
-    ...BANNER_PHOTO_PRESETS,
-    ...BANNER_GFX_PRESETS
   ];
 
   const FORUM_TAGS = ["#ремонт", "#выборбайка", "#маршруты", "#экип", "#барахолка"];
@@ -162,6 +169,7 @@
     expandedNewsId: null,
     openCommentsNewsIds: [],
     commentDrafts:new Map(),
+    shopReviewDrafts:new Map(),
     newsPhotoIndex: {},
     eventPhotoIndex: {},
     justSwipedAt: 0,
@@ -231,8 +239,10 @@
     tgStep: 1,
     tgDraftNick: "@enduro_pilot",
     showPass: { login: false, reg: false, regConfirm: false, forgot: false },
-    authDraftAvatarPreset: "plate:ktm",
+    authDraftAvatarPreset: "emblem:visor",
     authDraftAvatarUrl: null,
+    authDraftCrop: {},
+    settingsDraftCrop: {},
     settingsTab: "profile", // "profile" | "appearance" | "privacy"
     settingsDraftAvatarPreset: null,
     settingsDraftAvatarUrl: null,
@@ -240,8 +250,6 @@
     settingsDraftBannerUrl: null,
     settingsDraftRiderNumber: "",
     settingsDraftAvatarRing: "#F2F4F7",
-    settingsStudioBannerTab: "photo", // "photo" | "gfx"
-    settingsStudioAvatarTab: "photo", // "photo" | "emblem"
     modal: {
       type: null, // "rental" | "auth" | "settings" | "report"
       id: null,
@@ -256,6 +264,7 @@
     clearBulkUndo();
     state.profileSelectedKeys.clear();
     state.commentDrafts.clear();
+    state.shopReviewDrafts.clear();
     state.replyingTo={newsId:null,commentId:null,author:null};
     toggleLkPanel(false);
     profileDropdown.replaceChildren();
@@ -281,14 +290,32 @@
   }
 
   const logoutKey="ep-rider-logout-pending";
-  let logoutTask=null, localLogout=false;
+  const ownerLogoutKey="ep-owner-logout-pending";
+  let logoutTask=null, localLogout=false, pendingOwnerProof="";
+  function ownerLogoutPending(){
+    try{return pendingOwnerProof || localStorage.getItem(ownerLogoutKey) || "";}
+    catch{return pendingOwnerProof;}
+  }
   function logoutPending(){
-    try{return localLogout||!!localStorage.getItem(logoutKey);}
+    try{return !!ownerLogoutPending()||localLogout||!!localStorage.getItem(logoutKey);}
     catch{return true;}
   }
-  async function finishLogout(){
+  async function finishLogout(token=""){
     if(logoutTask)return logoutTask;
     if(!logoutPending())return true;
+    const proof=ownerLogoutPending();
+    if(proof){
+      logoutTask=disconnectSiteAdminBrowser(token,proof).then(ok=>{
+        if(!ok)return false;
+        try{
+          if(localStorage.getItem(ownerLogoutKey)===proof)localStorage.removeItem(ownerLogoutKey);
+        }catch{return false;}
+        if(pendingOwnerProof===proof)pendingOwnerProof="";
+        if(!token)showToast("Сервер подтвердил выход владельца.");
+        return !logoutPending();
+      }).finally(()=>{logoutTask=null;});
+      return logoutTask;
+    }
     logoutTask=riderRequest("logout",{},true).then(result=>{
       if(!result)return false;
       localLogout=false;
@@ -301,17 +328,24 @@
   async function logoutProfile(){
     const session=state.session;
     if(!session)return;
-    if(!session.serverOwner){
+    if(session.serverOwner){
+      pendingOwnerProof=newsAdminLogoutProof;
+      if(pendingOwnerProof){
+        try{localStorage.setItem(ownerLogoutKey,pendingOwnerProof);}catch{}
+      }
+    }else{
       localLogout=true;
       try{localStorage.setItem(logoutKey,"1");}catch{}
     }
-    const pending=session.serverOwner?disconnectSiteAdminBrowser(newsAdminToken):finishLogout();
+    const pending=session.serverOwner
+      ? (pendingOwnerProof ? finishLogout(newsAdminToken) : disconnectSiteAdminBrowser(newsAdminToken))
+      : finishLogout();
     if(!session.serverOwner)void disconnectSiteAdminBrowser();
     if(session.serverOwner)clearSiteAdminSession();
     else expireRider();
     saveSession();
     try { localStorage.setItem("ep-logout",JSON.stringify({nick:session.nick,time:Date.now()})); } catch {}
-    if(!await pending)return showToast(session.serverOwner?"Профиль закрыт локально. Сервер не подтвердил выход владельца.":"Профиль закрыт. Сервер не подтвердил выход. После подключения попробуем ещё раз.");
+    if(!await pending)return showToast(session.serverOwner?"Профиль закрыт локально. Выход владельца ждёт связи с сервером.":"Профиль закрыт. Сервер не подтвердил выход. После подключения попробуем ещё раз.");
     showToast("Вы вышли из аккаунта");
   }
 
@@ -669,9 +703,9 @@
     return {
       nick,
       initials: getInitials(nick),
-      avatarPreset: "helmet",
+      avatarPreset: "emblem:visor",
       avatarUrl: null,
-      bannerPreset: "tarmac",
+      bannerPreset: "gfx:monolith",
       bannerUrl: null,
       joinedAt: "Участник клуба",
       bike: "Эндуро 250–300",
@@ -806,12 +840,10 @@
     return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2L5 6.2V11.8C5 16.2 8 19.8 12 21C16 19.8 19 16.2 19 11.8V6.2L12 3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 12.2L11.3 14L14.8 10.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
 
-  function iconSettingsUpload() {
-    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4M12 4L7.5 8.5M12 4L16.5 8.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16.5V18.5C4 19.6 4.9 20.5 6 20.5H18C19.1 20.5 20 19.6 20 18.5V16.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`;
-  }
-
-  function iconSettingsCheck() {
-    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  function renderProfilePhotoPencil(kind, direct = false) {
+    const label = kind === "banner" ? "Редактировать фон" : "Редактировать аватар";
+    const action = direct ? "data-open-photo-settings" : "data-photo-pencil";
+    return `<button class="profile-photo-pencil profile-photo-pencil--${kind}" type="button" ${action}="${kind}" title="${label}" aria-label="${label}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.5 5.5 3 3M5 19l4.3-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L5 19Z"/></svg></button>`;
   }
 
   function normalizeAvatarPreset(id) {
@@ -830,7 +862,7 @@
     ) {
       return mapped;
     }
-    return "plate:ktm";
+    return "emblem:visor";
   }
 
   function normalizeBannerPreset(id) {
@@ -845,7 +877,7 @@
     if (BANNER_PHOTO_PRESETS.some((b) => b.id === mapped) || BANNER_GFX_PRESETS.some((b) => b.id === mapped)) {
       return mapped;
     }
-    return "photo:forest";
+    return "gfx:monolith";
   }
 
   function getAvatarCategory(id) {
@@ -853,11 +885,6 @@
     if (norm.startsWith("photo:")) return "photo";
     if (norm.startsWith("emblem:")) return "emblem";
     return "plate";
-  }
-
-  function getBannerCategory(id) {
-    const norm = normalizeBannerPreset(id);
-    return norm.startsWith("gfx:") ? "gfx" : "photo";
   }
 
   function renderRacePlateSvg(plate, riderNumber) {
@@ -888,7 +915,7 @@
 
   function renderAvatarInner(user) {
     if (user && user.avatarUrl) {
-      return `<img src="${esc(user.avatarUrl)}" alt="${esc(user.nick)}">`;
+      return `<img src="${esc(user.avatarUrl)}" alt="${esc(user.nick)}" draggable="false" data-profile-photo style="${user.avatarCrop ? EnduroProfileCrop.style(user.avatarCrop) : ""}">`;
     }
     const initials = (user && user.initials) || getInitials(user && user.nick);
     const riderNum = (user && user.riderNumber) || "77";
@@ -1046,15 +1073,14 @@
 
   function renderBannerArtwork(user) {
     if (user && user.bannerUrl) {
-      return `<img class="profile-banner-custom" src="${esc(user.bannerUrl)}" alt="Баннер ${esc(user.nick)}">`;
+      return `<img class="profile-banner-custom" src="${esc(user.bannerUrl)}" alt="Баннер ${esc(user.nick)}" draggable="false" data-profile-photo style="${user.bannerCrop ? EnduroProfileCrop.style(user.bannerCrop) : ""}">`;
     }
     return renderBannerPresetVisual(user && user.bannerPreset, user ? `Баннер ${user.nick}` : "Баннер профиля");
   }
 
-  function renderStudioBannerTiles(tab, activePreset, hasCustomUrl) {
-    const list = tab === "gfx" ? BANNER_GFX_PRESETS : BANNER_PHOTO_PRESETS;
+  function renderStudioBannerTiles(activePreset, hasCustomUrl) {
     const normActive = normalizeBannerPreset(activePreset);
-    return list
+    return BANNER_GFX_PRESETS
       .map((bp) => {
         const isActive = !hasCustomUrl && normActive === bp.id;
         return `
@@ -1074,28 +1100,23 @@
       </button>`;
   }
 
-  function renderStudioAvatarTiles(tab, activePreset, hasCustomUrl, riderNumber, initials) {
+  function renderStudioAvatarTiles(activePreset, hasCustomUrl, riderNumber, initials) {
     const normActive = normalizeAvatarPreset(activePreset);
-    if (tab === "emblem") {
-      return AVATAR_EMBLEM_PACKS.map((pack) => {
-        const items = AVATAR_EMBLEM_PRESETS.filter((ap) => ap.pack === pack.id);
-        return `
-          <div class="settings-emblem-pack" data-emblem-pack="${esc(pack.id)}">
-            <div class="settings-emblem-pack-head">
-              <span class="settings-emblem-pack-title">${esc(pack.label)}</span>
-              <span class="settings-emblem-pack-badge">${esc(pack.badge)}</span>
-            </div>
-            <div class="settings-emblem-pack-grid">
-              ${items
-                .map((ap) => renderStudioAvatarTile(ap, !hasCustomUrl && normActive === ap.id, riderNumber, initials))
-                .join("")}
-            </div>
-          </div>`;
-      }).join("");
-    }
-    return AVATAR_PHOTO_PRESETS
-      .map((ap) => renderStudioAvatarTile(ap, !hasCustomUrl && normActive === ap.id, riderNumber, initials))
-      .join("");
+    return AVATAR_EMBLEM_PACKS.map((pack) => {
+      const items = AVATAR_EMBLEM_PRESETS.filter((ap) => ap.pack === pack.id);
+      return `
+        <div class="settings-emblem-pack" data-emblem-pack="${esc(pack.id)}">
+          <div class="settings-emblem-pack-head">
+            <span class="settings-emblem-pack-title">${esc(pack.label)}</span>
+            <span class="settings-emblem-pack-badge">${esc(pack.badge)}</span>
+          </div>
+          <div class="settings-emblem-pack-grid">
+            ${items
+              .map((ap) => renderStudioAvatarTile(ap, !hasCustomUrl && normActive === ap.id, riderNumber, initials))
+              .join("")}
+          </div>
+        </div>`;
+    }).join("");
   }
 
   function renderAuthorInline(nick) {
@@ -1391,53 +1412,6 @@
     return `<img src="${esc(src)}" alt="${esc(product.name)}" loading="lazy" decoding="async" data-fallback-product="${esc(product.id)}" data-fallback-view="${esc(view)}">`;
   }
 
-  function renderEventCoverSvg(ev) {
-    const color = ev.accent || "#FF5A1F";
-    const pid = `evc-${++svgCounter}`;
-    let extra = "";
-    if (ev.motif === "stadium") {
-      extra = `
-        <rect x="70" y="96" width="52" height="16" rx="8" fill="currentColor" fill-opacity="0.5"/>
-        <rect x="148" y="88" width="58" height="22" rx="10" fill="${esc(color)}" fill-opacity="0.7"/>
-        <circle cx="256" cy="92" r="20" fill="none" stroke="currentColor" stroke-width="6"/>
-        <circle cx="308" cy="92" r="20" fill="none" stroke="${esc(color)}" stroke-width="6"/>
-      `;
-    } else if (ev.motif === "night") {
-      extra = `
-        <circle cx="320" cy="36" r="14" fill="${esc(color)}" fill-opacity="0.85"/>
-        <path d="M120 96 L280 56 L280 124 Z" fill="${esc(color)}" fill-opacity="0.18"/>
-        <path d="M40 112 Q140 70 240 100 T390 82" fill="none" stroke="${esc(color)}" stroke-width="3"/>
-      `;
-    } else if (ev.motif === "race") {
-      extra = `
-        <path d="M30 112 L120 56 L195 92 L268 38 L370 112" fill="none" stroke="${esc(color)}" stroke-width="3.5" stroke-linejoin="round"/>
-        <circle cx="268" cy="38" r="6" fill="${esc(color)}"/>
-      `;
-    } else if (ev.motif === "adv") {
-      extra = `
-        <path d="M20 118 L110 42 L176 96 L246 34 L380 118 Z" fill="${esc(color)}" fill-opacity="0.16" stroke="currentColor" stroke-opacity="0.55" stroke-width="2"/>
-        <path d="M40 118 Q180 96 360 114" fill="none" stroke="${esc(color)}" stroke-width="3" stroke-dasharray="8 5"/>
-      `;
-    } else {
-      extra = `
-        <path d="M15 110 C95 66, 175 116, 255 68 S345 92, 390 48" fill="none" stroke="${esc(color)}" stroke-width="3.5" stroke-linecap="round"/>
-        <circle cx="95" cy="86" r="5" fill="${esc(color)}"/>
-        <circle cx="255" cy="68" r="5" fill="currentColor"/>
-      `;
-    }
-    return `
-      <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="color:var(--text-primary);">
-        <defs>
-          <pattern id="${pid}" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" stroke-opacity="0.07" stroke-width="1"/>
-          </pattern>
-        </defs>
-        <rect width="400" height="120" fill="url(#${pid})"/>
-        ${extra}
-      </svg>
-    `;
-  }
-
   // Hash Routing & Browser History
   function getStickyHeaderOffset() {
     const header = document.querySelector(".topbar");
@@ -1523,14 +1497,10 @@
           markNewsAsRead(sub);
         }
         if (sub && DATA.news.some((n) => n.id === sub)) {
-          if (state.expandedNewsId !== sub) {
-            const item = DATA.news.find((n) => n.id === sub);
-            if (item) item.views += 1;
-          }
           state.expandedNewsId = sub;
           let listForPage = getSortedNews().filter((n) => {
             if(state.newsFilter==="personal")return club.matches(n);
-          if (state.newsFilter === "liked") return state.likedNewsIds.includes(n.id);
+          if (state.newsFilter === "liked") return (state.session && state.newsMetricsOwner === state.session && state.newsVerifiedLikes?.has(n.id));
             return state.newsFilter === "all" || n.category === state.newsFilter;
           });
           let targetIdx = listForPage.findIndex((n) => n.id === sub);
@@ -1562,7 +1532,17 @@
           state.shopsSelectedId = null;
         } else if (sub === "item" && sub2 && DATA.products.some((p) => p.id === sub2)) {
           state.shopsMode = "catalog";
-          if(state.shopsSelectedId!==sub2) Object.assign(state.shopsFilter,{variantIdx:defaultVariantIndex(sub2),galleryIdx:0});
+          const product = DATA.products.find((p) => p.id === sub2);
+          const shopQuery = new URLSearchParams(rawQuery);
+          const variantSku = shopQuery.get("sku");
+          const variantLabel = shopQuery.get("variant");
+          const requested = variantSku
+            ? product.variants.findIndex((variant) => variant.sku === variantSku)
+            : variantLabel ? product.variants.findIndex((variant) => variant.label === variantLabel) : -1;
+          const variantIdx = requested >= 0 ? requested : defaultVariantIndex(sub2);
+          if (state.shopsSelectedId !== sub2 || state.shopsFilter.variantIdx !== variantIdx) state.shopsFilter.galleryIdx = 0;
+          state.shopsFilter.variantIdx = variantIdx;
+          state.shopsFilter.missingVariant = Boolean((variantSku || variantLabel) && requested < 0);
           state.shopsSelectedId = sub2;
           state.shopsFilter.productId = sub2;
         } else {
@@ -1769,9 +1749,6 @@
     }
     const keys = [];
     DATA.news.forEach((n) => {
-      if (state.likedNewsIds.includes(n.id)) keys.push(`like:news:${n.id}`);
-    });
-    DATA.news.forEach((n) => {
       (n.comments || []).forEach((c) => {
         const ck = `${n.id}:${c.id}`;
         if (state.likedCommentKeys.includes(ck)) keys.push(`like:comment:${ck}`);
@@ -1785,9 +1762,6 @@
 
   function getProfileLikedVisibleKeys() {
     const keys = [];
-    DATA.news.forEach((n) => {
-      if (state.likedNewsIds.includes(n.id)) keys.push(`like:news:${n.id}`);
-    });
     const vf = getValidFavorites();
     DATA.products.filter((p) => vf.shops.includes(p.id)).forEach((p) => keys.push(`fav:shops:${p.id}`));
     DATA.events.filter((e) => vf.events.includes(e.id)).forEach((e) => keys.push(`fav:events:${e.id}`));
@@ -1862,6 +1836,7 @@
       picker.dataset.value = String(target);
       const hidden = picker.querySelector('input[type="hidden"]');
       if (hidden) hidden.value = String(target);
+      if (hidden?.id === "shopReviewRating") hidden.dispatchEvent(new Event("input", {bubbles:true}));
     }
     const committed = Math.min(5, Math.max(1, Number(picker.dataset.value) || 5));
     picker.querySelectorAll(".star-btn").forEach((btn) => {
@@ -2067,7 +2042,10 @@
     state.lkOpen = shouldOpen;
     profileDropdown.classList.toggle("hidden", !shouldOpen);
     profileBtn.setAttribute("aria-expanded", String(shouldOpen));
-    if (shouldOpen) renderLkPanel();
+    if (shouldOpen) {
+      renderLkPanel();
+      if (typeof queueNewsMetrics === "function") queueNewsMetrics();
+    }
   }
 
   function getTotalLikesCount() {
@@ -2076,7 +2054,7 @@
     DATA.news.forEach((n) => {
       (n.comments || []).forEach((c) => validComments.add(`${n.id}:${c.id}`));
     });
-    const newsCount = state.likedNewsIds.filter((id) => newsIds.has(id)).length;
+    const newsCount = (state.session && state.newsMetricsOwner === state.session ? [...(state.newsVerifiedLikes || [])].filter(id => newsIds.has(id)).length : 0);
     const commentCount = state.likedCommentKeys.filter((k) => validComments.has(k)).length;
     const forumIds = new Set(DATA.forumPosts.map((fp) => fp.id));
     const forumCount = state.likedForumPostIds.filter((id) => forumIds.has(id)).length;
@@ -2145,7 +2123,7 @@
       return;
     }
 
-    const likedNews = DATA.news.filter((n) => state.likedNewsIds.includes(n.id));
+    const likedNews = DATA.news.filter((n) => (state.session && state.newsMetricsOwner === state.session && state.newsVerifiedLikes?.has(n.id)));
     const likedComments = [];
     DATA.news.forEach((n) => {
       (n.comments || []).forEach((c) => {
@@ -2233,7 +2211,7 @@
                     <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(r.name)}">
                     <span style="display:block; min-width:0;">
                       <span style="display:block; font-weight:700; font-size:13px;">${esc(r.name)}</span>
-                      <span style="display:block; font-size:11px; color:var(--text-muted);">${esc(r.district)} · от ${formatPrice(r.minPrice)}</span>
+                      <span style="display:block; font-size:11px; color:var(--text-muted);">${esc(r.district)} · ${esc(formatRentalMinPrice(r, "all"))}</span>
                     </span>
                   </label>
                   <div style="display:flex; gap:6px; flex-shrink:0;">
@@ -2265,16 +2243,14 @@
               ? `<p style="color:var(--text-muted); font-size:12px; margin:4px 0;">Пока нет понравившихся новостей.</p>`
               : likedNews
                   .map((n) => {
-                    const bk = `like:news:${n.id}`;
                     return `
                 <div class="garage-row">
-                  <label class="garage-row-left">
-                    <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(n.title)}">
+                  <div class="garage-row-left">
                     <span style="display:block; min-width:0;">
                       <span style="display:block; font-weight:700; font-size:12.5px;">${esc(n.title)}</span>
-                      <span style="display:block; font-size:11px; color:var(--text-muted);">${esc(n.categoryLabel)} · ♥ ${n.likes}</span>
+                      <span style="display:block; font-size:11px; color:var(--text-muted);">${esc(n.categoryLabel)}</span>
                     </span>
-                  </label>
+                  </div>
                   <div style="display:flex; gap:6px; flex-shrink:0;">
                     <button class="btn btn-sm" type="button" data-jump-news="${esc(n.id)}">Открыть</button>
                     <button class="btn btn-sm" type="button" data-like-news="${esc(n.id)}">✕</button>
@@ -2384,7 +2360,7 @@
         id: "news",
         label: "Новости",
         cta: `Перейти в раздел «Новости» (${DATA.news.length})`,
-        keywords: ["новости", "новость", "статьи", "дайджест"]
+        keywords: ["новости", "новость", "статьи"]
       }
     ];
   }
@@ -2869,7 +2845,7 @@
     return `
       <button class="cover-caption" type="button" data-open-rental="${esc(rental.id)}">
         <span><strong>${esc(rental.name)}</strong><small>${esc(rental.district)}</small></span>
-        <span class="cover-price">от ${esc(formatPrice(rental.minPrice))}<u>Цены и отзывы</u></span>
+        <span class="cover-price">${esc(formatRentalMinPrice(rental, "all"))}<u>Цены и отзывы</u></span>
       </button>`;
   }
 
@@ -3395,7 +3371,7 @@
   function normalizeLiveNewsItem(item, idx) {
     if (!item || typeof item !== "object") return null;
     const title = String(item.title || "").trim();
-    if (!title || !CYRILLIC_RE.test(title)) return null;
+    if (!title || !CYRILLIC_RE.test(title) || isNewsDigest(item)) return null;
     const rawImgs = Array.isArray(item.images) && item.images.length ? item.images : item.image ? [item.image] : [];
     const imgs = rawImgs.map((u) => String(u || "").trim()).filter(Boolean);
 
@@ -3438,9 +3414,9 @@
       accent: item.accent || "#ff5449",
       motif: item.motif || "bike",
       clusterCount: (item.sources && item.sources.length) || 1,
-      likes: 1,
+      likes: 0,
       reposts: 0,
-      views: 1,
+      views: 0,
       summary: rawSummary.length ? rawSummary : (rawFull.length ? [rawFull[0]] : [title]),
       fullText: rawFull,
       sources: Array.isArray(item.sources) ? item.sources : [],
@@ -3459,6 +3435,7 @@
   const NEWS_COVER_HISTORY_URL = new URL("/api/admin/cover-history", NEWS_ADMIN_SESSION_URL).href;
   const NEWS_COVER_PENDING_KEY = "enduro-pulse-news-cover-pending";
   let newsAdminToken = "";
+  let newsAdminLogoutProof = "";
   let newsAdminEmail = "";
   let newsAdminExpiry = 0;
   let newsAdminExpiryTimer;
@@ -3482,6 +3459,7 @@
   function clearSiteAdminSession(render = true) {
     clearTimeout(newsAdminExpiryTimer);
     newsAdminToken = "";
+    newsAdminLogoutProof = "";
     newsAdminEmail = "";
     newsAdminExpiry = 0;
     newsCoverHistory = createNewsCoverHistory();
@@ -3496,9 +3474,11 @@
     if (render) renderActiveView();
   }
 
-  function setSiteAdminSession(token, expiresAt, account, linkedBrowser = false) {
+  function setSiteAdminSession(token, expiresAt, account, linkedBrowser = false, logoutProof = "") {
+    if (ownerLogoutPending()) return false;
     if (typeof token !== "string" || !token || !Number.isFinite(expiresAt) || expiresAt <= Date.now() || !account?.email) return false;
     newsAdminToken = token;
+    newsAdminLogoutProof = logoutProof;
     newsAdminEmail = account.email;
     newsAdminExpiry = expiresAt;
     try { sessionStorage.setItem(NEWS_ADMIN_SESSION_KEY, token); } catch (_) {}
@@ -3512,21 +3492,23 @@
     return true;
   }
 
-  async function disconnectSiteAdminBrowser(token="") {
+  async function disconnectSiteAdminBrowser(token="", proof="") {
     try {
-      if (!token && localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked") return true;
+      if (!proof && !token && localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked") return true;
       localStorage.removeItem(NEWS_ADMIN_BROWSER_KEY);
-    } catch (_) { if(!token)return false; }
+    } catch (_) { if(!token && !proof)return false; }
     try {
       const response=await fetch(NEWS_ADMIN_BROWSER_URL + "/logout", {
         method:"POST", credentials:"include", keepalive:true,
-        headers:token?{Authorization:"Bearer "+token}:{}, signal:AbortSignal.timeout(10000)
+        body:proof ? new URLSearchParams({logoutProof:proof}) : undefined,
+        headers:token && !proof ? {Authorization:"Bearer "+token}:{}, signal:AbortSignal.timeout(10000)
       });
-      return response.ok;
+      return proof ? response.ok && (await response.json()).revoked === true : response.ok;
     } catch {return false;}
   }
 
   async function restoreBrowserAdminSession({ background = false } = {}) {
+    if (ownerLogoutPending()) return false;
     try {
       if (localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked") return false;
       const url = new URL(NEWS_ADMIN_BROWSER_URL);
@@ -3535,9 +3517,9 @@
         credentials: "include", cache: "no-store", signal: AbortSignal.timeout(6000),
       });
       if (!response.ok) return false;
-      const { token, expiresAt, account } = await response.json();
+      const { token, expiresAt, account, logoutProof } = await response.json();
       const wasAdmin = canViewNewsCoverLog();
-      if (localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked" || !setSiteAdminSession(token, expiresAt, account, true)) return false;
+      if (localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked" || !setSiteAdminSession(token, expiresAt, account, true, logoutProof)) return false;
       if (!canViewNewsCoverLog()) {
         state.rememberMe = true;
         completeLogin(getLinkedOwnerProfile(loadAccounts(), account), null, true);
@@ -3551,6 +3533,7 @@
   }
 
   async function connectAdminBrowser() {
+    if (ownerLogoutPending()) return false;
     if (location.origin !== "https://dedwyshka.github.io") return false;
     const currentUrl = new URL(location.href);
     if (currentUrl.searchParams.get("connect-admin") === "1") {
@@ -3602,6 +3585,11 @@
 
   async function restoreSiteAdminSession() {
     if (dedicatedNewsAdmin) return;
+    if (ownerLogoutPending()) {
+      clearSiteAdminSession(false);
+      showToast("Выход владельца ждёт связи с сервером.");
+      return;
+    }
     if (await restoreBrowserAdminSession()) return;
     try {
       const token = sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY);
@@ -3615,9 +3603,9 @@
       });
       if (newsAdminExpiry) return;
       if (response.ok) {
-        const { expiresAt, account } = await response.json();
+        const { expiresAt, account, logoutProof } = await response.json();
         if (newsAdminExpiry) return;
-        if (!state.session && setSiteAdminSession(token, expiresAt, account)) {
+        if (!state.session && setSiteAdminSession(token, expiresAt, account, false, logoutProof)) {
           state.rememberMe=false;
           completeLogin(getLinkedOwnerProfile(loadAccounts(),account),null,true);
           return;
@@ -3700,9 +3688,9 @@
         return;
       }
       if (!response.ok) throw new Error("Admin sign-in unavailable");
-      const { token, expiresAt, account, ticket } = await response.json();
+      const { token, expiresAt, account, ticket, logoutProof } = await response.json();
       if (!form.isConnected) return;
-      if (account?.email !== email || !setSiteAdminSession(token, expiresAt, account, remember)) throw new Error("Invalid admin session");
+      if (account?.email !== email || !setSiteAdminSession(token, expiresAt, account, remember, logoutProof)) throw new Error("Invalid admin session");
       if (remember) {
         try { localStorage.setItem(NEWS_ADMIN_BROWSER_KEY, "linked"); } catch (_) {}
       } else {
@@ -4619,7 +4607,7 @@
     }
 
     function add(item, fresh=false) {
-      if (isPromoNormalizedNews(item)) return;
+      if (isNewsDigest(item) || isPromoNormalizedNews(item)) return;
       applyNewsTextOverrides(item, glossary);
       const title = item.title.trim().toLowerCase();
       const urls = (item.sources || []).map((source) => feedUrl(source.url)).filter(Boolean);
@@ -4677,7 +4665,7 @@
         const cached = JSON.parse(localStorage.getItem(publishedNewsCacheKey) || "[]");
         if (Array.isArray(cached)) {
           const stale=cached.filter(item=>{
-            if(!item)return false;
+            if(!item || isNewsDigest(item))return false;
             const fresh=existingById.get(item.id);
             if(fresh && upgradeExistingNewsContent(fresh,item))updatedContent++;
             return !fresh && !(Array.isArray(item.sources)&&item.sources.some(src=>existingByUrl.has(feedUrl(src?.url))));
@@ -4769,7 +4757,7 @@
       } else if (keepExpandedId) {
         const listForPage = getSortedNews().filter((n) => {
           if(state.newsFilter==="personal")return club.matches(n);
-          if (state.newsFilter === "liked") return state.likedNewsIds.includes(n.id);
+          if (state.newsFilter === "liked") return (state.session && state.newsMetricsOwner === state.session && state.newsVerifiedLikes?.has(n.id));
           return state.newsFilter === "all" || n.category === state.newsFilter;
         });
         const targetIdx = listForPage.findIndex((n) => n.id === keepExpandedId);
@@ -4872,7 +4860,7 @@
 
   function renderNewsView() {
     if (initialPublishedNewsPending) {
-      return '<div class="section-head"><div><h1>Новости и дайджесты</h1><p class="section-sub" role="status">Загружаем свежие новости…</p></div></div>';
+      return '<div class="section-head"><div><h1>Новости</h1><p class="section-sub" role="status">Загружаем свежие новости…</p></div></div>';
     }
     const chips = [
       { id: "all", label: "Все" },
@@ -4882,13 +4870,13 @@
       { id: "tournaments", label: "Турниры" },
       { id: "ru_scene", label: "РФ-сцена" },
       { id: "adv_tour", label: "Турэндуро" },
-      { id: "liked", label: `Понравившиеся (${state.likedNewsIds.length})` }
+      { id: "liked", label: `Понравившиеся (${state.session && state.newsMetricsOwner === state.session ? state.newsVerifiedLikes?.size || 0 : 0})` }
     ];
 
     const filtered = getSortedNews().filter((n) => {
       if(state.newsFilter==="personal")return club.matches(n);
       if (state.newsFilter === "liked") {
-        if (!state.likedNewsIds.includes(n.id)) return false;
+        if (!(state.session && state.newsMetricsOwner === state.session && state.newsVerifiedLikes?.has(n.id))) return false;
       } else if (state.newsFilter !== "all" && n.category !== state.newsFilter) {
         return false;
       }
@@ -4922,7 +4910,7 @@
     return `
       <div class="section-head">
         <div>
-          <h1>Новости и дайджесты</h1>
+          <h1>Новости</h1>
           <p class="section-sub">Ключевые факты, автопополнение ленты и прямые ссылки на первоисточники.</p>
         </div>
         <button class="btn btn-sm" type="button" data-refresh-news="1">↻ Обновить ленту</button>
@@ -4960,7 +4948,8 @@
             .map((n) => {
               const isExpanded = state.expandedNewsId === n.id;
               const commentsOpen = state.openCommentsNewsIds.includes(n.id);
-              const isLiked = state.likedNewsIds.includes(n.id);
+              const isLiked = Boolean(state.session && state.newsMetricsOwner === state.session && state.newsVerifiedLikes?.has(n.id));
+              const counters = state.newsCounters?.get(n.id);
               const replyTarget = state.replyingTo.newsId === n.id ? state.replyingTo : null;
               const hasMedia = getEntityImages(n).length > 0;
               const dateGroup = getNewsDateGroupLabel(n);
@@ -5053,22 +5042,17 @@
 
               <div class="news-actions-bar">
                 <div class="news-actions-left">
-                  <button class="action-stat-btn ${isLiked ? "is-liked" : ""}" type="button" data-like-news="${esc(n.id)}" aria-label="Нравится">
+                  <button class="action-stat-btn ${isLiked ? "is-liked" : ""}" type="button" data-like-news="${esc(n.id)}" aria-label="${isLiked ? "Снять лайк" : "Поставить лайк"}" aria-pressed="${isLiked}">
                     ${iconHeart(isLiked)}
-                    <span>${n.likes}</span>
+                    <span data-news-like-count${counters ? "" : ' title="Число лайков ещё не получено"'}>${counters?.likes ?? 0}</span>
                   </button>
                   <button class="action-stat-btn ${commentsOpen ? "is-active" : ""}" type="button" data-toggle-comments="${esc(n.id)}" aria-label="Комментарии">
                     ${iconComment()}
                     <span>${n.comments.length}</span>
                   </button>
-                  <button class="action-stat-btn ${state.repostedNewsIds.includes(n.id) ? "is-reposted" : ""}" type="button" data-repost-news="${esc(n.id)}" aria-label="Репост">
+                  <button class="action-stat-btn" type="button" data-repost-news="${esc(n.id)}" aria-label="Репост" title="Поделиться новостью">
                     ${iconRepost()}
-                    <span>${n.reposts}</span>
                   </button>
-                </div>
-                <div class="news-views" title="Просмотры">
-                  ${iconEye()}
-                  <span>${n.views}</span>
                 </div>
               </div>
 
@@ -5178,6 +5162,7 @@
       result.push({ label: finalLabel, shortLabel, url: raw, type });
     };
 
+    if (rental.liveTariffs) addLink(rental.liveTariffs.sourceUrl, "Прайс клуба", "website");
     if (Array.isArray(rental.sources)) {
       rental.sources.forEach((s) => {
         if (s && s.url) addLink(s.url, s.label, s.type);
@@ -5201,10 +5186,142 @@
     return result;
   }
 
-  function rentalPrice(rental){
-    const type=state.rentalsFilter.bikeClass;
-    if(type==="all"||!type)return rental.minPrice;
-    return rental.classPrices?.[type]??(rental.classes?.length===1?rental.minPrice:null);
+  // Match exact branches, not just hosts: Istra and Domodedovo have separate price lists.
+  const rentalRateSources = new Map([
+    ["r1", "https://endurotrailhouse.ru/"],
+    ["r2", "https://pitbike24.ru/prokat-pitbaykov-enduro-istra"],
+    ["r4", "https://pitbike24.ru/prokat-pitbaykov-domodedovo"],
+    ["r5", "https://pushkino.krossmoto.ru/"],
+    ["r12", "https://zvenigorod.krossmoto.ru/"],
+    ["r22", "https://prokatpit.ru/"]
+  ]);
+  const publishedRentalsFeed = document.querySelector('meta[name="enduro-rentals-feed"]')?.content;
+  const rentalRatesKey = "enduro-pulse-rental-tariffs-v1";
+  let rentalFeedBusy = false;
+  let rentalFeedSignature = "";
+
+  function currentRentalRate(row, now = Date.now()) {
+    const age = now - Date.parse(row?.checkedAt);
+    return row?.status === "ok" && age >= 0 && age <= 86400000;
+  }
+
+  function applyRentalFeed(payload, now = Date.now()) {
+    const items = payload?.schemaVersion === 1 && Array.isArray(payload.items) ? payload.items : [];
+    const amount = n => Number.isSafeInteger(n) && n > 0;
+    const valid = t => t && typeof t.label === "string" && t.label.trim() && amount(t.durationMinutes)
+      && amount(t.weekdayPrice) && amount(t.weekendPrice);
+    for (const r of DATA.rentals) {
+      if (!rentalRateSources.has(r.id)) continue;
+      const row = items.find(item => item?.id === r.id);
+      const old = r.liveTariffs;
+      const timestamp = Date.parse(row?.checkedAt);
+      if (row && row.sourceUrl === rentalRateSources.get(r.id) && ["ok","stale"].includes(row.status)
+          && timestamp <= now && (!old || timestamp >= Date.parse(old.checkedAt))
+          && Array.isArray(row.tariffs) && row.tariffs.length && row.tariffs.every(valid)) {
+        r.liveTariffs = {...row, status: payload.collectionFailed && !payload.partial ? "stale" : row.status};
+      } else if (old) {
+        r.liveTariffs = {...old, status: "stale"};
+      }
+    }
+    const rows = DATA.rentals.map(r => r.liveTariffs).filter(Boolean);
+    const signature = JSON.stringify(rows.map(row => [row, currentRentalRate(row, now)]));
+    if (signature === rentalFeedSignature) return false;
+    rentalFeedSignature = signature;
+    if (rows.length) {
+      try { window.localStorage.setItem(rentalRatesKey, JSON.stringify({schemaVersion:1,items:rows})); }
+      catch (_) { /* A full cache must not prevent the live display. */ }
+    }
+    return rows.length > 0;
+  }
+
+  function hydrateRentalFeed() {
+    if (!publishedRentalsFeed) return;
+    try { applyRentalFeed(JSON.parse(window.localStorage.getItem(rentalRatesKey))); }
+    catch (_) { /* Start from the built-in catalogue. */ }
+  }
+
+  async function refreshRentalFeed() {
+    if (!publishedRentalsFeed || rentalFeedBusy) return;
+    rentalFeedBusy = true;
+    try {
+      const feed = await getNewsJson(publishedRentalsFeed, 7500).catch(() => null);
+      if (!applyRentalFeed(feed)) return;
+      if (state.lkOpen) renderLkPanel();
+      if (state.activeTab === "rentals") {
+        const input = document.activeElement?.id === "rentalSearch" ? document.activeElement : null;
+        const cursor = input?.selectionStart;
+        renderActiveView();
+        if (input) {
+          const field = viewRoot.querySelector("#rentalSearch");
+          field.focus({preventScroll:true});
+          field.setSelectionRange(cursor, cursor);
+        }
+      } else if (state.activeTab === "ride" && !viewRoot.contains(document.activeElement)
+          && !viewRoot.querySelector(".ep-r-estimate details[open]")) {
+        renderActiveView();
+      } else if (state.activeTab === "home") {
+        const caption = viewRoot.querySelector(".cover-caption .cover-price");
+        const r = DATA.rentals.find(item => item.id === state.featuredRentalId);
+        if (caption && r) caption.firstChild.textContent = formatRentalMinPrice(r, "all");
+      }
+      if (state.modal.type === "rental") {
+        // Keep the user's review, rating and keyboard focus intact while prices change.
+        const review = modalBody.querySelector("#rentalReviewsSection");
+        const focus = document.activeElement;
+        renderModalContent();
+        if (review) {
+          modalBody.querySelector("#rentalReviewsSection")?.replaceWith(review);
+          if (review.contains(focus)) focus.focus({preventScroll:true});
+        }
+      }
+    } finally { rentalFeedBusy = false; }
+  }
+
+  function rentalClassLabels(r) {
+    const labels = r.classLabels || [];
+    if (!currentRentalRate(r.liveTariffs)) return labels;
+    return [...new Set([...labels, ...r.liveTariffs.tariffs.map(t => t.bikeClass).filter(Boolean)])];
+  }
+
+  function rentalTariffOptions(r, type) {
+    const row = r.liveTariffs;
+    if (!currentRentalRate(row)) return [];
+    if (!type || type === "all") return row.tariffs;
+    // A generic enduro package is NOT a quote for a soft/hard class or a specific bike.
+    const labels = {pitbike:"Питбайк",soft_enduro:"Софт-эндуро",hard_enduro:"Хард-эндуро",adv_tour:"Турэндуро"};
+    return row.tariffs.filter(t => labels[type] && t.bikeClass === labels[type]);
+  }
+
+  function rentalPrice(rental, type = state.rentalsFilter.bikeClass) {
+    if (rental.liveTariffs) {
+      const prices = rentalTariffOptions(rental, type).map(t => Math.min(t.weekdayPrice, t.weekendPrice));
+      return prices.length ? Math.min(...prices) : null;
+    }
+    if (type === "all" || !type) return rental.minPrice;
+    return rental.classPrices?.[type] ?? (rental.classes?.length === 1 ? rental.minPrice : null);
+  }
+
+  function renderRentalTariffs(r, compact = false) {
+    const row = r.liveTariffs;
+    if (!row) return compact ? "" : '<p class="form-hint">Ориентир из каталога. Тариф и места уточните у клуба.</p>';
+    const fresh = currentRentalRate(row);
+    const stamp = new Date(row.checkedAt).toLocaleString("ru-RU", {timeZone:"Europe/Moscow",dateStyle:"short",timeStyle:"short"});
+    const dates = fresh ? "Проверено" : "Архив цен";
+    const line = t => {
+      const price = t.weekdayPrice === t.weekendPrice ? formatPrice(t.weekdayPrice)
+        : `будни ${formatPrice(t.weekdayPrice)} · выходные ${formatPrice(t.weekendPrice)}`;
+      const duration = t.durationMinutes % 60 ? t.durationMinutes + " мин" : t.durationMinutes / 60 + " ч";
+      return `<div><b>${esc(t.label)} · ${duration}</b><span>${esc(price)}</span></div>`;
+    };
+    const options = rentalTariffOptions(r, state.rentalsFilter.bikeClass);
+    const minimum = rentalPrice(r);
+    const best = options.find(t => Math.min(t.weekdayPrice,t.weekendPrice) === minimum);
+    return `<div class="rental-tariffs${fresh ? "" : " is-stale"}">
+      ${compact ? (best ? line(best) : "<span>Тариф уточните у клуба.</span>") : row.tariffs.map(line).join("")}
+      ${row.note && (!compact || best) ? `<small>${esc(row.note)}</small>` : ""}
+      <small>${dates} ${esc(stamp)} МСК · <a class="source-link" href="${esc(row.sourceUrl)}" target="_blank" rel="noopener noreferrer">Прайс клуба ↗</a></small>
+      ${compact ? "" : "<small>Свободные места и стоимость на выбранную дату уточните у клуба.</small>"}
+    </div>`;
   }
 
   function freshRental(r,now=Date.now()){
@@ -5212,8 +5329,8 @@
     return age>=0&&age<7*86400000;
   }
 
-  function formatRentalMinPrice(rental) {
-    const val = rental ? Number(rentalPrice(rental)) : NaN;
+  function formatRentalMinPrice(rental, type = state.rentalsFilter.bikeClass) {
+    const val = rental ? Number(rentalPrice(rental, type)) : NaN;
     return Number.isFinite(val) && val > 0 ? `от ${formatPrice(val)}` : "По запросу";
   }
 
@@ -5250,7 +5367,7 @@
     const words = normalizeRentalText(f.query).split(" ").filter(Boolean);
     return DATA.rentals.filter((r) => {
       if (f.district !== "all" && r.district !== f.district) return false;
-      if (f.bikeClass !== "all" && (!Array.isArray(r.classes) || !r.classes.includes(f.bikeClass))) return false;
+      if (f.bikeClass !== "all" && !r.classes?.includes(f.bikeClass) && !rentalTariffOptions(r, f.bikeClass).length) return false;
       if (f.maxBudget !== "all") {
         const price = Number(rentalPrice(r));
         if (!Number.isFinite(price) || price <= 0 || price > Number(f.maxBudget)) return false;
@@ -5263,9 +5380,9 @@
           r.district,
           r.address,
           r.description,
-          r.priceNote,
-          ...(r.classLabels || []),
-          ...(r.fleet || []),
+          r.liveTariffs ? r.liveTariffs.note : r.priceNote,
+          ...rentalClassLabels(r),
+          ...(r.liveTariffs ? r.liveTariffs.tariffs.map(t => t.label) : r.fleet || []),
           ...(r.bikes || []).map((b) => b && b.name),
           ...getRentalLinks(r).map((l) => `${l.label} ${l.url}`),
           r.freshUpdate ? r.freshUpdate.text : ""
@@ -5344,6 +5461,8 @@
         <span class="rentals-total" role="status">${uiIcon("layers")} ${filtered.length} ${countForms[new Intl.PluralRules("ru").select(filtered.length)]}</span>
       </div>
 
+      <p class="catalog-check" role="status">Тарифы проверены за сутки: ${DATA.rentals.filter(r => currentRentalRate(r.liveTariffs)).length} из ${DATA.rentals.length} баз.
+        Остальные цены ориентировочные. Свободные места уточните у клуба.</p>
       <label class="rental-search">
         ${uiIcon("search")}
         <input id="rentalSearch" type="search" aria-label="Поиск по прокатам" aria-controls="rentalResults" autocomplete="off" placeholder="Название, адрес или мотоцикл" value="${esc(f.query || "")}">
@@ -5385,6 +5504,7 @@
             <option value="4000" ${f.maxBudget === "4000" ? "selected" : ""}>до 4 000 ₽</option>
             <option value="5000" ${f.maxBudget === "5000" ? "selected" : ""}>до 5 000 ₽</option>
             <option value="6000" ${f.maxBudget === "6000" ? "selected" : ""}>до 6 000 ₽</option>
+            <option value="7000" ${f.maxBudget === "7000" ? "selected" : ""}>до 7 000 ₽</option>
             <option value="8000" ${f.maxBudget === "8000" ? "selected" : ""}>до 8 000 ₽</option>
             <option value="12000" ${f.maxBudget === "12000" ? "selected" : ""}>до 12 000 ₽</option>
           </select>
@@ -5401,7 +5521,7 @@
           </label>
           <label class="check-label">
             <input id="rentalOnlyFresh" type="checkbox" ${f.onlyFresh ? "checked" : ""}>
-            <span>За последние 7 дней</span>
+            <span>Завоз за 7 дней</span>
           </label>
         </div>
       </div>
@@ -5425,7 +5545,7 @@
               const isSelected = state.selectedRentalId === r.id;
               const links = getRentalLinks(r);
               const bikes = Array.isArray(r.bikes) ? r.bikes : [];
-              const classLabels = Array.isArray(r.classLabels) ? r.classLabels : [];
+              const classLabels = rentalClassLabels(r);
               const reviewsCount = getRentalReviewsCount(r);
               const locText = [r.district, r.address].filter(Boolean).join(" · ");
               return `
@@ -5449,6 +5569,7 @@
                   </div>` : ""}
                   <div class="rental-included">${esc([...classLabels, r.hasGear && "Экип включён", r.hasGuide ? "Гид" : "Без гида / стадион"].filter(Boolean).join(" · "))}</div>
                 </div>
+                ${!isSelected ? renderRentalTariffs(r, true) : ""}
                 <div class="rental-actions">
                   <button class="link-btn" type="button" data-focus-rental-map="${esc(r.id)}">${uiIcon("pin")} На карте</button>
                   <button class="btn btn-primary" type="button" data-open-rental="${esc(r.id)}">Подробнее ${uiIcon("arrow")}</button>
@@ -5456,7 +5577,7 @@
               </div>
               ${isSelected ? `
                 <div class="rental-inline-details">
-                  <strong>${esc(r.priceNote || formatRentalMinPrice(r))}</strong>
+                  ${r.liveTariffs ? renderRentalTariffs(r) : `<strong>${esc(r.priceNote || formatRentalMinPrice(r))}</strong>`}
                   ${r.freshUpdate?.text ? `<div>${esc(r.freshUpdate.updatedAt || "О базе")} · ${esc(r.freshUpdate.text)}</div>` : ""}
                   <div class="sources-row">${links.map(s => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join("")}</div>
                 </div>` : ""}
@@ -5559,7 +5680,7 @@
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <strong style="font-size:13.5px;">${esc(bike.name)}</strong>
-        <span class="price-num" style="font-size:12px; color:var(--accent); font-weight:700;">${esc(bike.price)}</span>
+        <span class="price-num" style="font-size:12px; color:var(--accent); font-weight:700;">${rental.liveTariffs ? "Цена модели по запросу" : esc(bike.price)}</span>
       </div>
       <div class="bike-specs-grid">
         <div class="bike-spec-cell"><span>Класс</span><strong>${esc(sp.cls || "Эндуро")}</strong></div>
@@ -5595,14 +5716,7 @@
 
   // View 4: Shops + Wishlist (#/shops & #/shops/wishlist)
   function getProductMinInStock(product, variantLabel) {
-    let min = Infinity;
-    product.variants.forEach((v) => {
-      if (variantLabel && v.label !== variantLabel) return;
-      v.offers.forEach((o) => {
-        if (o.inStock && Number.isFinite(o.price) && o.price < min) min = o.price;
-      });
-    });
-    return Number.isFinite(min) ? min : null;
+    return summarizeShopProduct(product, variantLabel).price;
   }
 
   function closeWishlistPopover() {
@@ -5617,9 +5731,9 @@
     if (!wishlistPopoverRoot || !triggerEl || !product) return;
     state.openShopAlertKey = alertKey;
     const hasBasePrice = Number.isFinite(bestInStockPrice) && bestInStockPrice > 0;
-    const suggestedPrice = hasBasePrice
-      ? Math.max(1, Math.floor(bestInStockPrice * 90 / 100))
-      : 35000;
+    const existing = state.wishlist.find((entry) => entry.productId === product.id && entry.variantLabel === variantLabel);
+    const suggestedPrice = existing?.mode === "below" && existing.targetPrice ? existing.targetPrice : hasBasePrice
+      ? Math.max(1, Math.floor(bestInStockPrice * 90 / 100)) : "";
     const presetPcts = hasBasePrice ? [5, 10, 15, 20] : [];
     const presetsHtml = presetPcts.length
       ? `<div class="price-presets">${presetPcts
@@ -5708,16 +5822,18 @@
         ${filtered
           .map((w) => {
             const product = DATA.products.find((p) => p.id === w.productId);
-            const curMin = product ? getProductMinInStock(product, w.variantLabel) : null;
+            const variant = product?.variants.find((v) => v.label === w.variantLabel);
+            const quote = shopVariantAvailability(variant);
             return `
             <article class="wishlist-card">
               <div style="display:flex; gap:12px; align-items:center;">
-                <div class="wishlist-thumb-frame">${product ? renderProductPhotoHtml(product, 0, "side", product.variants.find(v=>v.label===w.variantLabel)) : ""}</div>
+                <div class="wishlist-thumb-frame">${product ? renderProductPhotoHtml(product, 0, "side", variant) : ""}</div>
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:800; font-size:15px;">${esc(w.productName)}</div>
                   <div style="font-size:12px; color:var(--text-secondary);">Размер / версия: <strong class="mono">${esc(w.variantLabel)}</strong></div>
                   <div style="margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <span class="pill ${curMin ? "pill-ok" : "pill-bad"} price-num">${curMin ? `В наличии от ${formatPrice(curMin)}` : "Сейчас нет в наличии"}</span>
+                    <span class="pill ${quote.stock === true ? "pill-ok" : quote.stock === false ? "pill-bad" : "pill-neutral"}">${quote.offers.length ? shopStockLabel(quote.stock) : "Нет предложений"}</span>
+                    ${quote.lowest !== null ? `<span class="price-num">от ${formatPrice(quote.lowest)}</span>` : ""}
                     <span class="pill pill-accent">${esc(modeNames[w.mode] || "Оповещение")}${w.mode === "below" && w.targetPrice ? `: до ${formatPrice(w.targetPrice)}` : ""}</span>
                   </div>
                 </div>
@@ -5730,7 +5846,7 @@
                   <button type="button" class="seg-btn ${w.mode === "instock" ? "is-active" : ""}" data-wl-mode-btn="1" data-wl-mode-id="${esc(w.id)}" data-wl-mode="instock" role="radio" aria-checked="${w.mode === "instock" ? "true" : "false"}">В наличии</button>
                 </div>
                 <div style="display:flex; gap:6px;">
-                  <button class="btn btn-sm" type="button" data-open-shop-product="${esc(w.productId)}" data-variant-idx="${Math.max(0,DATA.products.find(p=>p.id===w.productId)?.variants.findIndex(v=>v.label===w.variantLabel)??0)}">К товару</button>
+                  <button class="btn btn-sm" type="button" data-open-shop-product="${esc(w.productId)}" data-variant-label="${esc(w.variantLabel)}">К товару</button>
                   <button class="btn btn-sm" type="button" data-remove-wishlist="${esc(w.id)}" style="color:var(--bad);">Удалить</button>
                 </div>
               </div>
@@ -5769,9 +5885,30 @@
     return "";
   }
 
-  function renderShopProductDetails(product) {
+  function shopHttpsUrl(value) {
+    try {
+      const url = new URL(value);
+      if (url.protocol === "https:" && !url.username && !url.password) return url.href;
+    } catch { /* Missing or invalid source. */ }
+    return "";
+  }
+
+  function shopProductDetails(product) {
+    const original = product.details || {};
+    const verified = window.ENDURO_SHOP_VERIFIED_DETAILS?.getProduct(product);
+    return verified ? {
+      ...original,
+      description: verified.description || original.description,
+      specifications: verified.specs?.length ? verified.specs : original.specifications,
+      descriptionUrl: (verified.description && verified.source?.url) || original.descriptionUrl || original.sourceUrl,
+      specificationsUrl: (verified.specs?.length && verified.source?.url) || original.specificationsUrl || original.sourceUrl,
+      sizeChart: verified.sizeChart || original.sizeChart
+    } : original;
+  }
+
+  function renderShopProductDetails(details) {
     const { description, specifications = [], sourceUrl, descriptionUrl = sourceUrl,
-      specificationsUrl = sourceUrl, sizeChart } = product.details || {};
+      specificationsUrl = sourceUrl } = details;
     const sharedSource = description && specifications.length && descriptionUrl === specificationsUrl;
     return `
       <section class="shop-product-facts" aria-label="Информация о товаре">
@@ -5784,19 +5921,32 @@
           ${description ? renderShopSource(descriptionUrl, "Источник описания") : ""}
           ${specifications.length ? renderShopSource(specificationsUrl, "Источник характеристик") : ""}`}
         ${!description && !specifications.length ? "<p>Описание и характеристики пока не подтверждены.</p>" : ""}
-        ${sizeChart?.columns?.length && sizeChart.rows?.length ? `
-          <h3>Размерная сетка</h3>
-          ${sizeChart.note ? `<p>${esc(sizeChart.note)}</p>` : ""}
+      </section>`;
+  }
+
+  function renderShopSizeChart(chart) {
+    const source = shopHttpsUrl(chart?.sourceUrl);
+    const columns = Array.isArray(chart?.columns) ? chart.columns : [];
+    const rows = Array.isArray(chart?.rows) ? chart.rows.filter((row) =>
+      Array.isArray(row) && row.length === columns.length) : [];
+    if (!source || columns.length < 2 || !rows.length) {
+      return '<p class="shop-variant-hint">Нет подтверждённой таблицы размеров для этой модели. Уточните мерки у продавца.</p>';
+    }
+    return `
+      <details class="shop-size-guide">
+        <summary>Таблица размеров</summary>
+        <div class="shop-size-guide-body">
+          ${chart.note ? `<p>${esc(chart.note)}</p>` : ""}
           <div class="table-wrap shop-size-scroll" role="region" tabindex="0" aria-label="Таблица размеров">
             <table class="shop-size-table" aria-label="Размерная сетка">
-              <thead><tr>${sizeChart.columns.map((heading) => `<th scope="col">${esc(heading)}</th>`).join("")}</tr></thead>
-              <tbody>${sizeChart.rows.map((row) => `<tr>${row.map((cell, index) => index
+              <thead><tr>${columns.map((heading) => `<th scope="col">${esc(heading)}</th>`).join("")}</tr></thead>
+              <tbody>${rows.map((row) => `<tr>${row.map((cell, index) => index
                 ? `<td>${esc(cell)}</td>` : `<th scope="row">${esc(cell)}</th>`).join("")}</tr>`).join("")}</tbody>
             </table>
           </div>
-          ${renderShopSource(sizeChart.sourceUrl || sourceUrl, "Источник размерной сетки")}`
-          : "<p>Размерная сетка пока не подтверждена. Размеры и версии у продавцов указаны выше.</p>"}
-      </section>`;
+          ${renderShopSource(source, chart.sourceLabel ? esc(chart.sourceLabel) : "Источник таблицы размеров")}
+        </div>
+      </details>`;
   }
 
   function renderShopCatalogSidebar(categories, products) {
@@ -5872,16 +6022,11 @@
   }
 
   function renderShopCatalogCard(product, size) {
-    const variants = size ? product.variants.filter((variant) => variant.label === size) : product.variants;
-    const offers = variants.flatMap((variant) => variant.offers);
-    const price = getProductMinInStock(product, size);
-    const unclear = offers.some((offer) => offer.inStock == null || (offer.inStock && !Number.isFinite(offer.price)));
-    const sellers = [...new Set(offers.map((offer) => offer.store).filter(Boolean))];
+    const {offers, price, variant, stock} = summarizeShopProduct(product, size);
+    const sellers = [...new Set(offers.map(({offer}) => offer.store).filter(Boolean))];
     const isFav = state.favorites.shops.includes(product.id);
-    const inWishlist = state.wishlist.some((entry) => entry.productId === product.id);
-    const discount = offers.some((offer) => offer.inStock && offer.oldPrice > offer.price);
+    const inWishlist = state.wishlist.some((entry) => entry.productId === product.id && entry.variantLabel === variant?.label);
     const id = esc(product.id);
-    const variant = variants.find(v=>v.offers.some(o=>o.inStock&&Number.isFinite(o.price)&&o.price===price))||variants[0];
     const variantIndex = Math.max(0, product.variants.indexOf(variant));
     const favLabel = isFav ? "Убрать из избранного" : "В избранное";
     const wishLabel = inWishlist ? "Настроить уведомление" : "В желаемое";
@@ -5896,31 +6041,108 @@
           ${product.reviewsCount ? renderStars(product.rating, product.reviewsCount) : ""}
         </div>
         <div class="shop-card-price">
-          <strong class="price-num">${price === null ? unclear ? "Уточнить у продавца" : "Нет в наличии" : `от ${formatPrice(price)}`}</strong>
-          ${discount ? '<span class="shop-card-discount">Скидка</span>' : ""}
+          <strong class="price-num">${price !== null ? `от ${formatPrice(price)}` : !offers.length ? "Нет предложений"
+            : stock === true ? "Цена не подтверждена" : shopStockLabel(stock)}</strong>
+          ${price === null && stock === true ? '<small>В наличии</small>' : ""}
         </div>
         <span class="shop-card-store">${sellers.length === 1 ? esc(sellers[0]) : sellers.length ? `Магазинов: ${sellers.length}` : ""}</span>
         <div class="shop-card-actions">
           <button class="btn btn-primary btn-sm" type="button" data-select-product="${id}" data-variant-idx="${variantIndex}">Смотреть цены</button>
           <div class="shop-card-shortcuts">
             <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" data-fav-shop="${id}" aria-pressed="${isFav}" aria-label="${favLabel}" title="${favLabel}">${iconHeart(isFav)}</button>
-            <button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" type="button" data-open-alert-menu="card:${id}" data-alert-product="${id}" data-alert-variant="${esc(variant?.label || "")}" data-alert-best="${price ?? ""}" aria-label="${wishLabel}" title="${wishLabel}">${iconBell()}</button>
+            ${variant?.offers.length && !isGroupedShopVariant(variant) ? `<button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" type="button" data-open-alert-menu="card:${id}" data-alert-product="${id}" data-alert-variant="${esc(variant.label)}" data-alert-best="${price ?? ""}" aria-label="${wishLabel}" title="${wishLabel}">${iconBell()}</button>` : ""}
           </div>
         </div>
       </article>`;
   }
 
-  function defaultVariantIndex(id){
-    const product=DATA.products.find(p=>p.id===id);
-    const price=product&&getProductMinInStock(product);
-    return Math.max(0,product?.variants.findIndex(v=>v.offers.some(o=>o.inStock&&o.price===price))??0);
+  // A variant label is the seller's recorded size and color together. Never
+  // split combined-size offers into individual, supposedly verified sizes.
+  function isGroupedShopVariant(variant) {
+    if (!variant) return false;
+    const label = String(variant.label || "").trim();
+    if (/^размеры(?:\s|:|$)/i.test(label)) return true;
+    const parts = label.split(/,\s+|;\s*/);
+    const size = /^(?:\d{1,2}(?:[.,]\d+)?|(?:[2-9]?X{0,3}[SL]|M|Y[SLM]|YXL)(?:[/–-](?:[2-9]?X{0,3}[SL]|M))?)$/i;
+    return parts.length > 1 && parts.every((part) => size.test(part.trim()));
   }
 
-  function confirmationText(offer,field){
-    const checked=Date.parse(offer[field]);
-    const failed=Date.parse(offer.lastAttemptedAt)>checked;
-    if(!Number.isFinite(checked))return "нет подтверждения";
-    return shopMonitorDate.format(new Date(checked))+" МСК"+(failed?" · не удалось перепроверить":"");
+  const SHOP_CONFIRM_MAX_AGE = 12 * 60 * 60 * 1000;
+  function shopFieldAttempt(offer, field) {
+    return Date.parse(offer[field + "AttemptedAt"] || offer.lastAttemptedAt);
+  }
+
+  function shopFieldIsConfirmed(offer, field, now) {
+    const checked = Date.parse(offer[field + "CheckedAt"]);
+    const attempted = shopFieldAttempt(offer, field);
+    const age = now - checked;
+    return age >= 0 && age <= SHOP_CONFIRM_MAX_AGE && !(attempted > checked);
+  }
+
+  function shopVariantAvailability(variant, now = Date.now()) {
+    const grouped = isGroupedShopVariant(variant);
+    const offers = (variant?.offers || []).map((offer) => {
+      const price = Number.isFinite(offer.price) && offer.price > 0 ? offer.price : null;
+      const priceConfirmed = !grouped && price !== null && shopFieldIsConfirmed(offer, "price", now);
+      const stock = !grouped && typeof offer.inStock === "boolean" &&
+        shopFieldIsConfirmed(offer, "stock", now) ? offer.inStock : null;
+      return { offer, price, priceConfirmed, stock, url: shopHttpsUrl(offer.url) };
+    });
+    const comparable = offers.filter((o) => o.stock === true && o.priceConfirmed).sort((a, b) => a.price - b.price);
+    const firstLink = (items) => items.find((o) => o.url) || items[0] || null;
+    const selected = firstLink(comparable) || firstLink(offers.filter((o) => o.stock === true))
+      || firstLink(offers.filter((o) => o.stock === null && o.priceConfirmed))
+      || firstLink(offers.filter((o) => o.stock === null)) || firstLink(offers);
+    return {
+      offers, grouped, selected,
+      stock: offers.some((o) => o.stock === true) ? true : offers.length && offers.every((o) => o.stock === false) ? false : null,
+      comparableStores: new Set(comparable.map((o) => String(o.offer.store || "").trim().toLowerCase()).filter(Boolean)).size,
+      lowest: comparable[0]?.price ?? null
+    };
+  }
+
+  function shopSellerLinkLabel(product, variant, url, canBuy) {
+    if (!canBuy) return "Проверить у продавца";
+    const shared = url && product.variants.some((other) => other.label !== variant?.label &&
+      other.offers.some((offer) => shopHttpsUrl(offer.url) === url));
+    return shared ? "В магазин · выбрать размер" : "В магазин";
+  }
+
+  function shopStockLabel(stock) {
+    return stock === true ? "В наличии" : stock === false ? "Нет в наличии" : "Наличие не подтверждено";
+  }
+
+  function summarizeShopProduct(product, label, now = Date.now()) {
+    const variants = (product?.variants || []).filter((variant) => !label || variant.label === label);
+    const choices = variants.map((variant) => ({variant, ...shopVariantAvailability(variant, now)}));
+    const priced = choices.filter((v) => v.lowest !== null).sort((a, b) => a.lowest - b.lowest)[0];
+    const offers = choices.flatMap((v) => v.offers);
+    return {
+      price: priced?.lowest ?? null, offers,
+      stock: offers.some((o) => o.stock === true) ? true : offers.length && offers.every((o) => o.stock === false) ? false : null,
+      variant: priced?.variant ?? choices.find((v) => v.stock === true)?.variant
+        ?? choices.find((v) => v.stock === null && v.offers.length && !v.grouped)?.variant ?? variants[0]
+    };
+  }
+
+  function defaultVariantIndex(id) {
+    const product = DATA.products.find((p) => p.id === id);
+    return Math.max(0, product?.variants.indexOf(summarizeShopProduct(product).variant) ?? 0);
+  }
+
+  function shopProductHash(id, variantIdx, label) {
+    const variants = DATA.products.find((p) => p.id === id)?.variants || [];
+    const variant = label ? variants.find((v) => v.label === label) : variants[variantIdx];
+    const query = variant?.sku ? "sku=" + encodeURIComponent(variant.sku)
+      : variant?.label || label ? "variant=" + encodeURIComponent(variant?.label || label) : "";
+    return `#/shops/item/${encodeURIComponent(id)}${query ? "?" + query : ""}`;
+  }
+
+  function confirmationText(offer, field) {
+    const checked = Date.parse(offer[field + "CheckedAt"]);
+    const failed = shopFieldAttempt(offer, field) > checked;
+    if (!Number.isFinite(checked)) return "нет подтверждения";
+    return shopMonitorDate.format(new Date(checked)) + " МСК" + (failed ? " · не удалось перепроверить" : "");
   }
 
   function shopCoverage(now=Date.now()){
@@ -5928,8 +6150,8 @@
     for(const p of shopCatalogProducts)for(const v of p.variants)for(const o of v.offers){
       pairs.set(JSON.stringify([o.url,v.label]),o);
     }
-    const recent=value=>{const age=now-Date.parse(value);return age>=0&&age<=43200000;};
-    const confirmed=[...pairs.values()].filter(o=>recent(o.priceCheckedAt)&&recent(o.stockCheckedAt)).length;
+    const confirmed = [...pairs.values()].filter((offer) =>
+      shopFieldIsConfirmed(offer, "price", now) && shopFieldIsConfirmed(offer, "stock", now)).length;
     return "За 12 часов цена и наличие подтверждены для "+confirmed+" из "+pairs.size+" вариантов";
   }
 
@@ -5986,26 +6208,16 @@
       const safeGalleryIdx = Math.min(state.shopsFilter.galleryIdx, Math.max(0, galleryItems.length - 1));
       const curGalleryItem = galleryItems[safeGalleryIdx];
 
-      let bestInStockPrice = Infinity;
-      let bestOffer = null;
-      let inStockCount = 0;
-      const totalOffersCount = activeVariant ? activeVariant.offers.length : 0;
-      const stockUnconfirmed = activeVariant?.offers.some((offer) => offer.inStock == null);
-      if (activeVariant) {
-        activeVariant.offers.forEach((o) => {
-          if (o.inStock) {
-            inStockCount += 1;
-            if (Number.isFinite(o.price) && o.price < bestInStockPrice) {
-              bestInStockPrice = o.price;
-              bestOffer = o;
-            }
-          }
-        });
-      }
-      const bestDropPct =
-        bestOffer && bestOffer.oldPrice && bestOffer.oldPrice > bestOffer.price
-          ? Math.round(((bestOffer.oldPrice - bestOffer.price) / bestOffer.oldPrice) * 100)
-          : 0;
+      const details = shopProductDetails(activeProduct);
+      const now = Date.now();
+      const quote = shopVariantAvailability(activeVariant, now);
+      const selectedOffer = quote.selected;
+      const selectedPrice = selectedOffer?.priceConfirmed ? selectedOffer.price : null;
+      const canBuy = !state.shopsFilter.missingVariant && selectedOffer?.stock === true && selectedPrice !== null;
+      const showBest = canBuy && quote.comparableStores >= 2 && selectedPrice === quote.lowest;
+      const stockLabel = !quote.offers.length ? "Нет предложений" : shopStockLabel(quote.stock);
+      const stockClass = quote.stock === true ? "pill-ok" : quote.stock === false ? "pill-bad" : "pill-neutral";
+      const inWishlist = state.wishlist.some((w) => w.productId === activeProduct.id && w.variantLabel === activeVariant?.label);
 
       const similarProducts = (activeProduct.similarIds || [])
         .map((sid) => DATA.products.find((p) => p.id === sid))
@@ -6070,48 +6282,60 @@
 
               <h2 class="shop-info-title">${esc(activeProduct.name)}</h2>
 
-              <div class="shop-price-box">
-                <div class="shop-best-price-row">
-                  <span class="shop-best-price-val price-num">
-                    ${bestOffer ? `от ${formatPrice(bestInStockPrice)}` : (stockUnconfirmed || inStockCount ? "Уточнить у продавца" : totalOffersCount ? "Нет в наличии" : "Нет подтверждённых предложений")}
-                  </span>
-                  ${bestOffer ? `<span class="pill pill-ok">Лучшая цена · ${esc(bestOffer.store)}</span>` : ""}
-                  ${bestDropPct > 0 ? `<span class="pill pill-ok mono">−${bestDropPct}%</span>` : ""}
-                </div>
-                <div style="font-size:12.5px; color:var(--text-secondary);">
-                  ${
-                    inStockCount > 0
-                      ? `В наличии в ${inStockCount} из ${totalOffersCount} магазинов`
-                      : stockUnconfirmed ? "Наличие уточняется у продавца" : ""
-                  }
-                </div>
-              </div>
+              ${state.shopsFilter.missingVariant ? '<p class="shop-variant-hint">Вариант из ссылки больше не найден. Выберите доступный вариант ниже.</p>' : ""}
+              ${activeVariant ? `
+                <div class="shop-variant-picker">
+                  <div class="shop-variant-heading" id="shopVariantTitle">Размер и цвет / версия</div>
+                  <div class="shop-variant-list" role="group" aria-labelledby="shopVariantTitle">
+                    ${activeProduct.variants.map((v, idx) => {
+                      const availability = idx === safeVariantIdx ? quote : shopVariantAvailability(v, now);
+                      return `
+                      <button class="chip shop-variant-chip ${idx === safeVariantIdx ? "is-active" : ""}" type="button"
+                        data-select-variant="${idx}" aria-pressed="${idx === safeVariantIdx}" ${idx === safeVariantIdx ? 'aria-describedby="shopQuoteStatus"' : ""}>
+                        <span>${esc(v.label)}</span>
+                        <small>${availability.grouped ? "Размеры уточнить" : !availability.offers.length ? "Нет предложений" : shopStockLabel(availability.stock)}</small>
+                      </button>`;
+                    }).join("")}
+                  </div>
+                  ${activeProduct.category === "equip" || details.sizeChart ? renderShopSizeChart(details.sizeChart) : ""}
+                </div>` : ""}
 
-              <div>
-                <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Размеры и версии у продавцов</div>
-                <div class="chips-row" style="margin-bottom:0;">
-                  ${activeProduct.variants
-                    .map(
-                      (v, idx) => `
-                    <button class="chip ${idx === safeVariantIdx ? "is-active" : ""}" type="button" data-select-variant="${idx}">
-                      ${esc(v.label)}
-                    </button>
-                  `
-                    )
-                    .join("")}
+              <div class="shop-price-box">
+                <div id="shopQuoteStatus" class="shop-quote-status">
+                  ${activeVariant ? `<div class="shop-quote-variant">${esc(activeVariant.label)}</div>` : ""}
+                  <div class="shop-best-price-row">
+                    <span class="shop-best-price-val price-num">${selectedPrice !== null ? formatPrice(selectedPrice) :
+                      quote.offers.length ? "Цена не подтверждена" : "Нет подтверждённых предложений"}</span>
+                    ${selectedOffer ? `<span class="pill ${stockClass}">${stockLabel}</span>` : ""}
+                  </div>
+                  ${selectedOffer ? `<div class="shop-quote-seller">
+                    ${showBest ? "Лучшая подтверждённая цена · " : ""}${esc(selectedOffer.offer.store)}
+                  </div>` : ""}
+                  ${selectedOffer && (quote.grouped || quote.stock === null || selectedPrice === null) ? `
+                    <p class="shop-variant-hint">${quote.grouped ? "Продавец указал несколько размеров одним предложением. Цена и наличие отдельного размера не подтверждены." :
+                      selectedPrice === null && selectedOffer.price !== null ? `Последняя замеченная цена: ${formatPrice(selectedOffer.price)}. Уточните текущие условия в магазине.` :
+                      "Уточните текущие условия в магазине."}</p>` : ""}
                 </div>
+                ${selectedOffer?.url && quote.stock !== false ? `
+                  <a class="btn ${canBuy ? "btn-primary" : ""} shop-main-cta" href="${esc(selectedOffer.url)}" target="_blank" rel="noopener noreferrer">
+                    ${shopSellerLinkLabel(activeProduct, activeVariant, selectedOffer.url, canBuy)} ↗
+                  </a>` : ""}
               </div>
 
               <div class="shop-actions-row">
-                <button class="fav-btn ${state.favorites.shops.includes(activeProduct.id) ? "is-fav" : ""}" type="button" data-fav-shop="${esc(activeProduct.id)}">
+                <button class="fav-btn ${state.favorites.shops.includes(activeProduct.id) ? "is-fav" : ""}" type="button" data-fav-shop="${esc(activeProduct.id)}" aria-pressed="${state.favorites.shops.includes(activeProduct.id)}">
                   ${state.favorites.shops.includes(activeProduct.id) ? "★ В избранном" : "☆ В избранное"}
                 </button>
-                <div class="shop-alert-wrap">
-                  <button class="fav-btn bell-btn ${state.wishlist.some((w) => w.productId === activeProduct.id) ? "has-alert" : ""}" type="button" data-open-alert-menu="detail:${esc(activeProduct.id)}" data-alert-product="${esc(activeProduct.id)}" data-alert-variant="${esc(activeVariant.label)}" data-alert-best="${Number.isFinite(bestInStockPrice) ? bestInStockPrice : ""}">
-                    ${iconBell()}
-                    <span>${state.wishlist.some((w) => w.productId === activeProduct.id) ? "В желаемом ✓" : "В желаемое"}</span>
-                  </button>
-                </div>
+                ${activeVariant && quote.offers.length && !quote.grouped ? `
+                  <div class="shop-alert-wrap">
+                    <button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" type="button"
+                      data-open-alert-menu="detail:${esc(activeProduct.id)}" data-alert-product="${esc(activeProduct.id)}"
+                      data-alert-variant="${esc(activeVariant.label)}" data-alert-best="${canBuy ? selectedPrice : ""}"
+                      ${quote.stock === false ? 'data-alert-mode="instock"' : ""}>
+                      ${iconBell()}
+                      <span>${inWishlist ? "Настроить уведомление" : quote.stock === false ? "Сообщить о наличии" : "В желаемое"}</span>
+                    </button>
+                  </div>` : ""}
               </div>
 
               ${
@@ -6130,57 +6354,31 @@
             </div>
           </div>
 
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Магазин</th>
-                  <th>Наличие</th>
-                  <th>Цена</th>
-                  <th>Динамика</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                ${!totalOffersCount ? '<tr><td colspan="5">Нет актуальных предложений для этой версии.</td></tr>' : ""}
-                ${activeVariant.offers
-                  .map((o) => {
-                    const isBest = o.inStock && o.price === bestInStockPrice;
-                    const dropPct = o.oldPrice && o.oldPrice > o.price ? Math.round(((o.oldPrice - o.price) / o.oldPrice) * 100) : 0;
-                    return `
-                    <tr class="${isBest ? "offer-best" : ""}">
-                      <td>
-                        <strong>${esc(o.store)}</strong>
-                        <div><small>Цена · ${confirmationText(o,"priceCheckedAt")}</small></div>
-                        <div><small>Наличие · ${confirmationText(o,"stockCheckedAt")}</small></div>
-                        ${isBest ? `<span class="pill pill-ok" style="margin-left:6px;">Лучшая цена</span>` : ""}
-                      </td>
-                      <td>
-                        ${o.inStock === true ? '<span class="pill pill-ok">В наличии</span>'
-                          : o.inStock === false ? '<span class="pill pill-bad">Нет в наличии</span>'
-                          : '<span class="pill pill-neutral">Уточнить в магазине</span>'}
-                      </td>
-                      <td class="price-num" style="font-weight:700;">
-                        ${o.oldPrice ? `<span class="old-price">${formatPrice(o.oldPrice)}</span>` : ""}
-                        ${Number.isFinite(o.price) ? formatPrice(o.price) : "По запросу"}
-                      </td>
-                      <td>
-                        ${dropPct > 0 ? `<span class="pill pill-ok mono">−${dropPct}%</span>` : `<span style="color:var(--text-muted);">—</span>`}
-                      </td>
-                      <td style="text-align:right;">
-                        <a class="btn btn-sm" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">В магазин ↗</a>
-                      </td>
-                    </tr>
-                  `;
-                  })
-                  .join("")}
-              </tbody>
-            </table>
-          </div>
+          <section class="shop-offers" aria-label="Предложения для выбранного варианта">
+            <h3>Предложения магазинов${activeVariant ? ` · ${esc(activeVariant.label)}` : ""}</h3>
+            ${!quote.offers.length ? "<p>Для этого варианта пока нет предложений.</p>" : `
+              <ul class="shop-offers-list">
+                ${quote.offers.map(({offer, stock, price, priceConfirmed, url}) => `
+                  <li class="shop-offer-card">
+                    <div class="shop-offer-store">
+                      <strong>${esc(offer.store)}</strong>
+                      <small>Цена · ${confirmationText(offer,"price")}</small>
+                      <small>Наличие · ${confirmationText(offer,"stock")}</small>
+                    </div>
+                    <span class="pill ${stock === true ? "pill-ok" : stock === false ? "pill-bad" : "pill-neutral"}">${shopStockLabel(stock)}</span>
+                    <div class="shop-offer-price">
+                      ${priceConfirmed ? `<strong>${formatPrice(price)}</strong>` : `<span>Цена не подтверждена</span>
+                        ${price !== null && !quote.grouped ? `<small>Ранее: ${formatPrice(price)}</small>` : ""}`}
+                    </div>
+                    ${url && stock !== false ? `<a class="btn btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+                      ${shopSellerLinkLabel(activeProduct, activeVariant, url, stock === true && priceConfirmed)} ↗</a>` : ""}
+                  </li>`).join("")}
+              </ul>`}
+          </section>
 
           ${club.fitLabel(activeProduct,true)}
-          ${club.history(activeVariant)}
-          ${renderShopProductDetails(activeProduct)}
+          ${activeVariant ? club.history(activeVariant) : ""}
+          ${renderShopProductDetails(details)}
 
           <div class="modal-section">
             <h3>Отзывы покупателей (${activeProduct.reviews.length})</h3>
@@ -6220,6 +6418,7 @@
                   <label for="shopReviewRating">Оценка</label>
                   ${renderStarRatingField({
                     id: "shopReviewRating",
+                    value: state.shopReviewDrafts.get(activeProduct.id)?.rating,
                     labels: {
                       5: "5 — Отлично",
                       4: "4 — Хорошо",
@@ -6231,7 +6430,7 @@
                 </div>
                 <div class="field">
                   <label for="shopReviewText">Описание отзыва (необязательно)</label>
-                  <input id="shopReviewText" type="text" placeholder="Как по размеру и защите? (необязательно)">
+                  <input id="shopReviewText" type="text" value="${esc(state.shopReviewDrafts.get(activeProduct.id)?.text || "")}" placeholder="Как по размеру и защите? (необязательно)">
                 </div>
               </div>
               <div>
@@ -6335,7 +6534,7 @@
 
   function eventRegion(ev) {
     if (ev.type === "Турнир Мир") return "За рубежом";
-    if (ev.type?.endsWith(" МО")) return "Москва и МО";
+    if (ev.isMskMo || ev.type?.endsWith(" МО") || /^(Москва|Московская область|МО)$/i.test(ev.region?.trim() || "")) return "Москва и МО";
     const region = (ev.region || "").trim().replace(/^Респ\.\s+/i, "Республика ");
     if (region) return region;
     const place = calendarPlace(ev) || "Место уточняется";
@@ -6368,9 +6567,12 @@
       return matchesQuery([ev.title, ev.type, ev.levelLabel, ev.location, ev.sourceName], state.searchQuery);
     });
 
-    const filteredChannels = DATA.channels.filter((ch) =>
-      matchesQuery([ch.title, ch.platform, ch.region, ...(ch.tags || [])], state.searchQuery)
-    );
+    const kinds = {all:"Все",chat:"Чаты",channel:"Каналы",group:"Группы",site:"Сайты",other:"Прочее"};
+    const kindLabel = {chat:"Чат",channel:"Канал",group:"Группа",site:"Сайт"};
+    const fields = ch => [ch.title, ch.description, ch.platform, kindLabel[ch.kind], ch.region, ...(ch.tags || [])];
+    const filteredChannels = DATA.channels.filter(ch => matchesQuery(fields(ch), state.searchQuery));
+    const activeKind = filteredChannels.some(ch => ch.kind && ch.kind === state.directoryKind) ? state.directoryKind : "all";
+    const showChannel = ch => (activeKind === "all" || ch.kind === activeKind) && matchesQuery(fields(ch), state.directoryQuery || "");
 
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
     const cal = eventCalendar(filteredEvents, today, state.eventMonth, state.eventDay, state.expandedEventId);
@@ -6388,6 +6590,7 @@
         <h1>Прохваты и турниры</h1>
         <span role="status">${count(filteredEvents.length)}</span>
       </div>
+      ${state.raceStatus ? `<p class="catalog-check" role="status">${esc(state.raceStatus)}</p>` : ""}
       ${typeof club!=="undefined"?club.mapPanel(filteredEvents):""}
       <div class="race-layout">
         <section class="race-month" aria-label="Календарь событий">
@@ -6426,9 +6629,11 @@
             <h2>${dateText(selected.date,{day:"numeric",month:"long"})}</h2>
             <p aria-live="polite">${cap(dateText(selected.date,{weekday:"long"}))} · ${count(selected.events.length)}</p>
             ${!selected.events.length ? `<div class="race-empty">
-              ${filteredEvents.length ? "На эту дату нет заездов." : "По этим фильтрам событий нет."}
-              ${!filteredEvents.length ? '<button class="link-btn" type="button" data-calendar-reset>Сбросить фильтры</button>' :
-                cal.jump?`<button type="button" class="link-btn" data-day="${cal.jump}">К дате с событиями ${uiIcon("arrow")}</button>`:"Предстоящих заездов нет."}
+              ${filteredEvents.length ? "На эту дату опубликованных заездов нет." : "По этим условиям опубликованных заездов нет."}
+              ${!filteredEvents.length && (state.searchQuery || Object.values(state.eventsFilter).some(value => value && value !== "all")) ?
+                '<button class="link-btn" type="button" data-calendar-reset>Сбросить фильтры</button>' : ""}
+              ${cal.jump ? `<button type="button" class="link-btn" data-day="${cal.jump}">К дате с событиями ${uiIcon("arrow")}</button>` : ""}
+              ${filteredChannels.length ? '<button type="button" class="link-btn" data-open-event-directory>Найти компанию: группы и чаты</button>' : ""}
             </div>` : ""}
             ${selected.events
               .map((ev) => {
@@ -6439,14 +6644,19 @@
                 const evImgs = getEntityImages(ev);
               return `
               <article class="event-card ${isExpanded ? "is-expanded" : ""}" data-event-id="${esc(ev.id)}">
-                <div class="event-cover ${evImgs.length > 0 ? "has-photo" : ""}" data-toggle-event-expand="${esc(ev.id)}" data-swipe-kind="events" data-swipe-id="${esc(ev.id)}" style="cursor:pointer;">
-                  ${renderEntityCarousel("events", ev, "event-cover-photo", renderEventCoverSvg(ev), `data-fallback-event="${esc(ev.id)}"`)}
-                </div>
+                ${evImgs.length ? `<div class="event-cover has-photo" data-toggle-event-expand="${esc(ev.id)}" data-swipe-kind="events" data-swipe-id="${esc(ev.id)}">
+                  ${renderEntityCarousel("events", ev, "event-cover-photo", "", `data-fallback-event="${esc(ev.id)}"`)}
+                </div>` : ""}
                 <div class="race-summary">
                   <h3><button type="button" data-toggle-event-expand="${esc(ev.id)}" aria-expanded="${isExpanded}">${esc(ev.title)}</button></h3>
                   <button class="race-fav" type="button" aria-pressed="${isFav}" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" data-fav-event="${esc(ev.id)}">${uiIcon("heart")}</button>
                   <div class="race-meta">${uiIcon("pin")} ${esc(calendarPlace(ev))} <span>${esc(ev.levelLabel)}</span></div>
-                  ${ev.dateLabel ? `<time datetime="${esc(ev.startDate)}">${esc(ev.dateLabel)}</time>` : ""}
+                  ${ev.stale ? "<small>Прошлая выгрузка. Сверьте дату у организатора.</small>" : ""}
+                  <div class="race-source-line">
+                    <time datetime="${esc(ev.startDate)}">${esc(ev.dateLabel || dateText(ev.startDate,{day:"numeric",month:"long"}))}</time>
+                    ${!ev.dateLabel && ev.endDate && ev.endDate !== ev.startDate ? ` – <time datetime="${esc(ev.endDate)}">${esc(dateText(ev.endDate,{day:"numeric",month:"long"}))}</time>` : ""}
+                    ${ev.sourceName ? ` · ${esc(ev.sourceName)}` : ""}
+                  </div>
                   <button type="button" class="race-arrow" data-toggle-event-expand="${esc(ev.id)}" aria-label="${isExpanded ? "Свернуть" : "Подробнее"}" aria-expanded="${isExpanded}">${uiIcon("arrow")}</button>
                 </div>
                 ${
@@ -6539,40 +6749,77 @@
               })
               .join("")}
           </section>
-          <details class="race-channels">
-            <summary>Проверенные каналы ${uiIcon("arrow")}</summary>
-          ${
-            filteredChannels.length === 0
-              ? renderEmptyState("Каналы не найдены", "Сбросьте поиск, чтобы увидеть полный каталог проверенных источников.")
-              : `
-          <div class="channel-list">
-            ${filteredChannels
-              .map(
-                (ch) => `
-              <div class="channel-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                  <span class="pill ${ch.platform === "Telegram" ? "pill-accent" : "pill-neutral"}">${esc(ch.platform)}</span>
-                  <span class="mono" style="font-size:11px; color:var(--text-muted);">${esc(ch.region)}</span>
-                </div>
-                <div style="font-weight:700; font-size:14px;">${esc(ch.title)}</div>
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    ${ch.tags.map((t) => `<span class="pill pill-neutral">${esc(t)}</span>`).join("")}
+          <details class="race-channels" ${state.directoryOpen ? "open" : ""}>
+            <summary>Группы, каналы и чаты (${filteredChannels.length}) ${uiIcon("arrow")}</summary>
+            <div class="directory-filters" role="group" aria-label="Тип сообщества">
+              ${Object.entries(kinds).map(([id, label]) => {
+                const amount = id === "all" ? filteredChannels.length : filteredChannels.filter(ch => ch.kind === id).length;
+                return !amount && id !== "all" ? "" : `<button type="button" class="btn btn-sm" aria-pressed="${activeKind === id}" data-directory-kind="${id}">${label} · ${amount}</button>`;
+              }).join("")}
+            </div>
+            <input id="directorySearch" type="search" value="${esc(state.directoryQuery || "")}" autocomplete="off" placeholder="Город, тема или название" aria-label="Поиск по сообществам">
+            <div class="channel-list">
+              ${filteredChannels.map(ch => `
+                <div class="channel-card" data-kind="${esc(ch.kind)}" ${showChannel(ch) ? "" : "hidden"}>
+                  <div class="directory-line">
+                    <span class="pill ${ch.platform === "Telegram" ? "pill-accent" : "pill-neutral"}">${esc(ch.platform)}${kindLabel[ch.kind] ? " · " + kindLabel[ch.kind] : ""}</span>
+                    <small>${esc(ch.region)}</small>
                   </div>
-                  <a class="link-btn" href="${esc(ch.url)}" target="_blank" rel="noopener noreferrer">Открыть ↗</a>
-                </div>
-              </div>
-            `
-              )
-              .join("")}
-          </div>
-          `
-          }
+                  <strong>${esc(ch.title)}</strong>
+                  ${ch.description ? `<small>${esc(ch.description)}</small>` : ""}
+                  ${ch.verifiedAt ? `<small>Ссылка сверена: ${esc(ch.verifiedAt)}</small>` : ""}
+                  <div class="directory-line">
+                    <div>${ch.tags.filter(t => t !== kindLabel[ch.kind]).map(t => `<span class="pill pill-neutral">${esc(t)}</span>`).join("")}</div>
+                    <a class="link-btn" href="${esc(ch.url)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть ${esc(ch.title)}">Открыть ↗</a>
+                  </div>
+                </div>`).join("")}
+            </div>
+            <p data-directory-empty role="status" ${filteredChannels.some(showChannel) ? "hidden" : ""}>Ничего не найдено. Измените запрос или выберите «Все».</p>
           </details>
         </aside>
       </div>
     `;
   }
+
+  viewRoot.addEventListener("toggle", e => {
+    if (e.target.matches(".race-channels")) state.directoryOpen = e.target.open;
+  }, true);
+
+  function filterDirectory(panel) {
+    if (!panel) return;
+    state.directoryOpen = panel.open;
+    state.directoryQuery = panel.querySelector("#directorySearch").value;
+    const kind = panel.querySelector('[data-directory-kind][aria-pressed=true]')?.dataset.directoryKind || "all";
+    state.directoryKind = kind;
+    let count = 0;
+    for (const card of panel.querySelectorAll(".channel-card")) {
+      card.hidden = (kind !== "all" && kind !== card.dataset.kind) || !matchesQuery([card.textContent], state.directoryQuery);
+      if (!card.hidden) count++;
+    }
+    panel.querySelector("[data-directory-empty]").hidden = Boolean(count);
+  }
+
+  viewRoot.addEventListener("input", e => {
+    if (e.target.id === "directorySearch") filterDirectory(e.target.closest(".race-channels"));
+  });
+  viewRoot.addEventListener("click", e => {
+    if (e.target.closest("[data-open-event-directory]")) {
+      const panel = viewRoot.querySelector(".race-channels");
+      const summary = panel?.querySelector("summary");
+      if (panel && summary) {
+        panel.open = true;
+        state.directoryOpen = true;
+        summary.focus({preventScroll:true});
+        panel.scrollIntoView({block:"start"});
+      }
+      return;
+    }
+    const button = e.target.closest("[data-directory-kind]");
+    if (!button) return;
+    const panel = button.closest(".race-channels");
+    panel.querySelectorAll("[data-directory-kind]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    filterDirectory(panel);
+  });
 
   // View 6: Forum (Twitter / X style)
   function formatForumText(text) {
@@ -6868,7 +7115,7 @@
       if (!isOwn && priv.showLiked === false) {
         tabBody = `<p style="color:var(--text-muted); font-size:13px;">Пользователь скрыл понравившиеся и избранное в настройках приватности.</p>`;
       } else if (isOwn) {
-        const likedNews = DATA.news.filter((n) => state.likedNewsIds.includes(n.id));
+        const likedNews = DATA.news.filter((n) => (state.session && state.newsMetricsOwner === state.session && state.newsVerifiedLikes?.has(n.id)));
         const vf = getValidFavorites();
         const favShops = DATA.products.filter((p) => vf.shops.includes(p.id));
         const favEvents = DATA.events.filter((e) => vf.events.includes(e.id));
@@ -6879,7 +7126,7 @@
           if (!profVisSet.has(k)) state.profileSelectedKeys.delete(k);
         });
         const profBulkBar = renderBulkBar("profile", profVisKeys, state.profileSelectedKeys);
-        tabBody = profVisKeys.length === 0 ? `<div class="rider-empty">${uiIcon("bookmark")}<h3>Здесь появится избранное</h3><p>Сохраняй интересные материалы, чтобы вернуться к ним позже.</p><a href="#/news">Посмотреть новости →</a></div>` : `
+        tabBody = profVisKeys.length === 0 && likedNews.length === 0 ? `<div class="rider-empty">${uiIcon("bookmark")}<h3>Здесь появится избранное</h3><p>Сохраняй интересные материалы, чтобы вернуться к ним позже.</p><a href="#/news">Посмотреть новости →</a></div>` : `
           ${profBulkBar}
           <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">Понравившиеся новости (${likedNews.length})</div>
           <div class="garage-list" style="margin-bottom:12px;">
@@ -6888,8 +7135,7 @@
                 ? `<p style="color:var(--text-muted); font-size:12.5px;">Нет понравившихся новостей.</p>`
                 : likedNews
                     .map((n) => {
-                      const bk = `like:news:${n.id}`;
-                      return `<div class="garage-row"><label class="garage-row-left"><input type="checkbox" class="lk-select-check" data-bulk-item="profile" data-bulk-key="${esc(bk)}" ${state.profileSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать ${esc(n.title)}"><span>${esc(n.title)}</span></label><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-jump-news="${esc(n.id)}">Открыть</button><button class="btn btn-sm" type="button" data-like-news="${esc(n.id)}">✕</button></div></div>`;
+                      return `<div class="garage-row"><div class="garage-row-left"><span>${esc(n.title)}</span></div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" type="button" data-jump-news="${esc(n.id)}">Открыть</button><button class="btn btn-sm" type="button" data-like-news="${esc(n.id)}">✕</button></div></div>`;
                     })
                     .join("")
             }
@@ -6927,9 +7173,14 @@
         <div><button class="btn btn-sm" type="button" data-history-back="1">← Назад</button></div>
         <div class="rider-layout">
           <section class="profile-card rider-card">
-            <div class="profile-banner">${renderBannerArtwork(profile)}</div>
+            <div class="profile-banner">
+              ${renderBannerArtwork(profile)}${isOwn ? renderProfilePhotoPencil("banner", true) : ""}
+            </div>
             <div class="rider-details">
-              <div class="profile-avatar-xl" style="${profile.avatarRing ? `border-color:${esc(profile.avatarRing)}` : ""}">${renderAvatarInner(profile)}</div>
+              <div class="profile-photo-anchor">
+                <div class="profile-avatar-xl" style="${profile.avatarRing ? `border-color:${esc(profile.avatarRing)}` : ""}">${renderAvatarInner(profile)}</div>
+                ${isOwn ? renderProfilePhotoPencil("avatar", true) : ""}
+              </div>
               <h1>${esc(profile.nick)}${profile.riderNumber ? ` <span class="rider-tag">#${esc(profile.riderNumber)}</span>` : ""}</h1>
               ${club.achievements(profile,isOwn)}
               ${profile.status ? `<p class="rider-status">${esc(profile.status)}</p>` : ""}
@@ -6987,7 +7238,7 @@
   function cancelAuth(){
     pendingAuth?.abort();
     pendingAuth=null;
-    Object.assign(state,{authDraftNick:"",authDraftPhone:"",authDraftAvatarUrl:null,authDraftAvatarPreset:"plate:ktm",authError:""});
+    Object.assign(state,{authDraftNick:"",authDraftPhone:"",authDraftAvatarUrl:null,authDraftCrop:{},authDraftAvatarPreset:"emblem:visor",authError:""});
   }
 
   function openModal(type, id, meta, trigger = document.activeElement) {
@@ -7006,16 +7257,18 @@
     } else if (type === "settings") {
       state.settingsVersion=settingsVersion();
       const u = getCurrentUser();
-      state.settingsTab = "profile";
+      state.settingsTab = ["avatar", "banner"].includes(meta?.photoKind) ? "appearance" : "profile";
       if (u) {
-        state.settingsDraftAvatarPreset = normalizeAvatarPreset(u.avatarPreset || "plate:ktm");
+        state.settingsDraftAvatarPreset = u.avatarPreset || "emblem:visor";
         state.settingsDraftAvatarUrl = u.avatarUrl || null;
-        state.settingsDraftBannerPreset = normalizeBannerPreset(u.bannerPreset || "photo:forest");
+        state.settingsDraftBannerPreset = u.bannerPreset || "gfx:monolith";
         state.settingsDraftBannerUrl = u.bannerUrl || null;
+        state.settingsDraftCrop = {
+          avatar: EnduroProfileCrop.normalize(u.avatarCrop),
+          banner: EnduroProfileCrop.normalize(u.bannerCrop)
+        };
         state.settingsDraftRiderNumber = u.riderNumber || "";
         state.settingsDraftAvatarRing = u.avatarRing || "#F2F4F7";
-        state.settingsStudioAvatarTab = getAvatarCategory(state.settingsDraftAvatarPreset) === "emblem" ? "emblem" : "photo";
-        state.settingsStudioBannerTab = getBannerCategory(state.settingsDraftBannerPreset);
       }
     }
     if (modalShell) modalShell.classList.toggle("is-settings-modal", type === "settings");
@@ -7033,6 +7286,9 @@
       focusAuthField();
     }
     setOverlayState();
+    if (type === "settings" && ["avatar", "banner"].includes(meta?.photoKind)) {
+      modalBody.querySelector("#accountSettingsForm")?.photoEditor.open(meta.photoKind);
+    }
   }
 
   function closeModal(skipHashReset) {
@@ -7064,7 +7320,7 @@
       if (!rental) return;
       const isFav = state.favorites.rentals.includes(rental.id);
       const links = getRentalLinks(rental);
-      const classLabels = Array.isArray(rental.classLabels) ? rental.classLabels : [];
+      const classLabels = rentalClassLabels(rental);
       const bikes = Array.isArray(rental.bikes) ? rental.bikes : [];
       const fleet = Array.isArray(rental.fleet) ? rental.fleet : [];
       const reviews = Array.isArray(rental.reviews) ? rental.reviews : [];
@@ -7081,10 +7337,11 @@
           ${renderRentalAvatarHtml(rental, true)}
           <div style="min-width:0; flex:1;">
             <h2 id="modalTitle" class="modal-title" style="margin:0 0 4px;">${esc(rental.name)}</h2>
-            <p style="margin:0; color:var(--text-secondary); font-size:13px;">${esc(rental.address || rental.district || "")} · <span class="price-num" style="color:var(--accent); font-weight:700;">${esc(rental.priceNote || formatRentalMinPrice(rental))}</span></p>
+            <p style="margin:0; color:var(--text-secondary); font-size:13px;">${esc(rental.address || rental.district || "")} · <span class="price-num" style="color:var(--accent); font-weight:700;">${esc(rental.liveTariffs ? formatRentalMinPrice(rental) : rental.priceNote || formatRentalMinPrice(rental))}</span></p>
           </div>
         </div>
 
+        ${renderRentalTariffs(rental)}
         <div class="rental-tags">
           ${classLabels.map((lbl) => `<span class="pill pill-neutral">${esc(lbl)}</span>`).join("")}
           ${rental.hasGear ? `<span class="pill pill-ok">Экип включён</span>` : ""}
@@ -7107,7 +7364,7 @@
           bikes.length > 0
             ? `
         <div class="modal-section">
-          <h3>Парк техники и тарифы</h3>
+          <h3>${rental.liveTariffs ? "Парк техники" : "Парк техники и тарифы"}</h3>
           <p class="form-hint">Нажмите на байк, чтобы посмотреть характеристики.</p>
           <ul class="fleet-list">
             ${bikes
@@ -7118,7 +7375,7 @@
                   <strong>${esc(b.name)}</strong>
                   ${b.isNew ? `<span class="pill pill-accent" style="margin-left:6px;">NEW</span>` : ""}
                 </span>
-                <span class="price-num" style="font-weight:700; color:var(--accent);">${esc(b.price || "")}</span>
+                <span class="price-num" style="font-weight:700; color:var(--accent);">${rental.liveTariffs ? "" : esc(b.price || "")}</span>
               </li>
             `
               )
@@ -7291,14 +7548,16 @@
               <label>Аватар (пресет или своя фотка)</label>
               <div class="preset-row" style="align-items:center;">
                 ${AVATAR_PRESETS.map(
-                  (ap) => `<button class="preset-swatch ${!state.authDraftAvatarUrl && state.authDraftAvatarPreset === ap.id ? "is-active" : ""}" type="button" data-reg-avatar-preset="${esc(ap.id)}">${esc(ap.label)}</button>`
+                  (ap) => `<button class="preset-swatch ${!state.authDraftAvatarUrl && state.authDraftAvatarPreset === ap.id ? "is-active" : ""}" type="button" aria-pressed="${!state.authDraftAvatarUrl && state.authDraftAvatarPreset === ap.id}" data-reg-avatar-preset="${esc(ap.id)}">${esc(ap.label)}</button>`
                 ).join("")}
                 <label class="btn btn-sm" style="cursor:pointer;">
                   <span>${state.authDraftAvatarUrl ? "Фото загружено ✓" : "Загрузить фото"}</span>
-                  <input id="regAvatarFile" type="file" accept="image/*" class="hidden">
+                  <input id="regAvatarFile" type="file" accept="image/*" class="profile-file" aria-label="Загрузить фото">
                 </label>
               </div>
             </div>
+            <div class="reg-photo-preview" data-frame-target="avatar" id="regPreviewAvatar">${state.authDraftAvatarUrl ? renderAvatarInner({nick:"Аватар", avatarUrl:state.authDraftAvatarUrl, avatarCrop:state.authDraftCrop.avatar}) : ""}</div>
+            <div data-photo-editor hidden></div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px;">
               <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
@@ -7351,12 +7610,10 @@
       if (!user) return;
       const priv = user.privacy || { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true };
       const activeSettingsTab = state.settingsTab || "profile";
-      const draftAvPreset = normalizeAvatarPreset(state.settingsDraftAvatarPreset || user.avatarPreset || "plate:ktm");
-      const draftBnPreset = normalizeBannerPreset(state.settingsDraftBannerPreset || user.bannerPreset || "photo:forest");
+      const draftAvPreset = normalizeAvatarPreset(state.settingsDraftAvatarPreset || user.avatarPreset || "emblem:visor");
+      const draftBnPreset = normalizeBannerPreset(state.settingsDraftBannerPreset || user.bannerPreset || "gfx:monolith");
       const draftNum = state.settingsDraftRiderNumber;
       const draftRing = state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7";
-      const studioBannerTab = state.settingsStudioBannerTab || getBannerCategory(draftBnPreset);
-      const studioAvatarTab = state.settingsStudioAvatarTab;
       const previewUser = {
         nick: user.nick,
         initials: getInitials(user.nick),
@@ -7364,6 +7621,8 @@
         avatarRing: draftRing,
         avatarPreset: draftAvPreset,
         avatarUrl: state.settingsDraftAvatarUrl || null,
+        avatarCrop: state.settingsDraftCrop.avatar,
+        bannerCrop: state.settingsDraftCrop.banner,
         bannerPreset: draftBnPreset,
         bannerUrl: state.settingsDraftBannerUrl || null
       };
@@ -7492,20 +7751,14 @@
 
                 <div class="settings-preview-card" id="settingsPreviewCard">
                   <div class="settings-preview-banner">
-                    <div class="settings-preview-banner-art" id="settingsPreviewBannerArt">${renderBannerArtwork(previewUser)}</div>
-                    <div class="settings-preview-banner-actions">
-                      <label class="settings-preview-action-btn" for="setBannerFile" title="Загрузить свой фон">
-                        ${iconSettingsUpload()}
-                        <span>Фон</span>
-                      </label>
-                      <label class="settings-preview-action-btn" for="setAvatarFile" title="Загрузить своё фото">
-                        ${iconSettingsUpload()}
-                        <span>Фото</span>
-                      </label>
-                    </div>
+                    <div class="settings-preview-banner-art" id="settingsPreviewBannerArt" data-frame-target="banner">${renderBannerArtwork(previewUser)}</div>
+                    ${renderProfilePhotoPencil("banner")}
                   </div>
                   <div class="settings-preview-identity">
-                    <div class="settings-preview-avatar" id="settingsPreviewAvatar" style="--avatar-ring:${esc(draftRing)};">${renderAvatarInner(previewUser)}</div>
+                    <div class="profile-photo-anchor">
+                      <div class="settings-preview-avatar" id="settingsPreviewAvatar" data-frame-target="avatar" style="--avatar-ring:${esc(draftRing)};">${renderAvatarInner(previewUser)}</div>
+                      ${renderProfilePhotoPencil("avatar")}
+                    </div>
                     <div class="settings-preview-meta">
                       <div class="settings-preview-nick-row">
                         <strong class="settings-preview-nick" id="settingsPreviewNick">${esc(user.nick)}</strong>
@@ -7517,33 +7770,22 @@
                   </div>
                 </div>
 
+                <input id="setBannerFile" type="file" accept="image/*" hidden>
+                <input id="setAvatarFile" type="file" accept="image/*" hidden>
+                <div data-photo-editor hidden></div>
                 <div class="settings-group">
                   <div class="settings-group-head">
-                    <div class="studio-controls-row">
-                      <span class="settings-group-label">Баннер</span>
-                      <div class="studio-seg" role="tablist" aria-label="Тип баннера">
-                        <button type="button" class="studio-seg-btn ${studioBannerTab === "photo" ? "is-active" : ""}" data-studio-banner-tab="photo" role="tab" aria-selected="${studioBannerTab === "photo" ? "true" : "false"}">Фото</button>
-                        <button type="button" class="studio-seg-btn ${studioBannerTab === "gfx" ? "is-active" : ""}" data-studio-banner-tab="gfx" role="tab" aria-selected="${studioBannerTab === "gfx" ? "true" : "false"}">Графика</button>
-                      </div>
-                    </div>
-                    <label class="settings-upload-btn ${state.settingsDraftBannerUrl ? "is-uploaded" : ""}" id="setBannerUploadLabel">
-                      <span class="settings-upload-icon" data-upload-icon="banner">${state.settingsDraftBannerUrl ? iconSettingsCheck() : iconSettingsUpload()}</span>
-                      <span data-upload-label="banner">${state.settingsDraftBannerUrl ? "Свой фон загружен" : "Загрузить фон"}</span>
-                      <input id="setBannerFile" type="file" accept="image/*" class="hidden">
-                    </label>
+                    <strong class="settings-group-label" id="studioBannerLabel">Графика для фона</strong>
                   </div>
-                  <div class="settings-banner-grid" id="settingsBannerGrid">
-                    ${renderStudioBannerTiles(studioBannerTab, draftBnPreset, Boolean(state.settingsDraftBannerUrl))}
+                  <div class="settings-banner-grid" role="group" aria-labelledby="studioBannerLabel">
+                    ${renderStudioBannerTiles(draftBnPreset, Boolean(state.settingsDraftBannerUrl))}
                   </div>
                 </div>
 
                 <div class="settings-group">
                   <div class="settings-group-head">
                     <div class="studio-controls-row">
-                      <div class="studio-seg" role="tablist" aria-label="Тип аватара">
-                        <button type="button" class="studio-seg-btn ${studioAvatarTab === "photo" ? "is-active" : ""}" data-studio-avatar-tab="photo" role="tab" aria-selected="${studioAvatarTab === "photo" ? "true" : "false"}">Фото</button>
-                        <button type="button" class="studio-seg-btn ${studioAvatarTab === "emblem" ? "is-active" : ""}" data-studio-avatar-tab="emblem" role="tab" aria-selected="${studioAvatarTab === "emblem" ? "true" : "false"}">Шеврон</button>
-                      </div>
+                      <strong class="settings-group-label" id="studioAvatarLabel">Шевроны для аватара</strong>
                       <div class="studio-ring-dots" role="group" aria-label="Цвет ободка аватара">
                         <span class="studio-ring-label">Ободок</span>
                         ${AVATAR_RINGS.map(
@@ -7552,14 +7794,9 @@
                         ).join("")}
                       </div>
                     </div>
-                    <label class="settings-upload-btn ${state.settingsDraftAvatarUrl ? "is-uploaded" : ""}" id="setAvatarUploadLabel">
-                      <span class="settings-upload-icon" data-upload-icon="avatar">${state.settingsDraftAvatarUrl ? iconSettingsCheck() : iconSettingsUpload()}</span>
-                      <span data-upload-label="avatar">${state.settingsDraftAvatarUrl ? "Своё фото загружено" : "Загрузить фото"}</span>
-                      <input id="setAvatarFile" type="file" accept="image/*" class="hidden">
-                    </label>
                   </div>
-                  <div class="settings-avatar-grid ${studioAvatarTab === "emblem" ? "is-grouped" : ""}" id="settingsAvatarGrid">
-                    ${renderStudioAvatarTiles(studioAvatarTab, draftAvPreset, Boolean(state.settingsDraftAvatarUrl), draftNum, previewUser.initials)}
+                  <div class="settings-avatar-grid is-grouped" role="group" aria-labelledby="studioAvatarLabel">
+                    ${renderStudioAvatarTiles(draftAvPreset, Boolean(state.settingsDraftAvatarUrl), draftNum, previewUser.initials)}
                   </div>
                 </div>
               </section>
@@ -7683,6 +7920,8 @@
         </form>
       `;
     }
+    const form = modalBody.querySelector("#accountSettingsForm, #authRegisterForm");
+    if (form) form.photoEditor = EnduroProfileCrop.install(form, form.id === "accountSettingsForm" ? state.settingsDraftCrop : state.authDraftCrop);
     enhanceCustomSelects(modalBody);
   }
 
@@ -7921,7 +8160,7 @@
     const withCoords = (filtered || []).filter(
       (r) => Number.isFinite(Number(r.lat)) && Number.isFinite(Number(r.lng))
     );
-    const filterKey = withCoords.map((r) => `${r.id}:${getRentalNum(r)}`).join(",");
+    const filterKey = withCoords.map((r) => `${r.id}:${getRentalNum(r)}:${rentalPrice(r)}`).join(",");
 
     yandexLeafletMap.invalidateSize(false);
 
@@ -8041,7 +8280,14 @@
     } else if (state.activeTab === "shops") {
       viewRoot.innerHTML = renderShopsView();
     } else if (state.activeTab === "events") {
+      const field = document.activeElement?.id === "directorySearch" ? document.activeElement : null;
+      const cursor = field?.selectionStart;
       viewRoot.innerHTML = renderEventsView();
+      if (field) {
+        const input = viewRoot.querySelector("#directorySearch");
+        input.focus({preventScroll:true});
+        input.setSelectionRange(cursor,cursor);
+      }
     } else if (state.activeTab === "forum") {
       viewRoot.innerHTML = renderForumView();
     } else if (state.activeTab === "profile") {
@@ -8050,26 +8296,149 @@
     }
     club.mount();
     enhanceCustomSelects(viewRoot);
+    if (typeof queueNewsMetrics === "function") queueNewsMetrics();
   }
 
   // Toggle Actions (guarded by Auth!)
-  function toggleNewsLike(newsId) {
-    if (!requireAuth("Войдите, чтобы ставить лайки новостям.")) return;
-    const item = DATA.news.find((n) => n.id === newsId);
-    if (!item) return;
-    const previous=state.likedNewsIds.slice(), likes=item.likes;
-    const idx = state.likedNewsIds.indexOf(newsId);
-    if (idx === -1) {
-      state.likedNewsIds.push(newsId);
-      item.likes += 1;
-    } else {
-      state.likedNewsIds.splice(idx, 1);
-      item.likes = Math.max(0, item.likes - 1);
+  // Public totals come only from the Worker; legacy local likes never seed it.
+  let newsMetricsFlight = null;
+  let lastNewsMetrics = "";
+  let lastNewsMetricsAt = 0;
+  let newsMetricsRevision = 0;
+  const newsLikePending = new Set();
+  function putNewsCounters(row, session) {
+    if (!row || typeof row.article !== "string" ||
+        !Number.isSafeInteger(row.likes) || row.likes < 0) return;
+    if (!state.newsCounters) state.newsCounters = new Map();
+    if (state.newsMetricsOwner !== session) {
+      state.newsMetricsOwner = session;
+      state.newsVerifiedLikes = new Set();
     }
-    if(!saveChange(()=>{state.likedNewsIds=previous;item.likes=likes;}))return;
-    if(idx===-1)showToast("Добавлено в понравившиеся");
-    renderActiveView();
-    renderLkPanel();
+    state.newsCounters.set(row.article, {likes:row.likes});
+    if (session && row.liked === true) state.newsVerifiedLikes.add(row.article);
+    else state.newsVerifiedLikes.delete(row.article);
+  }
+
+  function paintNewsCounters() {
+    const likedTab=viewRoot.querySelector('[data-news-chip="liked"]');
+    if(likedTab) likedTab.textContent="Понравившиеся ("+
+      (state.session && state.newsMetricsOwner === state.session ? state.newsVerifiedLikes?.size || 0 : 0)+")";
+    for (const card of viewRoot.querySelectorAll(".news-card-feed[data-news-id]")) {
+      const row = state.newsCounters?.get(card.dataset.newsId);
+      const like = card.querySelector("[data-like-news]");
+      const liked = Boolean(state.session && state.newsMetricsOwner === state.session &&
+        state.newsVerifiedLikes?.has(card.dataset.newsId));
+      if (like) {
+        like.classList.toggle("is-liked", liked);
+        like.setAttribute("aria-pressed", String(liked));
+        like.setAttribute("aria-label", liked ? "Снять лайк" : "Поставить лайк");
+        const label = like.querySelector("[data-news-like-count]");
+        if (label) {
+          label.textContent = String(row?.likes ?? 0);
+          if(row) label.removeAttribute("title");
+          else label.title = "Число лайков ещё не получено";
+        }
+      }
+    }
+  }
+
+  function newsMetricIds() {
+    return [...new Set(DATA.news.map(n => n.id).filter(id => /^[A-Za-z0-9_-]{1,120}$/.test(id)))];
+  }
+
+  function queueNewsMetrics(force = false) {
+    if (document.hidden || !["news","profile"].includes(state.activeTab) && !state.lkOpen) return;
+    const session = state.session;
+    const articles = newsMetricIds();
+    if (!articles.length) return;
+    const key = articles.join(",");
+    if (newsMetricsFlight) return;
+    if (!force && state.newsMetricsOwner === session && key === lastNewsMetrics &&
+        Date.now() - lastNewsMetricsAt < 45000) return;
+    const revision = newsMetricsRevision;
+    // Keep requests bounded even when a browser has an archive.
+    const groups = [];
+    for (let i=0;i<articles.length;i+=80) groups.push(articles.slice(i,i+80));
+    newsMetricsFlight = Promise.all(groups.map(articles => riderRequest("newsStats", {articles}, true)))
+      .then(results => {
+        if (state.session !== session || newsMetricsRevision !== revision ||
+            results.some(result=>!Array.isArray(result?.stats))) return;
+        const old = state.newsMetricsOwner === session ? [...(state.newsVerifiedLikes || [])].sort().join(",") : "";
+        for(const row of results.flatMap(result=>result.stats))putNewsCounters(row, session);
+        const changed = old !== [...(state.newsVerifiedLikes || [])].sort().join(",");
+        lastNewsMetrics = key;
+        lastNewsMetricsAt = Date.now();
+        paintNewsCounters();
+        const typing=[...viewRoot.querySelectorAll("textarea,input[type=text]")].some(el=>el.value||el.matches(":focus"));
+        if (changed && !typing && (state.activeTab === "news" && state.newsFilter === "liked" ||
+            state.activeTab === "profile" && state.profileTab === "liked")) renderActiveView();
+        if (state.lkOpen && changed) renderLkPanel();
+      }).finally(() => {
+        newsMetricsFlight = null;
+        // The live feed may replace the initial articles while their counters are loading.
+        if (state.session !== session || newsMetricsRevision !== revision ||
+            newsMetricIds().join(",") !== key) queueNewsMetrics();
+      });
+  }
+
+  async function toggleNewsLike(newsId) {
+    if (!requireAuth("Войдите, чтобы ставить лайки новостям.")) return;
+    if (!DATA.news.some(n => n.id === newsId) || newsLikePending.has(newsId)) return;
+    const session = state.session;
+    newsLikePending.add(newsId);
+    try {
+      if (state.newsMetricsOwner !== session || !state.newsCounters?.has(newsId)) {
+        const response = await riderRequest("newsStats", {articles:[newsId]});
+        if (!response?.stats?.[0] || state.session !== session) return;
+        putNewsCounters(response.stats[0], session);
+      }
+      const active = !state.newsVerifiedLikes?.has(newsId);
+      const result = await riderRequest("newsLike", {article:newsId, active});
+      if (!result?.stat || state.session !== session) return;
+      newsMetricsRevision++;
+      putNewsCounters(result.stat, session);
+      if (state.activeTab === "news" && state.newsFilter === "liked" || state.activeTab === "profile") renderActiveView();
+      else paintNewsCounters();
+      renderLkPanel();
+    } finally { newsLikePending.delete(newsId); }
+  }
+
+  async function shareNews(article) {
+    if (!DATA.news.some(n=>n.id===article)) return;
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = "#/news/"+encodeURIComponent(article);
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({url:url.href});
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url.href);
+      showToast("Ссылка скопирована");
+    } catch {
+      const dialog=document.createElement("dialog");
+      dialog.className="club-dialog";
+      const title=document.createElement("h2");
+      title.textContent="Скопируй ссылку";
+      const field=document.createElement("input");
+      field.value=url.href;
+      field.readOnly=true;
+      field.setAttribute("aria-label","Ссылка на новость");
+      const close=document.createElement("button");
+      close.className="btn btn-primary";
+      close.textContent="Закрыть";
+      close.onclick=()=>dialog.close();
+      dialog.onclose=()=>dialog.remove();
+      dialog.append(title,field,close);
+      document.body.append(dialog);
+      dialog.showModal();
+      field.focus();
+      field.select();
+    }
   }
 
   function toggleCommentLike(commentKey) {
@@ -8203,20 +8572,25 @@
     state.session = serverOwner ? { nick: userProfile.nick, serverOwner: true } : { nick: userProfile.nick };
     saveSession();
     if(typeof switchPrefs==="function") switchPrefs();
-    saveUserData();
+    const persisted = saveUserData();
     updateAuthTopbar();
     closeModal(true);
     renderActiveView();
+    if (persisted === false && userProfile.avatarUrl) return showToast("Вход выполнен, но фото не сохранилось. Освободи место в браузере и повтори загрузку в настройках.");
     if (toastMsg !== null) showToast(toastMsg || `Добро пожаловать, ${userProfile.nick}`);
   }
 
-  function readImageFile(file, callback) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") callback(reader.result);
-    };
-    reader.readAsDataURL(file);
+  function readImageFile(input, kind, callback) {
+    return EnduroProfileCrop.upload(input, kind, url => {
+      const form = input.form;
+      const isSettings = form.id === "accountSettingsForm";
+      const draft = isSettings ? state.settingsDraftCrop : state.authDraftCrop;
+      const urlKey = isSettings ? (kind === "banner" ? "settingsDraftBannerUrl" : "settingsDraftAvatarUrl") : "authDraftAvatarUrl";
+      const previous = draft[kind], previousUrl = state[urlKey];
+      draft[kind] = EnduroProfileCrop.normalize(null);
+      callback(url);
+      form.photoEditor.begin(kind, {previous, restore: () => callback(previousUrl)});
+    }, showToast);
   }
 
   // Mobile Menu & Topbar Listeners
@@ -8470,7 +8844,7 @@
       state.shopsFilter.variantIdx = typeof notif.variantIdx === "number" ? notif.variantIdx : 0;
       state.shopsFilter.galleryIdx = 0;
       state.pendingScrollSelector = "#shopDetailPanel";
-      navigateTo(`#/shops/item/${encodeURIComponent(notif.targetId)}`);
+      navigateTo(shopProductHash(notif.targetId, state.shopsFilter.variantIdx));
     } else if (notif.nav === "events" && notif.targetId) {
       state.eventsFilter = { level: "all", type: "all" };
       if (notif.openReviews && !state.openEventReviewsIds.includes(notif.targetId)) {
@@ -8670,7 +9044,7 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Tab" && state.modal.type && !document.querySelector("dialog[open]") && (!lightboxOverlay||lightboxOverlay.classList.contains("hidden"))) {
-      const controls = Array.from(modalOverlay.querySelectorAll("button, input, select, textarea, a[href], [tabindex]"))
+      const controls = Array.from(modalOverlay.querySelectorAll("button, input, select, textarea, summary, a[href], [tabindex]"))
         .filter((control) => control.tabIndex >= 0 && !control.matches(":disabled") && control.getClientRects().length);
       const first = controls[0];
       const last = controls[controls.length - 1];
@@ -8703,6 +9077,14 @@
 
   // Delegated interactions inside viewRoot
   viewRoot.addEventListener("input",e=>{
+    if (e.target.form?.id === "shopReviewForm") {
+      const id = e.target.form.dataset.productId;
+      const text = document.getElementById("shopReviewText").value;
+      const rating = Number(document.getElementById("shopReviewRating").value);
+      if (text || rating !== 5) state.shopReviewDrafts.set(id, {text, rating});
+      else state.shopReviewDrafts.delete(id);
+      return;
+    }
     if(!e.target.matches(".comment-text-input"))return;
     const id=e.target.form.dataset.newsId;
     if(e.target.value)state.commentDrafts.set(id,e.target.value);
@@ -8763,6 +9145,15 @@
       return;
     }
 
+    const photoPencil = e.target.closest("[data-open-photo-settings]");
+    if (photoPencil) {
+      const photoKind = photoPencil.dataset.openPhotoSettings;
+      if (state.session && (state.viewingProfileNick || state.session.nick) === state.session.nick && ["avatar", "banner"].includes(photoKind)) {
+        openModal("settings", null, {photoKind}, photoPencil);
+      }
+      return;
+    }
+
     if (e.target.closest("[data-open-settings]")) {
       openModal("settings");
       return;
@@ -8770,19 +9161,6 @@
 
     if (e.target.closest("[data-logout]")) {
       await logoutProfile();
-      return;
-    }
-
-    const bannerPresetBtn = e.target.closest("[data-set-banner-preset]");
-    if (bannerPresetBtn) {
-      const u = getCurrentUser();
-      if (u) {
-        u.bannerPreset = bannerPresetBtn.dataset.setBannerPreset;
-        u.bannerUrl = null;
-        saveUserData();
-        renderActiveView();
-        showToast("Фон профиля обновлён");
-      }
       return;
     }
 
@@ -8914,31 +9292,7 @@
     }
 
     const repostBtn = e.target.closest("[data-repost-news]");
-    if (repostBtn) {
-      const item = DATA.news.find((n) => n.id === repostBtn.dataset.repostNews);
-      if (item) {
-        const idx = state.repostedNewsIds.indexOf(item.id);
-        if (idx === -1) {
-          state.repostedNewsIds.push(item.id);
-          item.reposts += 1;
-          let copied=false;
-          try {
-            await navigator.clipboard.writeText(`${window.location.href.split("#")[0]}#/news/${item.id}`);
-            copied=true;
-          } catch {}
-          saveUserData();
-          renderActiveView();
-          showToast(copied?"Ссылка скопирована":"Не удалось скопировать ссылку");
-        } else {
-          state.repostedNewsIds.splice(idx, 1);
-          item.reposts = Math.max(0, item.reposts - 1);
-          saveUserData();
-          renderActiveView();
-          showToast("Репост отменён");
-        }
-      }
-      return;
-    }
+    if (repostBtn) return shareNews(repostBtn.dataset.repostNews);
 
     const likeCommentBtn = e.target.closest("[data-like-comment]");
     if (likeCommentBtn) return toggleCommentLike(likeCommentBtn.dataset.likeComment);
@@ -9125,7 +9479,8 @@
       const variantLabel = openAlertBtn.dataset.alertVariant || (prod && prod.variants[0] ? prod.variants[0].label : "");
       const bestRaw = openAlertBtn.dataset.alertBest;
       const bestPrice = bestRaw ? Number(bestRaw) : Infinity;
-      state.alertDraftMode = "discount";
+      const subscription = state.wishlist.find((entry) => entry.productId === prod?.id && entry.variantLabel === variantLabel);
+      state.alertDraftMode = subscription?.mode || openAlertBtn.dataset.alertMode || "discount";
       openWishlistPopover(openAlertBtn, prod, variantLabel, key, bestPrice);
       return;
     }
@@ -9138,7 +9493,7 @@
       state.shopsFilter.productId = targetId;
       state.shopsFilter.variantIdx=Number(openShopProductEl.dataset.variantIdx??defaultVariantIndex(targetId));
       state.shopsFilter.galleryIdx = 0;
-      navigateTo(`#/shops/item/${encodeURIComponent(targetId)}`);
+      navigateTo(shopProductHash(targetId, state.shopsFilter.variantIdx, openShopProductEl.dataset.variantLabel));
       return;
     }
 
@@ -9222,10 +9577,10 @@
       const targetId = selectProductBtn.dataset.selectProduct || selectProductBtn.dataset.shopCard;
       state.shopsSelectedId = targetId;
       state.shopsFilter.productId = targetId;
-      state.shopsFilter.variantIdx = Math.max(0, Number(selectProductBtn.dataset.variantIdx) || 0);
+      state.shopsFilter.variantIdx = Number(selectProductBtn.dataset.variantIdx ?? defaultVariantIndex(targetId));
       state.shopsFilter.galleryIdx = 0;
       state.openShopAlertKey = null;
-      navigateTo(`#/shops/item/${encodeURIComponent(targetId)}`);
+      navigateTo(shopProductHash(targetId, state.shopsFilter.variantIdx));
       return;
     }
 
@@ -9238,10 +9593,18 @@
 
     const selectVariantBtn = e.target.closest("[data-select-variant]");
     if (selectVariantBtn) {
-      state.shopsFilter.variantIdx = Number(selectVariantBtn.dataset.selectVariant);
+      const index = Number(selectVariantBtn.dataset.selectVariant);
+      if (index === state.shopsFilter.variantIdx && !state.shopsFilter.missingVariant) return;
+      const sizeGuideOpen = viewRoot.querySelector(".shop-size-guide")?.open;
+      state.shopsFilter.variantIdx = index;
       state.shopsFilter.galleryIdx = 0;
-      state.openShopAlertKey = null;
+      state.shopsFilter.missingVariant = false;
+      history.replaceState(null, "", shopProductHash(state.shopsSelectedId, index));
+      closeWishlistPopover();
       renderActiveView();
+      const sizeGuide = viewRoot.querySelector(".shop-size-guide");
+      if (sizeGuideOpen && sizeGuide) sizeGuide.open = true;
+      viewRoot.querySelector('[data-select-variant][aria-pressed="true"]')?.focus({ preventScroll: true });
       return;
     }
 
@@ -9477,33 +9840,6 @@
         renderActiveView();
         showToast("Условие оповещения обновлено");
       }
-    } else if (id === "profileBannerFile") {
-      const u = getCurrentUser();
-      const file = e.target.files && e.target.files[0];
-      if (u && file) {
-        readImageFile(file, (dataUrl) => {
-          if(u!==getCurrentUser())return;
-          const previous=u.bannerUrl;
-          u.bannerUrl = dataUrl;
-          if(!saveUserData()){u.bannerUrl=previous;return showToast('Не удалось сохранить изображение. Проверь место в браузере.');}
-          renderActiveView();
-          showToast("Фон сохранён в этом браузере");
-        });
-      }
-    } else if (id === "profileAvatarFile") {
-      const u = getCurrentUser();
-      const file = e.target.files && e.target.files[0];
-      if (u && file) {
-        readImageFile(file, (dataUrl) => {
-          if(u!==getCurrentUser())return;
-          const previous=u.avatarUrl;
-          u.avatarUrl = dataUrl;
-          if(!saveUserData()){u.avatarUrl=previous;return showToast('Не удалось сохранить изображение. Проверь место в браузере.');}
-          updateAuthTopbar();
-          renderActiveView();
-          showToast("Фото сохранено в этом браузере");
-        });
-      }
     }
   });
 
@@ -9556,8 +9892,10 @@
       const rating = Number(document.getElementById("shopReviewRating").value);
       const text = document.getElementById("shopReviewText").value.trim();
 
+      const draft = state.shopReviewDrafts.get(product.id);
       const savedReview=await publishEntry(e.target,"products",product.id,text,{rating});
       if(!savedReview)return;
+      if (state.shopReviewDrafts.get(product.id) === draft) state.shopReviewDrafts.delete(product.id);
       if(product.reviews?.some(v=>v.id===savedReview.id))return showToast("Отзыв уже сохранён");
       const prevCount = product.reviewsCount || 0;
       const nextCount = prevCount + 1;
@@ -9825,16 +10163,6 @@
       if (body) body.scrollTop = 0;
     }
 
-    function updateSettingsUploadBadge(kind, uploaded, labelText) {
-      const labelEl = document.getElementById(kind === "avatar" ? "setAvatarUploadLabel" : "setBannerUploadLabel");
-      if (!labelEl) return;
-      labelEl.classList.toggle("is-uploaded", Boolean(uploaded));
-      const iconSlot = labelEl.querySelector(`[data-upload-icon="${kind}"]`);
-      if (iconSlot) iconSlot.innerHTML = uploaded ? iconSettingsCheck() : iconSettingsUpload();
-      const textSlot = labelEl.querySelector(`[data-upload-label="${kind}"]`);
-      if (textSlot && labelText) textSlot.textContent = labelText;
-    }
-
     function updateSettingsLivePreview() {
       if (state.modal.type !== "settings") return;
       const user = getCurrentUser();
@@ -9853,9 +10181,11 @@
         initials: getInitials(nickVal),
         riderNumber: numVal,
         avatarRing: ringVal,
-        avatarPreset: normalizeAvatarPreset(state.settingsDraftAvatarPreset || "plate:ktm"),
+        avatarPreset: normalizeAvatarPreset(state.settingsDraftAvatarPreset || "emblem:visor"),
         avatarUrl: state.settingsDraftAvatarUrl || null,
-        bannerPreset: normalizeBannerPreset(state.settingsDraftBannerPreset || "photo:forest"),
+        avatarCrop: state.settingsDraftCrop.avatar,
+        bannerCrop: state.settingsDraftCrop.banner,
+        bannerPreset: normalizeBannerPreset(state.settingsDraftBannerPreset || "gfx:monolith"),
         bannerUrl: state.settingsDraftBannerUrl || null
       };
 
@@ -9872,50 +10202,6 @@
       if (numEl) numEl.textContent = numVal ? `#${numVal}` : "";
       const bikeEl = document.getElementById("settingsPreviewBike");
       if (bikeEl) bikeEl.textContent = [bikeVal, cityVal].filter(Boolean).join(" · ");
-    }
-
-    const studioBannerTabBtn = e.target.closest("[data-studio-banner-tab]");
-    if (studioBannerTabBtn) {
-      const nextTab = studioBannerTabBtn.dataset.studioBannerTab === "gfx" ? "gfx" : "photo";
-      state.settingsStudioBannerTab = nextTab;
-      modalBody.querySelectorAll("[data-studio-banner-tab]").forEach((btn) => {
-        const active = btn.dataset.studioBannerTab === nextTab;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-selected", active ? "true" : "false");
-      });
-      const grid = document.getElementById("settingsBannerGrid");
-      if (grid) {
-        grid.innerHTML = renderStudioBannerTiles(nextTab, state.settingsDraftBannerPreset, Boolean(state.settingsDraftBannerUrl));
-      }
-      return;
-    }
-
-    const studioAvatarTabBtn = e.target.closest("[data-studio-avatar-tab]");
-    if (studioAvatarTabBtn) {
-      const nextTab = studioAvatarTabBtn.dataset.studioAvatarTab;
-      if (nextTab === "photo" || nextTab === "emblem") {
-        state.settingsStudioAvatarTab = nextTab;
-        modalBody.querySelectorAll("[data-studio-avatar-tab]").forEach((btn) => {
-          const active = btn.dataset.studioAvatarTab === nextTab;
-          btn.classList.toggle("is-active", active);
-          btn.setAttribute("aria-selected", active ? "true" : "false");
-        });
-        const nickInput = document.getElementById("setNick");
-        const user = getCurrentUser();
-        const initials = getInitials((nickInput ? nickInput.value.trim() : "") || (user ? user.nick : ""));
-        const grid = document.getElementById("settingsAvatarGrid");
-        if (grid) {
-          grid.classList.toggle("is-grouped", nextTab === "emblem");
-          grid.innerHTML = renderStudioAvatarTiles(
-            nextTab,
-            state.settingsDraftAvatarPreset,
-            Boolean(state.settingsDraftAvatarUrl),
-            state.settingsDraftRiderNumber,
-            initials
-          );
-        }
-      }
-      return;
     }
 
     const ringBtn = e.target.closest("[data-set-avatar-ring]");
@@ -9953,29 +10239,43 @@
 
     const regPreset = e.target.closest("[data-reg-avatar-preset]");
     if (regPreset) {
+      if (!AVATAR_PRESETS.some(({id}) => id === regPreset.dataset.regAvatarPreset)) return;
+      regPreset.form.photoEditor.cancel("avatar");
       state.authDraftAvatarPreset = regPreset.dataset.regAvatarPreset;
+      EnduroProfileCrop.cancel(document.getElementById("regAvatarFile"));
       state.authDraftAvatarUrl = null;
+      state.authDraftCrop.avatar = null;
+      document.getElementById("regPreviewAvatar").replaceChildren();
+      regPreset.form.photoEditor.refresh();
       updatePresetSwatches("data-reg-avatar-preset", state.authDraftAvatarPreset, "regAvatarFile", "Загрузить фото");
       return;
     }
 
     const setAvPreset = e.target.closest("[data-set-avatar-preset]");
     if (setAvPreset) {
+      if (!AVATAR_EMBLEM_PRESETS.some(({id}) => id === setAvPreset.dataset.setAvatarPreset)) return;
+      setAvPreset.form.photoEditor.cancel("avatar");
       state.settingsDraftAvatarPreset = setAvPreset.dataset.setAvatarPreset;
+      EnduroProfileCrop.cancel(document.getElementById("setAvatarFile"));
+      state.settingsDraftCrop.avatar = null;
       state.settingsDraftAvatarUrl = null;
-      updatePresetSwatches("data-set-avatar-preset", state.settingsDraftAvatarPreset, "setAvatarFile", "Загрузить фото");
-      updateSettingsUploadBadge("avatar", false, "Загрузить фото");
+      updatePresetSwatches("data-set-avatar-preset", state.settingsDraftAvatarPreset);
       updateSettingsLivePreview();
+      setAvPreset.form.photoEditor.refresh();
       return;
     }
 
     const setBnPreset = e.target.closest("[data-set-banner-draft]");
     if (setBnPreset) {
+      if (!BANNER_GFX_PRESETS.some(({id}) => id === setBnPreset.dataset.setBannerDraft)) return;
+      setBnPreset.form.photoEditor.cancel("banner");
       state.settingsDraftBannerPreset = setBnPreset.dataset.setBannerDraft;
+      EnduroProfileCrop.cancel(document.getElementById("setBannerFile"));
+      state.settingsDraftCrop.banner = null;
       state.settingsDraftBannerUrl = null;
-      updatePresetSwatches("data-set-banner-draft", state.settingsDraftBannerPreset, "setBannerFile", "Загрузить фон");
-      updateSettingsUploadBadge("banner", false, "Загрузить фон");
+      updatePresetSwatches("data-set-banner-draft", state.settingsDraftBannerPreset);
       updateSettingsLivePreview();
+      setBnPreset.form.photoEditor.refresh();
       return;
     }
 
@@ -9998,10 +10298,11 @@
       return;
     }
 
-    function markFileUploaded(attrName, fileInputId, text) {
+    function markPhotoChoice(attrName, fileInputId, text, preset) {
       modalBody.querySelectorAll(`[${attrName}]`).forEach((btn) => {
-        btn.classList.remove("is-active");
-        if (btn.hasAttribute("aria-pressed")) btn.setAttribute("aria-pressed", "false");
+        const active = btn.getAttribute(attrName) === preset;
+        btn.classList.toggle("is-active", active);
+        if (btn.hasAttribute("aria-pressed")) btn.setAttribute("aria-pressed", String(active));
       });
       const fileInput = document.getElementById(fileInputId);
       const labelSpan = fileInput && fileInput.parentElement ? fileInput.parentElement.querySelector("span:not(.settings-upload-icon)") : null;
@@ -10024,9 +10325,11 @@
         initials: getInitials(nickVal),
         riderNumber: state.settingsDraftRiderNumber,
         avatarRing: ringVal,
-        avatarPreset: normalizeAvatarPreset(state.settingsDraftAvatarPreset || "plate:ktm"),
+        avatarPreset: normalizeAvatarPreset(state.settingsDraftAvatarPreset || "emblem:visor"),
         avatarUrl: state.settingsDraftAvatarUrl || null,
-        bannerPreset: normalizeBannerPreset(state.settingsDraftBannerPreset || "photo:forest"),
+        avatarCrop: state.settingsDraftCrop.avatar,
+        bannerCrop: state.settingsDraftCrop.banner,
+        bannerPreset: normalizeBannerPreset(state.settingsDraftBannerPreset || "gfx:monolith"),
         bannerUrl: state.settingsDraftBannerUrl || null
       };
       const bannerArt = document.getElementById("settingsPreviewBannerArt");
@@ -10042,36 +10345,20 @@
       if (bikeEl) bikeEl.textContent = [bikeVal, cityVal].filter(Boolean).join(" · ");
     }
 
-    function markSettingsUploadState(kind, labelText) {
-      const labelEl = document.getElementById(kind === "avatar" ? "setAvatarUploadLabel" : "setBannerUploadLabel");
-      if (!labelEl) return;
-      labelEl.classList.add("is-uploaded");
-      const iconSlot = labelEl.querySelector(`[data-upload-icon="${kind}"]`);
-      if (iconSlot) iconSlot.innerHTML = iconSettingsCheck();
-      const textSlot = labelEl.querySelector(`[data-upload-label="${kind}"]`);
-      if (textSlot) textSlot.textContent = labelText;
-    }
-
     if (e.target.id === "regAvatarFile") {
-      const file = e.target.files && e.target.files[0];
-      if (file) {
-        readImageFile(file, (url) => {
-          if(!e.target.isConnected)return;
-          state.authDraftAvatarUrl = url;
-          markFileUploaded("data-reg-avatar-preset", "regAvatarFile", "Фото загружено");
-        });
-      }
+      readImageFile(e.target, "avatar", url => {
+        state.authDraftAvatarUrl = url;
+        markPhotoChoice("data-reg-avatar-preset", "regAvatarFile", url ? "Фото загружено" : "Загрузить фото",
+          url ? null : state.authDraftAvatarPreset);
+        document.getElementById("regPreviewAvatar").innerHTML = url ?
+          renderAvatarInner({nick:"Аватар", avatarUrl:url, avatarCrop:state.authDraftCrop.avatar}) : "";
+      });
     } else if (e.target.id === "setAvatarFile") {
-      const file = e.target.files && e.target.files[0];
-      if (file) {
-        readImageFile(file, (url) => {
-          if(!e.target.isConnected)return;
-          state.settingsDraftAvatarUrl = url;
-          markFileUploaded("data-set-avatar-preset", "setAvatarFile", "Своё фото загружено");
-          markSettingsUploadState("avatar", "Своё фото загружено");
-          syncSettingsPreviewAfterUpload();
-        });
-      }
+      readImageFile(e.target, "avatar", url => {
+        state.settingsDraftAvatarUrl = url;
+        markPhotoChoice("data-set-avatar-preset", null, null, url ? null : state.settingsDraftAvatarPreset);
+        syncSettingsPreviewAfterUpload();
+      });
     } else if (e.target.name === "reportReason") {
       const form = e.target.closest("#reportForm");
       if (form) {
@@ -10081,16 +10368,11 @@
         });
       }
     } else if (e.target.id === "setBannerFile") {
-      const file = e.target.files && e.target.files[0];
-      if (file) {
-        readImageFile(file, (url) => {
-          if(!e.target.isConnected)return;
-          state.settingsDraftBannerUrl = url;
-          markFileUploaded("data-set-banner-draft", "setBannerFile", "Свой фон загружен");
-          markSettingsUploadState("banner", "Свой фон загружен");
-          syncSettingsPreviewAfterUpload();
-        });
-      }
+      readImageFile(e.target, "banner", url => {
+        state.settingsDraftBannerUrl = url;
+        markPhotoChoice("data-set-banner-draft", null, null, url ? null : state.settingsDraftBannerPreset);
+        syncSettingsPreviewAfterUpload();
+      });
     }
   });
 
@@ -10182,7 +10464,7 @@
       if (bikeEl) bikeEl.textContent = [bikeVal, cityVal].filter(Boolean).join(" · ");
       const avatarEl = document.getElementById("settingsPreviewAvatar");
       if (avatarEl && !state.settingsDraftAvatarUrl) {
-        avatarEl.innerHTML = renderAvatarPresetVisual(state.settingsDraftAvatarPreset || "plate:ktm", numVal, initials);
+        avatarEl.innerHTML = renderAvatarPresetVisual(state.settingsDraftAvatarPreset || "emblem:visor", numVal, initials);
       }
       return;
     }
@@ -10194,10 +10476,10 @@
   });
 
   modalBody.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && e.target.closest("#accountSettingsForm") && e.target.tagName === "INPUT") {
+    if (e.key === "Enter" && e.target.closest("#accountSettingsForm") && e.target.tagName === "INPUT" && !["file", "range"].includes(e.target.type)) {
       e.preventDefault();
       const form = e.target.closest("#accountSettingsForm");
-      const inputs = Array.from(form.querySelectorAll("input:not([type='file']):not([type='checkbox']):not(.hidden)"));
+      const inputs = Array.from(form.querySelectorAll("input:not([type='file']):not([type='checkbox']):not([type='range']):not(.hidden)"));
       const curIdx = inputs.indexOf(e.target);
       if (curIdx !== -1 && curIdx + 1 < inputs.length) {
         inputs[curIdx + 1].focus();
@@ -10206,6 +10488,18 @@
   });
 
   modalBody.addEventListener("submit", async (e) => {
+    if (e.target.querySelector("[data-photo-pending]")) {
+      e.preventDefault();
+      return showToast("Дождитесь загрузки фото.");
+    }
+    if (e.target.hasAttribute("data-photo-editing")) {
+      e.preventDefault();
+      if (e.target.id === "accountSettingsForm" && state.settingsTab !== "appearance") {
+        e.target.querySelector('[data-settings-tab="appearance"]')?.click();
+      }
+      e.target.querySelector("[data-frame-done]")?.focus();
+      return showToast("Нажмите «Готово» или отмените кадрирование.");
+    }
     if (e.target.id === "rentalReviewForm") {
       e.preventDefault();
       if (!requireAuth("Войдите, чтобы оставить отзыв о прокате.")) return;
@@ -10274,7 +10568,8 @@
         if(!verify?.me || verify.me.nick!==result.nick)return showToast("Разреши cookie сайта и войди снова");
         state.authError="";
         const profile={...getUserProfile(result.nick),registeredAt:result.created};
-        if(method==="register") Object.assign(profile,{avatarPreset:state.authDraftAvatarPreset||"helmet",avatarUrl:state.authDraftAvatarUrl||null});
+        if(method==="register") Object.assign(profile,{avatarPreset:state.authDraftAvatarPreset||"emblem:visor",avatarUrl:state.authDraftAvatarUrl||null,
+          avatarCrop:state.authDraftAvatarUrl ? EnduroProfileCrop.normalize(state.authDraftCrop.avatar) : null});
         completeLogin(profile);
         if(migrate)showToast(importDemo()?"Данные демоверсии перенесены":"Не удалось сохранить перенос. Проверь место в браузере.");
         applyCommunity(verify);
@@ -10325,10 +10620,13 @@
       user.birthday = document.getElementById("setBirthday").value;
       user.bike = document.getElementById("setBike").value.trim();
       user.city = document.getElementById("setCity").value.trim();
-      user.avatarPreset = normalizeAvatarPreset(state.settingsDraftAvatarPreset || user.avatarPreset);
+      // Pickers assign current IDs explicitly; unrelated saves keep old stored IDs unchanged.
+      user.avatarPreset = state.settingsDraftAvatarPreset || user.avatarPreset || "emblem:visor";
       user.avatarUrl = state.settingsDraftAvatarUrl;
-      user.bannerPreset = normalizeBannerPreset(state.settingsDraftBannerPreset || user.bannerPreset);
+      user.bannerPreset = state.settingsDraftBannerPreset || user.bannerPreset || "gfx:monolith";
       user.bannerUrl = state.settingsDraftBannerUrl;
+      user.avatarCrop = user.avatarUrl ? EnduroProfileCrop.normalize(state.settingsDraftCrop.avatar) : null;
+      user.bannerCrop = user.bannerUrl ? EnduroProfileCrop.normalize(state.settingsDraftCrop.banner) : null;
       const numInput = document.getElementById("setRiderNumber");
       user.riderNumber = numInput ? numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3) : state.settingsDraftRiderNumber;
       user.avatarRing = state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7";
@@ -10484,12 +10782,8 @@
       } else if (img.dataset.fallbackNews) {
         hideInvalidNewsCover(img);
       } else if (img.dataset.fallbackEvent) {
-        const ev = DATA.events.find((x) => x.id === img.dataset.fallbackEvent);
-        const parent = img.parentElement;
-        if (ev && parent) {
-          parent.classList.remove("has-photo");
-          img.outerHTML = renderEventCoverSvg(ev);
-        }
+        // The text card stays usable even if an organizer's poster stops loading.
+        img.closest(".event-cover")?.remove();
       } else if (img.dataset.fallbackBikeRental) {
         const r = DATA.rentals.find((x) => x.id === img.dataset.fallbackBikeRental);
         const bike = r && r.bikes ? r.bikes[Number(img.dataset.fallbackBikeIdx)] : null;
@@ -10557,6 +10851,9 @@
   const LIVE_RACES_CACHE_KEY = "enduro-pulse-live-races-v2";
   const LIVE_LOCALS_CACHE_KEY = "enduro-pulse-live-locals-v2";
   const BASE_EVENTS_SNAPSHOT = (DATA.events || []).map((ev) => ({ ...ev }));
+  for (const ch of DATA.channels || []) {
+    ch.kind ||= ch.platform === "Web" ? "site" : ch.platform === "VK" ? "group" : "channel";
+  }
   const BASE_CHANNELS_SNAPSHOT = (DATA.channels || []).map((ch) => ({ ...ch }));
   const RU_MONTHS_SHORT = ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЯ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"];
   let lastLiveRacesSignature = "";
@@ -10574,7 +10871,8 @@
     if (/профи|золото|gold|\bpro\b/.test(hay)) return { level: "pro", label: "Профи" };
     if (/хард|hard|экстрим|суперэндуро|super\s*enduro/.test(hay)) return { level: "hard", label: "Хард" };
     if (/новичок|начинающ|питбайк|дети|юниор|бронза/.test(hay)) return { level: "beginner", label: "Новичок" };
-    return { level: "light", label: "Лайт" };
+    if (/лайт|light|серебро|хобби/i.test(hay)) return { level: "light", label: "Лайт" };
+    return { level: "unknown", label: "Уровень уточняется" };
   }
 
   function mapLiveRaceToEvent(race, existingById) {
@@ -10588,8 +10886,8 @@
       : "";
     const statusLine = [
       race.startDate && race.endDate && race.endDate !== race.startDate ? `${race.startDate} — ${race.endDate}` : race.startDate,
-      race.registrationLabel,
-      race.competitorsCount != null
+      race.stale ? "Статус регистрации уточните у организатора" : race.registrationLabel,
+      !race.stale && race.competitorsCount != null
         ? `Участников: ${race.competitorsCount}${race.maxCompetitors ? ` / ${race.maxCompetitors}` : ""}`
         : ""
     ].filter(Boolean).join(" · ");
@@ -10598,13 +10896,13 @@
       ? ` Также в: ${race.extraUrls.map((u) => u.label).filter(Boolean).join(", ")}.`
       : "";
     const isTraining = /тренир|сборы|мастер-класс/i.test(`${race.title || ""} ${race.discipline || ""}`);
-    const isRide=/прохват|покатушк|выезд/i.test(race.title||"");
-    const area=race.isMskMo?"МО":"РФ";
+    const isRide=/прохват|покатушк|выезд/i.test(`${race.title || ""} ${race.discipline || ""}`);
+    const area=race.isMskMo || /^(Москва|Московская область|МО)$/i.test(race.region?.trim() || "") ? "МО" : "РФ";
     const type=isTraining?"Тренировка "+area:isRide?"Прохват "+area:"Турнир РФ";
     const levels=new Map([lvl,...classes.filter(c=>/бронза|нович|питбайк|дети|юниор|начинающ|профи|золото|gold|pro|хард|hard|лайт|light|серебро|хобби/i.test(c)).map(c=>detectLiveEventLevel([c],"",""))].map(x=>[x.level,x.label]));
 
     return {
-      id: race.id, coords: race.coords, isMskMo: race.isMskMo === true,
+      id: race.id, coords: race.coords, isMskMo: race.isMskMo === true, stale: race.stale === true,
       image: poster,
       images: poster ? [poster] : [],
       startDate: dt.iso,
@@ -10620,7 +10918,7 @@
       levelLabel: [...levels.values()].join(" · "),
       location,
       sourceName: race.sourceLabel || "Enduro Club",
-      url: race.url || "https://enduro-club.ru/",
+      url: feedUrl(race.url) || "https://enduro-club.ru/",
       motif: /суперэндуро|стадион/i.test(race.discipline || "") ? "stadium" : "race",
       accent: race.registrationStatus === "open" ? "#FF5A1F" : "#3B82F6",
       rating: prev ? prev.rating : 0,
@@ -10638,25 +10936,40 @@
   }
 
   function mapLocalDirectoryToChannel(entry) {
-    const platformMap = { telegram: "Telegram", vk: "VK", site: "Web" };
-    const platform = platformMap[String(entry.platform || "").toLowerCase()] || "Web";
-    const tags = Array.isArray(entry.tags) && entry.tags.length > 0 ? entry.tags : ["Эндуро", "МСК/МО"];
+    const platform = {telegram:"Telegram", vk:"VK", site:"Web"}[String(entry.platform || "").toLowerCase()];
+    let url;
+    try { url = new URL(entry.url); } catch { return null; }
+    if (!platform || url.protocol !== "https:" || url.username || url.password || url.port) return null;
+    if (platform === "Telegram" && url.hostname !== "t.me") return null;
+    if (platform === "VK" && !["vk.com","vk.ru"].includes(url.hostname)) return null;
+    if (platform !== "Web" && (!/^\/[a-z0-9._+-]+\/?$/i.test(url.pathname) || url.search || url.hash)) return null;
+    const tags = Array.isArray(entry.tags) ? entry.tags.filter(t => typeof t === "string") : [];
+    const kind = ["chat","channel","group"].includes(entry.kind) ? entry.kind
+      : platform === "Web" ? "site" : platform === "VK" ? "group"
+      : tags.includes("Чат") ? "chat" : tags.includes("Канал") ? "channel" : "other";
     return {
-      id: entry.id,
-      platform,
-      title: entry.name || entry.title || "Канал",
-      region: entry.area || "МСК и МО",
-      tags,
-      autoParse: true,
-      url: entry.url
+      id: entry.id, platform, kind,
+      title: entry.name || entry.title || "Сообщество",
+      region: entry.area || "",
+      description: entry.verifiedAt ? entry.description : "",
+      verifiedAt: /^\d{4}-\d{2}-\d{2}$/.test(entry.verifiedAt) ? entry.verifiedAt.split("-").reverse().join(".") : "",
+      tags, url: url.href
     };
   }
 
   function normalizeChannelUrl(url) {
-    return String(url || "").trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
+    return String(url || "").trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/^vk\.ru\//,"vk.com/").replace(/\/+$/, "");
   }
 
   function applyLiveRacesAndLocals(racesPayload, localsPayload) {
+    if (racesPayload) {
+      const stamp = Date.parse(racesPayload.lastSuccessAt || racesPayload.checkedAt);
+      const when = Number.isFinite(stamp) ? new Date(stamp).toLocaleString("ru-RU", {timeZone:"Europe/Moscow",dateStyle:"short",timeStyle:"short"}) + " МСК" : "";
+      const warning = racesPayload.collectionStatus === "partial" ? "Обновились не все источники. "
+        : racesPayload.collectionFailed || racesPayload.collectionStatus === "failed" ? "Не удалось обновить календарь. " : "";
+      state.raceStatus = warning + (when ? "Последняя полная проверка: " + when : "");
+      if (warning && !racesPayload.items?.length) racesPayload = null;
+    }
     const existingById = new Map((DATA.events || []).map((ev) => [ev.id, ev]));
     const nextEvents = [];
     const seenEventIds = new Set();
@@ -10666,7 +10979,8 @@
       upcoming.forEach((race) => {
         if (!race || !race.id || seenEventIds.has(race.id)) return;
         seenEventIds.add(race.id);
-        nextEvents.push(mapLiveRaceToEvent(race, existingById));
+        const stale = racesPayload.collectionStatus === "failed" || (racesPayload.collectionFailed && !racesPayload.collectionStatus);
+        nextEvents.push(mapLiveRaceToEvent(stale ? {...race,stale:true} : race, existingById));
       });
     }
 
@@ -10689,10 +11003,12 @@
       const seenUrls = new Set();
       localsPayload.directory.forEach((entry) => {
         if (!entry || !entry.url) return;
-        const key = normalizeChannelUrl(entry.url);
+        const channel = mapLocalDirectoryToChannel(entry);
+        if (!channel) return;
+        const key = normalizeChannelUrl(channel.url);
         if (seenUrls.has(key)) return;
         seenUrls.add(key);
-        nextChannels.push(mapLocalDirectoryToChannel(entry));
+        nextChannels.push(channel);
       });
       BASE_CHANNELS_SNAPSHOT.forEach((ch) => {
         const key = normalizeChannelUrl(ch.url);
@@ -10731,22 +11047,24 @@
         ]);
         const racesData = racesRes.status === "fulfilled" && racesRes.value && Array.isArray(racesRes.value.items) ? racesRes.value : null;
         const localsData = localsRes.status === "fulfilled" && localsRes.value && Array.isArray(localsRes.value.directory) ? localsRes.value : null;
-        if (!racesData && !localsData) return;
+        const failedEmpty = racesData && !racesData.items.length && (racesData.collectionFailed || ["partial","failed"].includes(racesData.collectionStatus));
+        if (!racesData && !localsData && !publishedRacesFeed) return;
 
         try {
-          if (racesData) window.localStorage.setItem(LIVE_RACES_CACHE_KEY, JSON.stringify(racesData));
-          if (localsData) window.localStorage.setItem(LIVE_LOCALS_CACHE_KEY, JSON.stringify(localsData));
+          if (racesData && !failedEmpty) window.localStorage.setItem(LIVE_RACES_CACHE_KEY, JSON.stringify(racesData));
+          if (localsData?.directory.length) window.localStorage.setItem(LIVE_LOCALS_CACHE_KEY, JSON.stringify(localsData));
         } catch (_) {
           // ignore quota errors
         }
 
-        const sig = `${racesData?.checkedAt || ""}|${localsData?.checkedAt || ""}|${racesData?.items?.length || 0}|${localsData?.directory?.length || 0}`;
+        const sig = `${racesData?.attemptedAt || racesData?.checkedAt || ""}|${racesData?.collectionStatus || ""}|${localsData?.checkedAt || ""}|${racesData?.items?.length || 0}|${localsData?.directory?.length || 0}`;
         applyLiveRacesAndLocals(racesData, localsData);
+        if (!racesData && publishedRacesFeed) state.raceStatus = "Календарь не обновился. Проверьте дату у организатора.";
         if (sig !== lastLiveRacesSignature) {
           lastLiveRacesSignature = sig;
           if(globalSearchInput.value&&!globalSearchDropdown.classList.contains("hidden"))renderGlobalSearchDropdown(globalSearchInput.value);
           if(state.lkOpen)renderLkPanel();
-          if (state.activeTab === "ride" && !viewRoot.contains(document.activeElement)) renderActiveView();
+          if (state.activeTab === "ride" && !viewRoot.contains(document.activeElement) && !viewRoot.querySelector(".ep-r-estimate details[open]")) renderActiveView();
           if (["events","home","profile","search"].includes(state.activeTab)) {
             const drafts=[...viewRoot.querySelectorAll("textarea,input[type=text]")].map(el=>[el.id||el.closest("[data-event-id]")?.dataset.eventId,el.value,el===document.activeElement]);
             renderActiveView();
@@ -10949,6 +11267,7 @@
       expireRider();
       return;
     }
+    queueNewsMetrics();
     const removed=applyCommunity(result);
     if(![...viewRoot.querySelectorAll("textarea,input[type=text]")].some(el=>el.value||el.matches(":focus")) &&
        (initial || removed || state.activeTab==="forum" && !viewRoot.querySelector("details[open]")))renderActiveView();
@@ -10956,6 +11275,7 @@
   window.addEventListener("online",()=>{if(logoutPending())void finishLogout();});
   // Boot
   if(state.profileCleanupFailed)showToast("Не удалось очистить старые данные профиля в браузере.");
+  hydrateRentalFeed();
   hydrateCachedRacesAndLocals();
   sanitizeUserData();
   applyTheme(state.theme);
@@ -10972,16 +11292,18 @@
     void refreshCommunity(true);
     return refreshNewsFeed(false);
   });
+  refreshRentalFeed();
   refreshRacesAndLocals();
-  setInterval(()=>{if(!document.hidden && (state.session||state.activeTab==="forum")) void refreshCommunity();},60000);
+  setInterval(()=>{if(!document.hidden && (state.session||state.activeTab==="forum"||logoutPending())) void refreshCommunity();},60000);
   setInterval(() => {
     if(document.hidden)return;
     syncExpiredNewsBadges();
     refreshNewsFeed(false);
   }, 45000);
+  setInterval(() => queueNewsMetrics(true), 45000);
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden&&initialPublishedNewsPending)void refreshNewsFeed(false);
-    if(!document.hidden&&(state.session||state.activeTab==="forum"))void refreshCommunity();
+    if(!document.hidden&&(state.session||state.activeTab==="forum"||logoutPending()))void refreshCommunity();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
@@ -11010,6 +11332,7 @@
   });
   setInterval(() => {
     if (document.visibilityState === "visible") {
+      refreshRentalFeed();
       refreshRacesAndLocals();
     }
   }, 10 * 60 * 1000);

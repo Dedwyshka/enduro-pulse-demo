@@ -53,9 +53,25 @@
   }
   function fitsDistrict(district, region) {
     if (!region) return true;
-    const label = String(district || '').split('/')[0].trim();
-    return ({ north: /Север/i, south: /Юг/i, east: /Восток/i, west: /Запад/i })[region].test(label);
+    const labels = String(district || '').split('/').map(value => value.trim());
+    const label = /^Москва$/i.test(labels[0]) ? labels[1] || labels[0] : labels[0];
+    return ({ north: /Север/i, south: /Юг|Юго-/i, east: /Восток/i, west: /Запад/i })[region].test(label);
   }
+
+  function publishedRentalPackage(row, day, now) {
+    const age = now - Date.parse(row?.checkedAt || "");
+    if (row?.status !== "ok" || !(age >= 0 && age <= 24 * 3600000) || !Array.isArray(row.tariffs)) return null;
+    const weekday = day ? new Date(day + "T12:00:00Z").getUTCDay() : null;
+    const packages = row.tariffs.map(tariff => {
+      const positive = n => Number.isSafeInteger(n) && n > 0;
+      const stated = [tariff.weekdayPrice, tariff.weekendPrice, tariff.price].filter(positive);
+      const price = weekday === null ? (stated.length ? Math.min(...stated) : null)
+        : ((weekday === 0 || weekday === 6) ? tariff.weekendPrice : tariff.weekdayPrice) ?? tariff.price ?? null;
+      return {tariff, price};
+    }).filter(row => Number.isSafeInteger(row.price) && row.price > 0);
+    return packages.sort((a,b) => a.price - b.price)[0] || null;
+  }
+
   function eventMatches(e, f, today) {
     const start = e.startDate, end = validDay(e.endDate) ? e.endDate : start;
     if (!validDay(start) || end < today || end < start || (f.day && (start > f.day || end < f.day))) return false;
@@ -68,7 +84,7 @@
     const y = lat - 55.7558, x = (lng - 37.6173) * Math.cos(55.7558 * Math.PI / 180);
     return f.region === (Math.abs(y) > Math.abs(x) ? (y > 0 ? 'north' : 'south') : (x > 0 ? 'east' : 'west'));
   }
-  function buildPlan({ search, rentals = [], events = [] }, today = moscowDay()) {
+  function buildPlan({ search, rentals = [], events = [], now = Date.now() }, today = moscowDay()) {
     const filters = criteria(search), f = filters;
     const listings = [];
     if (!f.day || f.day >= today) {
@@ -84,17 +100,29 @@
       } else {
         for (const r of rentals) {
           if (!identifier(r.id) || !fitsDistrict(r.district, f.region) || (f.level && !r.hasGuide)) continue;
-          // The base minimum can only rule out a club, never confirm the cost of the selected ride.
+          const observed = r.liveTariffs;
+          const published = publishedRentalPackage(observed, f.day, now);
           const minimum = Number.isFinite(r.minPrice) && r.minPrice > 0 ? r.minPrice : null;
-          if (f.budget && minimum && minimum > f.budget) continue;
+          const priceText = published
+            ? [published.tariff.label || 'Тариф клуба',
+               published.tariff.durationMinutes ? published.tariff.durationMinutes + ' мин' : '',
+               'от ' + money(published.price),
+               published.tariff.instructorHourlyPrice ? 'инструктор отдельно ' + money(published.tariff.instructorHourlyPrice) + '/ч' : '',
+               published.tariff.instructorHourlyPrice ? '' : observed.note,
+               'цена из прайса; места уточнить'].filter(Boolean).join(' · ')
+            : 'Уточнить цену' + (r.priceNote || minimum ? ' · ориентир каталога: ' + (r.priceNote || 'от ' + money(minimum)) : '');
+          // A legacy minimum cannot rule out a club. Keep uncertain and above-budget prices visibly separate.
+          const rank = f.budget ? (published ? (published.price <= f.budget ? 0 : 2) : 1) : 0;
           listings.push({ id: r.id, title: r.name, where: r.district,
             when: f.day ? 'Желаемая дата: ' + dayLabel(f.day) : 'Дату согласуйте с клубом',
             format: [r.hasGear && 'Экип', r.hasGuide && 'Гид'].filter(Boolean).join(' · ') || 'Уточнить у клуба',
-            note: r.priceNote || (minimum ? 'от ' + money(minimum) : 'По запросу'),
-            photo: r.photo, url: r.website || r.sources?.[0]?.url });
+            note: priceText, budgetStatus: f.budget ? (rank === 0 ? 'Базовый тариф в бюджете' :
+              rank === 2 ? 'В проверенном прайсе выше бюджета' : 'Бюджет нужно уточнить') : '',
+            rank, photo: r.photo, url: observed?.sourceUrl || r.website || r.sources?.[0]?.url });
         }
       }
     }
+    if (f.bike !== "own" && f.budget) listings.sort((first,second)=>first.rank-second.rank);
     // Never silently switch a shared plan to another club when the original has gone missing.
     const find = key => listings.find(entry => entry.id === search.get(key));
     const main = search.has('main') ? find('main') : listings.find(o => o.id !== search.get('backup'));
@@ -132,7 +160,7 @@
     const first = slot === 'main', item = plan[slot], other = first ? backup : main;
     const available = listings.filter(o => o !== other);
     const select = field(slot, first ? 'Основной вариант' : 'План Б',
-      Object.fromEntries([...(!item ? [['','Выберите вариант']] : []), ...available.map(o => [o.id,o.title])]), item?.id || '');
+      Object.fromEntries([...(!item ? [['','Выберите вариант']] : []), ...available.map(o => [o.id,o.title + (o.budgetStatus ? " · " + o.budgetStatus : "")])]), item?.id || '');
     if (!item) return `<article class="ep-r-option">${select}<p>Вариант недоступен. Выберите другой.</p></article>`;
     const { local } = contact(item);
     const photo = /^\.\/assets\/rentals\/[\w-]+\.(jpg|png|webp)$/i.test(item.photo || '') ?
@@ -146,7 +174,8 @@
       <dl>
         <div><dt>Дата</dt><dd>${html(item.when)}</dd></div>
         <div><dt>${item.event ? 'Формат' : 'На базе'}</dt><dd>${html(item.format)}</dd></div>
-        <div><dt>${item.event ? 'Взнос' : 'В каталоге'}</dt><dd>${html(item.note)}</dd></div>
+        <div><dt>${item.event ? 'Взнос' : 'Тариф'}</dt><dd>${html(item.note)}</dd></div>
+        ${item.budgetStatus ? '<div><dt>Бюджет</dt><dd>' + html(item.budgetStatus) + '</dd></div>' : ''}
         ${f.bike === 'mixed' ? '<div><dt>Свой байк</dt><dd>Уточнить допуск и стоимость</dd></div>' : ''}
         <div><dt>${item.event ? 'Допуск' : 'Залог'}</dt><dd>Уточнить у ${item.event ? 'организатора' : 'клуба'}</dd></div>
       </dl>
@@ -172,7 +201,7 @@
       'Прокаты из каталога, не подтверждённые слоты. Уточните места, доплаты и стоимость на вашу дату.';
     if (!own && f.level) note += ' Отобраны базы с гидом. Готовность принять новичка нужно проверить.';
     if (f.budget) note += own ? ' Взносы не стандартизированы: бюджет указан как ориентир, события не отсеивались по цене.' :
-      ' Исключены базы с минимумом выше бюджета. Итог и тарифы без цены нужно уточнить.';
+      ' Подходящие по подтверждённому прайсу идут первыми. Непроверенные и выше бюджета отмечены отдельно.';
     const intro = `<section class="ep-ride" aria-labelledby="ep-r-title">
       <div class="ep-r-top"><div><h1 id="ep-r-title">Мой выезд</h1>
         <p>Выберите основной и запасной варианты, затем поделитесь планом.</p></div>

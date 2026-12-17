@@ -22,6 +22,70 @@ class PublishTest(unittest.TestCase):
             self.assertEqual(json.loads((out/"live-news.json").read_text()),news)
             self.assertTrue((out/"shop-catalog.js").exists())
 
+    def test_seller_feed_config_outage_keeps_last_shop_snapshot_without_new_timestamps(self):
+        with TemporaryDirectory() as temp:
+            root=Path(temp)
+            cache=root/"cache"
+            cache.mkdir()
+            out=root/"public"
+            out.mkdir()
+            old_product={"id":"merchant-test-model","sellerFeed":"merchant","variants":[
+                {"label":"42","offers":[{"store":"Тест","url":"https://shop.example/42",
+                  "price":1000,"priceCheckedAt":"2026-12-01T10:00:00Z"}]}]}
+            old={"products":[old_product],"sellerFeeds":{"merchant":{"lastSuccessAt":"2026-12-01T10:00:00Z"}}}
+            (cache/"shop-catalog.js").write_text(updater.shop.PREFIX+json.dumps(old)+";")
+            with patch.dict(updater.os.environ,{"ENDURO_SHOP_FEEDS_CONFIG":"scripts/test-seller-config.json"}), \
+                 patch.object(updater.server,"export_news",side_effect=SystemExit("offline")), \
+                 patch.object(updater.races,"export_all",side_effect=OSError()), \
+                 patch.object(updater.shop,"refresh",return_value=None), \
+                 patch.object(updater.shop,"refresh_seller_feeds",side_effect=ValueError("broken config"),create=True):
+                updater.update(out,cache)
+            current=updater.shop.read_catalog((out/"shop-catalog.js").read_text())
+            self.assertEqual(next(p for p in current["products"] if p["id"]==old_product["id"]),old_product)
+            self.assertEqual(current["sellerFeeds"],old["sellerFeeds"])
+
+    def test_communities_merge_into_directory_when_calendar_is_not_updated(self):
+        with TemporaryDirectory() as temp:
+            path=Path(temp)
+            source={"checkedAt":"2026-12-17T10:00:00Z","directory":[
+                {"id":"existing","url":"https://t.me/HardEnduro/"}],"feed":[{"id":"keep"}]}
+            (path/"locals-data.json").write_text(json.dumps(source))
+            additions=[
+                {"id":"dupe","name":"Дубликат","url":"https://t.me/s/hardenduro","platform":"telegram",
+                "kind":"channel","verifiedAt":"2026-12-17","sourceUrl":"https://t.me/s/hardenduro"},
+                {"id":"next","name":"Новый канал","url":"https://t.me/Next","platform":"telegram",
+                "kind":"channel","verifiedAt":"2026-12-17","sourceUrl":"https://t.me/s/Next"}
+            ]
+            self.assertEqual(updater.merge_community_directory(path,additions),1)
+            self.assertEqual(updater.merge_community_directory(path,additions),0)
+            merged=json.loads((path/"locals-data.json").read_text())
+            self.assertEqual([x["id"] for x in merged["directory"]],["existing","next"])
+            self.assertEqual(merged["feed"],source["feed"])
+            self.assertEqual(merged["checkedAt"],source["checkedAt"])
+
+    def test_rental_update_respects_last_attempt_and_preserves_backup_on_error(self):
+        from datetime import datetime, timezone
+        with TemporaryDirectory() as temp:
+            path=Path(temp)
+            before={"schemaVersion":1,"attemptedAt":"2026-12-17T10:00:00+00:00","items":[{"id":"r4"}]}
+            feed=path/updater.RENTALS_FILE
+            feed.write_text(json.dumps(before))
+            with patch.object(updater.rentals,"export",side_effect=OSError()) as exporter:
+                now=datetime(2026,12,17,11,tzinfo=timezone.utc)
+                self.assertEqual(updater.update_rentals(path,now),before)
+                exporter.assert_not_called()
+                with self.assertRaises(OSError):
+                    updater.update_rentals(path,datetime(2026,12,17,14,tzinfo=timezone.utc))
+                self.assertEqual(json.loads(feed.read_text()),before)
+            result={**before,"attemptedAt":"2026-12-17T14:00:00+00:00","collectionFailed":True}
+            with patch.object(updater.rentals,"export",return_value=result):
+                returned=updater.update_rentals(path,datetime(2026,12,17,14,tzinfo=timezone.utc))
+            self.assertEqual(returned,result)
+            self.assertEqual(json.loads(feed.read_text()),result)
+            with patch.object(updater.rentals,"export") as exporter:
+                updater.update_rentals(path,datetime(2026,12,17,14,30,tzinfo=timezone.utc))
+                exporter.assert_not_called()
+
     def test_archive_survives_multiple_releases_then_expires(self):
         with TemporaryDirectory() as temp:
             root=Path(temp)

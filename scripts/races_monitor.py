@@ -28,8 +28,8 @@ PAST_WINDOW_DAYS = 45
 FUTURE_WINDOW_DAYS = 400
 MARSHALONE_MOTO_CODE = "0910007511Я"
 
-SOURCES = ("enduro-club", "marshalone", "tg-raceenduro")
-SOURCE_PRIORITY = {"enduro-club": 2, "marshalone": 2, "tg-raceenduro": 1}
+SOURCES = ("enduro-club", "marshalone", "tg-raceenduro", "project18")
+SOURCE_PRIORITY = {"enduro-club": 2, "marshalone": 2, "tg-raceenduro": 1, "project18": 2}
 
 _COMMENT_RE = re.compile(r"<!--[\s\S]*?-->")
 _TAG_RE = re.compile(r"<[^>]+>")
@@ -658,15 +658,26 @@ def fetch_enduro_club(today: date) -> list[dict] | None:
     except Exception as err:
         print(f"Enduro Club недоступен: {err}", file=sys.stderr, flush=True)
         return None
+    # A maintenance/captcha page or a changed listing is NOT an empty calendar.
+    cards = listing.split('<div class="card features"')[1:]
+    if not cards or not all(
+        re.search(r'href="(?:https?:)?//enduro-club\.ru/\d+"', card)
+        and '<h4 class="card-title">' in card
+        and re.search(r"<b>Дата:</b>\s*\d{2}\.\d{2}\.\d{4}", card)
+        for card in cards
+    ):
+        return None
     races = parse_enduro_club_list(listing, today)
 
     def _load_detail(race: dict) -> dict:
         try:
             detail_html = _http_get_text(race["url"])
+            if not any(key in detail_html for key in ('id="page_main"', 'class="block_info"', 'id="header_reg_button"')):
+                raise ValueError("не распознана карточка гонки")
             return enrich_enduro_club_detail(race, detail_html, today)
         except Exception as err:
             print(f"Enduro Club detail {race['id']}: {err}", file=sys.stderr, flush=True)
-            return race
+            return {**race, "_detailFailed": True}
 
     if races:
         with ThreadPoolExecutor(max_workers=6) as pool:
@@ -675,6 +686,29 @@ def fetch_enduro_club(today: date) -> list[dict] | None:
 
 
 # ---------- Source 2: MarshalOne ----------
+
+def _marshalone_end(title: str, start: date) -> date:
+    """Only take a range attached to the exact start date, never registration dates."""
+    for m in re.finditer(
+        rf"(?<![\d.])(\d{{1,2}})\s*[-–—]\s*(\d{{1,2}})\s+({_MONTH_PATTERN})\b(?:\s+(20\d{{2}}))?",
+        title, re.I,
+    ):
+        first, last, month, year = m.groups()
+        if (int(first), _RU_MONTHS[month.lower()], int(year or start.year)) != (start.day, start.month, start.year):
+            continue
+        try:
+            return max(start, start.replace(day=int(last)))
+        except ValueError:
+            continue
+    return start
+
+
+def _marshalone_rows(payload: dict | list) -> list[dict] | None:
+    if isinstance(payload, dict) and payload.get("status", "SUCCESS") != "SUCCESS":
+        return None
+    rows = payload.get("data") if isinstance(payload, dict) else payload
+    return rows if isinstance(rows, list) and all(isinstance(row, dict) for row in rows) else None
+
 
 def parse_marshalone_races(payload: dict | list, today: date, now_ms: int) -> list[dict]:
     raw_list = payload.get("data", []) if isinstance(payload, dict) else payload
@@ -705,7 +739,8 @@ def parse_marshalone_races(payload: dict | list, today: date, now_ms: int) -> li
             else None
         )
 
-        is_past = date.fromisoformat(iso_date) < today
+        end_date = _marshalone_end(title, date.fromisoformat(iso_date))
+        is_past = end_date < today
         race_state = row.get("raceState")
         start_reg = int(row.get("startRegistration") or 0)
         end_reg = int(row.get("endRegistration") or 0)
@@ -720,8 +755,6 @@ def parse_marshalone_races(payload: dict | list, today: date, now_ms: int) -> li
             reg_status = "open"
         elif start_reg > now_ms:
             reg_status = "announced"
-        elif isinstance(comp_count, int) and comp_count > 0:
-            reg_status = "open"
         else:
             reg_status = "announced"
 
@@ -735,7 +768,7 @@ def parse_marshalone_races(payload: dict | list, today: date, now_ms: int) -> li
             "sourceLabel": "MarshalOne",
             "title": title,
             "startDate": iso_date,
-            "endDate": iso_date,
+            "endDate": end_date.isoformat(),
             "city": city or str(city_obj.get("name") or "").strip(),
             "region": region,
             "locationText": location_text,
@@ -782,7 +815,10 @@ def fetch_marshalone(today: date, now_utc: datetime) -> list[dict] | None:
     except Exception as err:
         print(f"MarshalOne недоступен: {err}", file=sys.stderr, flush=True)
         return None
-    races = parse_marshalone_races(payload, today, int(now_utc.timestamp() * 1000))
+    rows = _marshalone_rows(payload)
+    if rows is None or any(not row.get("date") or not row.get("rUid") for row in rows):
+        return None
+    races = parse_marshalone_races(rows, today, int(now_utc.timestamp() * 1000))
 
     def _load_classes(race: dict) -> dict:
         ruid = race.get("_ruid")
@@ -791,11 +827,14 @@ def fetch_marshalone(today: date, now_utc: datetime) -> list[dict] | None:
         try:
             cls_url = f"https://marshalone.ru/api/race/class/list?rUid={ruid}&forSelector=true&lang=ru"
             cls_payload = json.loads(_http_get_text(cls_url))
+            if _marshalone_rows(cls_payload) is None:
+                raise ValueError("не распознан список классов")
             return enrich_marshalone_classes(race, cls_payload)
         except Exception as err:
             print(f"MarshalOne classes {ruid}: {err}", file=sys.stderr, flush=True)
             cleaned = dict(race)
             cleaned.pop("_ruid", None)
+            cleaned["_detailFailed"] = True
             return cleaned
 
     if races:
@@ -813,6 +852,8 @@ def parse_telegram_posts(html_text: str, channel: str) -> list[dict]:
         if not post_m:
             continue
         post_ref = post_m.group(1)
+        if not re.fullmatch(rf"{re.escape(channel)}/\d+", post_ref, re.I):
+            continue
         post_num = post_ref.rsplit("/", 1)[-1]
         dt_m = re.search(r'datetime="([^"]+)"', wrap)
         txt_m = re.search(r'class="tgme_widget_message_text\s+js-message_text"[^>]*>([\s\S]*?)</div>', wrap)
@@ -843,7 +884,7 @@ def parse_raceenduro_posts(posts: list[dict], today: date) -> list[dict]:
     items: list[dict] = []
     for post in posts:
         text = post.get("text") or ""
-        if not text or _TG_SKIP_RE.search(text):
+        if not text or _TG_SKIP_RE.search(text) or _VSEENDURO_AD_RE.search(text):
             continue
         m = _TG_HEADER_RE.search(text)
         if not m:
@@ -946,12 +987,25 @@ def parse_raceenduro_posts(posts: list[dict], today: date) -> list[dict]:
 
 
 def fetch_tg_raceenduro(today: date) -> list[dict] | None:
+    # A ride announced a few weeks in advance may no longer be on the first
+    # page. Follow only the public channel's own cursor, at most two pages.
+    base = "https://t.me/s/raceenduro"
     try:
-        html_text = _http_get_text("https://t.me/s/raceenduro")
+        html_text = _http_get_text(base)
+        posts = parse_telegram_posts(html_text, "raceenduro")
+        if not any(post["text"] for post in posts):
+            return None
+        cursor = re.search(r'data-before="(\d+)"', html_text)
+        if cursor:
+            more = parse_telegram_posts(_http_get_text(f"{base}?before={cursor[1]}"), "raceenduro")
+            if not any(post["text"] and int(post["postNum"]) < int(cursor[1]) for post in more):
+                return None
+            seen = {post["postNum"] for post in posts}
+            posts.extend(post for post in more if post["postNum"] not in seen)
+        return parse_raceenduro_posts(posts, today)
     except Exception as err:
         print(f"Telegram @raceenduro недоступен: {err}", file=sys.stderr, flush=True)
         return None
-    return parse_raceenduro_posts(parse_telegram_posts(html_text, "raceenduro"), today)
 
 
 _VSEENDURO_EVENT_RE = re.compile(
@@ -1000,7 +1054,77 @@ def fetch_vseenduro_feed() -> list[dict] | None:
     except Exception as err:
         print(f"Telegram @vseenduro недоступен: {err}", file=sys.stderr, flush=True)
         return None
-    return parse_vseenduro_feed(parse_telegram_posts(html_text, "vseenduro"))
+    posts = parse_telegram_posts(html_text, "vseenduro")
+    return parse_vseenduro_feed(posts) if any(post["text"] for post in posts) else None
+
+
+# ---------- Source 4: official Project 18 training calendar ----------
+
+PROJECT18_CALENDAR = "https://motoproject18.ru/kalendar.html"
+# The calendar does not have a separate location field. Only use known
+# Russian enduro training programmes, never snowbikes or sightseeing tours.
+_PROJECT18_LOCATIONS = {
+    "dag-trening-tur": ("", "Республика Дагестан"),
+    "gelendzhik-trening-tur": ("Геленджик", "Краснодарский край"),
+    "trening-tur-orlyonok": ("", "Краснодарский край"),
+    "trening-lesnoj-skit": ("", "Тверская область"),
+}
+
+
+def parse_project18_calendar(raw: str, today: date) -> list[dict] | None:
+    parts = re.split(r'<h2 class="title__inner">\s*[А-Яа-яЁё]+\s+(20\d{2})\s*</h2>', raw)
+    items = {}
+    seen_cards = 0
+    for year, month_block in zip(parts[1::2], parts[2::2]):
+        for card in month_block.split('<div class="calendar__item"')[1:]:
+            seen_cards += 1
+            kind = re.search(r'calendar__item-text_type">([^<]+)<', card)
+            if not kind:
+                return None
+            if "тренировка" not in _clean_html(kind[1]).lower():
+                continue
+            link = re.search(r'href="/?turyi/([a-z0-9-]+)\.html"\s+class="calendar__item-info"', card)
+            if not link:
+                return None
+            slug = link[1]
+            if slug not in _PROJECT18_LOCATIONS:
+                continue
+            title = re.search(r'calendar__item-place">([^<]+)<', card)
+            period = re.search(r'calendar__item-time">\s*(\d{2}\.\d{2})\s*[-–—]\s*(\d{2}\.\d{2})\s*<', card)
+            if not title or not period:
+                return None
+            try:
+                start = datetime.strptime(f"{period[1]}.{year}", "%d.%m.%Y").date()
+                end_year = int(year) + int(start.month == 12 and period[2].endswith(".01"))
+                end = datetime.strptime(f"{period[2]}.{end_year}", "%d.%m.%Y").date()
+            except ValueError:
+                return None
+            if not 0 <= (end - start).days <= 31:
+                return None
+            if not _in_date_window(start.isoformat(), today):
+                continue
+            city, region = _PROJECT18_LOCATIONS[slug]
+            status = "finished" if end < today else "announced"
+            price = re.search(r'calendar__item-pay">[\s\S]*?calendar__item-text">([\d\s\u00a0]+)\s*₽', card)
+            item_id = f"p18-{slug}-{start.isoformat()}"
+            items[item_id] = {
+                "id": item_id, "source": "project18", "sourceLabel": "Проект 18",
+                "title": _clean_html(title[1]), "discipline": "Тренировка на турэндуро",
+                "startDate": start.isoformat(), "endDate": end.isoformat(),
+                "city": city, "region": region, "locationText": ", ".join(filter(None, (city, region))),
+                "isMskMo": False, "classes": [], "registrationStatus": status,
+                "registrationLabel": _REG_LABELS[status], "competitorsCount": None, "maxCompetitors": None,
+                "feeText": _format_fee(price[1]) if price else "",
+                "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+                "url": f"https://motoproject18.ru/turyi/{slug}.html",
+                "extraUrls": [{"label": "Календарь «Проект 18»", "url": PROJECT18_CALENDAR}],
+                "poster": "", "coords": None,
+            }
+    return list(items.values()) if seen_cards else None
+
+
+def fetch_project18(today: date) -> list[dict] | None:
+    return parse_project18_calendar(_http_get_text(PROJECT18_CALENDAR), today)
 
 
 # ---------- Deduplication & Sorting ----------
@@ -1043,7 +1167,7 @@ def _is_duplicate_race(a: dict, b: dict) -> bool:
 
 
 def _richness_score(item: dict) -> tuple[int, int]:
-    prio = SOURCE_PRIORITY.get(item.get("source", ""), 0)
+    prio = 0 if item.get("stale") else SOURCE_PRIORITY.get(item.get("source", ""), 0)
     rich = (
         (2 if item.get("classes") else 0)
         + (1 if item.get("coords") else 0)
@@ -1067,6 +1191,9 @@ def _merge_race(primary: dict, secondary: dict) -> dict:
             extra.append(e)
             known_urls.add(e["url"])
     merged["extraUrls"] = extra
+    if secondary.get("stale"):
+        # Never let a cached "registration open" override a fresh announcement.
+        return merged
 
     if not merged.get("classes") and secondary.get("classes"):
         merged["classes"] = secondary["classes"]
@@ -1182,14 +1309,13 @@ def _build_locals_feed(vseenduro: list[dict], races: list[dict], checked_at: str
         if r["url"] in seen_urls:
             continue
         seen_urls.add(r["url"])
-        pub = r.get("_publishedAt") or f"{r['startDate']}T09:00:00Z"
-        if pub > checked_at:
-            pub = checked_at
+        pub = r.get("_publishedAt") or ""
         feed.append({
             "id": f"local-{r['id']}",
             "source": r["source"],
             "sourceLabel": r["sourceLabel"],
-            "publishedAt": pub,
+            "publishedAt": pub if pub <= checked_at else "",
+            "eventDate": r["startDate"],
             "title": f"{r['title']} ({r['startDate']})",
             "summary": r.get("summary") or f"{r.get('locationText') or 'Москва и МО'} · {r.get('registrationLabel')}",
             "url": r["url"],
@@ -1210,7 +1336,8 @@ def export_all(
     now_utc: datetime | None = None,
 ) -> tuple[dict, dict]:
     now_utc = now_utc or datetime.now(timezone.utc)
-    today = now_utc.date()
+    now_utc = now_utc.astimezone(timezone.utc)
+    today = now_utc.astimezone(timezone(timedelta(hours=3))).date()
     checked_at = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     run_id = build_run_id or os.environ.get("GITHUB_RUN_ID")
 
@@ -1223,26 +1350,60 @@ def export_all(
     prev_feed_by_id = {x["id"]: x for x in prev_feed_items if x.get("id")}
 
     # Параллельный опрос всех живых источников
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        f_ec = pool.submit(fetch_enduro_club, today)
-        f_mo = pool.submit(fetch_marshalone, today, now_utc)
-        f_tg = pool.submit(fetch_tg_raceenduro, today)
-        f_vse = pool.submit(fetch_vseenduro_feed)
-        ec_items, mo_items, tg_items, vse_items = f_ec.result(), f_mo.result(), f_tg.result(), f_vse.result()
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        jobs = {
+            "enduro-club": pool.submit(fetch_enduro_club, today),
+            "marshalone": pool.submit(fetch_marshalone, today, now_utc),
+            "tg-raceenduro": pool.submit(fetch_tg_raceenduro, today),
+            "project18": pool.submit(fetch_project18, today),
+            "vseenduro": pool.submit(fetch_vseenduro_feed),
+        }
+        batches = {}
+        for name, job in jobs.items():
+            try:
+                batches[name] = job.result()
+            except Exception as err:
+                print(f"{name}: {err}", file=sys.stderr, flush=True)
+                batches[name] = None
 
-    races_ok = any(batch is not None for batch in (ec_items,mo_items,tg_items))
+    vse_items = batches.pop("vseenduro")
     locals_ok = vse_items is not None
+    by_source = {
+        name: ("failed" if batch is None else "partial" if any(r.get("_detailFailed") for r in batch)
+               else "ok" if batch else "empty")
+        for name, batch in batches.items()
+    }
+    all_failed = all(status == "failed" for status in by_source.values())
+    complete = all(status in ("ok", "empty") for status in by_source.values())
     raw_races: list[dict] = []
-    for source_name, batch in (("enduro-club", ec_items), ("marshalone", mo_items), ("tg-raceenduro", tg_items)):
-        if batch is not None:
-            raw_races.extend(batch)
-        else:
-            preserved = [
-                dict(x) for x in prev_races_items
-                if x.get("source") == source_name and _in_date_window(str(x.get("startDate") or ""), today)
-            ]
-            print(f"Fallback {source_name}: сохранено {len(preserved)} записей из предыдущего выпуска", flush=True)
-            raw_races.extend(preserved)
+    for batch in batches.values():
+        for item in batch or []:
+            if item.get("_detailFailed"):
+                old = prev_by_id.get(item["id"], {})
+                if old.get("startDate") == item["startDate"]:
+                    for field in ("classes", "summary", "coords", "endDate", "feeText"):
+                        if old.get(field) and (not item.get(field) or field == "endDate"):
+                            item[field] = old[field]
+                item["stale"] = True
+            raw_races.append(item)
+
+    # A missing source, broken detail page or a post rolling out of Telegram's
+    # short preview is not an explicit cancellation. Keep dates, NOT promises.
+    seen_ids = {row["id"] for row in raw_races}
+    for old in prev_races_items:
+        if old.get("id") in seen_ids or not old.get("id") or not old.get("title"):
+            continue
+        if not _in_date_window(str(old.get("startDate") or ""), today):
+            continue
+        if not complete or (old.get("source") == "tg-raceenduro" and (old.get("endDate") or old["startDate"]) >= today.isoformat()):
+            raw_races.append({**old, "stale": True})
+
+    for row in raw_races:
+        if row.get("stale"):
+            finished = (row.get("endDate") or row["startDate"]) < today.isoformat()
+            row["registrationStatus"] = "finished" if finished else "announced"
+            row["registrationLabel"] = "Завершена" if finished else "Уточните статус у организатора"
+    races_status = "failed" if all_failed else "partial" if not complete else "ok" if raw_races else "empty"
 
     deduped = deduplicate_races(raw_races)
     sorted_races = sort_races(deduped, today)
@@ -1291,26 +1452,30 @@ def export_all(
         "feed": locals_feed,
     }
 
-    def mark_result(snapshot, previous, success):
-        if not success:
-            snapshot = {**snapshot, **(previous or {})}
+    def mark_result(snapshot, previous, status):
+        success = status in ("ok", "empty")
         snapshot["attemptedAt"] = checked_at
         last = checked_at if success else (previous or {}).get("lastSuccessAt", (previous or {}).get("checkedAt"))
         snapshot["checkedAt"] = snapshot["lastSuccessAt"] = last
         snapshot["collectionFailed"] = not success
+        snapshot["collectionStatus"] = status
         return snapshot
 
-    races_snapshot = mark_result(races_snapshot, prev_races_data, races_ok)
-    locals_snapshot = mark_result(locals_snapshot, prev_locals_data, locals_ok)
-    prior = (prev_races_data or {}).get("sourceSuccess",{})
+    if all_failed and prev_races_data:
+        # Keep the entire old snapshot on total outage, even outside the window.
+        races_snapshot["items"] = prev_races_items
+    races_snapshot = mark_result(races_snapshot, prev_races_data, races_status)
+    locals_snapshot = mark_result(locals_snapshot, prev_locals_data, "ok" if locals_ok else "failed")
+    prior = (prev_races_data or {}).get("sourceSuccess") or {}
+    races_snapshot["sourceStatus"] = by_source
     races_snapshot["sourceSuccess"] = {
-        name:checked_at if batch is not None else prior.get(name)
-        for name,batch in zip(SOURCES,(ec_items,mo_items,tg_items))
+        name: checked_at if status in ("ok", "empty") else prior.get(name)
+        for name, status in by_source.items()
     }
-    if races_out and (races_ok or prev_races_data):
+    if races_out and (complete or clean_races or prev_races_data):
         races_out.parent.mkdir(parents=True, exist_ok=True)
         races_out.write_text(json.dumps(races_snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"Экспортировано гонок: {len(clean_races)} -> {races_out}", flush=True)
+        print(f"Экспортировано гонок: {len(races_snapshot['items'])} ({races_status}) -> {races_out}", flush=True)
     if locals_out and (locals_ok or prev_locals_data):
         locals_out.parent.mkdir(parents=True, exist_ok=True)
         locals_out.write_text(json.dumps(locals_snapshot, ensure_ascii=False, indent=2), encoding="utf-8")

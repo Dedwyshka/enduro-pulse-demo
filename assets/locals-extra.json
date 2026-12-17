@@ -1,0 +1,478 @@
+[
+  {
+    "id": "loc-ramhill-chat",
+    "name": "RamHill · участники",
+    "category": "organizer",
+    "platform": "telegram",
+    "kind": "chat",
+    "area": "МО / Дмитров, Ильинское",
+    "description": "Чат гонки в Ильинском для вопросов участников.",
+    "url": "https://t.me/ramhillchat",
+    "tags": [
+      "Чат",
+      "Гонки",
+      "Экстрим"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://enduro-club.ru/1115"
+  },
+  {
+    "id": "loc-ramhill-vk",
+    "name": "RamHill",
+    "category": "organizer",
+    "platform": "vk",
+    "kind": "group",
+    "area": "МО / Дмитров, Ильинское",
+    "description": "Сообщество гонки RamHill в Дмитровском округе.",
+    "url": "https://vk.com/ramhill",
+    "tags": [
+      "Группа",
+      "Гонки",
+      "Экстрим"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://enduro-club.ru/1115"
+  },
+  {
+    "id": "loc-zelenograd-weekend",
+    "name": "Enduro Weekend · Zelenograd Enduro Team",
+    "category": "organizer",
+    "platform": "vk",
+    "kind": "group",
+    "area": "МО / Солнечногорск, Болкашино",
+    "description": "Фестиваль и соревнования для райдеров, в том числе тех, кто стартует впервые.",
+    "url": "https://vk.ru/enduroweekend2026",
+    "tags": [
+      "Группа",
+      "Фестиваль",
+      "Новичкам"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://enduro-club.ru/940"
+  },
+  {
+    "id": "loc-opana-vk",
+    "name": "Эндуро ОпаНа",
+    "category": "organizer",
+    "platform": "vk",
+    "kind": "group",
+    "area": "МО / Егорьевск",
+    "description": "Клуб организует заезды по кантри-кроссу и гонки на питбайках.",
+    "url": "https://vk.ru/enduroopana",
+    "tags": [
+      "Группа",
+      "Гонки",
+      "Питбайки"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://enduro-club.ru/1283"
+  },
+  {
+    "id": "loc-sunny-path-tg",
+    "name": "Путь сильных",
+    "category": "organizer",
+    "platform": "telegram",
+    "kind": "channel",
+    "area": "МО / Солнечногорск",
+    "description": "Канал организаторов эндуро-гонки «Путь сильных».",
+    "url": "https://t.me/TheSunnyPath1",
+    "tags": [
+      "Канал",
+      "Гонки",
+      "Стадион"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/TheSunnyPath1"
+  },
+  {
+    "id": "loc-sunny-path-vk",
+    "name": "Солнечногорск · Путь сильных",
+    "category": "organizer",
+    "platform": "vk",
+    "kind": "group",
+    "area": "МО / Солнечногорск",
+    "description": "Сообщество организаторов гонки «Путь сильных» в Enduro Box.",
+    "url": "https://vk.com/solnechnogorskenduro",
+    "tags": [
+      "Группа",
+      "Гонки",
+      "Стадион"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://enduro-club.ru/put_silnikh/2025"
+  },
+  {
+    "id": "loc-pitbike24-tg",
+    "name": "Питбайк 24",
+    "category": "spot",
+    "platform": "telegram",
+    "kind": "channel",
+    "area": "Москва и МО / Истра, Домодедово, Ногинск",
+    "description": "Прокат и обучение езде на эндуро для начинающих и опытных райдеров.",
+    "url": "https://t.me/PITBIKE24RU",
+    "tags": [
+      "Канал",
+      "Прокат",
+      "Обучение"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/PITBIKE24RU"
+  },
+  {
+    "id": "loc-prokatenduro-tg",
+    "name": "Мото Культура",
+    "category": "spot",
+    "platform": "telegram",
+    "kind": "channel",
+    "area": "Москва и МО",
+    "description": "Прокат эндуро и питбайков, обучение и выбор трассы по уровню подготовки.",
+    "url": "https://t.me/prokatenduro",
+    "tags": [
+      "Канал",
+      "Прокат",
+      "Питбайки"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/prokatenduro"
+  },
+  {
+    "id": "loc-enduro-lider-tg",
+    "name": "ЭндуроЛидер",
+    "category": "spot",
+    "platform": "telegram",
+    "kind": "channel",
+    "area": "МО / Балашиха",
+    "description": "Канал проката о тренировках с нуля и индивидуальных турах в Подмосковье.",
+    "url": "https://t.me/enduro_lider",
+    "tags": [
+      "Канал",
+      "Прокат",
+      "Туры"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/enduro_lider"
+  },
+  {
+    "id": "loc-pitbikepark-tg",
+    "name": "Питбайкпарк · Лесная ласточка",
+    "category": "spot",
+    "platform": "telegram",
+    "kind": "channel",
+    "area": "МО / Серпухов",
+    "description": "Прокат эндуро и другой внедорожной техники в Серпуховском округе.",
+    "url": "https://t.me/pitbikepark",
+    "tags": [
+      "Канал",
+      "Прокат",
+      "Эндуро"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/pitbikepark"
+  },
+  {
+    "id": "loc-zrt-school",
+    "name": "ZRT · школа мотокросса и эндуро",
+    "category": "spot",
+    "platform": "telegram",
+    "kind": "channel",
+    "area": "Москва",
+    "description": "Новости школы и материалы о технике езды на кроссовом мотоцикле.",
+    "url": "https://t.me/zrt_school",
+    "tags": [
+      "Канал",
+      "Обучение",
+      "Мотокросс"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/zrt_school"
+  },
+  {
+    "id": "loc-project18-team",
+    "name": "Команда ПРОЕКТ18",
+    "category": "organizer",
+    "platform": "telegram",
+    "kind": "channel",
+    "area": "Москва / Санкт-Петербург / РФ",
+    "description": "Расписание туров и тренировок для туристических эндуро, знакомство с гидами.",
+    "url": "https://t.me/teamproject18",
+    "tags": [
+      "Канал",
+      "Тур-эндуро",
+      "Тренировки"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/teamproject18"
+  },
+  {
+    "id": "loc-enduro24-news",
+    "name": "Enduro 24 NEWS",
+    "category": "community",
+    "platform": "telegram",
+    "kind": "channel",
+    "area": "РФ / Мир",
+    "description": "Новости российских и международных гонок, анонсы и материалы с трасс.",
+    "url": "https://t.me/enduro24news",
+    "tags": [
+      "Канал",
+      "Новости",
+      "Гонки"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/s/enduro24news"
+  },
+  {
+    "id": "loc-riders-ru-vk",
+    "name": "Мото Эндуро в России",
+    "category": "community",
+    "platform": "vk",
+    "kind": "group",
+    "area": "РФ",
+    "description": "Сообщество проекта Enduro Riders о путешествиях, экипировке и гонках.",
+    "url": "https://vk.com/enduroridersru",
+    "tags": [
+      "Группа",
+      "Путешествия",
+      "Экипировка"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://enduroriders.ru/contacts/"
+  },
+  {
+    "id": "loc-enduro-spb-chat",
+    "name": "ENDURO.SPB",
+    "category": "community",
+    "platform": "telegram",
+    "kind": "chat",
+    "area": "Санкт-Петербург",
+    "description": "Городской чат для общения петербургских эндуристов.",
+    "url": "https://t.me/enduro_spb",
+    "tags": [
+      "Чат",
+      "Общение",
+      "Эндуро"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/enduro_spb"
+  },
+  {
+    "id": "loc-spb-enduro-club",
+    "name": "Spb Enduro",
+    "category": "community",
+    "platform": "telegram",
+    "kind": "channel",
+    "area": "Санкт-Петербург",
+    "description": "Канал открытого эндуро-клуба Санкт-Петербурга.",
+    "url": "https://t.me/spbenduro",
+    "tags": [
+      "Канал",
+      "Клуб",
+      "Эндуро"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/spbenduro"
+  },
+  {
+    "id": "loc-luga-chat",
+    "name": "Лужский путь · участники",
+    "category": "organizer",
+    "platform": "telegram",
+    "kind": "chat",
+    "area": "Ленинградская область / Луга",
+    "description": "Чат участников гонки «Лужский путь».",
+    "url": "https://t.me/lugawaychat",
+    "tags": [
+      "Чат",
+      "Гонки",
+      "Участники"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/lugaway"
+  },
+  {
+    "id": "loc-luga-tg",
+    "name": "Лужский путь",
+    "category": "organizer",
+    "platform": "telegram",
+    "kind": "channel",
+    "area": "Ленинградская область / Луга",
+    "description": "Новости от организаторов гонки, информация о тренировках и эндуро-лагерях.",
+    "url": "https://t.me/lugaway",
+    "tags": [
+      "Канал",
+      "Гонки",
+      "Тренировки"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/lugaway"
+  },
+  {
+    "id": "loc-luga-vk",
+    "name": "Лужский путь",
+    "category": "organizer",
+    "platform": "vk",
+    "kind": "group",
+    "area": "Ленинградская область / Луга",
+    "description": "Сообщество организаторов эндуро-гонки в Луге.",
+    "url": "https://vk.ru/lugaway",
+    "tags": [
+      "Группа",
+      "Гонки",
+      "Эндуро"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/lugaway"
+  },
+  {
+    "id": "loc-girvas-vk",
+    "name": "Эндуро-карнавал · Гирвас",
+    "category": "organizer",
+    "platform": "vk",
+    "kind": "group",
+    "area": "Карелия / Гирвас",
+    "description": "Группа автомотофестиваля с заездами на эндуро в окрестностях Гирваса.",
+    "url": "https://vk.com/auto_girvas",
+    "tags": [
+      "Группа",
+      "Фестиваль",
+      "Гонки"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://enduro-club.ru/1005/"
+  },
+  {
+    "id": "loc-nacia-chat",
+    "name": "Эндуро Нация",
+    "category": "organizer",
+    "platform": "telegram",
+    "kind": "chat",
+    "area": "Краснодарский край / Новороссийск",
+    "description": "Чат гонки по кантри-кроссу в станице Натухаевской.",
+    "url": "https://t.me/enduronacia",
+    "tags": [
+      "Чат",
+      "Кантри-кросс",
+      "Гонки"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://enduro-club.ru/1228"
+  },
+  {
+    "id": "loc-sands-chat",
+    "name": "Зыбучие пески",
+    "category": "organizer",
+    "platform": "telegram",
+    "kind": "chat",
+    "area": "Саратовская область / Балашов",
+    "description": "Чат для вопросов об участии в гонке «Зыбучие пески».",
+    "url": "https://t.me/zybychiepeskibalashov",
+    "tags": [
+      "Чат",
+      "Гонки",
+      "Участники"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://enduro-club.ru/1125/"
+  },
+  {
+    "id": "loc-balashov-vk",
+    "name": "Эндуро Балашов",
+    "category": "organizer",
+    "platform": "vk",
+    "kind": "group",
+    "area": "Саратовская область / Балашов",
+    "description": "Сообщество организаторов гонки «Зыбучие пески».",
+    "url": "https://vk.ru/enduro_balashov",
+    "tags": [
+      "Группа",
+      "Гонки",
+      "Эндуро"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://enduro-club.ru/1125/"
+  },
+  {
+    "id": "loc-motobrat-izh",
+    "name": "Мотобрат · прокат эндуро",
+    "category": "spot",
+    "platform": "telegram",
+    "kind": "group",
+    "area": "Удмуртия / Ижевск",
+    "description": "Группа клуба в Ижевске: прокат для новичков и крытый эндуро-стадион.",
+    "url": "https://t.me/Moto_club18",
+    "tags": [
+      "Группа",
+      "Прокат",
+      "Стадион"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/Moto_club18"
+  },
+  {
+    "id": "loc-ural-vk",
+    "name": "Enduro Ural",
+    "category": "community",
+    "platform": "vk",
+    "kind": "group",
+    "area": "Урал / Екатеринбург",
+    "description": "Гонки и совместные поездки по Уралу, тренировки и прокат мотоциклов.",
+    "url": "https://vk.com/enduroural",
+    "tags": [
+      "Группа",
+      "Выезды",
+      "Тренировки"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://enduroural.ru/"
+  },
+  {
+    "id": "loc-salda-chat",
+    "name": "Выживший · Нижняя Салда",
+    "category": "organizer",
+    "platform": "telegram",
+    "kind": "chat",
+    "area": "Свердловская область / Нижняя Салда",
+    "description": "Чат гонки «Выживший» для участников и тех, кто планирует старт.",
+    "url": "https://t.me/survivorsalda",
+    "tags": [
+      "Чат",
+      "Гонки",
+      "Участники"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://enduro-club.ru/1268/"
+  },
+  {
+    "id": "loc-kyshtym-tg",
+    "name": "Эндуро Кыштым · Каменный пояс",
+    "category": "organizer",
+    "platform": "telegram",
+    "kind": "channel",
+    "area": "Челябинская область / Кыштым",
+    "description": "Канал открытого чемпионата Урала по эндуро «Каменный пояс».",
+    "url": "https://t.me/enduro_kyshtym",
+    "tags": [
+      "Канал",
+      "Чемпионат",
+      "Гонки"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/enduro_kyshtym"
+  },
+  {
+    "id": "loc-siberia-chat",
+    "name": "Эндуро Сибирь",
+    "category": "community",
+    "platform": "telegram",
+    "kind": "chat",
+    "area": "Сибирь",
+    "description": "Обсуждение соревнований и тренировок, ремонта и обслуживания мотоциклов.",
+    "url": "https://t.me/enduro_siberia",
+    "tags": [
+      "Чат",
+      "Тренировки",
+      "Ремонт"
+    ],
+    "verifiedAt": "2026-12-17",
+    "sourceUrl": "https://t.me/enduro_siberia"
+  }
+]

@@ -50,6 +50,7 @@ for (const remember of [true, false]) test("Перезапуск Opera, запо
     const section = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
     vm.runInContext([
       source.match(/const SESSION_STORAGE_KEY = .*;/)[0],
+      section("const logoutKey=", "function switchPrefs"),
       section("function loadSession()", "\n  function loadUserData"),
       section("const NEWS_ADMIN_SESSION_URL", "let initialPublishedNewsPending"),
       "let newsCoverHistory = createNewsCoverHistory();",

@@ -116,3 +116,62 @@ test("Открытая вкладка удаляет скрытую тему и 
  api.apply({entries,hiddenIds:[]});
  assert.equal(DATA.forumPosts[0].replies.length,1);
 });
+
+test("Свежий склад без цены создаёт одно оповещение с одним ID в двух вкладках",()=>{
+  const scope=vm.createContext({window:{},document:{addEventListener(){}}});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+  const ts=new Date().toISOString();
+  const offer={inStock:true,price:200,stockCheckedAt:ts,lastAttemptedAt:ts,priceCheckedAt:"2020-01-01"};
+  const state=()=>({session:{nick:"Demo"},wishlist:[
+    {mode:"instock",id:"w1",productId:"p",variantLabel:"42"},
+    {mode:"below",id:"w2",productId:"p",variantLabel:"42",targetPrice:300}
+  ],notifications:[],channelsConfig:{site:true},seen:{"price:w1":{available:false},"price:w2":{price:400,available:false}}});
+  const a=state(),b=state();
+  for(const s of [a,b]){
+    const api=scope.window.createRiderClub({state:s,DATA:{events:[],products:[{id:"p",name:"Тест",variants:[{label:"42",offers:[offer]}]}]},saveUserData(){},renderNotifications(){}});
+    api.evaluate();
+    assert.equal(s.notifications.length,1);
+    assert.equal(s.notifications[0].meta,"42 · В наличии");
+    api.evaluate();
+    assert.equal(s.notifications.length,1);
+  }
+  assert.equal(a.notifications[0].id,b.notifications[0].id);
+});
+
+test("P1-05: архив, повторный запрос и перезагрузка сохраняют 80 свежих ответов",()=>{
+  const state={session:{nick:"Demo"},wishlist:[],notifications:[],channelsConfig:{site:true},seen:{}};
+  const client=state=>{
+    const scope=vm.createContext({window:{},document:{addEventListener(){}}});
+    vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+    return scope.window.createRiderClub({state,DATA:{events:[],forumPosts:[],news:[]},saveUserData(){},renderNotifications(){}});
+  };
+  const page=(start,count)=>Array.from({length:count},(_,i)=>({id:"r"+(start+i),created:1000-start-i,kind:"reply",author:"A",replyTo:"Demo",text:"Ответ",target:"p"}));
+  const recent=page(0,85), archive=page(85,80);
+  const api=client(state);
+  api.apply({entries:recent,nextCursor:"r84"});
+  state.notifications[1].unread=false;
+  const before=JSON.stringify(state.notifications);
+  api.apply({entries:archive},true);
+  api.evaluate();
+  assert.equal(state.notifications[0].id,"r0");
+  assert.equal(JSON.stringify(state.notifications),before);
+  api.apply({entries:[...recent,recent[0]]});
+  assert.equal(JSON.stringify(state.notifications),before);
+  const saved=structuredClone(state), restart=client(saved);
+  restart.apply({entries:recent});
+  restart.apply({entries:archive},true);
+  assert.equal(JSON.stringify(saved.notifications),before);
+  restart.apply({entries:[...recent,{...recent[0],id:"new",created:2000}]});
+  assert.equal(saved.notifications.length,80);
+  assert.equal(saved.notifications[0].id,"new");
+  assert.equal(saved.notifications.at(-1).id,"r78");
+});
+
+test("P1-05: серверное время определяет порядок ответов даже при перемешанной выдаче",()=>{
+  const scope=vm.createContext({window:{},document:{addEventListener(){}}});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+  const state={session:{nick:"Demo"},wishlist:[],notifications:[],channelsConfig:{site:true},seen:{}};
+  const api=scope.window.createRiderClub({state,DATA:{events:[],forumPosts:[],news:[]},saveUserData(){},renderNotifications(){}});
+  api.apply({entries:[1,3,2,2].map(n=>({id:"r"+n,created:n,kind:"reply",author:"A",replyTo:"Demo",text:"Ответ",target:"p"}))});
+  assert.deepEqual(state.notifications.map(x=>x.id),["r3","r2","r1"]);
+});

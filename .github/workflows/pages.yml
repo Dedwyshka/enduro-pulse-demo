@@ -52,6 +52,7 @@ jobs:
         env:
           CLOUDFLARE_WATCHDOG: ${{ inputs.cloudflare_watchdog }}
           SCHEDULE_CRON: ${{ github.event.schedule }}
+          ENDURO_SHOP_FEEDS_CONFIG: ${{ vars.ENDURO_SHOP_FEEDS_CONFIG }}
         run: |
           mkdir -p public
           cp -r index.html styles.css app.js data.js assets public/

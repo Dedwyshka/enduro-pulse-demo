@@ -14,7 +14,7 @@ test("Отдельная админка обслуживает локальны�
  const headers={cookie:login.headers.get("set-cookie").split(";")[0]};
  const html=await (await request("/",{headers})).text();
  assert.match(html,/name="enduro-admin"/);
- for(const path of ["app.js","assets/riders.js","assets/ride-planner-home.js","assets/ride-planner-home.css","assets/ride-planner.js","assets/ride-planner.css","assets/shop-catalog.js","assets/bike-parts.js","styles.css"]){
+ for(const path of ["app.js","assets/riders.js","assets/profile-crop.js","assets/ride-planner-home.js","assets/ride-planner-home.css","assets/ride-planner.js","assets/ride-planner.css","assets/shop-catalog.js","assets/shop-verified-details.js","assets/bike-parts.js","styles.css"]){
    const res=await request("/"+path,{headers});
    assert.equal(await res.text(),readFileSync(new URL("../"+path,import.meta.url),"utf8"));
  }

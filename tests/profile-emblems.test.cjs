@@ -134,9 +134,9 @@ test("normalizeAvatarPreset supports all legacy avatar IDs and all 15 emblem IDs
     assert.equal(ctx.getAvatarCategory(emblem.id), "emblem");
   }
 
-  assert.equal(ctx.normalizeAvatarPreset("unknown:id"), "plate:ktm");
-  assert.equal(ctx.normalizeAvatarPreset(""), "plate:ktm");
-  assert.equal(ctx.normalizeAvatarPreset(null), "plate:ktm");
+  assert.equal(ctx.normalizeAvatarPreset("unknown:id"), "emblem:visor");
+  assert.equal(ctx.normalizeAvatarPreset(""), "emblem:visor");
+  assert.equal(ctx.normalizeAvatarPreset(null), "emblem:visor");
 });
 
 test("renderAvatarPresetVisual renders crisp webp img markup inside emblem surface (no polygonal SVG)", () => {
@@ -160,8 +160,8 @@ test("renderAvatarPresetVisual renders crisp webp img markup inside emblem surfa
   assert.match(ctx.renderAvatarPresetVisual("photo:trail", "42", "EP"), /src="\.\/assets\/profile\/avatar-trail\.webp"/);
 });
 
-test("renderStudioAvatarTiles organizes emblem tab into 3 visual packs of 5 tiles", () => {
-  const html = ctx.renderStudioAvatarTiles("emblem", "emblem:cnc-piston", false, "77", "EP");
+test("renderStudioAvatarTiles organizes the chevron picker into 3 visual packs of 5 tiles", () => {
+  const html = ctx.renderStudioAvatarTiles("emblem:cnc-piston", false, "77", "EP");
   const packHeaders = [...html.matchAll(/class="settings-emblem-pack-title">([^<]+)</g)].map((m) => m[1]);
   assert.deepEqual(packHeaders, ["Вектор Pro", "CNC Титан", "Патчи Клуба"]);
 
@@ -172,7 +172,7 @@ test("renderStudioAvatarTiles organizes emblem tab into 3 visual packs of 5 tile
   assert.deepEqual(activeTiles, ["emblem:cnc-piston"]);
 
   // Custom avatar URL disables preset active marker
-  const customHtml = ctx.renderStudioAvatarTiles("emblem", "emblem:cnc-piston", true, "77", "EP");
+  const customHtml = ctx.renderStudioAvatarTiles("emblem:cnc-piston", true, "77", "EP");
   assert.doesNotMatch(customHtml, /class="settings-avatar-tile is-active"/);
 });
 
@@ -188,4 +188,18 @@ test("styles.css defines dark emblem badge surface, contain framing, and 3-pack 
     assert.match(css, /\.settings-emblem-pack-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\);/, `${name}: 5-col desktop pack grid`);
     assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.settings-emblem-pack-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/, `${name}: 3-col mobile pack grid`);
   }
+});
+
+
+test("Пикер аватара и регистрация предлагают только шевроны, прежнее фото остаётся валидным", () => {
+  assert.ok(ctx.AVATAR_PRESETS.length);
+  assert.ok(ctx.AVATAR_PRESETS.every(p => p.id.startsWith("emblem:")));
+  assert.equal(ctx.normalizeAvatarPreset(undefined),"emblem:visor");
+  assert.equal(ctx.normalizeAvatarPreset("photo:trail"),"photo:trail");
+  assert.equal(ctx.normalizeAvatarPreset("plate:ktm"),"plate:ktm");
+  const legacyHtml = ctx.renderStudioAvatarTiles("photo:trail",false,"77","EP");
+  assert.equal([...legacyHtml.matchAll(/data-set-avatar-preset="emblem:/g)].length,15);
+  assert.doesNotMatch(legacyHtml,/photo:|avatar-trail\.webp|aria-pressed="true"/);
+  assert.doesNotMatch(app,/data-studio-(avatar|banner)-tab/);
+  assert.match(app,/id="regAvatarFile" type="file"/);
 });

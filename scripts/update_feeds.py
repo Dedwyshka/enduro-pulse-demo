@@ -5,17 +5,22 @@ import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 import races_monitor as races
+import rental_monitor as rentals
 import server
 import shop_monitor as shop
 
 SITE = "https://dedwyshka.github.io/enduro-pulse-demo/assets/"
 FILES = ("live-news.json", "live-races.json", "locals-data.json", "shop-catalog.js")
+RENTALS_FILE = "live-rentals.json"
+COMMUNITY_FILE = "locals-extra.json"
+REPO_ASSETS = Path(__file__).resolve().parents[1] / "assets"
 
 
 def copy_snapshots(source, target):
     target.mkdir(exist_ok=True, parents=True)
-    for name in FILES:
+    for name in (*FILES, RENTALS_FILE):
         path = source/name
         if not path.is_file():
             continue
@@ -78,7 +83,108 @@ def retain_covers(previous, out, backup):
     print("Архив обложек",len(kept),"файлов")
 
 
-def update(out, cache, force=False):
+def community_key(value):
+    """Treat Telegram public photo previews and the canonical channel as one URL."""
+    try:
+        url = urlsplit(value)
+        if url.scheme != "https" or not url.netloc or url.username or url.password:
+            return ""
+        host = url.netloc.lower().removeprefix("www.")
+        path = url.path.strip("/").lower()
+        if host == "t.me":
+            path = path.removeprefix("s/")
+        elif host in {"vk.ru", "vk.com"}:
+            host = "vk.com"
+        if not path:
+            return ""
+        return host + "/" + path
+    except (TypeError, ValueError):
+        return ""
+
+
+def merge_community_directory(out, additions=None):
+    """A missing event source must not take the curated directory with it."""
+    path = out / "locals-data.json"
+    if additions is None:
+        source = REPO_ASSETS / COMMUNITY_FILE
+        if not source.exists():
+            return 0
+        additions = json.loads(source.read_text(encoding="utf-8"))
+    if not isinstance(additions, list):
+        raise ValueError("Ожидается список проверенных сообществ")
+    # The copied Git snapshot is used only if no other collection succeeded.
+    source = path if path.is_file() else REPO_ASSETS / path.name
+    snapshot = json.loads(source.read_text(encoding="utf-8"))
+    before = len(snapshot["directory"])
+    urls = {community_key(entry.get("url")) for entry in snapshot["directory"]}
+    ids = {entry.get("id") for entry in snapshot["directory"]}
+    for entry in additions:
+        if not isinstance(entry, dict):
+            raise ValueError("Некорректная запись сообщества")
+        url = entry.get("url")
+        key = community_key(url)
+        platform = entry.get("platform")
+        if not key or "/" not in key or not (
+            platform == "telegram" and key.startswith("t.me/") or
+            platform == "vk" and key.startswith("vk.com/")
+        ) or not entry.get("id") or not entry.get("name"):
+            raise ValueError("Некорректный публичный адрес сообщества")
+        source = urlsplit(entry.get("sourceUrl") or "")
+        if (entry.get("kind") not in {"channel", "group", "chat"} or not entry.get("verifiedAt")
+                or source.scheme != "https" or not source.hostname or source.username or source.password):
+            raise ValueError("У нового сообщества не подтверждены тип или источник")
+        if key not in urls and entry["id"] not in ids:
+            snapshot["directory"].append(entry)
+            urls.add(key)
+            ids.add(entry["id"])
+    path.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",",":")) + "\n", encoding="utf-8")
+    return len(snapshot["directory"]) - before
+
+
+def read_rental_snapshot(raw):
+    data = json.loads(raw)
+    if not isinstance(data, dict) or data.get("schemaVersion") != 1 or not isinstance(data.get("items"), list):
+        raise ValueError("Некорректный снимок прокатов")
+    if any(not isinstance(item, dict) or not item.get("id") for item in data["items"]):
+        raise ValueError("В снимке прокатов нет идентификатора базы")
+    return data
+
+
+def update_rentals(out, now=None):
+    now = now or datetime.now(timezone.utc)
+    path = out / RENTALS_FILE
+    try:
+        previous = read_rental_snapshot(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        try:
+            previous = read_rental_snapshot(shop.fetch(SITE + RENTALS_FILE)[0])
+            path.write_text(json.dumps(previous,ensure_ascii=False)+"\n",encoding="utf-8")
+        except (OSError, ValueError):
+            previous = None
+    if previous:
+        try:
+            attempted = datetime.fromisoformat(previous["attemptedAt"].replace("Z","+00:00"))
+            seconds = (now - attempted).total_seconds()
+            interval = 3600 if previous.get("collectionFailed") or previous.get("partial") else 4*3600
+            if 0 <= seconds < interval:
+                return previous
+        except (KeyError, ValueError, TypeError, AttributeError):
+            pass
+    staged = out / (RENTALS_FILE + ".tmp")
+    try:
+        result = rentals.export(staged, previous)
+        result = read_rental_snapshot(json.dumps(result))
+        # Verify the serialized contract before replacing the public artifact.
+        staged.write_text(json.dumps(result,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+        staged.replace(path)
+        if result.get("collectionFailed") or result.get("partial"):
+            print("::warning::Прокаты: не все цены удалось сверить; прежние тарифы не считаются новыми.")
+        return result
+    finally:
+        staged.unlink(missing_ok=True)
+
+
+def update(out, cache, force=False, with_rentals=False):
     copy_snapshots(cache,out)
 
     def previous(name):
@@ -96,7 +202,9 @@ def update(out, cache, force=False):
     def calendar():
         paths=[str(cache/name) if (cache/name).exists() else SITE+name for name in FILES[1:3]]
         snapshot,_=races.export_all(out/FILES[1],out/FILES[2],out/"live-races",*paths)
-        if snapshot.get("collectionFailed"):
+        if snapshot.get("collectionStatus") == "partial":
+            print("::warning::Обновилась часть источников календаря. Старые даты недоступных источников не подтверждены.")
+        elif snapshot.get("collectionFailed"):
             print("::warning::Календарь не обновился. Сохранены предыдущие данные.")
 
     def catalog():
@@ -111,14 +219,37 @@ def update(out, cache, force=False):
             except (OSError,ValueError):
                 print("::warning::Нет прошлого каталога. Используется снимок из Git.")
                 old=shop.read_catalog(source.read_text(encoding="utf-8"))
-        shop.refresh(base,old,datetime.now(timezone.utc),force)
+        now=datetime.now(timezone.utc)
+        shop.refresh(base,old,now,force)
+        if config := os.environ.get("ENDURO_SHOP_FEEDS_CONFIG", "").strip():
+            repo=Path(__file__).resolve().parents[1]
+            try:
+                config_path=(repo/config).resolve()
+                if not config_path.is_relative_to(repo):
+                    raise ValueError("Конфигурация должна находиться в репозитории")
+                summary=shop.refresh_seller_feeds(base,old,now,config_path)
+                print("Фиды магазинов:",summary)
+            except (OSError,ValueError) as exc:
+                print(f"::warning::Фиды магазинов не обновились ({type(exc).__name__}). Времена подтверждения сохранены.")
+                ids={product["id"] for product in base["products"]}
+                base["products"].extend(product for product in old["products"]
+                                        if product.get("sellerFeed") and product["id"] not in ids)
+                if old.get("sellerFeeds"):
+                    base["sellerFeeds"]=old["sellerFeeds"]
         path.write_text(shop.PREFIX+json.dumps(base,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")
 
-    for label,job in [("Новости",news),("Календарь",calendar),("Магазины",catalog)]:
+    jobs = [("Новости",news),("Календарь",calendar),("Магазины",catalog)]
+    if with_rentals:
+        jobs.append(("Прокаты", lambda: update_rentals(out)))
+    for label,job in jobs:
         try:
             job()
         except (SystemExit,Exception) as exc:
             print(f"::warning::{label} — обновление не выполнено ({type(exc).__name__}). Оставлен предыдущий снимок.")
+    try:
+        print("Новые записи в каталоге сообществ:", merge_community_directory(out))
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"::warning::Каталог сообществ сохранён без дополнений ({type(exc).__name__}).")
     for name in FILES[:3]:
         if (out/name).exists():
             data=json.loads((out/name).read_text(encoding="utf-8"))
@@ -167,7 +298,7 @@ def validate_release(assets):
 if __name__=="__main__":
     forced=(os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch" and os.environ.get("CLOUDFLARE_WATCHDOG")!="true") or os.environ.get("SCHEDULE_CRON")=="0 6,18 * * *"
     assets=Path("public/assets")
-    update(assets,Path(".feed-backup"),forced)
+    update(assets,Path(".feed-backup"),forced,with_rentals=True)
     validate_release(assets)
     backup=Path(".feed-backup")
     if backup.exists():

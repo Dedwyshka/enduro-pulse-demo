@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
-const paths=["index.html","styles.css","app.js","data.js","assets/riders.js","assets/ride-planner-home.js","assets/ride-planner-home.css","assets/ride-planner.js","assets/ride-planner.css","assets/bike-parts.js","assets/shop-catalog.js","assets/vendor/leaflet.js","assets/vendor/leaflet.css"];
+const paths=["index.html","styles.css","app.js","data.js","assets/riders.js","assets/profile-crop.js","assets/ride-planner-home.js","assets/ride-planner-home.css","assets/ride-planner.js","assets/ride-planner.css","assets/bike-parts.js","assets/shop-catalog.js","assets/shop-verified-details.js","assets/vendor/leaflet.js","assets/vendor/leaflet.css"];
 const files=Object.fromEntries(paths.map(path=>["/"+path,readFileSync(new URL("../"+path,import.meta.url),"utf8")]));
 for(const [,path] of files["/index.html"].matchAll(/(?:src|href)="\.\/([^"?]+\.(?:css|js))/g)){
   if(!files["/"+path])throw Error("В сборке нет "+path);

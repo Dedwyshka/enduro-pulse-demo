@@ -221,3 +221,54 @@ test("Модерация скрывает тему с ответами, возв
    assert.equal(log.reports.length,0);
  }finally{db.close();}
 });
+
+test("Новостные лайки считают аккаунты, а не повторы",async()=>{
+  const {env}=fixture();
+  const call=async(action,data={},cookie="")=>{
+    const response=await handleAdminRequest(new Request("https://unit.test/api/riders/"+action,{
+      method:"POST",headers:{origin:"https://dedwyshka.github.io","content-type":"application/json",cookie},body:JSON.stringify(data)
+    }),env);
+    return {status:response.status,body:await response.json(),cookie:response.headers.get("set-cookie")?.split(";")[0]};
+  };
+  const article="live_enduro_example";
+  const article2="live_other_example";
+  const a=await call("register",{nick:"NewsReaderA",password:crypto.randomUUID()});
+  const b=await call("register",{nick:"NewsReaderB",password:crypto.randomUUID()});
+  assert.equal(a.status,200);assert.equal(b.status,200);
+  assert.equal((await call("newsLike",{article,active:true})).status,401);
+  assert.equal((await call("newsLike",{article,active:"yes"},a.cookie)).status,400);
+  assert.equal((await call("newsLike",{article,active:true},a.cookie)).body.stat.likes,1);
+  assert.equal((await call("newsLike",{article,active:true},a.cookie)).body.stat.likes,1);
+  assert.equal((await call("newsLike",{article,active:true},b.cookie)).body.stat.likes,2);
+  assert.equal((await call("newsLike",{article,active:false},b.cookie)).body.stat.likes,1);
+  const own=(await call("newsStats",{articles:[article,article2,article]},a.cookie)).body.stats;
+  assert.deepEqual(own,[{article,likes:1,liked:true},{article:article2,likes:0,liked:false}]);
+  assert.deepEqual((await call("newsStats",{articles:[article]})).body.stats,[{article,likes:1,liked:false}]);
+});
+
+test("P1-04: подтверждение отзыва работает без cookie и не даёт прав владельца",async()=>{
+  const {env,db}=fixture();
+  try {
+    const password=crypto.randomUUID();
+    env.ADMIN_PASSWORD_SHA256=createHash("sha256").update(password).digest("hex");
+    const api=(path,headers={},data)=>handleAdminRequest(new Request("https://unit.test/api/admin/"+path,{
+      method:data?"POST":"GET",headers:{origin:"https://dedwyshka.github.io",...headers},body:data&&new URLSearchParams(data)
+    }),env);
+    const login=await api("session?remember=1",{},{username:"Owner",password});
+    const cookie=login.headers.get("set-cookie").split(";")[0];
+    const {token,logoutProof}=await login.json();
+    assert.ok(logoutProof);
+    assert.equal((await api("session",{authorization:"Bearer "+logoutProof})).status,401);
+    const restored=await (await api("browser-session",{cookie})).json();
+    assert.ok(restored.logoutProof);
+    const logout=proof=>api("browser-session/logout",{},{logoutProof:proof});
+    assert.equal((await logout(token)).status,400);
+    assert.equal((await api("browser-session",{cookie})).status,200);
+    for(const proof of [restored.logoutProof,logoutProof]){
+      const done=await logout(proof);
+      assert.equal((await done.json()).revoked,true);
+    }
+    assert.equal((await api("session",{authorization:"Bearer "+token})).status,401);
+    assert.equal((await api("browser-session",{cookie})).status,401);
+  } finally {db.close();}
+});

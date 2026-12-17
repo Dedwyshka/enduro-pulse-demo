@@ -13,6 +13,8 @@ import re
 from urllib.parse import parse_qs, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
+import shop_feed
+
 
 PREFIX = "window.ENDURO_SHOP_CATALOG = "
 TIMEOUT = 8
@@ -835,19 +837,31 @@ def refresh(catalog, previous, now, force=False):
     catalog["monitor"] = {"checkedAt": timestamp, "total": total, "prices": prices, "stocks": stocks}
 
 
+def refresh_seller_feeds(catalog, previous, now, config_path):
+    return shop_feed.refresh_seller_feeds(catalog, previous, now, config_path, record_price)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--previous", required=True, help="published catalog URL or a local test fixture")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--seller-feeds", type=Path, help="opt-in authorized seller JSON feeds configuration")
+    parser.add_argument("--feed-only", action="store_true", help="skip legacy check of known merchant pages")
     args = parser.parse_args()
+    if args.feed_only and not args.seller_feeds:
+        parser.error("--feed-only requires --seller-feeds")
     catalog = read_catalog(args.source.read_text(encoding="utf-8"))
     if args.previous.startswith("https://"):
         previous = read_catalog(fetch(args.previous)[0])
     else:
         previous = read_catalog(Path(args.previous).read_text(encoding="utf-8"))
-    refresh(catalog, previous, datetime.now(timezone.utc), args.force)
+    now = datetime.now(timezone.utc)
+    if not args.feed_only:
+        refresh(catalog, previous, now, args.force)
+    if args.seller_feeds:
+        refresh_seller_feeds(catalog, previous, now, args.seller_feeds)
     args.output.write_text(PREFIX + json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     print(json.dumps(catalog.get("monitor")))
 

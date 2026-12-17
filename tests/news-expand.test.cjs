@@ -131,6 +131,7 @@ function createNewsSandbox({
     appFunction("getNewsReadKey"),
     appFunction("isNewsRead"),
     appFunction("isNewsItemNew"),
+    appFunction("isNewsDigest"),
     appFunction("normalizeLiveNewsItem"),
     appFunction("isPromoNews"),
     appFunction("isPromoNormalizedNews"),
@@ -695,4 +696,35 @@ test("Zona Enduro вне первых 40 берётся из снимка оди
  await api.refreshNewsFeed(false);
  assert.equal(DATA.news.filter(x=>x.id===row.id).length,1);
  assert.equal(DATA.news.find(x=>x.id===row.id).image,image);
+});
+
+test("В новостях скрыты старые просмотры и локальные лайки/репосты",()=>{
+  const {api,state}=createNewsSandbox({news:[{
+    id:"n-z",title:"Контрольная новость",category:"bikes",categoryLabel:"Новые байки",region:"РФ",
+    published:"16 дек",summary:["Текст новости"],fullText:["Текст новости"],likes:98765,reposts:23456,views:45678,comments:[]
+  }]});
+  state.likedNewsIds=["n-z"];
+  state.repostedNewsIds=["n-z"];
+  const html=api.renderNewsView();
+  assert.match(html,/data-news-like-count[^>]*>0/);
+  assert.equal((html.match(/<div class="news-actions-left">[\s\S]*?<\/div>/)?.[0].match(/<button\b/g)||[]).length,3);
+  assert.match(html,/aria-label="Репост"/);
+  assert.doesNotMatch(html,/news-views|data-news-shared-count|По ссылкам|98765|23456|45678/);
+});
+
+test("Новостные дайджесты не возвращаются из свежего снимка и кэша, а обычная статья с упоминанием сохраняется", async () => {
+  const ordinary={id:"ordinary",title:"Экипировка из прошлогоднего дайджеста: что изменилось",summary:["Одна статья"],category:"gear_parts",sources:[{name:"Издание",url:"https://example.test/gear"}]};
+  const rejected=[
+    {id:"digest",title:"«Еженедельный дайджест: пять анонсов»"},
+    {id:"motodigest",title:"Мотодайджест недели: зима"},
+    {id:"tagged",title:"Итоги месяца",category:"news_digest"},
+    {id:"roundup",title:"Weekly roundup — главные новости"},
+  ];
+  const {api,DATA,storage}=createNewsSandbox({news:[],initialPublishedNewsPending:true,publishedNewsFeed:"./assets/live-news.json",
+    fetchImpl:async()=>({ok:true,json:async()=>({items:[ordinary,...rejected]})})});
+  storage.setItem(api.publishedNewsCacheKey,JSON.stringify([{id:"cached-digest",title:"Дайджест эндуро"}]));
+  await api.refreshNewsFeed(false);
+  assert.deepEqual(DATA.news.map(x=>x.id),["ordinary"]);
+  assert.match(api.renderNewsView(),/<h1>Новости<\/h1>/);
+  assert.doesNotMatch(api.renderNewsView(),/Новости и дайджесты/);
 });

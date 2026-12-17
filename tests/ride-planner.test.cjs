@@ -18,7 +18,7 @@ test('Прокаты из каталога: на западе есть Тучк�
   const plan = build('region=west&budget=5000&day=2027-02-01&main=r27');
   assert.equal(plan.main.id, 'r27');
   assert.ok(plan.listings.every(o => o.where.includes('Запад')));
-  assert.ok(!plan.listings.some(o => o.id === 'r2'));
+  assert.equal(plan.listings.find(o => o.id === 'r2').budgetStatus, 'Бюджет нужно уточнить');
   assert.match(planner.content(plan), /от 4 500 ₽/);
   assert.match(planner.content(plan), /data-quote-total>Уточнить/);
   assert.match(planner.content(plan), /не подтверждённые слоты/);
@@ -56,7 +56,7 @@ test('Свой байк: даты многодневной тренировки,
 });
 test('Цены только из ответа клуба, для второго райдера ввод обязателен; неизвестный минимум не считается бесплатным', () => {
   const p = build('budget=5000', [{id:'r91',name:'Клуб',minPrice:null}]);
-  assert.match(planner.content(p),/По запросу/);
+  assert.match(planner.content(p),/Уточнить цену/);
   assert.equal(planner.estimate(['7500','']), null);
   assert.equal(planner.estimate(['7500','3000']), 10500);
   assert.equal(planner.estimate(['-7']), null);
@@ -70,4 +70,30 @@ test('Вариант с нестандартной строкой каталог
   const p = build('region=constructor&day=invalid', [{id:'r99',name:'A < B & C',website:'invalid', photo:'unlisted'}]);
   assert.match(planner.content(p),/A &lt; B &amp; C/);
   assert.equal(planner.contact(p.main).url, '#/rentals/r99');
+});
+
+test('Прайс Домодедово различает пятницу и субботу, не выдаёт места за подтверждённые',()=>{
+  const now=Date.parse('2026-12-17T13:00:00Z');
+  const r={id:'r4',name:'Домодедово',district:'Юг / Каширское ш.',minPrice:7500,
+    website:'https://example.test/',liveTariffs:{
+      status:'ok',checkedAt:'2026-12-17T12:00:00Z',sourceUrl:'https://example.test/domodedovo',
+      tariffs:[{id:'group',label:'Групповой заезд',durationMinutes:90,weekdayPrice:6500,weekendPrice:7500}]}};
+  const match=day=>planner.buildPlan({search:new URLSearchParams({day,budget:'7000',region:'south'}),
+    rentals:[r,{id:'unknown',name:'Без цены',district:'Юг',minPrice:8500}],now},'2026-12-17');
+  const friday=match('2026-12-18');
+  assert.equal(friday.main.id,'r4');
+  assert.match(friday.main.note,/90 мин.*6\D500 ₽.*места уточнить/);
+  assert.match(friday.main.budgetStatus,/Базовый тариф в бюджете/);
+  assert.equal(planner.contact(friday.main).url,'https://example.test/domodedovo');
+  const saturday=match('2026-12-19');
+  assert.equal(saturday.main.id,'unknown');
+  assert.match(saturday.backup.budgetStatus,/выше бюджета/);
+  r.liveTariffs.status='stale';
+  assert.match(match('2026-12-18').main.budgetStatus,/уточнить/);
+});
+
+test('Москва / Юго-Запад остаётся видимой в направлениях проката',()=>{
+  const rental={id:'city',name:'База',district:'Москва / Юго-Запад (Калужская)'};
+  assert.equal(build('region=west',[rental]).main.id,'city');
+  assert.equal(build('region=south',[rental]).main.id,'city');
 });

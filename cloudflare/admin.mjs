@@ -69,10 +69,10 @@ async function createAdminCookie(secret) {
   return `${cookieName}=${token}; Max-Age=${adminSeconds}; ${cookieAttributes}`;
 }
 
-async function getSessionExpiry(token, secret, prefix = "") {
+async function getSessionExpiry(token, secret, prefix = "", now = Date.now()) {
   if (!token.startsWith(prefix)) return 0;
   const match = /^(\d{10})\.([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(token.slice(prefix.length));
-  if (!match || Number(match[1]) <= Math.floor(Date.now() / 1000)) return 0;
+  if (!match || Number(match[1]) <= Math.floor(now / 1000)) return 0;
   const signature = Uint8Array.from(match[3].match(/../g), (byte) => Number.parseInt(byte, 16));
   const valid = await crypto.subtle.verify("HMAC", await signingKey(secret), signature, encoder.encode(`${prefix}${match[1]}.${match[2]}`));
   return valid ? Number(match[1]) * 1000 : 0;
@@ -201,15 +201,35 @@ async function linkedExpiry(token, secret, prefix, env, revoke=false) {
   return revoked?0:expiry;
 }
 
+// This signature authorizes revocation only, never login or session renewal.
+async function logoutProof(secret, token) {
+  return (await createSession(secret, adminSeconds, "logout.", sessionId(token))).token;
+}
+
 async function handleBrowserSession(request, url, env, account, secret) {
   if (request.headers.get("origin") !== siteOrigin) return new Response(null, { status: 403, headers: headers() });
   const responseHeaders = { ...siteApiHeaders(), "Access-Control-Allow-Credentials": "true" };
   if (request.method === "OPTIONS") return siteApiPreflight(responseHeaders);
   if (url.pathname.endsWith("/logout")) {
     if (request.method !== "POST") return new Response(null, { status: 405, headers: responseHeaders });
-    await linkedExpiry(cookieToken(request,browserCookieName),secret,"browser.",env,true);
-    await linkedExpiry(bearerToken(request),secret,"news.",env,true);
+    const body = await readRequestText(request, 1024);
+    if (body === null) return new Response(null, {status:413,headers:responseHeaders});
+    const proof = new URLSearchParams(body).get("logoutProof");
+    if (proof !== null) {
+      // A retry can arrive after expiry. Verify its signature even in that case.
+      const expires = await getSessionExpiry(proof, secret, "logout.", 0);
+      if (!expires) return new Response(null,{status:400,headers:responseHeaders});
+      if (!env.RIDERS) return new Response(null,{status:503,headers:responseHeaders});
+      const result = await adminControl(env,"revoke",{
+        token:sessionId(proof),data:{expires:Math.max(expires,Date.now())+90000}
+      });
+      if (!result.revoked) return new Response(null,{status:503,headers:responseHeaders});
+    } else {
+      await linkedExpiry(cookieToken(request,browserCookieName),secret,"browser.",env,true);
+      await linkedExpiry(bearerToken(request),secret,"news.",env,true);
+    }
     responseHeaders["Set-Cookie"] = `${browserCookieName}=; Max-Age=0; ${browserCookieAttributes}`;
+    if (proof !== null) return Response.json({revoked:true},{headers:responseHeaders});
     return new Response(null, { status: 204, headers: responseHeaders });
   }
   let expiresAt = 0;
@@ -242,7 +262,7 @@ async function handleBrowserSession(request, url, env, account, secret) {
     responseHeaders["Set-Cookie"] = `${browserCookieName}=${browser.token}; Max-Age=${adminSeconds}; ${browserCookieAttributes}`;
   }
   const remaining=Math.floor(expiresAt/1000)-Math.floor(Date.now()/1000);
-  return Response.json({ ...await createSession(secret, Math.min(siteSessionSeconds,remaining), "news.", id), account }, { headers: responseHeaders });
+  return Response.json({ ...await createSession(secret, Math.min(siteSessionSeconds,remaining), "news.", id), account, logoutProof:await logoutProof(secret,source) }, { headers: responseHeaders });
 }
 
 // A top-level POST sets the first-party cookie even with partitioned browser storage.
@@ -297,7 +317,7 @@ async function handleSiteSession(request, account, passwordDigest, secret, env) 
       corsHeaders["Set-Cookie"] = `${browserCookieName}=${token}; Max-Age=${adminSeconds}; ${browserCookieAttributes}`;
     }
     const ticket = env.COVER_HISTORY && await adminTicket(secret, session.token, session.expiresAt, "site");
-    return Response.json({ ...session, account, ticket }, { headers: corsHeaders });
+    return Response.json({ ...session, account, ticket, logoutProof:await logoutProof(secret,session.token) }, { headers: corsHeaders });
   }
   if (request.method === "GET") {
     const expiresAt = await linkedExpiry(bearerToken(request), secret, "news.",env);
@@ -306,7 +326,7 @@ async function handleSiteSession(request, account, passwordDigest, secret, env) 
       return Response.json({ ticket }, { headers: corsHeaders });
     }
     return expiresAt
-      ? Response.json({ expiresAt, account }, { headers: corsHeaders })
+      ? Response.json({ expiresAt, account, logoutProof:env.RIDERS ? await logoutProof(secret,bearerToken(request)) : undefined }, { headers: corsHeaders })
       : new Response(null, { status: 401, headers: corsHeaders });
   }
   return new Response(null, { status: 405, headers: corsHeaders });

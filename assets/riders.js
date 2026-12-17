@@ -1,7 +1,7 @@
 // Community client, initialized after the main application state.
 window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, renderNotifications,
   getUserProfile, renderActiveView, requireAuth, navigateTo, access, endpoint, yandexTiles}) {
-  let entries=[], reputation=[], joins=[], map=null;
+  let entries=[], recentEntries=[], reputation=[], joins=[], map=null;
   let mapOpen=false, onlyBike=false;
   const money=n=>Number(n).toLocaleString("ru-RU")+" ₽";
   const terms=s=>s.toLowerCase().split(",").map(x=>x.trim()).filter(Boolean);
@@ -34,18 +34,18 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     state.notifications.unshift({id,title,meta,nav,targetId,unread:true,time:new Date().toLocaleString("ru-RU"),...extra});
     state.notifications.length=Math.min(80,state.notifications.length);
   }
-  function verifiedOffer(offer){
-    const attempt=Date.parse(offer.lastAttemptedAt);
-    const age=Date.now()-attempt;
-    return age>=0 && age<=86400000 &&
-      Date.parse(offer.stockCheckedAt)===attempt && Date.parse(offer.priceCheckedAt)===attempt;
+  function verifiedOfferField(offer, field){
+    const checked=Date.parse(offer[field+"CheckedAt"]);
+    const attempt=Date.parse(offer[field+"AttemptedAt"] || offer.lastAttemptedAt);
+    const age=Date.now()-checked;
+    return age>=0 && age<=12*60*60*1000 && (!Number.isFinite(attempt)||attempt<=checked);
   }
   function evaluate(){
     const nick=state.session?.nick;
     if(!nick)return;
     const byId=new Map(entries.map(x=>[x.id,x]));
-    // Incoming pages are newest first. Insert oldest first before trimming.
-    for(const entry of entries.slice().reverse()){
+    // Only the latest page can generate alerts. Archive rows still resolve parents.
+    for(const entry of recentEntries){
       if(entry.author===nick)continue;
       const parent=byId.get(entry.target);
       if(entry.replyTo===nick||parent?.author===nick){
@@ -58,20 +58,27 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       const idx=p?.variants.findIndex(v=>v.label===wish.variantLabel);
       if(!(idx>=0))continue;
       const offers=p.variants[idx].offers;
-      const verified=offers.filter(verifiedOffer);
-      if(!verified.length)continue;
-      const best=verified.filter(o=>o.inStock===true&&o.price>0).sort((a,b)=>a.price-b.price)[0];
+      const stock=offers.filter(o=>typeof o.inStock==="boolean"&&verifiedOfferField(o,"stock"));
+      if(!stock.length)continue;
+      const best=stock.filter(o=>o.inStock===true&&o.price>0&&verifiedOfferField(o,"price")).sort((a,b)=>a.price-b.price)[0];
       const key="price:"+wish.id;
       const prev=state.seen[key];
-      const available=verified.some(o=>o.inStock===true);
-      const absent=verified.length===offers.length&&verified.every(o=>o.inStock===false);
+      const available=stock.some(o=>o.inStock===true);
+      const absent=stock.length===offers.length&&stock.every(o=>o.inStock===false);
       const price=best?.price;
       const previous=typeof prev==="number"?prev:prev?.price;
       const before=typeof prev==="number"?prev>0:prev?.available;
       const hit=wish.mode==="instock"?available&&before===false:
         wish.mode==="below"?wish.targetPrice>0&&previous>wish.targetPrice&&price<=wish.targetPrice:
         wish.mode==="discount"&&previous>0&&price<previous;
-      if(hit)notify(key+":"+Date.now(),p.name,wish.variantLabel+(price?" · "+money(price):" · В наличии"),"shops",p.id,{variantIdx:idx});
+      if(hit){
+        // The same observation has one ID across tabs.
+        const observed=wish.mode==="instock"
+          ? Math.max(...stock.filter(o=>o.inStock===true).map(o=>Date.parse(o.stockCheckedAt)))
+          : Date.parse(best.priceCheckedAt);
+        notify(key+":"+wish.mode+":"+observed+":"+(wish.mode==="instock"?"stock":price),p.name,
+          wish.variantLabel+(price?" · "+money(price):" · В наличии"),"shops",p.id,{variantIdx:idx});
+      }
       state.seen[key]={price:price??previous,available:available?true:absent?false:before};
     }
     for(const ev of DATA.events){
@@ -145,6 +152,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     const hidden=new Set(ids);
     const visible=x=>!hidden.has(x.id)&&!(x.kind==="reply"&&hidden.has(x.target));
     entries=entries.filter(visible);
+    recentEntries=recentEntries.filter(visible);
     pending=pending.filter(visible);
     let changed=false;
     const prune=list=>{
@@ -176,6 +184,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     const previous=new Set(entries.map(x=>x.id));
     const incoming=result.entries.filter(x=>!previous.has(x.id));
     if(older)loadedOlder=true;
+    else recentEntries=result.entries.slice().reverse().sort((a,b)=>a.created-b.created);
     entries=[...new Map((older?[...entries,...result.entries]:[...result.entries,...entries]).map(x=>[x.id,x])).values()];
     if(older||!loadedOlder)nextCursor=result.nextCursor||null;
     ratings=result.ratings||[];
@@ -189,7 +198,8 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       totals.set(row.event,current);
     }
     joins=[...totals.values()];
-    merge();evaluate();
+    merge();
+    if(!older)evaluate();
     return changed;
   }
   async function publish(form,kind,target,text,extra={}){

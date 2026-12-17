@@ -10,6 +10,7 @@ async function derive(password,salt,secret) {
 }
 const fail = (error,status=400) => Response.json({error},{status});
 const clean = (v,len) => typeof v==="string" ? v.trim().slice(0,len) : "";
+const newsId = value => typeof value==="string" && /^[A-Za-z0-9_-]{1,120}$/.test(value);
 export class Riders {
   constructor(state,env) {
     this.state=state;
@@ -25,13 +26,16 @@ export class Riders {
       CREATE INDEX IF NOT EXISTS bytime ON entries(created);
       CREATE TABLE IF NOT EXISTS limits(key TEXT PRIMARY KEY,n INTEGER,expires INTEGER);
       CREATE TABLE IF NOT EXISTS respect(sender TEXT,recipient TEXT,PRIMARY KEY(sender,recipient));
-      CREATE TABLE IF NOT EXISTS joins(event TEXT,author TEXT,PRIMARY KEY(event,author));`);
+      CREATE TABLE IF NOT EXISTS joins(event TEXT,author TEXT,PRIMARY KEY(event,author));
+      CREATE TABLE IF NOT EXISTS news_likes(article TEXT,uid INTEGER,PRIMARY KEY(article,uid));
+      CREATE INDEX IF NOT EXISTS news_likes_by_user ON news_likes(uid);`);
   }
   async fetch(request) {
     const {action,data={},token,admin,ip,moderator,adminControl}=await request.json();
     const q=this.query, now=Date.now();
     const session=await digest(token||"");
-    const me=admin ? {nick:this.owner,created:null} : q("SELECT nick,created FROM riders JOIN sessions ON uid=id WHERE token=? AND expires>?",session,now)[0];
+    const actor=admin ? {nick:this.owner,created:null,uid:0} : q("SELECT nick,created,id AS uid FROM riders JOIN sessions ON uid=id WHERE token=? AND expires>?",session,now)[0];
+    const me=actor && {nick:actor.nick,created:actor.created};
     const limited=(key,max)=>{
       q("DELETE FROM limits WHERE expires<=?",now);
       return q("INSERT INTO limits VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET n=n+1 RETURNING n",key,now+600000)[0].n>max;
@@ -46,6 +50,33 @@ export class Riders {
         q("INSERT OR REPLACE INTO limits VALUES(?,1,?)",key,data.expires);
       }
       return Response.json({revoked:!!q("SELECT 1 FROM limits WHERE key=? AND expires>?",key,now).length});
+    }
+    const articleStats=id=>({
+      article:id,
+      likes:q("SELECT count(*) AS n FROM news_likes WHERE article=?",id)[0].n,
+      liked:!!actor&&!!q("SELECT 1 FROM news_likes WHERE article=? AND uid=?",id,actor.uid).length
+    });
+    if(action==="newsStats"){
+      if(!Array.isArray(data.articles)||data.articles.length>80||!data.articles.every(newsId))return fail("Проверь список новостей.");
+      const stats=q(`SELECT value AS article,
+        (SELECT count(*) FROM news_likes WHERE article=value) AS likes,
+        EXISTS(SELECT 1 FROM news_likes WHERE article=value AND uid=?) AS liked
+        FROM json_each(?)`,actor?.uid??-1,JSON.stringify([...new Set(data.articles)]))
+        .map(row=>({...row,liked:Boolean(row.liked)}));
+      return Response.json({stats});
+    }
+    if(action==="newsLike"){
+      if(!actor)return fail("Войди, чтобы действие было учтено.",401);
+      const article=data.article,uid=actor.uid;
+      if(!newsId(article)||typeof data.active!=="boolean")return fail("Проверь действие.");
+      if(limited("news:"+uid,100))return fail("Слишком много действий, попробуй позже.",429);
+      if(data.active){
+        if(q("SELECT count(*) AS n FROM news_likes WHERE uid=?",uid)[0].n>=500
+            && !q("SELECT 1 FROM news_likes WHERE article=? AND uid=?",article,uid).length)
+          return fail("Достигнут лимит понравившихся новостей.",409);
+        q("INSERT OR IGNORE INTO news_likes VALUES(?,?)",article,uid);
+      }else q("DELETE FROM news_likes WHERE article=? AND uid=?",article,uid);
+      return Response.json({stat:articleStats(article)});
     }
     if(action==="logout"){
       q("DELETE FROM sessions WHERE token=? OR expires<=?",session,now);

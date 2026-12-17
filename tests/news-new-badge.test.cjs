@@ -134,6 +134,7 @@ function createBadgeSandbox({
     appFunction("markNewsAsRead"),
     appFunction("syncExpiredNewsBadges"),
     appFunction("getSortedNews"),
+    appFunction("isNewsDigest"),
     appFunction("normalizeLiveNewsItem"),
     appFunction("syncFromHash"),
     appFunction("jumpToLikedTarget"),
