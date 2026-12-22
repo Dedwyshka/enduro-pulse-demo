@@ -1,4 +1,17 @@
-(function () {
+(function startAfterPreview(start) {
+  // Даём браузеру показать готовую разметку проката или магазина.
+  // В скрытой вкладке и без ранней разметки запускаемся сразу.
+  if (document.hidden || !(document.querySelector("[data-rental-intro]") || document.querySelector("[data-shop-intro]"))) return start();
+  const run = () => {
+    if (!start) return;
+    clearTimeout(limit);
+    const init = start;
+    start = null;
+    init();
+  };
+  const limit = setTimeout(run, 150);
+  requestAnimationFrame(() => setTimeout(run, 0));
+})(function () {
   "use strict";
 
   const DATA = window.ENDURO_DATA;
@@ -18,7 +31,7 @@
 
   DATA.news = DATA.news.filter(item => !isNewsDigest(item));
 
-  let verifiedCatalog=null,shopMonitor=null,shopCatalogProducts=[];
+  let verifiedCatalog=null,shopCatalogProducts=[];
   let catalogLoading=null,catalogFailed=false;
   const SHOP_PAGE_SIZE=24;
   function installCatalog(catalog){
@@ -37,7 +50,6 @@
     shopCatalogProducts=catalog.products;
     DATA.products=shopCatalogProducts.concat(archived);
     verifiedCatalog=catalog;
-    shopMonitor=catalog.monitor;
   }
   if(window.ENDURO_SHOP_CATALOG?.products?.length)installCatalog(window.ENDURO_SHOP_CATALOG);
   function loadAsset(src){
@@ -47,12 +59,32 @@
       document.head.appendChild(tag);
     });
   }
+  let mapLoader;
+  function loadMap(){
+    if(window.L)return Promise.resolve(true);
+    return mapLoader??=loadAsset("./assets/vendor/leaflet.js").then(()=>Boolean(window.L)).catch(()=>{mapLoader=null;return false});
+  }
+  async function readShopCatalog() {
+    const src=document.documentElement.dataset.catalog;
+    if (location.protocol==="file:") {
+      await loadAsset(src);
+      return window.ENDURO_SHOP_CATALOG;
+    }
+    const early=window.EnduroInitialCatalog;
+    delete window.EnduroInitialCatalog;
+    const response=await (early || fetch(src,{mode:"same-origin"}));
+    if (!response?.ok) throw Error("Каталог недоступен");
+    return window.EnduroMarket.parseCatalog(await response.text());
+  }
   function ensureCatalog(){
     if(verifiedCatalog||catalogLoading||catalogFailed)return;
-    const parts=loadAsset("./assets/bike-parts.js?v=20261212-feed-map").catch(()=>null);
-    catalogLoading=Promise.all([parts,loadAsset("./assets/shop-catalog.js?v=20261215-colors")])
-      .then(()=>installCatalog(window.ENDURO_SHOP_CATALOG))
-      .catch(()=>{catalogFailed=true;})
+    const parts=loadAsset(document.documentElement.dataset.parts).catch(()=>null);
+    catalogLoading=Promise.all([parts,readShopCatalog()])
+      .then(([,catalog])=>{
+        installCatalog(catalog);
+        window.ENDURO_SHOP_CATALOG=catalog;
+      })
+      .catch(()=>{catalogFailed=true;window.EnduroDiagnostics?.catalogError?.();})
       .then(()=>{
         catalogLoading=null;
         if(!catalogFailed){club.merge();club.evaluate();}
@@ -146,7 +178,7 @@
     { id: "emblem:sprocket", label: "Звезда" }
   ];
 
-  const FORUM_TAGS = ["#ремонт", "#выборбайка", "#маршруты", "#экип", "#барахолка"];
+  const FORUM_TAGS = ["#ремонт", "#выборбайка", "#маршруты", "#экип", "#барахолка", "#новички", "#поездки", "#соревнования"];
   const NEWS_PER_PAGE = 15;
 
   const state = {
@@ -228,6 +260,7 @@
     expandedEventId: null,
     openEventReviewsIds: [],
     forumFilter: "all",
+    forumStatus: "loading",
     openForumThreadIds: [],
     replyingForumTo: { postId: null, author: null },
     viewingProfileNick: null,
@@ -239,9 +272,6 @@
     tgStep: 1,
     tgDraftNick: "@enduro_pilot",
     showPass: { login: false, reg: false, regConfirm: false, forgot: false },
-    authDraftAvatarPreset: "emblem:visor",
-    authDraftAvatarUrl: null,
-    authDraftCrop: {},
     settingsDraftCrop: {},
     settingsTab: "profile", // "profile" | "appearance" | "privacy"
     settingsDraftAvatarPreset: null,
@@ -277,7 +307,6 @@
     document.querySelectorAll("dialog.club-dialog").forEach(d=>d.remove());
     state.settingsDraftAvatarUrl=state.settingsDraftBannerUrl=null;
     state.authDraftNick=state.authDraftPhone="";
-    state.authDraftAvatarUrl=null;
     club.resetSession();
   }
 
@@ -715,12 +744,12 @@
       initials: getInitials(nick),
       avatarPreset: "emblem:visor",
       avatarUrl: null,
-      bannerPreset: "gfx:monolith",
+      bannerPreset: "blank",
       bannerUrl: null,
       joinedAt: "Участник клуба",
-      bike: "Эндуро 250–300",
-      city: "Москва / МО",
-      status: "На связи в ENDURO.PULSE",
+      bike: "",
+      city: "",
+      status: "",
       email: "",
       phone: "",
       birthday: "",
@@ -754,14 +783,17 @@
       .replace(/'/g, "&#39;");
   }
 
+  const priceFormatter = new Intl.NumberFormat("ru-RU");
   function formatPrice(value) {
-    return Number(value).toLocaleString("ru-RU") + " ₽";
+    return priceFormatter.format(Number(value)) + " ₽";
   }
 
   function matchesQuery(fields, query) {
-    const q = query.trim().toLowerCase();
-    if (!q) return true;
-    return fields.some((item) => String(item || "").toLowerCase().includes(q));
+    const normalize=value=>String(value??"").toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").trim();
+    const q=normalize(query);
+    if(!q)return true;
+    const haystack=fields.map(normalize);
+    return q.split(" ").every(term=>haystack.some(field=>field.includes(term)));
   }
 
   function showToast(message) {
@@ -783,7 +815,17 @@
     `;
   }
 
+  function ratingLabel(rating,count) {
+    if(!count||!rating)return "Пока нет оценок";
+    const word={one:"отзыв",few:"отзыва",many:"отзывов"}[new Intl.PluralRules("ru").select(count)]||"отзывов";
+    return Number(rating).toLocaleString("ru-RU")+" · "+count+" "+word;
+  }
+  function partialReviews(parent) {
+    const shown=parent.reviews?.length||0,total=parent.reviewsCount||0;
+    return total>shown?`<p class="section-sub">Загружено отзывов: ${shown} из ${total}. Средняя оценка учитывает все доступные отзывы сайта, включая архив.</p>`:"";
+  }
   function renderStars(rating, reviewsCount) {
+    if(!rating||reviewsCount===0)return '<small class="section-sub">Пока нет оценок</small>';
     const rounded = Math.round(Number(rating) || 0);
     let starsHtml = "";
     for (let i = 1; i <= 5; i += 1) {
@@ -792,8 +834,7 @@
     return `
       <span class="star-rating" aria-label="Рейтинг ${Number(rating).toFixed(1)} из 5">
         <span class="stars-row">${starsHtml}</span>
-        <span>${Number(rating).toFixed(1)}</span>
-        ${typeof reviewsCount === "number" ? `<span style="color:var(--text-muted);">(${reviewsCount})</span>` : ""}
+        <span>${typeof reviewsCount==="number"?ratingLabel(rating,reviewsCount):Number(rating).toLocaleString("ru-RU")}</span>
       </span>
     `;
   }
@@ -877,6 +918,7 @@
   }
 
   function normalizeBannerPreset(id) {
+    if(!id||id==="blank")return "blank";
     const legacy = {
       rally: "photo:forest",
       forest: "photo:forest",
@@ -1074,6 +1116,7 @@
 
   function renderBannerPresetVisual(presetId, altText) {
     const norm = normalizeBannerPreset(presetId);
+    if(norm==="blank")return "";
     const photo = BANNER_PHOTO_PRESETS.find((b) => b.id === norm);
     if (photo) {
       const posStyle = photo.objectPosition ? ` style="object-position:${esc(photo.objectPosition)};"` : "";
@@ -1153,6 +1196,7 @@
   function renderReportBtn(reportKey, targetLabel) {
     const reported = state.reportedKeys.includes(reportKey);
     return `
+      ${reportKey.startsWith("review:") && state.session?.nick===targetLabel ? `<button class="link-btn" type="button" data-edit-review="${esc(reportKey.split(":").at(-1))}">Изменить отзыв</button>` : ""}
       <button class="report-btn ${reported ? "is-reported" : ""}" type="button" data-report-key="${esc(reportKey)}" data-report-label="${esc(targetLabel)}" ${reported ? "disabled" : ""} title="${reported ? "Жалоба отправлена" : "Пожаловаться"}">
         <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-5 9 4 15 0v10c-6 4-10-5-15 0"/></svg>
         <span>${reported ? "Жалоба отправлена" : "Пожаловаться"}</span>
@@ -1434,7 +1478,11 @@
     return 16;
   }
 
+  function scrollMotion(){
+    return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"instant":"smooth";
+  }
   function scrollElementIntoTopView(el, behavior = "auto") {
+    if(behavior==="smooth")behavior=scrollMotion();
     if (!el) return;
     if (modalOverlay && modalOverlay.contains(el)) {
       if (typeof el.scrollIntoView === "function") {
@@ -1476,8 +1524,8 @@
     const rawQuery = qIdx === -1 ? "" : rawHash.slice(qIdx + 1);
     const parts = rawPath.split("/").filter(Boolean);
     const route = parts[0] || "home";
-    const sub = parts[1] ? decodeURIComponent(parts[1]) : null;
-    const sub2 = parts[2] ? decodeURIComponent(parts[2]) : null;
+    const decode=value=>{try{return value?decodeURIComponent(value):null}catch{return null}};
+    const sub=decode(parts[1]),sub2=decode(parts[2]);
 
     hideBikeTooltip();
     closeWishlistPopover();
@@ -1489,6 +1537,7 @@
     }
 
     state.rideSearch = route === "ride" ? rawQuery : "";
+    state.lastEmptyQuery=null;
     if (route === "search") {
       const params = new URLSearchParams(rawQuery);
       const q = (params.get("q") || "").trim();
@@ -1569,7 +1618,7 @@
         }
       } else if (route === "forum") {
         state.activeTab = "forum";
-        if (sub && DATA.forumPosts.some((fp) => fp.id === sub)) {
+        if (sub) {
           if (!state.openForumThreadIds.includes(sub)) {
             state.openForumThreadIds.push(sub);
           }
@@ -1583,6 +1632,10 @@
 
     renderActiveView();
     if (route === "ride" && prevTab !== "ride") viewRoot.focus({ preventScroll: true });
+    if(route==="search"&&prevTab==="rentals"&&state.selectedRentalId){
+      const row=[...viewRoot.querySelectorAll(".search-feed-row[data-open-rental]")].find(el=>el.dataset.openRental===state.selectedRentalId);
+      (row||viewRoot).focus({preventScroll:true});
+    }
 
     if (state.pendingScrollSelector) {
       const sel = state.pendingScrollSelector;
@@ -1647,6 +1700,7 @@
       topbarAvatar.style.borderColor = user.avatarRing || "";
       topbarNick.textContent = user.nick;
       profileBtn.title = user.nick;
+      profileBtn.setAttribute("aria-label","Профиль "+user.nick);
     }
     renderNotifications();
   }
@@ -1712,16 +1766,18 @@
     }
 
     saveUserData();
-    const unreadCount = state.notifications.filter((n) => n.unread).length;
+    // Старые встроенные уведомления исключены из представления, данные не очищаются.
+    const visibleNotifications=state.notifications.filter(n=>!/^nf[1-6]$/.test(n.id));
+    const unreadCount = visibleNotifications.filter((n) => n.unread).length;
     notifBadge.textContent = String(unreadCount);
     notifBadge.classList.toggle("hidden", unreadCount === 0);
 
-    if (state.notifications.length === 0) {
+    if (visibleNotifications.length === 0) {
       notifList.innerHTML = `<div style="padding:20px 16px; text-align:center; color:var(--text-muted); font-size:13px;">Уведомлений пока нет</div>`;
       return;
     }
 
-    notifList.innerHTML = state.notifications
+    notifList.innerHTML = visibleNotifications
       .map(
         (item) => `
           <div class="notif-item ${item.unread ? "is-unread" : ""}" data-notif-id="${esc(item.id)}" role="button" tabindex="0">
@@ -1861,6 +1917,16 @@
     if (lbl) lbl.textContent = labels[target] || `${target} / 5`;
   }
 
+  function acceptReview(parent,saved,author,rating,text){
+    if(parent.reviews.some(r=>r.id===saved.id))return;
+    parent.reviews.unshift({id:saved.id,author,rating,text,likes:0,time:"Только что"});
+    // Старый Worker отдавал только id. Не выдаём частичный список за полную сводку.
+    const count=parent.reviewsCount||0;
+    parent.reviewsCount=saved.summary?.total||count+1;
+    const points=saved.summary?.points??((parent.rating||0)*count+rating);
+    parent.rating=Math.round(points*10/parent.reviewsCount)/10;
+  }
+
   function closeAllCustomSelects(exceptWrap) {
     document.querySelectorAll(".cselect-wrap.is-open").forEach((w) => {
       if (w === exceptWrap) return;
@@ -1874,6 +1940,42 @@
     const field=document.getElementById(id);
     (field?.matches(".cselect-native")?field.nextElementSibling:field)?.focus({preventScroll:true});
   }
+  document.addEventListener("keydown", event => {
+    const wrap = event.target.closest?.(".cselect-wrap");
+    if (!wrap || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    const trigger = wrap.querySelector(".cselect-trigger");
+    if (!wrap.classList.contains("is-open")) trigger.click();
+    const options = [...wrap.querySelectorAll(".cselect-opt:not(:disabled)")];
+    if (!options.length) return;
+    const current = options.indexOf(event.target);
+    let next = current < 0 ? options.findIndex(opt => opt.classList.contains("is-selected"))
+      : current + (event.key === "ArrowDown" ? 1 : -1);
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = options.length - 1;
+    options[Math.min(options.length - 1, Math.max(0, next))].focus();
+  });
+  function populateSelectMenu(sel, menu) {
+      if (menu.childElementCount) return;
+      Array.from(sel.options).forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cselect-opt${opt.selected ? " is-selected" : ""}`;
+        btn.dataset.cselectValue = opt.value;
+        btn.disabled = opt.disabled;
+        btn.setAttribute("role", "option");
+        btn.setAttribute("aria-selected", opt.selected ? "true" : "false");
+        btn.innerHTML = `
+          <span>${esc(opt.textContent)}</span>
+          <svg class="cselect-check" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2.3 6.2L4.9 8.7L9.7 3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `;
+        menu.appendChild(btn);
+      });
+  }
+
   function enhanceCustomSelects(root) {
     if (!root) return;
     root.querySelectorAll("select:not(.cselect-native):not([data-ride-native])").forEach((sel) => {
@@ -1892,6 +1994,8 @@
       const trigger = document.createElement("button");
       trigger.type = "button";
       trigger.className = "cselect-trigger";
+      const label = sel.getAttribute("aria-label") || sel.labels?.[0]?.firstChild?.textContent?.trim();
+      if (label) trigger.setAttribute("aria-label", label + " · " + currentText);
       trigger.setAttribute("aria-haspopup", "listbox");
       trigger.setAttribute("aria-expanded", "false");
       trigger.innerHTML = `
@@ -1904,22 +2008,7 @@
       const menu = document.createElement("div");
       menu.className = "cselect-menu";
       menu.setAttribute("role", "listbox");
-      Array.from(sel.options).forEach((opt) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `cselect-opt${opt.selected ? " is-selected" : ""}`;
-        btn.dataset.cselectValue = opt.value;
-        btn.setAttribute("role", "option");
-        btn.setAttribute("aria-selected", opt.selected ? "true" : "false");
-        btn.innerHTML = `
-          <span>${esc(opt.textContent)}</span>
-          <svg class="cselect-check" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M2.3 6.2L4.9 8.7L9.7 3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        `;
-        menu.appendChild(btn);
-      });
-
+      if (label) menu.setAttribute("aria-label", label);
       wrap.appendChild(trigger);
       wrap.appendChild(menu);
     });
@@ -2410,16 +2499,6 @@
     return null;
   }
 
-  function getBestProductPrice(p) {
-    let best = Infinity;
-    (p.variants || []).forEach((v) => {
-      (v.offers || []).forEach((o) => {
-        if (o.inStock && Number.isFinite(o.price) && o.price < best) best = o.price;
-      });
-    });
-    return Number.isFinite(best) ? `от ${formatPrice(best)}` : "";
-  }
-
   function collectGlobalSearchMatches(query) {
     const q = (query || "").trim();
     if (!q) return { rentals: [], products: [], events: [], news: [], forum: [] };
@@ -2440,7 +2519,7 @@
           )
         )
         .map((r) => {
-          const ratingStr = Number.isFinite(Number(r.rating)) ? `★ ${Number(r.rating).toFixed(1)}` : "";
+          const ratingStr = ratingLabel(r.rating,r.reviewsCount);
           const priceStr = formatRentalMinPrice(r);
           const fleetSnippet = (r.fleet && r.fleet.length ? `Техника: ${r.fleet.slice(0, 4).join(", ")}` : "");
           return {
@@ -2464,8 +2543,8 @@
             [
               p.name,
               p.brand,
-              p.categoryLabel,
-              ...(p.variants || []).map((v) => v.label),
+              p.categoryLabel,p.category,p.subcategory,p.sku,p.mpn,p.article,
+              ...(p.variants || []).flatMap(v=>[v.label,v.sku,v.mpn,v.gtin,...(v.offers||[]).flatMap(o=>[o.sku,o.mpn,o.article])]),
               ...(p.variants || []).flatMap((v) => (v.offers || []).map((o) => o.store))
             ],
             q
@@ -2485,7 +2564,7 @@
             sectionLabel: "Магазины",
             title: p.name,
             detail: [p.categoryLabel, p.brand].filter(Boolean).join(" · "),
-            meta: getBestProductPrice(p),
+            meta: [shopSummaryLabel(summarizeShopProduct(p)),ratingLabel(p.rating,p.reviewsCount)].join(" · "),
             action: "data-open-shop-product",
             id: p.id,
             photo: imgs[0] || "",
@@ -2502,7 +2581,7 @@
           sectionLabel: "Прохваты и турниры",
           title: ev.title,
           detail: [ev.location, ev.levelLabel].filter(Boolean).join(" · "),
-          meta: `${ev.day} ${ev.month}`,
+          meta: [`${ev.day} ${ev.month}`,ratingLabel(ev.rating,ev.reviewsCount)].join(" · "),
           action: "data-lk-open-event",
           id: ev.id,
           photo: getEntityImages(ev)[0] || "",
@@ -2553,7 +2632,10 @@
     if (!globalSearchDropdown) return;
     globalSearchDropdown.classList.add("hidden");
     globalSearchDropdown.innerHTML = "";
-    if (globalSearchInput) globalSearchInput.setAttribute("aria-expanded", "false");
+    if (globalSearchInput) {
+      globalSearchInput.setAttribute("aria-expanded", "false");
+      globalSearchInput.removeAttribute("aria-activedescendant");
+    }
   }
 
   function renderGlobalSearchDropdown(query) {
@@ -2610,7 +2692,22 @@
       html += `<div class="search-dd-empty">Ничего не найдено по запросу «${esc(q)}»</div>`;
     }
 
+    const previous=globalSearchDropdown.querySelector('[aria-selected="true"]');
+    globalSearchInput.removeAttribute("aria-activedescendant");
     globalSearchDropdown.innerHTML = html;
+    const choices=globalSearchDropdown.querySelectorAll("button");
+    choices.forEach((button,index)=>{
+      button.id="search-option-"+index;
+      button.tabIndex=-1;
+      button.setAttribute("role","option");
+      const selected=previous&&JSON.stringify(previous.dataset)===JSON.stringify(button.dataset);
+      button.setAttribute("aria-selected",String(!!selected));
+      if(selected)globalSearchInput.setAttribute("aria-activedescendant",button.id);
+    });
+    if(!choices.length){
+      const empty=globalSearchDropdown.querySelector(".search-dd-empty");
+      empty?.setAttribute("role","option");empty?.setAttribute("aria-disabled","true");
+    }
     globalSearchDropdown.classList.remove("hidden");
     if (globalSearchInput) globalSearchInput.setAttribute("aria-expanded", "true");
   }
@@ -2727,6 +2824,9 @@
     ].filter((s) => s.items.length > 0);
 
     const totalCount = orderedSections.reduce((sum, s) => sum + s.items.length, 0);
+    if(q&&!totalCount&&!secMatches.length&&!catalogLoading&&!catalogFailed&&state.lastEmptyQuery!==q){
+      state.lastEmptyQuery=q;window.EnduroDiagnostics?.count("search_empty");
+    }
     const activeFilter =
       state.searchSectionFilter !== "all" && orderedSections.some((s) => s.key === state.searchSectionFilter)
         ? state.searchSectionFilter
@@ -2862,12 +2962,30 @@
       </button>`;
   }
 
+  let selectedArea="Москва и МО";
+  try{selectedArea=localStorage.getItem("ep-event-area")||selectedArea;}catch{}
+  viewRoot.addEventListener("click",event=>{
+    if(!event.target.closest("[data-area-picker]"))return;
+    const regions=[...new Set(["Москва и МО",selectedArea,...DATA.events.map(eventRegion)])]
+      .filter(x=>x!=="За рубежом"&&x!=="Место уточняется").sort((a,b)=>a.localeCompare(b,"ru"));
+    window.EnduroRideHome.chooseArea(regions,selectedArea,DATA.events.map(ev=>({
+      region:eventRegion(ev),coords:club.locateEvent(ev)?.coords
+    })),region=>{
+      selectedArea=region;
+      try{localStorage.setItem("ep-event-area",region)}catch{showToast("Регион выбран только до обновления страницы")}
+      renderActiveView();
+      viewRoot.querySelector("[data-area-picker]")?.focus();
+    });
+  });
   function renderHomeView() {
     const [leadNews, ...otherNews] = initialPublishedNewsPending ? [] : getSortedNews();
     const [leadNewsImage] = getEntityImages(leadNews);
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
-    const events = DATA.events.filter(ev => ev.startDate && (ev.endDate || ev.startDate) >= today)
-      .sort((a, b) => a.startDate.localeCompare(b.startDate)).slice(0, 6);
+    const upcoming = DATA.events.filter(ev => ev.startDate && eventRegion(ev)!=="За рубежом" && (ev.endDate || ev.startDate) >= today)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+    const local=upcoming.filter(ev=>eventRegion(ev)===selectedArea).slice(0,6);
+    const national=upcoming.filter(ev=>eventRegion(ev)!==selectedArea).slice(0,6);
+    const events=[...local,...national];
     const rentals = DATA.rentals.filter((r) => r.freshUpdate).slice(0, 6);
     const products = shopCatalogProducts.slice(0, 6);
     const discussions = DATA.forumPosts.slice(0, 6);
@@ -2892,7 +3010,7 @@
                 const rental = DATA.rentals.find((item) => item.id === id);
                 if (!rental) return "";
                 const selected = id === state.featuredRentalId;
-                return `<img class="location-image${selected ? " is-current" : ""}" data-location-image="${esc(id)}" src="${esc(rental.photo)}" alt="" width="900" height="600" ${window.EnduroRideHome ? 'loading="lazy" decoding="async"' : `fetchpriority="${selected ? "high" : "low"}"`}>`;
+                return `<img class="location-image${selected ? " is-current" : ""}" data-location-image="${esc(id)}" ${selected?'src':'data-src'}="./assets/thumbs/${esc(id)}-cover.webp" alt="" width="900" height="600" ${window.EnduroRideHome ? 'loading="lazy" decoding="async"' : `fetchpriority="${selected ? "high" : "low"}"`}>`;
               })
               .join("")}
             <div class="location-details" aria-live="polite">${renderCoverCaption()}</div>
@@ -2909,7 +3027,7 @@
       </section>`;
 
     return `
-      ${window.EnduroRideHome ? '<div id="homeRidePlanner"></div>' : locationBook}
+      ${window.EnduroRideHome ? "" : locationBook}
       <div class="home-editorial-grid">
         <section aria-labelledby="homeEventsTitle">
           <div class="home-section-head">
@@ -2917,9 +3035,11 @@
             <button class="link-btn" type="button" data-nav-jump="events">Календарь</button>
           </div>
           <div class="home-list-panel home-events-list">
-            ${events.length ? "" : '<p class="section-sub">Ближайших дат пока нет. Все события есть в календаре.</p>'}
+            <button type="button" class="link-btn area-choice" data-area-picker>${uiIcon("pin")} ${esc(selectedArea)} · Изменить</button>
+            ${local.length?"":'<p class="section-sub">В выбранном регионе пока нет ближайших выездов. <button class="link-btn" data-nav-jump="events">Вся афиша</button></p>'}
             ${events
-              .map((ev) =>
+              .map((ev,i) =>
+                (i===local.length?'<h3 class="area-heading">По России</h3>':"")+
                 renderHomeRow({
                   title: ev.title,
                   detail: ev.location,
@@ -2942,7 +3062,7 @@
               ? '<p class="section-sub" role="status">Загружаем свежие новости…</p>'
               : leadNews
               ? `<button class="home-news-feature ${leadNewsImage ? "" : "is-no-media"}" type="button" data-jump-news="${esc(leadNews.id)}">
-            ${leadNewsImage ? `<img ${renderImageSource(leadNewsImage)} alt="" loading="lazy" decoding="async" data-fallback-news="${esc(leadNews.id)}">` : ""}
+            ${leadNewsImage ? `<img ${renderImageSource(leadNewsImage==="./assets/news/n1.jpg"?"./assets/thumbs/n1.webp":leadNewsImage)} alt="" loading="lazy" decoding="async" data-fallback-news="${esc(leadNews.id)}">` : ""}
             <span class="home-news-copy">
               <small>${esc(leadNews.categoryLabel)} · ${esc(leadNews.published)}</small>
               <strong>${esc(leadNews.title)}</strong>
@@ -2990,6 +3110,7 @@
             <button class="link-btn" type="button" data-nav-jump="forum">На форум</button>
           </div>
           <div class="home-secondary-scroll">
+            ${forumNotice()}
             ${discussions
               .map((p) => renderHomeRow({ title: p.text, detail: `${p.author} · ${p.tag}`, action: "data-jump-forum", id: p.id }))
               .join("")}
@@ -3151,7 +3272,7 @@
       ${imgTag}
       <button class="media-nav-btn is-prev" type="button" data-slide-kind="${esc(kind)}" data-slide-id="${esc(entity.id)}" data-slide-dir="-1" aria-label="Предыдущее фото">‹</button>
       <button class="media-nav-btn is-next" type="button" data-slide-kind="${esc(kind)}" data-slide-id="${esc(entity.id)}" data-slide-dir="1" aria-label="Следующее фото">›</button>
-      <div class="media-dots" role="tablist" aria-label="Фотографии">
+      <div class="media-dots" role="group" aria-label="Фотографии">
         ${imgs
           .map(
             (_, idx) => `
@@ -3404,8 +3525,11 @@
     };
     const rawSummary = cleanParagraphs(item.summary);
     const rawFull = cleanParagraphs(item.fullText);
-    const gear=/мотобот|мотошлем|экипиров|мотоперчат|очки |очков |защитные очки|джерси|мотокуртк|fxr.*(?:helium|podium)/i.test(title);
-    const category = gear?"gear_parts":item.category || "new_bikes";
+    const auto=!item.manualCategory&&!item.editorial;
+    const gear=auto&&/топливн[а-я]* бак|(?:^|\s)бак[аи]? .*?(?:rtech|tenere|ténéré)|rtech.*бак|fuel tank|мотобот|мотошлем|экипиров|мотоперчат|очки |очков |защитные очки|джерси|мотокуртк|fxr.*(?:helium|podium)/i.test(title);
+    const race=auto&&/анонс гонки|этап чемпионата|стартует гонка/i.test(title);
+    const bike=auto&&/тест-драйв|обзор (?:нового |мотоцикла |эндуро |ktm|yamaha|honda)/i.test(title);
+    const category = gear?"gear_parts":race?"tournaments":bike?"new_bikes":item.category || "new_bikes";
     const region = item.region && !(category === "ru_scene" && item.region === "Мир")
       ? item.region
       : category === "ru_scene" ? "РФ" : "Мир";
@@ -3420,7 +3544,7 @@
       images: imgs,
       title,
       category,
-      categoryLabel: gear?"Экип и запчасти":item.categoryLabel || "Новые байки",
+      categoryLabel: gear?"Экип и запчасти":race?"Турниры":bike?"Новые байки":item.categoryLabel || "Новые байки",
       region,
       published,
       publishedIso,
@@ -3441,7 +3565,7 @@
   const dedicatedNewsAdmin = document.querySelector('meta[name="enduro-admin"]')?.content === "1";
   const NEWS_ADMIN_SESSION_URL = dedicatedNewsAdmin && typeof location === "object" && location?.origin && location.origin !== "null"
     ? new URL("/api/admin/session", location.origin).href
-    : "https://enduro-pulse-admin.enduro-pulse-ops-95eb.workers.dev/api/admin/session";
+    : new URL("/api/admin/session",EnduroDeployment.api).href;
   const NEWS_ADMIN_BROWSER_URL = new URL("/api/admin/browser-session", NEWS_ADMIN_SESSION_URL).href;
   const NEWS_ADMIN_BROWSER_KEY = "enduro-pulse-admin-browser";
   const NEWS_ADMIN_CONNECT_KEY = "enduro-pulse-admin-connect";
@@ -3558,7 +3682,7 @@
 
   async function connectAdminBrowser() {
     if (ownerLogoutPending()) return false;
-    if (location.origin !== "https://dedwyshka.github.io") return false;
+    if (!EnduroDeployment.matches(location.href)) return false;
     const currentUrl = new URL(location.href);
     if (currentUrl.searchParams.get("connect-admin") === "1") {
       currentUrl.searchParams.delete("connect-admin");
@@ -4006,9 +4130,13 @@
   }
 
   async function getNewsJson(url, timeout = 6500) {
-    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(timeout) });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    return response.json();
+    try{
+      const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(timeout) });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const payload=await response.json();
+      window.EnduroDiagnostics?.feed(url,payload);
+      return payload;
+    }catch(error){window.EnduroDiagnostics?.feed(url,null);throw error}
   }
 
   function parsePublisherJsonText(rawText) {
@@ -4441,8 +4569,8 @@
     async function fetchRssItems() {
       const endpoint = new URL("https://api.rss2json.com/v1/api.json");
       endpoint.searchParams.set("rss_url", source.rss);
-      const feed = await getNewsJson(endpoint);
-      if (feed.status !== "ok" || !Array.isArray(feed.items)) throw new Error("RSS unavailable");
+      const feed = await getNewsJson(endpoint).catch(() => null);
+      if (feed?.status !== "ok" || !Array.isArray(feed.items)) return null;
       return feed.items
         .filter((item) => {
           const title = feedText(item.title);
@@ -4502,6 +4630,7 @@
 
   async function fetchPagesNews(source, knownByUrl, checkCover) {
     const [posts, glossary] = await Promise.all([fetchPublisherItems(source), loadMotoGlossary()]);
+    if (!posts) return {failed:true, incomplete:true, items:[]};
     const entries = posts.map((item) => ({
       item,
       link: feedUrl(item.link),
@@ -4660,8 +4789,9 @@
       return true;
     }
 
+    const publishable = item => item && !isNewsDigest(item) && !isPromoNormalizedNews(item);
+
     function add(item, fresh=false) {
-      if (isNewsDigest(item) || isPromoNormalizedNews(item)) return;
       applyNewsTextOverrides(item, glossary);
       const title = item.title.trim().toLowerCase();
       const urls = (item.sources || []).map((source) => feedUrl(source.url)).filter(Boolean);
@@ -4688,10 +4818,20 @@
     }
 
     async function addItems(rawItems, limit = Infinity, stage="Лента") {
-      const items = rawItems.map(normalizeLiveNewsItem).filter(Boolean);
-      const checked = stage==="Лента" && initialLoad && initialPublishedNewsPending && !canViewNewsCoverLog()
-        ? items : await Promise.all(items.map((item) => filterNewsCovers(item, checkCover, stage)));
+      const preview = stage==="Лента" && initialLoad && initialPublishedNewsPending && !canViewNewsCoverLog();
+      const items = [];
+      // В каталоге обработка длинных статей не должна блокировать быстрый поиск.
+      // До готовности всей порции не меняем DATA.news и не запускаем перерисовку.
+      for (let i=0; i<rawItems.length; i++) {
+        if (preview && i && i%5===0 && ["shops","rentals"].includes(state.activeTab)) {
+          await new Promise(resolve=>setTimeout(resolve,0));
+        }
+        const item = normalizeLiveNewsItem(rawItems[i],i);
+        if (item && (!preview || publishable(item))) items.push(item);
+      }
+      const checked = preview ? items : await Promise.all(items.map((item) => filterNewsCovers(item, checkCover, stage)));
       for (const item of checked) {
+        if (!preview && !publishable(item)) continue;
         add(item,stage==="Лента");
         if (addedCount >= limit) break;
       }
@@ -4744,7 +4884,7 @@
       const sources = pagesNewsSources.filter(source=>source.slug!=="zonaenduro" || !zonaInSnapshot);
       const results = await Promise.allSettled(sources.map((source) => fetchPagesNews(source, existingByUrl, checkCover)));
       for (const result of results) {
-        if (result.status === "rejected") {
+        if (result.status === "rejected" || result.value.failed) {
           incomplete = true;
           continue;
         }
@@ -4756,7 +4896,7 @@
       const batchSize = manual ? DATA.newsIncomingQueue.length : 2;
       const queued = await Promise.all(DATA.newsIncomingQueue.splice(0, batchSize).map((item) => filterNewsCovers(item, checkCover)));
       for (const item of queued) {
-        add(item);
+        if (publishable(item)) add(item);
       }
     }
 
@@ -4973,7 +5113,7 @@
       ${dedicatedNewsAdmin && canViewNewsCoverLog() ? '<a href="/reports" class="btn btn-sm" style="margin-bottom:14px">Жалобы</a>' : ""}
       ${canViewNewsCoverLog() ? renderNewsCoverLog() : ""}
 
-      <div class="chips-row" role="tablist" aria-label="Категории новостей">
+      <div class="chips-row" role="group" aria-label="Категории новостей">
         ${chips
           .map(
             (c) => `
@@ -5088,7 +5228,7 @@
 
               ${
                 hasMedia
-                  ? `<div class="news-vk-media" data-toggle-news-expand="${esc(n.id)}" data-swipe-kind="news" data-swipe-id="${esc(n.id)}" role="button" tabindex="0" aria-label="Открыть или свернуть новость ${esc(n.title)}">
+                  ? `<div class="news-vk-media" data-toggle-news-expand="${esc(n.id)}" data-swipe-kind="news" data-swipe-id="${esc(n.id)}" role="group" aria-label="Медиа · ${esc(n.title)}">
                 ${renderEntityCarousel("news", n, "news-photo", "", `data-fallback-news="${esc(n.id)}"`)}
               </div>`
                   : ""
@@ -5096,11 +5236,11 @@
 
               <div class="news-actions-bar">
                 <div class="news-actions-left">
-                  <button class="action-stat-btn ${isLiked ? "is-liked" : ""}" type="button" data-like-news="${esc(n.id)}" aria-label="${isLiked ? "Снять лайк" : "Поставить лайк"}" aria-pressed="${isLiked}">
+                  <button class="action-stat-btn ${isLiked ? "is-liked" : ""}" type="button" data-like-news="${esc(n.id)}" aria-label="${isLiked ? "Снять лайк" : "Поставить лайк"} · ${counters?.likes ?? 0}" aria-pressed="${isLiked}">
                     ${iconHeart(isLiked)}
                     <span data-news-like-count${counters ? "" : ' title="Число лайков ещё не получено"'}>${counters?.likes ?? 0}</span>
                   </button>
-                  <button class="action-stat-btn ${commentsOpen ? "is-active" : ""}" type="button" data-toggle-comments="${esc(n.id)}" aria-label="Комментарии">
+                  <button class="action-stat-btn ${commentsOpen ? "is-active" : ""}" type="button" data-toggle-comments="${esc(n.id)}" aria-label="Комментарии · ${n.comments.length}">
                     ${iconComment()}
                     <span>${n.comments.length}</span>
                   </button>
@@ -5247,6 +5387,22 @@
     ["r4", "https://pitbike24.ru/prokat-pitbaykov-domodedovo"],
     ["r5", "https://pushkino.krossmoto.ru/"],
     ["r12", "https://zvenigorod.krossmoto.ru/"],
+    ["r6", "https://aktivmoto.ru/"],
+    ["r8", "https://epicmoto.ru/"],
+    ["r11", "https://xn----7sbnsvhdl0an6g.xn--p1ai/"],
+    ["r13", "https://prokatenduro.ru/"],
+    ["r19", "https://endurent.ru/"],
+    ["r7", "https://crossmania.club/"],
+    ["r20", "https://foxdrive.ru/"],
+    ["r3", "https://pitbikegarage.ru/drive/moto-tury/591-moto-tur.html"],
+    ["r9", "https://motoacademy.ru/arenda-i-prokat-motociklov/"],
+    ["r14", "https://motorbikeland.ru/"],
+    ["r15", "https://motoproject18.ru/arenda.html"],
+    ["r16", "https://www.adventurerent.ru/payment/"],
+    ["r17", "https://xn--80ahskgaggcxd1j.xn--80adxhks/"],
+    ["r18", "https://enduro.club/enduro"],
+    ["r23", "https://erinorodeo.ru/motoprokat"],
+    ["r21", "https://prokatenduromsk.ru/"],
     ["r22", "https://prokatpit.ru/"]
   ]);
   const publishedRentalsFeed = document.querySelector('meta[name="enduro-rentals-feed"]')?.content;
@@ -5261,9 +5417,12 @@
 
   function applyRentalFeed(payload, now = Date.now()) {
     const items = payload?.schemaVersion === 1 && Array.isArray(payload.items) ? payload.items : [];
+    if(new Set(items.map(item=>item?.id)).size!==items.length)return false;
     const amount = n => Number.isSafeInteger(n) && n > 0;
     const valid = t => t && typeof t.label === "string" && t.label.trim() && amount(t.durationMinutes)
-      && amount(t.weekdayPrice) && amount(t.weekendPrice);
+      && (t.weekendOnly===true ? t.weekdayPrice===null : amount(t.weekdayPrice)) && amount(t.weekendPrice)
+      && (t.deposit==null || amount(t.deposit))
+      && (t.instructorHourlyPrice==null || amount(t.instructorHourlyPrice));
     for (const r of DATA.rentals) {
       if (!rentalRateSources.has(r.id)) continue;
       const row = items.find(item => item?.id === r.id);
@@ -5294,6 +5453,59 @@
     catch (_) { /* Start from the built-in catalogue. */ }
   }
 
+  function rentalFeedCaption() {
+    const checked = DATA.rentals.filter(r => currentRentalRate(r.liveTariffs)).length;
+    return `Тарифы проверены за сутки: ${checked} из ${DATA.rentals.length} баз. Остальные цены ориентировочные. Свободные места уточните у клуба.`;
+  }
+
+  function rentalInclusions(r) {
+    return [...rentalClassLabels(r), r.hasGear && "Экип включён", r.hasGuide ? "Гид" : "Без гида / стадион"].filter(Boolean).join(" · ");
+  }
+
+  function updateRentalListRates() {
+    // When the map, selection or set of results changes, use the normal renderer.
+    if (state.selectedRentalId || state.rentalsMobileView !== "list" ||
+        !window.matchMedia("(max-width: 820px)").matches) return false;
+    const cards = [...viewRoot.querySelectorAll("[data-rental-card]")];
+    const rentals = getFilteredRentals();
+    const caption = viewRoot.querySelector(".catalog-check");
+    const pending = viewRoot.querySelector(".rentals-list[aria-busy]");
+    if (!caption || (!pending && cards.length !== rentals.length) ||
+        cards.some((card,i) => card.dataset.rentalCard !== rentals[i]?.id)) return false;
+    caption.textContent = rentalFeedCaption();
+    cards.forEach((card, i) => {
+      const r = rentals[i];
+      if (!r.liveTariffs) return;
+      card.querySelector(".rental-price").textContent = formatRentalMinPrice(r);
+      card.querySelector(".rental-included").textContent = rentalInclusions(r);
+      const old = card.querySelector(".rental-tariffs");
+      const focused = old?.contains(document.activeElement);
+      old?.remove();
+      card.querySelector(".rental-actions").insertAdjacentHTML("beforebegin", renderRentalTariffs(r, true));
+      if (focused) card.querySelector(".rental-tariffs a")?.focus({preventScroll:true});
+    });
+    return true;
+  }
+
+  function refreshOpenRide() {
+    const planner = viewRoot.querySelector(".ep-ride");
+    if (!planner || state.activeTab !== "ride") return;
+    // При прямом входе фокус на viewRoot. В этот момент ещё нет пользовательского ввода.
+    if (planner.dataset.edited || planner.contains(document.activeElement) ||
+        planner.querySelector("details[open]")) {
+      if (!planner.querySelector("[data-ride-update]") && planner.querySelector("form")) {
+        const notice = document.createElement("p");
+        notice.dataset.rideUpdate = "";
+        notice.className = "ep-r-context";
+        notice.setAttribute("role", "status");
+        notice.textContent = "Каталог обновился. Текущий расчёт сохранён на экране. Для нового расчёта нажми «Подобрать».";
+        planner.querySelector("form").after(notice);
+      }
+      return;
+    }
+    renderActiveView();
+  }
+
   async function refreshRentalFeed() {
     if (!publishedRentalsFeed || rentalFeedBusy) return;
     rentalFeedBusy = true;
@@ -5301,7 +5513,7 @@
       const feed = await getNewsJson(publishedRentalsFeed, 7500).catch(() => null);
       if (!applyRentalFeed(feed)) return;
       if (state.lkOpen) renderLkPanel();
-      if (state.activeTab === "rentals") {
+      if (state.activeTab === "rentals" && !updateRentalListRates()) {
         const input = document.activeElement?.id === "rentalSearch" ? document.activeElement : null;
         const cursor = input?.selectionStart;
         renderActiveView();
@@ -5310,9 +5522,8 @@
           field.focus({preventScroll:true});
           field.setSelectionRange(cursor, cursor);
         }
-      } else if (state.activeTab === "ride" && !viewRoot.contains(document.activeElement)
-          && !viewRoot.querySelector(".ep-r-estimate details[open]")) {
-        renderActiveView();
+      } else if (state.activeTab === "ride") {
+        refreshOpenRide();
       } else if (state.activeTab === "home") {
         const caption = viewRoot.querySelector(".cover-caption .cover-price");
         const r = DATA.rentals.find(item => item.id === state.featuredRentalId);
@@ -5346,35 +5557,43 @@
     return row.tariffs.filter(t => labels[type] && t.bikeClass === labels[type]);
   }
 
+  function minimumTariffPrice(t) {
+    return t.weekendOnly === true ? t.weekendPrice : Math.min(t.weekdayPrice,t.weekendPrice);
+  }
+
   function rentalPrice(rental, type = state.rentalsFilter.bikeClass) {
     if (rental.liveTariffs) {
-      const prices = rentalTariffOptions(rental, type).map(t => Math.min(t.weekdayPrice, t.weekendPrice));
+      const prices = rentalTariffOptions(rental, type).map(minimumTariffPrice);
       return prices.length ? Math.min(...prices) : null;
     }
     if (type === "all" || !type) return rental.minPrice;
     return rental.classPrices?.[type] ?? (rental.classes?.length === 1 ? rental.minPrice : null);
   }
 
+  const rentalTimestampFormat = new Intl.DateTimeFormat("ru-RU", {timeZone:"Europe/Moscow",dateStyle:"short",timeStyle:"short"});
   function renderRentalTariffs(r, compact = false) {
     const row = r.liveTariffs;
+    if (!row && r.seasonNote) return '<p class="form-hint">'+esc(r.seasonNote)+'</p>';
     if (!row) return compact ? "" : '<p class="form-hint">Ориентир из каталога. Тариф и места уточните у клуба.</p>';
     const fresh = currentRentalRate(row);
-    const stamp = new Date(row.checkedAt).toLocaleString("ru-RU", {timeZone:"Europe/Moscow",dateStyle:"short",timeStyle:"short"});
+    const stamp = rentalTimestampFormat.format(new Date(row.checkedAt));
     const dates = fresh ? "Проверено" : "Архив цен";
     const line = t => {
-      const price = t.weekdayPrice === t.weekendPrice ? formatPrice(t.weekdayPrice)
-        : `будни ${formatPrice(t.weekdayPrice)} · выходные ${formatPrice(t.weekendPrice)}`;
-      const duration = t.durationMinutes % 60 ? t.durationMinutes + " мин" : t.durationMinutes / 60 + " ч";
-      return `<div><b>${esc(t.label)} · ${duration}</b><span>${esc(price)}</span></div>`;
+      const price = t.weekendOnly ? formatPrice(t.weekendPrice)+" · только выходные"
+        : t.weekdayPrice === t.weekendPrice ? formatPrice(t.weekdayPrice)
+        : `${t.fridayWeekend?"пн–чт":"будни"} ${formatPrice(t.weekdayPrice)} · ${t.fridayWeekend?"пт–вс":"выходные"} ${formatPrice(t.weekendPrice)}`;
+      const duration = t.durationMinutes===1440 ? "сутки" : t.durationMinutes % 60 ? t.durationMinutes + " мин" : t.durationMinutes / 60 + " ч";
+      const quote=(t.fromPrice?"от ":"")+price+(t.deposit?" · залог "+formatPrice(t.deposit):"");
+      return `<div><b>${esc(t.label)} · ${duration}</b><span>${esc(quote)}</span></div>`;
     };
     const options = rentalTariffOptions(r, state.rentalsFilter.bikeClass);
     const minimum = rentalPrice(r);
-    const best = options.find(t => Math.min(t.weekdayPrice,t.weekendPrice) === minimum);
+    const best = options.find(t => minimumTariffPrice(t) === minimum);
     return `<div class="rental-tariffs${fresh ? "" : " is-stale"}">
       ${compact ? (best ? line(best) : "<span>Тариф уточните у клуба.</span>") : row.tariffs.map(line).join("")}
       ${row.note && (!compact || best) ? `<small>${esc(row.note)}</small>` : ""}
       <small>${dates} ${esc(stamp)} МСК · <a class="source-link" href="${esc(row.sourceUrl)}" target="_blank" rel="noopener noreferrer">Прайс клуба ↗</a></small>
-      ${compact ? "" : "<small>Свободные места и стоимость на выбранную дату уточните у клуба.</small>"}
+      ${compact ? "" : "<small>Свободные места и стоимость на выбранную дату уточните у клуба. Спросите о залоге, ограничениях и доплатах.</small>"}
     </div>`;
   }
 
@@ -5384,8 +5603,10 @@
   }
 
   function formatRentalMinPrice(rental, type = state.rentalsFilter.bikeClass) {
+    if (rental?.season==="summer" && !rental.liveTariffs) return "Летний сезон";
     const val = rental ? Number(rentalPrice(rental, type)) : NaN;
-    return Number.isFinite(val) && val > 0 ? `от ${formatPrice(val)}` : "По запросу";
+    if (!Number.isFinite(val) || val <= 0) return "По запросу";
+    return (rental.liveTariffs ? "от " : "Ориентир от ") + formatPrice(val);
   }
 
   function getRentalReviewsCount(rental) {
@@ -5429,6 +5650,7 @@
       if (f.onlyGear && !r.hasGear) return false;
       if (f.onlyGuide && !r.hasGuide) return false;
       if (f.onlyFresh && !freshRental(r)) return false;
+      if (!words.length && !state.searchQuery) return true;
       const fields = [
           r.name,
           r.district,
@@ -5453,21 +5675,7 @@
     return idx >= 0 ? idx + 1 : 1;
   }
 
-  function renderRentalAvatarHtml(rental, isModal) {
-    const cls = `rental-avatar-wrap${isModal ? " is-modal" : ""}`;
-    if (rental && rental.photo) {
-      return `
-        <div class="${cls}" data-lightbox-src="${esc(rental.photo)}" data-lightbox-caption="${esc(rental.name)}">
-          <img class="rental-avatar" src="${esc(rental.photo)}" alt="${esc(rental.name)}" loading="lazy" decoding="async" data-fallback-rental-avatar="${esc(rental.id)}">
-        </div>
-      `;
-    }
-    return `
-      <div class="${cls}" style="cursor:default;">
-        <div class="rental-avatar-fallback">${esc(getInitials(rental && rental.name))}</div>
-      </div>
-    `;
-  }
+  const {renderRentalHeader,renderRentalAvatarHtml}=globalThis.EnduroRentalView({esc,uiIcon,getInitials});
 
   function buildYandexMapUrls(filteredRentals, focusedRental) {
     const withCoords = (filteredRentals || []).filter(
@@ -5490,8 +5698,55 @@
     return { widgetUrl, externalUrl };
   }
 
-  function renderRentalsView() {
-    const countForms = { one: "база", few: "базы", many: "баз" };
+  function appendInBatches(list, steps) {
+    if (!list || !steps?.length) return;
+    list.setAttribute("aria-busy","true");
+    const schedule=()=>{
+      if (list.classList.contains("shop-category-blocks") && window.requestIdleCallback) {
+        window.requestIdleCallback(more,{timeout:60});
+      } else setTimeout(more,0);
+    };
+    const more=()=>{
+      if (!list.isConnected) return;
+      steps.shift()(list);
+      if (steps.length) schedule();
+      else list.removeAttribute("aria-busy");
+    };
+    schedule();
+  }
+
+  function mountRentalView(early) {
+    const deferred = early && !state.selectedRentalId && !early.value &&
+      window.matchMedia("(max-width: 820px)").matches ? [] : null;
+    const html = renderRentalsView(deferred);
+    const intro = early?.closest("[data-rental-intro]");
+    const photo = intro?.querySelector("picture.rental-avatar-wrap");
+    if (!photo) {
+      viewRoot.innerHTML = html;
+      appendInBatches(viewRoot.querySelector(".rentals-list"), deferred);
+      return;
+    }
+    const next = document.createElement("template");
+    next.innerHTML = html;
+    const first = next.content.querySelector("[data-rental-card] > picture.rental-avatar-wrap");
+    const image = photo.querySelector("img");
+    if (first && first.dataset.lightboxSrc === photo.dataset.lightboxSrc &&
+        first.dataset.lightboxCaption === photo.dataset.lightboxCaption &&
+        image?.dataset.fallbackRentalAvatar === first.parentElement.dataset.rentalCard) {
+      const card = first.parentElement;
+      first.remove();
+      // Сохраняем уже загруженную фотографию. Старые движки поддерживают prepend.
+      viewRoot.append(next.content);
+      if (card.moveBefore) card.moveBefore(photo, card.firstChild);
+      else card.prepend(photo);
+      intro.remove();
+    } else {
+      viewRoot.replaceChildren(next.content);
+    }
+    appendInBatches(viewRoot.querySelector(".rentals-list"), deferred);
+  }
+
+  function renderRentalsView(deferred) {
     const districts = Array.from(new Set(DATA.rentals.map((r) => r.district).filter(Boolean)));
     const filtered = getFilteredRentals();
     const f = state.rentalsFilter;
@@ -5509,27 +5764,7 @@
     const { externalUrl } = buildYandexMapUrls(filtered, focusedRental);
 
     return `
-      <div class="section-head rentals-heading">
-        <h1>Прокаты эндуро</h1>
-        <span>${uiIcon("pin")} Москва и область</span>
-        <span class="rentals-total" role="status">${uiIcon("layers")} ${filtered.length} ${countForms[new Intl.PluralRules("ru").select(filtered.length)]}</span>
-      </div>
-
-      <p class="catalog-check" role="status">Тарифы проверены за сутки: ${DATA.rentals.filter(r => currentRentalRate(r.liveTariffs)).length} из ${DATA.rentals.length} баз.
-        Остальные цены ориентировочные. Свободные места уточните у клуба.</p>
-      <label class="rental-search">
-        ${uiIcon("search")}
-        <input id="rentalSearch" type="search" aria-label="Поиск по прокатам" aria-controls="rentalResults" autocomplete="off" placeholder="Название, адрес или мотоцикл" value="${esc(f.query || "")}">
-      </label>
-      <div class="rentals-mobile-controls">
-        <div class="mobile-view-switch" aria-label="Вид результатов" role="group">
-          <button class="btn" type="button" data-rentals-mobile="list" aria-pressed="${state.rentalsMobileView === "list" || filtered.length === 0}">Список (${filtered.length})</button>
-          <button class="btn" type="button" data-rentals-mobile="map" aria-pressed="${state.rentalsMobileView === "map" && filtered.length > 0}" ${filtered.length === 0 ? "disabled" : ""}>${uiIcon("pin")} Карта</button>
-        </div>
-        <button class="btn" type="button" data-toggle-rental-filters="1" aria-controls="rentalFilters" aria-expanded="${state.rentalsFiltersOpen}">
-          ${uiIcon("filters")} Фильтры${filterCount ? ` (${filterCount})` : ""}
-        </button>
-      </div>
+      ${renderRentalHeader(filtered.length, rentalFeedCaption(), f.query, state.rentalsMobileView, state.rentalsFiltersOpen, filterCount)}
 
       <div id="rentalFilters" class="rentals-toolbar ${state.rentalsFiltersOpen ? "is-open" : ""}">
         <div class="field">
@@ -5581,11 +5816,61 @@
       </div>
 
       ${f.bikeClass!=="all"&&f.maxBudget!=="all"?"<small>Показаны только базы с известным тарифом для выбранного класса.</small>":""}
-      <div id="rentalResults">${renderRentalResults(filtered, selectedRental, externalUrl)}</div>
+      <div id="rentalResults">${renderRentalResults(filtered, selectedRental, externalUrl, deferred)}</div>
     `;
   }
 
-  function renderRentalResults(filtered, selectedRental, externalUrl) {
+  function renderRentalCard(r) {
+    const isFav = state.favorites.rentals.includes(r.id);
+    const isSelected = state.selectedRentalId === r.id;
+    const links = isSelected ? getRentalLinks(r) : [];
+    const bikes = Array.isArray(r.bikes) ? r.bikes : [];
+    const reviewsCount = getRentalReviewsCount(r);
+    const locText = [r.district, r.address].filter(Boolean).join(" · ");
+    return `
+      <article class="rental-card ${isSelected ? "is-highlighted is-selected" : ""}" data-rental-card="${esc(r.id)}" data-select-rental="${esc(r.id)}">
+        ${renderRentalAvatarHtml(r, false)}
+        <div class="rental-info">
+          <div class="rental-title">
+            <h2>${esc(r.name)}</h2>
+            <div class="rental-price price-num">${esc(formatRentalMinPrice(r))}</div>
+          </div>
+          <div class="rental-meta">
+            <div class="rental-loc">${uiIcon("pin")} ${esc(locText)}</div>
+            ${ratingLabel(r.rating,r.reviewsCount)}
+            <button class="rental-heart" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" aria-pressed="${isFav}" type="button" data-fav-rental="${esc(r.id)}">${uiIcon("heart")}</button>
+          </div>
+          <div class="rental-spec">
+            ${bikes.length ? `
+            <div class="bike-list-compact" aria-label="Мотоциклы парка">
+              ${uiIcon("moto")}
+              ${bikes.map((b, bIdx) => `<span class="bike-chip" data-bike-hover="1" data-rental-id="${esc(r.id)}" data-bike-idx="${bIdx}" tabindex="0">${esc(b.name)}${b.isNew ? "<sup>нов.</sup>" : ""}</span>`).join("")}
+            </div>` : ""}
+            <div class="rental-included">${esc(rentalInclusions(r))}</div>
+          </div>
+          ${!isSelected ? renderRentalTariffs(r, true) : ""}
+          <div class="rental-actions">
+            <button class="link-btn" type="button" data-focus-rental-map="${esc(r.id)}">${uiIcon("pin")} На карте</button>
+            <button class="btn btn-primary" type="button" data-open-rental="${esc(r.id)}">Подробнее ${uiIcon("arrow")}</button>
+          </div>
+        </div>
+        ${isSelected ? `
+          <div class="rental-inline-details">
+            ${r.liveTariffs ? renderRentalTariffs(r) : `<strong>${esc(r.priceNote || formatRentalMinPrice(r))}</strong>`}
+            ${r.freshUpdate?.text ? `<div>${esc(r.freshUpdate.updatedAt || "О базе")} · ${esc(r.freshUpdate.text)}</div>` : ""}
+            <div class="sources-row">${links.map(s => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join("")}</div>
+          </div>` : ""}
+      </article>
+    `;
+  }
+
+  function renderRentalResults(filtered, selectedRental, externalUrl, deferred) {
+    const first = deferred ? 3 : filtered.length;
+    if (deferred) {
+      for (let i=first;i<filtered.length;i+=6) {
+        deferred.push(list=>list.insertAdjacentHTML("beforeend",filtered.slice(i,i+6).map(renderRentalCard).join("")));
+      }
+    }
     return `
       ${
         filtered.length === 0
@@ -5593,52 +5878,7 @@
           : `
       <div class="rentals-split">
         <div class="rentals-list ${state.rentalsMobileView === "map" ? "mobile-hidden" : ""}">
-          ${filtered
-            .map((r) => {
-              const isFav = state.favorites.rentals.includes(r.id);
-              const isSelected = state.selectedRentalId === r.id;
-              const links = getRentalLinks(r);
-              const bikes = Array.isArray(r.bikes) ? r.bikes : [];
-              const classLabels = rentalClassLabels(r);
-              const reviewsCount = getRentalReviewsCount(r);
-              const locText = [r.district, r.address].filter(Boolean).join(" · ");
-              return `
-            <article class="rental-card ${isSelected ? "is-highlighted is-selected" : ""}" data-rental-card="${esc(r.id)}" data-select-rental="${esc(r.id)}" tabindex="0" role="button">
-              ${renderRentalAvatarHtml(r, false)}
-              <div class="rental-info">
-                <div class="rental-title">
-                  <h3>${esc(r.name)}</h3>
-                  <div class="rental-price price-num">${esc(formatRentalMinPrice(r))}</div>
-                </div>
-                <div class="rental-meta">
-                  <div class="rental-loc">${uiIcon("pin")} ${esc(locText)}</div>
-                  ${Number.isFinite(Number(r.rating)) ? `<div class="rental-score">${uiIcon("star")} ${Number(r.rating).toLocaleString("ru-RU")} <span>(${reviewsCount})</span></div>` : ""}
-                  <button class="rental-heart" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" aria-pressed="${isFav}" type="button" data-fav-rental="${esc(r.id)}">${uiIcon("heart")}</button>
-                </div>
-                <div class="rental-spec">
-                  ${bikes.length ? `
-                  <div class="bike-list-compact" aria-label="Мотоциклы парка">
-                    ${uiIcon("moto")}
-                    ${bikes.map((b, bIdx) => `<span class="bike-chip" data-bike-hover="1" data-rental-id="${esc(r.id)}" data-bike-idx="${bIdx}" tabindex="0">${esc(b.name)}${b.isNew ? "<sup>нов.</sup>" : ""}</span>`).join("")}
-                  </div>` : ""}
-                  <div class="rental-included">${esc([...classLabels, r.hasGear && "Экип включён", r.hasGuide ? "Гид" : "Без гида / стадион"].filter(Boolean).join(" · "))}</div>
-                </div>
-                ${!isSelected ? renderRentalTariffs(r, true) : ""}
-                <div class="rental-actions">
-                  <button class="link-btn" type="button" data-focus-rental-map="${esc(r.id)}">${uiIcon("pin")} На карте</button>
-                  <button class="btn btn-primary" type="button" data-open-rental="${esc(r.id)}">Подробнее ${uiIcon("arrow")}</button>
-                </div>
-              </div>
-              ${isSelected ? `
-                <div class="rental-inline-details">
-                  ${r.liveTariffs ? renderRentalTariffs(r) : `<strong>${esc(r.priceNote || formatRentalMinPrice(r))}</strong>`}
-                  ${r.freshUpdate?.text ? `<div>${esc(r.freshUpdate.updatedAt || "О базе")} · ${esc(r.freshUpdate.text)}</div>` : ""}
-                  <div class="sources-row">${links.map(s => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join("")}</div>
-                </div>` : ""}
-            </article>
-          `;
-            })
-            .join("")}
+          ${filtered.slice(0, first).map(renderRentalCard).join("")}
         </div>
 
         <aside class="map-panel ${state.rentalsMobileView === "list" ? "mobile-hidden" : ""}">
@@ -5656,7 +5896,7 @@
               <div>
                 <div style="font-weight:800; font-size:14px;"><span class="mono" style="color:var(--accent);">#${getRentalNum(selectedRental)}</span> ${esc(selectedRental.name)}</div>
                 <div style="font-size:12px; color:var(--text-secondary); margin:2px 0;">${esc(selectedRental.district || selectedRental.address || "")} · <span class="price-num">${esc(formatRentalMinPrice(selectedRental))}</span></div>
-                ${Number.isFinite(Number(selectedRental.rating)) ? renderStars(selectedRental.rating, getRentalReviewsCount(selectedRental)) : ""}
+                ${renderStars(selectedRental.rating, getRentalReviewsCount(selectedRental))}
               </div>
               <div style="display:flex; gap:6px; flex-shrink:0;">
                 <button class="btn btn-sm" type="button" data-focus-rental-map="${esc(selectedRental.id)}">На карте</button>
@@ -5773,7 +6013,15 @@
     return summarizeShopProduct(product, variantLabel).price;
   }
 
+  let wishAnchor=null;
   function closeWishlistPopover() {
+    if(wishAnchor){
+      document.documentElement.classList.remove("wish-locked");
+      const {trigger,x,y}=wishAnchor;
+      wishAnchor=null;
+      if(trigger.isConnected)trigger.focus({preventScroll:true});
+      window.scrollTo({left:x,top:y,behavior:"instant"});
+    }
     state.openShopAlertKey = null;
     if (wishlistPopoverRoot) {
       wishlistPopoverRoot.classList.add("hidden");
@@ -5783,6 +6031,9 @@
 
   function openWishlistPopover(triggerEl, product, variantLabel, alertKey, bestInStockPrice) {
     if (!wishlistPopoverRoot || !triggerEl || !product) return;
+    if(wishAnchor)closeWishlistPopover();
+    wishAnchor={trigger:triggerEl,x:window.scrollX,y:window.scrollY};
+    document.documentElement.classList.add("wish-locked");
     state.openShopAlertKey = alertKey;
     const hasBasePrice = Number.isFinite(bestInStockPrice) && bestInStockPrice > 0;
     const existing = state.wishlist.find((entry) => entry.productId === product.id && entry.variantLabel === variantLabel);
@@ -5850,6 +6101,9 @@
 
     wishlistPopoverRoot.style.left = `${Math.round(left)}px`;
     wishlistPopoverRoot.style.top = `${Math.round(top)}px`;
+    wishlistPopoverRoot.setAttribute("role","dialog");
+    wishlistPopoverRoot.setAttribute("aria-label","Уведомления о товаре");
+    wishlistPopoverRoot.querySelector("[data-close-alert-menu]").focus({preventScroll:true});
   }
 
   function renderShopsWishlistSubView() {
@@ -5886,7 +6140,7 @@
                   <div style="font-weight:800; font-size:15px;">${esc(w.productName)}</div>
                   <div style="font-size:12px; color:var(--text-secondary);">Размер / версия: <strong class="mono">${esc(w.variantLabel)}</strong></div>
                   <div style="margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <span class="pill ${quote.stock === true ? "pill-ok" : quote.stock === false ? "pill-bad" : "pill-neutral"}">${quote.offers.length ? shopStockLabel(quote.stock) : "Нет предложений"}</span>
+                    <span class="pill ${quote.stock === true ? "pill-ok" : quote.stock === false ? "pill-bad" : "pill-neutral"}">${quote.offers.length ? shopStockLabel(quote.stock,quote.offers) : "Нет предложений"}</span>
                     ${quote.lowest !== null ? `<span class="price-num">от ${formatPrice(quote.lowest)}</span>` : ""}
                     <span class="pill pill-accent">${esc(modeNames[w.mode] || "Оповещение")}${w.mode === "below" && w.targetPrice ? `: до ${formatPrice(w.targetPrice)}` : ""}</span>
                   </div>
@@ -5939,13 +6193,7 @@
     return "";
   }
 
-  function shopHttpsUrl(value) {
-    try {
-      const url = new URL(value);
-      if (url.protocol === "https:" && !url.username && !url.password) return url.href;
-    } catch { /* Missing or invalid source. */ }
-    return "";
-  }
+  const {isGroupedShopVariant, shopFieldAttempt, shopFieldIsConfirmed, shopVariantAvailability, shopHttpsUrl, shopSellerLinkLabel, shopStockLabel, summarizeShopProduct} = globalThis.EnduroMarket;
 
   function shopProductDetails(product) {
     const original = product.details || {};
@@ -6005,6 +6253,7 @@
 
   function renderShopCatalogSidebar(categories, products) {
     const filter = state.shopsFilter;
+    const collator = new Intl.Collator("ru", {numeric:true});
     const options = {
       brand: products.map((product) => product.brand),
       size: products.flatMap((product) => product.variants.map((variant) => variant.label))
@@ -6023,7 +6272,7 @@
             <label>${label}
               <select name="${name}">
                 <option value="">${placeholder}</option>
-                ${[...new Set(options[name].filter(Boolean))].sort((a, b) => a.localeCompare(b, "ru", { numeric: true }))
+                ${[...new Set(options[name].filter(Boolean))].sort(collator.compare)
                   .map((value) => `<option value="${esc(value)}" ${filter[name] === value ? "selected" : ""}>${esc(value)}</option>`).join("")}
               </select>
             </label>`).join("")}
@@ -6076,7 +6325,8 @@
   }
 
   function renderShopCatalogCard(product, size) {
-    const {offers, price, variant, stock} = summarizeShopProduct(product, size);
+    const summary = summarizeShopProduct(product, size);
+    const {offers, price, variant, stock} = summary;
     const sellers = [...new Set(offers.map(({offer}) => offer.store).filter(Boolean))];
     const isFav = state.favorites.shops.includes(product.id);
     const inWishlist = state.wishlist.some((entry) => entry.productId === product.id && entry.variantLabel === variant?.label);
@@ -6092,11 +6342,10 @@
           <h3>${esc(product.name)}</h3>
           ${product.colorUnconfirmed ? '<small>Цвет на фото не подтверждён</small>' : ""}
           ${club.fitLabel(product)}
-          ${product.reviewsCount ? renderStars(product.rating, product.reviewsCount) : ""}
+          ${renderStars(product.rating, product.reviewsCount)}
         </div>
         <div class="shop-card-price">
-          <strong class="price-num">${price !== null ? `от ${formatPrice(price)}` : !offers.length ? "Нет предложений"
-            : stock === true ? "Цена не подтверждена" : shopStockLabel(stock)}</strong>
+          <strong class="price-num">${shopSummaryLabel(summary)}</strong>
           ${price === null && stock === true ? '<small>В наличии</small>' : ""}
         </div>
         <span class="shop-card-store">${sellers.length === 1 ? esc(sellers[0]) : sellers.length ? `Магазинов: ${sellers.length}` : ""}</span>
@@ -6110,73 +6359,10 @@
       </article>`;
   }
 
-  // A variant label is the seller's recorded size and color together. Never
-  // split combined-size offers into individual, supposedly verified sizes.
-  function isGroupedShopVariant(variant) {
-    if (!variant) return false;
-    const label = String(variant.label || "").trim();
-    if (/^размеры(?:\s|:|$)/i.test(label)) return true;
-    const parts = label.split(/,\s+|;\s*/);
-    const size = /^(?:\d{1,2}(?:[.,]\d+)?|(?:[2-9]?X{0,3}[SL]|M|Y[SLM]|YXL)(?:[/–-](?:[2-9]?X{0,3}[SL]|M))?)$/i;
-    return parts.length > 1 && parts.every((part) => size.test(part.trim()));
-  }
-
-  const SHOP_CONFIRM_MAX_AGE = 12 * 60 * 60 * 1000;
-  function shopFieldAttempt(offer, field) {
-    return Date.parse(offer[field + "AttemptedAt"] || offer.lastAttemptedAt);
-  }
-
-  function shopFieldIsConfirmed(offer, field, now) {
-    const checked = Date.parse(offer[field + "CheckedAt"]);
-    const attempted = shopFieldAttempt(offer, field);
-    const age = now - checked;
-    return age >= 0 && age <= SHOP_CONFIRM_MAX_AGE && !(attempted > checked);
-  }
-
-  function shopVariantAvailability(variant, now = Date.now()) {
-    const grouped = isGroupedShopVariant(variant);
-    const offers = (variant?.offers || []).map((offer) => {
-      const price = Number.isFinite(offer.price) && offer.price > 0 ? offer.price : null;
-      const priceConfirmed = !grouped && price !== null && shopFieldIsConfirmed(offer, "price", now);
-      const stock = !grouped && typeof offer.inStock === "boolean" &&
-        shopFieldIsConfirmed(offer, "stock", now) ? offer.inStock : null;
-      return { offer, price, priceConfirmed, stock, url: shopHttpsUrl(offer.url) };
-    });
-    const comparable = offers.filter((o) => o.stock === true && o.priceConfirmed).sort((a, b) => a.price - b.price);
-    const firstLink = (items) => items.find((o) => o.url) || items[0] || null;
-    const selected = firstLink(comparable) || firstLink(offers.filter((o) => o.stock === true))
-      || firstLink(offers.filter((o) => o.stock === null && o.priceConfirmed))
-      || firstLink(offers.filter((o) => o.stock === null)) || firstLink(offers);
-    return {
-      offers, grouped, selected,
-      stock: offers.some((o) => o.stock === true) ? true : offers.length && offers.every((o) => o.stock === false) ? false : null,
-      comparableStores: new Set(comparable.map((o) => String(o.offer.store || "").trim().toLowerCase()).filter(Boolean)).size,
-      lowest: comparable[0]?.price ?? null
-    };
-  }
-
-  function shopSellerLinkLabel(product, variant, url, canBuy) {
-    if (!canBuy) return "Проверить у продавца";
-    const shared = url && product.variants.some((other) => other.label !== variant?.label &&
-      other.offers.some((offer) => shopHttpsUrl(offer.url) === url));
-    return shared ? "В магазин · выбрать размер" : "В магазин";
-  }
-
-  function shopStockLabel(stock) {
-    return stock === true ? "В наличии" : stock === false ? "Нет в наличии" : "Наличие не подтверждено";
-  }
-
-  function summarizeShopProduct(product, label, now = Date.now()) {
-    const variants = (product?.variants || []).filter((variant) => !label || variant.label === label);
-    const choices = variants.map((variant) => ({variant, ...shopVariantAvailability(variant, now)}));
-    const priced = choices.filter((v) => v.lowest !== null).sort((a, b) => a.lowest - b.lowest)[0];
-    const offers = choices.flatMap((v) => v.offers);
-    return {
-      price: priced?.lowest ?? null, offers,
-      stock: offers.some((o) => o.stock === true) ? true : offers.length && offers.every((o) => o.stock === false) ? false : null,
-      variant: priced?.variant ?? choices.find((v) => v.stock === true)?.variant
-        ?? choices.find((v) => v.stock === null && v.offers.length && !v.grouped)?.variant ?? variants[0]
-    };
+  function shopSummaryLabel({price, stock, offers}) {
+    if (price !== null) return "от " + formatPrice(price);
+    if (!offers.length) return "Нет предложений";
+    return stock === true ? "Цена не подтверждена" : shopStockLabel(stock,offers);
   }
 
   function defaultVariantIndex(id) {
@@ -6194,22 +6380,12 @@
 
   function confirmationText(offer, field) {
     const checked = Date.parse(offer[field + "CheckedAt"]);
-    const failed = shopFieldAttempt(offer, field) > checked;
+    const failed = offer.pageError===404 || offer.pageError===410 || shopFieldAttempt(offer, field) > checked;
     if (!Number.isFinite(checked)) return "нет подтверждения";
-    return shopMonitorDate.format(new Date(checked)) + " МСК" + (failed ? " · не удалось перепроверить" : "");
+    return shopMonitorDate.format(new Date(checked)) + " МСК" + (failed ? " · не удалось перепроверить" : shopFieldIsConfirmed(offer,field,Date.now())?"":" · устарело");
   }
 
-  function shopCoverage(now=Date.now()){
-    const pairs=new Map();
-    for(const p of shopCatalogProducts)for(const v of p.variants)for(const o of v.offers){
-      pairs.set(JSON.stringify([o.url,v.label]),o);
-    }
-    const confirmed = [...pairs.values()].filter((offer) =>
-      shopFieldIsConfirmed(offer, "price", now) && shopFieldIsConfirmed(offer, "stock", now)).length;
-    return "За 12 часов цена и наличие подтверждены для "+confirmed+" из "+pairs.size+" вариантов";
-  }
-
-  function renderShopsView() {
+  function renderShopsView(deferred) {
     if(!verifiedCatalog&&!catalogFailed)return renderEmptyState("Загружаем каталог","");
     if(!verifiedCatalog)return renderEmptyState("Каталог не загрузился","Избранное и желаемое сохранены.")+
       '<button class="btn" type="button" data-retry-catalog>Загрузить заново</button>';
@@ -6236,7 +6412,7 @@
         const price = getProductMinInStock(product, filter.size);
         if (price === null || price > Number(filter.maxPrice)) return false;
       }
-      return matchesQuery([product.name, product.brand, product.categoryLabel, getSubcategoryLabel(product.category, product.subcategory)], filter.query);
+      return !filter.query || matchesQuery([product.name, product.brand, product.categoryLabel, getSubcategoryLabel(product.category, product.subcategory)], filter.query);
     });
 
     const activeProduct = state.shopsSelectedId
@@ -6266,10 +6442,31 @@
       const now = Date.now();
       const quote = shopVariantAvailability(activeVariant, now);
       const selectedOffer = quote.selected;
+      function variantCaption(variant, availability) {
+        const offer = availability.offers[0]?.offer;
+        if (!availability.grouped || availability.offers.length !== 1 ||
+            !["Motorrika", "Байк Ленд", "MotoStyle", "Ride100MX", "Мотолюберцы"].includes(offer?.store)) return variant.label;
+        if (offer.store === "Мотолюберцы") return "По описанию — " + variant.label;
+        const sizes = offer.availableSizes;
+        return offer.inStock === true && shopFieldIsConfirmed(offer, "stock", now) &&
+          Array.isArray(sizes) && sizes.length && sizes.every(size => typeof size === "string" && /^[0-9XSLMY./]{1,12}$/.test(size))
+          ? "На выбор у продавца — " + sizes.join(", ") : "Размеры уточнить у продавца";
+      }
+      const activeCaption = activeVariant ? variantCaption(activeVariant, quote) : "";
       const selectedPrice = selectedOffer?.priceConfirmed ? selectedOffer.price : null;
+      const range = selectedOffer?.offer.variantPriceRange;
+      const showRange = selectedPrice === null && selectedOffer?.stock === true &&
+        selectedOffer.offer.stockCheckedAt === selectedOffer.offer.lastAttemptedAt &&
+        Array.isArray(range) && range.length === 2 && range.every(Number.isFinite) &&
+        range[0] > 0 && range[0] < range[1] && range[1] < 100000000;
       const canBuy = !state.shopsFilter.missingVariant && selectedOffer?.stock === true && selectedPrice !== null;
       const showBest = canBuy && quote.comparableStores >= 2 && selectedPrice === quote.lowest;
-      const stockLabel = !quote.offers.length ? "Нет предложений" : shopStockLabel(quote.stock);
+      const groupStatus = offer => {
+        if (!quote.grouped || !shopFieldIsConfirmed(offer, "stock", now)) return "";
+        return offer.inStock === false ? "Модели нет в наличии" : "Наличие по размерам уточнить";
+      };
+      const stockLabel = !quote.offers.length ? "Нет предложений" :
+        (selectedOffer && groupStatus(selectedOffer.offer)) || shopStockLabel(quote.stock,quote.offers);
       const stockClass = quote.stock === true ? "pill-ok" : quote.stock === false ? "pill-bad" : "pill-neutral";
       const inWishlist = state.wishlist.some((w) => w.productId === activeProduct.id && w.variantLabel === activeVariant?.label);
 
@@ -6331,7 +6528,7 @@
             <div class="shop-info-col">
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="pill pill-neutral">${esc(activeProduct.categoryLabel)}${activeProduct.brand ? " · " + esc(activeProduct.brand) : ""}</span>
-                ${activeProduct.reviewsCount ? renderStars(activeProduct.rating, activeProduct.reviewsCount) : ""}
+                ${renderStars(activeProduct.rating, activeProduct.reviewsCount)}
               </div>
 
               <h2 class="shop-info-title">${esc(activeProduct.name)}</h2>
@@ -6346,8 +6543,8 @@
                       return `
                       <button class="chip shop-variant-chip ${idx === safeVariantIdx ? "is-active" : ""}" type="button"
                         data-select-variant="${idx}" aria-pressed="${idx === safeVariantIdx}" ${idx === safeVariantIdx ? 'aria-describedby="shopQuoteStatus"' : ""}>
-                        <span>${esc(v.label)}</span>
-                        <small>${availability.grouped ? "Размеры уточнить" : !availability.offers.length ? "Нет предложений" : shopStockLabel(availability.stock)}</small>
+                        <span>${esc(variantCaption(v, availability))}</span>
+                        <small>${availability.grouped ? "Размеры уточнить" : !availability.offers.length ? "Нет предложений" : shopStockLabel(availability.stock,availability.offers)}</small>
                       </button>`;
                     }).join("")}
                   </div>
@@ -6356,7 +6553,7 @@
 
               <div class="shop-price-box">
                 <div id="shopQuoteStatus" class="shop-quote-status">
-                  ${activeVariant ? `<div class="shop-quote-variant">${esc(activeVariant.label)}</div>` : ""}
+                  ${activeVariant ? `<div class="shop-quote-variant">${esc(activeCaption)}</div>` : ""}
                   <div class="shop-best-price-row">
                     <span class="shop-best-price-val price-num">${selectedPrice !== null ? formatPrice(selectedPrice) :
                       quote.offers.length ? "Цена не подтверждена" : "Нет подтверждённых предложений"}</span>
@@ -6365,14 +6562,19 @@
                   ${selectedOffer ? `<div class="shop-quote-seller">
                     ${showBest ? "Лучшая подтверждённая цена · " : ""}${esc(selectedOffer.offer.store)}
                   </div>` : ""}
+                  ${activeVariant?.label === "Как на странице магазина" && quote.stock === true ?
+                    `<p class="shop-variant-hint">${Array.isArray(selectedOffer?.offer.availableSizes) && selectedOffer.stock === true && selectedOffer.offer.availableSizes.length
+                      ? "Размеры в наличии у продавца — " + esc(selectedOffer.offer.availableSizes.join(", "))
+                      : "Есть в наличии у продавца. Конкретный размер и цвет уточни в магазине."}</p>` : ""}
                   ${selectedOffer && (quote.grouped || quote.stock === null || selectedPrice === null) ? `
                     <p class="shop-variant-hint">${quote.grouped ? "Продавец указал несколько размеров одним предложением. Цена и наличие отдельного размера не подтверждены." :
+                      showRange ? `Цены вариантов — от ${formatPrice(range[0])} до ${formatPrice(range[1])}. Выбери версию у продавца.` :
                       selectedPrice === null && selectedOffer.price !== null ? `Последняя замеченная цена: ${formatPrice(selectedOffer.price)}. Уточните текущие условия в магазине.` :
                       "Уточните текущие условия в магазине."}</p>` : ""}
                 </div>
-                ${selectedOffer?.url && quote.stock !== false ? `
+                ${selectedOffer?.url && !selectedOffer.pageMissing && quote.stock !== false ? `
                   <a class="btn ${canBuy ? "btn-primary" : ""} shop-main-cta" href="${esc(selectedOffer.url)}" target="_blank" rel="noopener noreferrer">
-                    ${shopSellerLinkLabel(activeProduct, activeVariant, selectedOffer.url, canBuy)} ↗
+                    ${shopSellerLinkLabel(activeProduct, activeVariant, selectedOffer.url, canBuy)} · ${esc(selectedOffer.offer.store)} ↗
                   </a>` : ""}
               </div>
 
@@ -6409,23 +6611,24 @@
           </div>
 
           <section class="shop-offers" aria-label="Предложения для выбранного варианта">
-            <h3>Предложения магазинов${activeVariant ? ` · ${esc(activeVariant.label)}` : ""}</h3>
+            <h3>Предложения магазинов${activeVariant ? ` · ${esc(activeCaption)}` : ""}</h3>
             ${!quote.offers.length ? "<p>Для этого варианта пока нет предложений.</p>" : `
               <ul class="shop-offers-list">
-                ${quote.offers.map(({offer, stock, price, priceConfirmed, url}) => `
+                ${quote.offers.map(({offer, stock, price, priceConfirmed, url, pageMissing}) => `
                   <li class="shop-offer-card">
                     <div class="shop-offer-store">
                       <strong>${esc(offer.store)}</strong>
+                      ${pageMissing ? `<small>При проверке магазин не нашёл страницу товара (HTTP ${offer.pageError}).</small>` : ""}
                       <small>Цена · ${confirmationText(offer,"price")}</small>
                       <small>Наличие · ${confirmationText(offer,"stock")}</small>
                     </div>
-                    <span class="pill ${stock === true ? "pill-ok" : stock === false ? "pill-bad" : "pill-neutral"}">${shopStockLabel(stock)}</span>
+                    <span class="pill ${stock === true ? "pill-ok" : stock === false ? "pill-bad" : "pill-neutral"}">${groupStatus(offer) || shopStockLabel(stock,[{offer}])}</span>
                     <div class="shop-offer-price">
                       ${priceConfirmed ? `<strong>${formatPrice(price)}</strong>` : `<span>Цена не подтверждена</span>
                         ${price !== null && !quote.grouped ? `<small>Ранее: ${formatPrice(price)}</small>` : ""}`}
                     </div>
-                    ${url && stock !== false ? `<a class="btn btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
-                      ${shopSellerLinkLabel(activeProduct, activeVariant, url, stock === true && priceConfirmed)} ↗</a>` : ""}
+                    ${url && (pageMissing || url!==selectedOffer?.url || quote.stock===false) ? `<a class="btn btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+                      ${pageMissing ? "Проверить ссылку ещё раз" : shopSellerLinkLabel(activeProduct, activeVariant, url, stock === true && priceConfirmed)} ↗</a>` : ""}
                   </li>`).join("")}
               </ul>`}
           </section>
@@ -6436,9 +6639,10 @@
 
           <div class="modal-section">
             <h3>Отзывы покупателей (${activeProduct.reviews.length})</h3>
+            ${partialReviews(activeProduct)}
             ${
               activeProduct.reviews.length === 0
-                ? `<p style="color:var(--text-muted); font-size:13px; margin:0 0 10px;">Отзывов пока нет — поделитесь опытом использования.</p>`
+                ? `<p style="color:var(--text-muted); font-size:13px; margin:0 0 10px;">${activeProduct.reviewsCount?"":"Отзывов пока нет — поделитесь опытом использования."}</p>`
                 : activeProduct.reviews
                     .map((rv) => {
                       const rk = `shop:${activeProduct.id}:${rv.id}`;
@@ -6497,7 +6701,8 @@
     }
 
     const listMode = state.shopsCatalogView === "list";
-    const catSectionsHtml = (DATA.shopCategories || [])
+    let firstSection = true;
+    const catSectionsHtml = activeProduct || state.shopsMode === "wishlist" ? "" : (DATA.shopCategories || [])
       .map((category) => {
         let items = filteredProducts.filter((product) => product.category === category.id);
         if (!items.length) return "";
@@ -6510,7 +6715,10 @@
             }).map(({ product }) => product);
         }
         const limit = state.shopVisibleCounts.get(`${category.id}:${activeSubcat}`) || SHOP_PAGE_SIZE;
-        return `
+        const visible = items.slice(0,limit);
+        const batch = deferred ? 8 : limit;
+        const row = i => visible.slice(i,i+batch).map(product=>renderShopCatalogCard(product,filter.size)).join("");
+        const renderSection = () => `
           <section class="shop-cat-section" data-shop-section="${esc(category.id)}">
             <div class="shop-cat-head">
               <h2>${esc(category.label)}</h2>
@@ -6518,10 +6726,20 @@
             </div>
             ${listMode ? '<div class="shop-list-head" aria-hidden="true"><span></span><span>Товар</span><span>Цена</span><span>Магазин</span><span>Действия</span></div>' : ""}
             <div class="${listMode ? "shop-cat-list" : "shop-cat-grid"}">
-              ${items.slice(0, limit).map((product) => renderShopCatalogCard(product, filter.size)).join("")}
+              ${row(0)}
             </div>
             ${items.length > limit ? `<button class="btn btn-sm shop-more-btn" type="button" data-shop-show-more="${esc(category.id)}">Показать ещё ${Math.min(SHOP_PAGE_SIZE, items.length - limit)}</button>` : ""}
           </section>`;
+        const initial = !deferred || firstSection;
+        if (!initial) deferred.push(list=>list.insertAdjacentHTML("beforeend",renderSection()));
+        for (let i=batch;i<visible.length;i+=batch) {
+          deferred.push(list=>{
+            const cards=list.lastElementChild.querySelector(".shop-cat-list,.shop-cat-grid");
+            cards.insertAdjacentHTML("beforeend",row(i));
+          });
+        }
+        firstSection = false;
+        return initial ? renderSection() : "";
       })
       .join("");
 
@@ -6529,9 +6747,7 @@
       <div class="section-head">
         <div>
           <h1>Мотомагазины</h1>
-          <p class="section-sub">${shopMonitor
-            ? `${shopCoverage()}. Последняя проверка ${shopMonitorDate.format(new Date(shopMonitor.checkedAt))} МСК · Из ${shopMonitor.total} проверенных предложений цены подтверждены у ${shopMonitor.prices}, наличие у ${shopMonitor.stocks}`
-            : verifiedCatalog ? `Цены и наличие сверены с витринами магазинов ${new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeZone: "UTC" }).format(new Date(verifiedCatalog.checkedOn + "T00:00:00Z"))}` : "Сравнение цен по размерам, список желаемого и отзывы покупателей."}</p>
+          <p class="section-sub">${esc(globalThis.EnduroMarket.catalogCaption(verifiedCatalog))}</p>
         </div>
         <div class="chips-row" style="margin-bottom:0;">
           <button class="chip ${state.shopsMode === "catalog" ? "is-active" : ""}" type="button" data-shop-mode="catalog">Каталог (${shopCatalogProducts.length})</button>
@@ -6590,6 +6806,8 @@
     if (ev.type === "Турнир Мир") return "За рубежом";
     if (ev.isMskMo || ev.type?.endsWith(" МО") || /^(Москва|Московская область|МО)$/i.test(ev.region?.trim() || "")) return "Москва и МО";
     const region = (ev.region || "").trim().replace(/^Респ\.\s+/i, "Республика ");
+    if (/Ярославск/i.test(region))return "Ярославская область";
+    if (/Республика Карелия/i.test(region))return "Республика Карелия";
     if (region) return region;
     const place = calendarPlace(ev) || "Место уточняется";
     return place === place.toUpperCase() ? place[0].toUpperCase() + place.slice(1).toLowerCase() : place;
@@ -6631,6 +6849,21 @@
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
     const cal = eventCalendar(filteredEvents, today, state.eventMonth, state.eventDay, state.expandedEventId);
     const { selected } = cal;
+    const inMonth=[...new Map(cal.days.flatMap(d=>d.events).map(e=>[e.id,e])).values()];
+    const sources=new Map();
+    for(const e of DATA.events){
+      // Для федерации важен путь к календарю, для организатора — официальный сайт.
+      const index=e.sourceIndex;
+      if (index && /^https:\/\/[a-z0-9.-]+\/[a-z0-9/-]*$/i.test(index)) {
+        if(!sources.has(index))sources.set(index,e.sourceIndexName||e.sourceName);
+        continue;
+      }
+      const base=String(e.url||"").match(/^https:\/\/([a-z0-9.-]+)(?:\/|$)/i);
+      if(!base)continue;
+      const host=base[1].toLowerCase().replace(/^www\./,"");
+      const url=host==="t.me"?String(e.url).match(/^https:\/\/t\.me\/[a-z0-9_]+/i)?.[0]:"https://"+host+"/";
+      if(url&&!sources.has(url))sources.set(url,e.sourceName||host);
+    }
     const dateText = (date, options) => new Date(date).toLocaleDateString("ru-RU", { timeZone: "UTC", ...options });
     const cap = text => text[0].toUpperCase() + text.slice(1);
     const count = n => n + " " + ({one:"событие", few:"события", many:"событий"})[new Intl.PluralRules("ru").select(n)];
@@ -6642,10 +6875,10 @@
     return `
       <div class="section-head calendar-heading">
         <h1>Прохваты и турниры</h1>
-        <span role="status">${count(filteredEvents.length)}</span>
+        <span role="status">За все даты · ${count(filteredEvents.length)}. В месяце · ${count(inMonth.length)}</span>
       </div>
       ${state.raceStatus ? `<p class="catalog-check" role="status">${esc(state.raceStatus)}</p>` : ""}
-      ${typeof club!=="undefined"?club.mapPanel(filteredEvents):""}
+      ${typeof club!=="undefined"?club.mapPanel(inMonth):""}
       <div class="race-layout">
         <section class="race-month" aria-label="Календарь событий">
           <div class="race-toolbar">
@@ -6666,8 +6899,9 @@
               if (!cell) return '<div class="race-blank"></div>';
               const {date, events} = cell;
               return `<button type="button" class="race-day" data-day="${date}" aria-pressed="${date === selected.date}" ${date === today ? 'aria-current="date"' : ""}
-                aria-label="${dateText(date,{day:"numeric",month:"long"})}, ${count(events.length)}">
+                >
                 <b>${Number(date.slice(-2))}</b>
+                <span class="sr-only">${dateText(date,{month:"long",year:"numeric"})}, ${count(events.length)}</span>
                 <span class="race-marks">${events.slice(0,3).map(ev => `<span class="race-tag ${kind(ev)}" title="${esc(ev.title)}">${esc(calendarPlace(ev))}</span>`).join("")}
                 ${events.length > 3 ? `<small>+${events.length - 3}</small>` : ""}</span>
               </button>`;
@@ -6677,6 +6911,8 @@
             <span class="race">Турнир</span><span class="ride">Прохват</span><span class="training">Тренировка</span>
             <button type="button" class="link-btn" data-day="${today}">Сегодня</button>
           </div>
+          ${sources.size?`<nav class="race-sources" aria-label="Источники календаря"><strong>Источники событий</strong>
+            ${[...sources].map(([url,name])=>`<a class="source-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`).join("")}</nav>`:""}
         </section>
         <aside class="race-side">
           <section class="race-agenda" tabindex="-1">
@@ -6719,7 +6955,7 @@
                   <div class="event-details-panel">
                     ${(ev.endDate||ev.startDate)<today?"<span>Заезд завершён</span>":typeof club!=="undefined"?club.joinButton(ev):""}
                     <strong>${esc(ev.type)} · ${esc(ev.location)}</strong>
-                    ${ev.reviewsCount ? renderStars(ev.rating, ev.reviewsCount) : ""}
+                    ${ev.reviewsCount ? renderStars(ev.rating, ev.reviewsCount) : "Пока нет оценок"}
                     <button class="link-btn" type="button" data-toggle-event-reviews="${esc(ev.id)}" aria-expanded="${reviewsOpen}">Отзывы (${ev.reviews.length})</button>
                     <p style="margin:0; font-size:13.5px; line-height:1.5;">${esc(d.description || "")}</p>
                     <div class="event-details-grid">
@@ -6730,7 +6966,7 @@
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--text-secondary);">
                       <span><strong>Точка сбора:</strong> ${esc(d.meetingPoint || ev.location)}</span>
-                      <a class="source-link" href="${esc(ev.url)}" target="_blank" rel="noopener noreferrer">Источник (${esc(ev.sourceName)}) ↗</a>
+                      ${ev.url?`<a class="source-link" href="${esc(ev.url)}" target="_blank" rel="noopener noreferrer">Источник (${esc(ev.sourceName)}) ↗</a>`:"Источник уточняется"}
                     </div>
                   </div>
                 `
@@ -6741,9 +6977,10 @@
                   reviewsOpen
                     ? `
                   <div class="event-reviews-box">
-                    ${
+                    ${partialReviews(ev)}
+            ${
                       ev.reviews.length === 0
-                        ? `<p style="color:var(--text-muted); font-size:12.5px; margin:0 0 10px;">Отзывов участников пока нет — оставьте первый.</p>`
+                        ? `<p style="color:var(--text-muted); font-size:12.5px; margin:0 0 10px;">${ev.reviewsCount?"":"Отзывов участников пока нет — оставьте первый."}</p>`
                         : ev.reviews
                             .map((rv) => {
                               const rk = `event:${ev.id}:${rv.id}`;
@@ -6886,6 +7123,11 @@
       });
   }
 
+  function forumNotice() {
+    if(state.forumStatus==="error")return '<p class="section-sub" role="alert">Не удалось обновить обсуждения. <button class="link-btn" type="button" data-retry-forum>Повторить запрос</button></p>';
+    if(state.forumStatus==="loading")return '<p class="section-sub" role="status">Загружаем обсуждения…</p>';
+    return DATA.forumPosts.length ? "" : '<p class="section-sub">Тем пока нет. Создай первую тему и начни обсуждение.</p>';
+  }
   function renderForumView() {
     const tabs = [
       { id: "all", label: "Все" },
@@ -6927,6 +7169,7 @@
       </div>
 
       <div class="forum-layout">
+        <div data-forum-notice aria-live="polite">${forumNotice()}</div>
         <form id="forumComposerForm" class="forum-composer">
           <div style="display:flex; gap:10px; align-items:flex-start;">
             <div class="forum-avatar" style="cursor:default;">${user ? renderAvatarInner(user) : "Г"}</div>
@@ -6952,7 +7195,7 @@
 
         ${
           posts.length === 0
-            ? renderEmptyState("Постов по фильтру нет", "Сбросьте тег или поиск, чтобы увидеть всю ленту форума.")
+            ? !DATA.forumPosts.length ? "" : renderEmptyState("Постов по фильтру нет", "Сбросьте тег или поиск, чтобы увидеть всю ленту форума.")
             : posts
                 .map((fp) => {
                   const authorProfile = getUserProfile(fp.author);
@@ -6976,7 +7219,8 @@
                         ${renderReportBtn(`forum:${fp.id}`, fp.author)}
                       </div>
 
-                      <div class="forum-post-text">${formatForumText(fp.text)}</div>
+                      <div class="forum-post-text">${formatForumText(fp.text)}${fp.edited?" · изменено":""}</div>
+                      ${EnduroForum.actions(fp,user,esc)}
 
                       ${fp.motif ? `<div class="forum-media">${renderMotifSvg(fp.motif, fp.accent)}</div>` : ""}
 
@@ -7005,6 +7249,7 @@
                         threadOpen
                           ? `
                         <div class="forum-thread">
+                          <div role="log" aria-label="Чат темы" class="forum-chat" data-chat="${esc(fp.id)}">
                           ${
                             (fp.replies || []).length === 0
                               ? `<p style="color:var(--text-muted); font-size:12.5px; margin:0 0 8px;">Ответов пока нет — начните ветку.</p>`
@@ -7020,7 +7265,9 @@
                                       </div>
                                       <div style="font-size:13px; margin:6px 0;">
                                         ${r.replyTo ? `<button class="mention-tag" type="button" data-open-profile="${esc(r.replyTo)}" style="border:0; cursor:pointer;">@${esc(r.replyTo)}</button>` : ""}
-                                        <span>${esc(r.text)}</span>
+                                        ${EnduroForum.sticker(r.sticker)}
+                                        <span>${formatForumText(r.text)}${r.edited?" · изменено":""}</span>
+                                        ${EnduroForum.actions(r,user,esc)}
                                       </div>
                                       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                                         <div style="display:flex; align-items:center; gap:10px;">
@@ -7038,6 +7285,7 @@
                                   .join("")
                           }
 
+                          </div>
                           ${
                             replyTarget
                               ? `<div class="reply-banner"><span>Ответ для <strong>@${esc(replyTarget.author)}</strong></span><button class="link-btn" type="button" data-cancel-forum-reply="1">Отмена</button></div>`
@@ -7045,7 +7293,8 @@
                           }
 
                           <form class="forum-reply-form" data-forum-id="${esc(fp.id)}" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-                            <input class="forum-reply-input" type="text" placeholder="${replyTarget ? `Ответить @${esc(replyTarget.author)}...` : `Ответить ${esc(fp.author)}...`}" style="flex:1; min-width:180px; padding:7px 10px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-canvas); font-size:13px;" required>
+                            ${EnduroForum.controls()}
+                            <input class="forum-reply-input" aria-label="Ответ в чат" maxlength="4000" type="text" placeholder="${replyTarget ? `Ответить @${esc(replyTarget.author)}...` : `Ответить ${esc(fp.author)}...`}" style="flex:1; min-width:180px; padding:7px 10px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-canvas); font-size:13px;">
                             <button class="btn btn-primary btn-sm" type="submit">Ответить</button>
                           </form>
                         </div>
@@ -7091,14 +7340,14 @@
   }
 
   function renderProfileView() {
-    const nick = state.viewingProfileNick || (state.session && state.session.nick) || "MotoRider_77";
+    const nick = state.viewingProfileNick || (state.session && state.session.nick) || "";
     const profile = getUserProfile(nick);
     const isOwn = Boolean(state.session && state.session.nick === profile.nick);
-    if(!isOwn&&!Object.hasOwn(DATA.users,nick)&&!DATA.forumPosts.some(p=>p.author===nick||p.replies?.some(r=>r.author===nick))&&
+    if(!isOwn&&!club.hasProfile(nick)&&!Object.hasOwn(DATA.users,nick)&&!DATA.forumPosts.some(p=>p.author===nick||p.replies?.some(r=>r.author===nick))&&
         !DATA.news.some(n=>n.comments?.some(c=>c.author===nick))&&!collectUserReviews(nick).length){
       return renderEmptyState("Профиль не найден","Проверь ник или загрузи более ранние публикации на форуме.");
     }
-    const priv = profile.privacy || { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true };
+    const priv = {...profile.privacy,...club.visibility.get(nick)};
 
     if (!isOwn && priv.profilePublic === false) {
       return `
@@ -7112,6 +7361,7 @@
       `;
     }
 
+    const older=club.moreButton();
     const userPosts = DATA.forumPosts.filter((fp) => fp.author === profile.nick);
     const userReviews = collectUserReviews(profile.nick);
 
@@ -7119,7 +7369,7 @@
     if (state.profileTab === "posts") {
       tabBody =
         userPosts.length === 0
-          ? `<div class="rider-empty">${iconComment()}<h3>Постов пока нет</h3><a href="#/forum">Перейти на форум →</a></div>`
+          ? `<div class="rider-empty">${iconComment()}<h3>${older?"Нет постов в загруженной части архива":"Постов пока нет"}</h3><a href="#/forum">Перейти на форум →</a></div>`
           : `
         <div class="garage-list">
           ${userPosts
@@ -7143,7 +7393,7 @@
     } else if (state.profileTab === "reviews") {
       tabBody =
         userReviews.length === 0
-          ? `<div class="rider-empty">${iconComment()}<h3>Отзывов пока нет</h3></div>`
+          ? `<div class="rider-empty">${iconComment()}<h3>${older?"Нет отзывов в загруженной части архива":"Отзывов пока нет"}</h3></div>`
           : `
         <div class="garage-list">
           ${userReviews
@@ -7235,11 +7485,11 @@
                 <div class="profile-avatar-xl" style="${profile.avatarRing ? `border-color:${esc(profile.avatarRing)}` : ""}">${renderAvatarInner(profile)}</div>
                 ${isOwn ? renderProfilePhotoPencil("avatar", true) : ""}
               </div>
-              <h1>${esc(profile.nick)}${profile.riderNumber ? ` <span class="rider-tag">#${esc(profile.riderNumber)}</span>` : ""}</h1>
+              <h1>${esc(profile.nick)}</h1>
               ${club.achievements(profile,isOwn)}
               ${profile.status ? `<p class="rider-status">${esc(profile.status)}</p>` : ""}
               <div class="rider-facts">
-                <div>${uiIcon("pin")} ${esc(profile.city || "Москва / МО")}</div>
+                ${profile.city?`<div>${uiIcon("pin")} ${esc(profile.city)}</div>`:""}
                 <div>${uiIcon("mountain")} ${esc(profile.bike || "Эндуро")}</div>
                 ${membership.startsWith("С нами") ? `<div>${esc(membership)}</div>` : ""}
                 ${priv.showEmail && profile.email ? `<div>${esc(profile.email)}</div>` : ""}
@@ -7256,7 +7506,7 @@
                 `<button type="button" data-profile-tab="${id}" aria-pressed="${state.profileTab === id}">${label}${count === null ? "" : ` <span>${count}</span>`}</button>`
               ).join("")}
             </div>
-            <div class="rider-content">${tabBody}</div>
+            <div class="rider-content">${tabBody}${state.profileTab!=="liked"&&older?'<p>Счётчики относятся к загруженным записям.</p>'+older:""}</div>
           </section>
         </div>
       </div>
@@ -7292,7 +7542,7 @@
   function cancelAuth(){
     pendingAuth?.abort();
     pendingAuth=null;
-    Object.assign(state,{authDraftNick:"",authDraftPhone:"",authDraftAvatarUrl:null,authDraftCrop:{},authDraftAvatarPreset:"emblem:visor",authError:""});
+    Object.assign(state,{authDraftNick:"",authDraftPhone:"",authError:""});
   }
 
   function openModal(type, id, meta, trigger = document.activeElement) {
@@ -7315,7 +7565,7 @@
       if (u) {
         state.settingsDraftAvatarPreset = u.avatarPreset || "emblem:visor";
         state.settingsDraftAvatarUrl = u.avatarUrl || null;
-        state.settingsDraftBannerPreset = u.bannerPreset || "gfx:monolith";
+        state.settingsDraftBannerPreset = u.bannerPreset || "blank";
         state.settingsDraftBannerUrl = u.bannerUrl || null;
         state.settingsDraftCrop = {
           avatar: EnduroProfileCrop.normalize(u.avatarCrop),
@@ -7328,6 +7578,7 @@
     if (modalShell) modalShell.classList.toggle("is-settings-modal", type === "settings");
     renderModalContent();
     modalOverlay.classList.remove("hidden");
+    if(modalShell)modalShell.scrollTop=0;
     if (type !== "auth"){
       modalReturnFocus=trigger;
       modalCloseBtn.focus({preventScroll:true});
@@ -7358,8 +7609,10 @@
     state.settingsDraftAvatarUrl=state.settingsDraftBannerUrl=null;
     setOverlayState();
     if (!skipHashReset && wasRental && window.location.hash.startsWith("#/rentals/")) {
-      window.history.replaceState(null,"","#/rentals");
+      if(state.returnToSearch)window.history.back();
+      else window.history.replaceState(null,"","#/rentals");
     }
+    if(wasRental)state.returnToSearch=false;
     if(!wasAuth&&!skipHashReset){
       const trigger=modalReturnFocus?.isConnected?modalReturnFocus:
         wasRental?[...viewRoot.querySelectorAll("[data-open-rental]")].find(el=>el.dataset.openRental===rentalId&&el.getClientRects().length):null;
@@ -7385,7 +7638,7 @@
         <div class="modal-meta-row">
           <span class="rental-num-badge">#${getRentalNum(rental)}</span>
           ${rental.district ? `<span class="pill pill-neutral">${esc(rental.district)}</span>` : ""}
-          ${Number.isFinite(Number(rental.rating)) ? renderStars(rental.rating, reviewsCount) : ""}
+          ${renderStars(rental.rating, reviewsCount)}
         </div>
         <div class="rental-head-left" style="margin:6px 0 8px; align-items:center;">
           ${renderRentalAvatarHtml(rental, true)}
@@ -7465,9 +7718,10 @@
 
         <div id="rentalReviewsSection" class="modal-section">
           <h3>Отзывы райдеров (${reviews.length})</h3>
-          ${
+          ${partialReviews(rental)}
+            ${
             reviews.length === 0
-              ? `<p style="color:var(--text-muted); font-size:13px; margin:0 0 12px;">Текстовых отзывов пока нет — оставьте первый.</p>`
+              ? `<p style="color:var(--text-muted); font-size:13px; margin:0 0 12px;">${rental.reviewsCount?"":"Текстовых отзывов пока нет — оставьте первый."}</p>`
               : reviews
                   .map(
                     (rv, idx) => `
@@ -7598,21 +7852,6 @@
               </div>
             </div>
 
-            <div class="field">
-              <label>Аватар (пресет или своя фотка)</label>
-              <div class="preset-row" style="align-items:center;">
-                ${AVATAR_PRESETS.map(
-                  (ap) => `<button class="preset-swatch ${!state.authDraftAvatarUrl && state.authDraftAvatarPreset === ap.id ? "is-active" : ""}" type="button" aria-pressed="${!state.authDraftAvatarUrl && state.authDraftAvatarPreset === ap.id}" data-reg-avatar-preset="${esc(ap.id)}">${esc(ap.label)}</button>`
-                ).join("")}
-                <label class="btn btn-sm" style="cursor:pointer;">
-                  <span>${state.authDraftAvatarUrl ? "Фото загружено ✓" : "Загрузить фото"}</span>
-                  <input id="regAvatarFile" type="file" accept="image/*" class="profile-file" aria-label="Загрузить фото">
-                </label>
-              </div>
-            </div>
-            <div class="reg-photo-preview" data-frame-target="avatar" id="regPreviewAvatar">${state.authDraftAvatarUrl ? renderAvatarInner({nick:"Аватар", avatarUrl:state.authDraftAvatarUrl, avatarCrop:state.authDraftCrop.avatar}) : ""}</div>
-            <div data-photo-editor hidden></div>
-
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px;">
               <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
             </div>
@@ -7657,6 +7896,7 @@
         ${state.authError ? `<div id="authErrorBox" class="auth-error-box" style="margin-bottom:12px;">${esc(state.authError)}</div>` : `<div id="authErrorBox" class="auth-error-box hidden" style="margin-bottom:12px;"></div>`}
 
         ${bodyAuthHtml}
+        ${(isLogin||isReg)&&state.telegramEnabled?'<button class="btn" type="button" data-telegram="login">Войти или зарегистрироваться через Telegram</button>':""}
       `;
       if (!modalOverlay.classList.contains("hidden")) focusAuthField();
     } else if (state.modal.type === "settings") {
@@ -7665,7 +7905,7 @@
       const priv = user.privacy || { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true };
       const activeSettingsTab = state.settingsTab || "profile";
       const draftAvPreset = normalizeAvatarPreset(state.settingsDraftAvatarPreset || user.avatarPreset || "emblem:visor");
-      const draftBnPreset = normalizeBannerPreset(state.settingsDraftBannerPreset || user.bannerPreset || "gfx:monolith");
+      const draftBnPreset = normalizeBannerPreset(state.settingsDraftBannerPreset || user.bannerPreset || "blank");
       const draftNum = state.settingsDraftRiderNumber;
       const draftRing = state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7";
       const previewUser = {
@@ -7742,8 +7982,10 @@
           <div class="settings-main">
             <div class="settings-body">
               <section id="settingsPanel-profile" class="settings-panel ${activeSettingsTab === "profile" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="profile">
-                <p class="form-hint">Почта, телефон, дата рождения и загруженные фото остаются в этом браузере после выхода. При очистке данных сайта они могут пропасть.</p>
-                ${!state.session?.serverOwner?`<details class="field"><summary>Заменить резервный код</summary>
+                <p class="form-hint">Контакты, дата рождения, фото, гараж, избранное и подписки хранятся в этом браузере отдельно для каждого профиля. Модель и год в поле «Мотоцикл» участвуют в подборе товаров. При очистке данных сайта они могут пропасть.</p>
+                ${!state.session?.serverOwner?`<button type="button" class="btn" data-logout-all>Выйти на всех устройствах</button>
+                ${state.telegramEnabled?'<button class="btn" type="button" data-telegram="link">Привязать Telegram</button>':""}
+                <details class="field"><summary>Заменить резервный код</summary>
                   <p>Старый код перестанет действовать. Если ответ потеряется, войди с действующим паролем и запроси новый код.</p>
                   <label for="renewPassword">Текущий пароль</label>
                   <input type="password" id="renewPassword" autocomplete="current-password" maxlength="128">
@@ -7765,7 +8007,7 @@
                   </div>
                   <div class="field">
                     <label for="setBike">Мотоцикл</label>
-                    <input id="setBike" type="text" value="${esc(user.bike || "")}" placeholder="Например, KTM 300 EXC">
+                    <input id="setBike" type="text" value="${esc(user.bike || "")}" placeholder="Например, KTM 250 EXC-F 2010">
                   </div>
                   <div class="field">
                     <label for="setEmail">Почта</label>
@@ -7784,9 +8026,9 @@
                     <input id="setStatus" type="text" value="${esc(user.status || "")}" placeholder="Например, Катаю хард-эндуро">
                   </div>
                   <div class="field">
-                    <label for="setRiderNumber">Номер рядом с ником</label>
+                    <label for="setRiderNumber">Личный номер</label>
                     <div class="rider-tag-input"><span aria-hidden="true">#</span><input id="setRiderNumber" type="text" maxlength="3" value="${esc(draftNum)}" aria-describedby="riderTagHint" autocomplete="off"></div>
-                    <small id="riderTagHint">Необязательно · до трёх цифр или латинских букв</small>
+                    <small id="riderTagHint">Не показывается рядом с ником</small>
                   </div>
                 </div>
               </section>
@@ -7816,7 +8058,6 @@
                     <div class="settings-preview-meta">
                       <div class="settings-preview-nick-row">
                         <strong class="settings-preview-nick" id="settingsPreviewNick">${esc(user.nick)}</strong>
-                        <span class="settings-preview-num-badge" id="settingsPreviewNum">${draftNum ? `#${esc(draftNum)}` : ""}</span>
                       </div>
                       <span class="settings-preview-status" id="settingsPreviewStatus">${esc(user.status || "")}</span>
                       <span class="settings-preview-bike" id="settingsPreviewBike">${esc([user.bike || "Эндуро райдер", user.city].filter(Boolean).join(" · "))}</span>
@@ -7829,7 +8070,7 @@
                 <div data-photo-editor hidden></div>
                 <div class="settings-group">
                   <div class="settings-group-head">
-                    <strong class="settings-group-label" id="studioBannerLabel">Графика для фона</strong>
+                    <strong class="settings-group-label" id="studioBannerLabel">Бесплатные обложки</strong><button type="button" class="link-btn" data-set-banner-draft="blank" aria-pressed="${draftBnPreset==="blank"&&!state.settingsDraftBannerUrl}">Без фона</button>
                   </div>
                   <div class="settings-banner-grid" role="group" aria-labelledby="studioBannerLabel">
                     ${renderStudioBannerTiles(draftBnPreset, Boolean(state.settingsDraftBannerUrl))}
@@ -7890,6 +8131,10 @@
                       <span class="settings-privacy-sub">Отображать дату рождения на странице профиля</span>
                     </span>
                     <input id="privBirthday" class="settings-switch" type="checkbox" ${priv.showBirthday ? "checked" : ""}>
+                  </label>
+                  <label class="settings-privacy-row" for="privAwards">
+                    <span class="settings-privacy-copy"><span class="settings-privacy-title">Показывать достижения другим</span></span>
+                    <input id="privAwards" class="settings-switch" type="checkbox" ${priv.showAwards!==false?"checked":""}>
                   </label>
                   <label class="settings-privacy-row" for="privLiked">
                     <span class="settings-privacy-copy">
@@ -7974,8 +8219,8 @@
         </form>
       `;
     }
-    const form = modalBody.querySelector("#accountSettingsForm, #authRegisterForm");
-    if (form) form.photoEditor = EnduroProfileCrop.install(form, form.id === "accountSettingsForm" ? state.settingsDraftCrop : state.authDraftCrop);
+    const form = modalBody.querySelector("#accountSettingsForm");
+    if (form) form.photoEditor = EnduroProfileCrop.install(form, state.settingsDraftCrop);
     enhanceCustomSelects(modalBody);
   }
 
@@ -8046,7 +8291,7 @@
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <span class="price-num" style="font-weight:800; color:var(--accent); font-size:13px;">${esc(formatRentalMinPrice(r))}</span>
-          ${Number.isFinite(Number(r.rating)) ? `<span style="font-size:12px; font-weight:700;">★ ${Number(r.rating).toFixed(1)}</span>` : ""}
+          ${ratingLabel(r.rating,r.reviewsCount)}
         </div>
         ${linksHtml}
         <div class="ymap-popup-actions">
@@ -8067,15 +8312,18 @@
     if (isListVisible) {
       const card = viewRoot.querySelector(`[data-rental-card="${CSS.escape(rentalId)}"]`);
       if (card && typeof card.scrollIntoView === "function") {
-        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.scrollIntoView({ behavior: scrollMotion(), block: "center" });
       }
     }
   }
 
   function makeYandexPinIcon(r, isSel) {
+    const price = Number(rentalPrice(r));
+    const label = r.season === "summer" && !r.liveTariffs ? "Сезон" :
+      Number.isFinite(price) && price > 0 ? formatPrice(price) : "Запрос";
     return L.divIcon({
       className: "ymap-div-icon",
-      html: `<div class="ymap-pin ${isSel ? "is-selected" : ""}">${Number(rentalPrice(r)) > 0 ? esc(formatPrice(rentalPrice(r))) : "Запрос"}</div>`,
+      html: `<div class="ymap-pin ${isSel ? "is-selected" : ""}">${esc(label)}</div>`,
       iconSize: [74, 30],
       iconAnchor: [37, 36]
     });
@@ -8096,7 +8344,10 @@
       const compact = !selected && (p.x < 38 || p.x > size.x - 38 || p.y < 38 ||
         occupied.some(q => Math.abs(q.x - p.x) < 80 && Math.abs(q.y - p.y) < 40));
       el.classList.toggle("is-compact", compact);
-      el.setAttribute("aria-label", marker.options.title);
+      const visible = el.querySelector(".ymap-pin")?.textContent.trim();
+      const title = marker.options.title;
+      el.setAttribute("aria-label", visible && !title.toLowerCase().includes(visible.toLowerCase())
+        ? visible + " · " + title : title);
       marker.setZIndexOffset(selected ? 2000 : compact ? 0 : 1000);
       if (!compact) occupied.push(p);
     }
@@ -8172,8 +8423,15 @@
       destroyYandexMap();
       return;
     }
+    if(state.rentalsMobileView==="list" && window.matchMedia("(max-width: 820px)").matches)return;
+    if(!slot.getClientRects().length)return;
     if (typeof L === "undefined") {
-      slot.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13px;">Карта загружается...</div>`;
+      slot.textContent="Карта загружается…";
+      loadMap().then(ok=>{
+        if(!slot.isConnected)return;
+        if(ok)syncYandexLeafletMap(filtered,opts);
+        else slot.textContent="Карта не загрузилась. Список баз и ссылки доступны.";
+      });
       return;
     }
 
@@ -8229,7 +8487,7 @@
           icon: makeYandexPinIcon(r, isSel),
           zIndexOffset: isSel ? 500 : 0
         });
-        marker.bindTooltip(`${r.name} · ${formatRentalMinPrice(r)}`, { direction: "top", offset: [0, -36] });
+        marker.bindTooltip(esc(marker.options.title), { direction: "top", offset: [0, -36] });
         marker.bindPopup(buildYandexPopupHtml(r), popupOpts);
         marker.on("click", () => selectRentalFromMap(r.id));
         marker.addTo(yandexMarkersLayer);
@@ -8245,6 +8503,11 @@
         const marker = yandexMarkersById[r.id];
         if (marker) {
           const isSel = state.selectedRentalId === r.id;
+          const title = r.name + " · " + formatRentalMinPrice(r);
+          if (marker.options.title !== title) {
+            marker.options.title = title;
+            marker.setTooltipContent(esc(title));
+          }
           marker.setIcon(makeYandexPinIcon(r, isSel));
           marker.setZIndexOffset(isSel ? 500 : 0);
           if (!marker.isPopupOpen()) {
@@ -8293,8 +8556,48 @@
     }, 80);
   }
 
+  // При первом открытии отдаём управление браузеру между категориями.
+  // При смене маршрута или фильтров старую очередь заменяет новый список.
+  let firstShopList=true;
+  function paintShopPage() {
+    if (!verifiedCatalog && !catalogFailed && viewRoot.querySelector("[data-shop-intro]")) return;
+    const deferred=firstShopList && !state.shopsSelectedId ? [] : null;
+    const early=viewRoot.querySelector("[data-early-search]");
+    const input=early?.elements.query;
+    const keepFocus=input && input===document.activeElement;
+    if (early && (early.dataset.submitted || catalogFailed)) state.shopsFilter.query=input.value.trim();
+    const markup=renderShopsView(deferred);
+    const current=viewRoot.querySelector("[data-shop-intro]");
+    if (current && verifiedCatalog) {
+      // Список и карточка используют одну сводку. Сохраняем первый кадр.
+      const template=document.createElement("template");
+      template.innerHTML=markup;
+      const head=template.content.querySelector(".section-head");
+      const caption=current.querySelector(".section-sub"),text=head.querySelector(".section-sub").textContent;
+      if (caption.textContent!==text) caption.textContent=text;
+      current.removeAttribute("data-shop-intro");
+      current.lastElementChild.replaceWith(head.lastElementChild);
+      head.remove();
+      while (current.nextSibling) current.nextSibling.remove();
+      current.after(template.content);
+    } else viewRoot.innerHTML=markup;
+    const search=viewRoot.querySelector("[data-shop-search-form] input");
+    if (search && input) {
+      search.value=input.value;
+      if (keepFocus) {
+        search.focus({preventScroll:true});
+        search.setSelectionRange(input.selectionStart,input.selectionEnd);
+      }
+    }
+    const list=viewRoot.querySelector(".shop-category-blocks");
+    if (!list) return;
+    firstShopList=false;
+    appendInBatches(list, deferred);
+  }
+
   // Main View Switch
   function renderActiveView(mapOpts) {
+    window.EnduroEditor?.apply(DATA);
     if(["shops","profile","search"].includes(state.activeTab)||state.wishlist.length)ensureCatalog();
     club.merge();
     hideBikeTooltip();
@@ -8303,7 +8606,15 @@
       destroyYandexMap();
     }
     if (state.activeTab === "home" || state.activeTab === "pulse") {
-      viewRoot.innerHTML = renderHomeView();
+      if (window.EnduroRideHome) {
+        if (!viewRoot.querySelector("#homeRidePlanner")) {
+          viewRoot.innerHTML = '<div id="homeRidePlanner"></div><div id="homeFeed"></div>';
+        }
+        // Сохраняем фокус и значения формы при позднем ответе ленты.
+        (viewRoot.querySelector("#homeFeed") || viewRoot).innerHTML = renderHomeView();
+      } else {
+        viewRoot.innerHTML = renderHomeView();
+      }
       const preview=viewRoot.querySelector("[data-home-catalog]");
       if(preview)preview.onclick=()=>{
         catalogFailed=false;
@@ -8318,6 +8629,7 @@
       if (window.EnduroRidePlanner) {
         window.EnduroRidePlanner.render(viewRoot, {
           search: new URLSearchParams(state.rideSearch),
+          account: state.session?.nick,
           rentals: DATA.rentals,
           events: DATA.events
         });
@@ -8329,10 +8641,18 @@
     } else if (state.activeTab === "news") {
       viewRoot.innerHTML = renderNewsView();
     } else if (state.activeTab === "rentals") {
-      viewRoot.innerHTML = renderRentalsView();
+      const early=viewRoot.querySelector("[data-rental-intro] #rentalSearch");
+      const focused=early && early===document.activeElement;
+      if (early && !state.selectedRentalId) state.rentalsFilter.query=early.value;
+      mountRentalView(early);
+      if (focused && !state.selectedRentalId) {
+        const input=viewRoot.querySelector("#rentalSearch");
+        input.focus({preventScroll:true});
+        input.setSelectionRange(early.selectionStart,early.selectionEnd);
+      }
       syncYandexLeafletMap(getFilteredRentals(), mapOpts);
     } else if (state.activeTab === "shops") {
-      viewRoot.innerHTML = renderShopsView();
+      paintShopPage();
     } else if (state.activeTab === "events") {
       const field = document.activeElement?.id === "directorySearch" ? document.activeElement : null;
       const cursor = field?.selectionStart;
@@ -8344,6 +8664,7 @@
       }
     } else if (state.activeTab === "forum") {
       viewRoot.innerHTML = renderForumView();
+      for(const log of viewRoot.querySelectorAll("[data-chat]"))log.scrollTop=log.scrollHeight;
     } else if (state.activeTab === "profile") {
       viewRoot.innerHTML = renderProfileView();
       syncBulkIndeterminate(viewRoot);
@@ -8385,7 +8706,7 @@
       if (like) {
         like.classList.toggle("is-liked", liked);
         like.setAttribute("aria-pressed", String(liked));
-        like.setAttribute("aria-label", liked ? "Снять лайк" : "Поставить лайк");
+        like.setAttribute("aria-label", (liked ? "Снять лайк" : "Поставить лайк")+" · "+(row?.likes??0));
         const label = like.querySelector("[data-news-like-count]");
         if (label) {
           label.textContent = String(row?.likes ?? 0);
@@ -8585,6 +8906,7 @@
     if(idx===-1)arr.push(id);
     else arr.splice(idx,1);
     if(!saveChange(()=>state.favorites[kind]=previous))return;
+    if(kind==="events")club.evaluate();
     showToast(idx===-1?"Добавлено в избранное":"Убрано из избранного");
     renderActiveView();
     renderModalContent();
@@ -8638,9 +8960,8 @@
   function readImageFile(input, kind, callback) {
     return EnduroProfileCrop.upload(input, kind, url => {
       const form = input.form;
-      const isSettings = form.id === "accountSettingsForm";
-      const draft = isSettings ? state.settingsDraftCrop : state.authDraftCrop;
-      const urlKey = isSettings ? (kind === "banner" ? "settingsDraftBannerUrl" : "settingsDraftAvatarUrl") : "authDraftAvatarUrl";
+      const draft=state.settingsDraftCrop;
+      const urlKey=kind==="banner"?"settingsDraftBannerUrl":"settingsDraftAvatarUrl";
       const previous = draft[kind], previousUrl = state[urlKey];
       draft[kind] = EnduroProfileCrop.normalize(null);
       callback(url);
@@ -8728,7 +9049,27 @@
   });
 
   if (globalSearchInput) {
+    globalSearchInput.addEventListener("keydown",event=>{
+      if(event.isComposing)return;
+      if(event.key==="Tab"){closeGlobalSearchDropdown();return}
+      if(event.key==="Escape"&&!globalSearchDropdown.classList.contains("hidden")){
+        event.preventDefault();event.stopPropagation();closeGlobalSearchDropdown();return;
+      }
+      if(!["ArrowDown","ArrowUp","Enter"].includes(event.key))return;
+      if(event.key!=="Enter"&&globalSearchDropdown.classList.contains("hidden"))renderGlobalSearchDropdown(globalSearchInput.value);
+      const buttons=[...globalSearchDropdown.querySelectorAll("button")];
+      if(!buttons.length)return;
+      const previous=buttons.findIndex(el=>el.getAttribute("aria-selected")==="true");
+      if(event.key==="Enter"&&previous<0)return;
+      event.preventDefault();
+      if(event.key==="Enter"){buttons[previous].click();return}
+      const selected=event.key==="ArrowDown"?(previous+1)%buttons.length:(previous<1?buttons.length-1:previous-1);
+      buttons.forEach((b,i)=>b.setAttribute("aria-selected",String(i===selected)));
+      globalSearchInput.setAttribute("aria-activedescendant",buttons[selected].id);
+      buttons[selected].scrollIntoView({block:"nearest"});
+    });
     globalSearchInput.addEventListener("input", (e) => {
+      globalSearchDropdown.querySelector('[aria-selected="true"]')?.setAttribute("aria-selected","false");
       if(e.target.value.trim().length>=2)ensureCatalog();
       state.globalSearchDraft = e.target.value;
       renderGlobalSearchDropdown(state.globalSearchDraft);
@@ -8757,11 +9098,17 @@
         navigateTo(`#/search?q=${encodeURIComponent(q)}`);
         return;
       }
+      if(e.target.closest("[data-open-rental],[data-open-shop-product],[data-lk-open-event],[data-jump-news],[data-jump-forum]")){
+        const query=globalSearchInput.value.trim();
+        const results="#/search?q="+encodeURIComponent(query);
+        if(query&&location.hash!==results)history.pushState(null,"",results);
+      }
       const openRental = e.target.closest("[data-open-rental]");
       if (openRental) {
         closeGlobalSearchDropdown();
         state.globalSearchDraft = "";
         if (globalSearchInput) globalSearchInput.value = "";
+        state.returnToSearch=true;
         navigateTo(`#/rentals/${encodeURIComponent(openRental.dataset.openRental)}`);
         return;
       }
@@ -9110,13 +9457,20 @@
       return;
     }
     if (e.key === "Escape") {
+      if(e.defaultPrevented||document.querySelector("dialog[open]"))return;
+      const openSelect=document.querySelector(".cselect-wrap.is-open");
+      if(openSelect){
+        closeAllCustomSelects();
+        openSelect.querySelector(".cselect-trigger")?.focus({preventScroll:true});
+        return;
+      }
       if (lightboxOverlay && !lightboxOverlay.classList.contains("hidden")) {
         closeLightbox();
         return;
       }
       if (!modalOverlay.classList.contains("hidden")) closeModal();
-      if (!notifDropdown.classList.contains("hidden")) toggleNotifDropdown(false);
-      if (state.lkOpen) toggleLkPanel(false);
+      if (!notifDropdown.classList.contains("hidden")) {toggleNotifDropdown(false);notifToggle.focus()}
+      if (state.lkOpen) {toggleLkPanel(false);profileBtn.focus()}
       if (state.openShopAlertKey) closeWishlistPopover();
       closeGlobalSearchDropdown();
       hideBikeTooltip();
@@ -9125,7 +9479,8 @@
 
   window.addEventListener("resize", () => {
     if (state.openShopAlertKey) closeWishlistPopover();
-    if (yandexLeafletMap) yandexLeafletMap.invalidateSize();
+    if(state.activeTab==="rentals"&&viewRoot.querySelector("#yandexLeafletSlot"))syncYandexLeafletMap(getFilteredRentals(),{fitAll:true});
+    else if (yandexLeafletMap) yandexLeafletMap.invalidateSize();
   });
 
   window.addEventListener("hashchange", syncFromHash);
@@ -9151,6 +9506,7 @@
       if (state.featuredRentalId === coverLocBtn.dataset.coverLocation) return;
       state.featuredRentalId = coverLocBtn.dataset.coverLocation;
       viewRoot.querySelectorAll("[data-location-image]").forEach((photo) => {
+        if(photo.dataset.locationImage===state.featuredRentalId&&photo.dataset.src)photo.src=photo.dataset.src;
         photo.classList.toggle("is-current", photo.dataset.locationImage === state.featuredRentalId);
       });
       const detailsBox = viewRoot.querySelector(".location-details");
@@ -9274,7 +9630,7 @@
         renderActiveView();
         const feedTop = viewRoot.querySelector(".news-feed") || viewRoot;
         if (feedTop && typeof feedTop.scrollIntoView === "function") {
-          feedTop.scrollIntoView({ behavior: "smooth", block: "start" });
+          feedTop.scrollIntoView({ behavior: scrollMotion(), block: "start" });
         }
       }
       return;
@@ -9431,7 +9787,7 @@
         renderActiveView({ flyToId: targetId, openPopupId: targetId });
         const mapEl = viewRoot.querySelector(".map-panel");
         if (mapEl && typeof mapEl.scrollIntoView === "function") {
-          mapEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          mapEl.scrollIntoView({ behavior: scrollMotion(), block: "nearest" });
         }
       }
       return;
@@ -9445,7 +9801,7 @@
         : undefined;
       renderActiveView(mapOpts);
       if (state.rentalsMobileView === "map" && yandexLeafletMap) {
-        setTimeout(() => yandexLeafletMap.invalidateSize(false), 80);
+        setTimeout(() => yandexLeafletMap?.invalidateSize(false), 80);
       }
       return;
     }
@@ -9457,7 +9813,7 @@
       renderActiveView();
       const card = viewRoot.querySelector(`[data-rental-card="${CSS.escape(state.selectedRentalId)}"]`);
       if (card && typeof card.scrollIntoView === "function") {
-        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.scrollIntoView({ behavior: scrollMotion(), block: "center" });
       }
       return;
     }
@@ -9465,6 +9821,7 @@
     const openRentalEl = e.target.closest("[data-open-rental]");
     if (openRentalEl) {
       e.stopPropagation();
+      state.returnToSearch=state.activeTab==="search";
       navigateTo(`#/rentals/${openRentalEl.dataset.openRental}`);
       return;
     }
@@ -9950,15 +10307,11 @@
       const draft = state.shopReviewDrafts.get(product.id);
       const savedReview=await publishEntry(e.target,"products",product.id,text,{rating});
       if(!savedReview)return;
+      acceptReview(product,savedReview,user.nick,rating,text);
       if (state.shopReviewDrafts.get(product.id) === draft) state.shopReviewDrafts.delete(product.id);
-      if(product.reviews?.some(v=>v.id===savedReview.id))return showToast("Отзыв уже сохранён");
-      const prevCount = product.reviewsCount || 0;
-      const nextCount = prevCount + 1;
-      product.rating = Math.round((((product.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
-      product.reviewsCount = nextCount;
-      product.reviews.unshift({ id: savedReview.id, author: user.nick, rating, time: "Только что", text, likes: 0 });
+
       renderActiveView();
-      showToast(`Отзыв добавлен · ★ ${product.rating.toFixed(1)}`);
+      showToast(`Отзыв сохранён`);
       return;
     }
 
@@ -9974,14 +10327,10 @@
 
       const savedReview=await publishEntry(e.target,"events",ev.id,text,{rating});
       if(!savedReview)return;
-      if(ev.reviews?.some(v=>v.id===savedReview.id))return showToast("Отзыв уже сохранён");
-      const prevCount = ev.reviewsCount || 0;
-      const nextCount = prevCount + 1;
-      ev.rating = Math.round((((ev.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
-      ev.reviewsCount = nextCount;
-      ev.reviews.unshift({ id: savedReview.id, author: user.nick, rating, time: "Только что", text, likes: 0 });
+      acceptReview(ev,savedReview,user.nick,rating,text);
+
       renderActiveView();
-      showToast(`Отзыв добавлен · ★ ${ev.rating.toFixed(1)}`);
+      showToast(`Отзыв сохранён`);
       return;
     }
 
@@ -10012,9 +10361,10 @@
       let text = input ? input.value.trim() : "";
       const replyAuthor = state.replyingForumTo.postId === fpId ? state.replyingForumTo.author : null;
       if (replyAuthor && text.startsWith(`@${replyAuthor}`)) text = text.slice(replyAuthor.length + 1).trim();
-      if (!text) return showToast("Введите текст ответа");
-
-      if (!await publishEntry(e.target,"reply",fpId,text,{replyTo:replyAuthor})) return;
+      const sticker=e.target.dataset.sticker||"";
+      if(!text)text=EnduroForum.caption(sticker);
+      if (!text) return showToast("Введите текст ответа или выбери стикер");
+      if (!await publishEntry(e.target,"reply",fpId,text,{replyTo:replyAuthor,sticker})) return;
       state.replyingForumTo = { postId: null, author: null };
       renderActiveView();
       showToast("Ответ добавлен");
@@ -10023,6 +10373,12 @@
 
   // Floating Wishlist Popover Events (body-level #wishlistPopoverRoot)
   if (wishlistPopoverRoot) {
+    wishlistPopoverRoot.addEventListener("keydown",event=>{
+      if(event.key!=="Tab")return;
+      const fields=[...wishlistPopoverRoot.querySelectorAll("input,button")].filter(x=>!x.disabled&&x.getClientRects().length);
+      if(event.shiftKey&&event.target===fields[0]){event.preventDefault();fields.at(-1)?.focus();}
+      else if(!event.shiftKey&&event.target===fields.at(-1)){event.preventDefault();fields[0]?.focus();}
+    });
     wishlistPopoverRoot.addEventListener("click", (e) => {
       e.stopPropagation();
       if (e.target.closest("[data-close-alert-menu]")) {
@@ -10156,7 +10512,7 @@
         renderActiveView({ flyToId: targetId, openPopupId: targetId });
         const mapEl = viewRoot.querySelector(".map-panel");
         if (mapEl && typeof mapEl.scrollIntoView === "function") {
-          mapEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          mapEl.scrollIntoView({ behavior: scrollMotion(), block: "nearest" });
         }
       }
       return;
@@ -10240,7 +10596,7 @@
         avatarUrl: state.settingsDraftAvatarUrl || null,
         avatarCrop: state.settingsDraftCrop.avatar,
         bannerCrop: state.settingsDraftCrop.banner,
-        bannerPreset: normalizeBannerPreset(state.settingsDraftBannerPreset || "gfx:monolith"),
+        bannerPreset: normalizeBannerPreset(state.settingsDraftBannerPreset || "blank"),
         bannerUrl: state.settingsDraftBannerUrl || null
       };
 
@@ -10292,20 +10648,6 @@
       }
     }
 
-    const regPreset = e.target.closest("[data-reg-avatar-preset]");
-    if (regPreset) {
-      if (!AVATAR_PRESETS.some(({id}) => id === regPreset.dataset.regAvatarPreset)) return;
-      regPreset.form.photoEditor.cancel("avatar");
-      state.authDraftAvatarPreset = regPreset.dataset.regAvatarPreset;
-      EnduroProfileCrop.cancel(document.getElementById("regAvatarFile"));
-      state.authDraftAvatarUrl = null;
-      state.authDraftCrop.avatar = null;
-      document.getElementById("regPreviewAvatar").replaceChildren();
-      regPreset.form.photoEditor.refresh();
-      updatePresetSwatches("data-reg-avatar-preset", state.authDraftAvatarPreset, "regAvatarFile", "Загрузить фото");
-      return;
-    }
-
     const setAvPreset = e.target.closest("[data-set-avatar-preset]");
     if (setAvPreset) {
       if (!AVATAR_EMBLEM_PRESETS.some(({id}) => id === setAvPreset.dataset.setAvatarPreset)) return;
@@ -10322,7 +10664,7 @@
 
     const setBnPreset = e.target.closest("[data-set-banner-draft]");
     if (setBnPreset) {
-      if (!BANNER_GFX_PRESETS.some(({id}) => id === setBnPreset.dataset.setBannerDraft)) return;
+      if (setBnPreset.dataset.setBannerDraft!=="blank"&&!BANNER_GFX_PRESETS.some(({id}) => id === setBnPreset.dataset.setBannerDraft)) return;
       setBnPreset.form.photoEditor.cancel("banner");
       state.settingsDraftBannerPreset = setBnPreset.dataset.setBannerDraft;
       EnduroProfileCrop.cancel(document.getElementById("setBannerFile"));
@@ -10384,7 +10726,7 @@
         avatarUrl: state.settingsDraftAvatarUrl || null,
         avatarCrop: state.settingsDraftCrop.avatar,
         bannerCrop: state.settingsDraftCrop.banner,
-        bannerPreset: normalizeBannerPreset(state.settingsDraftBannerPreset || "gfx:monolith"),
+        bannerPreset: normalizeBannerPreset(state.settingsDraftBannerPreset || "blank"),
         bannerUrl: state.settingsDraftBannerUrl || null
       };
       const bannerArt = document.getElementById("settingsPreviewBannerArt");
@@ -10400,15 +10742,7 @@
       if (bikeEl) bikeEl.textContent = [bikeVal, cityVal].filter(Boolean).join(" · ");
     }
 
-    if (e.target.id === "regAvatarFile") {
-      readImageFile(e.target, "avatar", url => {
-        state.authDraftAvatarUrl = url;
-        markPhotoChoice("data-reg-avatar-preset", "regAvatarFile", url ? "Фото загружено" : "Загрузить фото",
-          url ? null : state.authDraftAvatarPreset);
-        document.getElementById("regPreviewAvatar").innerHTML = url ?
-          renderAvatarInner({nick:"Аватар", avatarUrl:url, avatarCrop:state.authDraftCrop.avatar}) : "";
-      });
-    } else if (e.target.id === "setAvatarFile") {
+    if (e.target.id === "setAvatarFile") {
       readImageFile(e.target, "avatar", url => {
         state.settingsDraftAvatarUrl = url;
         markPhotoChoice("data-set-avatar-preset", null, null, url ? null : state.settingsDraftAvatarPreset);
@@ -10568,16 +10902,12 @@
       if (!Array.isArray(rental.reviews)) rental.reviews = [];
       const savedReview=await publishEntry(e.target,"rentals",rental.id,text,{rating});
       if(!savedReview)return;
-      if(rental.reviews?.some(v=>v.id===savedReview.id))return showToast("Отзыв уже сохранён");
-      const prevCount = getRentalReviewsCount(rental);
-      const nextCount = prevCount + 1;
-      rental.rating = Math.round((((rental.rating || 5) * prevCount + rating) / nextCount) * 10) / 10;
-      rental.reviewsCount = nextCount;
-      rental.reviews.unshift({ id:savedReview.id, author: user.nick, rating, text });
+      acceptReview(rental,savedReview,user.nick,rating,text);
+
 
       renderModalContent();
       renderActiveView();
-      showToast(`Отзыв добавлен · ★ ${rental.rating.toFixed(1)}`);
+      showToast(`Отзыв сохранён`);
       return;
     }
 
@@ -10623,8 +10953,6 @@
         if(!verify?.me || verify.me.nick!==result.nick)return showToast("Разреши cookie сайта и войди снова");
         state.authError="";
         const profile={...getUserProfile(result.nick),registeredAt:result.created};
-        if(method==="register") Object.assign(profile,{avatarPreset:state.authDraftAvatarPreset||"emblem:visor",avatarUrl:state.authDraftAvatarUrl||null,
-          avatarCrop:state.authDraftAvatarUrl ? EnduroProfileCrop.normalize(state.authDraftCrop.avatar) : null});
         completeLogin(profile);
         if(migrate)showToast(importDemo()?"Данные демоверсии перенесены":"Не удалось сохранить перенос. Проверь место в браузере.");
         applyCommunity(verify);
@@ -10660,6 +10988,13 @@
       if(!state.settingsVersion||state.settingsVersion!==settingsVersion()){
         return showToast("Настройки изменились или недоступны. Открой их заново.");
       }
+      const privacy={profilePublic:document.getElementById("privPublic").checked,showAwards:document.getElementById("privAwards").checked};
+      if(privacy.profilePublic!==(user.privacy?.profilePublic!==false)||privacy.showAwards!==(user.privacy?.showAwards!==false)){
+        const session=state.session;
+        if(!await riderRequest("visibility",{public:privacy.profilePublic,awards:privacy.showAwards})||session!==state.session)return;
+        club.visibility.set(session.nick,privacy);
+        if(!e.target.isConnected)return;
+      }
       const previous=structuredClone(user);
       const {interests:oldInterests,newsPage,newsFilter,channelsConfig}=state;
       state.channelsConfig={...channelsConfig};
@@ -10678,7 +11013,7 @@
       // Pickers assign current IDs explicitly; unrelated saves keep old stored IDs unchanged.
       user.avatarPreset = state.settingsDraftAvatarPreset || user.avatarPreset || "emblem:visor";
       user.avatarUrl = state.settingsDraftAvatarUrl;
-      user.bannerPreset = state.settingsDraftBannerPreset || user.bannerPreset || "gfx:monolith";
+      user.bannerPreset = state.settingsDraftBannerPreset || user.bannerPreset || "blank";
       user.bannerUrl = state.settingsDraftBannerUrl;
       user.avatarCrop = user.avatarUrl ? EnduroProfileCrop.normalize(state.settingsDraftCrop.avatar) : null;
       user.bannerCrop = user.bannerUrl ? EnduroProfileCrop.normalize(state.settingsDraftCrop.banner) : null;
@@ -10686,7 +11021,7 @@
       user.riderNumber = numInput ? numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3) : state.settingsDraftRiderNumber;
       user.avatarRing = state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7";
       user.privacy = {
-        profilePublic: document.getElementById("privPublic").checked,
+        ...privacy,
         showEmail: document.getElementById("privEmail").checked,
         showPhone: document.getElementById("privPhone").checked,
         showBirthday: document.getElementById("privBirthday").checked,
@@ -10832,7 +11167,13 @@
             }
           }
           parent.classList.remove("is-photo", "is-zoom");
-          parent.innerHTML = renderProductPhotoFallback(prod, img.dataset.fallbackView || "side");
+          if (parent.matches("[data-shop-gallery]") && verifiedCatalog && !prod.archived) {
+            parent.textContent = "Нет фото";
+            parent.classList.add("is-unavailable");
+            parent.setAttribute("aria-label", parent.textContent+" · "+parent.getAttribute("aria-label"));
+          } else {
+            parent.innerHTML = renderProductPhotoFallback(prod, img.dataset.fallbackView || "side");
+          }
         }
       } else if (img.dataset.fallbackNews) {
         hideInvalidNewsCover(img);
@@ -10850,6 +11191,11 @@
         const r = DATA.rentals.find((x) => x.id === img.dataset.fallbackRentalAvatar);
         const parent = img.parentElement;
         if (r && parent) {
+          const avif = parent.querySelector('source[type="image/avif"]');
+          if (avif && img.currentSrc.endsWith(".avif")) {
+            avif.remove();
+            return;
+          }
           parent.removeAttribute("data-lightbox-src");
           parent.style.cursor = "default";
           parent.innerHTML = `<div class="rental-avatar-fallback">${esc(getInitials(r.name))}</div>`;
@@ -10973,8 +11319,9 @@
       levelLabel: [...levels.values()].join(" · "),
       location,
       sourceName: race.sourceLabel || "Enduro Club",
-      url: feedUrl(race.url) || "https://enduro-club.ru/",
+      url: feedUrl(race.url) || "",
       motif: /суперэндуро|стадион/i.test(race.discipline || "") ? "stadium" : "race",
+      registrationStatus: race.registrationStatus, registrationLabel: race.registrationLabel,
       accent: race.registrationStatus === "open" ? "#FF5A1F" : "#3B82F6",
       rating: prev ? prev.rating : 0,
       reviewsCount: prev ? prev.reviewsCount : 0,
@@ -11030,7 +11377,8 @@
     const seenEventIds = new Set();
 
     if (Array.isArray(racesPayload?.items)) {
-      const upcoming = racesPayload.items.filter((r) => r && r.registrationStatus !== "finished");
+      const upcoming = racesPayload.items.filter(r=>r&&r.registrationStatus!=="finished"&&
+        /^\d{4}-\d{2}-\d{2}$/.test(r.startDate)&&Number.isFinite(Date.parse(r.startDate))&&new Date(r.startDate).toISOString().slice(0,10)===r.startDate);
       upcoming.forEach((race) => {
         if (!race || !race.id || seenEventIds.has(race.id)) return;
         seenEventIds.add(race.id);
@@ -11114,12 +11462,13 @@
 
         const sig = `${racesData?.attemptedAt || racesData?.checkedAt || ""}|${racesData?.collectionStatus || ""}|${localsData?.checkedAt || ""}|${racesData?.items?.length || 0}|${localsData?.directory?.length || 0}`;
         applyLiveRacesAndLocals(racesData, localsData);
+        if(racesData&&!failedEmpty)club.evaluate();
         if (!racesData && publishedRacesFeed) state.raceStatus = "Календарь не обновился. Проверьте дату у организатора.";
         if (sig !== lastLiveRacesSignature) {
           lastLiveRacesSignature = sig;
           if(globalSearchInput.value&&!globalSearchDropdown.classList.contains("hidden"))renderGlobalSearchDropdown(globalSearchInput.value);
           if(state.lkOpen)renderLkPanel();
-          if (state.activeTab === "ride" && !viewRoot.contains(document.activeElement) && !viewRoot.querySelector(".ep-r-estimate details[open]")) renderActiveView();
+          if (state.activeTab === "ride") refreshOpenRide();
           if (["events","home","profile","search"].includes(state.activeTab)) {
             const drafts=[...viewRoot.querySelectorAll("textarea,input[type=text]")].map(el=>[el.id||el.closest("[data-event-id]")?.dataset.eventId,el.value,el===document.activeElement]);
             renderActiveView();
@@ -11191,6 +11540,7 @@
       if (willOpen) {
         const menu = wrap.querySelector(".cselect-menu");
         if (menu) {
+          populateSelectMenu(wrap.querySelector("select"), menu);
           menu.style.left = "0";
           menu.style.right = "auto";
           const rect = menu.getBoundingClientRect();
@@ -11221,7 +11571,11 @@
         });
         closeAllCustomSelects();
         const trig = wrap.querySelector(".cselect-trigger");
-        if (trig) trig.focus();
+        if (trig) {
+          const label = wrap.querySelector(".cselect-menu").getAttribute("aria-label");
+          if (label) trig.setAttribute("aria-label", label + " · " + valSpan.textContent);
+          trig.focus({preventScroll:true});
+        }
         if (changed) sel.dispatchEvent(new Event("change", { bubbles: true }));
       }
       return;
@@ -11295,7 +11649,7 @@
   });
 
   const club = window.createRiderClub({
-    state,DATA,esc,showToast,saveUserData,renderNotifications,getUserProfile,renderActiveView,yandexTiles,
+    state,DATA,esc,showToast,saveUserData,renderNotifications,getUserProfile,renderActiveView,yandexTiles,loadMap,
     requireAuth,navigateTo,access:()=>newsAdminToken,
     endpoint:new URL("/api/riders/",NEWS_ADMIN_SESSION_URL).href
   });
@@ -11306,7 +11660,12 @@
     if(pending&&!await finishLogout())return;
     if(pending)initial=false;
     const result=await riderRequest("load",{},true);
-    if(!result){
+    if(!Array.isArray(result?.entries)){
+      if(session!==state.session)return;
+      state.forumStatus="error";
+      const notice=viewRoot.querySelector("[data-forum-notice]");
+      if(notice)notice.innerHTML=forumNotice();
+      else if(state.activeTab==="home")renderActiveView();
       if(initial)showToast("Клуб пока недоступен. Профиль и обсуждения могут быть неполными.");
       return;
     }
@@ -11323,11 +11682,132 @@
       return;
     }
     queueNewsMetrics();
+    state.telegramEnabled=result.telegramEnabled===true;
+    const statusChanged=state.forumStatus!=="ready";
+    state.forumStatus="ready";
+    const editsChanged=window.EnduroEditor.apply(DATA,result.corrections||[]);
+    const forumChanged=state.forumRevision!==result.revision;
+    state.forumRevision=result.revision;
     const removed=applyCommunity(result);
+    const notice=viewRoot.querySelector("[data-forum-notice]");
+    if(notice)notice.innerHTML=forumNotice();
+    if(state.activeTab==="forum"){
+      if(initial||forumChanged||statusChanged||removed||result.revision==null)EnduroForum.redraw(viewRoot,renderActiveView);
+      return;
+    }
+    if (state.activeTab === "ride") {
+      window.EnduroRidePlanner?.setAccount?.(viewRoot.querySelector(".ep-ride"),state.session?.nick);
+      if (editsChanged) refreshOpenRide();
+      return;
+    }
+    // A guest loading an empty community has no change to the catalog.
+    // Avoid replacing the results (and keyboard focus) after an unrelated request.
+    const catalogKind=state.activeTab==="shops"?"products":state.activeTab==="rentals"?"rentals":null;
+    if(catalogKind && !state.session && !removed && !editsChanged &&
+       !result.entries.some(row=>row.kind===catalogKind) &&
+       !result.ratings?.some(row=>row.kind===catalogKind))return;
     if(![...viewRoot.querySelectorAll("textarea,input[type=text]")].some(el=>el.value||el.matches(":focus")) &&
-       (initial || removed || state.activeTab==="forum" && !viewRoot.querySelector("details[open]")))renderActiveView();
+       (initial || statusChanged || editsChanged || removed || state.activeTab==="forum" && !viewRoot.querySelector("details[open]")))renderActiveView();
   }
   window.addEventListener("online",()=>{if(logoutPending())void finishLogout();});
+  viewRoot.addEventListener("click",event=>{
+    if(!event.target.closest("[data-retry-forum]"))return;
+    state.forumStatus="loading";
+    event.target.disabled=true;
+    void refreshCommunity();
+  });
+  document.addEventListener("click",async event=>{
+    const button=event.target.closest("[data-edit-review]");
+    if(!button)return;
+    const target=button.dataset.editReview;
+    const session=state.session;
+    const review=[...DATA.products,...DATA.rentals,...DATA.events].flatMap(x=>x.reviews||[]).find(x=>x.id===target);
+    if(!review||!session||review.author!==session.nick)return;
+    const dialog=document.createElement("dialog");
+    dialog.className="club-dialog";
+    dialog.innerHTML=`<form><h2>Изменить отзыв</h2><label>Оценка от 1 до 5 <input name="rating" type="number" required min="1" max="5" value="${esc(review.rating)}"></label><label>Текст <textarea name="body" maxlength="4000">${esc(review.text)}</textarea></label><button class="btn btn-primary">Сохранить</button> <button type="button" class="btn">Отмена</button></form>`;
+    dialog.querySelector('[type=button]').onclick=()=>dialog.close();
+    dialog.onclose=()=>{dialog.remove();button.focus()};
+    dialog.onsubmit=async e=>{
+      e.preventDefault();
+      if(session!==state.session)return dialog.close();
+      const form=e.target;
+      const rating=Number(form.elements.rating.value),text=form.elements.body.value.trim();
+      form.querySelector("button").disabled=true;
+      const saved=await riderRequest("editReview",{target,rating,text});
+      form.querySelector("button").disabled=false;
+      if(!saved||session!==state.session)return;
+      Object.assign(review,{rating,text});
+      dialog.close();
+      await refreshCommunity();
+      renderActiveView();
+      if(state.modal.type)renderModalContent();
+    };
+    document.body.append(dialog);dialog.showModal();
+  });
+  document.addEventListener("click",async e=>{
+    if(e.target.closest("[data-logout-all]")){
+      const session=state.session;
+      if(await riderRequest("logoutAll")&&session===state.session)await logoutProfile();
+      return;
+    }
+    const button=e.target.closest("[data-telegram]");
+    if(!button)return;
+    const link=button.dataset.telegram==="link";
+    if(link&&!confirm("Разрешить вход в текущий профиль через выбранный аккаунт Telegram?"))return;
+    if(logoutPending())return showToast("Дождись завершения выхода.");
+    button.disabled=true;
+    const auth=await riderRequest("telegramBegin",{link});
+    button.disabled=false;
+    if(!auth||!button.isConnected||new URL(auth.url).origin!=="https://oauth.telegram.org")return;
+    try{sessionStorage.setItem("ep-telegram",JSON.stringify({state:auth.state,proof:auth.proof,hash:location.hash}));}
+    catch{return showToast("Разреши временное хранение данных вкладки.")}
+    location.assign(auth.url);
+  });
+  async function finishTelegram(){
+    const url=new URL(location.href);
+    if(!url.searchParams.has("state")||(!url.searchParams.has("code")&&!url.searchParams.has("error")))return;
+    let pending;
+    try{pending=JSON.parse(sessionStorage.getItem("ep-telegram"))}catch{}
+    const code=url.searchParams.get("code"),key=url.searchParams.get("state");
+    for(const name of ["code","state","error","error_description"])url.searchParams.delete(name);
+    if(pending?.hash?.startsWith("#/"))url.hash=pending.hash;
+    history.replaceState(null,"",url);syncFromHash();
+    if(!pending||pending.state!==key)return showToast("Запрос входа не найден.");
+    sessionStorage.removeItem("ep-telegram");
+    if(!code||logoutPending())return showToast("Вход через Telegram отменён.");
+    const result=await riderRequest("telegramFinish",{state:key,proof:pending.proof,code});
+    if(result?.recovery)showRecovery(result.recovery);
+    if(result?.linked)showToast("Telegram привязан.");
+    if(result?.nick)showToast("Проверяем сессию Telegram…");
+  }
+  if(dedicatedNewsAdmin){
+    const button=document.getElementById("siteEditor");
+    button.hidden=false;
+    button.onclick=async()=>{
+      if(button.disabled || document.querySelector(".edit-catalog[open]"))return;
+      button.disabled=true;
+      button.setAttribute("aria-busy","true");
+      try{
+        ensureCatalog();
+        await catalogLoading;
+        EnduroEditor.open({data:DATA,request:riderRequest,refresh:renderActiveView});
+      }finally{
+        button.disabled=false;
+        button.removeAttribute("aria-busy");
+      }
+    };
+  }
+  EnduroForum.install({root:viewRoot,request:riderRequest,update:refreshCommunity,state,data:DATA});
+  const backTop=document.getElementById("backTop");
+  const updateTop=()=>{backTop.hidden=window.scrollY<Math.min(500,window.innerHeight*0.7)};
+  window.addEventListener("scroll",updateTop,{passive:true});
+  window.addEventListener("resize",updateTop);
+  backTop.addEventListener("click",()=>{
+    document.querySelector(".brand").focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:scrollMotion()});
+  });
+  updateTop();
   // Boot
   if(state.profileCleanupFailed)showToast("Не удалось очистить старые данные профиля в браузере.");
   hydrateRentalFeed();
@@ -11342,6 +11822,7 @@
 
   (dedicatedNewsAdmin ? Promise.resolve(false) : connectAdminBrowser().catch(() => false)).then(async (redirecting) => {
     if (redirecting) return;
+    await finishTelegram();
     if (!newsAdminExpiry) await restoreSiteAdminSession();
     openNewsCoverHistory();
     void refreshCommunity(true);
@@ -11349,7 +11830,7 @@
   });
   refreshRentalFeed();
   refreshRacesAndLocals();
-  setInterval(()=>{if(!document.hidden && (state.session||state.activeTab==="forum"||logoutPending())) void refreshCommunity();},60000);
+  setInterval(()=>{if(!document.hidden && (state.session||state.activeTab==="forum"||state.activeTab==="profile"||logoutPending())) void refreshCommunity();},60000);
   setInterval(() => {
     if(document.hidden)return;
     syncExpiredNewsBadges();
@@ -11358,7 +11839,7 @@
   setInterval(() => queueNewsMetrics(true), 45000);
   document.addEventListener("visibilitychange",()=>{
     if(!document.hidden&&initialPublishedNewsPending)void refreshNewsFeed(false);
-    if(!document.hidden&&(state.session||state.activeTab==="forum"||logoutPending()))void refreshCommunity();
+    if(!document.hidden&&(state.session||state.activeTab==="forum"||state.activeTab==="profile"||logoutPending()))void refreshCommunity();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
@@ -11378,7 +11859,7 @@
     if(e.key===prefKey()&&e.newValue&&e.newValue!==JSON.stringify(state.prefBase)){
       loadUserData();
       if(state.lkOpen)renderLkPanel();
-      if(!viewRoot.contains(document.activeElement)&&!viewRoot.querySelector("textarea"))renderActiveView();
+      if(!viewRoot.contains(document.activeElement)&&!viewRoot.querySelector("textarea,.ep-ride[data-edited]"))renderActiveView();
     }
     if (e.key === READ_NEWS_STORAGE_KEY+(state.session?.nick?":"+state.session.nick:"")) {
       state.readNewsMap = loadReadNews();
@@ -11391,4 +11872,4 @@
       refreshRacesAndLocals();
     }
   }, 10 * 60 * 1000);
-})();
+});

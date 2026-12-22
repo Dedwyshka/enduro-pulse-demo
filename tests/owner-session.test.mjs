@@ -40,7 +40,7 @@ for (const remember of [true, false]) test("Перезапуск Opera, запо
   }
   function newTab(sessionStorage = storage()) {
     const noop = () => {};
-    const ctx = vm.createContext({
+    const ctx = vm.createContext({EnduroDeployment:globalThis.EnduroDeployment,
       document, localStorage, sessionStorage, window: { localStorage, sessionStorage }, fetch, URL, URLSearchParams, AbortSignal,
       dedicatedNewsAdmin: false, state: {}, DATA: { users: {} }, setTimeout: noop, clearTimeout: noop,
       getCurrentUser: () => ({ email: env.ADMIN_EMAIL }), getUserProfile: () => ({}), loadAccounts: () => [],
@@ -121,7 +121,7 @@ test("Отдельная админка: гидратация по cookie, вх�
     const noop = () => {};
     const state = { session: null, authError: "" };
     const DATA = { users: {} };
-    const ctx = vm.createContext({
+    const ctx = vm.createContext({EnduroDeployment:globalThis.EnduroDeployment,
       document, localStorage, sessionStorage,
       location: { origin: adminOrigin, href: adminOrigin + "/#/news" },
       window: {

@@ -145,8 +145,10 @@ def read_rental_snapshot(raw):
     data = json.loads(raw)
     if not isinstance(data, dict) or data.get("schemaVersion") != 1 or not isinstance(data.get("items"), list):
         raise ValueError("Некорректный снимок прокатов")
-    if any(not isinstance(item, dict) or not item.get("id") for item in data["items"]):
+    if not data["items"] or any(not isinstance(item, dict) or not isinstance(item.get("id"),str) or not item["id"] for item in data["items"]):
         raise ValueError("В снимке прокатов нет идентификатора базы")
+    if len({r["id"] for r in data["items"]}) != len(data["items"]):
+        raise ValueError("Повтор проката")
     return data
 
 
@@ -174,6 +176,11 @@ def update_rentals(out, now=None):
     try:
         result = rentals.export(staged, previous)
         result = read_rental_snapshot(json.dumps(result))
+        ids = {row["id"] for row in result["items"]}
+        for row in (previous or {}).get("items", []):
+            if row["id"] not in ids:
+                result["items"].append({**row, "status":"stale"})
+                result["partial"] = True
         # Verify the serialized contract before replacing the public artifact.
         staged.write_text(json.dumps(result,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
         staged.replace(path)
@@ -241,10 +248,23 @@ def update(out, cache, force=False, with_rentals=False):
     jobs = [("Новости",news),("Календарь",calendar),("Магазины",catalog)]
     if with_rentals:
         jobs.append(("Прокаты", lambda: update_rentals(out)))
+    outputs={"Новости":FILES[:1],"Календарь":FILES[1:3],"Магазины":FILES[3:],"Прокаты":(RENTALS_FILE,)}
     for label,job in jobs:
+        before={name:(out/name).read_bytes() for name in outputs[label] if (out/name).is_file()}
         try:
             job()
+            for name in outputs[label]:
+                raw=(out/name).read_text(encoding="utf-8")
+                if name=="locals-data.json":
+                    if not isinstance(json.loads(raw).get("feed"),list):
+                        raise ValueError(name)
+                    continue
+                rows=shop.read_catalog(raw)["products"] if name.endswith(".js") else json.loads(raw)["items"]
+                if not rows or len({row["id"] for row in rows if row.get("id")})!=len(rows):
+                    raise ValueError(name)
         except (SystemExit,Exception) as exc:
+            for name,raw in before.items():
+                (out/name).write_bytes(raw)
             print(f"::warning::{label} — обновление не выполнено ({type(exc).__name__}). Оставлен предыдущий снимок.")
     try:
         print("Новые записи в каталоге сообществ:", merge_community_directory(out))

@@ -2470,6 +2470,18 @@ def _zona_title_card(item: dict) -> bytes:
     return out.getvalue()
 
 
+def classify_news(item: dict) -> None:
+    if item.get("manualCategory") or item.get("editorial"):
+        return
+    title = item.get("title", "")
+    if re.search(r"мотобот|мотошлем|экипиров|мотоперчат|очки |очков |джерси|мотокуртк|fxr.*(?:helium|podium)|топливн\w* бак|\bбак(?:а|и)?\b.*(?:rtech|tenere|ténéré)|rtech.*\bбак|fuel tank", title, re.I):
+        item.update(category="gear_parts", categoryLabel="Экип и запчасти")
+    elif re.search(r"анонс гонки|этап чемпионата|стартует гонка", title, re.I):
+        item.update(category="tournaments", categoryLabel="Турниры")
+    elif re.search(r"тест-драйв|обзор (?:нового |мотоцикла |эндуро |ktm|yamaha|honda)", title, re.I):
+        item.update(category="new_bikes", categoryLabel="Новые байки")
+
+
 def export_news(output: Path, previous_feed: str | None = None) -> None:
     image_dir = output.parent / "live-news"
     raw_previous = _read_previous_news(previous_feed) if previous_feed else []
@@ -2547,7 +2559,7 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             if matched_id:
                 old = by_id.get(matched_id)
         if old:
-            if _is_richer_news_content(item, old):
+            if not old.get("editorial") and _is_richer_news_content(item, old):
                 old["summary"] = item["summary"]
                 old["fullText"] = item["fullText"]
             if old["id"] not in retry or not item.get("image"):
@@ -2633,8 +2645,7 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
                     asset.write_bytes(data)
 
     for item in items:
-        if re.search(r"мотобот|мотошлем|экипиров|мотоперчат|очки |очков |джерси|мотокуртк|fxr.*(?:helium|podium)",item.get("title",""),re.I):
-            item.update(category="gear_parts",categoryLabel="Экип и запчасти")
+        classify_news(item)
     prior = {}
     if output.is_file():
         try:

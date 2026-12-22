@@ -191,7 +191,7 @@ test("styles.css defines dark emblem badge surface, contain framing, and 3-pack 
 });
 
 
-test("Пикер аватара и регистрация предлагают только шевроны, прежнее фото остаётся валидным", () => {
+test("Пикер аватара предлагает только шевроны, прежнее фото остаётся валидным", () => {
   assert.ok(ctx.AVATAR_PRESETS.length);
   assert.ok(ctx.AVATAR_PRESETS.every(p => p.id.startsWith("emblem:")));
   assert.equal(ctx.normalizeAvatarPreset(undefined),"emblem:visor");
@@ -201,5 +201,5 @@ test("Пикер аватара и регистрация предлагают �
   assert.equal([...legacyHtml.matchAll(/data-set-avatar-preset="emblem:/g)].length,15);
   assert.doesNotMatch(legacyHtml,/photo:|avatar-trail\.webp|aria-pressed="true"/);
   assert.doesNotMatch(app,/data-studio-(avatar|banner)-tab/);
-  assert.match(app,/id="regAvatarFile" type="file"/);
+  assert.doesNotMatch(app,/id="regAvatarFile" type="file"/);
 });

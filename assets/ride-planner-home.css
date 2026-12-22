@@ -141,3 +141,11 @@
 @media (max-width: 400px) {
   .ride-home-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+.area-choice {display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.area-heading {font-size:15px;margin:16px 0 0}
+.area-picker input {width:100%;padding:12px;background:var(--bg-canvas);color:var(--text);border:1px solid var(--border-subtle);border-radius:8px}
+.area-options {display:grid;gap:6px;max-height:42dvh;overflow:auto;overscroll-behavior:contain}
+.area-options button {white-space:normal;justify-content:start;text-align:left}
+.area-options [aria-pressed=true] {border-color:var(--accent)}
+.area-picker form {margin-top:12px}

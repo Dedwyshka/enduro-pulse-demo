@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {fixture,localApi} from "./fixture.mjs";
+test("EP-17 только владелец, журнал и откат с проверкой версии",async t=>{
+  const {env,db}=fixture(),call=localApi(env);
+  t.after(()=>db.close());
+  const a=await call("register",{nick:"PilotOne",password:crypto.randomUUID()});
+  const owner=data=>call("editor",data,"",{admin:true});
+  const change={kind:"rentals",target:"r1",field:"name",value:"Тестовый прокат",mode:"save",version:0};
+  assert.equal((await call("editor",{...change,admin:true},a.next)).status,403);
+  assert.equal((await call("editor",{mode:"history"},"",{moderator:true})).status,403);
+  assert.equal((await owner({...change,mode:"preview"})).version,0);
+  assert.deepEqual((await call("load")).corrections,[]);
+  assert.equal((await owner(change)).status,200);
+  assert.equal((await owner(change)).status,409);
+  assert.equal((await call("load")).corrections[0].value,change.value);
+  const {history}=await owner({mode:"history"});
+  assert.equal(history[0].author,"Owner");
+  assert.deepEqual((await owner({mode:"undo",id:history[0].id})).corrections,[]);
+  assert.equal((await owner({mode:"undo",id:history[0].id})).status,409);
+  assert.equal((await owner({...change,field:"price"})).status,400);
+  const block={...change,kind:"users",target:a.nick,field:"blocked",value:"1"};
+  assert.equal((await owner({...block,target:"Owner"})).status,400);
+  assert.deepEqual((await owner(block)).corrections,[]);
+  const post=()=>call("publish",{kind:"post",text:"Вопрос",as:a.nick,operation:"p"},a.next);
+  assert.equal((await post()).status,403);
+  assert.equal((await owner({mode:"undo",id:(await owner({mode:"history"})).history[0].id})).status,200);
+  assert.equal((await post()).status,200);
+});
+test("U29 разрешены только HTTPS-ссылки без логина, отключение скрывает адрес",async t=>{
+  const {env,db}=fixture(),call=localApi(env);
+  t.after(()=>db.close());
+  const submit=(value,version=0)=>call("editor",{kind:"support",target:"footer",field:"url",value,mode:"save",version},"",{admin:true});
+  for(const bad of ["http://example.test/","https://user@example.test/","/path","javascript:void(0)"])assert.equal((await submit(bad)).status,400);
+  const url="https://example.test/support";
+  assert.equal((await submit(url)).corrections[0].value,url);
+  assert.deepEqual((await submit(null,1)).corrections,[]);
+});

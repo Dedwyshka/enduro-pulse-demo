@@ -122,3 +122,19 @@ class PublishTest(unittest.TestCase):
             (root / "live-news").mkdir()
             (root / "live-news/a.jpg").write_bytes(b"fixture")
             updater.validate_release(root)
+
+
+class SnapshotIntegrity(unittest.TestCase):
+    def test_ep09_invalid_and_partial(self):
+        for rows in [[],[{},{}],[{"id":"a"},{"id":"a"}]]:
+            with self.assertRaises(ValueError):
+                updater.read_rental_snapshot(json.dumps({"schemaVersion":1,"items":rows}))
+        with TemporaryDirectory() as temp:
+            path=Path(temp)
+            before={"schemaVersion":1,"items":[{"id":"a"},{"id":"b","checkedAt":"old"}]}
+            feed=path/updater.RENTALS_FILE
+            feed.write_text(json.dumps(before))
+            with patch.object(updater.rentals,"export",return_value={"schemaVersion":1,"items":[{"id":"a"}]}):
+                result=updater.update_rentals(path)
+            self.assertTrue(result["partial"])
+            self.assertEqual(result["items"][-1],{"id":"b","checkedAt":"old","status":"stale"})

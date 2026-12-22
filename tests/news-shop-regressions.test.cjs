@@ -41,7 +41,8 @@ function shop(result = {id:"review1"}) {
     publishEntry:async (_,kind,target)=>{assert.equal(kind,"products");assert.equal(target,"boots");return result},
     renderReportBtn(){},reviewKey(){},renderAuthorInline(){},renderStars(){},iconHeart(){}
   });
-  vm.runInContext(section("  function renderStarRatingField", "  function closeAllCustomSelects") +
+  vm.runInContext(section("  function partialReviews", "  function renderStars") +
+    section("  function renderStarRatingField", "  function closeAllCustomSelects") +
     section('  viewRoot.addEventListener("input",e=>{','  viewRoot.addEventListener("click", async (e) => {') +
     'async function submit(e){'+section('    if (e.target.id === "shopReviewForm")', '    if (e.target.classList.contains("event-review-form"))')+'}\n' +
     'function render(activeVariant){return `'+section('<h3>Отзывы покупателей (','</form>')+'`}', ctx);
@@ -95,4 +96,11 @@ test("Поздний ответ об отправке не стирает нов
   await pending;
   assert.equal(ui.product.reviews[0].text, "Первый");
   assert.match(ui.render({label:"43"}), /id="shopReviewText"[^>]*value="Новый"/);
+});
+
+test("Карточка объясняет неполный список отзывов только при наличии архива", () => {
+  const ui=shop();
+  assert.doesNotMatch(ui.render({}), /Загружено отзывов/);
+  ui.product.reviewsCount=3;
+  assert.match(ui.render({}), /Загружено отзывов: 0 из 3/);
 });

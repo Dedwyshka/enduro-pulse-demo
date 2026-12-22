@@ -1,6 +1,6 @@
 // Community client, initialized after the main application state.
 window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, renderNotifications,
-  getUserProfile, renderActiveView, requireAuth, navigateTo, access, endpoint, yandexTiles}) {
+  getUserProfile, renderActiveView, requireAuth, navigateTo, access, endpoint, yandexTiles, loadMap, testTransport}) {
   let entries=[], recentEntries=[], reputation=[], joins=[], map=null;
   let mapOpen=false, onlyBike=false;
   const money=n=>Number(n).toLocaleString("ru-RU")+" ₽";
@@ -10,12 +10,31 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       const headers={"Content-Type":"application/json"};
       if(access()) headers.Authorization="Bearer "+access();
       const res=await fetch(endpoint+action,{method:"POST",headers,credentials:"include",signal:signal?AbortSignal.any([signal,AbortSignal.timeout(14000)]):AbortSignal.timeout(14000),
-        body:JSON.stringify({...data,as:state.session?.nick})});
+        body:JSON.stringify({...data,as:state.session?.nick,profile:action==="load"&&state.activeTab==="profile"?state.viewingProfileNick:undefined})});
       const result=await res.json();
       if(signal?.aborted)return null;
-      if(!res.ok){if(!silent)showToast(result.error||"Не удалось сохранить. Попробуй ещё раз.");return null;}
+      if(!res.ok){
+        if(res.status>=500)window.EnduroDiagnostics?.count("api_error");
+        if(action==="publish"&&data.kind==="post"&&result.retryAfter){
+          const btn=document.querySelector("#forumComposerForm [type=submit]");
+          if(btn){
+            const until=Date.now()+result.retryAfter*1000;
+            const countdown=()=>{
+              if(!btn.isConnected)return;
+              const left=Math.ceil((until-Date.now())/1000);
+              btn.disabled=left>0;
+              btn.textContent=left>0?"Новая тема через "+left+" с":"Опубликовать";
+              if(left>0)setTimeout(countdown,1000);
+            };
+            countdown();
+          }
+        }
+        if(!silent)showToast(result.error||(action==="editor"&&data.mode==="preview"
+          ? "Предпросмотр недоступен. Повтори попытку." : "Не удалось сохранить. Попробуй ещё раз."));
+        return null;
+      }
       return result;
-    } catch { if(!silent&&!signal?.aborted)showToast("Нет ответа сервера. Результат неизвестен. Проверь данные перед повтором.");return null; }
+    } catch { if(!signal?.aborted)window.EnduroDiagnostics?.count("api_error");if(!silent&&!signal?.aborted)showToast("Нет ответа сервера. Результат неизвестен. Проверь данные перед повтором.");return null; }
   }
   function recovery(code){
     const dialog=document.createElement("dialog");
@@ -31,14 +50,9 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     if(!state.session||Object.hasOwn(state.seen,id))return;
     state.seen[id]=Date.now();
     if(!state.channelsConfig.site)return;
+    testTransport?.({id,nav});
     state.notifications.unshift({id,title,meta,nav,targetId,unread:true,time:new Date().toLocaleString("ru-RU"),...extra});
     state.notifications.length=Math.min(80,state.notifications.length);
-  }
-  function verifiedOfferField(offer, field){
-    const checked=Date.parse(offer[field+"CheckedAt"]);
-    const attempt=Date.parse(offer[field+"AttemptedAt"] || offer.lastAttemptedAt);
-    const age=Date.now()-checked;
-    return age>=0 && age<=12*60*60*1000 && (!Number.isFinite(attempt)||attempt<=checked);
   }
   function evaluate(){
     const nick=state.session?.nick;
@@ -46,21 +60,29 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     const byId=new Map(entries.map(x=>[x.id,x]));
     // Only the latest page can generate alerts. Archive rows still resolve parents.
     for(const entry of recentEntries){
-      if(entry.author===nick)continue;
+      if(entry.author===nick||!["reply","post","comment"].includes(entry.kind))continue;
       const parent=byId.get(entry.target);
-      if(entry.replyTo===nick||parent?.author===nick){
-        const forum=entry.kind==="reply";
-        notify(entry.id,entry.author+" ответил",entry.text.slice(0,100),forum?"forum":"news",entry.target,{openThread:forum,openComments:!forum});
+      const reply=entry.replyTo===nick||parent?.author===nick;
+      const mentioned=[...String(entry.text||"").matchAll(/(?:^|[^\p{L}\p{N}_@-])@([\p{L}][\p{L}\p{N}_-]*)/gu)]
+        .some(match=>match[1].toLowerCase()===nick.toLowerCase());
+      if(reply||mentioned){
+        const forum=entry.kind!=="comment";
+        const target=entry.kind==="post"?entry.id:entry.target;
+        notify(entry.id,entry.author+(reply?" ответил":" упомянул тебя"),(entry.text||"Стикер").slice(0,100),
+          forum?"forum":"news",target,{openThread:forum,openComments:!forum});
       }
     }
     for(const wish of state.wishlist){
       const p=DATA.products.find(x=>x.id===wish.productId);
       const idx=p?.variants.findIndex(v=>v.label===wish.variantLabel);
       if(!(idx>=0))continue;
+      const {isGroupedShopVariant,shopFieldIsConfirmed}=globalThis.EnduroMarket;
+      if(isGroupedShopVariant(p.variants[idx]))continue;
+      const now=Date.now();
       const offers=p.variants[idx].offers;
-      const stock=offers.filter(o=>typeof o.inStock==="boolean"&&verifiedOfferField(o,"stock"));
+      const stock=offers.filter(o=>typeof o.inStock==="boolean"&&shopFieldIsConfirmed(o,"stock",now));
       if(!stock.length)continue;
-      const best=stock.filter(o=>o.inStock===true&&o.price>0&&verifiedOfferField(o,"price")).sort((a,b)=>a.price-b.price)[0];
+      const best=stock.filter(o=>o.inStock===true&&o.price>0&&shopFieldIsConfirmed(o,"price",now)).sort((a,b)=>a.price-b.price)[0];
       const key="price:"+wish.id;
       const prev=state.seen[key];
       const available=stock.some(o=>o.inStock===true);
@@ -82,15 +104,24 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       state.seen[key]={price:price??previous,available:available?true:absent?false:before};
     }
     for(const ev of DATA.events){
-      if(!state.favorites.events.includes(ev.id)&&!joins.some(j=>j.mine&&j.event===ev.id))continue;
-      const key="race:"+ev.id, prev=state.seen[key];
-      if(prev&&prev!==ev.startDate){
-        const revision=state.seen[key+":revision"]=(state.seen[key+":revision"]||0)+1;
-        notify(key+":"+revision+":"+ev.startDate,"Дата изменилась",ev.title+" · "+ev.startDate,"events",ev.id);
+      const key="race:"+ev.id, prev=state.seen[key],statusKey=key+":status";
+      if(!state.favorites.events.includes(ev.id)&&!joins.some(j=>j.mine&&j.event===ev.id)){
+        delete state.seen[key];delete state.seen[statusKey];continue;
       }
+      if(ev.stale||!ev.startDate)continue;
+      const moved=prev&&prev!==ev.startDate;
+      const status=ev.registrationStatus&&ev.registrationStatus!=="unknown"?ev.registrationStatus:null;
+      const changed=status&&state.seen[statusKey]&&state.seen[statusKey]!==status;
       const today=new Date(Date.now()+3*3600000).toISOString().slice(0,10);
       const days=(Date.parse(ev.startDate)-Date.parse(today))/86400000;
-      if(days>=0&&days<=2)notify("soon:"+key+ev.startDate,"Скоро старт",ev.title+" · "+ev.startDate,"events",ev.id);
+      const soon="soon:"+key+ev.startDate;
+      if(moved||changed){
+        const revision=state.seen[key+":revision"]=(state.seen[key+":revision"]||0)+1;
+        const title=changed?(moved?"Дата и статус изменились":"Статус изменился"):"Дата изменилась";
+        notify(key+":"+revision+":"+ev.startDate,title,[ev.title,ev.startDate,changed&&ev.registrationLabel].filter(Boolean).join(" · "),"events",ev.id);
+        if(days>=0&&days<=2)state.seen[soon]=Date.now();
+      }else if(days>=0&&days<=2&&status!=="cancelled")notify(soon,"Скоро старт",ev.title+" · "+ev.startDate,"events",ev.id);
+      if(status)state.seen[statusKey]=status;
       state.seen[key]=ev.startDate;
     }
     saveUserData();renderNotifications();
@@ -104,11 +135,12 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       if(!indexes.has(field))indexes.set(field,new Map((DATA[field]||[]).map(x=>[x.id,x])));
       return indexes.get(field);
     };
-    const format=x=>({...x,time:new Date(x.created).toLocaleString("ru-RU"),likes:0});
+    const format=x=>({...x,time:x.created!=null && Number.isFinite(new Date(x.created).getTime())
+      ? new Date(x.created).toLocaleString("ru-RU") : "Дата неизвестна",likes:0});
     const posts=lookup("forumPosts"),fresh=[];
     for(const x of pending){
       if(x.kind!=="post"||posts.has(x.id))continue;
-      const post={...format(x),handle:"@"+x.author,replies:[],reposts:0,views:1,accent:"#ff493e"};
+      const post={...format(x),handle:"@"+x.author,replies:[],reposts:0,views:0,accent:"#ff493e"};
       posts.set(x.id,post);fresh.push(post);
     }
     if(fresh.length){
@@ -176,16 +208,48 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
         }
       }
     }
-    if(state.notifications)prune(state.notifications);
+    if(state.notifications){
+      prune(state.notifications);
+      state.notifications=state.notifications.filter(n=>n.nav!=="forum"||!hidden.has(n.targetId));
+    }
     return changed;
   }
+  const visibility=new Map(),awardCounts=new Map();
   function apply(result,older=false){
+    const viewed=state.activeTab==="profile" && (state.viewingProfileNick||state.session?.nick);
+    const signature=()=>viewed && JSON.stringify([visibility.get(viewed),awardCounts.get(viewed),
+      reputation.find(r=>r.recipient===viewed)]);
+    const before=signature();
+    if (!older && !result.nextCursor) awardCounts.clear();
+    for(const row of result.visibility||[]){
+      if (!row.public || !row.awards) awardCounts.delete(row.nick);
+      visibility.set(row.nick,{profilePublic:!!row.public,showAwards:!!row.awards});
+      if(row.nick===state.session?.nick&&DATA.users?.[row.nick]){
+        const user=DATA.users[row.nick];
+        user.privacy={...user.privacy,...visibility.get(row.nick)};
+      }
+    }
+    for(const row of result.awardCounts||[]) awardCounts.set(row.nick,row);
     const changed=removeHidden(result.hiddenIds);
+    const displayed=new Map();
+    for(const topic of DATA.forumPosts||[]){
+      displayed.set(topic.id,topic);
+      for(const row of topic.replies||[])displayed.set(row.id,row);
+    }
+    for(const row of result.entries){
+      const item=displayed.get(row.id);
+      if(item)Object.assign(item,{text:row.text,bumped:row.bumped,edited:row.edited});
+    }
     const previous=new Set(entries.map(x=>x.id));
     const incoming=result.entries.filter(x=>!previous.has(x.id));
+    for(const row of result.entries){
+      if(!previous.has(row.id)||!["rentals","events","products"].includes(row.kind))continue;
+      const item=DATA[row.kind]?.find(p=>p.id===row.target)?.reviews?.find(r=>r.id===row.id);
+      if(item)Object.assign(item,{rating:row.rating,text:row.text});
+    }
     if(older)loadedOlder=true;
     else recentEntries=result.entries.slice().reverse().sort((a,b)=>a.created-b.created);
-    entries=[...new Map((older?[...entries,...result.entries]:[...result.entries,...entries]).map(x=>[x.id,x])).values()];
+    entries=[...new Map([...entries,...result.entries].map(x=>[x.id,x])).values()];
     if(older||!loadedOlder)nextCursor=result.nextCursor||null;
     ratings=result.ratings||[];
     pending.push(...incoming);
@@ -199,8 +263,10 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     }
     joins=[...totals.values()];
     merge();
+    DATA.forumPosts?.sort((a,b)=>(b.bumped||b.created||0)-(a.bumped||a.created||0));
+    for(const topic of DATA.forumPosts||[])topic.replies?.sort((a,b)=>a.created-b.created||String(a.id).localeCompare(String(b.id)));
     if(!older)evaluate();
-    return changed;
+    return changed || before!==signature();
   }
   async function publish(form,kind,target,text,extra={}){
     if(form.dataset.sending)return false;
@@ -214,7 +280,10 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     operations.delete(key);
     if(["products","events","rentals"].includes(kind)){
       const parent=DATA[kind].find(x=>x.id===target);
-      if(parent)rememberRating(parent);
+      if(parent){
+        rememberRating(parent);
+        if(r.summary)ratings=ratings.filter(x=>x.kind!==kind||x.target!==target).concat(r.summary);
+      }
     }
     if(["post","reply","comment"].includes(kind)){
       if(!entries.some(x=>x.id===r.id)){
@@ -231,9 +300,18 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   const normalized=s=>String(s).toLowerCase().replace(/[^a-zа-яё0-9]/gi,"");
   const partCode=p=>/^hiflo$/i.test(p.brand)?p.name.toUpperCase().replaceAll("С","C").match(/\bHFF?\d{3,4}C?\b/)?.[0]:"";
   let candidates=false;
+  function selectedBikes(){
+    if(!state.session||!getUserProfile)return state.garage;
+    const value=getUserProfile(state.session.nick)?.bike?.trim()||"";
+    const match=value.match(/^(.+?)\s+((?:19|20)\d{2})$/);
+    if(!match||+match[2]>new Date().getFullYear()+1)return state.garage;
+    const bike={model:match[1],year:+match[2]};
+    return state.garage.some(b=>normalized(b.model)===normalized(bike.model)&&+b.year===bike.year)
+      ? state.garage : [...state.garage,bike];
+  }
   function fit(p){
     const code=partCode(p),rows=window.RIDER_PARTS?.[code]||[];
-    for(const bike of state.garage){
+    for(const bike of selectedBikes()){
       const exact=rows.filter(([name])=>normalized(name)===normalized(bike.model));
       const match=exact.find(([,start,end])=>bike.year>=start&&bike.year<=end);
       if(match)return {confirmed:true,bike,match,code};
@@ -247,7 +325,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       const [model,from,to,note]=match;
       result='<small class="fit-good">В каталоге Hiflofiltro · '+esc(model)+' · '+bike.year+(note?' · '+esc(note):'')+'</small>';
       if(details)result+='<p>Годы выпуска '+from+'–'+to+'. Проверь модификацию и обозначение двигателя по каталогу.</p>';
-    }else if(state.garage.length&&(details||onlyBike)){
+    }else if(selectedBikes().length&&(details||onlyBike)){
       result='<small class="fit-unknown">Совместимость по году не подтверждена</small>';
     }
     if(details&&window.RIDER_PARTS?.[code])result+='<p><a class="link-btn" href="https://www.hiflofiltro.com/catalogue/filter/'+code+'" target="_blank" rel="noopener">Проверить '+code+' у производителя</a></p>';
@@ -255,18 +333,17 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   }
   function garage(){
     const bikes=state.garage.map((b,i)=>'<div class="club-line"><strong>'+esc(b.model)+' · '+b.year+'</strong><button class="btn btn-sm" data-bike-remove="'+i+'">Убрать</button></div>').join("");
-    const models=[...new Set(Object.values(window.RIDER_PARTS||{}).flat().map(x=>x[0]))].sort();
-    const suggestions=models.map(m=>'<option value="'+esc(m)+'"></option>').join("");
-    const count=state.garage.length?DATA.products.filter(p=>!p.archived&&fit(p).confirmed).length:0;
-    return panel("Мой гараж"+(state.garage.length?" · "+state.garage.length:""),bikes+
-      '<form class="club-line" id="clubBike"><input required name="model" list="clubModels" aria-label="Марка и модель" maxlength="120" placeholder="Например, KTM 250 EXC-F"><datalist id="clubModels">'+suggestions+'</datalist><input name="year" type="number" aria-label="Год выпуска" required min="1960" max="'+(new Date().getFullYear()+1)+'" placeholder="Год"><button class="btn btn-primary">Добавить</button></form><p>Выбери модель из подсказок и укажи год. Для восьми фильтров есть данные Hiflofiltro. У остальных товаров можно искать упоминания модели.</p>'+
-      (bikes?'<div class="club-line"><button class="chip '+(onlyBike&&!candidates?'is-active':'')+'" data-fit="verified">По каталогу · '+count+'</button><button class="chip '+(onlyBike&&candidates?'is-active':'')+'" data-fit="possible">По упоминанию</button><button class="chip '+(!onlyBike?'is-active':'')+'" data-fit="all">Все товары</button></div>':'') ,onlyBike);
+    const count=selectedBikes().length?DATA.products.filter(p=>!p.archived&&fit(p).confirmed).length:0;
+    const fromProfile=selectedBikes().length>state.garage.length?'<p>Из профиля · '+esc(getUserProfile(state.session.nick).bike)+'</p>':"";
+    return panel("Мой гараж"+(state.garage.length?" · "+state.garage.length:""),bikes+fromProfile+
+      '<form class="club-line" id="clubBike"><input required name="model" list="clubModels" aria-label="Марка и модель" maxlength="120" placeholder="Например, KTM 250 EXC-F"><datalist id="clubModels"></datalist><input name="year" type="number" aria-label="Год выпуска" required min="1960" max="'+(new Date().getFullYear()+1)+'" placeholder="Год"><button class="btn btn-primary">Добавить</button></form><p>Выбери модель из подсказок и укажи год. Для восьми фильтров есть данные Hiflofiltro. У остальных товаров можно искать упоминания модели.</p>'+
+      (selectedBikes().length?'<div class="club-line"><button class="chip '+(onlyBike&&!candidates?'is-active':'')+'" data-fit="verified">По каталогу · '+count+'</button><button class="chip '+(onlyBike&&candidates?'is-active':'')+'" data-fit="possible">По упоминанию</button><button class="chip '+(!onlyBike?'is-active':'')+'" data-fit="all">Все товары</button></div>':'') ,onlyBike);
   }
   function bikeMatch(p){
-    if(!onlyBike||!state.garage.length)return true;
+    if(!onlyBike||!selectedBikes().length)return true;
     if(!candidates)return fit(p).confirmed;
     const s=[p.name,p.details?.description,...(p.details?.specifications||[]).map(x=>x.value)].join(" ").toLowerCase();
-    return state.garage.some(({model,year})=>{
+    return selectedBikes().some(({model,year})=>{
       const years=[...s.matchAll(/\b((?:19|20)\d\d)(?:\s*[-–—]\s*((?:19|20)\d\d))?\b/g)];
       return model.toLowerCase().split(/[\s-]+/).every(t=>s.includes(t))&&(!years.length||years.some(m=>year>=+m[1]&&year<=+(m[2]||m[1])));
     });
@@ -289,8 +366,9 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     return terms(state.interests).some(t=>text.includes(t));
   }
   function respectButton(nick){
-    if(!entries.some(x=>x.author===nick&&(x.kind==="post"||x.kind==="reply")))return "";
     const mine=Boolean(reputation.find(x=>x.recipient===nick)?.mine);
+    const archived=awardCounts.get(nick);
+    if(!mine&&!archived?.posts&&!archived?.replies&&!entries.some(x=>x.author===nick&&(x.kind==="post"||x.kind==="reply")))return "";
     return `<button type="button" class="btn rider-edit" aria-pressed="${mine}" data-respect="${esc(nick)}">${mine?"Отозвать голос":"Полезный автор"}</button>`;
   }
   function medal(icon){
@@ -307,10 +385,13 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   }
   function achievements(profile,own){
     const nick=profile.nick;
-    const foreignPosts=new Set(entries.filter(x=>x.kind==="post"&&x.author!==nick).map(x=>x.id));
+    const privacy=visibility.get(nick)||profile.privacy;
+    if(!own&&(privacy?.showAwards===false||privacy?.profilePublic===false))return "";
+    const archive=awardCounts.get(nick);
+    const foreignPosts=archive?null:new Set(entries.filter(x=>x.kind==="post"&&x.author!==nick).map(x=>x.id));
     const r={
-      posts:entries.filter(x=>x.kind==="post"&&x.author===nick).length,
-      replies:entries.filter(x=>x.kind==="reply"&&x.author===nick&&foreignPosts.has(x.target)).length,
+      posts:archive?.posts??entries.filter(x=>x.kind==="post"&&x.author===nick).length,
+      replies:archive?.replies??entries.filter(x=>x.kind==="reply"&&x.author===nick&&foreignPosts.has(x.target)).length,
       rides:own&&nick===state.session?.nick?joins.filter(j=>j.mine).length:0,
       total:reputation.find(x=>x.recipient===nick)?.total||0
     };
@@ -361,18 +442,13 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   function mapPanel(list){
     mapped=list.map(locateEvent).filter(Boolean);
     const n=mapped.length,approx=mapped.filter(e=>e.place).length;
-    return panel("Карта событий · "+n+" из "+list.length,'<div class="club-line"><span><i style="background:#ff493e"></i>По данным организаторов · '+(n-approx)+'</span><span><i style="background:#f6b644"></i>Район события · '+approx+'</span></div><p>Жёлтые метки показывают только населённый пункт. Уточни место старта у организатора.</p><div id="clubMap"></div><div id="clubPlaces"></div><small>Ориентиры по данным <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>',mapOpen);
+    return panel("Карта за месяц · "+n+" из "+list.length,'<div class="club-line"><span><i style="background:#ff493e"></i>По данным организаторов · '+(n-approx)+'</span><span><i style="background:#f6b644"></i>Район события · '+approx+'</span></div><p>Без координат: '+(list.length-n)+'. Все выезды остаются в календаре. Метки с одинаковыми координатами объединены. Жёлтые метки показывают населённый пункт. Уточни место старта у организатора.</p><div id="clubMap"></div><div id="clubPlaces"></div><small>Ориентиры по данным <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>',mapOpen);
   }
   let mapped=[];
-  function draw(){
-    const root=document.querySelector("#clubMap");if(!root?.isConnected||!window.L)return;
-    map?.remove();
-    map=L.map(root,{crs:L.CRS.EPSG3395,scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false}).setView([55.7558,37.6176],7);
-    map.attributionControl.setPrefix(false);
-    L.tileLayer(yandexTiles,{attribution:'<a href="https://yandex.ru/maps/" target="_blank" rel="noopener">© Яндекс</a>',maxZoom:18}).addTo(map);
-    const points=[];
+  // Адреса и маршруты остаются доступными без библиотеки карты и её тайлов.
+  function showPlaces(){
     const places=document.querySelector("#clubPlaces");places.replaceChildren();
-    const groups=new Map();
+    const rows=[];
     for(const e of [...mapped].sort((a,b)=>a.startDate.localeCompare(b.startDate)||a.title.localeCompare(b.title,"ru"))){
       const pos=[e.coords.lat,e.coords.lng];
       const b=document.createElement("button");b.className="link-btn";b.dataset.lkOpenEvent=e.id;
@@ -384,7 +460,45 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
         src.textContent="Ориентир · "+e.place;src.style.cssText="display:block;font-size:12px;margin:3px 0;color:var(--text-secondary)";
         row.append(src);
       }
+      const route=document.createElement("a");
+      route.href="https://yandex.ru/maps/?rtext=~"+pos.join(",");
+      route.textContent=e.place?"Маршрут до ориентира":"Построить маршрут";
+      route.className="source-link";route.target="_blank";route.rel="noopener noreferrer";
+      row.append(document.createElement("br"),document.createTextNode((e.location||e.city||e.place||pos.join(", "))+" · "),route);
       places.append(row);
+      rows.push({e,pos,row});
+    }
+    return rows;
+  }
+  function draw(prepared){
+    const root=document.querySelector("#clubMap");if(!root?.isConnected)return;
+    const rows=prepared || showPlaces();
+    root.classList.add("is-map-message");
+    if (!rows.length) {
+      root.textContent="Нет точек для карты за этот месяц. Проверь календарь и выбранные фильтры.";
+      return;
+    }
+    if(!window.L){
+      root.textContent="Загружаем карту…";
+      loadMap().then(ok=>{
+        if(!root.isConnected)return;
+        if(!ok){root.textContent="Карта недоступна. Адреса и маршруты доступны ниже.";return}
+        root.textContent="";
+        if(mapOpen&&!map)draw(rows);
+      });return;
+    }
+    root.classList.remove("is-map-message");
+    map?.remove();
+    map=L.map(root,{crs:L.CRS.EPSG3395,scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false}).setView([55.7558,37.6176],7);
+    map.attributionControl.setPrefix(false);
+    L.tileLayer(yandexTiles,{attribution:'<a href="https://yandex.ru/maps/" target="_blank" rel="noopener">© Яндекс</a>',maxZoom:18}).on("tileerror",()=>{
+      if(!root.isConnected||root.previousElementSibling?.hasAttribute("data-tile-error"))return;
+      const warning=document.createElement("p");warning.setAttribute("data-tile-error","");
+      warning.textContent="Не все участки карты загрузились. Адреса и маршруты есть под картой.";
+      root.before(warning);
+    }).addTo(map);
+    const points=[],groups=new Map();
+    for(const {e,pos,row} of rows){
       const key=pos.join(",");
       if(!groups.has(key)){
         const box=document.createElement("div");groups.set(key,box);
@@ -395,10 +509,20 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       popup.querySelector("button").onclick=()=>navigateTo("#/events/"+encodeURIComponent(e.id));
       groups.get(key).append(popup);
     }
-    if(points.length)map.fitBounds(points,{padding:[22,22],maxZoom:11,animate:false});
-    else places.textContent="Для выбранных событий пока нет координат.";
+    map.fitBounds(points,{padding:[22,22],maxZoom:11,animate:false});
   }
   function mount(){
+    const list=document.getElementById("clubModels");
+    if(list){
+      const panel=list.closest("details");
+      const fill=()=>{
+        if(!panel.open || list.childElementCount)return;
+        const models=[...new Set(Object.values(window.RIDER_PARTS||{}).flat().map(x=>x[0]))].sort();
+        list.innerHTML=models.map(m=>'<option value="'+esc(m)+'"></option>').join("");
+      };
+      panel.ontoggle=fill;
+      fill();
+    }
     map?.remove();map=null;
     const root=document.querySelector("#clubMap");
     if(root){
@@ -440,14 +564,17 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       apply(result);
     }else if(d.respect){
       if(!requireAuth("Войди, чтобы оценить автора."))return;
+      const session=state.session;
       const vote=!reputation.find(v=>v.recipient===d.respect)?.mine;
-      if(!await request("respect",{target:d.respect,vote}))return;
-      const result=await request("load");if(result)apply(result);
+      if(!await request("respect",{target:d.respect,vote})||session!==state.session)return;
+      const result=await request("load");
+      if(!result||session!==state.session||result.me?.nick!==session.nick)return;
+      apply(result);
       showToast(vote?"Голос учтён":"Голос отозван");
     }else return;
     renderActiveView();
   });
-  return {moreButton:()=>nextCursor?'<button class="btn" type="button" data-older-entries>Загрузить более ранние записи</button>':"",resetBikeFilter(){onlyBike=false;candidates=false;},resetSession(){operations.clear();joins=joins.map(({event,count})=>({event,count}));reputation=[];onlyBike=false;},request,apply,publish,recovery,garage,bikeMatch,history,matches,awardStyle,achievements,respectButton,joinButton,mount,merge,evaluate,
+  return {visibility,hasProfile:nick=>awardCounts.has(nick)||visibility.has(nick),moreButton:()=>nextCursor?'<button class="btn" type="button" data-older-entries>Загрузить более ранние записи</button>':"",resetBikeFilter(){onlyBike=false;candidates=false;},resetSession(){operations.clear();awardCounts.clear();joins=joins.map(({event,count})=>({event,count}));reputation=[];onlyBike=false;},request,apply,publish,recovery,garage,bikeMatch,history,matches,awardStyle,achievements,respectButton,joinButton,mount,merge,evaluate,
     mapPanel,fitLabel,fit,locateEvent};
 };
 

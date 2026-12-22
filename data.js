@@ -1,391 +1,5 @@
 window.ENDURO_DATA = {
-  users: {
-    "MotoRider_77": {
-      nick: "MotoRider_77",
-      initials: "MR",
-      avatarPreset: "helmet",
-      avatarUrl: null,
-      bannerPreset: "rally",
-      bannerUrl: null,
-      joinedAt: "Июль 2026 (4 мес. 12 дн.)",
-      bike: "KTM 300 EXC TBI 2025",
-      city: "Москва / САО",
-      status: "Каждые выходные на Дмитровке или в Каширке",
-      email: "rider77@enduro.ru",
-      phone: "+7 916 555-01-77",
-      birthday: "1994-05-18",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Димон_300": {
-      nick: "Димон_300",
-      initials: "Д3",
-      avatarPreset: "wheel",
-      avatarUrl: null,
-      bannerPreset: "forest",
-      bannerUrl: null,
-      joinedAt: "Май 2025",
-      bike: "Husqvarna TE 300 2024",
-      city: "Дмитров",
-      status: "Люблю затяжные овраги и мягкий Mitas",
-      email: "dimon300@example.ru",
-      phone: "+7 903 111-22-33",
-      birthday: "1991-09-12",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: true, showLiked: true }
-    },
-    "KoveRider_MSK": {
-      nick: "KoveRider_MSK",
-      initials: "KR",
-      avatarPreset: "mountain",
-      avatarUrl: null,
-      bannerPreset: "alpine",
-      bannerUrl: null,
-      joinedAt: "Сентябрь 2025",
-      bike: "Kove 800X Rally",
-      city: "Москва / ЗАО",
-      status: "Грейдеры, Кавказ и быстрые прохваты по Новой Риге",
-      email: "kove@example.ru",
-      phone: "+7 926 444-55-66",
-      birthday: "1989-03-04",
-      privacy: { profilePublic: true, showEmail: true, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Sanya_Bot": {
-      nick: "Sanya_Bot",
-      initials: "SB",
-      avatarPreset: "flag",
-      avatarUrl: null,
-      bannerPreset: "tarmac",
-      bannerUrl: null,
-      joinedAt: "Январь 2026",
-      bike: "GR8 300 2T Pro",
-      city: "Домодедово",
-      status: "Ищу свежую экипировку по нормальной цене",
-      email: "sanya@example.ru",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Турэндурист_77": {
-      nick: "Турэндурист_77",
-      initials: "Т7",
-      avatarPreset: "mountain",
-      avatarUrl: null,
-      bannerPreset: "sunset",
-      bannerUrl: null,
-      joinedAt: "Апрель 2025",
-      bike: "Yamaha Tenere 700 Extreme",
-      city: "Москва / ЮЗАО",
-      status: "Готовлю маршрут по Северному Кавказу на лето",
-      email: "adv77@example.ru",
-      phone: "",
-      birthday: "1987-07-21",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Макс_Дмитров": {
-      nick: "Макс_Дмитров",
-      initials: "МД",
-      avatarPreset: "helmet",
-      avatarUrl: null,
-      bannerPreset: "forest",
-      bannerUrl: null,
-      joinedAt: "Март 2025",
-      bike: "Beta RR 300 Racing",
-      city: "Дмитровский р-н",
-      status: "Тренирую баланс и брёвна на севере",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Игорь К.": {
-      nick: "Игорь К.",
-      initials: "ИК",
-      avatarPreset: "spark",
-      avatarUrl: null,
-      bannerPreset: "tarmac",
-      bannerUrl: null,
-      joinedAt: "Июнь 2026",
-      bike: "BSE Z10 300",
-      city: "Мытищи",
-      status: "Выкатываюсь по выходным с гидами",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: false }
-    },
-    "Денис_ADV": {
-      nick: "Денис_ADV",
-      initials: "ДА",
-      avatarPreset: "mountain",
-      avatarUrl: null,
-      bannerPreset: "alpine",
-      bannerUrl: null,
-      joinedAt: "Август 2025",
-      bike: "CFMOTO 450MT",
-      city: "Красногорск",
-      status: "Лёгкий турэндуро и лесные грунтовки",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Вовка_ЮВАО": {
-      nick: "Вовка_ЮВАО",
-      initials: "ВЮ",
-      avatarPreset: "wheel",
-      avatarUrl: null,
-      bannerPreset: "sunset",
-      bannerUrl: null,
-      joinedAt: "Февраль 2026",
-      bike: "Hengjian Z300",
-      city: "Люберцы",
-      status: "Песок в Лыткарино — родной дом",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Sergey_KTM": {
-      nick: "Sergey_KTM",
-      initials: "SK",
-      avatarPreset: "flag",
-      avatarUrl: null,
-      bannerPreset: "rally",
-      bannerUrl: null,
-      joinedAt: "Ноябрь 2024",
-      bike: "KTM 250 EXC-F",
-      city: "Видное",
-      status: "Инструктор выходного дня на стадионе",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Андрей_Одинцово": {
-      nick: "Андрей_Одинцово",
-      initials: "АО",
-      avatarPreset: "helmet",
-      avatarUrl: null,
-      bannerPreset: "forest",
-      bannerUrl: null,
-      joinedAt: "Октябрь 2025",
-      bike: "Husqvarna FE 350",
-      city: "Одинцово",
-      status: "Меловые горки под Звенигородом",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Сергей_300": {
-      nick: "Сергей_300",
-      initials: "С3",
-      avatarPreset: "wheel",
-      avatarUrl: null,
-      bannerPreset: "tarmac",
-      bannerUrl: null,
-      joinedAt: "Декабрь 2025",
-      bike: "Rieju MR 300 Pro",
-      city: "Подольск",
-      status: "Фанатею от надёжного экипа и хард-трасс",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Михаил_МСК": {
-      nick: "Михаил_МСК",
-      initials: "ММ",
-      avatarPreset: "spark",
-      avatarUrl: null,
-      bannerPreset: "tarmac",
-      bannerUrl: null,
-      joinedAt: "Апрель 2026",
-      bike: "Avantis Enduro 300",
-      city: "Москва",
-      status: "Катка в удовольствие без фанатизма",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Антон_250": {
-      nick: "Антон_250",
-      initials: "А2",
-      avatarPreset: "helmet",
-      avatarUrl: null,
-      bannerPreset: "rally",
-      bannerUrl: null,
-      joinedAt: "Май 2026",
-      bike: "GasGas EC 250",
-      city: "Балашиха",
-      status: "Люблю узкие лесные сингл-треки",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "HardRider_RU": {
-      nick: "HardRider_RU",
-      initials: "HR",
-      avatarPreset: "flag",
-      avatarUrl: null,
-      bannerPreset: "sunset",
-      bannerUrl: null,
-      joinedAt: "Январь 2025",
-      bike: "KTM 300 EXC Six Days",
-      city: "Краснодар",
-      status: "Горы, муссы и супер-софт резина",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Кроссмен_77": {
-      nick: "Кроссмен_77",
-      initials: "К7",
-      avatarPreset: "spark",
-      avatarUrl: null,
-      bannerPreset: "tarmac",
-      bannerUrl: null,
-      joinedAt: "Июнь 2025",
-      bike: "Yamaha YZ250FX",
-      city: "Химки",
-      status: "Кросс-кантри и лёгкий хард",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Юра_EXC": {
-      nick: "Юра_EXC",
-      initials: "ЮЕ",
-      avatarPreset: "wheel",
-      avatarUrl: null,
-      bannerPreset: "forest",
-      bannerUrl: null,
-      joinedAt: "Июль 2025",
-      bike: "KTM 250 EXC TPI",
-      city: "Зеленоград",
-      status: "Собираю идеальный руль без лишнего веса",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Дима_Север": {
-      nick: "Дима_Север",
-      initials: "ДС",
-      avatarPreset: "mountain",
-      avatarUrl: null,
-      bannerPreset: "alpine",
-      bannerUrl: null,
-      joinedAt: "Сентябрь 2025",
-      bike: "Voge 300 Rally",
-      city: "Лобня",
-      status: "Веду группу Лайт по Дмитровке",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Илья_250": {
-      nick: "Илья_250",
-      initials: "И2",
-      avatarPreset: "helmet",
-      avatarUrl: null,
-      bannerPreset: "forest",
-      bannerUrl: null,
-      joinedAt: "Февраль 2026",
-      bike: "Honda CRF250L",
-      city: "Долгопрудный",
-      status: "Тихие просеки и фотостопы",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Олег_Новичок": {
-      nick: "Олег_Новичок",
-      initials: "ОН",
-      avatarPreset: "spark",
-      avatarUrl: null,
-      bannerPreset: "tarmac",
-      bannerUrl: null,
-      joinedAt: "Август 2026",
-      bike: "Kayo K1 250",
-      city: "Москва / ЮАО",
-      status: "Первый сезон в эндуро, учу стойку",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Паша_Gold": {
-      nick: "Паша_Gold",
-      initials: "ПГ",
-      avatarPreset: "flag",
-      avatarUrl: null,
-      bannerPreset: "rally",
-      bannerUrl: null,
-      joinedAt: "Октябрь 2024",
-      bike: "Beta RR 300 Factory",
-      city: "Новороссийск",
-      status: "Выступаю в классе Gold",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Лёха_Sherco": {
-      nick: "Лёха_Sherco",
-      initials: "ЛШ",
-      avatarPreset: "helmet",
-      avatarUrl: null,
-      bannerPreset: "rally",
-      bannerUrl: null,
-      joinedAt: "Май 2025",
-      bike: "Sherco 300 SE Factory",
-      city: "Раменское",
-      status: "Люблю техничные ручьи и песок на карьере",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Виктор_Tenere": {
-      nick: "Виктор_Tenere",
-      initials: "ВТ",
-      avatarPreset: "mountain",
-      avatarUrl: null,
-      bannerPreset: "alpine",
-      bannerUrl: null,
-      joinedAt: "Март 2024",
-      bike: "Yamaha Tenere 700 World Raid",
-      city: "Москва / СЗАО",
-      status: "Дагестан, Кольский и мягкий багаж",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    },
-    "Артём_Beta": {
-      nick: "Артём_Beta",
-      initials: "АБ",
-      avatarPreset: "wheel",
-      avatarUrl: null,
-      bannerPreset: "forest",
-      bannerUrl: null,
-      joinedAt: "Июнь 2025",
-      bike: "Beta Xtrainer 300",
-      city: "Щёлково",
-      status: "На выходных в Мещёру за сосновыми дорожками",
-      email: "",
-      phone: "",
-      birthday: "",
-      privacy: { profilePublic: true, showEmail: false, showPhone: false, showBirthday: false, showLiked: true }
-    }
-  },
-
+  users: {},
   news: [
     {
       "id": "n1",
@@ -1170,8 +784,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 7500,
       "priceNote": "от 7 500 ₽ / 2 часа с полным экипом и гидом",
-      "rating": 4.9,
-      "reviewsCount": 24,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Обновили зимнюю шипованную резину Mitas и завезли комплекты утеплённых перчаток"
@@ -1218,18 +832,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Макс_Дмитров",
-          "rating": 5,
-          "text": "Отличные лесные трейлы вокруг Яхромы, техника ухоженная, гостеприимная база."
-        },
-        {
-          "author": "Игорь К.",
-          "rating": 5,
-          "text": "Катал в группе с гидом — темп подобрали идеально, экип чистый."
-        }
-      ],
+      "reviews": [],
       "lat": 56.1668,
       "lng": 37.5172,
       "photo": "./assets/rentals/r1.jpg",
@@ -1259,8 +862,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 7500,
       "priceNote": "от 7 500 ₽ / заезд (права и залог не требуются)",
-      "rating": 4.8,
-      "reviewsCount": 31,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Завезли свежую партию полноразмерных эндуро 250–300сс и новые шлемы"
@@ -1307,13 +910,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Денис_ADV",
-          "rating": 5,
-          "text": "Удобный заезд с Новой Риги, маршруты вдоль Истры и лесных просек супер."
-        }
-      ],
+      "reviews": [],
       "lat": 55.9105,
       "lng": 36.8104,
       "photo": "./assets/rentals/r2.jpg",
@@ -1326,7 +923,7 @@ window.ENDURO_DATA = {
       "id": "r3",
       "name": "Питбайк Гараж (Pitbikegarage) — Дзержинский / Лыткарино",
       "district": "Юго-Восток / Новорязанское ш.",
-      "address": "г. Дзержинский (ЮВАО) / г. Лыткарино, Волкушинский карьер",
+      "address": "г. Дзержинский, ул. Лесная. Место старта уточните при записи",
       "mapX": 73,
       "mapY": 63,
       "classes": [
@@ -1341,10 +938,10 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 7490,
-      "priceNote": "от 7 490 ₽ / 2 часа с инструктором и экипом",
-      "rating": 4.7,
-      "reviewsCount": 29,
+      "minPrice": 7000,
+      "priceNote": "Эндуро Лайт от 7 000 ₽ за 2 часа по выходным, с экипировкой и инструкторами",
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Подготовили песчаные подъёмы и свежие маршруты по оврагам Лыткаринского леса"
@@ -1391,13 +988,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Вовка_ЮВАО",
-          "rating": 5,
-          "text": "Близко от МКАД, карьер и овраги дают отличный накат по песку."
-        }
-      ],
+      "reviews": [],
       "lat": 55.6219,
       "lng": 37.8828,
       "photo": "./assets/rentals/r3.jpg",
@@ -1428,8 +1019,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 7500,
       "priceNote": "от 7 500 ₽ / 2 часа (будни от 7 500 ₽, вых. 9 000 ₽)",
-      "rating": 4.8,
-      "reviewsCount": 22,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Обновили мотоботы 41–45 размеров и поставили свежую мягкую резину на эндуро-парк"
@@ -1476,13 +1067,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Sergey_KTM",
-          "rating": 5,
-          "text": "Отличная локация на юге, быстрая бронь и живые байки."
-        }
-      ],
+      "reviews": [],
       "lat": 55.3466,
       "lng": 37.9178,
       "photo": "./assets/rentals/r4.webp",
@@ -1510,8 +1095,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 6500,
       "priceNote": "от 6 500 ₽ / тренировка или прохват с гидом",
-      "rating": 4.7,
-      "reviewsCount": 16,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Открыта запись на субботние и воскресные группы для новичков и среднего уровня"
@@ -1558,13 +1143,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Илья_250",
-          "rating": 5,
-          "text": "Хороший выбор для первого выезда на Ярославке, без лишнего экстрима."
-        }
-      ],
+      "reviews": [],
       "lat": 56.011,
       "lng": 37.847,
       "photo": "./assets/rentals/r5.jpg",
@@ -1592,8 +1171,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 6000,
       "priceNote": "от 6 000 ₽ / час с полным экипом",
-      "rating": 4.6,
-      "reviewsCount": 18,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Добавили новые лесные петли в направлении Звенигорода и обновили защиту тела"
@@ -1640,13 +1219,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Андрей_Одинцово",
-          "rating": 5,
-          "text": "Катались компанией из 4 человек — отличные лесные тропы без асфальта."
-        }
-      ],
+      "reviews": [],
       "lat": 55.6762,
       "lng": 37.2654,
       "photo": "./assets/rentals/r6.jpg",
@@ -1676,8 +1249,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 6500,
       "priceNote": "от 6 500 ₽ / 2 часа (кросс, эндуро, полный экип)",
-      "rating": 4.8,
-      "reviewsCount": 26,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Подготовлены зимние маршруты и проведено полное ТО передней вилки на парке 300cc"
@@ -1724,13 +1297,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Сергей_300",
-          "rating": 5,
-          "text": "Бодрая техника, не задушенная, инструкторы дают проехать интересные подъёмы."
-        }
-      ],
+      "reviews": [],
       "lat": 55.6268,
       "lng": 37.8428,
       "photo": "./assets/rentals/r7.png",
@@ -1760,8 +1327,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 6500,
       "priceNote": "от 6 500 ₽ / базовый тур с инструктором",
-      "rating": 4.7,
-      "reviewsCount": 14,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Завезли новые комплекты наколенников и обновили цепи DID на основном парке"
@@ -1808,13 +1375,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Антон_250",
-          "rating": 5,
-          "text": "Крутые лесные сингл-треки на востоке, без толпы и очередей."
-        }
-      ],
+      "reviews": [],
       "lat": 55.9242,
       "lng": 38.0154,
       "photo": "./assets/rentals/r8.png",
@@ -1828,7 +1389,7 @@ window.ENDURO_DATA = {
       "classPrices": {"soft_enduro": 9000, "hard_enduro": 12500},
       "name": "MotoAcademy — Брёхово",
       "district": "Северо-Запад / Пятницкое и Ленинградское ш.",
-      "address": "г.о. Солнечногорск, д. Брёхово (Пятницкое ш.)",
+      "address": "д. Брёхово, Пятницкое шоссе, 139",
       "mapX": 34,
       "mapY": 22,
       "classes": [
@@ -1845,8 +1406,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 7000,
       "priceNote": "от 7 000 ₽ / 1.5 часа (эндуро-выезд 9 000 ₽, хард 12 500 ₽)",
-      "rating": 4.9,
-      "reviewsCount": 21,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Открыты зимние тренировки по технике баланса на стадионе и лесные хард-выезды"
@@ -1893,20 +1454,15 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Кроссмен_77",
-          "rating": 5,
-          "text": "Сильная тренерская школа на северо-западе, за пару занятий ставят правильную стойку."
-        }
-      ],
+      "reviews": [],
       "lat": 55.9265,
       "lng": 37.2338,
       "photo": "./assets/rentals/r9.webp",
       "mapNum": 9,
       "website": "https://motoacademy.ru/",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "phone": "+7 (999) 111-89-99"
     },
     {
       "id": "r10",
@@ -1927,8 +1483,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 6000,
       "priceNote": "от 6 000 ₽ / маршруты «Лайт» и «Фрирайд»",
-      "rating": 4.7,
-      "reviewsCount": 15,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Обновили маршруты «Фрирайд» по сосновым просекам Богородского округа"
@@ -1975,13 +1531,7 @@ window.ENDURO_DATA = {
           "type": "vk"
         }
       ],
-      "reviews": [
-        {
-          "author": "Михаил_МСК",
-          "rating": 5,
-          "text": "Душевная команда в Ногинске, отличные песчано-сосновые дорожки."
-        }
-      ],
+      "reviews": [],
       "lat": 55.839,
       "lng": 38.419,
       "photo": "./assets/rentals/r10.jpg",
@@ -2012,8 +1562,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 3500,
       "priceNote": "от 3 500 ₽ / час (1.5 ч обучение + трасса — 5 500 ₽)",
-      "rating": 4.9,
-      "reviewsCount": 31,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Открыта запись на выходные заезды в Поярково, доступны форматы для новичков и тренировок"
@@ -2065,18 +1615,7 @@ window.ENDURO_DATA = {
           "type": "vk"
         }
       ],
-      "reviews": [
-        {
-          "author": "Артём Химки",
-          "rating": 5,
-          "text": "Отличная точка у Шереметьево, быстро поставили на колёса с нуля."
-        },
-        {
-          "author": "Дмитрий_L",
-          "rating": 5,
-          "text": "Чистый экип, вменяемый инструктор, маршруты и по полю, и в лесу."
-        }
-      ],
+      "reviews": [],
       "mapNum": 11,
       "phone": "+7 (977) 803-96-61",
       "website": "https://moto-mitino.ru/",
@@ -2105,8 +1644,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 4000,
       "priceNote": "от 4 000 ₽ / час (2 часа прогулка — 7 000 ₽)",
-      "rating": 4.8,
-      "reviewsCount": 19,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Обновлены маршруты вдоль долины Москва-реки, в прокате питбайки с автоматом для первого раза"
@@ -2153,18 +1692,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Марина_Оди",
-          "rating": 5,
-          "text": "На автомате SSSR поехали через 10 минут без всякого опыта."
-        },
-        {
-          "author": "Сергей В.",
-          "rating": 5,
-          "text": "Очень красивые лесные тропы вокруг Звенигорода."
-        }
-      ],
+      "reviews": [],
       "mapNum": 12,
       "website": "https://zvenigorod.krossmoto.ru/",
       "vk": null,
@@ -2194,8 +1722,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 7500,
       "priceNote": "от 7 500 ₽ / 2 часа (будни), персональная — от 12 000 ₽",
-      "rating": 4.9,
-      "reviewsCount": 42,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "В парке доступны GR8 300 Lite и турэндуро Voge 300 Rally для смешанных лесных выездов"
@@ -2242,18 +1770,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Виктор_ВАО",
-          "rating": 5,
-          "text": "Отличные тренеры в Купавне, есть разные группы от новичков до бодрого темпа."
-        },
-        {
-          "author": "Павел К.",
-          "rating": 5,
-          "text": "Попробовал Voge 300 Rally перед покупкой — идеально объяснили стойку."
-        }
-      ],
+      "reviews": [],
       "mapNum": 13,
       "website": "https://prokatenduro.ru",
       "vk": null,
@@ -2261,7 +1778,7 @@ window.ENDURO_DATA = {
     },
     {
       "id": "r14",
-      "classPrices": {"pitbike": 4000, "soft_enduro": 6000},
+      "classPrices": {"pitbike": 5000},
       "name": "МотоБайкЛэнд — Серпухов",
       "district": "Юг / Симферопольское ш. (М-2)",
       "address": "г.о. Серпухов, пос. Мирный, ул. Механизаторов",
@@ -2280,10 +1797,10 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 4000,
-      "priceNote": "от 4 000 ₽ / час (питбайк), эндуро 300 — от 6 000 ₽ / час",
-      "rating": 4.8,
-      "reviewsCount": 27,
+      "minPrice": 5000,
+      "priceNote": "Питбайк Falcon 125 от 5 000 ₽ за час, эндуро Falcon A8 300 от 7 000 ₽ за час",
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Открыты 2- и 3-часовые лесные маршруты вдоль Оки и Приокско-террасного направления"
@@ -2305,7 +1822,7 @@ window.ENDURO_DATA = {
         },
         {
           "name": "Kayo Basic 140 Питбайк",
-          "price": "4 000 ₽ / ч",
+          "price": "Уточните у клуба",
           "isNew": false,
           "spec": {
             "cls": "Питбайк",
@@ -2320,8 +1837,8 @@ window.ENDURO_DATA = {
       ],
       "fleet": [
         "Avantis Enduro 300 (Falcon A8) (NEW) — 10 000 ₽ / 2 ч",
-        "Kayo Basic 140 Питбайк — 4 000 ₽ / ч",
-        "Полный комплект защиты и инструктаж, права категории A не нужны"
+        "Питбайк Falcon 125 — 5 000 ₽ / ч",
+        "Экипировка и инструктаж включены. Условия допуска уточните при записи"
       ],
       "sources": [
         {
@@ -2330,22 +1847,12 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Иван_Юг",
-          "rating": 5,
-          "text": "Удобный съезд с Симферопольки, широкие лесные просеки под Серпуховом."
-        },
-        {
-          "author": "Наталья М.",
-          "rating": 5,
-          "text": "Брали подарочный сертификат — всё чётко по времени."
-        }
-      ],
+      "reviews": [],
       "mapNum": 14,
       "website": "https://motorbikeland.ru/",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "phone": "+7 (916) 454-00-70"
     },
     {
       "id": "r15",
@@ -2369,9 +1876,9 @@ window.ENDURO_DATA = {
       "hasGear": false,
       "hasGuide": true,
       "minPrice": 11000,
-      "priceNote": "от 11 000 ₽ / сутки (аренда тур-эндуро, требуется кат. A)",
-      "rating": 4.9,
-      "reviewsCount": 36,
+      "priceNote": "Турэндуро от 11 000 ₽ за сутки для туров. Залог зависит от модели",
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "В парке свежие CFMOTO 450MT и подготовленные Yamaha Tenere 700 под грейдер-туры"
@@ -2432,22 +1939,12 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Кирилл_ADV",
-          "rating": 5,
-          "text": "Брал 450MT на выходные по Тверским грейдерам — мот идеально обслужен и на дугах."
-        },
-        {
-          "author": "Стас_T7",
-          "rating": 5,
-          "text": "Лучший в Москве профильный парк среднекубатурных турэндуро."
-        }
-      ],
+      "reviews": [],
       "mapNum": 15,
       "website": "https://motoproject18.ru/",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "phone": "+7 (926) 515-18-18"
     },
     {
       "id": "r16",
@@ -2467,10 +1964,10 @@ window.ENDURO_DATA = {
       ],
       "hasGear": false,
       "hasGuide": false,
-      "minPrice": 12000,
-      "priceNote": "от 12 000 ₽ / сутки (BMW GS с кофрами и дугами, кат. A)",
-      "rating": 4.8,
-      "reviewsCount": 22,
+      "minPrice": 9000,
+      "priceNote": "BMW F800GS Adventure от 9 000 ₽ за первые сутки, требуется категория А",
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Выдача BMW R1250GS Adventure и F800GS с алюминиевыми кофрами под дальняки и МО"
@@ -2478,7 +1975,7 @@ window.ENDURO_DATA = {
       "bikes": [
         {
           "name": "BMW R1250GS Adventure",
-          "price": "16 500 ₽ / сутки",
+          "price": "16 000 ₽ / сутки",
           "isNew": true,
           "spec": {
             "cls": "Большой турэндуро",
@@ -2492,7 +1989,7 @@ window.ENDURO_DATA = {
         },
         {
           "name": "BMW F800GS Adventure",
-          "price": "12 000 ₽ / сутки",
+          "price": "9 000 ₽ / сутки",
           "isNew": false,
           "spec": {
             "cls": "Турэндуро",
@@ -2506,33 +2003,28 @@ window.ENDURO_DATA = {
         }
       ],
       "fleet": [
-        "BMW R1250GS Adventure (NEW) — 16 500 ₽ / сутки",
-        "BMW F800GS Adventure — 12 000 ₽ / сутки",
-        "Алюминиевые кофры, дуги защиты и навигация в комплекте аренды"
+        "BMW R1250GS Adventure — 16 000 ₽ / сутки",
+        "BMW F800GS Adventure — 9 000 ₽ / сутки",
+        "Боковые кофры и навигатор по запросу"
       ],
       "sources": [
         {
           "label": "Сайт Adventure Rent",
           "url": "https://www.adventurerent.ru/",
           "type": "website"
-        }
-      ],
-      "reviews": [
-        {
-          "author": "Олег_GS",
-          "rating": 5,
-          "text": "Удобно забирать прямо у Ясенево и сразу выезжать на М-2 или Калужку."
         },
         {
-          "author": "Евгений Р.",
-          "rating": 5,
-          "text": "Честные условия без скрытых доплат за кофры."
+          "label": "Тарифы и условия аренды",
+          "url": "https://www.adventurerent.ru/payment/",
+          "type": "website"
         }
       ],
+      "reviews": [],
       "mapNum": 16,
       "website": "https://www.adventurerent.ru/",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "phone": "+7 (977) 513-20-18"
     },
     {
       "id": "r17",
@@ -2545,7 +2037,7 @@ window.ENDURO_DATA = {
       "mapX": 31,
       "mapY": 50,
       "phone": "+7 (993) 256-25-64",
-      "website": "https://enduroprokat.moscow",
+      "website": "https://xn--80ahskgaggcxd1j.xn--80adxhks/",
       "vk": null,
       "telegram": null,
       "photo": "./assets/rentals/r17.jpg",
@@ -2562,17 +2054,17 @@ window.ENDURO_DATA = {
       "hasGear": true,
       "hasGuide": true,
       "minPrice": 7000,
-      "priceNote": "от 7 000 ₽ / 2 часа чистого катания с гидом и полным экипом",
-      "rating": 4.9,
-      "reviewsCount": 28,
+      "priceNote": "7 000 ₽ за одну групповую тренировку, два часа с запуска двигателя. Мотоцикл, экипировка и инструктор включены.",
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
-        "text": "В парке свежие Kayo K1/K5/K6 300 и электроэндуро; на базе тёплая раздевалка, душ и парковка"
+        "text": "Клуб работает по предварительной записи. Время работы с 09:00 до 21:00."
       },
       "bikes": [
         {
           "name": "Kayo K1 250 MX",
-          "price": "7 000 ₽ / 2 ч",
+          "price": "Модель уточните у клуба",
           "isNew": false,
           "spec": {
             "cls": "Софт-эндуро",
@@ -2585,8 +2077,8 @@ window.ENDURO_DATA = {
           }
         },
         {
-          "name": "Kayo T4 Enduro 300",
-          "price": "8 500 ₽ / 2 ч",
+          "name": "Kayo T4 Enduro 300 · уточнить наличие",
+          "price": "Модель уточните у клуба",
           "isNew": true,
           "spec": {
             "cls": "Хард-эндуро",
@@ -2600,7 +2092,7 @@ window.ENDURO_DATA = {
         },
         {
           "name": "Kayo 125 Basic",
-          "price": "7 000 ₽ / 2 ч",
+          "price": "Модель уточните у клуба",
           "isNew": false,
           "spec": {
             "cls": "Питбайк",
@@ -2614,24 +2106,18 @@ window.ENDURO_DATA = {
         }
       ],
       "fleet": [
-        "Kayo T4 / K5 / K6 300 (NEW) — 8 500 ₽ / 2 ч",
-        "Kayo K1 250 MX и питбайки Kayo 125 — от 7 000 ₽ / 2 ч",
+        "Kayo K5 и K6 300, K2 PRO, K1 250 MX, питбайк Kayo Basic K125EM",
+        "Нужна предварительная запись. Модель мотоцикла уточните у клуба.",
         "Полный экип, раздевалка, душ, 2 часа чистого времени с запуска двигателя"
       ],
       "sources": [
         {
           "label": "Сайт Эндуропрокат.Москва",
-          "url": "https://enduroprokat.moscow",
+          "url": "https://xn--80ahskgaggcxd1j.xn--80adxhks/",
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "KoveRider_MSK",
-          "rating": 5,
-          "text": "Удобный заезд с Новой Риги, честные 2 часа в седле и отличная раздевалка с душем."
-        }
-      ]
+      "reviews": []
     },
     {
       "id": "r18",
@@ -2639,12 +2125,12 @@ window.ENDURO_DATA = {
       "mapNum": 18,
       "name": "Эндуро Федерация — Дзержинский",
       "district": "Юго-Восток / Новорязанское ш.",
-      "address": "г. Дзержинский, ул. Лесная, 37 (несколько площадок и маршрутов по МСК и МО)",
+      "address": "Московская область, г. Дзержинский, ул. Лесная, д. 38",
       "lat": 55.6295,
       "lng": 37.874,
       "mapX": 65,
       "mapY": 56,
-      "phone": null,
+      "phone": "+7 (916) 707-33-22",
       "website": "https://enduro.club",
       "vk": null,
       "telegram": null,
@@ -2663,8 +2149,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 5000,
       "priceNote": "от 5 000 ₽ / час (2 ч — 8 000 ₽, эндуро 300 водянка — от 6 000 ₽ / ч)",
-      "rating": 4.9,
-      "reviewsCount": 47,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Более 40 байков GR7/GR8, BSE и Kayo в строю, зимой вся техника на шипах Mitas"
@@ -2725,13 +2211,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Вовка_ЮВАО",
-          "rating": 5,
-          "text": "Огромный выбор живых байков под любой рост, от МКАД ехать буквально 10 минут."
-        }
-      ]
+      "reviews": []
     },
     {
       "id": "r19",
@@ -2762,8 +2242,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 4000,
       "priceNote": "от 4 000 ₽ / ч (электроэндуро) · от 7 400 ₽ / 2 часа (бензин, без штрафов с гидом)",
-      "rating": 4.9,
-      "reviewsCount": 33,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Свежий парк эндуро 2025 года, абонементы от 20 000 ₽ и аренда техники под гонки «под ключ»"
@@ -2810,13 +2290,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Денис_ADV",
-          "rating": 5,
-          "text": "Понравилось отсутствие штрафов за падения с инструктором и шикарный лесной рельеф под Дедовском."
-        }
-      ]
+      "reviews": []
     },
     {
       "id": "r20",
@@ -2847,8 +2321,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 4500,
       "priceNote": "от 4 500 ₽ / час · 1.5 ч обучение — 7 000 ₽ · 2 ч маршруты — 7 000–10 000 ₽",
-      "rating": 4.9,
-      "reviewsCount": 54,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Открыта запись на обучение с нуля и маршруты «Практичный Лис» / «Суровый Лис» в парке «Русь»"
@@ -2919,17 +2393,11 @@ window.ENDURO_DATA = {
           "type": "telegram"
         }
       ],
-      "reviews": [
-        {
-          "author": "Sergey_KTM",
-          "rating": 5,
-          "text": "Очень цивильная база в парке «Русь», грамотное обучение с нуля и бодрые маршруты на 2 часа."
-        }
-      ]
+      "reviews": []
     },
     {
       "id": "r21",
-      "classPrices": {"pitbike":3500,"soft_enduro":3500,"hard_enduro":3500},
+      "classPrices": {},
       "mapNum": 21,
       "name": "ЭндуроЛидер — Балашиха (Салтыковка)",
       "district": "Восток / Носовихинское ш.",
@@ -2955,10 +2423,10 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 3500,
-      "priceNote": "от 3 500 ₽ / час (эндуро и питбайки с экипом и инструктором, обучение — 5 000 ₽ / ч)",
-      "rating": 5.0,
-      "reviewsCount": 41,
+      "minPrice": 6000,
+      "priceNote": "Маршрут «Начинающий» от 6 000 ₽ за два часа с экипировкой. Первый час 3 500 ₽, второй 2 500 ₽. Сопровождение включено.",
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "В парке новые эндуро 2025–2026 года (JHL LX3 PR300 / Z1), работаем ежедневно 09:00–23:00"
@@ -2966,7 +2434,7 @@ window.ENDURO_DATA = {
       "bikes": [
         {
           "name": "GR8 / JHL LX3 PR300",
-          "price": "3 500 ₽ / ч",
+          "price": "Уточните у клуба",
           "isNew": true,
           "spec": {
             "cls": "Хард-эндуро",
@@ -2980,7 +2448,7 @@ window.ENDURO_DATA = {
         },
         {
           "name": "Kayo K1 / JHL Z1 250",
-          "price": "3 500 ₽ / ч",
+          "price": "Уточните у клуба",
           "isNew": false,
           "spec": {
             "cls": "Софт-эндуро",
@@ -2994,7 +2462,7 @@ window.ENDURO_DATA = {
         },
         {
           "name": "Kayo 125 Питбайк",
-          "price": "3 500 ₽ / ч",
+          "price": "Уточните у клуба",
           "isNew": false,
           "spec": {
             "cls": "Питбайк",
@@ -3008,8 +2476,8 @@ window.ENDURO_DATA = {
         }
       ],
       "fleet": [
-        "JHL LX3 PR300 / GR8 300 (NEW) — от 3 500 ₽ / ч",
-        "JHL Z1 250 и питбайки для новичков и детей — от 3 500 ₽ / ч",
+        "JHL LX3 PR300 / GR8 300 (NEW)",
+        "JHL Z1 250 и питбайки для новичков и детей",
         "3 км от МКАД, маршруты «Начинающий», «Прогулочный», «Вызов», полная экипировка включена"
       ],
       "sources": [
@@ -3024,13 +2492,7 @@ window.ENDURO_DATA = {
           "type": "telegram"
         }
       ],
-      "reviews": [
-        {
-          "author": "Антон_250",
-          "rating": 5,
-          "text": "Супер близко к МКАД, можно доехать даже на МЦД до Салтыковской. Байки свежие и обслуженные."
-        }
-      ]
+      "reviews": []
     },
     {
       "id": "r22",
@@ -3062,8 +2524,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 4000,
       "priceNote": "от 4 000 ₽ / час (питбайки 50–190сс и эндуро 190–300сс с экипом и инструктором)",
-      "rating": 4.8,
-      "reviewsCount": 25,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Открыты песчаные маршруты по Дзержинскому карьеру, есть автоматы и полуавтоматы для новичков"
@@ -3110,13 +2572,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Олег_Новичок",
-          "rating": 5,
-          "text": "Брал питбайк на полуавтомате на первый выезд — трасса вдоль карьера просто огонь."
-        }
-      ]
+      "reviews": []
     },
     {
       "id": "r23",
@@ -3147,9 +2603,9 @@ window.ENDURO_DATA = {
       "hasGear": true,
       "hasGuide": true,
       "minPrice": 8000,
-      "priceNote": "от 8 000 ₽ / 2 часа (эндуро) · от 12 000 ₽ / 2 ч (KTM / Husqvarna / GasGas)",
-      "rating": 4.9,
-      "reviewsCount": 38,
+      "priceNote": "Эндуро в группе от 8 000 ₽ за 2 часа. Стоимость зависит от выбранной модели",
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "В прокате австрийские KTM / Husqvarna / GasGas, тёплые раздевалки, душ и зона отдыха"
@@ -3201,13 +2657,7 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Сергей_300",
-          "rating": 5,
-          "text": "Топовая база в Новой Москве: есть европейские 2Т байки, чистые душевые и отличный рельеф."
-        }
-      ]
+      "reviews": []
     },
     {
       "id": "r24",
@@ -3220,7 +2670,7 @@ window.ENDURO_DATA = {
       "mapX": 76,
       "mapY": 44,
       "phone": "+7 (968) 044-07-94",
-      "website": "https://enduroquadro50.ru",
+      "website": "https://enduroquadro50.ru/enduro/",
       "vk": "https://vk.com/enduroquadro50",
       "telegram": null,
       "photo": "./assets/rentals/r24.webp",
@@ -3236,18 +2686,18 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 5000,
-      "priceNote": "от 5 000 ₽ / час (лесные маршруты «Лайт» и «Хард», экип включён)",
-      "rating": 4.8,
-      "reviewsCount": 21,
+      "minPrice": null,
+      "priceNote": "Летний сезон, тариф уточните у клуба",
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
-        "text": "Открыта запись на лесные маршруты Богородского округа: форматы «Лайт», «Хард» и индивидуальные заезды"
+        "text": "Прокат эндуро работает в летний сезон. Даты открытия и стоимость уточните у клуба."
       },
       "bikes": [
         {
           "name": "Progasi Super Max 250",
-          "price": "5 000 ₽ / ч",
+          "price": "Цена по запросу",
           "isNew": true,
           "spec": {
             "cls": "Софт-эндуро",
@@ -3261,7 +2711,7 @@ window.ENDURO_DATA = {
         },
         {
           "name": "GR8 300 Enduro",
-          "price": "6 000 ₽ / ч",
+          "price": "Цена по запросу",
           "isNew": false,
           "spec": {
             "cls": "Хард-эндуро",
@@ -3275,7 +2725,7 @@ window.ENDURO_DATA = {
         }
       ],
       "fleet": [
-        "Эндуро 250–300сс (Progasi / GR8) — от 5 000 ₽ / ч",
+        "Эндуро 250–300 см³, сезонные тарифы по запросу",
         "Маршруты «Лайт», «Хард» и квадро/багги для смешанных компаний",
         "Полная защита (шлем, черепаха, боты, перчатки) и сопровождение инструктора"
       ],
@@ -3289,15 +2739,16 @@ window.ENDURO_DATA = {
           "label": "Сайт ENDUROQUADRO50",
           "url": "https://enduroquadro50.ru",
           "type": "website"
+        },
+        {
+          "label": "Сезон эндуро",
+          "url": "https://enduroquadro50.ru/enduro/",
+          "type": "website"
         }
       ],
-      "reviews": [
-        {
-          "author": "Артём_Beta",
-          "rating": 5,
-          "text": "Классные лесные дорожки на границе Балашихи и Ногинского района, можно кататься компанией."
-        }
-      ]
+      "reviews": [],
+      "season": "summer",
+      "seasonNote": "Прокат эндуро работает в летний сезон. Даты открытия и стоимость уточните у клуба."
     },
     {
       "id": "r25",
@@ -3328,8 +2779,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 8000,
       "priceNote": "от 8 000 ₽ / длительный индивидуальный выезд (стадион + карьеры + лес)",
-      "rating": 4.9,
-      "reviewsCount": 19,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Открыта запись на индивидуальные тренировки на эндуро-стадионе и 5-часовые выезды по карьерам"
@@ -3376,13 +2827,7 @@ window.ENDURO_DATA = {
           "type": "vk"
         }
       ],
-      "reviews": [
-        {
-          "author": "Sanya_Bot",
-          "rating": 5,
-          "text": "Крутой стадион в Домодедово и реально долгие выезды по оврагам и карьерам, а не круги вокруг парковки."
-        }
-      ]
+      "reviews": []
     },
     {
       "id": "r26",
@@ -3415,8 +2860,8 @@ window.ENDURO_DATA = {
       "hasGuide": true,
       "minPrice": 4000,
       "priceNote": "от 4 000 ₽ / совместные выезды, поиск попутчиков и проверенные прокаты МСК/МО",
-      "rating": 4.8,
-      "reviewsCount": 63,
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
         "text": "Еженедельные сборы на прохваты по Подмосковью, обмен треками и подборка активных прокатов"
@@ -3463,13 +2908,7 @@ window.ENDURO_DATA = {
           "type": "vk"
         }
       ],
-      "reviews": [
-        {
-          "author": "Михаил_МСК",
-          "rating": 5,
-          "text": "Через группу быстро нашёл компанию на выходные прохваты и пару отличных прокатов на западе."
-        }
-      ]
+      "reviews": []
     },
     {
       "id": "r27",
@@ -3497,21 +2936,21 @@ window.ENDURO_DATA = {
         "Софт-эндуро",
         "Хард-эндуро"
       ],
-      "hasGear": true,
+      "hasGear": null,
       "hasGuide": true,
       "minPrice": 4500,
-      "priceNote": "от 4 500 ₽ / 2 часа (питбайк) · от 6 000 ₽ / 2 часа (эндуро 300сс, трассы СТК «СТАРТ»)",
-      "rating": 4.9,
-      "reviewsCount": 29,
+      "priceNote": "Апрель 2025 года, 2 часа. Питбайк от 4 500 ₽, полноразмерный мотоцикл от 6 000 ₽. Текущую цену уточни у клуба.",
+      "rating": 0,
+      "reviewsCount": 0,
       "freshUpdate": {
         "updatedAt": null,
-        "text": "Открыты заезды на трассе СТК «СТАРТ» в Тучково: лесные участки, песок, брёвна и парк KEWS PR300"
+        "text": "Трасса СТК «СТАРТ» в Тучково. Спроси у клуба о доступных мотоциклах, экипировке и датах заездов."
       },
       "bikes": [
         {
           "name": "GR8 / KEWS PR300 Enduro",
-          "price": "6 000 ₽ / 2 ч",
-          "isNew": true,
+          "price": "6 000 ₽ / 2 ч (апрель 2025)",
+          "isNew": false,
           "spec": {
             "cls": "Хард-эндуро",
             "engine": "298 см³, 4T PR300 (6 передач)",
@@ -3524,7 +2963,7 @@ window.ENDURO_DATA = {
         },
         {
           "name": "Kayo Basic 140 (17/14 и 14/12)",
-          "price": "4 500 ₽ / 2 ч",
+          "price": "4 500 ₽ / 2 ч (апрель 2025)",
           "isNew": false,
           "spec": {
             "cls": "Питбайк",
@@ -3538,8 +2977,8 @@ window.ENDURO_DATA = {
         }
       ],
       "fleet": [
-        "KEWS PR300 / GR8 300 (NEW) — 6 000 ₽ / 2 ч",
-        "Питбайки 17/14 и 14/12 — 4 500 ₽ / 2 ч",
+        "KEWS PR300 / GR8 300 — 6 000 ₽ / 2 ч (апрель 2025)",
+        "Питбайки 17/14 и 14/12 — 4 500 ₽ / 2 ч (апрель 2025)",
         "Мотодром СТК «СТАРТ»: эндуро-трасса, песок, препятствия, лес и туры в районе Тучково"
       ],
       "sources": [
@@ -3547,15 +2986,19 @@ window.ENDURO_DATA = {
           "label": "Telegram Ride Tour Enduro",
           "url": "https://t.me/ridetourenduro",
           "type": "telegram"
+        },
+        {
+          "label": "Цены от 13 апреля 2025",
+          "url": "https://t.me/ridetourenduro/11",
+          "type": "telegram"
+        },
+        {
+          "label": "Прайс от 12 мая 2025",
+          "url": "https://t.me/ridetourenduro/17",
+          "type": "telegram"
         }
       ],
-      "reviews": [
-        {
-          "author": "Андрей_Одинцово",
-          "rating": 5,
-          "text": "Отличная трасса СТК «СТАРТ» в Тучково — есть и искусственные препятствия, и выезд в лес."
-        }
-      ]
+      "reviews": []
     }
   ],
 
@@ -4044,8 +3487,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Экипировка",
       subcategory: "boots",
       svgKind: "boots",
-      rating: 4.9,
-      reviewsCount: 12,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/alpinestars-tech7-1.jpg",
         "./assets/products/alpinestars-tech7-2.jpg"
@@ -4080,10 +3523,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr1", author: "Сергей_300", rating: 5, time: "4 дня назад", text: "Два сезона по болотам — подошва держит, клипсы не отлетают даже после камней.", likes: 6 },
-        { id: "pr2", author: "Михаил_МСК", rating: 5, time: "Неделю назад", text: "Берите на полразмера больше под толстый носок, защита голеностопа топовая.", likes: 3 }
-      ],
+      reviews: [],
       similarIds: ["p2"]
     },
     {
@@ -4094,8 +3534,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Экипировка",
       subcategory: "boots",
       svgKind: "boots",
-      rating: 4.7,
-      reviewsCount: 8,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/leatt-55-boots-1.jpg",
         "./assets/products/leatt-55-boots-2.jpg"
@@ -4122,9 +3562,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr3", author: "Антон_250", rating: 5, time: "3 дня назад", text: "Очень узкий носок — удобно переключать передачи без перестановки лапки.", likes: 4 }
-      ],
+      reviews: [],
       similarIds: ["p1"]
     },
     {
@@ -4134,8 +3572,8 @@ window.ENDURO_DATA = {
       category: "tires",
       categoryLabel: "Шины и резина",
       svgKind: "tires",
-      rating: 4.9,
-      reviewsCount: 21,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/mitas-terraforce-1.jpg"
       ],
@@ -4161,9 +3599,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr4", author: "HardRider_RU", rating: 5, time: "Вчера", text: "На мокрых брёвнах и корнях липнет как жвачка, с мягким муссом просто чит-код.", likes: 9 }
-      ],
+      reviews: [],
       similarIds: ["p19"]
     },
     {
@@ -4174,8 +3610,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Экипировка",
       subcategory: "helmets",
       svgKind: "helmets",
-      rating: 4.8,
-      reviewsCount: 6,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/airoh-aviator3-1.jpg",
         "./assets/products/airoh-aviator3-2.jpg"
@@ -4201,9 +3637,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr5", author: "Кроссмен_77", rating: 5, time: "6 дней назад", text: "Невесомый карбон, шея вообще не устаёт за 4 часа тренировки.", likes: 5 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4214,8 +3648,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Экипировка",
       subcategory: "protection",
       svgKind: "protection",
-      rating: 4.8,
-      reviewsCount: 10,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/leatt-xframe-1.jpg",
         "./assets/products/leatt-xframe-2.jpg"
@@ -4240,9 +3674,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr6", author: "Макс_Дмитров", rating: 5, time: "5 дней назад", text: "Мягкая чашка не давит под наколенником бот, реально спасали связки пару раз.", likes: 4 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4252,8 +3684,8 @@ window.ENDURO_DATA = {
       category: "bike_protection",
       categoryLabel: "Защита мотоцикла",
       svgKind: "protection",
-      rating: 4.9,
-      reviewsCount: 15,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/cycra-probend-1.jpg",
         "./assets/products/cycra-probend-2.jpg"
@@ -4272,9 +3704,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr7", author: "Юра_EXC", rating: 5, time: "2 дня назад", text: "Выдерживают прилёты в деревья без сдвига, рычаги всегда целые.", likes: 7 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4284,8 +3714,8 @@ window.ENDURO_DATA = {
       category: "drivetrain",
       categoryLabel: "Цепи и звёзды",
       svgKind: "drivetrain",
-      rating: 4.9,
-      reviewsCount: 18,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/did-520-ervt-1.jpg",
         "./assets/products/did-520-ervt-2.jpg"
@@ -4311,9 +3741,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr8", author: "Димон_300", rating: 5, time: "3 дня назад", text: "Лучшая лёгкая сальниковая цепь под 300 2T — почти не тянется даже в грязи.", likes: 8 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4323,8 +3751,8 @@ window.ENDURO_DATA = {
       category: "drivetrain",
       categoryLabel: "Цепи и звёзды",
       svgKind: "drivetrain",
-      rating: 4.8,
-      reviewsCount: 11,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/jt-sprocket-1.jpg",
         "./assets/products/jt-sprocket-2.png"
@@ -4355,9 +3783,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr9", author: "Паша_Gold", rating: 5, time: "Неделю назад", text: "50T для KTM/Husqvarna ходит вдвое дольше алюминия, грязевые канавки работают.", likes: 5 }
-      ],
+      reviews: [],
       similarIds: ["p21"]
     },
     {
@@ -4367,8 +3793,8 @@ window.ENDURO_DATA = {
       category: "chemistry",
       categoryLabel: "Средства ухода и химия",
       svgKind: "consumables",
-      rating: 4.9,
-      reviewsCount: 24,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/motul-710-2t-1.jpg"
       ],
@@ -4393,9 +3819,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr10", author: "Sergey_KTM", rating: 5, time: "4 дня назад", text: "Чистый мощностной клапан при разборе на 80 часах, минимум дыма.", likes: 6 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4406,8 +3830,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Расходники",
       subcategory: "brake_pads",
       svgKind: "consumables",
-      rating: 4.8,
-      reviewsCount: 14,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/brembo-sx-pads-1.jpg",
         "./assets/products/brembo-sx-pads-2.jpg"
@@ -4432,9 +3856,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr11", author: "Макс_Дмитров", rating: 5, time: "5 дней назад", text: "В мокром песке держат дольше органики в три раза и не плывут на затяжных спусках.", likes: 4 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4445,8 +3867,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Расходники",
       subcategory: "filters",
       svgKind: "consumables",
-      rating: 4.9,
-      reviewsCount: 19,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/twinair-filter-1.webp"
       ],
@@ -4469,9 +3891,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr12", author: "Андрей_Одинцово", rating: 5, time: "2 дня назад", text: "Держу сразу 3 пропитанных в запасе, шов не расходится после 15 моек.", likes: 3 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4482,8 +3902,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Запчасти",
       subcategory: "handlebars",
       svgKind: "parts",
-      rating: 4.9,
-      reviewsCount: 9,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/arc-levers-1.jpg",
         "./assets/products/arc-levers-2.jpg"
@@ -4507,9 +3927,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr13", author: "Юра_EXC", rating: 5, time: "Вчера", text: "Композит гнётся при падении и возвращается обратно, зимой пальцам не так холодно.", likes: 6 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4520,8 +3938,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Аксессуары",
       subcategory: "luggage",
       svgKind: "parts",
-      rating: 5.0,
-      reviewsCount: 7,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/mosko-reckless40-2.jpg",
         "./assets/products/mosko-reckless40-1.jpg"
@@ -4539,9 +3957,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr14", author: "KoveRider_MSK", rating: 5, time: "3 дня назад", text: "Идеально встаёт на 450MT и Kove 800X без тяжёлых стальных рамок.", likes: 11 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4552,8 +3968,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Экипировка",
       subcategory: "protection",
       svgKind: "protection",
-      rating: 4.9,
-      reviewsCount: 16,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/leatt-55-body-1.jpg",
         "./assets/products/leatt-55-body-2.png"
@@ -4586,9 +4002,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr15", author: "Сергей_300", rating: 5, time: "5 дней назад", text: "Жёсткие вставки на груди, спине и рёбрах + совместимость с защитой шеи Leatt.", likes: 8 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4599,8 +4013,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Экипировка",
       subcategory: "gloves",
       svgKind: "protection",
-      rating: 4.8,
-      reviewsCount: 22,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/gloves-enduro-1.jpg",
         "./assets/products/gloves-enduro-2.jpg"
@@ -4633,9 +4047,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr16", author: "Антон_250", rating: 5, time: "3 дня назад", text: "Хорошо держат ветки за счёт накладок на костяшках, не рвутся на грипсах.", likes: 6 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4646,8 +4058,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Экипировка",
       subcategory: "goggles",
       svgKind: "helmets",
-      rating: 4.9,
-      reviewsCount: 19,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/goggles-armega-1.jpg",
         "./assets/products/goggles-armega-2.jpg"
@@ -4673,9 +4085,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr17", author: "Лёха_Sherco", rating: 5, time: "2 дня назад", text: "Толстая литая линза спасает от камней из-под колеса впереди едущего, замена занимает 10 секунд.", likes: 9 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4685,8 +4095,8 @@ window.ENDURO_DATA = {
       category: "bike_protection",
       categoryLabel: "Защита мотоцикла",
       svgKind: "parts",
-      rating: 4.9,
-      reviewsCount: 13,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/axp-skidplate-1.jpg",
         "./assets/products/axp-skidplate-2.jpg"
@@ -4712,9 +4122,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr18", author: "Димон_300", rating: 5, time: "4 дня назад", text: "Скользит по мокрым брёвнам заметно лучше алюминия и не резонирует на высоких оборотах.", likes: 7 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4724,8 +4132,8 @@ window.ENDURO_DATA = {
       category: "bike_protection",
       categoryLabel: "Защита мотоцикла",
       svgKind: "parts",
-      rating: 4.8,
-      reviewsCount: 11,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/radiator-guards-1.jpg",
         "./assets/products/radiator-guards-2.jpg"
@@ -4750,9 +4158,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr19", author: "Паша_Gold", rating: 5, time: "Неделю назад", text: "Спасли соты при жёстком боковом падении в камни, не мешают обдуву вентилятором.", likes: 5 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4762,8 +4168,8 @@ window.ENDURO_DATA = {
       category: "tires",
       categoryLabel: "Шины и резина",
       svgKind: "tires",
-      rating: 4.9,
-      reviewsCount: 17,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/michelin-enduro-med-1.jpg",
         "./assets/products/michelin-enduro-med-2.png"
@@ -4789,9 +4195,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr20", author: "Кроссмен_77", rating: 5, time: "3 дня назад", text: "Идеальный универсал под смешанный грунт Подмосковья, шашка живёт долго.", likes: 8 }
-      ],
+      reviews: [],
       similarIds: ["p3"]
     },
     {
@@ -4801,8 +4205,8 @@ window.ENDURO_DATA = {
       category: "tires",
       categoryLabel: "Шины и резина",
       svgKind: "tires",
-      rating: 4.8,
-      reviewsCount: 14,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/michelin-mousse-1.jpg"
       ],
@@ -4827,9 +4231,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr21", author: "HardRider_RU", rating: 5, time: "5 дней назад", text: "Забываешь про проколы и пробои обода на камнях, главное — щедро мазать силиконовым гелем.", likes: 10 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4839,8 +4241,8 @@ window.ENDURO_DATA = {
       category: "drivetrain",
       categoryLabel: "Цепи и звёзды",
       svgKind: "drivetrain",
-      rating: 4.9,
-      reviewsCount: 15,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/supersprox-stealth-1.jpg",
         "./assets/products/supersprox-stealth-2.jpg"
@@ -4866,9 +4268,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr22", author: "Юра_EXC", rating: 5, time: "Неделю назад", text: "Алюминиевая ступица и стальные зубья — ходит в 3 раза дольше алюминия при почти том же весе.", likes: 6 }
-      ],
+      reviews: [],
       similarIds: ["p8"]
     },
     {
@@ -4879,8 +4279,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Расходники",
       subcategory: "filters",
       svgKind: "consumables",
-      rating: 4.9,
-      reviewsCount: 31,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/hiflo-hf652-1.png"
       ],
@@ -4905,9 +4305,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr23", author: "Андрей_Одинцово", rating: 5, time: "2 дня назад", text: "Беру пачками по 5 штук на сезон на FE 350, качество на уровне оригинала.", likes: 5 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4917,8 +4315,8 @@ window.ENDURO_DATA = {
       category: "chemistry",
       categoryLabel: "Средства ухода и химия",
       svgKind: "chemistry",
-      rating: 4.8,
-      reviewsCount: 27,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/motul-c3-lube-1.jpg"
       ],
@@ -4936,9 +4334,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr24", author: "Вовка_ЮВАО", rating: 5, time: "3 дня назад", text: "В песке Лыткарино не превращается в наждачную пасту — цепь остаётся сухой снаружи.", likes: 7 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4948,8 +4344,8 @@ window.ENDURO_DATA = {
       category: "chemistry",
       categoryLabel: "Средства ухода и химия",
       svgKind: "chemistry",
-      rating: 4.9,
-      reviewsCount: 18,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/filter-oil-1.jpg",
         "./assets/products/filter-oil-2.png"
@@ -4974,9 +4370,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr25", author: "Димон_300", rating: 5, time: "4 дня назад", text: "Густая, липкая, не стекает в короб фильтра и задерживает даже мелкую пыль на грейдерах.", likes: 4 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -4987,8 +4381,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Запчасти",
       subcategory: "handlebars",
       svgKind: "parts",
-      rating: 4.9,
-      reviewsCount: 15,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/renthal-twinwall-1.webp"
       ],
@@ -5012,9 +4406,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr26", author: "Sergey_KTM", rating: 5, time: "5 дней назад", text: "Согнуть Twinwall почти невозможно даже при кувырках со склона.", likes: 8 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -5025,8 +4417,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Запчасти",
       subcategory: "suspension",
       svgKind: "parts",
-      rating: 4.8,
-      reviewsCount: 12,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/allballs-linkage-1.jpg"
       ],
@@ -5050,9 +4442,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr27", author: "Димон_300", rating: 5, time: "Вчера", text: "В комплекте все игольчатые, втулки и пыльники — удобно менять за один раз.", likes: 4 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -5063,8 +4453,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Аксессуары",
       subcategory: "tools_mounts",
       svgKind: "accessories",
-      rating: 4.9,
-      reviewsCount: 20,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/quadlock-moto-1.jpg",
         "./assets/products/quadlock-moto-2.jpg"
@@ -5083,9 +4473,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr28", author: "Турэндурист_77", rating: 5, time: "4 дня назад", text: "Камера iPhone пережила 4 000 км грейдеров с вибродемпфером без единого сбоя фокуса.", likes: 9 }
-      ],
+      reviews: [],
       similarIds: []
     },
     {
@@ -5096,8 +4484,8 @@ window.ENDURO_DATA = {
       categoryLabel: "Аксессуары",
       subcategory: "pull_straps",
       svgKind: "accessories",
-      rating: 5.0,
-      reviewsCount: 16,
+      rating: 0,
+      reviewsCount: 0,
       images: [
         "./assets/products/kriega-haul-loop-1.jpg"
       ],
@@ -5122,9 +4510,7 @@ window.ENDURO_DATA = {
           ]
         }
       ],
-      reviews: [
-        { id: "pr29", author: "Макс_Дмитров", rating: 5, time: "3 дня назад", text: "Не провисает и не цепляется за крыло, вытаскивать байк из канавы в разы удобнее.", likes: 7 }
-      ],
+      reviews: [],
       similarIds: []
     }
   ],
@@ -5146,8 +4532,8 @@ window.ENDURO_DATA = {
       "url": "https://100enduro.ru/",
       "motif": "race",
       "accent": "#FF5A1F",
-      "rating": 4.9,
-      "reviewsCount": 34,
+      "rating": 0,
+      "reviewsCount": 0,
       "details": {
         "description": "Крупнейшая российская экстрим-эндуро многодневка: квалификационный пролог на стадионе и три тяжёлых внедорожных дня в горах Краснодарского края.",
         "route": "Пролог 6 мая + три горных круга по каменистым руслам, сыпучим подъёмам и лесным перевалам (7–9 мая).",
@@ -5156,16 +4542,7 @@ window.ENDURO_DATA = {
         "cost": "Стартовый взнос по регламенту 100enduro.ru (регистрация через Enduro Club).",
         "meetingPoint": "г. Геленджик, METROPOL Гранд Отель / Геленджик-Арена."
       },
-      "reviews": [
-        {
-          "id": "er1",
-          "author": "Паша_Gold",
-          "rating": 5,
-          "time": "Май 2026",
-          "text": "Главное событие года в российском хард-эндуро, уровень организации топ.",
-          "likes": 11
-        }
-      ]
+      "reviews": []
     },
     {
       "id": "e2",
@@ -5181,8 +4558,10 @@ window.ENDURO_DATA = {
       "level": "pro",
       "levelLabel": "Pro",
       "location": "Айзенерц, Штирия (Австрия)",
-      "sourceName": "Red Bull Erzbergrodeo",
-      "url": "https://ots2023.ots.at/presseaussendung/OTS_20260929_OTS0161/red-bull-erzbergrodeo-2027-vom-27-bis-30-mai-2027",
+      "sourceName": "Enduro Austria",
+      "sourceIndex": "https://www.redbullerzbergrodeo.com/",
+      "sourceIndexName": "Red Bull Erzbergrodeo",
+      "url": "https://www.enduro-austria.at/news-2026/vorschau-red-bull-erzbergrodeo-27-bis-30-mai-2027",
       "motif": "race",
       "accent": "#EF4444",
       "rating": 0,
@@ -5213,8 +4592,8 @@ window.ENDURO_DATA = {
       "url": "https://mfr.ru/",
       "motif": "race",
       "accent": "#F59E0B",
-      "rating": 4.8,
-      "reviewsCount": 15,
+      "rating": 0,
+      "reviewsCount": 0,
       "details": {
         "description": "Официальный этап Чемпионата России по классическому и экстрим-эндуро под эгидой Мотоциклетной федерации России.",
         "route": "Горно-таёжные спецучастки в классах E1, E2, E3, «Открытый» и Экстрим-эндуро.",
@@ -5241,8 +4620,8 @@ window.ENDURO_DATA = {
       "url": "https://xenduro.ru/",
       "motif": "stadium",
       "accent": "#FF5A1F",
-      "rating": 4.9,
-      "reviewsCount": 19,
+      "rating": 0,
+      "reviewsCount": 0,
       "details": {
         "description": "Фирменная серия гонок от команды «Буйные есть?» с авторскими искусственными препятствиями и сложным лесным треком.",
         "route": "Пролог на построенном эндуро-стадионе (брёвна, покрышки, камни) + внедорожный круг.",
@@ -5299,8 +4678,8 @@ window.ENDURO_DATA = {
       "url": "https://enduro-club.ru/",
       "motif": "race",
       "accent": "#22C55E",
-      "rating": 4.9,
-      "reviewsCount": 18,
+      "rating": 0,
+      "reviewsCount": 0,
       "details": {
         "description": "Культовая двухдневная поволжская гонка: зрелищный пролог в черте города на День города и жёсткий лесной оффроуд с оврагами во второй день.",
         "route": "День 1: городской стадион/набережная • День 2: лесные овраги и крутые подъёмы Поволжья.",
@@ -5327,8 +4706,8 @@ window.ENDURO_DATA = {
       "url": "https://mfr.ru/",
       "motif": "race",
       "accent": "#A855F7",
-      "rating": 4.8,
-      "reviewsCount": 12,
+      "rating": 0,
+      "reviewsCount": 0,
       "details": {
         "description": "Заключительный этап национального первенства: первый день кросс-кантри, второй день классическое эндуро.",
         "route": "Трасса Владикавказ — Гизель, предгорья Северной Осетии.",
@@ -5353,8 +4732,9 @@ window.ENDURO_DATA = {
       "level": "hard",
       "levelLabel": "Хард",
       "location": "Кемер, Турция",
-      "sourceName": "FIM Hard Enduro",
-      "url": "https://fim-hardenduro.com/calendar",
+      "sourceName": "Спортивный календарь FIM",
+      "sourceIndex": "https://www.fim-moto.com/en/calendars",
+      "url": "https://www.fim-moto.com/en/calendars",
       "motif": "adv",
       "accent": "#0EA5E9",
       "rating": 0,
@@ -5371,226 +4751,7 @@ window.ENDURO_DATA = {
     }
   ],
 
-  forumPosts: [
-    {
-      id: "fp1",
-      author: "Димон_300",
-      handle: "@dimon_300",
-      time: "18 мин назад",
-      tag: "#ремонт",
-      text: "Кто перебирал прогрессию на KTM/Husky после осенней глины — проверяйте игольчатый подшипник нижнего аморта. Вчера вскрыл после 45 м/ч, смазки ноль, одна вода. Набил синей водостойкой, посмотрим сколько проходит. @MotoRider_77 как у тебя на TBI?",
-      motif: "bike",
-      accent: "#FF5A1F",
-      likes: 24,
-      reposts: 4,
-      views: 192,
-      replies: [
-        { id: "fr1", author: "MotoRider_77", time: "12 мин назад", text: "То же самое на 40 часах было! Поставил сальники All Balls и набиваю морской смазкой раз в полсезона.", likes: 6, replyTo: "Димон_300" },
-        { id: "fr2", author: "Юра_EXC", time: "5 мин назад", text: "На ПДС без прогрессии этой боли нет, только ШС раз в год меняешь и всё.", likes: 3, replyTo: null }
-      ]
-    },
-    {
-      id: "fp2",
-      author: "KoveRider_MSK",
-      handle: "@kove_msk",
-      time: "1 ч назад",
-      tag: "#маршруты",
-      text: "Записали чистый GPX от Новой Риги до Старицы в объезд всех ООПТ и шлагбаумов. Грейдер сухой, лужи подмёрзли, ехать на #турэндуро одно удовольствие. В следующее воскресенье планируем повтор с @Денис_ADV и @Турэндурист_77.",
-      motif: "adv",
-      accent: "#38BDF8",
-      likes: 31,
-      reposts: 9,
-      views: 264,
-      replies: [
-        { id: "fr3", author: "Денис_ADV", time: "44 мин назад", text: "Я в теме! Как раз поставил свежую 50/50 резину на 450MT.", likes: 5, replyTo: "KoveRider_MSK" }
-      ]
-    },
-    {
-      id: "fp3",
-      author: "Sergey_KTM",
-      handle: "@sergey_ktm",
-      time: "3 ч назад",
-      tag: "#выборбайка",
-      text: "Спойлер для новичков, которые приходят на #прокат и сразу просят 300 2T: первые 5 выездов берите 250/300 4T софт-эндуро. На них за сезон поставите стойку и газ быстрее, чем в борьбе с двухтактником на корнях.",
-      motif: null,
-      accent: "#F59E0B",
-      likes: 53,
-      reposts: 15,
-      views: 410,
-      replies: [
-        { id: "fr4", author: "Олег_Новичок", time: "2 ч назад", text: "Подтверждаю, на первой тренировке в Каширке 4T простил мне миллион ошибок со сцеплением.", likes: 8, replyTo: "Sergey_KTM" }
-      ]
-    },
-    {
-      id: "fp4",
-      author: "HardRider_RU",
-      handle: "@hardrider_ru",
-      time: "5 ч назад",
-      tag: "#экип",
-      text: "Тестирую связку Mitas Terra Force EF Super Soft + мягкий мусс 140/80 на давлении эквивалентном 0.35 атм. На мокрых брёвнах держак космический, но по асфальту лучше вообще не выезжать — шашку сжирает за 50 км.",
-      motif: "gear",
-      accent: "#22C55E",
-      likes: 38,
-      reposts: 7,
-      views: 319,
-      replies: []
-    },
-    {
-      id: "fp5",
-      author: "Вовка_ЮВАО",
-      handle: "@vovka_uvao",
-      time: "Вчера",
-      tag: "#барахолка",
-      text: "Ребят, лежит без дела почти новый комплект защиты рук Cycra Probend под руль 28.6 (оранжевые щитки, ставились на одну катку). Отдам за 8 500 ₽ в Москве или пересечёмся в Лыткарино в субботу.",
-      motif: null,
-      accent: "#FF5A1F",
-      likes: 12,
-      reposts: 3,
-      views: 155,
-      replies: [
-        { id: "fr5", author: "Sanya_Bot", time: "20 ч назад", text: "Бронь до завтра! Напиши в ТГ, если крепление в комплекте полное.", likes: 2, replyTo: "Вовка_ЮВАО" }
-      ]
-    },
-    {
-      id: "fp6",
-      author: "Турэндурист_77",
-      handle: "@adv_rider77",
-      time: "Вчера",
-      tag: "#маршруты",
-      text: "Кто ставил канистры на боковые рамки CFMOTO 450MT — не ломает ли подрамник на жёсткой гребёнке? Думаю, брать ли Rally-бак или ограничиться мягкими сумками на 30 литров.",
-      motif: null,
-      accent: "#38BDF8",
-      likes: 19,
-      reposts: 2,
-      views: 204,
-      replies: []
-    },
-    {
-      id: "fp7",
-      author: "Макс_Дмитров",
-      handle: "@max_dmitrov",
-      time: "2 дня назад",
-      tag: "#ремонт",
-      text: "Напомню перед морозами: проверьте плотность антифриза и слейте конденсат из поплавковой камеры на карбюраторных китайцах. Вчера два байка на морозе прихватило на старте.",
-      motif: "map",
-      accent: "#EF4444",
-      likes: 41,
-      reposts: 14,
-      views: 348,
-      replies: []
-    },
-    {
-      id: "fp8",
-      author: "Виктор_Tenere",
-      handle: "@victor_t700",
-      time: "2 дня назад",
-      tag: "#выборбайка",
-      text: "Выбираю между Yamaha Tenere 700 World Raid и Kove 800X Rally для связки асфальт + кавказские перевалы. Кто реально катал оба — сильно ли Kove легче ощущается в стойке на камнях?",
-      motif: "adv",
-      accent: "#38BDF8",
-      likes: 47,
-      reposts: 6,
-      views: 520,
-      replies: [
-        { id: "fr6", author: "KoveRider_MSK", time: "2 дня назад", text: "800X в базе почти на 25 кг легче World Raid с полными баками. На камнях разница огромная, но сервис-интервалы у Yamaha предсказуемее.", likes: 11, replyTo: "Виктор_Tenere" },
-        { id: "fr7", author: "Турэндурист_77", time: "1 день назад", text: "Если 70% грунта — Kove, если 50/50 трасса до гор и дальняки — T700 без вариантов.", likes: 9, replyTo: null }
-      ]
-    },
-    {
-      id: "fp9",
-      author: "Лёха_Sherco",
-      handle: "@leha_sherco",
-      time: "3 дня назад",
-      tag: "#экип",
-      text: "Протестировал очки 100% Armega с двойным антифог-стеклом в сыром лесу при +2 °C. Не потели вообще, пока не застрял в болоте на 15 минут с кипящим радиатором. Для холодной погоды мастхэв.",
-      motif: "gear",
-      accent: "#22C55E",
-      likes: 29,
-      reposts: 5,
-      views: 287,
-      replies: [
-        { id: "fr8", author: "Сергей_300", time: "3 дня назад", text: "С вентилятором SPAL и двойной линзой забываешь о запотевании даже зимой.", likes: 4, replyTo: "Лёха_Sherco" }
-      ]
-    },
-    {
-      id: "fp10",
-      author: "Артём_Beta",
-      handle: "@artem_beta",
-      time: "3 дня назад",
-      tag: "#маршруты",
-      text: "Мещёра от Шатуры до Петушков сейчас сухая в основном по сосновым дорожкам, но низины вдоль Поли уже в глубоких колеях от лесовозов. На тяжёлом турэндуро без компании лучше не лезть.",
-      motif: "map",
-      accent: "#F59E0B",
-      likes: 34,
-      reposts: 12,
-      views: 376,
-      replies: []
-    },
-    {
-      id: "fp11",
-      author: "Паша_Gold",
-      handle: "@pasha_gold",
-      time: "4 дня назад",
-      tag: "#ремонт",
-      text: "После поездки по камням в Геленджике проверили затяжку спиц динамометрическим ключом: сзади ослабло сразу 7 штук у замка покрышки. Всем, кто катает на муссах — проверяйте ниппели чаще.",
-      motif: "bike",
-      accent: "#FF5A1F",
-      likes: 37,
-      reposts: 8,
-      views: 302,
-      replies: [
-        { id: "fr9", author: "Андрей_Одинцово", time: "4 дня назад", text: "Подтверждаю, после притирки новой резины на 15 м/ч всегда протягиваю оба обода.", likes: 3, replyTo: null }
-      ]
-    },
-    {
-      id: "fp12",
-      author: "Кроссмен_77",
-      handle: "@krossmen_77",
-      time: "5 дней назад",
-      tag: "#барахолка",
-      text: "Продам комплект звёзд на KTM/Husky/GasGas: передняя 13T + задняя Supersprox Stealth 50T оранжевая, пробег ровно 4 выезда (~10 м/ч), зубья в идеале. Цена за пару 7 900 ₽, самовывоз Химки.",
-      motif: null,
-      accent: "#A855F7",
-      likes: 16,
-      reposts: 2,
-      views: 215,
-      replies: []
-    },
-    {
-      id: "fp13",
-      author: "Дима_Север",
-      handle: "@dima_sever",
-      time: "6 дней назад",
-      tag: "#маршруты",
-      text: "Собираем лайт-колонну на субботу 09:30 от Дмитровки: 65 км по лесным дорогам без жести и бродов выше оси. Подойдёт и для китайских 250–300, и для турэндуро на зубастой резине.",
-      motif: "map",
-      accent: "#22C55E",
-      likes: 44,
-      reposts: 11,
-      views: 495,
-      replies: [
-        { id: "fr10", author: "Олег_Новичок", time: "5 дней назад", text: "Возьмёте на Kayo K1? Резина свежая, защита картера и рук стоят.", likes: 2, replyTo: "Дима_Север" },
-        { id: "fr11", author: "Дима_Север", time: "5 дней назад", text: "Конечно! Темп дружелюбный, замыкающий в колонне ждёт всех.", likes: 5, replyTo: "Олег_Новичок" }
-      ]
-    },
-    {
-      id: "fp14",
-      author: "Юра_EXC",
-      handle: "@yura_exc",
-      time: "Неделю назад",
-      tag: "#выборбайка",
-      text: "Пересел с 250 4T на Beta Xtrainer 300 — для узких лесных троп и брёвен Подмосковья ощущение, что мотик на 15 кг легче и поворачивает силой мысли. Единственный минус — мягкая вилка на кросс-кантри.",
-      motif: "bike",
-      accent: "#FF5A1F",
-      likes: 51,
-      reposts: 13,
-      views: 612,
-      replies: [
-        { id: "fr12", author: "Артём_Beta", time: "6 дней назад", text: "Заменил масло в вилке на 7.5W и поставил пружины под свой вес — стало заметно собраннее.", likes: 7, replyTo: "Юра_EXC" }
-      ]
-    }
-  ],
-
+  forumPosts: [],
   channels: [
     {
       "id": "c1",
@@ -5704,65 +4865,5 @@ window.ENDURO_DATA = {
     }
   ],
 
-  initialNotifications: [
-    {
-      "id": "nf1",
-      "title": "Ответ на ваш комментарий в «KTM 300 EXC Hardenduro 2026–2027...»",
-      "meta": "Димон_300 ответил @MotoRider_77: «Да, штатный вентилятор сразу закрывает вопрос кипения»",
-      "time": "7 мин назад",
-      "unread": true,
-      "nav": "news",
-      "targetId": "n1",
-      "openComments": true
-    },
-    {
-      "id": "nf2",
-      "title": "Лайк на ваш отзыв о прокате «Enduro Trail House (Дмитровка)»",
-      "meta": "Макс_Дмитров и ещё 2 райдера оценили ваш отзыв",
-      "time": "24 мин назад",
-      "unread": true,
-      "nav": "rentals",
-      "targetId": "r1",
-      "scrollTo": "reviews"
-    },
-    {
-      "id": "nf3",
-      "title": "Снижение цены: Alpinestars Tech 7 (42 EU)",
-      "meta": "Ekipka.ru — 39 900 ₽ (−8% от прошлой цены)",
-      "time": "1 ч назад",
-      "unread": true,
-      "nav": "shops",
-      "targetId": "p1",
-      "variantIdx": 0
-    },
-    {
-      "id": "nf4",
-      "title": "Новый завоз в прокате «ПИТБАЙК 24 — Домодедово»",
-      "meta": "Свежий парк 250–300 куб. и полная защита",
-      "time": "3 ч назад",
-      "unread": false,
-      "nav": "rentals",
-      "targetId": "r4"
-    },
-    {
-      "id": "nf5",
-      "title": "Анонс: 100% Эндуро — Геленджик (05 МАЯ)",
-      "meta": "Уровень: Хард · Турнир РФ",
-      "time": "Вчера",
-      "unread": false,
-      "nav": "events",
-      "targetId": "e1",
-      "openReviews": true
-    },
-    {
-      "id": "nf6",
-      "title": "Ответ в вашей ветке на форуме (#ремонт)",
-      "meta": "Юра_EXC ответил в теме про прогрессию KTM/Husky",
-      "time": "2 ч назад",
-      "unread": false,
-      "nav": "forum",
-      "targetId": "fp1",
-      "openThread": true
-    }
-  ]
+  initialNotifications: []
 };

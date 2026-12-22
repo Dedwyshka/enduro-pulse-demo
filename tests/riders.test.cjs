@@ -6,7 +6,7 @@ const path = require("node:path");
 
 function club(garage,session) {
   const scope=vm.createContext({window:{},document:{addEventListener(){}}});
-  for(const name of ["bike-parts.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
+  for(const name of ["market.js","bike-parts.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
   return scope.window.createRiderClub({state:{garage,session,favorites:{events:[]},wishlist:[],seen:{}},saveUserData(){},renderNotifications(){},esc:String,DATA:{forumPosts:[],news:[],events:[]}});
 }
 test("Артикул, модель и годы сверяются одновременно",()=>{
@@ -63,7 +63,7 @@ test("Карта заездов без определения расстояни
 });
 test("Появление и скидка срабатывают только при переходе",()=>{
  const scope=vm.createContext({window:{},document:{addEventListener(){}}});
- vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+ for(const name of ["market.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
  const now=new Date().toISOString();
  const offer={inStock:true,price:100,oldPrice:150,priceCheckedAt:now,stockCheckedAt:now,lastAttemptedAt:now};
  const state={session:{nick:"Demo"},wishlist:["discount","instock","below"].map(mode=>({mode,id:mode,productId:"p",variantLabel:"42",targetPrice:90})),notifications:[],channelsConfig:{site:true},seen:{}};
@@ -79,7 +79,7 @@ test("Появление и скидка срабатывают только п�
 });
 test("Повторная отрисовка не перебирает 2000 постов",()=>{
  const scope=vm.createContext({window:{},document:{addEventListener(){}}});
- vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+ for(const name of ["market.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
  const DATA={forumPosts:[]};
  const api=scope.window.createRiderClub({state:{},DATA});
  api.apply({entries:Array.from({length:2000},(_,i)=>({id:"id"+i,created:2000-i,kind:"post",author:"Demo"}))});
@@ -94,7 +94,7 @@ test("Повторная отрисовка не перебирает 2000 по�
 
 test("Из 85 новых ответов остаются 80 самых свежих",()=>{
  const scope=vm.createContext({window:{},document:{addEventListener(){}}});
- vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+ for(const name of ["market.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
  const state={session:{nick:"Demo"},wishlist:[],notifications:[],channelsConfig:{site:true},seen:{}};
  const api=scope.window.createRiderClub({state,DATA:{events:[],forumPosts:[],news:[]},saveUserData(){},renderNotifications(){}});
  api.apply({entries:Array.from({length:85},(_,i)=>({id:"r"+i,created:85-i,kind:"reply",author:"A",replyTo:"Demo",text:"Ответ",target:"p"}))});
@@ -105,7 +105,7 @@ test("Из 85 новых ответов остаются 80 самых свеж�
 
 test("Открытая вкладка удаляет скрытую тему и принимает её после возврата",()=>{
  const scope=vm.createContext({window:{},document:{addEventListener(){}}});
- vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+ for(const name of ["market.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
  const DATA={forumPosts:[],news:[],events:[]};
  const api=scope.window.createRiderClub({state:{},DATA});
  const entries=[{id:"p",kind:"post",created:1,author:"Demo"},{id:"r",kind:"reply",target:"p",created:2,author:"Demo"}];
@@ -119,7 +119,7 @@ test("Открытая вкладка удаляет скрытую тему и 
 
 test("Свежий склад без цены создаёт одно оповещение с одним ID в двух вкладках",()=>{
   const scope=vm.createContext({window:{},document:{addEventListener(){}}});
-  vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+  for(const name of ["market.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
   const ts=new Date().toISOString();
   const offer={inStock:true,price:200,stockCheckedAt:ts,lastAttemptedAt:ts,priceCheckedAt:"2020-01-01"};
   const state=()=>({session:{nick:"Demo"},wishlist:[
@@ -142,7 +142,7 @@ test("P1-05: архив, повторный запрос и перезагруз
   const state={session:{nick:"Demo"},wishlist:[],notifications:[],channelsConfig:{site:true},seen:{}};
   const client=state=>{
     const scope=vm.createContext({window:{},document:{addEventListener(){}}});
-    vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+    for(const name of ["market.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
     return scope.window.createRiderClub({state,DATA:{events:[],forumPosts:[],news:[]},saveUserData(){},renderNotifications(){}});
   };
   const page=(start,count)=>Array.from({length:count},(_,i)=>({id:"r"+(start+i),created:1000-start-i,kind:"reply",author:"A",replyTo:"Demo",text:"Ответ",target:"p"}));
@@ -169,9 +169,20 @@ test("P1-05: архив, повторный запрос и перезагруз
 
 test("P1-05: серверное время определяет порядок ответов даже при перемешанной выдаче",()=>{
   const scope=vm.createContext({window:{},document:{addEventListener(){}}});
-  vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets/riders.js"),"utf8"),scope);
+  for(const name of ["market.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
   const state={session:{nick:"Demo"},wishlist:[],notifications:[],channelsConfig:{site:true},seen:{}};
   const api=scope.window.createRiderClub({state,DATA:{events:[],forumPosts:[],news:[]},saveUserData(){},renderNotifications(){}});
   api.apply({entries:[1,3,2,2].map(n=>({id:"r"+n,created:n,kind:"reply",author:"A",replyTo:"Demo",text:"Ответ",target:"p"}))});
   assert.deepEqual(state.notifications.map(x=>x.id),["r3","r2","r1"]);
+});
+
+test("Карта месячного списка отличает отсутствие координат от отсутствия событий",()=>{
+ const api=club([]);
+ const missing={title:"Без адреса",coords:{lat:96,lng:37}};
+ assert.match(api.mapPanel([missing]),/0 из 1/);
+ assert.match(api.mapPanel([]),/0 из 0/);
+ const mixed=api.mapPanel([missing,{city:"Уфа"},{coords:{lat:55,lng:37}}]);
+ assert.match(mixed,/2 из 3/);
+ assert.match(mixed,/Без координат: 1/);
+ assert.match(mixed,/Район события · 1/);
 });

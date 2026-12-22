@@ -167,6 +167,7 @@ function createNewsSandbox({
   ].join("\n");
 
   const api = vm.runInNewContext(code, {
+    setTimeout,
     URL,
     URLSearchParams,
     Intl,
@@ -679,7 +680,7 @@ test("cache key v3, index.html cache-busting, and expanded news CSS classes are 
   const { api } = createNewsSandbox();
   assert.equal(api.publishedNewsCacheKey, "enduro-pulse-published-news-v3");
   assert.match(indexHtml, /<link rel="stylesheet" href="\.\/styles\.css\?v=\d{8}-[a-z0-9-]+">/);
-  assert.match(indexHtml, /<script src="\.\/app\.js\?v=\d{8}-[a-z0-9-]+"><\/script>/);
+  assert.match(indexHtml, /<script defer src="\.\/app\.js\?v=\d{8}-[a-z0-9-]+"><\/script>/);
   assert.match(stylesCss, /\.news-key-points\s*\{/);
   assert.match(stylesCss, /\.news-article-body\s*\{/);
   assert.match(stylesCss, /\.news-brief-callout\s*\{/);
@@ -727,4 +728,30 @@ test("Новостные дайджесты не возвращаются из �
   assert.deepEqual(DATA.news.map(x=>x.id),["ordinary"]);
   assert.match(api.renderNewsView(),/<h1>Новости<\/h1>/);
   assert.doesNotMatch(api.renderNewsView(),/Новости и дайджесты/);
+});
+
+test("Фоновая обработка снимка при открытии магазина не теряет записи при переходе в ленту",async()=>{
+ const items=Array.from({length:14},(_,i)=>({id:"article"+i,title:"Репортаж с гонки "+i,summary:["Первый поворот на трассе"]}));
+ items[6]={...items[0]};
+ items[10]={id:"roundup",title:"Дайджест эндуро"};
+ const {api,state,DATA}=createNewsSandbox({news:[],initialPublishedNewsPending:true,publishedNewsFeed:"./assets/live-news.json",
+   fetchImpl:async()=>({ok:true,json:async()=>({items})})});
+ state.activeTab="shops";
+ const refresh=api.refreshNewsFeed(false);
+ await new Promise(resolve=>setTimeout(resolve,0));
+ assert.equal(DATA.news.length,0);
+ state.activeTab="news";
+ await refresh;
+ assert.equal(DATA.news.length,12);
+ assert.equal(new Set(DATA.news.map(x=>x.id)).size,12);
+ assert.ok(!DATA.news.some(x=>x.id==="roundup"));
+ assert.equal(state.newsRefreshing,false);
+});
+
+test("EP-12 недоступный RSS не считается успешно проверенным источником",async()=>{
+  const {api}=createNewsSandbox({fetchImpl:async()=>{throw new TypeError("fetch failed")}});
+  const result=await api.fetchPagesNews({rss:"https://example.test/feed/"},new Map(),async()=>true);
+  assert.equal(result.failed,true);
+  assert.equal(result.incomplete,true);
+  assert.equal(result.items.length,0);
 });

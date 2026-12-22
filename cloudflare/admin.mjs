@@ -1,6 +1,6 @@
 export { Riders } from "./community.mjs";
-const site = "https://dedwyshka.github.io/enduro-pulse-demo";
-const siteOrigin = new URL(site).origin;
+import "../assets/deployment.js";
+const {site,siteOrigin}=globalThis.EnduroDeployment;
 const cookieName = "__Host-enduro-admin";
 const browserCookieName = "__Host-enduro-site-admin";
 const adminSeconds = 12 * 60 * 60;
@@ -442,7 +442,7 @@ export class CoverHistory {
         }
         if(typeof entry.url==="string"){
           try {
-            const url=new URL(entry.url,"https://dedwyshka.github.io/enduro-pulse-demo/");
+            const url=new URL(entry.url,site+"/");
             if(["https:","http:"].includes(url.protocol))cleanEntry.url=(url.origin+url.pathname).slice(0,1024);
           } catch {}
         }

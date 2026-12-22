@@ -33,6 +33,7 @@
 }
 .ep-r-top, .ep-r-summary, .ep-r-actions, .ep-r-foot {display:flex; align-items:center; gap:12px}
 .ep-r-actions, .ep-r-foot {flex-wrap:wrap}
+.ep-r-actions .source-link {min-height:44px; white-space:normal}
 .ep-r-top, .ep-r-foot {justify-content:space-between}
 .ep-ride .btn {min-height:44px; text-align:center; text-decoration:none; white-space:normal}
 .ep-ride .btn:disabled {opacity:.55; cursor:not-allowed}
@@ -55,12 +56,14 @@
 .ep-r-pair {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
 .ep-r-option {
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-rows: auto auto 1fr auto auto auto;
   gap: 16px;
   align-content:start;
 }
 .ep-r-option:only-child {grid-column:1 / -1}
 .ep-r-picked {border-color:var(--accent)}
+.ep-r-option > label > select {white-space:normal}
+.ep-r-top > .btn {flex-shrink:0; white-space:nowrap}
 .ep-r-option > label, .ep-r-foot small {
   text-transform: uppercase;
   letter-spacing: .06em;
@@ -99,7 +102,7 @@
 .ep-ride [data-feedback]:empty {display:none}
 @media(min-width:761px) {
   @supports(grid-template-rows:subgrid) {
-    .ep-r-option {grid-template-rows:subgrid; grid-row:span 5}
+    .ep-r-option {grid-template-rows:subgrid; grid-row:span 6}
   }
 }
 @media(max-width:1140px) {

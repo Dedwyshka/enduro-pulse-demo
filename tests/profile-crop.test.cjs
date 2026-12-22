@@ -61,16 +61,9 @@ test("Слишком большой и битый файл сохраняют п
   assert.equal(input.attrs.size,0);
 });
 
-test("В регистрации сохраняется кадр загруженного фото; без фото не записываются старые смещения", () => {
-  const state = {authDraftAvatarUrl:"data:image/png;base64,AAA",authDraftCrop:{avatar:{x:12,y:94,zoom:142}}};
-  const source = section('if(method==="register") Object.assign(profile,', '        completeLogin(profile);');
-  const profile = {};
-  vm.runInNewContext(source,{state,profile,method:"register",EnduroProfileCrop:Crop});
-  assert.deepEqual(profile.avatarCrop,{x:12,y:94,zoom:142});
-  assert.equal(profile.avatarUrl,state.authDraftAvatarUrl);
-  state.authDraftAvatarUrl = null;
-  vm.runInNewContext(source,{state,profile,method:"register",EnduroProfileCrop:Crop});
-  assert.equal(profile.avatarCrop,null);
+test("U43 регистрация не запрашивает фото и не сбрасывает сохранённый аватар",()=>{
+  assert.doesNotMatch(app,/authDraftAvatar|regAvatarFile|regPreviewAvatar/);
+  assert.match(app,/id="setAvatarFile"/);
 });
 
 test("Аватар и фон настраиваются отдельно; локальная перезагрузка сохраняет оба кадра и соседние поля", () => {
@@ -218,10 +211,20 @@ test("В собственном профиле и настройках пере�
   assert.match(pencilHtml,/<svg width="12" height="12"/);
   assert.match(avatarPencilHtml,/<svg width="11" height="11"/);
   const css = fs.readFileSync(require.resolve("../styles.css"),"utf8");
-  const pencilCss = css.slice(css.indexOf(".profile-photo-anchor"));
+  const pencilCss = [...css.matchAll(/[^{}]*\.profile-photo-(?:anchor|pencil)[^{}]*\{[^{}]*\}/g)].map(match=>match[0]).join("\n");
   assert.match(pencilCss,/\.profile-photo-pencil--banner\s*\{[^}]*width:\s*26px;\s*height:\s*26px;/);
   assert.match(pencilCss,/\.profile-photo-pencil--avatar\s*\{[^}]*width:\s*21px;\s*height:\s*21px;/);
   assert.match(pencilCss,/\.profile-photo-pencil::after\s*\{/);
   assert.match(pencilCss,/\[data-theme="light"\]\s*\.profile-photo-pencil--avatar/);
   assert.doesNotMatch(pencilCss,/width:\s*4[04]px/);
+});
+
+test("Пустой MIME в WebKit допускает настоящий WebP и JPEG, но не подмену расширения",async()=>{
+ const webp=fs.readFileSync(require.resolve("../assets/thumbs/r1.webp"));
+ assert.equal(await Crop.supportedPhoto(new File([webp],"photo.webp")),true);
+ assert.equal(await Crop.supportedPhoto(new File([Uint8Array.of(255,216,255)],"x")),true);
+ assert.equal(await Crop.supportedPhoto(new File([webp],"x",{type:"text/plain"})),false);
+ for(const body of ["текст","<svg></svg>","RIFF1234WAVE","RIFF"]){
+   await assert.rejects(Crop.prepare(new File([body],"photo.webp"),"avatar"),/Выберите фотографию/);
+ }
 });

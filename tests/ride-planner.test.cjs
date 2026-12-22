@@ -19,7 +19,8 @@ test('Прокаты из каталога: на западе есть Тучк�
   assert.equal(plan.main.id, 'r27');
   assert.ok(plan.listings.every(o => o.where.includes('Запад')));
   assert.equal(plan.listings.find(o => o.id === 'r2').budgetStatus, 'Бюджет нужно уточнить');
-  assert.match(planner.content(plan), /от 4 500 ₽/);
+  assert.match(planner.content(plan), /Апрель 2025 года.*от 4 500 ₽/);
+  assert.equal(plan.main.rent, null);
   assert.match(planner.content(plan), /data-quote-total>Уточнить/);
   assert.match(planner.content(plan), /не подтверждённые слоты/);
 });
@@ -82,7 +83,7 @@ test('Прайс Домодедово различает пятницу и су�
     rentals:[r,{id:'unknown',name:'Без цены',district:'Юг',minPrice:8500}],now},'2026-12-17');
   const friday=match('2026-12-18');
   assert.equal(friday.main.id,'r4');
-  assert.match(friday.main.note,/90 мин.*6\D500 ₽.*места уточнить/);
+  assert.match(friday.main.note,/90 мин.*6\D500\u00a0₽.*Места уточните у клуба/);
   assert.match(friday.main.budgetStatus,/Базовый тариф в бюджете/);
   assert.equal(planner.contact(friday.main).url,'https://example.test/domodedovo');
   const saturday=match('2026-12-19');
@@ -96,4 +97,58 @@ test('Москва / Юго-Запад остаётся видимой в нап
   const rental={id:'city',name:'База',district:'Москва / Юго-Запад (Калужская)'};
   assert.equal(build('region=west',[rental]).main.id,'city');
   assert.equal(build('region=south',[rental]).main.id,'city');
+});
+
+test("U40 цены на троих, лимит по участнику и ссылка без запасного",()=>{
+  const plan=build("bike=mixed&people=3&own=2&budget=5000&main=r1&single=1");
+  const q=planner.breakdown(plan.filters,7000,1000);
+  assert.deepEqual([q.total,q.average,q.over],[9000,3000,true]);
+  assert.equal(planner.breakdown(plan.filters,5000,1000).over,false);
+  assert.equal(planner.breakdown(plan.filters,5000,null).total,null);
+  Object.assign(plan.main,{rent:7000,own:1000});
+  const reopened=build(planner.shareUrl("https://example.test/#/ride",plan).split("?")[1]);
+  assert.equal(reopened.backup,undefined);
+  assert.equal(reopened.readonly,true);
+  const html=planner.content(reopened);
+  assert.doesNotMatch(html,/<input|<select|data-share|data-save-plan/);
+  assert.match(html,/9.000\u00a0₽.*3.000\u00a0₽/);
+});
+test("U40 пятничный тариф, доплата инструктора один раз, точная длительность",()=>{
+  const r={id:"base",name:"Клуб",hasGuide:true,liveTariffs:{checkedAt:"2026-12-17T22:00:00Z",status:"ok",
+    tariffs:[{label:"Питбайк",durationMinutes:120,weekdayPrice:3000,weekendPrice:4000,fridayWeekend:true,instructorHourlyPrice:1000}]}};
+  const calc=duration=>planner.buildPlan({rentals:[r],now:Date.parse("2026-12-18T08:00:00Z"),search:new URLSearchParams("guide=1&type=pit&day=2026-12-18&duration="+duration)},"2026-12-18");
+  assert.equal(calc(120).main.rent,6000);
+  assert.equal(calc(180).main,undefined);
+});
+test("U40 в просмотре сохранились условия, дата и сумма при пропаже плана Б",()=>{
+ const html=planner.content(build("view=1&main=r1&backup=gone&mainrent=7200&duration=120&type=enduro&gear=1&guide=1"));
+ assert.match(html,/7.200\u00a0₽/);
+ assert.match(html,/120 мин/);
+ assert.match(html,/Эндуро/);
+ assert.doesNotMatch(html,/<select|<input|data-share/);
+ const event=planner.buildPlan({search:new URLSearchParams("view=1&bike=own&main=ev-1&day=2027-01-03&mainown=1200&single=1"),events:[sample]},"2027-02-01");
+ assert.equal(event.main.id,"ev-1");
+ assert.match(planner.content(event),/прошла/);
+});
+
+test("Прокат выходного дня, летний сезон, сутки и залог",()=>{
+  const weekend={id:"weekend",name:"Эндуро",hasGuide:true,liveTariffs:{status:"ok",checkedAt:new Date().toISOString(),
+    tariffs:[{label:"Эндуро Лайт",durationMinutes:120,weekdayPrice:null,weekendPrice:7000,weekendOnly:true}]}};
+  assert.equal(build("day=2027-01-04",[weekend]).listings.length,0);
+  assert.equal(build("day=2027-01-03",[weekend]).main.rent,7000);
+  assert.ok(!build("day=2027-01-03").listings.some(v=>v.id==="r24"));
+  assert.ok(build("day=2027-07-03").listings.some(v=>v.id==="r24" && v.rent===null));
+  assert.match(build("day=2027-01-03&main=r24&view=1").main.note,/летн/i);
+  const daily={...weekend,id:"daily",liveTariffs:{...weekend.liveTariffs,tariffs:[
+    {label:"CFMOTO",durationMinutes:1440,bikeClass:"Турэндуро",weekdayPrice:11000,weekendPrice:11000,deposit:20000}]}};
+  const plan=build("duration=1440&type=tour&budget=12000",[daily,weekend]);
+  assert.equal(plan.filters.duration,1440);
+  assert.equal(plan.filters.type,"tour");
+  assert.equal(plan.listings.length,1);
+  assert.equal(plan.main.rent,11000);
+  assert.equal(plan.main.rank,0);
+  assert.equal(plan.main.deposit,20000);
+  assert.match(planner.content(plan),/Залог<\/dt><dd>20.000/);
+  assert.equal(build("duration=1440&type=enduro",[daily]).listings.length,0);
+  assert.match(plan.main.note,/сутки/i);
 });

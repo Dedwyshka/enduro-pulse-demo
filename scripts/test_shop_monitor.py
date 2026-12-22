@@ -432,3 +432,233 @@ class VariantSafetyTest(unittest.TestCase):
              <meta itemprop="price" content="555">'''
             self.assertEqual(read_product(html, url, "43"), (None, None))
         self.assertEqual(read_product(html.replace('"sku":""','"sku":"43"'),url,"43"),(555,True))
+
+class MerchantMarkupTest(unittest.TestCase):
+    def test_bikeland_group_requires_matching_color_size_url_and_quantity(self):
+        from shop_monitor import bikeland_sizes
+        url = "https://bikeland.ru/catalog/test/"
+        html = """<script>var offersData = {"MATRIX":{"COLOR":{"red":["S/M"]},"SIZE":{"S/M":["red"]}},
+        "OFFERS":{"red#S/M":{"ID":123,"STORES":{"51":{"AMOUNT":1}}}}};</script>
+        <script>window.maxmaOffers = {"123":{"title":"Knee (red, 13, S/M)","url":"/catalog/test/"}};</script>"""
+        self.assertEqual(bikeland_sizes(html, url), ["S/M"])
+        for bad in [html.replace("red#","blue#"), html.replace("/test/", "/other/"),
+                    html.replace("13, S/M", "13, M"), html.replace('"AMOUNT":1','"AMOUNT":0'),
+                    html.replace('"ID":123','"ID":124'), html+html]:
+            self.assertEqual(bikeland_sizes(bad, url), [])
+
+    def test_motorrika_group_lists_only_selectable_sizes(self):
+        from shop_monitor import motorrika_sizes
+        url = "https://motorrika.ru/index.php?route=product/product&product_id=698824"
+        html = """<div id="product"><div class="product-options form-horizontal">
+        <label class="control-label">Размер</label>
+        <label class="newLabel">41 <input type="radio" name="option[123]" value="4"></label>
+        <label class="newLabel">43 <input type="radio" name="option[123]" value="5"></label>
+        <div class="product-reccurings"></div>
+        <input type="hidden" name="product_id" value="698824"></div>"""
+        self.assertEqual(motorrika_sizes(html, url), ["41", "43"])
+        self.assertEqual(motorrika_sizes(html.replace("698824", "698823"), url), [])
+        self.assertEqual(motorrika_sizes(html.replace("Размер", "Цвет"), url), [])
+        self.assertEqual(motorrika_sizes(html.replace('value="5"', 'disabled value="5"'), url), [])
+        self.assertEqual(motorrika_sizes(html.replace('>43 ', '>41 '), url), [])
+
+    def test_avantis_main_offer_order_only(self):
+        from shop_monitor import parse_page
+        url = "https://www.avantsb.ru/product/part/"
+        schema = """<script type="application/ld+json">{"@type":"Product",
+          "url":"/product/part/","offers":{"@type":"Offer","price":175,
+          "priceCurrency":"RUB","availability":"InStock"}}</script>"""
+        status = """<div class="status" id="bx_12_34_availability">
+          <div class="item-avaliablity notavaliable">Доступен под заказ</div></div>"""
+        def check(content, expected, order=False):
+            html = schema + '<section class="product product-page" id="bx_12_34" data-item="34">' + content + '</section>' + status
+            page = parse_page(html, url)
+            self.assertEqual(read_product(html, url, page=page), (175, expected))
+            self.assertEqual(page.backorder, order)
+
+        check(status, False, True)
+        check('<!--' + status + '-->', True)
+        check(status.replace('12_34_', '12_35_'), True)
+        ready = status.replace('Доступен под заказ', 'В наличии').replace('notavaliable', 'avaliable')
+        check(ready, True)
+        check(status + ready, None)
+        check(status.replace('Доступен под заказ', 'Уточняйте наличие'), None)
+
+    def test_avantis_model_variants_need_common_price(self):
+        url = "https://www.avantsb.ru/product/part/"
+        schema = """<script type="application/ld+json">{"@type":"Product",
+          "url":"/product/part/","offers":{"@type":"Offer","price":175,
+          "priceCurrency":"RUB","availability":"InStock"}}</script>"""
+        box = """<section class="product-page" id="bx_12_34" data-item="34">
+          <div class="status" id="bx_12_34_availability"></div></section>"""
+        row = r"""{'ID':'51','PRICE':{'DISCOUNT_VALUE':'175','CURRENCY':'RUB'},
+          'CAN_BUY':true,'AVAILIABLE':{'HTML':'<div class=\"item-avaliablity avaliable\">В наличии</div>'}}"""
+        other = row.replace("'51'", "'52'")
+        def check(second, expected, label="Как на странице магазина"):
+            script = """<script>new JCCatalogElement({'VISUAL':{'ID':'bx_12_34'},
+              'PRODUCT':{'ID':'34'},'OFFERS':[%s,%s]});</script>""" % (row, second)
+            from shop_monitor import parse_page
+            page = parse_page(schema + box + script, url)
+            self.assertEqual(read_product(schema + box + script, url, label, page=page), expected)
+            return page.variant_range
+        check(other, (175, True))
+        self.assertEqual(check(other.replace("175", "280"), (None, True)), [175, 280])
+        self.assertIsNone(check(other.replace("175", "0"), (None, True)))
+        offer = {"price": 175, "priceCheckedAt": "2026-12-01T00:00:00+00:00"}
+        apply_observation(offer, (None, True), NOW, variant_range=[175, 280])
+        self.assertEqual(offer["variantPriceRange"], [175, 280])
+        self.assertNotEqual(offer["priceCheckedAt"], NOW)
+        apply_observation(offer, (None, None), NOW)
+        self.assertNotIn("variantPriceRange", offer)
+        check(other.replace("true", "false"), (None, None))
+        check(other, (None, None), "45")
+        check(row, (None, None))
+        check("invalid()", (None, None))
+        wheel = row.replace("'51'", "'51','NAME':'XY064 4.10-18 (МП)'")
+        script = """<script>new JCCatalogElement({'VISUAL':{'ID':'bx_12_34'},
+          'PRODUCT':{'ID':'34','NAME':'XY064 4.10-18'},'OFFERS':[%s]});</script>""" % wheel
+        self.assertEqual(read_product(schema + box + script, url, "4.10-18"), (175, True))
+        self.assertEqual(read_product(schema + box + script, url, "4.10-19"), (None, None))
+        self.assertEqual(read_product(schema + box + script, url, "Версия по ссылке магазина"), (175, True))
+
+    def test_action_object_only_for_active_product(self):
+        html = """<script type="application/ld+json">{"@type":"BuyAction","object":{
+          "@type":"Product","url":"/x","offers":{"@type":"Offer","price":5635,
+          "priceCurrency":"RUB","availability":"InStock"}}}</script>"""
+        self.assertEqual(read_product(html, "https://www.avantsb.ru/x"), (5635, True))
+        self.assertEqual(read_product(html, "https://www.avantsb.ru/y"), (None, None))
+
+    def test_product_stock_excludes_styles_and_other_card_titles(self):
+        base = '<meta property="og:type" content="product"><meta itemprop="price" content="400">'
+        html = base + '<span class="in-stock"><span>Нет в наличии</span><style>#button{display:none}</style></span>'
+        self.assertEqual(read_product(html, "https://motorrika.ru/x"), (400, False))
+        title = '<div class="title">Товара нет в наличии</div>'
+        url = "https://pitbikeclub.ru/x"
+        self.assertEqual(read_product(base + title, url), (400, None))
+        self.assertEqual(read_product(base + '<div class="no_avail_block">' + title + '</div>', url), (400, False))
+        self.assertEqual(read_product(base + '<div class="no_avail_block">' + title + '</div><meta itemprop="availability" content="InStock">', url), (400, None))
+
+    def test_visible_modification_and_unknown_stock(self):
+        base = '<meta property="og:type" content="product"><meta itemprop="price" content="400">'
+        html = base + """<div class="goodsDataMainModificationAvailable">
+          <span rel="false" class="available-false"></span>
+          <span rel="true" class="available-true" style="display:none;"></span></div>"""
+        url = "https://tempmoto.ru/x"
+        self.assertEqual(read_product(html, url), (400, False))
+        self.assertEqual(read_product(html.replace("display:none;", ""), url), (400, None))
+        self.assertEqual(read_product(html, url, "42", shared=True), (None, None))
+        html = base + '<meta itemprop="availability" content="InStock"><p class="product-stock-data__row">Уточняйте наличие</p>'
+        self.assertEqual(read_product(html, "https://crossenduro.ru/x"), (400, None))
+
+    def test_model_only_with_unanimous_variants(self):
+        url = "https://ride100mx.ru/x"
+        html = """<script type="application/ld+json">{"@type":"ProductGroup","url":"/x","hasVariant":[
+          {"@type":"Product","@id":"#offer-1","offers":{"@type":"Offer","url":"?offer_id=1","price":400,"availability":"InStock"}},
+          {"@type":"Product","@id":"#offer-2","offers":{"@type":"Offer","url":"?offer_id=2","price":400,"availability":"InStock"}}]}</script>"""
+        label = "Как на странице магазина"
+        self.assertEqual(read_product(html, url, label), (400, True))
+        self.assertEqual(read_product(html.replace("InStock","OutOfStock",1), url, label), (400, None))
+        self.assertEqual(read_product(html.replace("?offer_id=2","/y?offer_id=2"), url, label), (None,None))
+        self.assertEqual(read_product(html, url, "43"), (None, None))
+        from shop_monitor import parse_page
+        sized = html.replace('"@id":"#offer-1"', '"size":"S","@id":"#offer-1"').replace(
+            '"@id":"#offer-2"', '"size":"L","@id":"#offer-2"').replace("InStock","OutOfStock",1)
+        page = parse_page(sized, url)
+        self.assertEqual(read_product(sized, url, label, page=page), (400, True))
+        grouped = parse_page(sized, url)
+        self.assertEqual(read_product(sized, url, "S, L", page=grouped), (400, True))
+        self.assertEqual(grouped.available_sizes, ["L"])
+        self.assertEqual(read_product(sized, url, "S, L", shared=True), (None, None))
+        self.assertEqual(page.available_sizes, ["L"])
+        offer = {}
+        apply_observation(offer, (400, True), NOW, page.available_sizes)
+        self.assertEqual(offer["availableSizes"], ["L"])
+        apply_observation(offer, (None, None), NOW)
+        self.assertNotIn("availableSizes", offer)
+
+    def test_canonical_oid_requires_sku_and_exact_product(self):
+        url = "https://moto85.ru/x?oid=8"
+        html = """<meta property="og:url" content="/x?oid=8"><script type="application/ld+json">
+          {"@type":"Product","url":"/x","offers":{"@type":"AggregateOffer","offers":[
+          {"@type":"Offer","url":"/x","sku":"S","price":400,"availability":"InStock"}]}}</script>"""
+        self.assertEqual(read_product(html,url,"S"),(400,True))
+        self.assertEqual(read_product(html,url,"M"),(None,None))
+        self.assertEqual(read_product(html,url+"2","S"),(None,None))
+        self.assertEqual(read_product(html.replace('"url":"/x","sku"', '"url":"/x?oid=9","sku"'),url,"S"),(None,None))
+
+    def test_motostyles_only_main_card_and_available_prices(self):
+        url = "https://motostyles.ru/catalog/42/"
+        label = "Как на странице магазина"
+        row = """<span itemprop="offers" itemtype="https://schema.org/Offer">
+          <link itemprop="url" href="/catalog/42/"><meta itemprop="priceCurrency" content="RUB">
+          <meta itemprop="price" content="4900"><link itemprop="availability" href="InStock"></span>"""
+        main = '<div id="bx_12_42" class="product-info"><span class="store_view">В наличии</span>' + row
+        html = main + row.replace("4900","3000").replace("InStock","OutOfStock") + "</div>" + row.replace("4900","100")
+        self.assertEqual(read_product(html, url, label), (4900, True))
+        self.assertEqual(read_product(html, url, "XXL"), (None, None))
+        self.assertEqual(read_product(main + row.replace("4900","100") + "</div>", url, label), (None,True))
+        self.assertEqual(read_product(html.replace("В наличии","Нет в наличии"), url, label), (None,None))
+
+    def test_motostyles_exact_sku_requires_names_prices_and_status_to_agree(self):
+        url = "https://motostyles.ru/catalog/42/"
+        row = """<span itemprop="offers" itemtype="https://schema.org/Offer">
+          <link itemprop="url" href="/catalog/42/"><meta itemprop="priceCurrency" content="RUB">
+          <meta itemprop="price" content="3500"><link itemprop="availability" href="InStock"></span>"""
+        main = '<div id="bx_12_42" class="product-info"><span class="store_view">В наличии</span>' + row
+        html = main + row.replace("3500","7000").replace("InStock","OutOfStock") + """
+        <li data-treevalue="746_10" data-onevalue="10" title="Размер: L"></li>
+        <li data-treevalue="746_12" data-onevalue="12" title="Размер: M/L"></li></div>
+        <script>{'PRODUCT':{'ID':'42','NAME':'Модель'},'OFFERS':[
+        {'ID':'101','NAME':'Модель (L)','IBLOCK_ID':'42','TREE':{'PROP_746':'10'},
+         'CAN_BUY':true,'MAX_QUANTITY':'1','ITEM_PRICES':[{'PRICE':'3500','CURRENCY':'RUB'}]},
+        {'ID':'102','NAME':'Модель (M/L)','IBLOCK_ID':'42','TREE':{'PROP_746':'12'},
+         'CAN_BUY':false,'MAX_QUANTITY':'0','ITEM_PRICES':[{'PRICE':'7000','CURRENCY':'RUB'}]}],
+        'OFFER_SELECTED':'0'}</script>"""
+        self.assertEqual(read_product(html, url, "L"), (3500, True))
+        self.assertEqual(read_product(html, url, "M/L"), (7000, False))
+        from shop_monitor import parse_page
+        grouped = parse_page(html, url)
+        self.assertEqual(read_product(html, url, "L, M/L", page=grouped), (3500, True))
+        self.assertEqual(grouped.available_sizes, ["L"])
+        self.assertEqual(read_product(html, url, "L, XL"), (None, None))
+        self.assertEqual(read_product(html, url, "M"), (None, None))
+        for bad in (html.replace("Размер: L","Размер: S"),html.replace("Модель (L)","Модель (XL)"),
+                    html.replace("'ID':'42'","'ID':'43'"),html.replace("PROP_746","PROP_100"),
+                    html.replace("MAX_QUANTITY':'1","MAX_QUANTITY':'0"),html.replace("CAN_BUY':true","CAN_BUY':false"),
+                    html.replace("'PRICE':'3500'","'PRICE':'3400'"),html.replace("InStock","OutOfStock")):
+            self.assertEqual(read_product(bad, url, "L"), (None, None))
+
+    def test_mxbike_only_exact_item_and_visible_backorder(self):
+        from shop_monitor import check_offer, keep_latest
+        url = "https://mxbike.ru/product/p"
+        html = """<script type="application/ld+json">{"@type":"Product","url":"/product/p",
+          "offers":{"@type":"Offer","url":"/product/p","price":1500,"priceCurrency":"RUB",
+           "availability":"https://schema.org/BackOrder"}}</script>
+        <div class="mx-buybox"><span>Новая версия · В наличии</span>
+        <div class="mx-buybox__status"><span class="mx-status mx-status--order">Под заказ · 3 месяца</span></div></div>"""
+        label = "Как на странице магазина"
+        self.assertEqual(read_product(html, url, label), (1500, False))
+        self.assertEqual(read_product(html.replace("mx-buybox__status","recommend"), url, label), (1500, None))
+        self.assertEqual(read_product(html.replace("Под заказ","Уточните"), url, label), (1500, None))
+        self.assertEqual(read_product(html.replace("/product/p","/product/q"), url, label), (None, None))
+        self.assertEqual(read_product(html, url, "44"), (1500, None))
+        with patch("shop_monitor.fetch", return_value=(html,url)):
+            price,stock,_,_,sizes,backorder = check_offer(url, label)
+        offer = {}
+        apply_observation(offer, (price,stock), NOW, sizes, backorder)
+        self.assertTrue(offer["backorder"])
+        saved = {}
+        keep_latest(saved, offer)
+        self.assertTrue(saved["backorder"])
+        apply_observation(saved, (None, None), NOW)
+        self.assertNotIn("backorder",saved)
+        sold = """<script type="application/ld+json">{"@type":"Product","url":"/product/p"}</script>
+        <div class="mx-buybox"><div class="mx-buybox__status">
+        <div class="mx-buybox__unavailable">Товар закончился</div></div></div>"""
+        self.assertEqual(read_product(sold,url,label),(None,False))
+        self.assertEqual(read_product(sold.replace("mx-buybox__status","other"),url,label),(None,None))
+
+    def test_partial_response_does_not_abort_other_shops(self):
+        from http.client import IncompleteRead
+        from shop_monitor import check_offer
+        with patch("shop_monitor.fetch", side_effect=IncompleteRead(b"partial")):
+            self.assertEqual(check_offer(URL, "43"), (None, None, [], None))

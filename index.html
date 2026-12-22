@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="ru" data-theme="dark" data-catalog="./assets/shop-catalog.js?v=20261219-ep11" data-parts="./assets/bike-parts.js?v=20261212-feed-map">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,10 +10,49 @@
   <title>ENDURO.PULSE — Эндуро и Турэндуро Хаб (МСК · РФ · Мир)</title>
   <meta name="description" content="Прокаты эндуро в Подмосковье, сравнение цен в мотомагазинах, календарь прохватов и турниров, новости и форум.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff493e'/%3E%3Cpath d='M6 22l7-12 5 7 3-4 5 9M10 22h12' fill='none' stroke='%2321150f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    // Загружаем только ресурс первого экрана текущего раздела.
+    (() => {
+      const route = location.hash.split(/[?]/)[0].split("/")[1] || "home";
+      const preload = document.createElement("link");
+      preload.rel = "preload";
+      preload.fetchPriority = "high";
+      if (route === "shops") {
+        if (location.protocol !== "file:") {
+          window.EnduroInitialCatalog = fetch(document.documentElement.dataset.catalog, {mode:"same-origin"})
+            .catch(() => null);
+        }
+        preload.as = "script";
+        preload.href = document.documentElement.dataset.parts;
+      } else if (route === "home" || route === "rentals") {
+        preload.as = "image";
+        if (route === "rentals") preload.type = "image/avif";
+        preload.href = route === "home" ? "./assets/profile/banner-forest.webp" : "./assets/thumbs/r1.avif";
+      } else return;
+      document.head.appendChild(preload);
+      // Подготовить фото к первому кадру, пока браузер разбирает стили.
+      if (route === "rentals" && "decode" in Image.prototype) {
+        // picture выбирает один поддерживаемый формат, как в карточке базы.
+        const preview = document.createElement("picture");
+        const source = document.createElement("source");
+        source.type = preload.type;
+        source.srcset = preload.href;
+        const firstPhoto = new Image();
+        firstPhoto.fetchPriority = "high";
+        preview.append(source, firstPhoto);
+        firstPhoto.src = "./assets/thumbs/r1.webp";
+        firstPhoto.decode().catch(() => {});
+      }
+    })();
+  </script>
+  <link rel="preload" href="./assets/fonts/condensed.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/open-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/vendor/leaflet.css">
-  <link rel="stylesheet" href="./styles.css?v=20261217-topbar-fit">
-  <link rel="stylesheet" href="./assets/ride-planner-home.css?v=1">
-  <link rel="stylesheet" href="./assets/ride-planner.css?v=1">
+  <link rel="stylesheet" href="./styles.css?v=20261220-ep38">
+  <link rel="stylesheet" href="./assets/ride-planner-home.css?v=20261219-ep30">
+  <link rel="stylesheet" href="./assets/ride-planner.css?v=20261220-ep30">
+  <script defer src="./assets/market.js?v=20261221-ep39"></script>
+  <script defer src="./assets/ride-planner-home.js?v=20261222-ep44"></script>
 </head>
 <body>
   <a class="skip-link" href="#viewRoot">Перейти к содержанию</a>
@@ -55,7 +94,7 @@
         <button class="search-submit" type="submit" aria-label="Искать по всему сайту" title="Искать по всему сайту">
           <svg class="ui-icon" aria-hidden="true"><use href="#i-search"/></svg>
         </button>
-        <input id="globalSearch" type="search" autocomplete="off" placeholder="Поиск по сайту" aria-label="Поиск по сайту" aria-autocomplete="list" aria-controls="globalSearchDropdown" aria-expanded="false">
+        <input id="globalSearch" type="search" role="combobox" autocomplete="off" placeholder="Поиск по сайту" aria-label="Поиск по сайту" aria-autocomplete="list" aria-controls="globalSearchDropdown" aria-expanded="false">
         <div id="globalSearchDropdown" class="search-dropdown hidden" role="listbox" aria-label="Результаты глобального поиска"></div>
       </form>
 
@@ -106,13 +145,26 @@
   </header>
 
   <main class="container">
-    <section id="viewRoot" class="view-root" tabindex="-1"></section>
+    <section id="viewRoot" class="view-root" tabindex="-1">
+      <div id="homeRidePlanner"></div>
+      <div id="homeFeed"></div>
+    </section>
   </main>
 
   <footer class="site-footer">
+  <aside class="project-support" id="projectSupport" hidden>
+    <p>Нравится ENDURO.PULSE? Если хочешь помочь развитию сайта, поддержи проект любой суммой</p>
+    <span data-support-link></span>
+    <small>Все функции бесплатны. Поддержка не даёт преимуществ.</small>
+  </aside>
+    <button id="siteEditor" class="link-btn" type="button" hidden>Редактор сайта</button>
     <strong>ENDURO.PULSE</strong>
     <span>Москва, МО и Россия · Эндуро и турэндуро</span>
   </footer>
+
+  <button id="backTop" class="icon-btn back-top" type="button" aria-label="Наверх" title="Наверх" hidden>
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg>
+  </button>
 
   <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-shell">
@@ -136,13 +188,17 @@
   </div>
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script src="./assets/vendor/leaflet.js"></script>
-  <script src="./data.js?v=20261217-event-clean"></script>
-  <script src="./assets/riders.js?v=20261217-shop-trust"></script>
-  <script src="./assets/shop-verified-details.js?v=20261217-shop-trust"></script>
-  <script src="./assets/ride-planner-home.js?v=1"></script>
-  <script src="./assets/ride-planner.js?v=20261217-rental-calendar"></script>
-  <script src="./assets/profile-crop.js?v=20261217-profile-graphics"></script>
-  <script src="./app.js?v=20261217-topbar-fit"></script>
+
+  <script defer src="./assets/diagnostics.js?v=20261222-ep48"></script>
+  <script defer src="./assets/deployment.js"></script>
+  <script defer src="./data.js?v=20261220-ep35"></script>
+  <script defer src="./assets/rental-view.js"></script>
+  <script defer src="./assets/riders.js?v=20261222-ep46"></script>
+  <script defer src="./assets/shop-verified-details.js?v=20261219-ep30"></script>
+  <script defer src="./assets/ride-planner.js?v=20261220-ep30"></script>
+  <script defer src="./assets/profile-crop.js?v=20261220-ep34"></script>
+  <script defer src="./assets/forum.js"></script>
+  <script defer src="./assets/editor.js?v=20261222-ep45"></script>
+  <script defer src="./app.js?v=20261222-ep49"></script>
 </body>
 </html>

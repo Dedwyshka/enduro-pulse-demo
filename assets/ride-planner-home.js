@@ -5,8 +5,9 @@
   // unfinished selection survives a refresh, a theme change or a trip back.
   let picker;
 
+  let date;
   function today() {
-    const date = new Intl.DateTimeFormat("en", {
+    date ??= new Intl.DateTimeFormat("en", {
       timeZone: "Europe/Moscow", year: "numeric", month: "2-digit", day: "2-digit"
     });
     const parts = Object.fromEntries(date.formatToParts().map(({type,value}) => [type,value]));
@@ -21,7 +22,7 @@
       <div class="ride-home-banner">
         <img src="./assets/profile/banner-forest.webp" width="960" height="280" alt="" fetchpriority="high">
         <div class="ride-home-copy">
-          <p>Москва и область</p>
+          <p>Прокаты Москвы и области</p>
           <h1 id="ride-home-title">Куда катнуть?</h1>
           <p>Подбери прокат или выезд на своём байке.</p>
         </div>
@@ -85,5 +86,54 @@
     if (picker.parentNode !== container) container.replaceChildren(picker);
   }
 
-  window.EnduroRideHome = { render };
+  function chooseArea(regions,current,points,select){
+    const modal=document.createElement("dialog");
+    modal.className="club-dialog area-picker";
+    modal.setAttribute("aria-label","Регион выездов");
+    modal.innerHTML=`<h2>Регион выездов</h2>
+      <input type="search" aria-label="Поиск региона" placeholder="Найди регион" autofocus>
+      <button class="link-btn" type="button">Определить по геопозиции</button>
+      <p role="status"></p><div class="area-options"></div>
+      <form method="dialog"><button class="btn">Отмена</button></form>`;
+    const field=modal.querySelector("input"),status=modal.querySelector("p"),list=modal.querySelector("div");
+    const option=region=>{
+      const btn=document.createElement("button");
+      btn.className="btn";btn.textContent=region;
+      btn.setAttribute("aria-pressed",String(region===current));
+      btn.onclick=()=>{modal.close();select(region)};
+      return btn;
+    };
+    let request=0;
+    field.oninput=()=>{
+      request++;
+      const matches=regions.filter(r=>r.toLowerCase().includes(field.value.trim().toLowerCase()));
+      list.replaceChildren(...matches.map(option));
+      status.textContent=matches.length?"":"Такого региона в афише пока нет.";
+    };
+    field.oninput();
+    modal.querySelector("button").onclick=()=>{
+      const id=++request;
+      const fallback=()=>{
+        if(modal.open&&id===request)status.textContent="Не удалось определить регион. Выбери его из списка.";
+      };
+      if(!navigator.geolocation)return fallback();
+      status.textContent="Ищем ближайший регион…";
+      navigator.geolocation.getCurrentPosition(({coords})=>{
+        if(!modal.open||id!==request)return;
+        const distances=[...points,{region:"Москва и МО",coords:{lat:55.75,lng:37.62}}]
+          .filter(p=>p.coords&&regions.includes(p.region))
+          .map(p=>({region:p.region,km:111*Math.hypot(coords.latitude-p.coords.lat,
+            (coords.longitude-p.coords.lng)*Math.cos(coords.latitude*Math.PI/180))})).sort((a,b)=>a.km-b.km);
+        if(!distances.length||distances[0].km>120)return fallback();
+        status.replaceChildren("Ближайший ориентир в афише. Подтверди регион ",option(distances[0].region));
+      },fallback,{timeout:8000,maximumAge:0});
+    };
+    modal.onclose=()=>modal.remove();
+    document.body.append(modal);modal.showModal();
+  }
+  window.EnduroRideHome = { render, chooseArea };
+  // Подбор работает ещё до загрузки лент и общего приложения.
+  if (!location.hash || /^#\/(?:home|pulse)?(?:[/?]|$)/.test(location.hash)) {
+    render(document.getElementById("homeRidePlanner"));
+  }
 })();

@@ -34,11 +34,16 @@
     });
   }
 
+  async function supportedPhoto(file) {
+    if (file.type) return /^image\/(?:png|jpeg|webp|avif|gif|heic|heif|bmp)$/i.test(file.type);
+    // В WebKit File.type бывает пустым. Расширение файла не подтверждает формат.
+    const head = String.fromCharCode(...new Uint8Array(await file.slice(0, 12).arrayBuffer()));
+    return /^(?:\xff\xd8\xff|\x89PNG\r\n\x1a\n|GIF8[79]a|BM|RIFF[\s\S]{4}WEBP|[\s\S]{4}ftyp(?:avif|avis|heic|heix|hevc|hevx|mif1|msf1))/.test(head);
+  }
+
   async function prepare(file, kind) {
-    if (!/^image\/(?:png|jpeg|webp|avif|gif|heic|heif|bmp)$/i.test(file.type || "")) {
-      throw new Error("Выберите фотографию в формате JPG, PNG или WebP.");
-    }
     if (!file.size || file.size > 24 * 1024 * 1024) throw new Error("Выберите непустое фото до 24 МБ.");
+    if (!await supportedPhoto(file)) throw new Error("Выберите фотографию в формате JPG, PNG или WebP.");
     const src = URL.createObjectURL(file);
     try {
       const image = new Image();
@@ -119,16 +124,12 @@
     const panel = form.querySelector("[data-photo-editor]");
     const targets = ["avatar", "banner"];
     const photo = kind => form.querySelector('[data-frame-target="' + kind + '"] > img[data-profile-photo]');
-    const registration = form.id === "authRegisterForm";
-    const fileFor = kind => form.querySelector(kind === "banner" ? "#setBannerFile" : "#setAvatarFile, #regAvatarFile");
+    const fileFor = kind => form.querySelector(kind === "banner" ? "#setBannerFile" : "#setAvatarFile");
     const pencil = kind => form.querySelector('[data-photo-pencil="' + kind + '"]');
     const edits = new Map(), pointers = new Map();
     let active = null, gesture = null;
 
     panel.innerHTML = `
-      ${registration ? `<div class="frame-launchers">
-        <button type="button" class="btn btn-sm" data-frame-select="avatar">Настроить аватар</button>
-      </div>` : ""}
       <section class="frame-workspace" hidden aria-labelledby="pictureFrameTitle">
         <div class="frame-heading">
           <strong id="pictureFrameTitle"></strong>
@@ -139,11 +140,15 @@
             <img class="frame-stage-photo" alt="" draggable="false">
             <div class="frame-guide" aria-hidden="true"></div>
           </div>
+          <label class="frame-control" style="width:100%;margin-top:8px;color:#fff">
+            <span>Масштаб</span><input type="range" min="100" max="300" step="1" data-frame-field="zoom" aria-label="Масштаб фото">
+            <span data-frame-output="zoom" aria-hidden="true"></span>
+          </label>
         </div>
         <p>Передвигайте фото. Двумя пальцами можно приблизить или отдалить.</p>
         <details class="frame-fine">
-          <summary tabindex="0">Точная настройка ползунками</summary>
-          ${[["zoom", "Масштаб"], ["x", "По горизонтали"], ["y", "По вертикали"]].map(([key, label]) => `
+          <summary tabindex="0">Положение в кадре</summary>
+          ${[["x", "По горизонтали"], ["y", "По вертикали"]].map(([key, label]) => `
             <label class="frame-control">
               <span>${label}</span>
               <input type="range" min="${key === "zoom" ? 100 : 0}" max="${key === "zoom" ? 300 : 100}" step="1" data-frame-field="${key}" aria-label="${label}">
@@ -184,7 +189,7 @@
     function refresh() {
       const choices = targets.filter(kind => photo(kind));
       if (!choices.includes(active)) active = null;
-      panel.hidden = registration ? !choices.length : !active;
+      panel.hidden = !active;
       workspace.hidden = !active;
       form.toggleAttribute("data-photo-editing", edits.size > 0);
       for (const button of panel.querySelectorAll("[data-frame-select]")) {
@@ -331,6 +336,6 @@
   }
 
   const api = {normalize, style, cropAfterDrag, cropAfterPinch, prepare, cancel, upload, install};
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = {...api,supportedPhoto};
   else root.EnduroProfileCrop = api;
 })(globalThis);

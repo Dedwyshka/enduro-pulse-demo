@@ -4,7 +4,8 @@ export {CoverHistory,Riders} from "./admin.mjs";
 
 function adminAsset(raw){
   const url=new URL(raw);
-  const relative=url.pathname.replace(/^\/enduro-pulse-demo\//,"/");
+  const {path:prefix}=globalThis.EnduroDeployment;
+  const relative=url.pathname.startsWith(prefix)?"/"+url.pathname.slice(prefix.length):url.pathname;
   const path=relative==="/"?"/index.html":relative;
   if(Object.hasOwn(files,path)){
     const type=path.endsWith(".js")?"text/javascript":path.endsWith(".css")?"text/css":"text/html";

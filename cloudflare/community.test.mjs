@@ -5,18 +5,8 @@ import {DatabaseSync} from "node:sqlite";
 import {Riders} from "./community.mjs";
 import {CoverHistory,handleAdminRequest} from "./admin.mjs";
 
-export function fixture() {
-  const db=new DatabaseSync(":memory:");
-  const storage={
-    sql:{exec(sql,...args){if(sql.startsWith("CREATE")){db.exec(sql);return [];}return db.prepare(sql).all(...args);}},
-    transactionSync(fn){db.exec("BEGIN");try{fn();db.exec("COMMIT");}catch(err){db.exec("ROLLBACK");throw err;}}
-  };
-  const env={ADMIN_USERNAME:"Owner",ADMIN_EMAIL:"owner@example.test",ADMIN_PASSWORD_SHA256:"0".repeat(64),ADMIN_SESSION_SECRET:crypto.randomUUID()};
-  const riders=new Riders({storage},env);
-  env.RIDERS={getByName:()=>({fetch:(url,opts)=>riders.fetch(new Request(url,opts))})};
-  return {db,env};
-}
-
+import {fixture,localApi} from "../tests/fixture.mjs";
+export {fixture};
 test("Регистрация, изоляция, публикация, жалоба и одноразовое восстановление",async()=>{
   const {db,env}=fixture();
   const call=async(action,data={},cookie="")=>{
@@ -299,4 +289,23 @@ test("P1-04: подтверждение отзыва работает без coo
     assert.equal((await api("session",{authorization:"Bearer "+token})).status,401);
     assert.equal((await api("browser-session",{cookie})).status,401);
   } finally {db.close();}
+});
+
+test("EP-02 автор редактирует свой отзыв, повтор операции и скрытие не удваивают оценку",async()=>{
+  const {env,db}=fixture();
+  const api=async(action,data={},token)=>env.RIDERS.getByName("community").fetch("https://riders/",{method:"POST",body:JSON.stringify({action,data,token,ip:"test"})});
+  const register=async nick=>(await (await api("register",{nick,password:crypto.randomUUID()})).json()).next;
+  const a=await register("PilotA"),b=await register("PilotB");
+  const input={as:"PilotA",kind:"rentals",target:"r1",text:"Хорошо",rating:4,operation:"op1"};
+  const row=await (await api("publish",input,a)).json();
+  assert.equal((await (await api("publish",input,a)).json()).repeated,true);
+  await api("publish",{...input,as:"PilotB",rating:5},b);
+  const ratings=async()=>(await (await api("load")).json()).ratings[0];
+  assert.deepEqual(await ratings(),{kind:"rentals",target:"r1",points:9,total:2});
+  const edit={target:row.id,rating:3,text:"Обновлено"};
+  assert.equal((await api("editReview",{...edit,as:"PilotB"},b)).status,403);
+  assert.equal((await api("editReview",{...edit,as:"PilotA"},a)).status,200);
+  assert.equal((await ratings()).points,8);
+  db.prepare("INSERT INTO hidden VALUES(?,?)").run(row.id,"test");
+  assert.deepEqual(await ratings(),{kind:"rentals",target:"r1",points:5,total:1});
 });

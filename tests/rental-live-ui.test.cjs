@@ -162,3 +162,19 @@ test("В пустой день нет карточек, есть переход 
   assert.match(html,/data-open-event-directory>Найти компанию/);
   assert.doesNotMatch(html,/class="event-card/);
 });
+
+test("Прокаты не превращают отсутствующий будний тариф в ноль и отделяют залог",()=>{
+  const c=setup();
+  const light={...row,id:"r3",sourceUrl:"https://pitbikegarage.ru/drive/moto-tury/591-moto-tur.html",
+    tariffs:[{...tariff,label:"Лайт",weekdayPrice:null,weekendPrice:7000,weekendOnly:true}]};
+  const daily={...row,id:"r15",sourceUrl:"https://motoproject18.ru/arenda.html",
+    tariffs:[{...tariff,label:"CFMOTO",durationMinutes:1440,bikeClass:"Турэндуро",weekdayPrice:11000,weekendPrice:11000,deposit:20000}]};
+  c.applyRentalFeed(feed(light,daily));
+  assert.equal(c.rentalPrice(c.find("r3")),7000);
+  assert.match(c.renderRentalTariffs(c.find("r3")),/выходн/);
+  assert.doesNotMatch(c.renderRentalTariffs(c.find("r3")),/будни 0/);
+  assert.equal(c.rentalPrice(c.find("r15"),"adv_tour"),11000);
+  assert.match(c.renderRentalTariffs(c.find("r15")),/залог.*20.000/i);
+  assert.equal(c.rentalPrice(c.find("r24")),null);
+  assert.match(c.formatRentalMinPrice(c.find("r24")),/летн/i);
+});

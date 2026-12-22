@@ -57,6 +57,8 @@ jobs:
           mkdir -p public
           cp -r index.html styles.css app.js data.js assets public/
           python -B scripts/update_feeds.py
+          node scripts/shop-coverage.cjs public/assets/shop-catalog.js
+          node scripts/public-pages.cjs public
           echo "$GITHUB_SHA" > public/version.txt
       - name: Сохранение снимков для следующего выпуска
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4

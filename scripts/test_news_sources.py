@@ -1067,3 +1067,15 @@ class ZonaPublicationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EditorialTests(unittest.TestCase):
+    def test_ep03_categories(self):
+        for title, expected in [("Бак Rtech для Yamaha Ténéré 700","gear_parts"),
+                                ("Анонс гонки в Сочи","tournaments"),("Обзор KTM 300","new_bikes")]:
+            item = {"title":title,"category":"other"}
+            server.classify_news(item)
+            self.assertEqual(item["category"],expected)
+            item.update(manualCategory=True,category="custom")
+            server.classify_news(item)
+            self.assertEqual(item["category"],"custom")
