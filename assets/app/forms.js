@@ -1,0 +1,237 @@
+"use strict";
+globalThis.EnduroModules.forms = function installForms({
+    DATA, state, viewRoot, modalBody, saveChange, getCurrentUser, showToast, requireAuth,
+    getProfileLikedVisibleKeys, acceptReview, restoreFilterFocus, showBikeTooltip, hideBikeTooltip,
+    getProductMinInStock, openWishlistPopover, renderActiveView, publishEntry
+  }) {
+  // Bike hover preview in viewRoot & modalBody
+  modalBody.addEventListener("pointermove", () => {
+    state.modalWaitPointerMove = false;
+  });
+  [viewRoot, modalBody].forEach((container) => {
+    container.addEventListener("mouseover", (e) => {
+      if (container === modalBody && state.modalWaitPointerMove) return;
+      const chip = e.target.closest("[data-bike-hover]");
+      if (chip) showBikeTooltip(chip);
+    });
+    container.addEventListener("mouseout", (e) => {
+      const chip = e.target.closest("[data-bike-hover]");
+      if (chip && (!e.relatedTarget || !chip.contains(e.relatedTarget))) hideBikeTooltip();
+    });
+    container.addEventListener("focusin", (e) => {
+      const chip = e.target.closest("[data-bike-hover]");
+      if (chip) showBikeTooltip(chip);
+    });
+    container.addEventListener("focusout", (e) => {
+      const chip = e.target.closest("[data-bike-hover]");
+      if (chip) hideBikeTooltip();
+    });
+  });
+
+  // viewRoot change events (filters, wishlist mode, profile file uploads, profile bulk checkboxes)
+  viewRoot.addEventListener("change", (e) => {
+    if (e.target.matches("[data-shop-sort]")) {
+      state.shopsFilter.sort = e.target.value;
+      state.shopVisibleCounts.clear();
+      renderActiveView();
+      viewRoot.querySelector("[data-shop-sort]")?.nextElementSibling?.focus({ preventScroll: true });
+      return;
+    }
+
+    const profToggleAll = e.target.closest("[data-bulk-toggle-all='profile']");
+    if (profToggleAll) {
+      const visible = getProfileLikedVisibleKeys();
+      if (profToggleAll.checked) {
+        visible.forEach((k) => state.profileSelectedKeys.add(k));
+      } else {
+        visible.forEach((k) => state.profileSelectedKeys.delete(k));
+      }
+      renderActiveView();
+      viewRoot.querySelector("[data-bulk-toggle-all]")?.focus({ preventScroll: true });
+      return;
+    }
+    const profItemChk = e.target.closest("[data-bulk-item='profile']");
+    if (profItemChk) {
+      const key = profItemChk.dataset.bulkKey;
+      if (profItemChk.checked) state.profileSelectedKeys.add(key);
+      else state.profileSelectedKeys.delete(key);
+      renderActiveView();
+      viewRoot.querySelector(`[data-bulk-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    const id = e.target.id;
+    if (e.target.matches("[data-calendar-filter]")) {
+      const key = e.target.dataset.calendarFilter;
+      state.eventsFilter[key] = e.target.value;
+      history.replaceState(null,"","#/events");
+      state.eventMonth = state.eventDay = state.expandedEventId = null;
+      renderActiveView();
+      viewRoot.querySelector('[data-calendar-filter="' + key + '"]')?.nextElementSibling?.focus({preventScroll:true});
+      return;
+    }
+    if (id === "rentalDistrict") {
+      state.rentalsFilter.district = e.target.value;
+      state.focusedRentalId = null;
+      renderActiveView({ fitAll: true });
+      restoreFilterFocus(id);
+    } else if (id === "rentalClass") {
+      state.rentalsFilter.bikeClass = e.target.value;
+      state.focusedRentalId = null;
+      renderActiveView({ fitAll: true });
+      restoreFilterFocus(id);
+    } else if (id === "rentalBudget") {
+      state.rentalsFilter.maxBudget = e.target.value;
+      state.focusedRentalId = null;
+      renderActiveView({ fitAll: true });
+      restoreFilterFocus(id);
+    } else if (id === "rentalOnlyGear") {
+      state.rentalsFilter.onlyGear = e.target.checked;
+      state.focusedRentalId = null;
+      renderActiveView({ fitAll: true });
+      restoreFilterFocus(id);
+    } else if (id === "rentalOnlyGuide") {
+      state.rentalsFilter.onlyGuide = e.target.checked;
+      state.focusedRentalId = null;
+      renderActiveView({ fitAll: true });
+      restoreFilterFocus(id);
+    } else if (id === "rentalOnlyFresh") {
+      state.rentalsFilter.onlyFresh = e.target.checked;
+      state.focusedRentalId = null;
+      renderActiveView({ fitAll: true });
+      restoreFilterFocus(id);
+    } else if (e.target.classList.contains("wishlist-mode-select")) {
+      const wl = state.wishlist.find((w) => w.id === e.target.dataset.wlModeId);
+      if (wl) {
+        const previous=wl.mode;
+        if(e.target.value==="below"){
+          e.target.value=previous;
+          const product=DATA.products.find(p=>p.id===wl.productId);
+          if(!product)return showToast("Товар временно недоступен");
+          state.alertDraftMode="below";
+          openWishlistPopover(e.target,product,wl.variantLabel,"wish:"+wl.id,getProductMinInStock(product,wl.variantLabel));
+          return;
+        }
+        wl.mode = e.target.value;
+        if(!saveChange(()=>{wl.mode=previous;e.target.value=previous;}))return;
+        renderActiveView();
+        showToast("Условие оповещения обновлено");
+      }
+    }
+  });
+
+  // viewRoot submit events (News comment, Wishlist save, Shop review, Event review, Forum post, Forum reply)
+  viewRoot.addEventListener("submit", async (e) => {
+    if (e.target.matches("[data-shop-search-form], [data-shop-filter-form]")) {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      if (form.has("query")) {
+        state.shopsFilter.query = form.get("query").trim();
+      } else {
+        for (const name of ["brand", "size", "maxPrice"]) state.shopsFilter[name] = form.get(name);
+        state.shopsFiltersOpen = false;
+      }
+      state.shopVisibleCounts.clear();
+      renderActiveView();
+      viewRoot.querySelector("[data-shop-search-form] input")?.focus({ preventScroll: true });
+      return;
+    }
+
+    if (e.target.classList.contains("news-comment-form")) {
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы оставлять комментарии к новостям.")) return;
+      const user = getCurrentUser();
+      const newsId = e.target.dataset.newsId;
+      const item = DATA.news.find((n) => n.id === newsId);
+      if (!item) return;
+
+      const input = e.target.querySelector(".comment-text-input");
+      let text = input ? input.value.trim() : "";
+      const replyAuthor = state.replyingTo.newsId === newsId ? state.replyingTo.author : null;
+      if (replyAuthor && text.startsWith(`@${replyAuthor}`)) text = text.slice(replyAuthor.length + 1).trim();
+      if (!text) return showToast("Введите текст комментария");
+
+      if (!await publishEntry(e.target,"comment",newsId,text,{replyTo:replyAuthor})) return;
+      state.commentDrafts.delete(newsId);
+      state.replyingTo = { newsId: null, commentId: null, author: null };
+      renderActiveView();
+      showToast("Комментарий опубликован");
+      return;
+    }
+
+    if (e.target.id === "shopReviewForm") {
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы оставить отзыв о товаре.")) return;
+      const user = getCurrentUser();
+      const product = DATA.products.find((p) => p.id === e.target.dataset.productId);
+      if (!product) return;
+
+      const rating = Number(document.getElementById("shopReviewRating").value);
+      const text = document.getElementById("shopReviewText").value.trim();
+
+      const draft = state.shopReviewDrafts.get(product.id);
+      const savedReview=await publishEntry(e.target,"products",product.id,text,{rating});
+      if(!savedReview)return;
+      acceptReview(product,savedReview,user.nick,rating,text);
+      if (state.shopReviewDrafts.get(product.id) === draft) state.shopReviewDrafts.delete(product.id);
+
+      renderActiveView();
+      showToast(`Отзыв сохранён`);
+      return;
+    }
+
+    if (e.target.classList.contains("event-review-form")) {
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы оставить отзыв о прохвате.")) return;
+      const user = getCurrentUser();
+      const ev = DATA.events.find((x) => x.id === e.target.dataset.eventId);
+      if (!ev) return;
+
+      const rating = Number(e.target.querySelector(".event-review-rating").value);
+      const text = e.target.querySelector(".event-review-text").value.trim();
+
+      const savedReview=await publishEntry(e.target,"events",ev.id,text,{rating});
+      if(!savedReview)return;
+      acceptReview(ev,savedReview,user.nick,rating,text);
+
+      renderActiveView();
+      showToast(`Отзыв сохранён`);
+      return;
+    }
+
+    if (e.target.id === "forumComposerForm") {
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы публиковать посты на форуме.")) return;
+      const user = getCurrentUser();
+      const text = document.getElementById("forumPostText").value.trim();
+      const tag = document.getElementById("forumPostTag").value;
+      const motif = document.getElementById("forumPostMotif").value || null;
+      if (!text) return showToast("Напишите текст поста");
+
+      if (!await publishEntry(e.target,"post","",text,{tag,motif})) return;
+      renderActiveView();
+      showToast("Пост опубликован на форуме");
+      return;
+    }
+
+    if (e.target.classList.contains("forum-reply-form")) {
+      e.preventDefault();
+      if (!requireAuth("Войдите, чтобы отвечать на форуме.")) return;
+      const user = getCurrentUser();
+      const fpId = e.target.dataset.forumId;
+      const fp = DATA.forumPosts.find((p) => p.id === fpId);
+      if (!fp) return;
+
+      const input = e.target.querySelector(".forum-reply-input");
+      let text = input ? input.value.trim() : "";
+      const replyAuthor = state.replyingForumTo.postId === fpId ? state.replyingForumTo.author : null;
+      if (replyAuthor && text.startsWith(`@${replyAuthor}`)) text = text.slice(replyAuthor.length + 1).trim();
+      const sticker=e.target.dataset.sticker||"";
+      if(!text)text=EnduroForum.caption(sticker);
+      if (!text) return showToast("Введите текст ответа или выбери стикер");
+      if (!await publishEntry(e.target,"reply",fpId,text,{replyTo:replyAuthor,sticker})) return;
+      state.replyingForumTo = { postId: null, author: null };
+      renderActiveView();
+      showToast("Ответ добавлен");
+    }
+  });
+};

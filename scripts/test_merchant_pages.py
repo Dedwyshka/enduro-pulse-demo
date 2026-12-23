@@ -76,6 +76,40 @@ class PublicCatalogTest(unittest.TestCase):
         self.assertIn("lastAttemptedAt", rows[2])
         self.assertEqual(data["monitor"]["total"],3)
         self.assertEqual(data["monitor"]["stocks"],2)
+        self.assertEqual(data["monitor"]["stores"]["moto85.ru"],
+                         dict(due=3, queued=0, total=3, requests=1, skipped=0, prices=2, stocks=2, both=2))
+
+    def test_empty_pages_stop_after_two_and_preserve_confirmation(self):
+        data = catalog(["42"] * 3, [URL, URL+"b/", URL+"c/"])
+        previous = "2026-12-17T10:00:00+00:00"
+        for _, offer in shop.catalog_offers(data):
+            offer.update(priceCheckedAt=previous, stockCheckedAt=previous)
+        with patch("merchant_pages.MIN_PAUSE", 0):
+            calls, rows = self.run_cycle(data, lambda _: "  ")
+        self.assertEqual(calls, [RULES, URL, URL+"b/"])
+        self.assertIn("Пустой ответ", data["monitor"]["issues"]["moto85.ru"])
+        self.assertEqual(data["monitor"]["stores"]["moto85.ru"]["both"], 0)
+        self.assertNotIn("lastAttemptedAt", rows[2])
+        for offer in rows:
+            self.assertEqual((offer["priceCheckedAt"], offer["stockCheckedAt"]), (previous, previous))
+
+    def test_missing_product_interrupts_empty_response_streak(self):
+        data = catalog(["42"] * 4, [URL, URL+"gone/", URL+"b/", URL+"c/"])
+        def page(url):
+            if url.endswith("/gone/"):
+                raise HTTPError(url,404,"Gone",{},None)
+            return html(url) if url.endswith("/c/") else ""
+        with patch("merchant_pages.MIN_PAUSE", 0):
+            calls, rows = self.run_cycle(data, page)
+        self.assertEqual(calls[-1], URL+"c/")
+        self.assertEqual(rows[-1]["price"], 9100)
+
+    def test_empty_response_does_not_restore_missing_product(self):
+        offer = {"pageError":410, "price":9900}
+        shop.apply_observation(offer,(None,None),NOW.isoformat())
+        self.assertEqual(offer.get("pageError"),410)
+        shop.apply_observation(offer,(None,False),NOW.isoformat())
+        self.assertNotIn("pageError",offer)
 
     def test_denied_robots_does_not_create_attempts(self):
         data = catalog(["42","43"])
@@ -83,6 +117,7 @@ class PublicCatalogTest(unittest.TestCase):
         self.assertEqual(calls,[RULES])
         self.assertTrue(all("lastAttemptedAt" not in o for o in rows))
         self.assertEqual(data["monitor"]["skipped"],2)
+        self.assertEqual(data["monitor"]["stores"]["moto85.ru"]["skipped"],2)
 
     def test_temporary_rules_error_does_not_grant_access(self):
         data = catalog(["42"])
@@ -102,3 +137,45 @@ class PublicCatalogTest(unittest.TestCase):
                 self.assertEqual(data["monitor"]["skipped"],1)
                 self.assertTrue(all("priceCheckedAt" not in o for o in rows))
                 self.assertNotIn("lastAttemptedAt",rows[2])
+
+    def test_expiry_12h_outage_and_subsequent_recovery(self):
+        from datetime import timedelta
+        data = catalog(["42"])
+        # Initial confirmed observation
+        calls, rows = self.run_cycle(data, html)
+        self.assertEqual((rows[0]["price"], rows[0]["inStock"]), (9100, True))
+        first_stamp = rows[0]["priceCheckedAt"]
+
+        # Within 12h: skipped without network calls
+        before_12h = deepcopy(data)
+        with patch("shop_monitor.fetch") as mocked:
+            shop.refresh(before_12h, deepcopy(data), NOW + timedelta(hours=11, minutes=59))
+            mocked.assert_not_called()
+
+        # After 12h + outage (503): timestamps of confirmed price/stock stay old, lastAttemptedAt advances
+        after_12h = NOW + timedelta(hours=12, minutes=1)
+        outage_data = deepcopy(data)
+        def outage_fetch(url, *args):
+            if url == RULES:
+                return "User-agent: *\nAllow: /", url
+            raise HTTPError(url, 503, "Unavailable", {}, None)
+        with patch("shop_monitor.fetch", side_effect=outage_fetch):
+            shop.refresh(outage_data, deepcopy(data), after_12h)
+        outage_offer = next(shop.catalog_offers(outage_data))[1]
+        self.assertEqual(outage_offer["priceCheckedAt"], first_stamp)
+        self.assertEqual(outage_offer["stockCheckedAt"], first_stamp)
+        self.assertEqual(outage_offer["lastAttemptedAt"], after_12h.isoformat())
+
+        # Recovery on next forced or due cycle updates price & stock timestamps
+        recovered_at = after_12h + timedelta(hours=12)
+        recovered_data = deepcopy(outage_data)
+        def ok_fetch(url, *args):
+            if url == RULES:
+                return "User-agent: *\nAllow: /", url
+            return html(url).replace("9100", "9300"), url
+        with patch("shop_monitor.fetch", side_effect=ok_fetch):
+            shop.refresh(recovered_data, deepcopy(outage_data), recovered_at)
+        rec_offer = next(shop.catalog_offers(recovered_data))[1]
+        self.assertEqual((rec_offer["price"], rec_offer["inStock"]), (9300, True))
+        self.assertEqual(rec_offer["priceCheckedAt"], recovered_at.isoformat())
+        self.assertEqual(rec_offer["stockCheckedAt"], recovered_at.isoformat())

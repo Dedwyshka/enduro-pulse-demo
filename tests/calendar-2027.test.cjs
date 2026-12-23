@@ -5,7 +5,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const read = (file) => readFileSync(path.join(__dirname, "..", file), "utf8");
-const app = read("app.js").replace(/\r\n/g, "\n");
+const app = require("./helpers/modules.cjs")("events", "calendar");
 const extract = (name) => {
   const match = app.match(new RegExp("^  function " + name + "\\([^\\n]*\\n[\\s\\S]*?^  }$", "m"));
   assert.ok(match, name);
@@ -18,10 +18,13 @@ const expected = {
 };
 
 function setup() {
+  const env = { EnduroModules: {} };
+  vm.runInNewContext(read("assets/app/format.js"),env);
   const context = vm.createContext({ window: {} });
   vm.runInContext(read("data.js"), context);
   const DATA = context.window.ENDURO_DATA;
   Object.assign(context, {
+    moscowDay: env.EnduroModules.format().moscowDay,
     DATA, BASE_EVENTS_SNAPSHOT: DATA.events.slice(),
     state: {
       eventsFilter: { type: "Турнир Мир", level: "all" }, favorites: { events: [] },

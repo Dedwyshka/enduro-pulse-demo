@@ -5,10 +5,11 @@ const test = require("node:test");
 const vm = require("node:vm");
 const { webcrypto } = require("node:crypto");
 
-const app = readFileSync(path.join(__dirname, "..", "app.js"), "utf8").replace(/\r\n/g, "\n");
+const app = require("./helpers/modules.cjs")("state", "ui", "media", "news-read", "admin", "news-text", "api", "news-feed", "news-view");
 const dataJs = readFileSync(path.join(__dirname, "..", "data.js"), "utf8").replace(/\r\n/g, "\n");
 const indexHtml = readFileSync(path.join(__dirname, "..", "index.html"), "utf8").replace(/\r\n/g, "\n");
-const stylesCss = readFileSync(path.join(__dirname, "..", "styles.css"), "utf8").replace(/\r\n/g, "\n");
+const { CSS_MODULES, readCombinedCss } = require("../scripts/css-manifest.cjs");
+const stylesCss = readCombinedCss();
 
 function appFunction(name) {
   const match = app.match(new RegExp("^  (?:async )?function " + name + "\\([^\\n]*\\n[\\s\\S]*?^  }$", "m"));
@@ -124,6 +125,8 @@ function createNewsSandbox({
     "let nextPagesNewsCheckAt = Date.now() + 3600000;",
     "let adminRefreshPending = false;",
     "const newsCoverHistory = { batches: [], pending: [], loaded: false, reading: false, readError: false, writing: false, writeError: false, nextBefore: null };",
+    "const newsSource = {get initialPublishedNewsPending(){return initialPublishedNewsPending}};",
+    "const adminSession = {newsCoverHistory, adminRefreshPending:false};",
     "const pagesNewsSources = [];",
     appFunction("getNewsTimestamp"),
     appFunction("getNewsDateGroupLabel"),
@@ -679,7 +682,8 @@ test("Zona Enduro checks advertised sizes before the original and limits concurr
 test("cache key v3, index.html cache-busting, and expanded news CSS classes are wired up without reading-time indicator", () => {
   const { api } = createNewsSandbox();
   assert.equal(api.publishedNewsCacheKey, "enduro-pulse-published-news-v3");
-  assert.match(indexHtml, /<link rel="stylesheet" href="\.\/styles\.css\?v=\d{8}-[a-z0-9-]+">/);
+  const linkedCss = [...indexHtml.matchAll(/<link rel="stylesheet" href="\.\/(assets\/styles\/[\w-]+\.css)\?v=\d{8}-[a-z0-9-]+">/g)].map((m) => m[1]);
+  assert.deepEqual(linkedCss, [...CSS_MODULES]);
   assert.match(indexHtml, /<script defer src="\.\/app\.js\?v=\d{8}-[a-z0-9-]+"><\/script>/);
   assert.match(stylesCss, /\.news-key-points\s*\{/);
   assert.match(stylesCss, /\.news-article-body\s*\{/);

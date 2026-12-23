@@ -4,7 +4,7 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const app = fs.readFileSync(path.join(__dirname, "../app.js"), "utf8").replace(/\r\n/g, "\n");
+const app = require("./helpers/modules.cjs")("shop", "ui", "art");
 function scope(products = []) {
   const functions = ["shopProductHash"];
   const ctx=vm.createContext({URL, DATA:{products}});
@@ -97,4 +97,76 @@ test("Загрузка каталога принимает снимок и от�
   assert.throws(()=>api.parseCatalog("window.ENDURO_SHOP_CATALOG = {products:[]};"));
   assert.throws(()=>api.parseCatalog('{"products":[]}'));
   assert.throws(()=>api.parseCatalog("Страница временно недоступна"));
+});
+
+test("EP-11 UI: чёткое различие В наличии / Нет в наличии / Нет данных / Данные устарели, 404/410 и возврат фокуса/прокрутки wishlist", () => {
+  const api = scope();
+  assert.equal(api.shopStockLabel(true, [{ offer: base.offers[0] }]), "В наличии");
+  assert.equal(api.shopStockLabel(false, [{ offer: { ...base.offers[0], inStock: false } }]), "Нет в наличии");
+  assert.equal(api.shopStockLabel(null, [{ offer: { store: "A" } }]), "Нет данных");
+  assert.equal(api.shopStockLabel(null, [{ offer: base.offers[0] }]), "Данные устарели");
+
+  // 404/410 detail view: single neutral retry link and no primary buy CTA
+  const env = vm.createContext({
+    URL, Date, Intl, window: {}, document: {}, EnduroModules: {}
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../assets/market.js"), "utf8"), env);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../assets/app/shop-detail.js"), "utf8"), env);
+  const { renderShopDetailView } = env.EnduroModules.shopDetail({
+    DATA: { products: [] },
+    state: {
+      shopsFilter: { variantIdx: 0, galleryIdx: 0, missingVariant: false },
+      favorites: { shops: [] }, wishlist: [], likedReviewKeys: [], shopReviewDrafts: new Map()
+    },
+    formatMoscowTime: () => "17.12.2026 09:00",
+    esc: s => String(s ?? ""), formatPrice: n => `${n} ₽`, partialReviews: () => "",
+    renderStars: () => "", iconHeart: () => "", iconBell: () => "", renderAuthorInline: () => "",
+    reviewKey: () => "", renderReportBtn: () => "", variantPhotos: () => [],
+    renderProductPhotoHtml: () => "", renderStarRatingField: () => "",
+    club: { fitLabel: () => "", history: () => "" }
+  });
+  const deadProduct = {
+    id: "p-404", name: "Шлем 404", brand: "Airoh", category: "equip", categoryLabel: "Экип",
+    reviews: [], variants: [{
+      label: "M", offers: [{
+        store: "ShopX", url: "https://shop.example/dead", price: 9900, inStock: true,
+        pageError: 404, priceCheckedAt: stamped, stockCheckedAt: stamped, lastAttemptedAt: stamped
+      }]
+    }]
+  };
+  const html404 = renderShopDetailView(deadProduct, () => "");
+  assert.doesNotMatch(html404, /shop-main-cta/);
+  assert.match(html404, /HTTP 404/);
+  assert.equal((html404.match(/Проверить ссылку ещё раз/g) || []).length, 1);
+
+  // Wishlist popover restores scroll and focus on close
+  const docClasses = new Set();
+  const scrolled = [];
+  let triggerFocused = false;
+  const closeBtn = { focus() {} };
+  const popover = {
+    style: {}, attrs: {}, classList: { add() {}, remove() {} }, innerHTML: "",
+    setAttribute(k, v) { this.attrs[k] = v; },
+    getBoundingClientRect: () => ({ width: 200, height: 180 }),
+    querySelector: () => closeBtn
+  };
+  const wishEnv = vm.createContext({
+    URL, Math, EnduroMarket: env.EnduroMarket, EnduroModules: {},
+    window: { scrollX: 12, scrollY: 480, innerWidth: 1280, innerHeight: 800, scrollTo: o => scrolled.push(o) },
+    document: { documentElement: { classList: { add: c => docClasses.add(c), remove: c => docClasses.delete(c) } } }
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../assets/app/shop-wishlist.js"), "utf8"), wishEnv);
+  const wishApi = wishEnv.EnduroModules.shopWishlist({
+    DATA: { products: [deadProduct] },
+    state: { wishlist: [], openShopAlertKey: null, alertDraftMode: "discount", searchQuery: "" },
+    wishlistPopoverRoot: popover, esc: String, formatPrice: String, matchesQuery: () => true,
+    renderEmptyState: () => "", renderProductPhotoHtml: () => ""
+  });
+  const trigger = { isConnected: true, focus() { triggerFocused = true; }, getBoundingClientRect: () => ({ right: 300, bottom: 200, top: 160 }) };
+  wishApi.openWishlistPopover(trigger, deadProduct, "M", "card:p-404", 9900);
+  assert.ok(docClasses.has("wish-locked"));
+  wishApi.closeWishlistPopover();
+  assert.ok(!docClasses.has("wish-locked"));
+  assert.equal(triggerFocused, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(scrolled)), [{ left: 12, top: 480, behavior: "instant" }]);
 });

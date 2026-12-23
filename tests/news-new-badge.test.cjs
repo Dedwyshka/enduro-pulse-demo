@@ -4,7 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 
-const app = readFileSync(path.join(__dirname, "..", "app.js"), "utf8").replace(/\r\n/g, "\n");
+const app = require("./helpers/modules.cjs")("state", "news-read", "news-text", "news-view", "rentals", "dialogs", "interaction", "gallery-events", "app", "storage", "actions", "routing");
 const indexHtml = readFileSync(path.join(__dirname, "..", "index.html"), "utf8").replace(/\r\n/g, "\n");
 
 function appFunction(name) {

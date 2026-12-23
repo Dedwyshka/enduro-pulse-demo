@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const Crop = require("../assets/profile-crop.js");
-const app = fs.readFileSync(require.resolve("../app.js"), "utf8").replaceAll("\r", "");
+const app = require("./helpers/modules.cjs")("storage", "ui", "art", "profile", "dialogs", "modal-events");
 const section = (start, end) => app.slice(app.indexOf(start), app.indexOf(end, app.indexOf(start)));
 const fn = name => section("  function " + name + "(", "\n  }") + "\n  }";
 const center = {x: 50, y: 50, zoom: 100};
@@ -210,7 +210,7 @@ test("В собственном профиле и настройках пере�
   const avatarPencilHtml = vm.runInNewContext(fn("renderProfilePhotoPencil")+"\nrenderProfilePhotoPencil('avatar',true)");
   assert.match(pencilHtml,/<svg width="12" height="12"/);
   assert.match(avatarPencilHtml,/<svg width="11" height="11"/);
-  const css = fs.readFileSync(require.resolve("../styles.css"),"utf8");
+  const css = require("../scripts/css-manifest.cjs").readCombinedCss();
   const pencilCss = [...css.matchAll(/[^{}]*\.profile-photo-(?:anchor|pencil)[^{}]*\{[^{}]*\}/g)].map(match=>match[0]).join("\n");
   assert.match(pencilCss,/\.profile-photo-pencil--banner\s*\{[^}]*width:\s*26px;\s*height:\s*26px;/);
   assert.match(pencilCss,/\.profile-photo-pencil--avatar\s*\{[^}]*width:\s*21px;\s*height:\s*21px;/);

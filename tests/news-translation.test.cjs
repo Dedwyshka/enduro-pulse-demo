@@ -5,7 +5,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
-const app = fs.readFileSync(path.join(root, "app.js"), "utf8").replace(/\r\n/g, "\n");
+const app = require("./helpers/modules.cjs")("news-text");
 const rules = JSON.parse(fs.readFileSync(path.join(root, "assets/news-glossary.json"), "utf8"));
 
 function appFunction(name) {
@@ -29,6 +29,23 @@ async function setup(translated = "") {
   });
   return { ...pipeline, glossary: await pipeline.loadMotoGlossary(), inputs };
 }
+
+test("EP-12 редактура Dirt Bike исправляет только выбранные заголовки и не меняет текст", async () => {
+  const { glossary } = await setup();
+  const correct = vm.runInNewContext("("+appFunction("applyNewsTextOverrides")+")");
+  for(const [id,title,expected] of [
+    ["live_dirtbikemagazine_16a0fd40f93c9a26bb60","2-ХОДНЫЙ ВТОРНИК",/двухтактн.*CR250R.*Дэвида Бэйли/i],
+    ["live_dirtbikemagazine_e314c09406b464d1b48b","КОМАНДА PIPES MOTORSPORTS FIVE RIDER КОМАНДА",/Suzuki.*пять гонщиков.*2027/i]
+  ]){
+    const item={id,title,summary:["Анонс"],fullText:["Первый","Второй"]};
+    const original={...item};
+    assert.equal(correct(item,glossary),true);
+    assert.match(item.title,expected);
+    assert.deepEqual(item,{...original,title:item.title});
+    assert.equal(correct(item,glossary),false);
+    assert.equal(correct({...original,id:id+"0"},glossary),false);
+  }
+});
 
 test("unqualified bike terms expand only in motorcycle news, including German", async () => {
   const { glossary, prepareMotoTranslation } = await setup();

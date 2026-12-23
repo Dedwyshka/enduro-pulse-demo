@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const fs = require("node:fs");
 const path = require("node:path");
-const app = fs.readFileSync(path.join(__dirname, "../app.js"), "utf8").replace(/\r\n/g, "\n");
+const app = require("./helpers/modules.cjs")("actions", "ui", "controls", "shop", "interaction", "forms");
 
 function section(start, end) {
   const i = app.indexOf(start), j = app.indexOf(end, i + 1);
@@ -42,7 +42,7 @@ function shop(result = {id:"review1"}) {
     renderReportBtn(){},reviewKey(){},renderAuthorInline(){},renderStars(){},iconHeart(){}
   });
   vm.runInContext(section("  function partialReviews", "  function renderStars") +
-    section("  function renderStarRatingField", "  function closeAllCustomSelects") +
+    section("  function renderStarRatingField", "  function uiIcon") +
     section('  viewRoot.addEventListener("input",e=>{','  viewRoot.addEventListener("click", async (e) => {') +
     'async function submit(e){'+section('    if (e.target.id === "shopReviewForm")', '    if (e.target.classList.contains("event-review-form"))')+'}\n' +
     'function render(activeVariant){return `'+section('<h3>Отзывы покупателей (','</form>')+'`}', ctx);

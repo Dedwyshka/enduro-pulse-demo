@@ -5,11 +5,14 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8").replace(/\r\n/g, "\n");
-const app = read("app.js");
+const app = require("./helpers/modules.cjs")("ui", "rentals", "events", "calendar", "news-text");
 const now = Date.parse("2026-12-17T10:00:00Z");
 function setup() {
+  const env = { EnduroModules: {} };
+  vm.runInNewContext(read("assets/app/format.js"),env);
   const cache = new Map();
   const c = vm.createContext({
+    ...env.EnduroModules.format(),
     window: {localStorage: {getItem: k => cache.get(k), setItem: (k,v) => cache.set(k,v)}},
     document: {querySelector: () => ({content: "local.json"})},
     state: {

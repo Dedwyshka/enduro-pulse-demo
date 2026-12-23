@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest import mock
+
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 
 import races_monitor as rm
 
@@ -519,6 +524,419 @@ class CalendarAutomationTest(unittest.TestCase):
         self.assertEqual(run["sourceStatus"]["marshalone"], "partial")
         self.assertEqual(run["items"][0]["classes"], ["Лайт"])
         self.assertEqual(run["items"][0]["endDate"], "2027-06-29")
+
+
+class Ep13DeduplicationAndCalendarTest(unittest.TestCase):
+    def _race(self, **overrides):
+        base = {
+            "id": "r-1",
+            "source": "enduro-club",
+            "sourceLabel": "Enduro Club",
+            "title": "Тестовое событие",
+            "startDate": "2026-11-21",
+            "endDate": "2026-11-21",
+            "city": "",
+            "region": "",
+            "locationText": "",
+            "isMskMo": False,
+            "discipline": "Эндуро",
+            "classes": [],
+            "registrationStatus": "finished",
+            "registrationLabel": "Завершена",
+            "competitorsCount": None,
+            "maxCompetitors": None,
+            "feeText": "",
+            "summary": "",
+            "url": "https://example.test/1",
+            "extraUrls": [],
+            "poster": "",
+            "coords": None,
+        }
+        base.update(overrides)
+        return base
+
+    def test_dedupes_pavlovsky_posad_city_inflection(self):
+        ec = self._race(
+            id="ec-1275",
+            source="enduro-club",
+            title="Карп, Лосось, Два Колеса",
+            startDate="2026-11-21",
+            endDate="2026-11-21",
+            city="Павловский Посад",
+            region="Московская область",
+            locationText="Павловский Посад",
+            isMskMo=True,
+            url="https://enduro-club.ru/1275",
+        )
+        tg = self._race(
+            id="tg-raceenduro-2961",
+            source="tg-raceenduro",
+            sourceLabel="Telegram @raceenduro",
+            title="Карп, Лосось, Два колеса",
+            startDate="2026-11-21",
+            endDate="2026-11-21",
+            city="Павлово-Посадский",
+            region="Московская область",
+            locationText="Московская обл., г.о. Павлово-Посадский",
+            isMskMo=True,
+            classes=["Питбайк до 14", "Воздушка"],
+            url="https://t.me/raceenduro/2961",
+        )
+        merged = rm.deduplicate_races([tg, ec])
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["id"], "ec-1275")
+        self.assertEqual(merged[0]["classes"], ["Питбайк до 14", "Воздушка"])
+        self.assertEqual(merged[0]["extraUrls"], [{"label": "Telegram @raceenduro", "url": "https://t.me/raceenduro/2961"}])
+
+    def test_dedupes_venue_in_city_field_and_enriches_real_city(self):
+        ec = self._race(
+            id="ec-1279",
+            source="enduro-club",
+            title="Открытая тренировка Квадро93",
+            startDate="2026-11-28",
+            endDate="2026-11-28",
+            city="Квадро 93",
+            region="",
+            locationText="Квадро 93",
+            summary="Место проведения: Квадро 93, г. Геленджик",
+            url="https://enduro-club.ru/1279",
+        )
+        tg = self._race(
+            id="tg-raceenduro-2965",
+            source="tg-raceenduro",
+            sourceLabel="Telegram @raceenduro",
+            title="Открытая тренировка в КВАДРО93",
+            startDate="2026-11-28",
+            endDate="2026-11-28",
+            city="Геленджик",
+            region="",
+            locationText="г. Геленджик, п. Светлый, ул. Шоссейная, 45Б",
+            classes=["ВЗРОСЛЫЕ – HARD и LIGHT"],
+            feeText="2 500 ₽",
+            url="https://t.me/raceenduro/2965",
+        )
+        merged = rm.deduplicate_races([tg, ec])
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["id"], "ec-1279")
+        self.assertEqual(merged[0]["city"], "Геленджик")
+        self.assertEqual(merged[0]["region"], "Краснодарский край")
+        self.assertEqual(merged[0]["feeText"], "2 500 ₽")
+        self.assertEqual(merged[0]["classes"], ["ВЗРОСЛЫЕ – HARD и LIGHT"])
+
+    def test_dedupes_same_region_village_and_capital_for_unique_title(self):
+        mo = self._race(
+            id="mo-298bee18-00d4-407b-9d02-f9587ba59e2d",
+            source="marshalone",
+            sourceLabel="MarshalOne",
+            title="ICEWATER",
+            startDate="2026-12-05",
+            endDate="2026-12-05",
+            city="УФА",
+            region="",
+            locationText="УФА",
+            classes=["Шипы", "Без шипов"],
+            url="https://marshalone.ru/card/298bee18-00d4-407b-9d02-f9587ba59e2d",
+        )
+        tg = self._race(
+            id="tg-raceenduro-2967",
+            source="tg-raceenduro",
+            sourceLabel="Telegram @raceenduro",
+            title="ICEWATER",
+            startDate="2026-12-05",
+            endDate="2026-12-05",
+            city="Новомусино",
+            region="Республика Башкортостан",
+            locationText="Республика Башкортостан, д. Новомусино",
+            feeText="3 000 ₽",
+            url="https://t.me/raceenduro/2967",
+        )
+        merged = rm.deduplicate_races([tg, mo])
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["id"], mo["id"])
+        self.assertEqual(merged[0]["region"], "Республика Башкортостан")
+        self.assertEqual(merged[0]["feeText"], "3 000 ₽")
+        self.assertEqual(len(merged[0]["extraUrls"]), 1)
+
+    def test_dedupes_repeated_telegram_post_in_same_channel(self):
+        p1 = self._race(
+            id="tg-raceenduro-2957",
+            source="tg-raceenduro",
+            sourceLabel="Telegram @raceenduro",
+            title="Эндуро Лабиринт",
+            startDate="2026-11-21",
+            endDate="2026-11-21",
+            city="Тумаково",
+            region="Ярославская область",
+            url="https://t.me/raceenduro/2957",
+        )
+        p2 = self._race(
+            id="tg-raceenduro-2969",
+            source="tg-raceenduro",
+            sourceLabel="Telegram @raceenduro",
+            title="Эндуро Лабиринт",
+            startDate="2026-11-21",
+            endDate="2026-11-21",
+            city="Тумаково",
+            region="Ярославская область",
+            url="https://t.me/raceenduro/2969",
+        )
+        merged = rm.deduplicate_races([p1, p2])
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(len(merged[0]["extraUrls"]), 1)
+
+    def test_does_not_merge_distinct_days_stages_or_generic_same_region_races(self):
+        day1 = self._race(
+            id="mo-day1",
+            source="marshalone",
+            title="Терновские дебри 2026 (1й День)",
+            startDate="2026-11-14",
+            endDate="2026-11-14",
+            city="Терновка",
+            url="https://marshalone.ru/card/day1",
+        )
+        day2 = self._race(
+            id="mo-day2",
+            source="marshalone",
+            title="Терновские дебри 2026 (2й День)",
+            startDate="2026-11-15",
+            endDate="2026-11-15",
+            city="Терновка",
+            url="https://marshalone.ru/card/day2",
+        )
+        overall = self._race(
+            id="mo-all",
+            source="marshalone",
+            title="Терновские дебри 2026",
+            startDate="2026-11-14",
+            endDate="2026-11-14",
+            city="Терновка",
+            url="https://marshalone.ru/card/all",
+        )
+        self.assertEqual(len(rm.deduplicate_races([day1, day2, overall])), 3)
+
+        stage1 = self._race(
+            id="tg-raceenduro-3001",
+            source="tg-raceenduro",
+            title="Кубок Урала — 1 этап",
+            startDate="2026-11-21",
+            endDate="2026-11-21",
+            city="Пермь",
+            region="Пермский край",
+            url="https://t.me/raceenduro/3001",
+        )
+        stage2 = self._race(
+            id="tg-raceenduro-3002",
+            source="tg-raceenduro",
+            title="Кубок Урала — 2 этап",
+            startDate="2026-11-21",
+            endDate="2026-11-21",
+            city="Пермь",
+            region="Пермский край",
+            url="https://t.me/raceenduro/3002",
+        )
+        self.assertFalse(rm._is_duplicate_race(stage1, stage2))
+
+        mo_generic_a = self._race(
+            id="ec-9001",
+            source="enduro-club",
+            title="Зимний спринт",
+            startDate="2026-12-12",
+            endDate="2026-12-12",
+            city="Егорьевск",
+            region="Московская область",
+            isMskMo=True,
+        )
+        mo_generic_b = self._race(
+            id="tg-raceenduro-9002",
+            source="tg-raceenduro",
+            title="Зимний спринт",
+            startDate="2026-12-12",
+            endDate="2026-12-12",
+            city="Коломна",
+            region="Московская область",
+            isMskMo=True,
+        )
+        self.assertFalse(rm._is_duplicate_race(mo_generic_a, mo_generic_b))
+
+    def test_timezones_and_date_window_boundaries(self):
+        # Часовые пояса МСК/МСК+2 не должны давать ложный флаг МСК/МО
+        self.assertFalse(rm.is_msk_mo("Уфа", "Старт в 10:00 (МСК+2)"))
+        self.assertFalse(rm.is_msk_mo("Казань", "Регистрация в 09:30, время московское"))
+        self.assertFalse(rm.is_msk_mo("Троицк, Челябинская область"))
+        self.assertTrue(rm.is_msk_mo("Троицк, Новая Москва"))
+
+        # Границы окна PAST_WINDOW_DAYS / FUTURE_WINDOW_DAYS
+        self.assertTrue(rm._in_date_window((TODAY - timedelta(days=rm.PAST_WINDOW_DAYS)).isoformat(), TODAY))
+        self.assertFalse(rm._in_date_window((TODAY - timedelta(days=rm.PAST_WINDOW_DAYS + 1)).isoformat(), TODAY))
+        self.assertTrue(rm._in_date_window((TODAY + timedelta(days=rm.FUTURE_WINDOW_DAYS)).isoformat(), TODAY))
+        self.assertFalse(rm._in_date_window((TODAY + timedelta(days=rm.FUTURE_WINDOW_DAYS + 1)).isoformat(), TODAY))
+        for bad_date in ("", "20261205", "2026-02-30", "invalid", None):
+            self.assertFalse(rm._in_date_window(bad_date, TODAY))
+
+        # 22:30 UTC 5 декабря -> уже 01:30 МСК 6 декабря, поэтому гонка 5 декабря завершена
+        late_utc = datetime(2026, 12, 5, 22, 30, 0, tzinfo=timezone.utc)
+        race = self._race(id="ec-tz", startDate="2026-12-05", endDate="2026-12-05", registrationStatus="open")
+        with tempfile.TemporaryDirectory() as folder:
+            with (
+                mock.patch.object(rm, "fetch_enduro_club", return_value=[race]),
+                mock.patch.object(rm, "fetch_marshalone", return_value=[]),
+                mock.patch.object(rm, "fetch_tg_raceenduro", return_value=[]),
+                mock.patch.object(rm, "fetch_project18", return_value=[]),
+                mock.patch.object(rm, "fetch_vseenduro_feed", return_value=[]),
+            ):
+                snap, _ = rm.export_all(Path(folder) / "races.json", None, Path(folder), now_utc=late_utc)
+            self.assertEqual(snap["checkedAt"], "2026-12-05T22:30:00Z")
+            # Naive datetime тоже корректно приводится к UTC
+            naive_utc = datetime(2026, 12, 5, 17, 30, 0)
+            with (
+                mock.patch.object(rm, "fetch_enduro_club", return_value=[]),
+                mock.patch.object(rm, "fetch_marshalone", return_value=[]),
+                mock.patch.object(rm, "fetch_tg_raceenduro", return_value=[]),
+                mock.patch.object(rm, "fetch_project18", return_value=[]),
+                mock.patch.object(rm, "fetch_vseenduro_feed", return_value=[]),
+            ):
+                snap_naive, _ = rm.export_all(Path(folder) / "races2.json", None, Path(folder), now_utc=naive_utc)
+            self.assertEqual(snap_naive["checkedAt"], "2026-12-05T17:30:00Z")
+
+        # Telegram timestamp с +03:00 приводится к UTC Z
+        tg_html = (
+            '<div class="tgme_widget_message_wrap"><div data-post="raceenduro/5001">'
+            '<div class="tgme_widget_message_text">Тест</div>'
+            '<time datetime="2026-12-05T13:00:00+03:00"></time></div></div>'
+        )
+        posts = rm.parse_telegram_posts(tg_html, "raceenduro")
+        self.assertEqual(posts[0]["publishedAt"], "2026-12-05T10:00:00Z")
+
+    def test_coordinates_extraction_and_validation(self):
+        self.assertEqual(rm._extract_coords("Точка старта: 55.361326, 38.978233."), {"lat": 55.361326, "lng": 38.978233})
+        self.assertEqual(rm._extract_coords("GPS 44.827973;37.512265"), {"lat": 44.827973, "lng": 37.512265})
+        # Битые, вне РФ или обрывки версий/чисел -> None (без выдуманных координат)
+        for text in (
+            "Координаты: 95.123456, 38.978233",
+            "Координаты: 0.000000, 0.000000",
+            "Координаты: 10.626891, 103.511532",
+            "Версия 1.55.361326, 38.978233.1",
+            "Без координат, г. Москва",
+        ):
+            self.assertIsNone(rm._extract_coords(text), msg=text)
+
+        # Структурированный GPS MarshalOne: валидные мировые координаты сохраняются, битые отбрасываются
+        self.assertEqual(rm._validate_coords(10.626891, 103.511532), {"lat": 10.626891, "lng": 103.511532})
+        for bad_lat, bad_lng in (
+            (999.0, 37.0),
+            (55.0, -200.0),
+            (0.0, 0.0),
+            (True, 37.5),
+            (float("nan"), 37.5),
+            (float("inf"), 37.5),
+            ("55.5", "37.5"),
+            (None, None),
+        ):
+            self.assertIsNone(rm._validate_coords(bad_lat, bad_lng))
+
+        row_bad_gps = {
+            "rUid": "bad-gps",
+            "name": "Зимний прохват",
+            "date": "2026-12-20",
+            "sportType": {"code": rm.MARSHALONE_MOTO_CODE},
+            "city": {"name": "УФА", "address": "УФА", "gps": {"latitude": 999.0, "longitude": 54.3}},
+        }
+        parsed = rm.parse_marshalone_races([row_bad_gps], TODAY, NOW_MS)
+        self.assertIsNone(parsed[0]["coords"])
+        self.assertEqual(parsed[0]["region"], "Республика Башкортостан")
+
+    def test_region_splitting_and_enduro_club_summary_cleanup(self):
+        self.assertEqual(rm._split_city_region("Тумаково Ярославская обл."), ("Тумаково", "Ярославская область"))
+        self.assertEqual(rm._split_city_region("Ленинградская обл., c. Разметелево"), ("Разметелево", "Ленинградская область"))
+        self.assertEqual(rm._split_city_region("УФА"), ("УФА", "Республика Башкортостан"))
+
+        item = self._race(id="ec-clean", title="Мстинский вызов", startDate="2026-12-20", endDate="2026-12-20")
+        html = '<div class="page" id="page_main"><p>Регистрация на месте.</p></div><div class="page" id="page_racer"></div>'
+        enriched = rm.enrich_enduro_club_detail(item, html, TODAY)
+        self.assertEqual(enriched["summary"], "Регистрация на месте.")
+        self.assertNotIn("<div", enriched["summary"])
+
+    def test_edge_cases_source_outage_empty_broken_json_and_partial_fallback(self):
+        # 1. Исключение сети в источниках -> None, без падения
+        with mock.patch.object(rm, "_http_get_text", side_effect=OSError("network down")):
+            self.assertIsNone(rm.fetch_enduro_club(TODAY))
+            self.assertIsNone(rm.fetch_marshalone(TODAY, NOW_UTC))
+            self.assertIsNone(rm.fetch_tg_raceenduro(TODAY))
+            self.assertIsNone(rm.fetch_project18(TODAY))
+            self.assertIsNone(rm.fetch_vseenduro_feed())
+
+        # 2. Пустой ответ -> None (не валидный пустой календарь)
+        with mock.patch.object(rm, "_http_get_text", return_value=""):
+            self.assertIsNone(rm.fetch_enduro_club(TODAY))
+            self.assertIsNone(rm.fetch_marshalone(TODAY, NOW_UTC))
+            self.assertIsNone(rm.fetch_tg_raceenduro(TODAY))
+            self.assertIsNone(rm.fetch_project18(TODAY))
+            self.assertIsNone(rm.fetch_vseenduro_feed())
+
+        # 3. Повреждённый JSON в MarshalOne и load_previous_json
+        with mock.patch.object(rm, "_http_get_text", return_value="{broken json"):
+            self.assertIsNone(rm.fetch_marshalone(TODAY, NOW_UTC))
+            self.assertIsNone(rm.load_previous_json("https://example.test/broken.json"))
+        with tempfile.TemporaryDirectory() as folder:
+            broken_file = Path(folder) / "broken.json"
+            broken_file.write_text("{not valid json", encoding="utf-8")
+            self.assertIsNone(rm.load_previous_json(str(broken_file)))
+
+            # 4. Частичное обновление (исключение в одном источнике) -> collectionStatus == 'partial' + сохранение прошлых данных
+            prev_file = Path(folder) / "prev-races.json"
+            old_stamp = "2026-12-01T10:00:00Z"
+            prev_file.write_text(json.dumps({
+                "checkedAt": old_stamp,
+                "sourceSuccess": {"enduro-club": old_stamp, "marshalone": old_stamp},
+                "items": [self._race(
+                    id="ec-prev",
+                    source="enduro-club",
+                    title="Прохват МО",
+                    startDate="2026-12-20",
+                    endDate="2026-12-20",
+                    city="Егорьевск",
+                    region="Московская область",
+                    isMskMo=True,
+                    registrationStatus="open",
+                    registrationLabel="Регистрация открыта",
+                )],
+            }, ensure_ascii=False), encoding="utf-8")
+            fresh_mo = self._race(
+                id="mo-fresh",
+                source="marshalone",
+                sourceLabel="MarshalOne",
+                title="Свежая гонка",
+                startDate="2026-12-22",
+                endDate="2026-12-22",
+                city="Тольятти",
+                region="Самарская область",
+                registrationStatus="open",
+                registrationLabel="Регистрация открыта",
+                url="https://marshalone.ru/card/fresh",
+            )
+            out_file = Path(folder) / "out-races.json"
+            with (
+                mock.patch.object(rm, "fetch_enduro_club", side_effect=RuntimeError("timeout")),
+                mock.patch.object(rm, "fetch_marshalone", return_value=[fresh_mo]),
+                mock.patch.object(rm, "fetch_tg_raceenduro", return_value=[]),
+                mock.patch.object(rm, "fetch_project18", return_value=[]),
+                mock.patch.object(rm, "fetch_vseenduro_feed", return_value=[]),
+            ):
+                snap, _ = rm.export_all(out_file, None, Path(folder), str(prev_file), now_utc=NOW_UTC)
+
+            self.assertEqual(snap["collectionStatus"], "partial")
+            self.assertTrue(snap["collectionFailed"])
+            self.assertEqual(snap["lastSuccessAt"], old_stamp)
+            self.assertEqual(snap["sourceStatus"]["enduro-club"], "failed")
+            self.assertEqual(snap["sourceStatus"]["marshalone"], "ok")
+            self.assertEqual(snap["sourceSuccess"]["enduro-club"], old_stamp)
+            self.assertEqual(snap["sourceSuccess"]["marshalone"], snap["attemptedAt"])
+            by_id = {r["id"]: r for r in snap["items"]}
+            self.assertIn("ec-prev", by_id)
+            self.assertIn("mo-fresh", by_id)
+            self.assertTrue(by_id["ec-prev"]["stale"])
+            self.assertEqual(by_id["ec-prev"]["registrationStatus"], "announced")
+            self.assertEqual(by_id["mo-fresh"]["registrationStatus"], "open")
 
 
 if __name__ == "__main__":

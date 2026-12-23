@@ -1,4 +1,7 @@
 /output/
+/public/
+/.feed-backup/
+/.feed-used/
 __pycache__/
 *.py[cod]
 .wrangler/

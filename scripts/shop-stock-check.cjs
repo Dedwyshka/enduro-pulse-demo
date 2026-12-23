@@ -1,6 +1,7 @@
 const {fixture,origin}=require("./visual.cjs"),pw=require("playwright"),assert=require("node:assert/strict"),fs=require("node:fs");
 require("../assets/market.js");
-const {products}=JSON.parse(fs.readFileSync("assets/shop-catalog.js","utf8").trim().split(/^window\.ENDURO_SHOP_CATALOG = /)[1].slice(0,-1));
+const catalog=EnduroMarket.parseCatalog(fs.readFileSync("assets/shop-catalog.js","utf8"));
+const {products}=catalog;
 async function run(){
  const engine=process.argv[2]||"chromium",browser=await pw[engine].launch();
  console.log(engine,browser.version());
@@ -14,7 +15,7 @@ async function run(){
    const scripts=[];
    page.on("request",r=>{if(new URL(r.url()).pathname.endsWith("/shop-catalog.js"))scripts.push(r.url())});
    await page.goto(origin+"/#/shops");
-   const coverage=EnduroMarket.shopCoverage(products);
+   const coverage=EnduroMarket.catalogCaption(catalog);
    await page.getByText(coverage,{exact:true}).waitFor();
    assert.equal(scripts.length,1,JSON.stringify(scripts));
    console.log(width,coverage);
@@ -35,8 +36,15 @@ async function run(){
      const status=EnduroMarket.shopStockLabel(quote.stock,quote.offers);
      if(quote.stock!==null)assert.equal(status,"Нет в наличии · под заказ");
      await page.locator(".shop-product-hero").getByText(status,{exact:true}).first().waitFor();
-     assert.equal(await page.locator(".shop-main-cta").count(),0);
-     assert.equal(await page.locator(".shop-offer-card a").getAttribute("href"),quote.offers[0].url);
+     const main=page.locator(".shop-main-cta");
+     if(quote.stock===null&&!quote.offers[0].pageMissing){
+       assert.equal(await main.count(),1);
+       assert.match(await main.innerText(),/Проверить у продавца/i);
+       assert.equal(await main.evaluate(el=>el.classList.contains("btn-primary")),false);
+     }else assert.equal(await main.count(),0);
+     const seller=page.locator(".shop-main-cta,.shop-offer-card a");
+     assert.equal(await seller.count(),1);
+     assert.equal(await seller.getAttribute("href"),quote.offers[0].url);
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
      if(width===390)await page.locator(".shop-offer-card").scrollIntoViewIfNeeded();
      const suffix=quote.offers[0].offer.store==="Avantis"?"-avantis.png":"-order.png";

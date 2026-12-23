@@ -1,11 +1,18 @@
 """Обновление данных независимо от выпуска интерфейса. Кэш содержит только публичные снимки."""
+import argparse
 import json
 import os
 import re
 import shutil
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
+
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
 import races_monitor as races
 import rental_monitor as rentals
 import server
@@ -58,7 +65,16 @@ def retain_covers(previous, out, backup):
     now = int(datetime.now(timezone.utc).timestamp())
     index = previous / "cover-archive.json"
     try:
-        archived = json.loads(index.read_text()) if index.exists() else {}
+        raw_archived = json.loads(index.read_text(encoding="utf-8")) if index.exists() else {}
+        archived = {
+            k: v
+            for k, v in raw_archived.items()
+            if isinstance(k, str)
+            and isinstance(v, list)
+            and len(v) == 2
+            and isinstance(v[0], int)
+            and isinstance(v[1], int)
+        } if isinstance(raw_archived, dict) else {}
     except (ValueError, OSError):
         archived = {}
     for name in names(previous) - current:
@@ -79,7 +95,8 @@ def retain_covers(previous, out, backup):
             (folder/rel).parent.mkdir(exist_ok=True,parents=True)
             shutil.copyfile(src,folder/rel)
         kept[name] = [age+1, removed]
-    (backup/"cover-archive.json").write_text(json.dumps(kept))
+    backup.mkdir(exist_ok=True, parents=True)
+    (backup/"cover-archive.json").write_text(json.dumps(kept), encoding="utf-8")
     print("Архив обложек",len(kept),"файлов")
 
 
@@ -227,7 +244,11 @@ def update(out, cache, force=False, with_rentals=False):
                 print("::warning::Нет прошлого каталога. Используется снимок из Git.")
                 old=shop.read_catalog(source.read_text(encoding="utf-8"))
         now=datetime.now(timezone.utc)
-        shop.refresh(base,old,now,force)
+        run = shop.refresh(base,old,now,force)
+        if run is None:
+            print("Магазин за этот запуск: очередь пуста, запросов 0, предложений 0.")
+        else:
+            print("Магазин за этот запуск:", run)
         if config := os.environ.get("ENDURO_SHOP_FEEDS_CONFIG", "").strip():
             repo=Path(__file__).resolve().parents[1]
             try:
@@ -278,7 +299,7 @@ def update(out, cache, force=False, with_rentals=False):
                 print("  ",source,stamp or "нет успешной проверки")
     if (out/"shop-catalog.js").is_file():
         monitor=shop.read_catalog((out/"shop-catalog.js").read_text(encoding="utf-8")).get("monitor")
-        print("Последняя проверка магазина",monitor)
+        print("Последняя проверка магазина", (monitor or {}).get("checkedAt"))
     if os.environ.get("CLOUDFLARE_WATCHDOG")=="true":
         print("::warning::Публикацию запустил запасной таймер. Проверь основной график и время успешного сбора.")
 
@@ -315,13 +336,22 @@ def validate_release(assets):
         check_media(data)
 
 
-if __name__=="__main__":
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args(argv)
     forced=(os.environ.get("GITHUB_EVENT_NAME")=="workflow_dispatch" and os.environ.get("CLOUDFLARE_WATCHDOG")!="true") or os.environ.get("SCHEDULE_CRON")=="0 6,18 * * *"
     assets=Path("public/assets")
     update(assets,Path(".feed-backup"),forced,with_rentals=True)
     validate_release(assets)
     backup=Path(".feed-backup")
+    used=Path(".feed-used")
     if backup.exists():
-        backup.rename(".feed-used")
+        if used.exists():
+            shutil.rmtree(used)
+        backup.rename(used)
     copy_snapshots(assets,backup)
-    retain_covers(Path(".feed-used"),assets,backup)
+    retain_covers(used,assets,backup)
+
+
+if __name__=="__main__":
+    main()

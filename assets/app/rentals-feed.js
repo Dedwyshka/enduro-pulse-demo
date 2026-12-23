@@ -1,0 +1,315 @@
+"use strict";
+globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
+    DATA, state, viewRoot, modalBody, esc, formatMoscowTime, formatPrice, matchesQuery,
+    renderLkPanel, getNewsJson, renderModalContent, renderActiveView, updateRentalListRates
+  }) {
+  function detectRentalLinkType(url, explicitType) {
+    if (explicitType === "website" || explicitType === "vk" || explicitType === "telegram") {
+      return explicitType;
+    }
+    const lower = String(url || "").toLowerCase();
+    if (/(?:^|\/\/)(?:www\.|m\.)?vk\.com\b/.test(lower)) return "vk";
+    if (/(?:^|\/\/)(?:t\.me|telegram\.me|telegram\.dog)\b/.test(lower)) return "telegram";
+    return "website";
+  }
+
+  function defaultRentalLinkLabel(type) {
+    if (type === "vk") return "VK";
+    if (type === "telegram") return "Telegram";
+    return "Сайт";
+  }
+
+  function getRentalLinks(rental) {
+    if (!rental) return [];
+    const result = [];
+    const seen = new Set();
+
+    const addLink = (url, label, explicitType) => {
+      const raw = String(url || "").trim();
+      if (!/^https?:\/\//i.test(raw)) return;
+      const norm = raw.toLowerCase().replace(/\/+$/, "");
+      if (seen.has(norm)) return;
+      seen.add(norm);
+      const type = detectRentalLinkType(raw, explicitType);
+      const shortLabel = defaultRentalLinkLabel(type);
+      const finalLabel = String(label || "").trim() || shortLabel;
+      result.push({ label: finalLabel, shortLabel, url: raw, type });
+    };
+
+    if (rental.liveTariffs) addLink(rental.liveTariffs.sourceUrl, "Прайс клуба", "website");
+    if (Array.isArray(rental.sources)) {
+      rental.sources.forEach((s) => {
+        if (s && s.url) addLink(s.url, s.label, s.type);
+      });
+    }
+    if (rental.website) addLink(rental.website, "Сайт", "website");
+    if (rental.url) addLink(rental.url, "Сайт", "website");
+    if (rental.vk) addLink(rental.vk, "VK", "vk");
+    if (rental.telegram) addLink(rental.telegram, "Telegram", "telegram");
+
+    if (Array.isArray(rental.socials)) {
+      rental.socials.forEach((s) => {
+        if (s && s.url) addLink(s.url, s.label, s.type);
+      });
+    } else if (rental.socials && typeof rental.socials === "object") {
+      if (rental.socials.website) addLink(rental.socials.website, "Сайт", "website");
+      if (rental.socials.vk) addLink(rental.socials.vk, "VK", "vk");
+      if (rental.socials.telegram) addLink(rental.socials.telegram, "Telegram", "telegram");
+    }
+
+    return result;
+  }
+
+  // Match exact branches, not just hosts: Istra and Domodedovo have separate price lists.
+  const rentalRateSources = new Map([
+    ["r1", "https://endurotrailhouse.ru/"],
+    ["r2", "https://pitbike24.ru/prokat-pitbaykov-enduro-istra"],
+    ["r4", "https://pitbike24.ru/prokat-pitbaykov-domodedovo"],
+    ["r5", "https://pushkino.krossmoto.ru/"],
+    ["r12", "https://zvenigorod.krossmoto.ru/"],
+    ["r6", "https://aktivmoto.ru/"],
+    ["r8", "https://epicmoto.ru/"],
+    ["r11", "https://xn----7sbnsvhdl0an6g.xn--p1ai/"],
+    ["r13", "https://prokatenduro.ru/"],
+    ["r19", "https://endurent.ru/"],
+    ["r7", "https://crossmania.club/"],
+    ["r20", "https://foxdrive.ru/"],
+    ["r3", "https://pitbikegarage.ru/drive/moto-tury/591-moto-tur.html"],
+    ["r9", "https://motoacademy.ru/arenda-i-prokat-motociklov/"],
+    ["r14", "https://motorbikeland.ru/"],
+    ["r15", "https://motoproject18.ru/arenda.html"],
+    ["r16", "https://www.adventurerent.ru/payment/"],
+    ["r17", "https://xn--80ahskgaggcxd1j.xn--80adxhks/"],
+    ["r18", "https://enduro.club/enduro"],
+    ["r23", "https://erinorodeo.ru/motoprokat"],
+    ["r21", "https://prokatenduromsk.ru/"],
+    ["r22", "https://prokatpit.ru/"]
+  ]);
+  const publishedRentalsFeed = document.querySelector('meta[name="enduro-rentals-feed"]')?.content;
+  const rentalRatesKey = "enduro-pulse-rental-tariffs-v1";
+  let rentalFeedBusy = false;
+  let rentalFeedSignature = "";
+
+  function currentRentalRate(row, now = Date.now()) {
+    const age = now - Date.parse(row?.checkedAt);
+    return row?.status === "ok" && age >= 0 && age <= 86400000;
+  }
+
+  function applyRentalFeed(payload, now = Date.now()) {
+    const items = payload?.schemaVersion === 1 && Array.isArray(payload.items) ? payload.items : [];
+    if (new Set(items.map(item => item?.id)).size !== items.length) return false;
+    const amount = n => Number.isSafeInteger(n) && n > 0;
+    const valid = t => t && typeof t.label === "string" && t.label.trim() && amount(t.durationMinutes)
+      && (t.weekendOnly === true ? t.weekdayPrice === null : amount(t.weekdayPrice)) && amount(t.weekendPrice)
+      && (t.deposit == null || amount(t.deposit))
+      && (t.instructorHourlyPrice == null || amount(t.instructorHourlyPrice));
+    for (const r of DATA.rentals) {
+      if (!rentalRateSources.has(r.id)) continue;
+      const row = items.find(item => item?.id === r.id);
+      const old = r.liveTariffs;
+      const timestamp = Date.parse(row?.checkedAt);
+      if (row && row.sourceUrl === rentalRateSources.get(r.id) && ["ok", "stale"].includes(row.status)
+          && timestamp <= now && (!old || timestamp >= Date.parse(old.checkedAt))
+          && Array.isArray(row.tariffs) && row.tariffs.length && row.tariffs.every(valid)) {
+        r.liveTariffs = { ...row, status: payload.collectionFailed && !payload.partial ? "stale" : row.status };
+      } else if (old) {
+        r.liveTariffs = { ...old, status: "stale" };
+      }
+    }
+    const rows = DATA.rentals.map(r => r.liveTariffs).filter(Boolean);
+    const signature = JSON.stringify(rows.map(row => [row, currentRentalRate(row, now)]));
+    if (signature === rentalFeedSignature) return false;
+    rentalFeedSignature = signature;
+    if (rows.length) {
+      try { window.localStorage.setItem(rentalRatesKey, JSON.stringify({ schemaVersion: 1, items: rows })); }
+      catch (_) { /* A full cache must not prevent the live display. */ }
+    }
+    return rows.length > 0;
+  }
+
+  function hydrateRentalFeed() {
+    if (!publishedRentalsFeed) return;
+    try { applyRentalFeed(JSON.parse(window.localStorage.getItem(rentalRatesKey))); }
+    catch (_) { /* Start from the built-in catalogue. */ }
+  }
+
+  function rentalFeedCaption() {
+    const checked = DATA.rentals.filter(r => currentRentalRate(r.liveTariffs)).length;
+    return `Тарифы проверены за сутки: ${checked} из ${DATA.rentals.length} баз. Остальные цены ориентировочные. Свободные места уточните у клуба.`;
+  }
+
+  function rentalInclusions(r) {
+    return [...rentalClassLabels(r), r.hasGear && "Экип включён", r.hasGuide ? "Гид" : "Без гида / стадион"].filter(Boolean).join(" · ");
+  }
+
+  function refreshOpenRide() {
+    const planner = viewRoot.querySelector(".ep-ride");
+    if (!planner || state.activeTab !== "ride") return;
+    if (planner.dataset.edited || planner.contains(document.activeElement) ||
+        planner.querySelector("details[open]")) {
+      if (!planner.querySelector("[data-ride-update]") && planner.querySelector("form")) {
+        const notice = document.createElement("p");
+        notice.dataset.rideUpdate = "";
+        notice.className = "ep-r-context";
+        notice.setAttribute("role", "status");
+        notice.textContent = "Каталог обновился. Текущий расчёт сохранён на экране. Для нового расчёта нажми «Подобрать».";
+        planner.querySelector("form").after(notice);
+      }
+      return;
+    }
+    renderActiveView();
+  }
+
+  async function refreshRentalFeed() {
+    if (!publishedRentalsFeed || rentalFeedBusy) return;
+    rentalFeedBusy = true;
+    try {
+      const feed = await getNewsJson(publishedRentalsFeed, 7500).catch(() => null);
+      if (!applyRentalFeed(feed)) return;
+      if (state.lkOpen) renderLkPanel();
+      if (state.activeTab === "rentals" && !updateRentalListRates()) {
+        const input = document.activeElement?.id === "rentalSearch" ? document.activeElement : null;
+        const cursor = input?.selectionStart;
+        renderActiveView();
+        if (input) {
+          const field = viewRoot.querySelector("#rentalSearch");
+          field.focus({ preventScroll: true });
+          field.setSelectionRange(cursor, cursor);
+        }
+      } else if (state.activeTab === "ride") {
+        refreshOpenRide();
+      } else if (state.activeTab === "home") {
+        const caption = viewRoot.querySelector(".cover-caption .cover-price");
+        const r = DATA.rentals.find(item => item.id === state.featuredRentalId);
+        if (caption && r) caption.firstChild.textContent = formatRentalMinPrice(r, "all");
+      }
+      if (state.modal.type === "rental") {
+        const review = modalBody.querySelector("#rentalReviewsSection");
+        const focus = document.activeElement;
+        renderModalContent();
+        if (review) {
+          modalBody.querySelector("#rentalReviewsSection")?.replaceWith(review);
+          if (review.contains(focus)) focus.focus({ preventScroll: true });
+        }
+      }
+    } finally { rentalFeedBusy = false; }
+  }
+
+  function rentalClassLabels(r) {
+    const labels = r.classLabels || [];
+    if (!currentRentalRate(r.liveTariffs)) return labels;
+    return [...new Set([...labels, ...r.liveTariffs.tariffs.map(t => t.bikeClass).filter(Boolean)])];
+  }
+
+  function rentalTariffOptions(r, type) {
+    const row = r.liveTariffs;
+    if (!currentRentalRate(row)) return [];
+    if (!type || type === "all") return row.tariffs;
+    const labels = { pitbike: "Питбайк", soft_enduro: "Софт-эндуро", hard_enduro: "Хард-эндуро", adv_tour: "Турэндуро" };
+    return row.tariffs.filter(t => labels[type] && t.bikeClass === labels[type]);
+  }
+
+  function minimumTariffPrice(t) {
+    return t.weekendOnly === true ? t.weekendPrice : Math.min(t.weekdayPrice, t.weekendPrice);
+  }
+
+  function rentalPrice(rental, type = state.rentalsFilter.bikeClass) {
+    if (rental.liveTariffs) {
+      const prices = rentalTariffOptions(rental, type).map(minimumTariffPrice);
+      return prices.length ? Math.min(...prices) : null;
+    }
+    if (type === "all" || !type) return rental.minPrice;
+    return rental.classPrices?.[type] ?? (rental.classes?.length === 1 ? rental.minPrice : null);
+  }
+
+  function renderRentalTariffs(r, compact = false) {
+    const row = r.liveTariffs;
+    if (!row && r.seasonNote) return '<p class="form-hint">' + esc(r.seasonNote) + '</p>';
+    if (!row) return compact ? "" : '<p class="form-hint">Ориентир из каталога. Тариф и места уточните у клуба.</p>';
+    const fresh = currentRentalRate(row);
+    const stamp = formatMoscowTime(new Date(row.checkedAt));
+    const dates = fresh ? "Проверено" : "Архив цен";
+    const line = t => {
+      const price = t.weekendOnly ? formatPrice(t.weekendPrice) + " · только выходные"
+        : t.weekdayPrice === t.weekendPrice ? formatPrice(t.weekdayPrice)
+        : `${t.fridayWeekend ? "пн–чт" : "будни"} ${formatPrice(t.weekdayPrice)} · ${t.fridayWeekend ? "пт–вс" : "выходные"} ${formatPrice(t.weekendPrice)}`;
+      const duration = t.durationMinutes === 1440 ? "сутки" : t.durationMinutes % 60 ? t.durationMinutes + " мин" : t.durationMinutes / 60 + " ч";
+      const quote = (t.fromPrice ? "от " : "") + price + (t.deposit ? " · залог " + formatPrice(t.deposit) : "");
+      return `<div><b>${esc(t.label)} · ${duration}</b><span>${esc(quote)}</span></div>`;
+    };
+    const options = rentalTariffOptions(r, state.rentalsFilter.bikeClass);
+    const minimum = rentalPrice(r);
+    const best = options.find(t => minimumTariffPrice(t) === minimum);
+    return `<div class="rental-tariffs${fresh ? "" : " is-stale"}">
+      ${compact ? (best ? line(best) : "<span>Тариф уточните у клуба.</span>") : row.tariffs.map(line).join("")}
+      ${row.note && (!compact || best) ? `<small>${esc(row.note)}</small>` : ""}
+      <small>${dates} ${esc(stamp)} МСК · <a class="source-link" href="${esc(row.sourceUrl)}" target="_blank" rel="noopener noreferrer">Прайс клуба ↗</a></small>
+      ${compact ? "" : "<small>Свободные места и стоимость на выбранную дату уточните у клуба. Спросите о залоге, ограничениях и доплатах.</small>"}
+    </div>`;
+  }
+
+  function freshRental(r, now = Date.now()) {
+    const age = now - Date.parse(r.freshUpdate?.updatedAt);
+    return age >= 0 && age < 7 * 86400000;
+  }
+
+  function formatRentalMinPrice(rental, type = state.rentalsFilter.bikeClass) {
+    if (rental?.season === "summer" && !rental.liveTariffs) return "Летний сезон";
+    const val = rental ? Number(rentalPrice(rental, type)) : NaN;
+    if (!Number.isFinite(val) || val <= 0) return "По запросу";
+    return (rental.liveTariffs ? "от " : "Ориентир от ") + formatPrice(val);
+  }
+
+  function getRentalReviewsCount(rental) {
+    if (!rental) return 0;
+    if (typeof rental.reviewsCount === "number" && Number.isFinite(rental.reviewsCount)) {
+      return rental.reviewsCount;
+    }
+    return Array.isArray(rental.reviews) ? rental.reviews.length : 0;
+  }
+
+  function normalizeRentalText(value) {
+    return String(value || "").toLowerCase().replaceAll("ё", "е").replace(/[^a-zа-я0-9]+/g, " ").trim();
+  }
+
+  function getFilteredRentals() {
+    const f = state.rentalsFilter;
+    const words = normalizeRentalText(f.query).split(" ").filter(Boolean);
+    return DATA.rentals.filter((r) => {
+      if (f.district !== "all" && r.district !== f.district) return false;
+      if (f.bikeClass !== "all" && !r.classes?.includes(f.bikeClass) && !rentalTariffOptions(r, f.bikeClass).length) return false;
+      if (f.maxBudget !== "all") {
+        const price = Number(rentalPrice(r));
+        if (!Number.isFinite(price) || price <= 0 || price > Number(f.maxBudget)) return false;
+      }
+      if (f.onlyGear && !r.hasGear) return false;
+      if (f.onlyGuide && !r.hasGuide) return false;
+      if (f.onlyFresh && !freshRental(r)) return false;
+      if (!words.length && !state.searchQuery) return true;
+      const fields = [
+        r.name, r.district, r.address, r.description,
+        r.liveTariffs ? r.liveTariffs.note : r.priceNote,
+        ...rentalClassLabels(r),
+        ...(r.liveTariffs ? r.liveTariffs.tariffs.map(t => t.label) : r.fleet || []),
+        ...(r.bikes || []).map((b) => b && b.name),
+        ...getRentalLinks(r).map((l) => `${l.label} ${l.url}`),
+        r.freshUpdate ? r.freshUpdate.text : ""
+      ];
+      const search = normalizeRentalText(fields.join(" "));
+      return words.every(word => search.includes(word)) && matchesQuery(fields, state.searchQuery);
+    });
+  }
+
+  function getRentalNum(rental) {
+    if (!rental) return 1;
+    if (typeof rental.mapNum === "number") return rental.mapNum;
+    const idx = DATA.rentals.findIndex((r) => r.id === rental.id);
+    return idx >= 0 ? idx + 1 : 1;
+  }
+
+  return {
+    getRentalLinks, hydrateRentalFeed, rentalFeedCaption, rentalInclusions, refreshOpenRide,
+    refreshRentalFeed, rentalClassLabels, rentalPrice, renderRentalTariffs, freshRental,
+    formatRentalMinPrice, getRentalReviewsCount, getFilteredRentals, getRentalNum
+  };
+};

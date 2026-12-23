@@ -5,8 +5,8 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const rootDir = path.join(__dirname, "..");
-const app = readFileSync(path.join(rootDir, "app.js"), "utf8").replace(/\r\n/g, "\n");
-const styles = readFileSync(path.join(rootDir, "styles.css"), "utf8").replace(/\r\n/g, "\n");
+const app = require("./helpers/modules.cjs")("ui", "art");
+const styles = require("../scripts/css-manifest.cjs").readCombinedCss(rootDir);
 
 function appFunction(name) {
   const match = app.match(new RegExp("^  function " + name + "\\([^\\n]*\\n[\\s\\S]*?^  }$", "m"));

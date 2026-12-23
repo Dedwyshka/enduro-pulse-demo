@@ -1,6 +1,6 @@
 {
-  "motorcycleContext": "\\b(?:hard[\\s-]+enduro|enduro(?:cross|gp)|superenduro|motocross|motokross|supercross|mx[\\s-]+academy|motorcycl(?:e|es|ing)|motorbikes?|dirt[\\s-]+bikes?|motorr(?:ad|äder|aeder))\\b",
-  "bicycleContext": "\\b(?:bicycles?|cycling|(?:mountain|gravel)[\\s-]?(?:bikes?|biking)|hardtails?|enduro[\\s-]+world[\\s-]+series|uci|mtb|bmx|pedal[\\s-]+(?:assist|powered)|e[\\s-]?bikes?|fahrr(?:ad|äder|aeder))\\b|велосипед",
+  "motorcycleContext": "\\b(?:hard[\\s-]+enduro|enduro(?:cross|gp|gb)|superenduro|motocross|motokross|supercross|supermotocross|mxgp|mx[\\s-]+academy|motorcycl(?:e|es|ing)|motorbikes?|dirt[\\s-]+bikes?|motorr(?:ad|äder|aeder)|dakar|rally(?:e)?[\\s-]+(?:raid|bikes?|motorcycles?)|arctic[\\s-]+leopard|stark[\\s-]+varg|two[\\s-]?strokes?|2[\\s-]?strokes?|factory[\\s-]+editions?|off[\\s-]?road[\\s-]+motorcycl(?:e|es))\\b",
+  "bicycleContext": "\\b(?:bicycles?|cycling|(?:mountain|gravel)[\\s-]?(?:bikes?|biking)|hardtails?|enduro[\\s-]+world[\\s-]+series|uci|mtb|e[\\s-]?mtb|bmx|pedal[\\s-]+(?:assist|powered)|e[\\s-]?bikes?|fahrr(?:ad|äder|aeder))\\b|велосипед",
   "bikeWord": "\\bbike(s)?\\b(?![\\s-]+magazine\\b)",
   "bikeTranslations": {
     "en": ["motorcycle", "motorcycles"],
@@ -8,13 +8,42 @@
   },
   "russianBicycleWord": "(?<![А-Яа-яЁё])велосипед(?:(н[а-яё]+)|(ами|ам|ах|ов|ом|ы|а|у|е))?(?![А-Яа-яЁё])",
   "titleOverrides": {
+    "live_dirtbikemagazine_16a0fd40f93c9a26bb60": "Motowhips собрала двухтактный CR250R в честь Дэвида Бэйли",
+    "live_dirtbikemagazine_e314c09406b464d1b48b": "За Suzuki выступят пять гонщиков Pipes Motorsports в сезоне суперкросса 2027 года",
+    "live_dirtbikemagazine_d528842403dd659b0f45": "Два двухтактника — два разных зверя: Fantic XE300 и YZ125 Pro Circuit (влог 48)",
+    "live_dirtbikemagazine_150ae2e56d4a9a074651": "FXR представила линейки мотоэкипировки Helium Infinity и Podium Relay 2027 года",
+    "live_dirtbikemagazine_a21b9fe21e31ed8cee99": "Тест двухтактного Beta RX350 2027 года: итоги недели The Wrap",
+    "live_dirtbikemagazine_cf7c324ac6cbefb5123d": "Состав Monster Energy Yamaha Star Racing 2027 в классе 450: Хайден Диган и Джастин Купер",
+    "live_dirtbikemagazine_e71c03a9291ee7101b6f": "Дилерские дни Husqvarna и тест моделей Factory Edition 2027 года (видео)",
+    "live_enduro21_f83c3c07ea3a7e39e539": "В хард-эндуро анонсировали Кубок мира для турэндуро из четырёх этапов",
+    "live_enduro21_d0b8e0dbef2e574915a0": "Грэм Джарвис выступит на ралли «Дакар» на электромотоцикле",
     "live_endurode_3220c4992f96afd3e3ce": "IGE Enduro 2027: семь этапов 3-часового эндуро",
-    "live_enduro21_f83c3c07ea3a7e39e539": "В хард-эндуро анонсировали Кубок мира для турэндуро из четырёх этапов"
+    "live_endurode_4a6d99caba876517a0be": "Молодёжный Кубок ADAC Enduro Jugend Cup Mitte 2027: календарь, классы и регистрация",
+    "live_endurode_57459140a4ce2e90f472": "POLO Motorrad и Pierce подписали договор о покупке активов",
+    "live_endurode_576ade48e1d66ad852b7": "Кубок мира FIM по бахам 2027: все восемь этапов календаря",
+    "live_dirthub_c20d06081419f291fc1f": "Историческая мотогонка Wild & Woolly Scramble 2026 года отменена",
+    "live_dirthub_96c1d1d7bfae5ca3e743": "Glynduro проведёт новогоднюю эндуро-гонку Hare & Hounds в Monster Mountain — открыта регистрация",
+    "live_zonaenduro_b49ed6326bb88f882d58": "Фрейзер Лэмпкин выиграл первый этап юниорского SuperEnduro на Triumph",
+    "live_zonaenduro_9e24dfadcc8b529103b4": "Билли Болт выиграл первый этап SuperEnduro, братья Брайтмор на подиуме",
+    "live_zonaenduro_60a14d5790d2c095035e": "В хард-эндуро представили Кубок мира для турэндуро 2027 года",
+    "live_advpulse_bdec2af8f688bfae0135": "История Royal Enfield Bullet 350: от истоков марки до культового мотоцикла"
   },
   "summaryOverrides": {
-    "live_enduro21_f83c3c07ea3a7e39e539": "В программу чемпионата мира по хард-эндуро добавят отдельный Кубок мира для мотоциклов класса Adventure. Серия рассчитана на четыре этапа."
+    "live_enduro21_f83c3c07ea3a7e39e539": "В программу чемпионата мира по хард-эндуро добавят отдельный Кубок мира для мотоциклов класса Adventure. Серия рассчитана на четыре этапа.",
+    "live_enduro21_d0b8e0dbef2e574915a0": "Легенда хард-эндуро Грэм Джарвис выступит на «Дакаре» в категории Mission 1000 за команду Arctic Leopard Galicia на электрическом раллийном мотоцикле EXE 880 Rally.",
+    "live_dirtbikemagazine_d528842403dd659b0f45": "В 48-м выпуске влога Dirt Bike Magazine сравнивает два разных двухтактных мотоцикла: серийный Fantic XE300 и кастомный проект Yamaha YZ125 от Pro Circuit.",
+    "live_dirtbikemagazine_cf7c324ac6cbefb5123d": "Заводская команда Monster Energy Yamaha Star Racing класса 450 выступит в чемпионате мира по супермотокроссу 2027 года с Хайденом Диганом и Джастином Купером.",
+    "live_endurode_4a6d99caba876517a0be": "Молодёжный кубок ADAC Enduro Jugend Cup (регион Центр) в 2027 году включает шесть этапов. Сезон стартует 30 мая в Грослёбихау совместной гонкой регионов Центр и Восток.",
+    "live_endurode_57459140a4ce2e90f472": "POLO Motorrad и шведская Pierce Group подписали обязывающие соглашения о покупке: Pierce AB приобретёт бренд POLO, интернет-магазин и около 50 филиалов в Германии и Швейцарии.",
+    "live_endurode_576ade48e1d66ad852b7": "Кубок мира FIM по бахам 2027 года включает восемь этапов в семи странах: сезон стартует 19–20 марта в испанской Эстремадуре и завершится 3–5 декабря в Дубае.",
+    "live_dirthub_c20d06081419f291fc1f": "98-й розыгрыш знаменитой британской мотогонки Wild & Woolly Scramble в Полсворте отменён из-за недостаточного числа заявок.",
+    "live_dirthub_96c1d1d7bfae5ca3e743": "Glynduro Events откроет сезон 2027 года 3-часовой эндуро-гонкой формата Hare & Hounds в Monster Mountain (Южный Уэльс) в воскресенье, 3 января."
   },
   "replacements": [
+    ["\\belectric[\\s-]+rally[\\s-]+bikes\\b", "electric rally motorcycles"],
+    ["\\belectric[\\s-]+rally[\\s-]+bike\\b", "electric rally motorcycle"],
+    ["\\belectric[\\s-]+bikes\\b", "electric motorcycles"],
+    ["\\belectric[\\s-]+bike\\b", "electric motorcycle"],
     ["\\bdirt[\\s-]+bikes\\b", "off-road motorcycles"],
     ["\\bdirt[\\s-]+bike\\b(?![\\s-]+magazine\\b)", "off-road motorcycle"],
     ["\\badventure[\\s-]+bikes\\b", "Adventure motorcycles"],

@@ -19,6 +19,7 @@ async function fetchFeedStatus(rawUrl, now, request) {
 }
 
 export async function checkNewsAndDispatch(env, now = Date.now(), request = fetch) {
+  if (!env.NEWS_FEED_URL) throw new Error("Missing NEWS_FEED_URL");
   const racesFeedUrl = env.RACES_FEED_URL || new URL("./live-races.json", env.NEWS_FEED_URL).href;
   const [news, races] = await Promise.all([
     fetchFeedStatus(env.NEWS_FEED_URL, now, request),
@@ -33,6 +34,9 @@ export async function checkNewsAndDispatch(env, now = Date.now(), request = fetc
   ];
 
   if (!env.GITHUB_ACTIONS_TOKEN) throw new Error("Missing GITHUB_ACTIONS_TOKEN");
+  if (!env.GITHUB_REPOSITORY || !/^[\w.-]+\/[\w.-]+$/.test(env.GITHUB_REPOSITORY)) {
+    throw new Error("Missing or invalid GITHUB_REPOSITORY");
+  }
   const workflow = `https://api.github.com/repos/${env.GITHUB_REPOSITORY}/actions/workflows/pages.yml`;
   const headers = {
     Accept: "application/vnd.github+json",
@@ -42,7 +46,8 @@ export async function checkNewsAndDispatch(env, now = Date.now(), request = fetc
   };
   const response = await request(`${workflow}/runs?branch=main&per_page=10`, { headers, signal: AbortSignal.timeout(8_000) });
   if (!response.ok) throw new Error(`GitHub workflow runs: HTTP ${response.status}`);
-  const { workflow_runs: runs } = await response.json();
+  const runsPayload = await response.json();
+  const runs = Array.isArray(runsPayload?.workflow_runs) ? runsPayload.workflow_runs : [];
   if(runs.length>=3&&!runs.some(run=>run.event==="schedule"&&run.conclusion==="success")){
     console.warn("Нет успешных плановых запусков среди последних "+runs.length+" публикаций");
   }

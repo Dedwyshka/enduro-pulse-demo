@@ -4,7 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 
-const app = readFileSync(path.join(__dirname, "..", "app.js"), "utf8").replace(/\r\n/g, "\n");
+const app = require("./helpers/modules.cjs")("account");
 const now = Date.parse("2026-12-11T12:00:00Z");
 const profileMembershipLabel = () => {
   const match = app.match(/^  function profileMembershipLabel\([^\n]*\n[\s\S]*?^  }$/m);

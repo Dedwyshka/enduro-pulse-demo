@@ -16,7 +16,18 @@ test("Отдельная админка обслуживает локальны�
  assert.match(html,/name="enduro-admin"/);
  for(const path of ["app.js","assets/riders.js","assets/profile-crop.js","assets/ride-planner-home.js","assets/ride-planner-home.css","assets/ride-planner.js","assets/ride-planner.css","assets/shop-catalog.js","assets/shop-verified-details.js","assets/bike-parts.js","styles.css"]){
    const res=await request("/"+path,{headers});
+   assert.equal(res.status,200,path);
    assert.equal(await res.text(),readFileSync(new URL("../"+path,import.meta.url),"utf8"));
+ }
+ const linkedAssets=[...html.matchAll(/(?:src|href)="\.\/([^"?]+\.(?:css|js))/g)].map(m=>m[1]);
+ assert.ok(linkedAssets.length>60,"В админском index.html должны быть все CSS/JS-модули");
+ for(const path of new Set(linkedAssets)){
+   assert.equal((await request("/"+path)).status,401,"Без входа ресурс закрыт: "+path);
+   const res=await request("/"+path,{headers});
+   assert.equal(res.status,200,"Ресурс из index.html доступен в админке: "+path);
+   assert.match(res.headers.get("content-type")||"",path.endsWith(".css")?/text\/css/:/text\/javascript/,path);
+   assert.ok(res.headers.get("x-enduro-version"),"Версия сборки в заголовке: "+path);
+   assert.equal(await res.text(),readFileSync(new URL("../"+path,import.meta.url),"utf8"),path);
  }
  assert.equal((await request("/assets/missing.js",{headers})).status,404);
 });

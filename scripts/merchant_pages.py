@@ -79,7 +79,10 @@ class MerchantPages:
         self.page_error = None
         try:
             html, final = self.fetch(url)
-            if PROTECTION.search(html[:30000]):
+            if not html.strip():
+                self.reasons.add("Пустой ответ")
+                self.failures += 1
+            elif PROTECTION.search(html[:30000]):
                 self.stopped = "Страница проверки браузера"
                 self.reasons.add(self.stopped)
             else:
@@ -90,6 +93,7 @@ class MerchantPages:
             self.reasons.add(reason)
             if error.code in (404,410) and error.geturl() == url:
                 self.page_error = error.code
+                self.failures = 0
             if error.code in (401,403,429):
                 self.stopped = reason
             elif error.code >= 500:

@@ -16,13 +16,35 @@ const races=feed("live-races"),news=feed("live-news");
 const events=races?[...races.filter(x=>x.registrationStatus!=="finished"),...data.events.filter(x=>["Прохват МО","Тренировка МО","Турнир Мир"].includes(x.type))]:data.events;
 const groups={rentals:["Прокаты",data.rentals],events:["Прохваты и турниры",events],news:["Новости",news?.length?news:data.news],shops:["Магазины",products]};
 const urls=new Set([base]);
+const rawIndex=read("index.html");
+const faviconTag=(rawIndex.match(/<link\s+rel="icon"[^>]*>/)||[])[0]||'';
+const themeColorTag='<meta name="theme-color" content="#101010">';
+// В исходниках модули загружаются обычными script/link, в том числе через file://.
+// Для Pages объединяем их в том же порядке и обновляем версию по содержимому.
+const {rebaseModuleCssForRoot}=require("./css-manifest.cjs");
+const cssParts=[];
+let cssSlot=false;
+const withCss=rawIndex.replace(/<link rel="stylesheet" href="\.\/(assets\/styles\/[\w-]+\.css)\?v=[\w-]+">/g,(_,file)=>{
+  cssParts.push(read(file).replace(/\r\n/g,"\n"));
+  if(!cssSlot){cssSlot=true;return "<!--EP_CSS_BUNDLE-->";}
+  return "";
+});
+let styled=withCss,cssHash="";
+if(cssParts.length){
+  const combinedCss=rebaseModuleCssForRoot(cssParts.join(""));
+  cssHash=require("node:crypto").createHash("sha256").update(combinedCss,"utf8").digest("hex").slice(0,16);
+  write("styles.css",combinedCss);
+  styled=withCss.replace("<!--EP_CSS_BUNDLE-->",'<link rel="stylesheet" href="./styles.css?v='+cssHash+'">');
+  fs.rmSync(path.join(out,"assets","styles"),{recursive:true,force:true});
+}
+const pageStylesHref=base+"styles.css"+(cssHash?"?v="+cssHash:"");
 function meta(slug,title,desc,image){
  const url=base+slug;
  return '<link rel="canonical" href="'+e(url)+'"><meta property="og:url" content="'+e(url)+'"><meta property="og:type" content="website"><meta property="og:title" content="'+e(title)+'"><meta property="og:description" content="'+e(desc)+'"><meta property="og:image" content="'+e(base+(image||"assets/profile/banner-forest.webp"))+'">';
 }
 function page(slug,title,desc,body,image,noindex=false){
  if(!noindex)urls.add(base+slug);
- const head='<!doctype html><html lang="ru" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' · ENDURO.PULSE</title><meta name="description" content="'+e(desc)+'">'+(noindex?'<meta name="robots" content="noindex">':meta(slug,title,desc,image))+'<link rel="stylesheet" href="'+base+'styles.css"></head>';
+ const head='<!doctype html><html lang="ru" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+themeColorTag+faviconTag+'<title>'+e(title)+' · ENDURO.PULSE</title><meta name="description" content="'+e(desc)+'">'+(noindex?'<meta name="robots" content="noindex">':meta(slug,title,desc,image))+'<link rel="stylesheet" href="'+pageStylesHref+'"></head>';
  write(noindex?"404.html":slug+"index.html",head+'<body><main class="container public-page"><a class="brand" href="'+base+'">ENDURO.PULSE</a><h1>'+e(title)+'</h1><p>'+e(desc)+'</p>'+body+'</main></body></html>');
 }
 const link=(p,t)=>'<a href="'+e(base+p)+'">'+e(t)+'</a>';
@@ -94,12 +116,40 @@ function rentalIntro(items) {
   '<a href="#/rentals/'+encodeURIComponent(first.id)+'">Подробнее</a></div></article></div></div></div></template>'+
   '<script>if(/^#\\/rentals\\/?(?:\\?|$)/.test(location.hash))document.getElementById("viewRoot").replaceChildren(document.getElementById("initialRentals").content.cloneNode(true))</script>';
 }
-const home=read("index.html")
+const riderParts=[],riderFiles=[];
+const withRiders=styled.replace(/<script defer src="\.\/(assets\/riders-[\w-]+\.js)\?v=[\w-]+"><\/script>/g,(_,file)=>{
+  riderFiles.push(file);
+  riderParts.push(read(file));
+  return "";
+});
+let ridersStyled=withRiders;
+if(riderParts.length){
+  const ridersBundle=[...riderParts,read("assets/riders.js")].join("\n;\n");
+  const ridersHash=require("node:crypto").createHash("sha256").update(ridersBundle).digest("hex").slice(0,16);
+  write("assets/riders.js",ridersBundle);
+  ridersStyled=withRiders.replace(/src="\.\/assets\/riders\.js\?v=[\w-]+"/,'src="./assets/riders.js?v='+ridersHash+'"');
+  for(const file of riderFiles)fs.rmSync(path.join(out,file),{force:true});
+}
+const scripts=[];
+const template=ridersStyled.replace(/<script defer src="\.\/(assets\/app\/[\w-]+\.js)\?v=[\w-]+"><\/script>/g,(_,file)=>{
+  scripts.push(read(file));
+  return "";
+});
+let entry=template;
+if(scripts.length){
+  const bundle=[...scripts,read("app.js")].join("\n;\n");
+  const hash=require("node:crypto").createHash("sha256").update(bundle).digest("hex").slice(0,16);
+  write("app.js",bundle);
+  entry=template.replace(/src="\.\/app\.js\?v=[\w-]+"/,'src="./app.js?v='+hash+'"');
+  fs.rmSync(path.join(out,"assets","app"),{recursive:true,force:true});
+}
+const home=entry
  .replace(/<script defer src="\.\/assets\/market\.js(?:\?[^"]*)?"><\/script>/,"")
  .replace("</main>",()=>"</main><script>"+market+"</script>"+rentalIntro(data.rentals))
  .replace(/data-catalog="[^"]+"/,'data-catalog="./assets/shop-catalog.js?v='+version+'"')
  .replace("</head>",summaryTag+meta("","ENDURO.PULSE","Прокаты, экипировка и события эндуро")+"</head>").replace("</footer>",'<nav aria-label="Каталог страниц">'+menu+"</nav>"+info+"</footer>");
 write("index.html",home);
+fs.rmSync(path.join(out,"assets","market.js"),{force:true});
 write("robots.txt","User-agent: *\nAllow: /\nSitemap: "+base+"sitemap.xml\n");
 write("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...urls].map(u=>"<url><loc>"+e(u)+"</loc></url>").join("\n")+"\n</urlset>\n");
 console.log("Карта сайта",urls.size,"адресов");

@@ -4,7 +4,15 @@ const out=path.resolve('output/public');
 // Предыдущая сборка может содержать черновики или уже снятые карточки.
 if(fs.existsSync(out)){
  const previous=fs.mkdtempSync(path.join(path.dirname(out),"previous-"));
- fs.renameSync(out,path.join(previous,"public"));
+ try{
+   fs.renameSync(out,path.join(previous,"public"));
+ }catch(err){
+   fs.rmSync(previous,{recursive:true,force:true});
+   if(err?.code!=="EPERM"&&err?.code!=="EBUSY")throw err;
+   for(const entry of fs.readdirSync(out)){
+     fs.rmSync(path.join(out,entry),{recursive:true,force:true,maxRetries:5,retryDelay:100});
+   }
+ }
 }
 fs.mkdirSync(out,{recursive:true});
 for(const p of ["index.html","styles.css","app.js","data.js","assets"])fs.cpSync(p,path.join(out,p),{recursive:true});

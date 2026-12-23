@@ -1,0 +1,245 @@
+"use strict";
+globalThis.EnduroModules.newsFetch = function createNewsFetch({
+    getEntityImages, CYRILLIC_RE, isPromoNews, pickHdPublisherCover, feedText, feedUrl,
+    getNewsJson, getPublisherJson, isDuplicateOrOverlapNewsText, dedupeNewsTextList,
+    truncateNewsPreview, extractNewsHtmlParagraphs, loadMotoGlossary, translateMotoNews
+  }) {
+  function publisherApi(source, resource) {
+    const origin = new URL(source.rss).origin;
+    if (source.postLookup === "slug") {
+      const url = new URL("/", origin);
+      url.searchParams.set("rest_route", "/wp/v2/" + resource);
+      return url;
+    }
+    return new URL("/wp-json/wp/v2/" + resource, origin);
+  }
+
+  async function fetchPublisherCovers(source, links) {
+    const endpoint = publisherApi(source, "posts");
+    const lookup = source.postLookup === "wp" ? "slug" : source.postLookup;
+    const keys = new Map();
+    for (const link of links) {
+      const article = new URL(link);
+      if (article.origin !== endpoint.origin) continue;
+      const slug = article.pathname.split("/").filter(Boolean).at(-1) || "";
+      const key = lookup === "include" ? slug.match(/-(\d+)$/)?.[1] : slug;
+      if (key && /^[a-z0-9-]+$/i.test(key)) keys.set(key, link);
+    }
+    if (!keys.size) return new Map();
+
+    endpoint.searchParams.set(lookup, [...keys.keys()].join(","));
+    endpoint.searchParams.set("_fields", "id,slug,featured_media,yoast_head_json.og_image,jetpack_featured_media_url");
+    const posts = await getPublisherJson(endpoint, 9000);
+    const covers = new Map();
+    const mediaLinks = new Map();
+    for (const post of posts) {
+      const link = keys.get(String(lookup === "include" ? post.id : post.slug));
+      if (!link) continue;
+      const cover = pickHdPublisherCover(post);
+      if (cover) covers.set(link, cover);
+      else if (Number.isSafeInteger(post.featured_media) && post.featured_media > 0) {
+        const articles = mediaLinks.get(post.featured_media) || [];
+        articles.push(link);
+        mediaLinks.set(post.featured_media, articles);
+      }
+    }
+
+    if (mediaLinks.size) {
+      const media = publisherApi(source, "media");
+      media.searchParams.set("include", [...mediaLinks.keys()].join(","));
+      media.searchParams.set("_fields", "id,source_url");
+      const images = await getNewsJson(media).catch(() => []);
+      for (const image of images) {
+        const url = feedUrl(image.source_url);
+        if (url) for (const link of mediaLinks.get(image.id) || []) covers.set(link, url);
+      }
+    }
+    return covers;
+  }
+
+  async function fetchPublisherItems(source) {
+    async function fetchRssItems() {
+      const endpoint = new URL("https://api.rss2json.com/v1/api.json");
+      endpoint.searchParams.set("rss_url", source.rss);
+      const feed = await getNewsJson(endpoint).catch(() => null);
+      if (feed?.status !== "ok" || !Array.isArray(feed.items)) return null;
+      return feed.items
+        .filter((item) => {
+          const title = feedText(item.title);
+          const desc = feedText(item.content || item.description || "");
+          if (isPromoNews(item.link, title, desc)) return false;
+          return !source.topic || source.topic.test(`${title} ${desc}`);
+        })
+        .slice(0, 8);
+    }
+
+    if (!source.postLookup) return fetchRssItems();
+    const buildDirectUrl = (includeContent) => {
+      const direct = publisherApi(source, "posts");
+      if (source.categories) direct.searchParams.set("categories", source.categories);
+      direct.searchParams.set("per_page", "12");
+      direct.searchParams.set("_embed", "wp:featuredmedia");
+      direct.searchParams.set(
+        "_fields",
+        includeContent
+          ? "date_gmt,link,title,excerpt,content,yoast_head_json.og_image,jetpack_featured_media_url,_embedded,_links"
+          : "date_gmt,link,title,excerpt,yoast_head_json.og_image,jetpack_featured_media_url,_embedded,_links"
+      );
+      return direct;
+    };
+
+    let posts = null;
+    try {
+      posts = await getPublisherJson(buildDirectUrl(true));
+      if (!Array.isArray(posts) || !posts.length) posts = null;
+    } catch (_) {
+      posts = null;
+    }
+
+    if (!posts) {
+      try {
+        posts = await getPublisherJson(buildDirectUrl(false));
+        if (!Array.isArray(posts) || !posts.length) posts = null;
+      } catch (_) {
+        posts = null;
+      }
+    }
+
+    if (!posts) return fetchRssItems();
+
+    return posts
+      .filter((post) => !isPromoNews(post.link, feedText(post.title?.rendered), feedText(post.excerpt?.rendered || post.content?.rendered)))
+      .map((post) => ({
+        title: post.title?.rendered,
+        description: post.excerpt?.rendered,
+        content: post.content?.rendered || "",
+        pubDate: post.date_gmt,
+        link: post.link,
+        coverVariants: source.coverSizes?.map((size) => pickHdPublisherCover(post, size)),
+        thumbnail: pickHdPublisherCover(post)
+      }));
+  }
+
+  async function fetchPagesNews(source, knownByUrl, checkCover) {
+    const [posts, glossary] = await Promise.all([fetchPublisherItems(source), loadMotoGlossary()]);
+    if (!posts) return { failed: true, incomplete: true, items: [] };
+    const entries = posts.map((item) => ({
+      item,
+      link: feedUrl(item.link),
+      article: { title: feedText(item.title), source: source.name, stage: "Издатель" },
+      images: [item.coverVariants, feedUrl(item.enclosure?.link), feedUrl(item.thumbnail)].flat().filter(Boolean)
+    })).filter(({ item, link }) => {
+      if (!link || isPromoNews(link, feedText(item.title), feedText(item.description || item.content))) return false;
+      const known = knownByUrl.get(link);
+      return !known || !getEntityImages(known).length;
+    });
+    const directCovers = [];
+    if (source.coverSizes) {
+      const batchSize = 3;
+      for (let start = 0; start < entries.length; start += batchSize) {
+        const covers = await Promise.all(entries.slice(start, start + batchSize).map(async ({ images, article }) => {
+          for (const url of new Set(images)) {
+            if (await checkCover(url, article)) return url;
+          }
+        }));
+        directCovers.push(...covers);
+      }
+    } else {
+      directCovers.push(...await Promise.all(entries.map(async ({ images, article }) => {
+        const valid = await Promise.all(images.map((url) => checkCover(url, article)));
+        return images.find((_, index) => valid[index]);
+      })));
+    }
+    const coversRequest = source.postLookup
+      ? fetchPublisherCovers(source, entries.filter((_, index) => !directCovers[index]).map(({ link }) => link)).catch(() => new Map())
+      : Promise.resolve(new Map());
+    const items = await Promise.allSettled(entries.map(async ({ item, link, article }, index) => {
+      const cover = directCovers[index] || (await coversRequest).get(link);
+      if (!directCovers[index] && !(await checkCover(cover, { ...article, stage: "Запасной источник" }))) return null;
+      const known = knownByUrl.get(link);
+      if (known) return { id: known.id, title: known.title, image: cover, sources: known.sources };
+      const rawTitle = feedText(item.title);
+      const extractedParagraphs = extractNewsHtmlParagraphs(item.content, item.description, 6);
+      const rawDesc = extractedParagraphs[0] || feedText(item.description);
+      if (isPromoNews(link, rawTitle, extractedParagraphs.join(" ") || rawDesc)) return null;
+      const rawDate = String(item.pubDate || "").replace(" ", "T");
+      const date = new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(rawDate) ? rawDate : rawDate + "Z");
+      if (!rawTitle || !Number.isFinite(+date)) return null;
+
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(item.link));
+      const key = Array.from(new Uint8Array(digest).slice(0, 10), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      const id = "live_" + source.slug + "_" + key;
+      const originalRussian = source.language === "ru";
+      const context = rawTitle + " " + rawDesc;
+      const title = glossary.titleOverrides[id] || (originalRussian ? rawTitle
+        : await translateMotoNews(rawTitle.slice(0, 260), context, glossary, source.language));
+      if (!CYRILLIC_RE.test(title)) throw new Error("Russian translation unavailable");
+      const summaryOverride = glossary.summaryOverrides[id];
+      const sourceParagraphs = [];
+      let totalSourceChars = 0;
+      for (const para of extractedParagraphs) {
+        if (sourceParagraphs.length >= 6) break;
+        if (sourceParagraphs.length >= 2 && totalSourceChars + para.length > 2600) break;
+        sourceParagraphs.push(para);
+        totalSourceChars += para.length;
+      }
+
+      let fullText = [];
+      if (originalRussian) {
+        fullText = dedupeNewsTextList(sourceParagraphs.filter((para) => CYRILLIC_RE.test(para)));
+      } else if (sourceParagraphs.length) {
+        const translatedParts = await Promise.all(
+          sourceParagraphs.map((para) =>
+            translateMotoNews(para, context, glossary, source.language).catch(() => "")
+          )
+        );
+        fullText = dedupeNewsTextList(translatedParts.filter((para) => CYRILLIC_RE.test(para)));
+      }
+
+      const rawExcerpt = feedText(item.description);
+      let summary = [];
+      if (summaryOverride) {
+        summary = [summaryOverride];
+        if (fullText.length < 2) fullText = [summaryOverride];
+      } else if (fullText.length) {
+        const lead = truncateNewsPreview(fullText[0], 240);
+        if (lead) summary.push(lead);
+        if (fullText.length >= 2 && lead.length < 130) {
+          const secondLead = truncateNewsPreview(fullText[1], 140);
+          if (secondLead && !isDuplicateOrOverlapNewsText(lead, secondLead)) {
+            summary.push(secondLead);
+          }
+        }
+      } else if (rawExcerpt) {
+        const translatedLead = originalRussian
+          ? rawExcerpt
+          : await translateMotoNews(rawExcerpt.slice(0, 420), context, glossary, source.language).catch(() => "");
+        if (CYRILLIC_RE.test(translatedLead)) {
+          summary = [truncateNewsPreview(translatedLead, 240)];
+          fullText = [translatedLead];
+        }
+      }
+
+      if (isPromoNews(link, title, [...summary, ...fullText].join(" "))) return null;
+      return {
+        id,
+        title,
+        image: cover,
+        publishedIso: date.toISOString(),
+        published: new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium" }).format(date),
+        summary: summary.length ? summary : [title],
+        fullText,
+        category: source.category,
+        categoryLabel: source.label,
+        region: source.category === "ru_scene" ? "РФ" : "Мир",
+        sources: [{ name: source.name, url: link }]
+      };
+    }));
+    return {
+      items: items.flatMap((item) => item.status === "fulfilled" && item.value ? [item.value] : []),
+      incomplete: items.some((item) => item.status === "rejected")
+    };
+  }
+
+  return { publisherApi, fetchPublisherCovers, fetchPublisherItems, fetchPagesNews };
+};

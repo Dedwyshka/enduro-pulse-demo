@@ -387,6 +387,7 @@ class ShopMonitorTest(unittest.TestCase):
         self.assertEqual(len(first_batch), MAX_OFFERS_PER_STORE)
         self.assertLess(len(first_batch), len(urls))
         self.assertEqual(first["monitor"]["total"], len(first_batch))
+        self.assertEqual(next(iter(first["monitor"]["stores"].values()))["queued"],2)
 
         second = deepcopy(baseline)
         with patch("shop_monitor.check_offer", return_value=(9400, True, [], None)) as check:
@@ -402,12 +403,15 @@ class ShopMonitorTest(unittest.TestCase):
         ]}]}]}
         first = deepcopy(baseline)
         with patch("shop_monitor.check_offer", return_value=(9500, True, [], None)):
-            refresh(first, baseline, morning)
+            run = refresh(first, baseline, morning)
+            self.assertEqual(run,first["monitor"])
 
         # Before 12h elapses, a normal run skips the offer
         midday = deepcopy(baseline)
         with patch("shop_monitor.check_offer") as check:
-            refresh(midday, first, datetime.fromisoformat("2026-12-06T18:00:00+00:00"))
+            run = refresh(midday, first, datetime.fromisoformat("2026-12-06T18:00:00+00:00"))
+            self.assertIsNone(run)
+            self.assertEqual(midday["monitor"],first["monitor"])
             check.assert_not_called()
 
         # On the scheduled 0 6,18 * * * trigger (--force), 2-minute jitter does not skip the check
@@ -662,3 +666,58 @@ class MerchantMarkupTest(unittest.TestCase):
         from shop_monitor import check_offer
         with patch("shop_monitor.fetch", side_effect=IncompleteRead(b"partial")):
             self.assertEqual(check_offer(URL, "43"), (None, None, [], None))
+
+    def test_crossenduro_explicit_stock_conflict_and_unknown(self):
+        url = "https://crossenduro.ru/catalog/boots/"
+        base = '<meta property="og:type" content="product"><meta itemprop="price" content="69000">'
+        in_stock_meta = '<meta itemprop="availability" content="http://schema.org/InStock">'
+        out_stock_meta = '<meta itemprop="availability" content="http://schema.org/OutOfStock">'
+        row = lambda txt: f'<p class="product-stock-data__row">{txt}</p>'
+        # Explicit in-stock matches schema
+        self.assertEqual(
+            read_product(base + in_stock_meta + row("В наличии на складе, доставка 1-2 дня"), url),
+            (69000.0, True),
+        )
+        # Explicit out-of-stock matches schema or stands alone without schema
+        self.assertEqual(read_product(base + out_stock_meta + row("Нет в наличии"), url), (69000.0, False))
+        self.assertEqual(read_product(base + row("Нет в наличии"), url), (69000.0, False))
+        # Conflict between visible row and schema -> unknown
+        self.assertEqual(read_product(base + in_stock_meta + row("Нет в наличии"), url), (69000.0, None))
+        self.assertEqual(read_product(base + out_stock_meta + row("В наличии"), url), (69000.0, None))
+        # Conflicting multi-variant meta must not be overridden by a generic visible row
+        self.assertEqual(
+            read_product(base + out_stock_meta + in_stock_meta + row("В наличии"), url),
+            (69000.0, None),
+        )
+        # Unknown phrasing ("Уточняйте наличие", "Под заказ") overrides schema
+        self.assertEqual(read_product(base + in_stock_meta + row("Уточняйте наличие"), url), (69000.0, None))
+        self.assertEqual(read_product(base + in_stock_meta + row("Под заказ"), url), (69000.0, None))
+
+    def test_queue_prioritizes_unconfirmed_on_equal_attempt_and_normalizes_z_utc(self):
+        from shop_monitor import keep_latest
+        # Z and +00:00 at the same second must not overwrite newer observations
+        offer = {"price": 10000, "priceCheckedAt": "2026-12-03T19:00:01+00:00"}
+        older_z = {"price": 9000, "priceCheckedAt": "2026-12-03T19:00:00Z"}
+        keep_latest(offer, older_z)
+        self.assertEqual(offer["price"], 10000)
+        newer_z = {"price": 9500, "priceCheckedAt": "2026-12-03T19:00:02Z"}
+        keep_latest(offer, newer_z)
+        self.assertEqual(offer["price"], 9500)
+
+        # Equal lastAttemptedAt: unconfirmed offers are scheduled ahead of confirmed ones
+        same_attempt = "2026-12-03T06:00:00Z"
+        offers = []
+        for idx in range(MAX_OFFERS_PER_STORE + 1):
+            item = {"store": "Shop", "url": f"{URL}/{idx}", "price": 10000, "oldPrice": None,
+                    "inStock": True, "lastAttemptedAt": same_attempt}
+            if idx < MAX_OFFERS_PER_STORE:
+                item["priceCheckedAt"] = same_attempt
+                item["stockCheckedAt"] = same_attempt
+            offers.append(item)
+        baseline = {"products": [{"id": "boots", "images": [], "variants": [{"label": "42", "offers": offers}]}]}
+        now = datetime.fromisoformat("2026-12-03T18:00:00+00:00")
+        with patch("shop_monitor.check_offer", return_value=(9900, True, [], None)) as check:
+            refresh(baseline, deepcopy(baseline), now)
+        checked_urls = {call.args[0] for call in check.call_args_list}
+        self.assertEqual(len(checked_urls), MAX_OFFERS_PER_STORE)
+        self.assertIn(f"{URL}/{MAX_OFFERS_PER_STORE}", checked_urls)

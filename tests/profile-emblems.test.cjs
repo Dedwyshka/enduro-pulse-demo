@@ -8,9 +8,9 @@ const rootDir = path.join(__dirname, "..");
 // The published repository is self-contained. Run the same contract against another checkout on request.
 const protoDir = process.env.ENDURO_COMPARE_PROTOTYPE;
 
-const app = readFileSync(path.join(rootDir, "app.js"), "utf8").replace(/\r\n/g, "\n");
+const app = require("./helpers/modules.cjs")("ui", "art");
 const protoApp = protoDir && readFileSync(path.join(protoDir, "app.js"), "utf8").replace(/\r\n/g, "\n");
-const styles = readFileSync(path.join(rootDir, "styles.css"), "utf8").replace(/\r\n/g, "\n");
+const styles = require("../scripts/css-manifest.cjs").readCombinedCss(rootDir);
 const protoStyles = protoDir && readFileSync(path.join(protoDir, "styles.css"), "utf8").replace(/\r\n/g, "\n");
 
 function extractFunction(src, name) {

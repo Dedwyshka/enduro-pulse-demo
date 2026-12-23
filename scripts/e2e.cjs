@@ -7,7 +7,7 @@ const crypto=require("node:crypto");
 const runDir=fs.mkdtempSync("output/e2e-"+new Date().toISOString().replace(/[:.]/g,"-")+"-");
 const hash=crypto.createHash("sha256");
 const files=["app.js","index.html","styles.css","data.js"];
-for(const dir of ["assets","cloudflare","scripts","output/public","output/public/assets"]){
+for(const dir of ["assets","assets/app","cloudflare","scripts","output/public","output/public/assets"]){
   if(!fs.existsSync(dir))continue;
   for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
     if(entry.isFile()&&/^[^.].*\.(?:js|cjs|mjs|css|html|json|xml)$/.test(entry.name))files.push(dir+"/"+entry.name);

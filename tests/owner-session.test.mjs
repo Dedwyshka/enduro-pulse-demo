@@ -1,3 +1,4 @@
+import readModules from "./helpers/modules.cjs";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { createHash } from "node:crypto";
@@ -5,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { handleAdminRequest } from "../cloudflare/admin.mjs";
 
-const source = readFileSync(new URL("../app.js", import.meta.url), "utf8").replaceAll("\r", "");
+const source = readModules("state", "storage", "session", "admin", "actions", "news-view", "account");
 const env = {
   ADMIN_EMAIL: "owner@example.test", ADMIN_USERNAME: "Owner",
   ADMIN_PASSWORD_SHA256: createHash("sha256").update("test-password").digest("hex"),
@@ -52,9 +53,10 @@ for (const remember of [true, false]) test("Перезапуск Opera, запо
       source.match(/const SESSION_STORAGE_KEY = .*;/)[0],
       section("const logoutKey=", "function switchPrefs"),
       section("function loadSession()", "\n  function loadUserData"),
-      section("const NEWS_ADMIN_SESSION_URL", "let initialPublishedNewsPending"),
+      section("const NEWS_ADMIN_SESSION_URL", "  function createNewsCoverHistory()"),
+      "const adminSession = {get newsAdminToken(){return newsAdminToken}, get newsAdminExpiry(){return newsAdminExpiry}, get newsAdminLogoutProof(){return newsAdminLogoutProof}};",
       "let newsCoverHistory = createNewsCoverHistory();",
-      section("function canViewNewsCoverLog()", "function createNewsCoverHistory()"),
+      section("function canViewNewsCoverLog()", "  return {\n    publishedNewsFeed"),
       section("function createNewsCoverHistory()", "\n  }") + "\n  }",
       section("function completeLogin(", "function readImageFile("),
       "state.session = null;",
@@ -141,9 +143,10 @@ test("Отдельная админка: гидратация по cookie, вх�
       source.match(/const SESSION_STORAGE_KEY = .*;/)[0],
       section("const logoutKey=", "function switchPrefs"),
       section("function loadSession()", "\n  function loadUserData"),
-      section("const NEWS_ADMIN_SESSION_URL", "let initialPublishedNewsPending"),
+      section("const NEWS_ADMIN_SESSION_URL", "  function createNewsCoverHistory()"),
+      "const adminSession = {get newsAdminToken(){return newsAdminToken}, get newsAdminExpiry(){return newsAdminExpiry}, get newsAdminLogoutProof(){return newsAdminLogoutProof}};",
       "let newsCoverHistory = createNewsCoverHistory();",
-      section("function canViewNewsCoverLog()", "function createNewsCoverHistory()"),
+      section("function canViewNewsCoverLog()", "  return {\n    publishedNewsFeed"),
       section("function createNewsCoverHistory()", "\n  }") + "\n  }",
       section("function completeLogin(", "function readImageFile("),
       "state.session = null;",

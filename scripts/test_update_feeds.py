@@ -138,3 +138,89 @@ class SnapshotIntegrity(unittest.TestCase):
                 result=updater.update_rentals(path)
             self.assertTrue(result["partial"])
             self.assertEqual(result["items"][-1],{"id":"b","checkedAt":"old","status":"stale"})
+
+    def test_ep09_corrupt_json_empty_output_timeout_and_recovery(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            cache = root / "cache"
+            out = root / "public"
+            cache.mkdir()
+            out.mkdir()
+            good_news = {"checkedAt": "2026-12-01T10:00:00Z", "items": [{"id": "n1", "title": "Good"}]}
+            good_races = {"checkedAt": "2026-12-01T10:00:00Z", "items": [{"id": "r1", "startDate": "2026-12-10"}]}
+            (cache / "live-news.json").write_text(json.dumps(good_news), encoding="utf-8")
+            (cache / "live-races.json").write_text("{broken json", encoding="utf-8")
+            (out / "live-races.json").write_text(json.dumps(good_races), encoding="utf-8")
+
+            # copy_snapshots skips corrupt file without breaking valid ones
+            updater.copy_snapshots(cache, out)
+            self.assertEqual(json.loads((out / "live-news.json").read_text(encoding="utf-8")), good_news)
+            self.assertEqual(json.loads((out / "live-races.json").read_text(encoding="utf-8")), good_races)
+
+            # Corrupt/empty output written by a failing job is rolled back to previous bytes
+            def write_empty_news(path, *_):
+                Path(path).write_text('{"checkedAt":"2026-12-02T10:00:00Z","items":[]}', encoding="utf-8")
+
+            def timeout_races(*_):
+                raise TimeoutError("source timeout")
+
+            with patch.object(updater.server, "export_news", side_effect=write_empty_news), \
+                 patch.object(updater.races, "export_all", side_effect=timeout_races), \
+                 patch.object(updater.shop, "refresh", side_effect=TimeoutError("shop timeout")), \
+                 patch.object(updater.shop, "fetch", side_effect=TimeoutError("site timeout")):
+                updater.update(out, cache)
+            self.assertEqual(json.loads((out / "live-news.json").read_text(encoding="utf-8")), good_news)
+            self.assertEqual(json.loads((out / "live-races.json").read_text(encoding="utf-8")), good_races)
+
+            # Recovery on next run updates only the recovered source and preserves others
+            recovered_news = {"checkedAt": "2026-12-02T12:00:00Z", "items": [{"id": "n2", "title": "Fresh"}]}
+
+            def write_fresh_news(path, *_):
+                Path(path).write_text(json.dumps(recovered_news), encoding="utf-8")
+
+            with patch.object(updater.server, "export_news", side_effect=write_fresh_news), \
+                 patch.object(updater.races, "export_all", side_effect=TimeoutError("still down")), \
+                 patch.object(updater.shop, "refresh", return_value=None), \
+                 patch.object(updater.shop, "fetch", side_effect=OSError()):
+                updater.update(out, cache)
+            self.assertEqual(json.loads((out / "live-news.json").read_text(encoding="utf-8")), recovered_news)
+            self.assertEqual(json.loads((out / "live-races.json").read_text(encoding="utf-8")), good_races)
+
+    def test_retain_covers_handles_corrupt_index_and_cli_help(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            prev = root / "prev"
+            out = root / "out"
+            backup = root / "backup"
+            (prev / "live-news").mkdir(parents=True)
+            out.mkdir()
+            (prev / "cover-archive.json").write_text('["broken"]', encoding="utf-8")
+            (prev / "live-news.json").write_text('{"items":[]}', encoding="utf-8")
+            (out / "live-news.json").write_text('{"items":[]}', encoding="utf-8")
+            updater.retain_covers(prev, out, backup)
+            self.assertEqual(json.loads((backup / "cover-archive.json").read_text(encoding="utf-8")), {})
+        with self.assertRaises(SystemExit) as cm:
+            updater.main(["--help"])
+        self.assertEqual(cm.exception.code, 0)
+
+    def test_backend_module_regressions(self):
+        from datetime import date
+        self.assertTrue((updater.server.ROOT / "index.html").is_file())
+        self.assertTrue((updater.server.ASSETS / "news-glossary.json").is_file())
+        self.assertIsNone(updater.server._normalize_image_url("https://user:pass@example.com/a.jpg"))
+        self.assertIsNone(updater.server._normalize_image_url("http://169.254.169.254/latest/meta-data/"))
+        rows = updater.races.parse_marshalone_races(
+            [{
+                "rUid": "bad-ts",
+                "name": "Зимний этап эндуро",
+                "date": "2026-12-25",
+                "sportType": {"code": updater.races.MARSHALONE_MOTO_CODE},
+                "startRegistration": "not-a-number",
+                "endRegistration": "broken",
+                "city": {"name": "Москва"},
+            }],
+            date(2026, 12, 20),
+            0,
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["registrationStatus"], "announced")

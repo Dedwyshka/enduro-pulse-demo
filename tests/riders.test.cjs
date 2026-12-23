@@ -6,7 +6,7 @@ const path = require("node:path");
 
 function club(garage,session) {
   const scope=vm.createContext({window:{},document:{addEventListener(){}}});
-  for(const name of ["market.js","bike-parts.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
+  for(const name of ["market.js","bike-parts.js","riders-garage.js","riders-map.js","riders.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../assets",name),"utf8"),scope);
   return scope.window.createRiderClub({state:{garage,session,favorites:{events:[]},wishlist:[],seen:{}},saveUserData(){},renderNotifications(){},esc:String,DATA:{forumPosts:[],news:[],events:[]}});
 }
 test("Артикул, модель и годы сверяются одновременно",()=>{
@@ -179,7 +179,9 @@ test("P1-05: серверное время определяет порядок �
 test("Карта месячного списка отличает отсутствие координат от отсутствия событий",()=>{
  const api=club([]);
  const missing={title:"Без адреса",coords:{lat:96,lng:37}};
- assert.match(api.mapPanel([missing]),/0 из 1/);
+ const noCoordsHtml=api.mapPanel([missing]);
+ assert.match(noCoordsHtml,/0 из 1/);
+ assert.match(noCoordsHtml,/Без координат: 1 — организатор не указал точку/);
  assert.match(api.mapPanel([]),/0 из 0/);
  const mixed=api.mapPanel([missing,{city:"Уфа"},{coords:{lat:55,lng:37}}]);
  assert.match(mixed,/2 из 3/);

@@ -3,10 +3,16 @@ import hashlib
 import io
 import json
 import struct
+import sys
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
 
 import server
 
@@ -1065,10 +1071,6 @@ class ZonaPublicationTests(unittest.TestCase):
             self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["zonaItems"],first)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class EditorialTests(unittest.TestCase):
     def test_ep03_categories(self):
         for title, expected in [("Бак Rtech для Yamaha Ténéré 700","gear_parts"),
@@ -1079,3 +1081,196 @@ class EditorialTests(unittest.TestCase):
             item.update(manualCategory=True,category="custom")
             server.classify_news(item)
             self.assertEqual(item["category"],"custom")
+
+
+class EP12NewsAndEdgeCasesTests(unittest.TestCase):
+    def test_dakar_electric_bike_translates_as_motorcycle_without_breaking_bicycles(self):
+        headline = "Graham Jarvis is doing the Dakar on an electric bike"
+        self.assertEqual(
+            server._prepare_moto_translation(headline, headline, "en"),
+            "Graham Jarvis is doing the Dakar on an electric motorcycle",
+        )
+        rally_line = "Who cares about electric rally bikes in Dakar Mission 1000?"
+        self.assertEqual(
+            server._prepare_moto_translation(rally_line, headline, "en"),
+            "Who cares about electric rally motorcycles in Dakar Mission 1000?",
+        )
+        with patch.object(
+            server,
+            "translate_to_ru",
+            return_value="Грэм Джарвис участвует в Дакаре на электрическом велосипеде",
+        ):
+            repaired = server._translate_moto_news(headline, headline, "en")
+        self.assertEqual(repaired, "Грэм Джарвис участвует в Дакаре на электрическом мотоцикле")
+
+        # Настоящие велосипеды (MTB / UCI / e-bike / bicycle) не должны подменяться мотоциклами.
+        for cycling_text in (
+            "New e-bike unveiled for UCI MTB racing",
+            "Mountain biking on a gravel bike",
+            "Hard Enduro motorcycles and e-bikes share the trails",
+            "Electric bicycle for city cycling",
+        ):
+            self.assertEqual(
+                server._prepare_moto_translation(cycling_text, cycling_text, "en"),
+                cycling_text,
+            )
+
+    def test_enduro21_article_body_provides_moto_context_when_index_desc_is_empty(self):
+        raw = {
+            "id": "live_enduro21_test_dakar_context",
+            "feed_name": "Enduro21",
+            "category": "new_bikes",
+            "category_label": "Новые байки",
+            "title_raw": "Graham Jarvis is doing the rally on an electric bike",
+            "link": "https://enduro21.com/en/news/jarvis-electric-test",
+            "pub_raw": "2026-12-22T10:00:00Z",
+            "desc_text": "",
+            "paragraphs": [],
+            "needs_article_fetch": True,
+            "img_candidates": ["https://d2bwdw1gayom4d.cloudfront.net/images/jarvis.jpg"],
+        }
+        fetched = [
+            "Hard Enduro legend Graham Jarvis will race on an electric bike for Arctic Leopard.",
+            "The rally project brings electric rally bikes to Mission 1000.",
+        ]
+
+        def fake_translate(text, source_language=None):
+            if "\n\n" in text:
+                return "\n\n".join(
+                    [
+                        "Легенда хард-эндуро Грэм Джарвис выступит на электрическом велосипеде за Arctic Leopard.",
+                        "Раллийный проект выводит электрические раллийные велосипеды в Mission 1000.",
+                    ]
+                )
+            return "Грэм Джарвис поедет ралли на электрическом велосипеде"
+
+        with patch.object(server, "_fetch_article_paragraphs", return_value=fetched), \
+                patch.object(server, "translate_to_ru", side_effect=fake_translate), \
+                patch.object(server, "_resolve_verified_image_url", return_value="https://d2bwdw1gayom4d.cloudfront.net/images/jarvis.jpg"):
+            item = server._build_localized_news_item(raw)
+
+        self.assertIsNotNone(item)
+        self.assertIn("мотоцикле", item["title"].lower())
+        self.assertNotIn("велосипед", item["title"].lower())
+        self.assertNotIn("велосипед", " ".join(item["fullText"]).lower())
+
+    def test_glossary_overrides_apply_by_exact_id_without_affecting_neighbor_ids(self):
+        cases = [
+            ("live_enduro21_d0b8e0dbef2e574915a0", "Грэм Джарвис участвует в Дакаре на электрическом велосипеде", "электромотоцикле"),
+            ("live_dirtbikemagazine_d528842403dd659b0f45", "ДВА УДАРА, ДВА РАЗНЫХ ЗВЕРЯ! СХЕМА FANTIC XE300 И YZ125 PRO", "Pro Circuit"),
+            ("live_dirtbikemagazine_150ae2e56d4a9a074651", "FXR ВЫПУСКАЕТ РЕЛЕ HELIUM INFINITY И PODIUM 2027 ГОДА", "Podium Relay"),
+            ("live_endurode_4a6d99caba876517a0be", "Молодежный Кубок Эндуро середины 2027 года", "Jugend Cup Mitte"),
+            ("live_endurode_57459140a4ce2e90f472", "ПОЛО и Пирс: контракты на покупку подписаны", "POLO Motorrad"),
+            ("live_dirthub_c20d06081419f291fc1f", "«Дикая и шерстистая схватка» 2026 года отменена", "Wild & Woolly Scramble"),
+            ("live_dirtbikemagazine_a21b9fe21e31ed8cee99", "ЕЗДА НА BETA RX350 2027 ГОДА, ДВУХТАКТНЫЙ ДВИГАТЕЛЬ: ЗАВЕРШЕНИЕ", "The Wrap"),
+        ]
+        previous = []
+        for idx, (item_id, broken_title, _) in enumerate(cases):
+            previous.append({
+                "id": item_id,
+                "title": broken_title,
+                "category": "new_bikes",
+                "publishedIso": f"2026-12-20T10:{idx:02d}:00Z",
+                "summary": ["Старый анонс"],
+                "fullText": ["Старый текст"],
+            })
+            previous.append({
+                "id": item_id + "0",
+                "title": f"Соседняя новость {idx}",
+                "category": "new_bikes",
+                "publishedIso": f"2026-12-20T09:{idx:02d}:00Z",
+                "summary": [f"Соседний анонс {idx}"],
+                "fullText": [f"Соседний текст {idx}"],
+            })
+
+        with TemporaryDirectory() as folder, \
+                patch.object(server, "_read_previous_news", return_value=previous), \
+                patch.object(server, "fetch_live_news", return_value=[]):
+            output = Path(folder) / "live-news.json"
+            server.export_news(output, "https://example.test/assets/live-news.json")
+            snapshot = json.loads(output.read_text(encoding="utf-8"))
+
+        by_id = {item["id"]: item for item in snapshot["items"]}
+        for idx, (item_id, _, expected_fragment) in enumerate(cases):
+            self.assertIn(expected_fragment, by_id[item_id]["title"])
+            self.assertNotIn("велосипед", by_id[item_id]["title"].lower())
+            neighbor = by_id[item_id + "0"]
+            self.assertEqual(neighbor["title"], f"Соседняя новость {idx}")
+            self.assertEqual(neighbor["summary"], [f"Соседний анонс {idx}"])
+        self.assertEqual(by_id["live_dirtbikemagazine_150ae2e56d4a9a074651"]["category"], "gear_parts")
+        self.assertNotIn("Ближнего и Востока", by_id["live_endurode_4a6d99caba876517a0be"]["summary"][0])
+
+    def test_rss_fallback_failure_does_not_report_fake_success(self):
+        enduro_de = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Enduro.de")
+        status = {}
+        with patch.object(server, "LIVE_NEWS_FEEDS", (enduro_de,)), \
+                patch.object(server, "_parse_publisher_posts", side_effect=OSError("wp-json down")), \
+                patch.object(server, "_parse_rss_bridge", side_effect=ValueError("rss2json error")), \
+                patch.object(server, "_parse_rss_raw_entries", side_effect=OSError("raw rss down")) as raw_rss:
+            with self.assertRaises(SystemExit):
+                server.fetch_live_news(force=True, require_source=True, source_status=status)
+        raw_rss.assert_called_once()
+        self.assertEqual(status, {"Enduro.de": False})
+
+    def test_empty_and_corrupted_source_responses_fail_cleanly(self):
+        feed = ("Test Feed", "https://example.test/feed/", "tournaments", "Турниры")
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(b"")):
+            with self.assertRaises(ET.ParseError):
+                server._parse_rss_raw_entries(*feed)
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(b"<rss><broken")):
+            with self.assertRaises(ET.ParseError):
+                server._parse_rss_raw_entries(*feed)
+        with patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(b'{"status":"error"}')):
+            with self.assertRaises(ValueError):
+                server._parse_rss_bridge(*feed)
+        with self.assertRaises(ValueError):
+            server._parse_rgpmx_payload({"data": "corrupted"}, "RGP MX", "ru_scene", "РФ-сцена")
+        with self.assertRaises(ValueError):
+            server._parse_enduro21_index("<html><body>empty</body></html>", "https://enduro21.com/en", "Enduro21", "new_bikes", "Новые байки")
+        with self.assertRaises(ValueError):
+            server._parse_all_moto_mx_index("", "https://all-moto-mx.ru/news/", "All-Moto-MX", "ru_scene", "РФ-сцена")
+
+        status = {}
+        with patch.object(server, "LIVE_NEWS_FEEDS", (feed,)), \
+                patch.object(server.urllib.request, "urlopen", return_value=io.BytesIO(b"not valid xml")):
+            with self.assertRaises(SystemExit):
+                server.fetch_live_news(force=True, require_source=True, source_status=status)
+        self.assertEqual(status, {"Test Feed": False})
+
+    def test_cover_download_failure_uses_og_fallback_and_drops_or_uses_zona_card(self):
+        og_url = "https://example.test/og-cover.jpg"
+        with patch.object(server, "fetch_proxied_image", side_effect=[None, ("image/jpeg", _make_jpeg(1000, 600))]) as fetch_img, \
+                patch.object(server, "_fetch_og_image", return_value=og_url) as fetch_og:
+            resolved = server._resolve_verified_image_url(["https://example.test/broken.jpg"], "https://example.test/post")
+        self.assertEqual(resolved, og_url)
+        fetch_og.assert_called_once_with("https://example.test/post")
+        self.assertEqual(fetch_img.call_count, 2)
+
+        base_raw = {
+            "id": "live_enduro21_00000000000000000077",
+            "feed_name": "Enduro21",
+            "category": "new_bikes",
+            "category_label": "Новые байки",
+            "title_raw": "Новая новость без рабочей обложки",
+            "link": "https://enduro21.com/en/news/no-cover",
+            "pub_raw": "2026-12-22T12:00:00Z",
+            "desc_text": "Подробный текст новости на русском языке для проверки отказа обложки.",
+            "paragraphs": ["Подробный текст новости на русском языке для проверки отказа обложки."],
+            "img_candidates": ["https://example.test/broken.jpg"],
+        }
+        with patch.object(server, "_fetch_article_paragraphs", return_value=[]), \
+                patch.object(server, "_resolve_verified_image_url", return_value=None):
+            self.assertIsNone(server._build_localized_news_item(base_raw))
+            zona_raw = {
+                **base_raw,
+                "id": "live_zonaenduro_00000000000000000077",
+                "feed_name": "Zona Enduro",
+                "link": "https://zonaenduro.ro/no-cover/",
+            }
+            zona_item = server._build_localized_news_item(zona_raw)
+        self.assertIsNotNone(zona_item)
+        self.assertEqual(zona_item["image"], "")
+
+
+if __name__ == "__main__":
+    unittest.main()

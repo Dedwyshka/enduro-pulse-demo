@@ -13,7 +13,7 @@ const bindings={ADMIN_USERNAME:"TestOwner",ADMIN_EMAIL:"owner@example.test",ADMI
 const hostname="https://worker.local.test";
 const day=fs.readFileSync("cloudflare/admin.wrangler.toml","utf8").match(/compatibility_date = "([\d-]+)"/)[1];
 const git=(...args)=>cp.execFileSync("git",args,{maxBuffer:10_000_000});
-const head=git("rev-parse","HEAD").toString().trim();
+const head=git("rev-parse","--verify","--end-of-options",(process.argv[2]||"HEAD")+"^{commit}").toString().trim();
 const build=dir=>{
  cp.execFileSync(process.execPath,["cloudflare/build-admin.mjs"],{cwd:dir,stdio:"inherit"});
  return esbuild.buildSync({entryPoints:[path.join(dir,"cloudflare/admin-entry.mjs")],bundle:true,format:"esm",target:"es2022",write:false}).outputFiles[0].text;
@@ -23,7 +23,17 @@ function previous(){
  fs.mkdirSync(path.join(dir,"cloudflare"),{recursive:true});
  const manifest=git("show",head+":cloudflare/build-admin.mjs").toString();
  const files=JSON.parse(manifest.match(/const paths=(\[.*?\]);/)[1]);
- for(const file of [...files,"cloudflare/build-admin.mjs","cloudflare/admin-entry.mjs","cloudflare/community.mjs","cloudflare/admin.mjs"]){
+ const modules=git("ls-tree","-r","--name-only","-z",head,"--","cloudflare/").toString()
+   .split("\0").filter(file=>file.endsWith(".mjs")&&!file.endsWith(".test.mjs"));
+ const client=git("ls-tree","-r","--name-only","-z",head,"--","assets/app/").toString()
+   .split("\0").filter(file=>file.endsWith(".js"));
+ const styles=git("ls-tree","-r","--name-only","-z",head,"--","assets/styles/").toString()
+   .split("\0").filter(file=>file.endsWith(".css"));
+ const riders=git("ls-tree","-r","--name-only","-z",head,"--","assets/").toString()
+   .split("\0").filter(file=>/^assets\/riders-[\w-]+\.js$/.test(file));
+ const indexHtml=git("show",head+":index.html").toString();
+ const linked=[...indexHtml.matchAll(/(?:src|href)="\.\/([^"?]+\.(?:css|js))/g)].map(m=>m[1]);
+ for(const file of new Set([...files,...modules,...client,...styles,...riders,...linked])){
    assert.ok(/^[\w./-]+$/.test(file)&&!file.includes(".."));
    fs.mkdirSync(path.dirname(path.join(dir,file)),{recursive:true});
    fs.writeFileSync(path.join(dir,file),git("show",head+":"+file));

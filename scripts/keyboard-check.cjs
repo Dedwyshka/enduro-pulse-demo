@@ -9,11 +9,24 @@ async function run(){
     page.on("pageerror",err=>console.error(err.stack));
     const key=k=>page.keyboard.press(k);
     const focus=()=>page.evaluate(()=>document.activeElement.id);
+    // Задерживаем первый снимок до ввода. Резервный RSS запрашивается после его обработки.
+    let releaseFeed;
+    const pending = new Promise(resolve=>{ releaseFeed=resolve; });
+    await page.route("**/live-news.json*",async route=>{
+      await pending;
+      await route.fulfill({json:{items:[]}});
+    });
     await page.goto(origin+"/#/home");
     for(let i=0;i<20&&await focus()!=="globalSearch";i++)await key("Tab");
     assert.equal(await focus(),"globalSearch");
     await page.keyboard.insertText("Дмитровка");
     await page.locator("#globalSearchDropdown [data-open-rental=r1]").waitFor();
+    const processed=page.waitForRequest("https://api.rss2json.com/**",{timeout:10000});
+    releaseFeed();
+    await processed;
+    assert.ok(await page.locator("#globalSearchDropdown [data-open-rental=r1]").isVisible(),
+      "Поздняя загрузка новостей закрыла поиск");
+    assert.equal(await focus(),"globalSearch");
     await key("ArrowDown");
     await page.locator('[aria-selected=true][data-open-rental=r1]').waitFor();
     await key("Enter");await page.locator("#modalOverlay").waitFor();

@@ -1,0 +1,190 @@
+"use strict";
+globalThis.EnduroModules.home = function createHome({
+    moscowDay, DATA, catalogStore, state, viewRoot, esc, showToast, uiIcon, getEntityImages, renderImageSource,
+    getSortedNews, newsSource, formatRentalMinPrice, eventRegion, forumNotice, renderActiveView,
+    club
+  }) {
+  function renderHomeRow({ title, detail, action, id, aside = "" }) {
+    return `
+      <button class="home-row" type="button" ${action}="${esc(id)}">
+        ${aside}
+        <span class="home-row-copy"><strong>${esc(title)}</strong><small>${esc(detail)}</small></span>
+        ${uiIcon("chevron")}
+      </button>`;
+  }
+
+  const coverLocations = [
+    { id: "r2", city: "Истра" },
+    { id: "r4", city: "Домодедово" },
+    { id: "r12", city: "Звенигород" }
+  ];
+
+  function renderCoverCaption() {
+    const rental = DATA.rentals.find((item) => item.id === state.featuredRentalId) || DATA.rentals[0];
+    if (!rental) return "";
+    return `
+      <button class="cover-caption" type="button" data-open-rental="${esc(rental.id)}">
+        <span><strong>${esc(rental.name)}</strong><small>${esc(rental.district)}</small></span>
+        <span class="cover-price">${esc(formatRentalMinPrice(rental, "all"))}<u>Цены и отзывы</u></span>
+      </button>`;
+  }
+
+  let selectedArea="Москва и МО";
+  try{selectedArea=localStorage.getItem("ep-event-area")||selectedArea;}catch{}
+  viewRoot.addEventListener("click",event=>{
+    if(!event.target.closest("[data-area-picker]"))return;
+    const regions=[...new Set(["Москва и МО",selectedArea,...DATA.events.map(eventRegion)])]
+      .filter(x=>x!=="За рубежом"&&x!=="Место уточняется").sort((a,b)=>a.localeCompare(b,"ru"));
+    window.EnduroRideHome.chooseArea(regions,selectedArea,DATA.events.map(ev=>({
+      region:eventRegion(ev),coords:club.locateEvent(ev)?.coords
+    })),region=>{
+      selectedArea=region;
+      try{localStorage.setItem("ep-event-area",region)}catch{showToast("Регион выбран только до обновления страницы")}
+      renderActiveView();
+      viewRoot.querySelector("[data-area-picker]")?.focus();
+    });
+  });
+  function renderHomeView() {
+    const [leadNews, ...otherNews] = newsSource.initialPublishedNewsPending ? [] : getSortedNews();
+    const [leadNewsImage] = getEntityImages(leadNews);
+    const today = moscowDay();
+    const upcoming = DATA.events.filter(ev => ev.startDate && eventRegion(ev)!=="За рубежом" && (ev.endDate || ev.startDate) >= today)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+    const local=upcoming.filter(ev=>eventRegion(ev)===selectedArea).slice(0,6);
+    const national=upcoming.filter(ev=>eventRegion(ev)!==selectedArea).slice(0,6);
+    const events=[...local,...national];
+    const rentals = DATA.rentals.filter((r) => r.freshUpdate).slice(0, 6);
+    const products = catalogStore.shopCatalogProducts.slice(0, 6);
+    const discussions = DATA.forumPosts.slice(0, 6);
+
+    const locationBook = `
+      <section class="roadbook home-location-book" aria-labelledby="homeLocationTitle">
+        <div class="cover-intro">
+          <p class="cover-region">${uiIcon("pin")} Московская область</p>
+          ${window.EnduroRideHome ? '<h2 id="homeLocationTitle">Базы Подмосковья</h2>' : '<h1 id="homeLocationTitle">Где катать эндуро?</h1>'}
+          <div class="cover-bottom">
+            <p>Мотопрокаты Подмосковья, сравнение цен в магазинах, новости сцены и календарь прохватов.</p>
+            <div class="cover-actions">
+              <button class="btn" type="button" data-nav-jump="rentals">Найти прокат</button>
+              <button class="link-btn" type="button" data-nav-jump="events">Прохваты и турниры</button>
+            </div>
+          </div>
+        </div>
+        <div class="cover-locations">
+          <div class="cover-photo" id="coverLocation">
+            ${coverLocations
+              .map(({ id }) => {
+                const rental = DATA.rentals.find((item) => item.id === id);
+                if (!rental) return "";
+                const selected = id === state.featuredRentalId;
+                return `<img class="location-image${selected ? " is-current" : ""}" data-location-image="${esc(id)}" ${selected?'src':'hidden data-src'}="./assets/thumbs/${esc(id)}-cover.webp" alt="" width="900" height="600" ${window.EnduroRideHome ? 'loading="lazy" decoding="async"' : `fetchpriority="${selected ? "high" : "low"}"`}>`;
+              })
+              .join("")}
+            <div class="location-details" aria-live="polite">${renderCoverCaption()}</div>
+          </div>
+          <div class="location-picker" role="group" aria-label="Выберите направление">
+            ${coverLocations
+              .map(
+                ({ id, city }) =>
+                  `<button type="button" aria-controls="coverLocation" aria-pressed="${state.featuredRentalId === id}" data-cover-location="${esc(id)}">${esc(city)}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+      </section>`;
+
+    return `
+      ${window.EnduroRideHome ? "" : locationBook}
+      <div class="home-editorial-grid">
+        <section aria-labelledby="homeEventsTitle">
+          <div class="home-section-head">
+            <h2 id="homeEventsTitle" class="home-section-title">Ближайшие выезды</h2>
+            <button class="link-btn" type="button" data-nav-jump="events">Календарь</button>
+          </div>
+          <div class="home-list-panel home-events-list">
+            <button type="button" class="link-btn area-choice" data-area-picker>${uiIcon("pin")} ${esc(selectedArea)} · Изменить</button>
+            ${local.length?"":'<p class="section-sub">В выбранном регионе пока нет ближайших выездов. <button class="link-btn" data-nav-jump="events">Вся афиша</button></p>'}
+            ${events
+              .map((ev,i) =>
+                (i===local.length?'<h3 class="area-heading">По России</h3>':"")+
+                renderHomeRow({
+                  title: ev.title,
+                  detail: ev.location,
+                  action: "data-lk-open-event",
+                  id: ev.id,
+                  aside: `<span class="home-date"><strong>${esc(ev.day)}</strong><small>${esc(ev.month)}</small></span>`
+                })
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <section aria-labelledby="homeNewsTitle">
+          <div class="home-section-head">
+            <h2 id="homeNewsTitle" class="home-section-title">Новости</h2>
+            <button class="link-btn" type="button" data-nav-jump="news">Все новости</button>
+          </div>
+          ${
+            newsSource.initialPublishedNewsPending
+              ? '<p class="section-sub" role="status">Загружаем свежие новости…</p>'
+              : leadNews
+              ? `<button class="home-news-feature ${leadNewsImage ? "" : "is-no-media"}" type="button" data-jump-news="${esc(leadNews.id)}">
+            ${leadNewsImage ? `<img ${renderImageSource(leadNewsImage==="./assets/news/n1.jpg"?"./assets/thumbs/n1.webp":leadNewsImage)} alt="" loading="lazy" decoding="async" data-fallback-news="${esc(leadNews.id)}">` : ""}
+            <span class="home-news-copy">
+              <small>${esc(leadNews.categoryLabel)} · ${esc(leadNews.published)}</small>
+              <strong>${esc(leadNews.title)}</strong>
+            </span>
+          </button>`
+              : ""
+          }
+          <div class="home-list-panel home-news-list">
+            ${otherNews
+              .slice(0, 3)
+              .map((n) => renderHomeRow({ title: n.title, detail: `${n.categoryLabel} · ${n.published}`, action: "data-jump-news", id: n.id }))
+              .join("")}
+          </div>
+        </section>
+      </div>
+
+      ${window.EnduroRideHome ? locationBook : ""}
+      <div class="home-secondary-grid">
+        <section class="home-list-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">О прокатах</h2>
+            <button class="link-btn" type="button" data-nav-jump="rentals">Карта</button>
+          </div>
+          <div class="home-secondary-scroll">
+            ${rentals
+              .map((r) => renderHomeRow({ title: r.name, detail: r.freshUpdate.text, action: "data-open-rental", id: r.id }))
+              .join("")}
+          </div>
+        </section>
+        <section class="home-list-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Магазины</h2>
+            <button class="link-btn" type="button" data-nav-jump="shops">Каталог</button>
+          </div>
+          <div class="home-secondary-scroll">
+            ${!products.length?'<button class="btn" type="button" data-home-catalog>Показать товары</button>':""}
+            ${products
+              .map((p) => renderHomeRow({ title: p.name, detail: p.categoryLabel, action: "data-open-shop-product", id: p.id }))
+              .join("")}
+          </div>
+        </section>
+        <section class="home-list-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Форум</h2>
+            <button class="link-btn" type="button" data-nav-jump="forum">На форум</button>
+          </div>
+          <div class="home-secondary-scroll">
+            ${forumNotice()}
+            ${discussions
+              .map((p) => renderHomeRow({ title: p.text, detail: `${p.author} · ${p.tag}`, action: "data-jump-forum", id: p.id }))
+              .join("")}
+          </div>
+        </section>
+      </div>`;
+  }
+
+  return { renderCoverCaption, renderHomeView };
+};

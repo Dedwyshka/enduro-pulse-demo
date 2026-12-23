@@ -5,7 +5,7 @@ const read=name=>fs.readFileSync(require.resolve("../"+name),"utf8");
 const ctx={window:{}};
 vm.runInNewContext(read("assets/shop-catalog.js"),ctx);
 const products=ctx.window.ENDURO_SHOP_CATALOG.products;
-const code=read("app.js");
+const code = require("./helpers/modules.cjs")("art", "shop", "interaction", "dialogs");
 test("GX-J показывает оранжевые боты и таблицу без синей пары",()=>{
  const p=products.find(x=>x.id==="shop-76f9e7f508a71c18");
  assert.match(p.images[0],/xxkm60svhovg/);

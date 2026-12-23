@@ -2,7 +2,7 @@ const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const vm=require("node:vm");
 const fs=require("node:fs");
-const code=fs.readFileSync(require.resolve("../app.js"),"utf8").replaceAll("\r","");
+const code = require("./helpers/modules.cjs")("storage", "actions", "session", "dialogs", "modal-events", "account");
 const section=(a,b)=>code.slice(code.indexOf(a),code.indexOf(b,code.indexOf(a)));
 function tab(db, catalog=true){
   const messages=[];
@@ -61,7 +61,8 @@ test("SEC-06 поздний ответ не меняет сессию и не з
   completeLogin(){login=true;},getUserProfile:()=>({}),applyCommunity(){},renderActiveView(){}});
  vm.runInContext(section("const logoutKey=","async function logoutProfile"),ctx);
  vm.runInContext(section("let pendingAuth=","function openModal("),ctx);
- const pending=vm.runInContext("(async()=>{"+section("const method = {authLoginForm:", "      } finally {if(pendingAuth")+
+ vm.runInContext("const authDialog={get pendingAuth(){return pendingAuth},set pendingAuth(value){pendingAuth=value}}",ctx);
+ const pending=vm.runInContext("(async()=>{"+section("const method = {authLoginForm:", "      } finally {if(authDialog.pendingAuth")+
  "      } finally {submit.disabled=false;} }})()",ctx);
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(typeof finish,"function");
@@ -125,7 +126,7 @@ test("P1-04: офлайн-выход владельца переживает п�
   function client(){
     const t=tab(db);
     t.localStorage.removeItem=k=>db.delete(k);
-    Object.assign(t,{newsAdminToken:"private-bearer",newsAdminLogoutProof:"logout.only",calls:0,
+    Object.assign(t,{adminSession:{newsAdminToken:"private-bearer",newsAdminLogoutProof:"logout.only"},calls:0,
       clearSiteAdminSession(){t.state.session=null;},saveSession(){},
       disconnectSiteAdminBrowser:async(token,proof)=>{
         t.calls++;
