@@ -8,6 +8,7 @@ from urllib.request import Request, urlopen
 from shop_lib.config import PAGE_LIMIT, RUB, TIMEOUT
 from shop_lib.details import read_details, read_gallery
 from shop_lib.merchants import (
+    atvarmor_variations,
     avantis_model,
     bikeland_sizes,
     grouped_sizes,
@@ -16,6 +17,7 @@ from shop_lib.merchants import (
     merchant_offer,
     merchant_stock,
     moto85_lens,
+    motorrika_preorder,
     motorrika_sizes,
     motostyles_size,
     price_value,
@@ -50,7 +52,7 @@ def read_product(html, url, label=None, *, page=None, shared=False):
         prices = [price_value(unanimous(row["price"])) if set(row["priceCurrency"]) == {"RUB"} else None for row in rows]
         # Only a price common to the available sizes can describe the unsized card.
         available = [p for p, status in zip(prices, stocks) if status is True]
-        visible = unanimous(True if t == "Много на складе" else merchant_stock(t) for t in page.text["store_view"])
+        visible = unanimous(True if t in {"Много на складе", "Всегда в наличии"} else merchant_stock(t) for t in page.text["store_view"])
         status = True if available else unanimous(stocks)
         if visible is None or status != visible:
             return None, None
@@ -126,6 +128,11 @@ def read_product(html, url, label=None, *, page=None, shared=False):
                     low = price_value(offer.get("lowPrice"), offer.get("priceCurrency"))
                     high = price_value(offer.get("highPrice"), offer.get("priceCurrency"))
                     offers.append(dict(offer, price=low if low == high else None))
+                if (host == "atvarmor.ru" and not require_size and not variant
+                        and label == "Как на странице магазина"
+                        and len(products) == len(matching) == 1 and len(candidates) == 1
+                        and exact_url(offer.get("url"), url)):
+                    return atvarmor_variations(html, url, offer, page)
                 continue
             if require_size and (not label or str(offer.get("sku") or "").strip().casefold() != label.strip().casefold()):
                 continue
@@ -160,6 +167,15 @@ def read_product(html, url, label=None, *, page=None, shared=False):
             return price, False
         if not offers and len(sold) == 1 and sold[0].startswith("Товар закончился") and not order:
             return None, False
+    if (host == "bvdshop.ru" and not query and not shared and label == "Как на странице магазина"
+            and len(offers) == 1 and exact_url(offers[0].get("url"), url) and stock is None):
+        avail = str(offers[0].get("availability") or "").strip().rstrip("/").rsplit("/", 1)[-1].lower()
+        delivery = page.text["section-product-avail__item_delivery-is-expected"]
+        in_stock = page.text["section-product-avail__item_in-stock"]
+        if (avail == "preorder" and delivery and not in_stock
+                and all(text.casefold() == "доступно к заказу" for text in delivery)):
+            page.backorder = True
+            return price, False
     is_product = page.product_scope or products or "product" in page.meta["og:type"]
     if require_size or (products and not offers and any(p.get("offers") for p in products)) or variant or not is_product or len(products) > 1 or len(offers) > 1:
         return price, stock
@@ -171,6 +187,10 @@ def read_product(html, url, label=None, *, page=None, shared=False):
     if stock is None:
         stock = unanimous(stock_value(value) for value in structured["availability"] + structured["product:availability"] + structured["og:availability"])
     price, stock = merchant_offer(page, host, price, stock)
+    if (host == "motorrika.ru" and stock is None and not shared
+            and label == "Как на странице магазина" and motorrika_preorder(html, page)):
+        page.backorder = True
+        stock = False
     if (host == "motorrika.ru" and stock is True and not shared
             and re.fullmatch(r"\d{2}(?:,\s+\d{2})+", label or "")):
         page.available_sizes = motorrika_sizes(html, url)
@@ -204,7 +224,7 @@ def check_offer(url, label, shared=False, *, pages=None, fetch_fn=None):
             price, stock = read_product(html, url, label, page=page, shared=shared)
             result = price, stock, read_gallery(html, url, page=page), read_details(html, url, page=page)
             if page.variant_range:
-                return (*result, None, False, None, page.variant_range)
+                return (*result, page.available_sizes or None, False, None, page.variant_range)
             if page.backorder:
                 return (*result, None, True)
             return (*result, page.available_sizes) if page.available_sizes else result

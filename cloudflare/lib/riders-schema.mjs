@@ -38,7 +38,8 @@ export function initRidersSchema(sql) {
       CREATE TABLE IF NOT EXISTS respect(sender TEXT,recipient TEXT,PRIMARY KEY(sender,recipient));
       CREATE TABLE IF NOT EXISTS joins(event TEXT,author TEXT,PRIMARY KEY(event,author));
       CREATE TABLE IF NOT EXISTS news_likes(article TEXT,uid INTEGER,PRIMARY KEY(article,uid));
-      CREATE INDEX IF NOT EXISTS news_likes_by_user ON news_likes(uid);`);
+      CREATE INDEX IF NOT EXISTS news_likes_by_user ON news_likes(uid);
+      CREATE TABLE IF NOT EXISTS rider_prefs(uid INTEGER PRIMARY KEY,payload TEXT,updated INTEGER);`);
 }
 
 // Для шапки нужны только пороги, а не список старых сообщений.

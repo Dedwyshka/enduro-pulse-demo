@@ -209,20 +209,23 @@ def refresh(catalog, previous, now, force=False, *, fetch_fn=None, check_offer_f
                     observed[url, label] = checker(url, label, shared=len(labels_by_url[url]) > 1, pages=pages)
                 except SkippedPage:
                     continue
-        return observed, pages.requests, sorted(pages.reasons)
+        return observed, pages.requests, sorted(pages.reasons), sorted(pages.issue_codes)
 
     timestamp = now.isoformat(timespec="seconds")
     prices = stocks = total = skipped = requests = 0
     issues = {}
+    diagnostics = {}
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
         for urls, result in zip(stores_to_check, pool.map(check_store, stores_to_check)):
-            observed, count, reasons = result
+            observed, count, reasons, codes = result
             host = product_url(next(iter(urls))[0])[0]
             row = stores[host]
             row["requests"] = count
             requests += count
             if reasons:
                 issues[host] = reasons
+            if codes or reasons:
+                diagnostics[host] = {"codes": codes, "reasons": reasons}
             for key, matching_offers in urls.items():
                 if key not in observed:
                     skipped += len(matching_offers)
@@ -248,7 +251,8 @@ def refresh(catalog, previous, now, force=False, *, fetch_fn=None, check_offer_f
         keep_gallery(product, gallery)
         keep_details(product, *new_details[identifier], saved_details.get(identifier))
     catalog["monitor"] = {"checkedAt": timestamp, "total": total, "prices": prices, "stocks": stocks,
-                          "skipped": skipped, "requests": requests, "issues": issues, "stores": stores}
+                          "skipped": skipped, "requests": requests, "issues": issues,
+                          "diagnostics": diagnostics, "stores": stores}
     return catalog["monitor"]
 
 

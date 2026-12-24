@@ -130,7 +130,8 @@ export async function handleRidersProxy(request, url, env, { adminReady, usernam
   if (request.method !== "POST" || contentType !== "application/json") {
     return new Response(null, { status: 415, headers: h });
   }
-  const rawBody = await readRequestText(request, 20000);
+  const maxBodyBytes = action === "prefsSave" ? 72 * 1024 : 20000;
+  const rawBody = await readRequestText(request, maxBodyBytes);
   if (rawBody === null) return new Response(null, { status: 413, headers: h });
   let data;
   try { data = JSON.parse(rawBody); } catch {}
@@ -151,6 +152,7 @@ export async function handleRidersProxy(request, url, env, { adminReady, usernam
       data,
       token,
       admin,
+      moderator: admin,
       ip: request.headers.get("cf-connecting-ip") || "local",
     }),
   });

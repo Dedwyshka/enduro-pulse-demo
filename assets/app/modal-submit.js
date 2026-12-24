@@ -51,6 +51,27 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
       const password = val("loginPassword") || val("regPassword") || val("forgotNewPass");
       if (method === "register" && password !== val("regPasswordConfirm")) return showToast("Пароли не совпадают");
       if (method !== "login" && (password.length < 12 || password.length > 128)) return showToast("Пароль должен содержать от 12 до 128 символов.");
+      if (method === "register") {
+        const consentEl = document.getElementById("regLegalConsent");
+        const consentErr = document.getElementById("regConsentError");
+        const consentMsg = "Подтверди согласие на обработку персональных данных, Условия использования и Правила форума.";
+        if (!consentEl?.checked) {
+          if (consentEl) {
+            consentEl.setAttribute?.("aria-invalid", "true");
+            consentEl.focus?.();
+          }
+          if (consentErr) {
+            consentErr.textContent = consentMsg;
+            consentErr.classList?.remove("hidden");
+          }
+          return showToast(consentMsg);
+        }
+        consentEl.removeAttribute?.("aria-invalid");
+        if (consentErr) {
+          consentErr.textContent = "";
+          consentErr.classList?.add("hidden");
+        }
+      }
       authDialog.pendingAuth?.abort();
       const controller = authDialog.pendingAuth = new AbortController();
       const active = () => f.isConnected && authDialog.pendingAuth === controller && state.modal.type === "auth";

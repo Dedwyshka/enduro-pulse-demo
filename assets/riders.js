@@ -9,7 +9,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   async function request(action, data = {}, silent = false, signal) {
     try {
       const headers = { "Content-Type": "application/json" };
-      if (access()) headers.Authorization = "Bearer " + access();
+      if (access?.()) headers.Authorization = "Bearer " + access();
       const res = await fetch(endpoint + action, {
         method: "POST", headers, credentials: "include",
         signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(14000)]) : AbortSignal.timeout(14000),
@@ -18,7 +18,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       const result = await res.json();
       if (signal?.aborted) return null;
       if (!res.ok) {
-        if (res.status >= 500) window.EnduroDiagnostics?.count("api_error");
+        if (res.status >= 500) window.EnduroDiagnostics?.count("api_error", { action, status: res.status });
         if (action === "publish" && data.kind === "post" && result.retryAfter) {
           const btn = document.querySelector("#forumComposerForm [type=submit]");
           if (btn) {
@@ -26,20 +26,18 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
             const countdown = () => {
               if (!btn.isConnected) return;
               const left = Math.ceil((until - Date.now()) / 1000);
-              btn.disabled = left > 0;
-              btn.textContent = left > 0 ? "Новая тема через " + left + " с" : "Опубликовать";
+              btn.disabled = left > 0; btn.textContent = left > 0 ? "Новая тема через " + left + " с" : "Опубликовать";
               if (left > 0) setTimeout(countdown, 1000);
             };
             countdown();
           }
         }
-        if (!silent) showToast(result.error || (action === "editor" && data.mode === "preview"
-          ? "Предпросмотр недоступен. Повтори попытку." : "Не удалось сохранить. Попробуй ещё раз."));
+        if (!silent) showToast(result.error || (action === "editor" && data.mode === "preview" ? "Предпросмотр недоступен. Повтори попытку." : "Не удалось сохранить. Попробуй ещё раз."));
         return null;
       }
       return result;
     } catch {
-      if (!signal?.aborted) window.EnduroDiagnostics?.count("api_error");
+      if (!signal?.aborted) window.EnduroDiagnostics?.count("api_error", { action });
       if (!silent && !signal?.aborted) showToast("Нет ответа сервера. Результат неизвестен. Проверь данные перед повтором.");
       return null;
     }
@@ -129,8 +127,57 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     renderNotifications();
   }
 
-  let nextCursor = null, ratings = [], pending = [], loadedOlder = false;
+  let nextCursor = null, ratings = [], pending = [], loadedOlder = false, prefsSyncedFor = null, prefsTimer = null, lastPrefsJson = "";
   const operations = new Map(), baseline = new WeakMap();
+  const buildPrefsPayload = () => ({
+    v: 1, garage: Array.isArray(state.garage) ? state.garage : [], wishlist: Array.isArray(state.wishlist) ? state.wishlist : [],
+    favorites: { shops: [...(state.favorites?.shops || [])], rentals: [...(state.favorites?.rentals || [])], events: [...(state.favorites?.events || [])] },
+    interests: typeof state.interests === "string" ? state.interests : ""
+  });
+  const clearPrefsTimer = () => { if (prefsTimer && typeof clearTimeout === "function") clearTimeout(prefsTimer); prefsTimer = null; };
+  function schedulePrefsSave(delay = 450) {
+    if (!endpoint || typeof fetch !== "function" || typeof setTimeout !== "function" || !state.session?.nick) return;
+    const nick = state.session.nick;
+    clearPrefsTimer();
+    prefsTimer = setTimeout(async () => {
+      if (state.session?.nick !== nick) return;
+      const payload = buildPrefsPayload(), raw = JSON.stringify(payload);
+      if (raw === lastPrefsJson || (typeof TextEncoder === "function" ? new TextEncoder().encode(raw).length : raw.length) > 60000) return;
+      const saved = await request("prefsSave", { payload }, true);
+      if (saved?.ok && state.session?.nick === nick) lastPrefsJson = raw;
+    }, delay);
+  }
+  async function pullPrefs(nick = state.session?.nick) {
+    if (!nick || !endpoint || typeof fetch !== "function" || state.session?.nick !== nick) return false;
+    const res = await request("prefsGet", {}, true);
+    if (!res || state.session?.nick !== nick) return false;
+    const remote = res.payload;
+    if (remote && typeof remote === "object" && !Array.isArray(remote)) {
+      const before = JSON.stringify(buildPrefsPayload());
+      const mergeUniq = (cur, inc, key) => {
+        const seen = new Set((cur || []).map(key));
+        return [...(cur || []), ...(Array.isArray(inc) ? inc.filter(x => x && !seen.has(key(x))) : [])];
+      };
+      if (Array.isArray(remote.garage) && remote.garage.length) state.garage = mergeUniq(state.garage, remote.garage, b => `${b?.model || ""}:${b?.year || ""}`);
+      if (Array.isArray(remote.wishlist) && remote.wishlist.length) state.wishlist = mergeUniq(state.wishlist, remote.wishlist, w => `${w?.productId || ""}:${w?.variantLabel || ""}`);
+      if (remote.favorites && typeof remote.favorites === "object") {
+        state.favorites ||= { shops: [], rentals: [], events: [] };
+        for (const k of ["shops", "rentals", "events"]) if (Array.isArray(remote.favorites[k])) state.favorites[k] = [...new Set([...(state.favorites[k] || []), ...remote.favorites[k].filter(x => typeof x === "string" && x)])];
+      }
+      if (typeof remote.interests === "string" && remote.interests && !state.interests) state.interests = remote.interests;
+      const after = JSON.stringify(buildPrefsPayload());
+      lastPrefsJson = after;
+      if (after !== before) { saveUserData?.(); renderActiveView?.(); }
+      return true;
+    }
+    const local = buildPrefsPayload(), raw = JSON.stringify(local);
+    lastPrefsJson = raw;
+    if (remote === null && (local.garage.length || local.wishlist.length || local.favorites.shops.length || local.favorites.rentals.length || local.favorites.events.length || local.interests)) {
+      lastPrefsJson = "";
+      schedulePrefsSave(400);
+    }
+    return true;
+  }
 
   function rememberRating(parent) {
     if (!baseline.has(parent)) {
@@ -187,37 +234,20 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
 
   function removeHidden(ids) {
     if (!ids?.length) return false;
-    const hidden = new Set(ids);
-    const visible = x => !hidden.has(x.id) && !(x.kind === "reply" && hidden.has(x.target));
-    entries = entries.filter(visible);
-    recentEntries = recentEntries.filter(visible);
-    pending = pending.filter(visible);
+    const hidden = new Set(ids), visible = x => !hidden.has(x.id) && !(x.kind === "reply" && hidden.has(x.target));
+    entries = entries.filter(visible); recentEntries = recentEntries.filter(visible); pending = pending.filter(visible);
     let changed = false;
-    const prune = list => {
-      for (let i = (list?.length || 0) - 1; i >= 0; i--) {
-        if (!hidden.has(list[i].id)) continue;
-        list.splice(i, 1);
-        changed = true;
-      }
-    };
+    const prune = list => { for (let i = (list?.length || 0) - 1; i >= 0; i--) if (hidden.has(list[i].id)) { list.splice(i, 1); changed = true; } };
     prune(DATA.forumPosts);
     for (const post of DATA.forumPosts || []) prune(post.replies);
     for (const item of DATA.news || []) prune(item.comments);
-    for (const field of ["products", "events", "rentals"]) {
-      for (const parent of DATA[field] || []) {
-        if (!parent.reviews?.some(x => hidden.has(x.id))) continue;
-        prune(parent.reviews);
-        const base = baseline.get(parent);
-        if (base) {
-          parent.reviewsCount = base.count;
-          parent.rating = base.count ? base.points / base.count : 0;
-        }
-      }
+    for (const field of ["products", "events", "rentals"]) for (const parent of DATA[field] || []) {
+      if (!parent.reviews?.some(x => hidden.has(x.id))) continue;
+      prune(parent.reviews);
+      const base = baseline.get(parent);
+      if (base) { parent.reviewsCount = base.count; parent.rating = base.count ? base.points / base.count : 0; }
     }
-    if (state.notifications) {
-      prune(state.notifications);
-      state.notifications = state.notifications.filter(n => n.nav !== "forum" || !hidden.has(n.targetId));
-    }
+    if (state.notifications) { prune(state.notifications); state.notifications = state.notifications.filter(n => n.nav !== "forum" || !hidden.has(n.targetId)); }
     return changed;
   }
 
@@ -273,7 +303,15 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     merge();
     DATA.forumPosts?.sort((a, b) => (b.bumped || b.created || 0) - (a.bumped || a.created || 0));
     for (const topic of DATA.forumPosts || []) topic.replies?.sort((a, b) => a.created - b.created || String(a.id).localeCompare(String(b.id)));
-    if (!older) evaluate();
+    if (!older) {
+      evaluate();
+      if (result.me?.nick && state.session?.nick === result.me.nick && prefsSyncedFor !== result.me.nick) {
+        prefsSyncedFor = result.me.nick;
+        void pullPrefs(result.me.nick);
+      } else if (state.session?.nick && prefsSyncedFor === state.session.nick && JSON.stringify(buildPrefsPayload()) !== lastPrefsJson) {
+        schedulePrefsSave();
+      }
+    }
     return changed || before !== signature();
   }
 
@@ -309,23 +347,15 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
 
   // GeoNames cities500 (CC BY 4.0), settlement centres only. Never use as a start pin.
   const placesByEvent = {
-    e2: [47.543, 14.887, "Айзенерц", 2780207],
-    e5: [45.8, 24.15, "Сибиу", 667268],
-    e8: [36.59778, 30.56056, "Кемер", 308220],
+    e2: [47.543, 14.887, "Айзенерц", 2780207], e5: [45.8, 24.15, "Сибиу", 667268], e8: [36.59778, 30.56056, "Кемер", 308220],
     e9: [56.273296, 37.557675, "Курово, район Сорочан", "https://kamaran.ru/moskovskaya-oblast/dmitrov/sportivnyj-kompleks-sorochany-876"],
-    e10: [55.93389, 37.18917, "Брёхово", 571661],
-    "ec-1286": [55.47426, 65.08449, "Введенское", 1486677],
-    "ec-1281": [44.2626, 38.8585, "Новомихайловский", 518585],
-    "tg-raceenduro-2985": [44.2626, 38.8585, "Новомихайловский", 518585]
+    e10: [55.93389, 37.18917, "Брёхово", 571661], "ec-1286": [55.47426, 65.08449, "Введенское", 1486677],
+    "ec-1281": [44.2626, 38.8585, "Новомихайловский", 518585], "tg-raceenduro-2985": [44.2626, 38.8585, "Новомихайловский", 518585]
   };
   const placesByCity = {
-    "уфа": [54.74306, 55.96779, "Уфа", 479561],
-    "новороссийск": [44.73188, 37.76176, "Новороссийск", 518255],
-    "электросталь": [55.78647, 38.45713, "Электросталь", 563523],
-    "кабардинка": [44.65202, 37.93661, "Кабардинка", 554668],
-    "гудермес": [43.35082, 46.10095, "Гудермес", 558118]
+    "уфа": [54.74306, 55.96779, "Уфа", 479561], "новороссийск": [44.73188, 37.76176, "Новороссийск", 518255],
+    "электросталь": [55.78647, 38.45713, "Электросталь", 563523], "кабардинка": [44.65202, 37.93661, "Кабардинка", 554668], "гудермес": [43.35082, 46.10095, "Гудермес", 558118]
   };
-
   function locateEvent(ev) {
     if (Number.isFinite(ev.coords?.lat) && Number.isFinite(ev.coords?.lng) && Math.abs(ev.coords.lat) <= 90 && Math.abs(ev.coords.lng) <= 180) return ev;
     const loc = placesByEvent[ev.id] || placesByCity[String(ev.city || "").trim().toLowerCase()];
@@ -333,35 +363,37 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     const [lat, lng, place, source] = loc;
     return { ...ev, coords: { lat, lng }, place, geoSource: typeof source === "string" ? source : "https://www.geonames.org/" + source };
   }
-
   const getClubData = () => ({ entries, reputation, joins, visibility, awardCounts });
   const garageApi = globalThis.EnduroRiders?.createGarage
     ? globalThis.EnduroRiders.createGarage({ state, DATA, esc, getUserProfile, money, terms, panel, getClubData })
     : {
-      normalized: s => String(s).toLowerCase().replace(/[^a-zа-яё0-9]/gi, ""),
-      fit: () => ({ confirmed: false, code: "" }), fitLabel: () => "", garage: () => "",
-      bikeMatch: () => true, history: () => "", matches: () => false, respectButton: () => "",
-      awardStyle: () => "compact", achievements: () => "", joinButton: () => "",
+      normalized: s => String(s).toLowerCase().replace(/[^a-zа-яё0-9]/gi, ""), fit: () => ({ confirmed: false, code: "" }),
+      fitLabel: () => "", garage: () => "", bikeMatch: () => true, history: () => "", matches: () => false,
+      respectButton: () => "", awardStyle: () => "compact", achievements: () => "", joinButton: () => "",
       recovery() {}, bindEvents() {}, setFilter() {}, resetBikeFilter() {}
     };
-  const mapApi = globalThis.EnduroRiders?.createMap
-    ? globalThis.EnduroRiders.createMap({ esc, panel, locateEvent, yandexTiles, loadMap, navigateTo })
-    : { mapPanel: () => "", mount() {} };
-
-  garageApi.bindEvents({ requireAuth, showToast, saveUserData, renderActiveView, request, apply, getNextCursor: () => nextCursor });
-
+  const mapApi = globalThis.EnduroRiders?.createMap ? globalThis.EnduroRiders.createMap({ esc, panel, locateEvent, yandexTiles, loadMap, navigateTo }) : { mapPanel: () => "", mount() {} };
+  const saveUserDataSynced = () => { const ok = saveUserData?.(); if (state.session?.nick && prefsSyncedFor === state.session.nick) schedulePrefsSave(); return ok; };
+  garageApi.bindEvents({ requireAuth, showToast, saveUserData: saveUserDataSynced, renderActiveView, request, apply, getNextCursor: () => nextCursor });
+  if (endpoint && typeof document === "object" && typeof document.addEventListener === "function") {
+    const prefSel = "[data-fav-shop],[data-fav-rental],[data-fav-event],[data-remove-wishlist],[data-wl-mode-btn],#wishlistAlertForm,.garage-form,#accountSettingsForm";
+    const onPrefAction = e => {
+      const nick = state.session?.nick;
+      if (nick && e.target?.closest?.(prefSel) && typeof setTimeout === "function") {
+        setTimeout(() => { if (state.session?.nick === nick && JSON.stringify(buildPrefsPayload()) !== lastPrefsJson) schedulePrefsSave(450); }, 0);
+      }
+    };
+    document.addEventListener("click", onPrefAction, true); document.addEventListener("submit", onPrefAction, true);
+  }
   return {
-    visibility,
-    hasProfile: nick => awardCounts.has(nick) || visibility.has(nick),
+    visibility, hasProfile: nick => awardCounts.has(nick) || visibility.has(nick),
     moreButton: () => nextCursor ? '<button class="btn" type="button" data-older-entries>Загрузить более ранние записи</button>' : "",
     resetBikeFilter: garageApi.resetBikeFilter,
-    resetSession() { operations.clear(); awardCounts.clear(); joins = joins.map(({ event, count }) => ({ event, count })); reputation = []; garageApi.resetBikeFilter(); },
-    request, apply, publish, recovery: garageApi.recovery,
-    garage: garageApi.garage, bikeMatch: garageApi.bikeMatch, history: garageApi.history,
-    matches: garageApi.matches, awardStyle: garageApi.awardStyle, achievements: garageApi.achievements,
-    respectButton: garageApi.respectButton, joinButton: garageApi.joinButton,
-    fitLabel: garageApi.fitLabel, fit: garageApi.fit,
-    mapPanel: mapApi.mapPanel, mount: mapApi.mount,
-    merge, evaluate, locateEvent
+    resetSession() { clearPrefsTimer(); prefsSyncedFor = null; lastPrefsJson = ""; operations.clear(); awardCounts.clear(); joins = joins.map(({ event, count }) => ({ event, count })); reputation = []; garageApi.resetBikeFilter(); },
+    request, apply, publish, recovery: garageApi.recovery, syncPrefs: pullPrefs, pushPrefs: schedulePrefsSave,
+    garage: garageApi.garage, bikeMatch: garageApi.bikeMatch, history: garageApi.history, matches: garageApi.matches,
+    awardStyle: garageApi.awardStyle, achievements: garageApi.achievements, respectButton: garageApi.respectButton,
+    joinButton: garageApi.joinButton, fitLabel: garageApi.fitLabel, fit: garageApi.fit,
+    mapPanel: mapApi.mapPanel, mount: mapApi.mount, merge, evaluate, locateEvent
   };
 };

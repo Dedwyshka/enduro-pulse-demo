@@ -721,3 +721,101 @@ class MerchantMarkupTest(unittest.TestCase):
         checked_urls = {call.args[0] for call in check.call_args_list}
         self.assertEqual(len(checked_urls), MAX_OFFERS_PER_STORE)
         self.assertIn(f"{URL}/{MAX_OFFERS_PER_STORE}", checked_urls)
+
+    def test_bvdshop_preorder_requires_schema_and_visible_status(self):
+        from shop_monitor import parse_page
+        url = "https://bvdshop.ru/aksessuary/chehol"
+        label = "Как на странице магазина"
+        schema = (
+            '<script type="application/ld+json">{"@type":"Product","offers":{'
+            '"@type":"Offer","availability":"https://schema.org/PreOrder",'
+            f'"url":"{url}","price":"3990.00","priceCurrency":"RUB"}}}}</script>'
+        )
+        delivery = '<div class="section-product-avail__item section-product-avail__item_delivery-is-expected"> Доступно к заказу </div>'
+        in_stock = '<div class="section-product-avail__item section-product-avail__item_in-stock"> В наличии </div>'
+
+        page = parse_page(schema + delivery, url)
+        self.assertEqual(read_product(schema + delivery, url, label, page=page), (3990.0, False))
+        self.assertTrue(page.backorder)
+
+        # Conflicting in-stock badge or missing delivery text -> unknown stock
+        page_conflict = parse_page(schema + delivery + in_stock, url)
+        self.assertEqual(read_product(schema + delivery + in_stock, url, label, page=page_conflict), (3990.0, None))
+        self.assertFalse(page_conflict.backorder)
+        self.assertEqual(read_product(schema, url, label), (3990.0, None))
+        self.assertEqual(read_product(schema.replace("PreOrder", "InStock") + in_stock, url, label), (3990.0, True))
+
+    def test_motorrika_preorder_requires_hidden_cart_and_preorder_button(self):
+        from shop_monitor import parse_page
+        url = "https://motorrika.ru/spares/zapchasti-yamaha/yamaha-filtr"
+        label = "Как на странице магазина"
+        base = '<meta property="og:type" content="product"><meta itemprop="price" content="10200">'
+        hidden_cart = '<span class="in-stock"><style>#button-cart {display: none !important;}</style></span>'
+        btn_preorder = '<input type="button" class="zakazVOninClick btn" data-id="4" value="Предзаказ" style="display: block;" />'
+        btn_oneclick = '<input type="button" class="zakazVOninClick btn" data-id="2" value="Заказ в один клик" style="display: block;" />'
+
+        page = parse_page(base + hidden_cart + btn_preorder, url)
+        self.assertEqual(read_product(base + hidden_cart + btn_preorder, url, label, page=page), (10200.0, False))
+        self.assertTrue(page.backorder)
+
+        # Without hidden cart or with one-click order button -> unknown stock
+        self.assertEqual(read_product(base + '<span class="in-stock"></span>' + btn_preorder, url, label), (10200.0, None))
+        self.assertEqual(read_product(base + hidden_cart + btn_oneclick, url, label), (10200.0, None))
+
+    def test_motostyles_always_in_stock_phrase(self):
+        url = "https://motostyles.ru/catalog/aksessuary/491769/"
+        label = "Как на странице магазина"
+        row = """<span itemprop="offers" itemtype="https://schema.org/Offer">
+          <link itemprop="url" href="/catalog/aksessuary/491769/"><meta itemprop="priceCurrency" content="RUB">
+          <meta itemprop="price" content="10390"><link itemprop="availability" href="http://schema.org/InStock"></span>"""
+        html = '<div id="bx_12_491769" class="product-info"><span class="store_view">Всегда в наличии</span>' + row + '</div>'
+        self.assertEqual(read_product(html, url, label), (10390.0, True))
+        self.assertEqual(read_product(html.replace("InStock", "OutOfStock"), url, label), (None, None))
+
+    def test_atvarmor_variable_product_variations_and_range(self):
+        from html import escape
+        import json
+        from shop_monitor import parse_page
+        url = "https://atvarmor.ru/product/dzhersi-atvarmor-club"
+        label = "Как на странице магазина"
+        schema = (
+            '<script type="application/ld+json">{"@type":"Product",'
+            f'"url":"{url}","offers":[{{"@type":"AggregateOffer","lowPrice":"3490","highPrice":"6250",'
+            f'"availability":"https://schema.org/InStock","url":"{url}","priceCurrency":"RUB"}}]}}'
+            '</script>'
+        )
+        variations = [
+            {"display_price": 3490, "is_in_stock": True, "attributes": {"attribute_pa_size": "s"}},
+            {"display_price": 6250, "is_in_stock": True, "attributes": {"attribute_pa_size": "2xl"}},
+        ]
+        form = f'<form data-product_variations="{escape(json.dumps(variations))}"></form>'
+        page = parse_page(schema + form, url)
+        self.assertEqual(read_product(schema + form, url, label, page=page), (None, True))
+        self.assertEqual(page.variant_range, [3490.0, 6250.0])
+        self.assertEqual(page.available_sizes, ["S", "2XL"])
+
+        # Uniform price across available variations returns exact price
+        same = [
+            {"display_price": 3490, "is_in_stock": True, "attributes": {"attribute_pa_size": "s"}},
+            {"display_price": 3490, "is_in_stock": True, "attributes": {"attribute_pa_size": "m"}},
+        ]
+        form_same = f'<form data-product_variations="{escape(json.dumps(same))}"></form>'
+        page_same = parse_page(schema + form_same, url)
+        self.assertEqual(read_product(schema + form_same, url, label, page=page_same), (3490.0, True))
+        self.assertIsNone(page_same.variant_range)
+
+        # Out-of-bounds variation price rejected
+        bad = [{"display_price": 99999, "is_in_stock": True, "attributes": {"attribute_pa_size": "s"}}]
+        form_bad = f'<form data-product_variations="{escape(json.dumps(bad))}"></form>'
+        self.assertEqual(read_product(schema + form_bad, url, label), (None, None))
+
+    def test_gallery_filters_orb_blocked_external_image_hosts(self):
+        good = "https://daysen.ru/upload/iblock/b1e/glove.png"
+        orb_urls = [
+            "https://sevenmx.com/cdn/shop/products/Annex.Dot.Glove.Flo-Orange.23.1.jpg?v=1656020040",
+            "https://images.cmsnl.com/img/products/gear-sprocket-wheel_big2XJ2544020-01_5bcd.jpg",
+        ]
+        baseline = {"products": [{"id": "glove", "images": orb_urls, "variants": []}]}
+        previous = {"products": [{"id": "glove", "images": [good, *orb_urls], "variants": []}]}
+        refresh(baseline, previous, datetime.fromisoformat(NOW))
+        self.assertEqual(baseline["products"][0]["images"], [good])

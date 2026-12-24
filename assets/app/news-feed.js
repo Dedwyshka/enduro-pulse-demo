@@ -116,6 +116,9 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
       else if (["news", "home", "search"].includes(state.activeTab)) renderActiveView();
     }
 
+    const allowBrowserLiveFetch = globalThis.ENDURO_ENABLE_BROWSER_LIVE_NEWS === true;
+    const isBlockedExternalNewsCover = (url) => /^https:\/\/(?:www\.)?(?:advpulse\.com|dirthub\.co\.uk)\//i.test(String(url || ""));
+
     if (publishedNewsFeed && initialLoad) {
       try {
         const cached = JSON.parse(localStorage.getItem(publishedNewsCacheKey) || "[]");
@@ -125,6 +128,10 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
             const fresh = existingById.get(item.id);
             if (fresh && upgradeExistingNewsContent(fresh, item)) updatedContent++;
             return !fresh && !(Array.isArray(item.sources) && item.sources.some(src => existingByUrl.has(feedUrl(src?.url))));
+          }).map(item => {
+            if (allowBrowserLiveFetch) return item;
+            const imgs = getEntityImages(item).filter(url => !isBlockedExternalNewsCover(url));
+            return { ...item, images: imgs, image: imgs[0] || "" };
           });
           if (stale.length && snapshotAvailable) showInitialFeed();
           await addItems(stale, Infinity, "Кэш");
@@ -135,7 +142,7 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
     }
 
     if (initialLoad) showInitialFeed();
-    if (publishedNewsFeed && (manual || initialLoad || (!document.hidden && Date.now() >= nextPagesNewsCheckAt))) {
+    if (publishedNewsFeed && allowBrowserLiveFetch && (manual || initialLoad || (!document.hidden && Date.now() >= nextPagesNewsCheckAt))) {
       nextPagesNewsCheckAt = Date.now() + 20 * 60 * 1000;
       const sources = pagesNewsSources.filter(source => source.slug !== "zonaenduro" || !zonaInSnapshot);
       const results = await Promise.allSettled(sources.map((source) => fetchPagesNews(source, existingByUrl, checkCover)));
@@ -247,7 +254,7 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
     } else {
       syncExpiredNewsBadges();
       if (manual) {
-        if (publishedNewsFeed && (incomplete || !checkedSources)) {
+        if (publishedNewsFeed && allowBrowserLiveFetch && (incomplete || !checkedSources)) {
           showToast(checkedSources
             ? "Часть источников недоступна. Из проверенных пока нет новых новостей."
             : "Не удалось проверить RSS. Показана сохранённая лента.");

@@ -15,6 +15,7 @@ globalThis.EnduroModules.admin = function createAdmin({
   const NEWS_ADMIN_CONNECT_KEY = "enduro-pulse-admin-connect";
   const NEWS_ADMIN_SESSION_KEY = "enduro-pulse-news-admin";
   const NEWS_OWNER_EMAIL_DIGEST = "3c4351758a1e3498c4c87606c885b3c32572c3d10b8cb6cc0e0c8417b7e8457e";
+  const RIDER_API_URL = new URL("/api/riders/", NEWS_ADMIN_SESSION_URL).href;
   let newsAdminToken = "";
   let newsAdminLogoutProof = "";
   let newsAdminEmail = "";
@@ -22,8 +23,35 @@ globalThis.EnduroModules.admin = function createAdmin({
   let newsAdminExpiryTimer;
   let adminRefreshPending = false;
 
+  async function ownerApi(action, data = {}, silent = false) {
+    try {
+      const headers = { "Content-Type": "application/json" };
+      if (newsAdminToken) headers.Authorization = "Bearer " + newsAdminToken;
+      const res = await fetch(RIDER_API_URL + action, {
+        method: "POST", headers, credentials: "include",
+        signal: typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(14000) : undefined,
+        body: JSON.stringify({ ...data, as: state.session?.nick })
+      });
+      const result = await res.json().catch(() => null);
+      if (res.ok) return result;
+      if (!silent) showToast(result?.error || (action === "editor" && data.mode === "preview" ? "Предпросмотр недоступен. Повтори попытку." : "Не удалось сохранить. Попробуй ещё раз."));
+      return null;
+    } catch {
+      if (!silent) showToast("Нет ответа сервера. Проверь соединение и повтори.");
+      return null;
+    }
+  }
+
+  function syncOwnerUi() {
+    if (typeof window !== "object" || !window.EnduroEditor) return;
+    if (!dedicatedNewsAdmin && !state.session?.serverOwner) { window.EnduroEditor.unmountOwner?.(); return; }
+    window.EnduroEditor.mountOwner?.({ data: DATA, state, request: ownerApi, refresh: renderActiveView, showToast, nick: state.session?.nick || getCurrentUser()?.nick || "" });
+  }
+
   function createNewsCoverHistory() {
-    return { batches: [], nextBefore: null, pending: [], started: false, loaded: false, reading: false, readError: false, writing: false, writeError: false };
+    if (dedicatedNewsAdmin || state.session?.serverOwner) syncOwnerUi();
+
+  return { batches: [], nextBefore: null, pending: [], started: false, loaded: false, reading: false, readError: false, writing: false, writeError: false };
   }
   let newsCoverHistory = createNewsCoverHistory();
   const publishedNewsCacheKey = "enduro-pulse-published-news-v3";
@@ -48,6 +76,7 @@ globalThis.EnduroModules.admin = function createAdmin({
       saveSession();
       updateAuthTopbar();
     }
+    syncOwnerUi();
     if (render) renderActiveView();
   }
 
@@ -74,6 +103,7 @@ globalThis.EnduroModules.admin = function createAdmin({
         clearSiteAdminSession();
       }
     }, Math.max(0, expiresAt - Date.now()));
+    syncOwnerUi();
     return true;
   }
 
@@ -112,6 +142,7 @@ globalThis.EnduroModules.admin = function createAdmin({
       } else if (!wasAdmin && state.activeTab === "news") {
         renderActiveView();
       }
+      syncOwnerUi();
       return true;
     } catch (_) {
       return false;
@@ -191,6 +222,7 @@ globalThis.EnduroModules.admin = function createAdmin({
           if (!state.session && setSiteAdminSession("", expiresAt, account, false, logoutProof || "")) {
             state.rememberMe = false;
             completeLogin(getLinkedOwnerProfile(loadAccounts(), account), null, true);
+            syncOwnerUi();
             return;
           }
         } else if (response.status === 401) {
@@ -326,6 +358,7 @@ globalThis.EnduroModules.admin = function createAdmin({
       state.authDraftPhone = "";
       state.authError = "";
       completeLogin(profile, `Вы вошли как ${profile.nick}`, true);
+      syncOwnerUi();
       try {
         if (!dedicatedNewsAdmin && ticket && sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY) === token && loadSession()?.serverOwner) {
           submitAdminTicket(ticket);
@@ -342,6 +375,8 @@ globalThis.EnduroModules.admin = function createAdmin({
       renderModalContent();
     }
   }
+
+  if (dedicatedNewsAdmin || state.session?.serverOwner) syncOwnerUi();
 
   return {
     publishedNewsFeed, dedicatedNewsAdmin, NEWS_ADMIN_SESSION_URL,

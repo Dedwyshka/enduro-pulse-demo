@@ -15,6 +15,9 @@ globalThis.EnduroModules.newsFetch = function createNewsFetch({
   }
 
   async function fetchPublisherCovers(source, links) {
+    if (typeof window === "object" && /^https?:$/i.test(String(window?.location?.protocol || "")) && globalThis.ENDURO_ENABLE_BROWSER_LIVE_NEWS !== true) {
+      return new Map();
+    }
     const endpoint = publisherApi(source, "posts");
     const lookup = source.postLookup === "wp" ? "slug" : source.postLookup;
     const keys = new Map();
@@ -58,6 +61,9 @@ globalThis.EnduroModules.newsFetch = function createNewsFetch({
   }
 
   async function fetchPublisherItems(source) {
+    if (typeof window === "object" && /^https?:$/i.test(String(window?.location?.protocol || "")) && globalThis.ENDURO_ENABLE_BROWSER_LIVE_NEWS !== true) {
+      return null;
+    }
     async function fetchRssItems() {
       const endpoint = new URL("https://api.rss2json.com/v1/api.json");
       endpoint.searchParams.set("rss_url", source.rss);
@@ -121,6 +127,9 @@ globalThis.EnduroModules.newsFetch = function createNewsFetch({
   }
 
   async function fetchPagesNews(source, knownByUrl, checkCover) {
+    if (typeof window === "object" && /^https?:$/i.test(String(window?.location?.protocol || "")) && globalThis.ENDURO_ENABLE_BROWSER_LIVE_NEWS !== true) {
+      return { failed: false, incomplete: false, items: [] };
+    }
     const [posts, glossary] = await Promise.all([fetchPublisherItems(source), loadMotoGlossary()]);
     if (!posts) return { failed: true, incomplete: true, items: [] };
     const entries = posts.map((item) => ({

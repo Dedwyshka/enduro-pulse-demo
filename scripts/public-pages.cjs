@@ -19,6 +19,9 @@ const urls=new Set([base]);
 const rawIndex=read("index.html");
 const faviconTag=(rawIndex.match(/<link\s+rel="icon"[^>]*>/)||[])[0]||'';
 const themeColorTag='<meta name="theme-color" content="#101010">';
+const referrerTag='<meta name="referrer" content="strict-origin-when-cross-origin">';
+// Полная Content-Security-Policy (CSP) задаётся на уровне сервера (Nginx/Caddy):
+// статическая сборка использует встроенные скрипты предзагрузки/каталога и внешние тайлы карт.
 // В исходниках модули загружаются обычными script/link, в том числе через file://.
 // Для Pages объединяем их в том же порядке и обновляем версию по содержимому.
 const {rebaseModuleCssForRoot}=require("./css-manifest.cjs");
@@ -42,13 +45,21 @@ function meta(slug,title,desc,image){
  const url=base+slug;
  return '<link rel="canonical" href="'+e(url)+'"><meta property="og:url" content="'+e(url)+'"><meta property="og:type" content="website"><meta property="og:title" content="'+e(title)+'"><meta property="og:description" content="'+e(desc)+'"><meta property="og:image" content="'+e(base+(image||"assets/profile/banner-forest.webp"))+'">';
 }
-function page(slug,title,desc,body,image,noindex=false){
- if(!noindex)urls.add(base+slug);
- const head='<!doctype html><html lang="ru" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+themeColorTag+faviconTag+'<title>'+e(title)+' · ENDURO.PULSE</title><meta name="description" content="'+e(desc)+'">'+(noindex?'<meta name="robots" content="noindex">':meta(slug,title,desc,image))+'<link rel="stylesheet" href="'+pageStylesHref+'"></head>';
- write(noindex?"404.html":slug+"index.html",head+'<body><main class="container public-page"><a class="brand" href="'+base+'">ENDURO.PULSE</a><h1>'+e(title)+'</h1><p>'+e(desc)+'</p>'+body+'</main></body></html>');
-}
 const link=(p,t)=>'<a href="'+e(base+p)+'">'+e(t)+'</a>';
 const menu=Object.entries(groups).map(([k,[title]])=>link(k+"/",title)).join(" · ");
+const includeInfo=process.env.EP_DOCS_PREVIEW!=="0";
+let info="",infoPages=null;
+if(includeInfo){
+ const infoPath=fs.existsSync("docs/site-info.json")?"docs/site-info.json":path.join(__dirname,"..","docs/site-info.json");
+ infoPages=JSON.parse(fs.readFileSync(infoPath,"utf8").replace(/^\uFEFF/,""));
+ info='<nav aria-label="Информация">'+Object.entries(infoPages).map(([k,[name]])=>link("info/"+k+"/",name)).join(" · ")+"</nav>";
+}
+function page(slug,title,desc,body,image,noindex=false){
+ if(!noindex)urls.add(base+slug);
+ const head='<!doctype html><html lang="ru" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+themeColorTag+referrerTag+faviconTag+'<title>'+e(title)+' · ENDURO.PULSE</title><meta name="description" content="'+e(desc)+'">'+(noindex?'<meta name="robots" content="noindex">':meta(slug,title,desc,image))+'<link rel="stylesheet" href="'+pageStylesHref+'"></head>';
+ const footer='<footer class="site-footer"><strong>ENDURO.PULSE</strong><span>Москва, МО и Россия · Эндуро и турэндуро</span><nav aria-label="Каталог страниц">'+menu+"</nav>"+info+"</footer>";
+ write(noindex?"404.html":slug+"index.html",head+'<body><main class="container public-page"><a class="brand" href="'+base+'">ENDURO.PULSE</a><h1>'+e(title)+'</h1><p>'+e(desc)+'</p>'+body+'</main>'+footer+'</body></html>');
+}
 for(const [kind,[section,items]] of Object.entries(groups)){
  const listing=[],seen=new Set();
  for(const x of items){
@@ -72,15 +83,9 @@ for(const [kind,[section,items]] of Object.entries(groups)){
  page(kind+"/",section,"Карточки раздела ENDURO.PULSE",'<nav>'+menu+'</nav><ul>'+listing.join("")+"</ul>");
 }
 page("","Страница не найдена","Проверь адрес или выбери раздел сайта.",'<nav>'+menu+'</nav>',null,true);
-let info="";
-if(process.env.EP_DOCS_PREVIEW==="1"){
- const pages=JSON.parse(fs.readFileSync("docs/site-info.json","utf8").replace(/^\uFEFF/,""));
- info='<nav aria-label="Информация">'+Object.entries(pages).map(([k,[name]])=>link("info/"+k+"/",name)).join(" · ")+"</nav>";
- for(const [key,[name,summary,...rest]] of Object.entries(pages)){
-   page("info/"+key+"/",name,summary,rest.map(t=>"<p>"+e(t)+"</p>").join("")+info);
-   const p="info/"+key+"/index.html";
-   write(p,read(p).replace("</head>",'<meta name="robots" content="noindex"></head>'));
-   urls.delete(base+"info/"+key+"/");
+if(infoPages){
+ for(const [key,[name,summary,...rest]] of Object.entries(infoPages)){
+   page("info/"+key+"/",name,summary,rest.map(t=>"<p>"+e(t)+"</p>").join(""));
  }
 }
 // Одна версия сводки и каталога на весь снимок Pages, включая повторные обновления лент.
@@ -147,7 +152,9 @@ const home=entry
  .replace(/<script defer src="\.\/assets\/market\.js(?:\?[^"]*)?"><\/script>/,"")
  .replace("</main>",()=>"</main><script>"+market+"</script>"+rentalIntro(data.rentals))
  .replace(/data-catalog="[^"]+"/,'data-catalog="./assets/shop-catalog.js?v='+version+'"')
- .replace("</head>",summaryTag+meta("","ENDURO.PULSE","Прокаты, экипировка и события эндуро")+"</head>").replace("</footer>",'<nav aria-label="Каталог страниц">'+menu+"</nav>"+info+"</footer>");
+ .replace("</head>",summaryTag+meta("","ENDURO.PULSE","Прокаты, экипировка и события эндуро")+"</head>")
+ .replace(/<nav class="footer-info-nav" aria-label="Информация">[\s\S]*?<\/nav>\s*/,"")
+ .replace("</footer>",'<nav aria-label="Каталог страниц">'+menu+"</nav>"+info+"</footer>");
 write("index.html",home);
 fs.rmSync(path.join(out,"assets","market.js"),{force:true});
 write("robots.txt","User-agent: *\nAllow: /\nSitemap: "+base+"sitemap.xml\n");

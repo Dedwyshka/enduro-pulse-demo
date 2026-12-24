@@ -60,12 +60,14 @@ globalThis.EnduroModules.newsView = function createNewsView({
       { id: "adv_tour", label: "Турэндуро" },
       { id: "liked", label: `Понравившиеся (${state.session && state.newsMetricsOwner === state.session ? state.newsVerifiedLikes?.size || 0 : 0})` }
     ];
+    const activeFilter = chips.some((c) => c.id === state.newsFilter) ? state.newsFilter : "all";
+    if (state.newsFilter !== activeFilter) state.newsFilter = activeFilter;
 
     const filtered = getSortedNews().filter((n) => {
-      if(state.newsFilter==="personal")return club.matches(n);
-      if (state.newsFilter === "liked") {
+      if(activeFilter==="personal")return club.matches(n);
+      if (activeFilter === "liked") {
         if (!(state.session && state.newsMetricsOwner === state.session && state.newsVerifiedLikes?.has(n.id))) return false;
-      } else if (state.newsFilter !== "all" && n.category !== state.newsFilter) {
+      } else if (activeFilter !== "all" && n.category !== activeFilter) {
         return false;
       }
       return true;
@@ -107,14 +109,17 @@ globalThis.EnduroModules.newsView = function createNewsView({
       ${dedicatedNewsAdmin && canViewNewsCoverLog() ? '<a href="/reports" class="btn btn-sm" style="margin-bottom:14px">Жалобы</a>' : ""}
       ${canViewNewsCoverLog() ? renderNewsCoverLog() : ""}
 
-      <div class="chips-row" role="group" aria-label="Категории новостей">
+      <div class="chips-row news-filter-chips" role="group" aria-label="Категории новостей">
         ${chips
           .map(
-            (c) => `
-          <button class="chip ${state.newsFilter === c.id ? "is-active" : ""}" type="button" data-news-chip="${esc(c.id)}">
+            (c) => {
+              const active = activeFilter === c.id;
+              return `
+          <button class="chip${active ? " is-active" : ""}" type="button" data-news-chip="${esc(c.id)}" aria-pressed="${active ? "true" : "false"}">
             ${esc(c.label)}
           </button>
-        `
+        `;
+            }
           )
           .join("")}
       </div>

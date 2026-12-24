@@ -30,6 +30,13 @@ async function run(){
   assert.equal(await a.locator("#regAvatarFile").count(),0);
   await a.screenshot({path:"output/playwright/"+(process.env.EP_SHOT_PREFIX||"")+"stage2-1-register.png"});
   await a.fill("#regNick",nick);await a.fill("#regPassword",password);await a.fill("#regPasswordConfirm",password);
+  assert.equal(await a.locator("#regLegalConsent").isChecked(),false);
+  await a.locator("#authRegisterForm [type=submit]").click();
+  await a.locator("#regConsentError:not(.hidden)").waitFor();
+  assert.equal(await a.locator("#regLegalConsent").getAttribute("aria-invalid"),"true");
+  assert.equal(await a.locator("dialog.club-dialog").count(),0);
+  await a.locator("#regLegalConsent").check();
+  await a.locator("#regConsentError.hidden").waitFor({state:"attached"});
   await a.locator("#authRegisterForm [type=submit]").click();
   await a.locator("dialog.club-dialog button").click();
   const star='[data-fav-rental="r1"]';
@@ -94,7 +101,7 @@ async function run(){
   await b.locator("#authLoginForm [type=submit]").click();
   await b.locator("#authLoginForm").waitFor({state:"detached"});
   await b.goto(origin+"/#/rentals");
-  await b.locator(star+'[aria-pressed=false]').first().waitFor();
+  await b.locator(star+'[aria-pressed=true]').first().waitFor();
   await b.goto(origin+"/#/profile/"+nick);
   await b.locator(".rider-edit").click();
   await b.locator("[data-logout-all]").click();

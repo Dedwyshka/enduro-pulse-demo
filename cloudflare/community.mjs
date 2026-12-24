@@ -14,6 +14,7 @@ import {
   handleForumWrite,
   handleNewsLikes,
 } from "./lib/riders-forum.mjs";
+import { handleProfileSync } from "./lib/riders-profile-sync.mjs";
 
 export class Riders {
   constructor(state, env) {
@@ -54,6 +55,9 @@ export class Riders {
     }
     if (action === "newsStats" || action === "newsLike") {
       return handleNewsLikes({ action, data, actor, q, limited });
+    }
+    if (action === "prefsGet" || action === "prefsSave") {
+      return handleProfileSync({ action, data, actor, me, now, q, limited });
     }
     if (action === "telegramBegin" || action === "telegramFinish") {
       return handleTelegramAuth({

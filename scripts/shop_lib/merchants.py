@@ -1,5 +1,6 @@
 """Domain-specific merchant offer and variant validation parsers."""
 
+from html import unescape
 import json
 import re
 from urllib.parse import urljoin, urlsplit
@@ -323,6 +324,72 @@ def motorrika_sizes(html, url):
         return []
     sizes = [size for size, _, _ in rows]
     return sizes if len(sizes) == len(set(sizes)) else []
+
+
+def motorrika_preorder(html, page):
+    """Detect Motorrika preorder cards where cart is hidden and Предзаказ CTA is visible."""
+    if not page.text["in-stock"] or any(value.strip() for value in page.text["in-stock"]):
+        return False
+    if any(value.strip() for value in page.text["out-of-stock"]):
+        return False
+    if page.meta["motorrika-action"] != ["4:Предзаказ"]:
+        return False
+    return bool(re.search(
+        r'<span\s+class="in-stock"[^>]*>\s*<style[^>]*>[^<]*#button-cart\s*\{\s*display\s*:\s*none\b[^}]*\}[^<]*</style>\s*</span>',
+        html,
+        re.I | re.S,
+    ))
+
+
+def atvarmor_variations(html, url, aggregate, page):
+    """Parse WooCommerce variable product offers on atvarmor.ru."""
+    if not exact_url(aggregate.get("url"), url):
+        return None, None
+    currency = aggregate.get("priceCurrency")
+    low = price_value(aggregate.get("lowPrice"), currency)
+    high = price_value(aggregate.get("highPrice"), currency)
+    agg_stock = stock_value(aggregate.get("availability"))
+    match = re.search(r'data-product_variations="([^"]{2,400000})"', html)
+    if not match:
+        if low is not None and low == high:
+            return low, agg_stock
+        return None, None
+    try:
+        rows = json.loads(unescape(match.group(1)))
+    except (ValueError, RecursionError):
+        return None, None
+    if not isinstance(rows, list) or not rows:
+        return None, None
+    prices, in_stock_prices, sizes = [], [], []
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("is_in_stock"), bool):
+            return None, None
+        cost = price_value(row.get("display_price"), currency)
+        if cost is None:
+            return None, None
+        prices.append(cost)
+        if row["is_in_stock"]:
+            in_stock_prices.append(cost)
+            attrs = row.get("attributes")
+            size = attrs.get("attribute_pa_size") if isinstance(attrs, dict) else None
+            if isinstance(size, str) and size.strip():
+                sizes.append(size.strip().upper())
+    if not in_stock_prices:
+        if agg_stock is False:
+            return unanimous(prices), False
+        return None, None
+    if agg_stock is not True:
+        return None, None
+    if low is not None and high is not None and (min(prices) < low or max(prices) > high):
+        return None, None
+    unique_sizes = list(dict.fromkeys(sizes))
+    if unique_sizes and len(unique_sizes) == len(in_stock_prices):
+        page.available_sizes = unique_sizes
+    common = unanimous(in_stock_prices)
+    if common is not None:
+        return common, True
+    page.variant_range = [min(in_stock_prices), max(in_stock_prices)]
+    return None, True
 
 
 def avantis_model(html, page, label, price):

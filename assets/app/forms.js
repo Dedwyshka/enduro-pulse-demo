@@ -8,6 +8,17 @@ globalThis.EnduroModules.forms = function installForms({
   modalBody.addEventListener("pointermove", () => {
     state.modalWaitPointerMove = false;
   });
+  modalBody.addEventListener("change", (e) => {
+    if (e.target.id !== "regLegalConsent") return;
+    const errEl = document.getElementById("regConsentError");
+    if (e.target.checked) {
+      e.target.removeAttribute("aria-invalid");
+      if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
+      }
+    }
+  });
   [viewRoot, modalBody].forEach((container) => {
     container.addEventListener("mouseover", (e) => {
       if (container === modalBody && state.modalWaitPointerMove) return;

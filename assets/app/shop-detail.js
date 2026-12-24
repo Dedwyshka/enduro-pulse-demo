@@ -85,11 +85,13 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
   function renderShopDetailView(activeProduct, getSubcategoryLabel) {
     const safeVariantIdx = Math.min(state.shopsFilter.variantIdx, Math.max(0, activeProduct.variants.length - 1));
     const activeVariant = activeProduct.variants[safeVariantIdx] || activeProduct.variants[0];
-    const imgs = variantPhotos(activeProduct, activeVariant);
+    const rawImgs = variantPhotos(activeProduct, activeVariant);
+    const shopMedia = globalThis.EnduroShopMedia;
+    const imgs = shopMedia ? shopMedia.filterImages(rawImgs) : rawImgs;
     const hasPhotos = imgs.length > 0;
     const galleryItems = hasPhotos
       ? imgs.map((src, idx) => ({ photoIdx: idx, view: "side" }))
-      : (activeProduct.gallery || [{ view: "side" }]).map((g, idx) => ({ photoIdx: idx, view: g.view }));
+      : [{ photoIdx: 0, view: (activeProduct.gallery?.[0]?.view) || "side" }];
 
     const safeGalleryIdx = Math.min(state.shopsFilter.galleryIdx, Math.max(0, galleryItems.length - 1));
     const curGalleryItem = galleryItems[safeGalleryIdx];
@@ -154,13 +156,13 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
             ${activeProduct.colorUnconfirmed ? '<p class="form-hint">Цвет на фото может отличаться. Уточните расцветку у продавца.</p>' : ""}
             <div class="shop-gallery-stage ${hasPhotos ? "is-photo" : ""}">
               ${curPhotoSrc
-                ? `<img class="shop-gallery-photo" src="${esc(curPhotoSrc)}" alt="${esc(activeProduct.name)}" loading="lazy" decoding="async" data-fallback-product="${esc(activeProduct.id)}" data-fallback-view="${esc(curGalleryItem.view)}" data-lightbox-src="${esc(curPhotoSrc)}" data-lightbox-caption="${esc(activeProduct.name)}">`
-                : renderProductPhotoHtml(activeProduct, curGalleryItem.photoIdx, curGalleryItem.view, activeVariant)}
+                ? `<img class="shop-gallery-photo" src="${esc(curPhotoSrc)}" alt="${esc(activeProduct.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-product="${esc(activeProduct.id)}" data-fallback-view="${esc(curGalleryItem.view)}" data-shop-variant-idx="${safeVariantIdx}" data-lightbox-src="${esc(curPhotoSrc)}" data-lightbox-caption="${esc(activeProduct.name)}">`
+                : (shopMedia ? shopMedia.renderPlaceholder(activeProduct) : renderProductPhotoHtml(activeProduct, curGalleryItem.photoIdx, curGalleryItem.view, activeVariant))}
             </div>
             ${galleryItems.length > 1 ? `<div class="shop-gallery-thumbs-row">
               ${galleryItems.map((g, gIdx) => `
                 <button class="shop-thumb-square ${gIdx === safeGalleryIdx ? "is-active" : ""}" type="button" data-shop-gallery="${gIdx}" aria-label="${esc(activeProduct.name)} — фото ${gIdx + 1}">
-                  ${renderProductPhotoHtml(activeProduct, g.photoIdx, g.view, activeVariant)}
+                  ${shopMedia ? shopMedia.renderPhoto(activeProduct, g.photoIdx, g.view, activeVariant) : renderProductPhotoHtml(activeProduct, g.photoIdx, g.view, activeVariant)}
                 </button>`).join("")}
             </div>` : ""}
           </div>

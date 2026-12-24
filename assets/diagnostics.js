@@ -1,8 +1,63 @@
-// Счётчики живут только во вкладке, без текстов, идентификаторов и сетевой отправки.
+// Счётчики живут во вкладке; сетевая отправка выключена по умолчанию и включается только явным HTTPS-endpoint.
 (()=>{
-  const counts=Object.create(null),feeds=Object.create(null);
+  const counts=Object.create(null),feeds=Object.create(null),recentErrors=[];
   const allow=new Set(["ui_error","api_error","feed_error","search_empty","seller_open","ride_find","ride_save"]);
-  function count(key){if(allow.has(key))counts[key]=(counts[key]||0)+1}
+  const sentSignatures=new Map();
+  let sentTotal=0;
+  function resolveEndpoint(){
+    const cfg=window.EnduroTelemetryConfig;
+    if(cfg&&cfg.enabled===false)return "";
+    let raw=typeof cfg==="string"?cfg:cfg?.endpoint;
+    if(!raw&&typeof document?.querySelector==="function"){
+      raw=document.querySelector('meta[name="enduro-telemetry"]')?.content||"";
+    }
+    raw=String(raw||"").trim();
+    if(!raw||typeof URL!=="function")return "";
+    try{
+      const url=new URL(raw);
+      return url.protocol==="https:"&&!url.username&&!url.password?url.href:"";
+    }catch{return "";}
+  }
+  function sanitizeDetail(detail){
+    if(!detail||typeof detail!=="object")return {};
+    const out={};
+    if(detail.message)out.message=String(detail.message).slice(0,240);
+    if(detail.source)out.source=String(detail.source).split(/[?#]/)[0].slice(0,200);
+    if(Number.isFinite(detail.line))out.line=detail.line;
+    if(Number.isFinite(detail.col))out.col=detail.col;
+    if(detail.action)out.action=String(detail.action).slice(0,64);
+    if(Number.isFinite(detail.status))out.status=detail.status;
+    return out;
+  }
+  function reportError(kind,detail){
+    const now=Date.now();
+    const clean=sanitizeDetail(detail);
+    recentErrors.push({kind,ts:now,...clean});
+    if(recentErrors.length>20)recentErrors.shift();
+    const endpoint=resolveEndpoint();
+    if(!endpoint||sentTotal>=10)return;
+    const sig=kind+":"+(clean.message||clean.action||"");
+    if((sentSignatures.get(sig)||0)>now-5000)return;
+    sentSignatures.set(sig,now);
+    sentTotal+=1;
+    const route=typeof location==="object"&&location?.hash?String(location.hash).split("?")[0].slice(0,80):"";
+    const body=JSON.stringify({kind,ts:now,route,detail:clean,counts:{...counts}});
+    try{
+      if(typeof navigator!=="undefined"&&typeof navigator.sendBeacon==="function"){
+        const payload=typeof Blob==="function"?new Blob([body],{type:"application/json"}):body;
+        if(navigator.sendBeacon(endpoint,payload))return;
+      }
+      if(typeof fetch==="function"){
+        fetch(endpoint,{method:"POST",mode:"cors",credentials:"omit",keepalive:true,
+          headers:{"Content-Type":"application/json"},body}).catch(()=>{});
+      }
+    }catch{}
+  }
+  function count(key,detail){
+    if(!allow.has(key))return;
+    counts[key]=(counts[key]||0)+1;
+    if(key==="api_error")reportError("api_error",detail);
+  }
   function describe(entry,now){
     const age=now-entry.time;
     const status=entry.failed?"failed":
@@ -36,9 +91,26 @@
     }
     return result;
   }
-  window.EnduroDiagnostics=Object.freeze({count,feed,catalogError,read});
-  window.addEventListener("error",()=>count("ui_error"));
-  window.addEventListener("unhandledrejection",()=>count("ui_error"));
+  function exportSnapshot(){
+    const base=read();
+    return {
+      generatedAt:new Date(Date.now()).toISOString(),
+      telemetryEnabled:Boolean(resolveEndpoint()),
+      counts:base.counts,
+      feeds:base.feeds,
+      recentErrors:recentErrors.map(entry=>({...entry}))
+    };
+  }
+  window.EnduroDiagnostics=Object.freeze({count,feed,catalogError,read,exportSnapshot});
+  window.addEventListener("error",ev=>{
+    count("ui_error");
+    reportError("error",{message:ev?.message||ev?.error?.message||"Script error",source:ev?.filename,line:ev?.lineno,col:ev?.colno});
+  });
+  window.addEventListener("unhandledrejection",ev=>{
+    count("ui_error");
+    const reason=ev?.reason;
+    reportError("unhandledrejection",{message:reason?.message||String(reason||"Unhandled rejection")});
+  });
   document.addEventListener("click",event=>{if(event.target.closest?.(".shop-main-cta,.shop-offer-card a"))count("seller_open")},true);
   document.addEventListener("submit",event=>{if(event.target.matches(".ride-home-picker,.ep-ride form"))count("ride_find")},true);
 })();

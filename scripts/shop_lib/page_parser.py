@@ -18,6 +18,7 @@ from shop_lib.config import (
     MERCHANT_GENERIC_IMAGES,
     MERCHANT_PROPERTY_PAIRS,
     NON_PRODUCT_BASENAME,
+    ORB_BLOCKED_IMAGE_HOSTS,
     SIZE_CHART,
     SPECIFICATIONS,
     TEXT_FIELDS,
@@ -166,6 +167,12 @@ class ProductPage(HTMLParser):
                 self.meta["selected-id"].append(attrs["data-offer-id"])
             if (attrs.get("data-item") or "").startswith("{"):
                 self.meta["selected-item"].append(attrs["data-item"])
+        if self.host == "motorrika.ru" and tag == "input" and "zakazVOninClick" in (attrs.get("class") or "").split():
+            style = re.sub(r"\s+", "", attrs.get("style") or "").lower()
+            if "display:none" not in style and "hidden" not in attrs:
+                action_id = (attrs.get("data-id") or "").strip()
+                action_val = (attrs.get("value") or "").strip()
+                self.meta["motorrika-action"].append(f"{action_id}:{action_val}")
         key = attrs.get("itemprop") or attrs.get("property")
         value = attrs.get("content") or attrs.get("href") or attrs.get("value")
         if self.rolling_id or self.host == "moto-hobby.ru":
@@ -318,6 +325,8 @@ def image_path(value):
     path = address.path.lower()
     filename = path.rsplit("/", 1)[-1]
     host = (address.hostname or "").removeprefix("www.")
+    if host in ORB_BLOCKED_IMAGE_HOSTS:
+        return False
     if NON_PRODUCT_BASENAME.match(filename):
         return False
     if host == "bikeland.ru" and filename in BIKELAND_BRAND_IMAGES:

@@ -162,6 +162,9 @@ globalThis.EnduroModules.dialogs = function createDialogs({
             </label>
           </div>
           <button class="btn btn-primary" type="submit">Войти</button>
+          <p class="field-hint" style="margin:2px 0 0; line-height:1.45;">
+            Входя в аккаунт, ты подтверждаешь ознакомление с <a href="./info/privacy/" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a> и <a href="./info/terms/" target="_blank" rel="noopener noreferrer">Условиями использования</a>.
+          </p>
           ${legacyProfile() ? '<button class="link-btn" type="button" data-auth-tab="register">Перейти из демоверсии с новым паролем</button>' : ""}
         </form>`;
     } else if (isReg) {
@@ -190,6 +193,18 @@ globalThis.EnduroModules.dialogs = function createDialogs({
               ${renderPassField("regPasswordConfirm", "regConfirm", "Повтор пароля", 12, true)}
               <div id="regConfirmError" class="field-error hidden"></div>
             </div>
+          </div>
+          <div class="field-hint" role="note" style="padding:9px 11px; border-radius:8px; background:var(--warn-soft); border:1px solid var(--warn); color:var(--text-primary); line-height:1.45;">
+            <strong>Важно:</strong> после регистрации покажем одноразовый резервный код восстановления. Обязательно сохрани его — без привязанной почты восстановить доступ к аккаунту иначе не получится.
+          </div>
+          <div class="field">
+            <div style="display:flex; align-items:flex-start; gap:8px;">
+              <input id="regLegalConsent" name="legalConsent" type="checkbox" required aria-required="true" aria-describedby="regConsentError" style="margin-top:3px; flex-shrink:0;">
+              <label for="regLegalConsent" style="font-size:12.5px; line-height:1.45; color:var(--text-secondary); cursor:pointer;">
+                Даю согласие на обработку персональных данных в соответствии с <a href="./info/privacy/" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a> (152-ФЗ) и принимаю <a href="./info/terms/" target="_blank" rel="noopener noreferrer">Условия использования</a> и <a href="./info/forum-rules/" target="_blank" rel="noopener noreferrer">Правила форума</a> *
+              </label>
+            </div>
+            <div id="regConsentError" class="field-error hidden" role="alert" aria-live="polite"></div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px;">
             <button class="btn btn-primary" type="submit">Зарегистрироваться</button>

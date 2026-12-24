@@ -645,3 +645,80 @@ body.overlay-open { overflow: hidden; }
   color: var(--accent-ink);
 }
 
+/* News filter chips: strictly highlight only the genuinely selected chip */
+.news-filter-chips .chip:not(.is-active) {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.news-filter-chips .chip:not(.is-active):hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.news-filter-chips .chip.is-active,
+.news-filter-chips .chip.is-active:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Home Shops preview block */
+.home-shop-summary {
+  padding: 6px 2px 8px;
+  font-size: .8125rem;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-shop-summary strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.home-catalog-load-btn {
+  margin-top: 8px;
+  width: 100%;
+}
+
+/* Clean local SVG placeholder for unavailable/ORB-blocked product photos */
+.shop-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px;
+  text-align: center;
+  border-radius: 6px;
+  background: linear-gradient(145deg, var(--bg-elevated), var(--bg-surface));
+  color: var(--text-secondary);
+}
+
+.shop-photo-placeholder svg,
+.shop-photo-placeholder .shop-photo-placeholder-img {
+  width: 56px;
+  height: 44px;
+  flex: none;
+  color: var(--text-primary);
+}
+
+.shop-photo-placeholder span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.shop-photo-placeholder small {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+

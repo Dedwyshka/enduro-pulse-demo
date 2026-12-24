@@ -55,3 +55,32 @@ test("EP-11. HTTP 404 и 410 не дают ложную минимальную �
  assert.equal(status.selected.offer.store,"C");
  assert.equal(status.lowest,450);
 });
+
+test("EP-11. Классификация причин пропусков: robots, antibot, size_group, variant_price_range",()=>{
+ const {summary}=require("../scripts/shop-coverage.cjs");
+ const now=Date.parse("2026-12-23T15:00:00Z");
+ const fresh=new Date(now-60000).toISOString();
+ const old=new Date(now-24*3600*1000).toISOString();
+ const payload={
+  monitor:{
+   checkedAt:fresh,
+   diagnostics:{
+    "robots.example":{codes:["blocked_by_robots"],reasons:["Путь исключён правилами магазина"]},
+    "bot.example":{codes:["blocked_by_antibot"],reasons:["Страница проверки браузера"]},
+   },
+  },
+  products:[{id:"p1",name:"Товар",variants:[
+   {label:"42",offers:[{store:"RobotsShop",url:"https://robots.example/p",price:100,inStock:true,priceCheckedAt:old,stockCheckedAt:old,lastAttemptedAt:old}]},
+   {label:"43",offers:[{store:"BotShop",url:"https://bot.example/p",price:100,inStock:true,priceCheckedAt:old,stockCheckedAt:old,lastAttemptedAt:old}]},
+   {label:"41, 42",offers:[{store:"GroupShop",url:"https://group.example/p",price:100,inStock:true,priceCheckedAt:fresh,stockCheckedAt:fresh,lastAttemptedAt:fresh}]},
+   {label:"Как на странице магазина",offers:[{store:"RangeShop",url:"https://range.example/p",price:100,inStock:true,priceCheckedAt:old,stockCheckedAt:fresh,lastAttemptedAt:fresh,variantPriceRange:[100,200]}]},
+  ]}],
+ };
+ const result=report(JSON.stringify(payload),now);
+ assert.deepEqual(result.byReason,{blocked_by_robots:1,blocked_by_antibot:1,unsupported_size_group:1,variant_price_range:1});
+ const text=summary(result);
+ assert.match(text,/blocked_by_robots:1/);
+ assert.match(text,/blocked_by_antibot:1/);
+ assert.match(text,/unsupported_size_group:1/);
+ assert.match(text,/variant_price_range:1/);
+});

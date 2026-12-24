@@ -179,3 +179,55 @@ class PublicCatalogTest(unittest.TestCase):
         self.assertEqual((rec_offer["price"], rec_offer["inStock"]), (9300, True))
         self.assertEqual(rec_offer["priceCheckedAt"], recovered_at.isoformat())
         self.assertEqual(rec_offer["stockCheckedAt"], recovered_at.isoformat())
+
+    def test_robots_disallow_root_query_does_not_block_product_paths(self):
+        from merchant_pages import RobotsPolicy
+        rules = """User-agent: *
+Disallow: /?
+Disallow: *sort=*
+Disallow: /personal/
+Allow: /personal/public/
+Crawl-delay: 10
+Request-rate: 1/5
+
+User-agent: SeekportBot
+Disallow: /
+"""
+        policy = RobotsPolicy(rules)
+        self.assertTrue(policy.can_fetch("EnduroPulse", "https://mr-moto.ru/catalog/boots/"))
+        self.assertTrue(policy.can_fetch("EnduroPulse", "https://atvarmor.ru/product/dzhersi"))
+        self.assertFalse(policy.can_fetch("EnduroPulse", "https://mr-moto.ru/?"))
+        self.assertFalse(policy.can_fetch("EnduroPulse", "https://mr-moto.ru/?filter=1"))
+        self.assertFalse(policy.can_fetch("EnduroPulse", "https://mr-moto.ru/catalog/boots/?sort=price"))
+        self.assertFalse(policy.can_fetch("EnduroPulse", "https://mr-moto.ru/personal/orders"))
+        self.assertTrue(policy.can_fetch("EnduroPulse", "https://mr-moto.ru/personal/public/info"))
+        self.assertEqual(policy.crawl_delay("EnduroPulse"), 10.0)
+        self.assertEqual(policy.request_rate("EnduroPulse"), (1, 5))
+        self.assertFalse(RobotsPolicy("User-agent: *\nDisallow: /").can_fetch("EnduroPulse", "https://ex.ru/catalog/"))
+        self.assertTrue(RobotsPolicy("User-agent: *\nDisallow:").can_fetch("EnduroPulse", "https://ex.ru/catalog/"))
+
+        data = catalog(["42"])
+        calls, rows = self.run_cycle(data, html, "User-agent: *\nDisallow: /?")
+        self.assertEqual(calls, [RULES, URL])
+        self.assertEqual(rows[0]["price"], 9100)
+
+    def test_diagnostics_classify_robots_antibot_and_timeout(self):
+        # blocked_by_robots
+        data_robots = catalog(["42"])
+        self.run_cycle(data_robots, html, "User-agent: *\nDisallow: /catalog/")
+        self.assertEqual(data_robots["monitor"]["diagnostics"]["moto85.ru"]["codes"], ["blocked_by_robots"])
+
+        # blocked_by_antibot on HTTP 403 at robots.txt
+        data_403 = catalog(["42"])
+        self.run_cycle(data_403, html, HTTPError(RULES, 403, "Forbidden", {}, None))
+        self.assertEqual(data_403["monitor"]["diagnostics"]["moto85.ru"]["codes"], ["blocked_by_antibot"])
+
+        # blocked_by_antibot on browser check page
+        data_prot = catalog(["42"])
+        self.run_cycle(data_prot, lambda _: "<title>Just a moment...</title>Verify you are human")
+        self.assertEqual(data_prot["monitor"]["diagnostics"]["moto85.ru"]["codes"], ["blocked_by_antibot"])
+
+        # timeout on robots.txt
+        data_to = catalog(["42"])
+        self.run_cycle(data_to, html, TimeoutError("timed out"))
+        self.assertEqual(data_to["monitor"]["diagnostics"]["moto85.ru"]["codes"], ["timeout"])

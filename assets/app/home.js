@@ -32,6 +32,17 @@ globalThis.EnduroModules.home = function createHome({
   let selectedArea="Москва и МО";
   try{selectedArea=localStorage.getItem("ep-event-area")||selectedArea;}catch{}
   viewRoot.addEventListener("click",event=>{
+    const shopCat = event.target.closest("[data-home-shop-cat]");
+    if (shopCat) {
+      state.shopsMode = "catalog";
+      state.shopsSelectedId = null;
+      if (state.shopsFilter) {
+        Object.assign(state.shopsFilter, { category: shopCat.dataset.homeShopCat || "all", subcategory: "all", brand: "", size: "" });
+      }
+      state.shopVisibleCounts?.clear?.();
+      window.location.hash = "#/shops";
+      return;
+    }
     if(!event.target.closest("[data-area-picker]"))return;
     const regions=[...new Set(["Москва и МО",selectedArea,...DATA.events.map(eventRegion)])]
       .filter(x=>x!=="За рубежом"&&x!=="Место уточняется").sort((a,b)=>a.localeCompare(b,"ru"));
@@ -44,6 +55,70 @@ globalThis.EnduroModules.home = function createHome({
       viewRoot.querySelector("[data-area-picker]")?.focus();
     });
   });
+  function readShopSummaryMeta() {
+    if (catalogStore.verifiedCatalog?.products?.length) {
+      const models = catalogStore.verifiedCatalog.products.length;
+      const health = globalThis.EnduroMarket?.shopHealth?.(catalogStore.verifiedCatalog);
+      return { models, total: health?.total || 0, prices: health?.prices || 0, stocks: health?.stocks || 0 };
+    }
+    try {
+      const raw = typeof document !== "undefined" ? document.getElementById("shopSummary")?.textContent : "";
+      if (!raw) return null;
+      const info = JSON.parse(raw);
+      const now = Date.now();
+      const maxAge = 12 * 60 * 60 * 1000;
+      let total = 0, prices = 0, stocks = 0;
+      for (const [p, s, n] of Array.isArray(info.groups) ? info.groups : []) {
+        const count = Number(n) || 0;
+        total += count;
+        if (Number.isFinite(p) && p <= now && now - p <= maxAge) prices += count;
+        if (Number.isFinite(s) && s <= now && now - s <= maxAge) stocks += count;
+      }
+      return {
+        models: Number(info.models) || 0,
+        total: total || Number(info.monitor?.total) || 0,
+        prices: prices || Number(info.monitor?.prices) || 0,
+        stocks: stocks || Number(info.monitor?.stocks) || 0
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function renderHomeShopPreview(products) {
+    const meta = readShopSummaryMeta();
+    const statsParts = [];
+    if (meta?.models > 0) statsParts.push(`<strong>${meta.models}</strong> моделей`);
+    if (meta?.total > 0) statsParts.push(`<strong>${meta.total}</strong> предложений`);
+    if (meta?.prices > 0) statsParts.push(`цены: <strong>${meta.prices}</strong>`);
+    const summaryHtml = statsParts.length
+      ? `<div class="home-shop-summary" data-home-shop-summary>${statsParts.join(" · ")}</div>`
+      : '<div class="home-shop-summary" data-home-shop-summary>Сравнение цен и наличия в мотомагазинах</div>';
+
+    if (products.length) {
+      return summaryHtml + products
+        .map((p) => renderHomeRow({ title: p.name, detail: p.categoryLabel, action: "data-open-shop-product", id: p.id }))
+        .join("");
+    }
+    const categories = Array.isArray(DATA.shopCategories) && DATA.shopCategories.length
+      ? DATA.shopCategories.slice(0, 6)
+      : [];
+    const previewRows = categories.length
+      ? categories.map((cat) => {
+          const subs = (DATA.shopSubcategories?.[cat.id] || []).slice(0, 4).map((s) => s.label).join(" · ");
+          return renderHomeRow({
+            title: cat.label,
+            detail: subs || "Сравнение цен и наличия",
+            action: "data-home-shop-cat",
+            id: cat.id
+          });
+        }).join("")
+      : (DATA.products || []).slice(0, 6)
+          .map((p) => renderHomeRow({ title: p.name, detail: p.categoryLabel || p.brand || "Каталог", action: "data-open-shop-product", id: p.id }))
+          .join("");
+    return `${summaryHtml}${previewRows}<button class="btn btn-sm home-catalog-load-btn" type="button" data-home-catalog>Показать подборку товаров</button>`;
+  }
+
   function renderHomeView() {
     const [leadNews, ...otherNews] = newsSource.initialPublishedNewsPending ? [] : getSortedNews();
     const [leadNewsImage] = getEntityImages(leadNews);
@@ -165,10 +240,7 @@ globalThis.EnduroModules.home = function createHome({
             <button class="link-btn" type="button" data-nav-jump="shops">Каталог</button>
           </div>
           <div class="home-secondary-scroll">
-            ${!products.length?'<button class="btn" type="button" data-home-catalog>Показать товары</button>':""}
-            ${products
-              .map((p) => renderHomeRow({ title: p.name, detail: p.categoryLabel, action: "data-open-shop-product", id: p.id }))
-              .join("")}
+            ${renderHomeShopPreview(products)}
           </div>
         </section>
         <section class="home-list-panel">

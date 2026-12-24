@@ -74,6 +74,9 @@ globalThis.EnduroModules.newsTranslate = function createNewsTranslate({
 
   async function translateFeedText(text, language) {
     if (!text || CYRILLIC_RE.test(text)) return text;
+    if (typeof window === "object" && /^https?:$/i.test(String(window?.location?.protocol || "")) && globalThis.ENDURO_ALLOW_BROWSER_TRANSLATE !== true) {
+      throw new Error("Russian translation unavailable");
+    }
     const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
     endpoint.search = new URLSearchParams({ client: "gtx", sl: "auto", tl: "ru", dt: "t", q: text });
     try {

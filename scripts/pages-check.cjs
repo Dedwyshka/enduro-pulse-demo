@@ -5,7 +5,7 @@ const read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const urls=[...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
 assert.equal(urls.length,new Set(urls).size);
 for(const url of urls){
- assert.ok(url.startsWith(base)&&!/#|\/(?:profile|forum|account|reports|admin|ride)\//.test(url));
+ assert.ok(url.startsWith(base)&&!/#|^(?:profile|forum|account|reports|admin|ride)\//.test(url.slice(base.length)));
  const html=read(url.slice(base.length)+"index.html");
  assert.ok(html.includes('rel="canonical" href="'+url+'"')&&html.includes('property="og:title"'));
  if(url!==base)assert.equal((html.match(/<h1>/g)||[]).length,1);
@@ -48,7 +48,8 @@ async function run(){
    for(const name of Object.keys(JSON.parse(read("../../docs/site-info.json").replace(/^\uFEFF/,"")))){
      await page.goto(base+"info/"+name+"/");
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
-     assert.equal(await page.locator("meta[name=robots]").getAttribute("content"),"noindex");
+     assert.equal(await page.locator("meta[name=robots]").count(),0);
+     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),base+"info/"+name+"/");
    }
    await page.screenshot({path:"output/playwright/"+(process.env.EP_SHOT_PREFIX||"")+"stage6-"+width+"-choices.png"});
  }

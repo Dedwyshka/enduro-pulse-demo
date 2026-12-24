@@ -195,8 +195,118 @@ globalThis.EnduroModules.media = function createMedia({ DATA, state, viewRoot, e
     if (counterEl) counterEl.textContent = `${nextIdx + 1} / ${imgs.length}`;
   }
 
+  // Shop product image protection against ORB/broken third-party hosts + local SVG placeholder
+  const BLOCKED_SHOP_IMAGE_HOST_RE = /(?:^|\.)(?:sevenmx\.com|images\.cmsnl\.com|rozetka\.com\.ua|skybike\.ua)$/i;
+  const failedShopImageUrls = new Set();
+
+  function isBlockedShopImageUrl(url) {
+    const raw = String(url || "").trim();
+    if (!raw) return true;
+    if (failedShopImageUrls.has(raw)) return true;
+    if (!/^https?:\/\//i.test(raw)) return false;
+    try {
+      const parsed = new URL(raw);
+      return BLOCKED_SHOP_IMAGE_HOST_RE.test(parsed.hostname);
+    } catch {
+      return true;
+    }
+  }
+
+  function filterSafeShopImages(urls) {
+    if (!Array.isArray(urls)) return [];
+    const out = [];
+    const seen = new Set();
+    for (const u of urls) {
+      const clean = String(u || "").trim();
+      if (!clean || seen.has(clean) || isBlockedShopImageUrl(clean)) continue;
+      seen.add(clean);
+      out.push(clean);
+    }
+    return out;
+  }
+
+  function getProductCandidateImages(product, variant) {
+    if (!product) return [];
+    const own = Array.isArray(variant?.images) ? variant.images : product.images;
+    return filterSafeShopImages(own);
+  }
+
+  function renderShopCategoryPlaceholder(product) {
+    const cat = String(product?.subcategory || product?.category || "equip");
+    const label = String(product?.categoryLabel || "Экипировка и запчасти");
+    const brand = String(product?.brand || "ENDURO.PULSE");
+    const iconPath = cat === "helmets"
+      ? '<path d="M22 44c0-14 10-22 22-22 10 0 18 6 20 15l-12 3-3 8H22z" fill="#64748b" fill-opacity=".22" stroke="#475569" stroke-width="2.6" stroke-linejoin="round"/><path d="M40 33h18l-2 9H38z" fill="#1b1b1b" stroke="#ff5449" stroke-width="2"/>'
+      : cat === "boots"
+      ? '<path d="M26 16h16l4 24 14 4c3 1 4 4 3 7H22v-7l4-28z" fill="#64748b" fill-opacity=".22" stroke="#475569" stroke-width="2.6" stroke-linejoin="round"/><path d="M28 24h12M29 31h12M22 51h41" stroke="#ff5449" stroke-width="2.6" stroke-linecap="round"/>'
+      : cat === "tires"
+      ? '<circle cx="42" cy="34" r="19" fill="none" stroke="#475569" stroke-width="6" stroke-dasharray="6 3"/><circle cx="42" cy="34" r="10" fill="none" stroke="#ff5449" stroke-width="2.4"/><circle cx="42" cy="34" r="3.5" fill="#ff5449"/>'
+      : cat === "drivetrain"
+      ? '<circle cx="42" cy="34" r="17" fill="#64748b" fill-opacity=".2" stroke="#475569" stroke-width="3" stroke-dasharray="5 3"/><circle cx="42" cy="34" r="7" fill="none" stroke="#ff5449" stroke-width="2.4"/>'
+      : cat === "consumables" || cat === "chemistry"
+      ? '<path d="M31 20h22l4 8v21a4 4 0 0 1-4 4H31a4 4 0 0 1-4-4V28z" fill="#64748b" fill-opacity=".2" stroke="#475569" stroke-width="2.4" stroke-linejoin="round"/><rect x="36" y="13" width="12" height="7" rx="2" fill="#ff5449"/><circle cx="42" cy="38" r="5" fill="#ff5449"/>'
+      : '<rect x="20" y="18" width="44" height="32" rx="8" fill="#64748b" fill-opacity=".18" stroke="#475569" stroke-width="2.4"/><path d="M28 38l9-10 7 8 5-6 7 8" fill="none" stroke="#ff5449" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    const svgUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="84" height="64" viewBox="0 0 84 64">${iconPath}</svg>`);
+    return `<div class="shop-photo-placeholder" role="img" aria-label="${esc(product?.name || label)}"><img class="shop-photo-placeholder-img" src="${svgUri}" width="84" height="64" alt=""><span>${esc(brand)}</span><small>${esc(label)}</small></div>`;
+  }
+
+  function renderSafeShopPhoto(product, photoIdx, fallbackView, variant, extraAttrs = "") {
+    if (!product) return "";
+    const imgs = getProductCandidateImages(product, variant);
+    const view = fallbackView || "side";
+    if (!imgs.length) return renderShopCategoryPlaceholder(product);
+    const idx = Math.max(0, Math.min(Number(photoIdx || 0), imgs.length - 1));
+    const src = imgs[idx];
+    const variantIdx = variant && Array.isArray(product.variants) ? product.variants.indexOf(variant) : -1;
+    const varAttr = variantIdx >= 0 ? ` data-shop-variant-idx="${variantIdx}"` : "";
+    return `<img src="${esc(src)}" alt="${esc(product.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-product="${esc(product.id)}" data-fallback-view="${esc(view)}" data-cover-index="${idx}"${varAttr}${extraAttrs ? " " + extraAttrs : ""}>`;
+  }
+
+  const shopMediaApi = {
+    isBlockedUrl: isBlockedShopImageUrl,
+    markFailedUrl(url) { if (url) failedShopImageUrls.add(String(url).trim()); },
+    filterImages: filterSafeShopImages,
+    getCandidateImages: getProductCandidateImages,
+    renderPlaceholder: renderShopCategoryPlaceholder,
+    renderPhoto: renderSafeShopPhoto
+  };
+  globalThis.EnduroShopMedia = shopMediaApi;
+
+  if (typeof window === "object" && typeof window.addEventListener === "function") {
+    window.addEventListener("error", (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== "IMG" || !img.dataset?.fallbackProduct) return;
+      const failedSrc = img.getAttribute("src") || "";
+      if (failedSrc) failedShopImageUrls.add(failedSrc.trim());
+      const prod = DATA?.products?.find((p) => p.id === img.dataset.fallbackProduct);
+      const parent = img.parentElement;
+      if (!prod || !parent) return;
+      const vIdx = Number(img.dataset.shopVariantIdx);
+      const variant = Number.isInteger(vIdx) && vIdx >= 0 ? prod.variants?.[vIdx] : null;
+      const candidates = getProductCandidateImages(prod, variant);
+      const nextPhoto = candidates.find((url) => url !== failedSrc);
+      if (nextPhoto) {
+        img.referrerPolicy = "no-referrer";
+        img.src = nextPhoto;
+        e.stopPropagation();
+        return;
+      }
+      parent.classList.remove("is-photo", "is-zoom");
+      if (parent.matches?.("[data-shop-gallery]")) {
+        parent.textContent = "Нет фото";
+        parent.classList.add("is-unavailable");
+        const prevLabel = parent.getAttribute?.("aria-label") || "";
+        if (!prevLabel.startsWith("Нет фото")) parent.setAttribute?.("aria-label", "Нет фото · " + prevLabel);
+      } else {
+        parent.innerHTML = renderShopCategoryPlaceholder(prod);
+      }
+      e.stopPropagation();
+    }, true);
+  }
+
   return {
     getEntityImages, getImageRequest, renderImageSource, hasNewsCoverDimensions,
-    createNewsCoverValidator, filterNewsCovers, renderEntityCarousel, stepEntitySlide
+    createNewsCoverValidator, filterNewsCovers, renderEntityCarousel, stepEntitySlide,
+    shopMedia: shopMediaApi
   };
 };

@@ -5,7 +5,7 @@ import re
 
 
 PREFIX = "window.ENDURO_SHOP_CATALOG = "
-TIMEOUT = 8
+TIMEOUT = 15
 PAGE_LIMIT = 4_000_000
 INTERVAL = timedelta(hours=12)
 MAX_OFFERS_PER_STORE = 25
@@ -13,6 +13,7 @@ MAX_WORKERS = 12
 RUB = {"", "RUB", "RUR", "₽"}
 
 TEXT_FIELDS = {
+    "bvdshop.ru": {"section-product-avail__item_delivery-is-expected", "section-product-avail__item_in-stock"},
     "lkmoto.ru": {"product-price", "journal-stock"},
     "pitbikeclub.ru": {"item--in-stock", "item--out-of-stock", "no_avail_block", "title"},
     "tempmoto.ru": {"goodsDataMainModificationAvailable"},
@@ -92,6 +93,11 @@ BIKELAND_BRAND_IMAGES = {
 MERCHANT_GENERIC_IMAGES = {
     "daysen.ru": {"l7fpmu743gw62xgfv7v40xxsqb6ghuwo.png"},
     "moto-hobby.ru": {"richagi_motocross.jpg"},
+}
+# External hosts that return text/html or 403 + CORP:same-origin on <img> (ERR_BLOCKED_BY_ORB).
+ORB_BLOCKED_IMAGE_HOSTS = {
+    "sevenmx.com",
+    "images.cmsnl.com",
 }
 VOID_TAGS = set("area base br col embed hr img input link meta param source track wbr".split())
 SIZE_CHART = re.compile(r"\b(?:siz(?:e|ing)[ _-]+(?:chart|guide)|размерная\s+(?:сетка|таблица)|таблица\s+размеров)\b", re.I)

@@ -97,7 +97,7 @@ globalThis.EnduroModules.shop = function createShop({
     const wishLabel = inWishlist ? "Настроить уведомление" : "В желаемое";
     return `
       <article class="shop-item-card" data-shop-card="${id}" data-variant-idx="${variantIndex}" data-price="${price ?? ""}">
-        <div class="shop-photo-frame">${renderProductPhotoHtml(product, 0, "side", variant)}</div>
+        <div class="shop-photo-frame">${globalThis.EnduroShopMedia ? globalThis.EnduroShopMedia.renderPhoto(product, 0, "side", variant) : renderProductPhotoHtml(product, 0, "side", variant)}</div>
         <div class="shop-card-name">
           <span>${esc(getSubcategoryLabel(product.category, product.subcategory) || product.brand)}</span>
           <h3>${esc(product.name)}</h3>
