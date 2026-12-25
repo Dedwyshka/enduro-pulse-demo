@@ -14,13 +14,19 @@ services:
       TRUST_PROXY: "1"
       DATA_DIR: /data
       PUBLIC_DIR: /srv/public
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 128
     volumes:
-      # Локальное хранилище SQLite на РФ-VPS (152-ФЗ)
-      - ./data:/data
+      # Именованный volume SQLite на РФ-VPS (152-ФЗ) — сохраняет права node:node без EACCES на старте
+      - ep_data:/data
       # Собранная статика из `node scripts/local-build.cjs` (монтируется read-only)
       - ../output/public:/srv/public:ro
-      # Каталог резервных копий SQLite
-      - ./backups:/backups
+      # Именованный volume резервных копий SQLite (для выгрузки на хост: docker cp или cron-скрипт)
+      - ep_backups:/backups
     expose:
       - "3000"
     healthcheck:
@@ -44,6 +50,11 @@ services:
         condition: service_healthy
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:-enduropulse.ru}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@example.ru}
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 128
     ports:
       - "80:80"
       - "443:443"
@@ -60,5 +71,7 @@ services:
         max-file: "5"
 
 volumes:
+  ep_data:
+  ep_backups:
   caddy_data:
   caddy_config:

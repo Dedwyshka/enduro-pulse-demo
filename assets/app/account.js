@@ -38,21 +38,21 @@ globalThis.EnduroModules.account = function createAccount({
       state.newsPage = 1;
     } else if (state.activeTab === "rentals") {
       state.rentalsFilter = {
-        district: "all", bikeClass: "all", maxBudget: "all",
+        district: "all", bikeClass: "all", maxBudget: "all", query: "",
         onlyGear: false, onlyGuide: false, onlyFresh: false
       };
       state.selectedRentalId = null;
       state.focusedRentalId = null;
       state.selectedFromMap = false;
     } else if (state.activeTab === "shops") {
-      state.shopsFilter.category = "all";
-      state.shopsFilter.subcategory = "all";
+      Object.assign(state.shopsFilter, {
+        category: "all", subcategory: "all", brand: "", size: "", maxPrice: "", query: "", sort: "default",
+        productId: DATA.products[0] ? DATA.products[0].id : null, variantIdx: 0, galleryIdx: 0
+      });
       state.shopsSelectedId = null;
-      state.shopsFilter.productId = DATA.products[0] ? DATA.products[0].id : null;
-      state.shopsFilter.variantIdx = 0;
-      state.shopsFilter.galleryIdx = 0;
+      state.shopVisibleCounts?.clear?.();
     } else if (state.activeTab === "events") {
-      state.eventsFilter = { level: "all", type: "all" };
+      state.eventsFilter = { level: "all", type: "all", region: "all" };
     } else if (state.activeTab === "forum") {
       state.forumFilter = "all";
     }
@@ -61,8 +61,7 @@ globalThis.EnduroModules.account = function createAccount({
 
   function renderNotifications() {
     if (!state.session) state.session = { nick: "Dedwyshka", serverOwner: true };
-    saveUserData();
-    const visibleNotifications = state.notifications.filter(n => !/^nf[1-6]$/.test(n.id));
+    const visibleNotifications = (state.notifications || []).filter(n => !/^nf[1-6]$/.test(n.id));
     const unreadCount = visibleNotifications.filter((n) => n.unread).length;
     notifBadge.textContent = String(unreadCount);
     notifBadge.classList.toggle("hidden", unreadCount === 0);

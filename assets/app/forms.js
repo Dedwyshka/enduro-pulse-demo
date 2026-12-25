@@ -212,7 +212,6 @@ globalThis.EnduroModules.forms = function installForms({
     if (e.target.id === "forumComposerForm") {
       e.preventDefault();
       if (!requireAuth("Войдите, чтобы публиковать посты на форуме.")) return;
-      const user = getCurrentUser();
       const text = document.getElementById("forumPostText").value.trim();
       const tag = document.getElementById("forumPostTag").value;
       const motif = document.getElementById("forumPostMotif").value || null;
@@ -227,7 +226,6 @@ globalThis.EnduroModules.forms = function installForms({
     if (e.target.classList.contains("forum-reply-form")) {
       e.preventDefault();
       if (!requireAuth("Войдите, чтобы отвечать на форуме.")) return;
-      const user = getCurrentUser();
       const fpId = e.target.dataset.forumId;
       const fp = DATA.forumPosts.find((p) => p.id === fpId);
       if (!fp) return;
@@ -238,7 +236,7 @@ globalThis.EnduroModules.forms = function installForms({
       if (replyAuthor && text.startsWith(`@${replyAuthor}`)) text = text.slice(replyAuthor.length + 1).trim();
       const sticker=e.target.dataset.sticker||"";
       if(!text)text=EnduroForum.caption(sticker);
-      if (!text) return showToast("Введите текст ответа или выбери стикер");
+      if (!text) return showToast("Введи текст ответа или выбери стикер");
       if (!await publishEntry(e.target,"reply",fpId,text,{replyTo:replyAuthor,sticker})) return;
       state.replyingForumTo = { postId: null, author: null };
       renderActiveView();

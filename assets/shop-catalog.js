@@ -1,9 +1,9 @@
 window.ENDURO_SHOP_CATALOG = {
-  "checkedOn": "2026-12-05",
+  "checkedOn": "2026-12-22",
   "products": [
     {
       "id": "shop-76f9e7f508a71c18",
-      "brand": "GAERNE",
+      "brand": "Gaerne",
       "name": "Мотоботы GAERNE GX-J",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -83,7 +83,9 @@ window.ENDURO_SHOP_CATALOG = {
       },
       "rating": 0,
       "reviewsCount": 0,
-      "excludedImages": ["https://www.rollingmoto.ru/upload/iblock/937/8tne4hpilmkwsbc11tw3qw93fgo6bmpf.jpg"],
+      "excludedImages": [
+        "https://www.rollingmoto.ru/upload/iblock/937/8tne4hpilmkwsbc11tw3qw93fgo6bmpf.jpg"
+      ],
       "images": [
         "https://www.rollingmoto.ru/upload/iblock/86f/xxkm60svhovgmfdn013llueytha7t1eq.jpeg",
         "https://www.rollingmoto.ru/upload/iblock/049/e2myru56wu00iv3b97ojgl9zk5htczrg.jpg"
@@ -91,7 +93,10 @@ window.ENDURO_SHOP_CATALOG = {
       "variants": [
         {
           "label": "33, чёрный/оранжевый",
-          "images": ["https://www.rollingmoto.ru/upload/iblock/86f/xxkm60svhovgmfdn013llueytha7t1eq.jpeg", "https://www.rollingmoto.ru/upload/iblock/049/e2myru56wu00iv3b97ojgl9zk5htczrg.jpg"],
+          "images": [
+            "https://www.rollingmoto.ru/upload/iblock/86f/xxkm60svhovgmfdn013llueytha7t1eq.jpeg",
+            "https://www.rollingmoto.ru/upload/iblock/049/e2myru56wu00iv3b97ojgl9zk5htczrg.jpg"
+          ],
           "offers": [
             {
               "store": "Rolling Moto",
@@ -1581,7 +1586,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-c202312a4eec31a7",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "Мотошлем Alpinestars/GASGAS S-M 10 HELMET ECE+DOT",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -2004,7 +2009,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-b97ece90fe4cb38d",
-      "brand": "RIVAL",
+      "brand": "Rival",
       "name": "Стропа задняя RIVAL KTM 2012-2024",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -2044,7 +2049,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-8cd29a486b6066c1",
-      "brand": "RIVAL",
+      "brand": "Rival",
       "name": "Стропа передняя RIVAL KTM 2012-2024",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -2310,7 +2315,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-50401b35071b13cd",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Колодки дискового тормоза Avantis Enduro FA181 (под Z-HUA) Puller",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -2587,7 +2592,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-46f8befdbdc341d6",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Джерси Fluid Lucent",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -2634,7 +2639,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-4b9767c86bd516ec",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Защита колена BIONIC FLEX KNEE PROTECTOR",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -2678,7 +2683,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-e7b3f74891737e00",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Защита тела BIONIC PRO V2 PROTECTION JACKET",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -2722,7 +2727,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-fb2118952feede08",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Мотоботы TECH 7 ENDURO",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -2846,7 +2851,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1d69483c34e5c060",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Мотоботы TECH 8 RS",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -4594,7 +4599,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-f8b884114910f2be",
-      "brand": "REGULMOTO",
+      "brand": "Regulmoto",
       "name": "Мотошина 130/90-18 Regulmoto MT-080 (HX-080), hard tire",
       "category": "tires",
       "categoryLabel": "Шины и резина",
@@ -4632,7 +4637,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-c07ea7a6aa1896d7",
-      "brand": "REGULMOTO",
+      "brand": "Regulmoto",
       "name": "Мотошина 90/90-21 Regulmoto MT-080 (HX-080), hard tire",
       "category": "tires",
       "categoryLabel": "Шины и резина",
@@ -4670,7 +4675,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-0fe52ffe90be5377",
-      "brand": "REGULMOTO",
+      "brand": "Regulmoto",
       "name": "Кофры 3шт. компл. + крепёжная система Regulmoto ADV",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -4884,7 +4889,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-b4def7bc28b5e7c0",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "Защита рук ACERBIS RALLY PRO (GREEN)",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
@@ -5211,7 +5216,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-83cf061c32d5da8d",
-      "brand": "",
+      "brand": "Streetfighter",
       "name": "Моторубашка STREETFIGHTER Man Grey с защитой 2024",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -5261,7 +5266,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-87e1fa4953892633",
-      "brand": "",
+      "brand": "Kayo",
       "name": "Колодки тормозные задние Kayo T2/T4/T6 КРОСС",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -5410,7 +5415,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-bee1c53012e4fb4b",
-      "brand": "",
+      "brand": "Motoland",
       "name": "Элемент воздушного фильтра Motoland XR250 Enduro",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -5442,7 +5447,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-3a04214b16f7c1c3",
-      "brand": "",
+      "brand": "Motoland",
       "name": "Фильтр воздушный в сборе Motoland XR250 Enduro",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -5492,7 +5497,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-87e7bc89024fa121",
-      "brand": "",
+      "brand": "Motoland",
       "name": "Патрубок впускной Motoland XR250 Enduro",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -5524,7 +5529,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-ceeecda31ea6ae58",
-      "brand": "FOX",
+      "brand": "Fox",
       "name": "Перчатки FOX Dirtpaw",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -5801,7 +5806,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-8ab9f81c4946284c",
-      "brand": "OAKLEY",
+      "brand": "Oakley",
       "name": "Очки для мотокросса OAKLEY L-Frame Jet Sand черные / темно-серая (OO7008-01-631) 140306-604-6542",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -5835,7 +5840,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-362ee4ccf3f1a94d",
-      "brand": "",
+      "brand": "ATVARMOR",
       "name": "Джерси ATVARMOR CLUB",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -5907,7 +5912,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-c4faff40b6877a5c",
-      "brand": "",
+      "brand": "Liqui Moly",
       "name": "Liqui Moly Спрей для приводной цепи мотоциклов Motorrad Kettenspray Enduro (0,4л) 7608",
       "category": "chemistry",
       "categoryLabel": "Средства ухода и химия",
@@ -6057,7 +6062,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-2afeddfab3d1efe6",
-      "brand": "",
+      "brand": "Finntrail",
       "name": "Гермосумка Finntrail Expedition 40L 1719",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -6090,7 +6095,7 @@ window.ENDURO_SHOP_CATALOG = {
     {
       "id": "shop-5bf6d31a90e1eac1",
       "brand": "Kayo",
-      "name": "рычаг тормоза Kayo T4 T6.k6.BSE.Avantis регулируемый,складной 360 град,(черный ,140344-161-8238)",
+      "name": "Рычаг тормоза Kayo T4 T6.k6.BSE.Avantis регулируемый,складной 360 град,(черный ,140344-161-8238)",
       "category": "parts",
       "categoryLabel": "Запчасти",
       "subcategory": "brakes",
@@ -6125,8 +6130,8 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-ae6f4e019baf5940",
-      "brand": "",
-      "name": "подставка под кроссовый мотоцикл SM-PARTS с лифтом (до 160 кг,высота 30/41см)020232-803-6295",
+      "brand": "SM-PARTS",
+      "name": "Подставка под кроссовый мотоцикл SM-PARTS с лифтом (до 160 кг,высота 30/41см)020232-803-6295",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
       "subcategory": "stands",
@@ -6193,7 +6198,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-8267180ddb719537",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Втулка траверсы Avantis Enduro (4 шт)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -6230,7 +6235,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-0a78b3b6b094a41c",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Корпус под аккумуляторную батарею Avantis Enduro (KT)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -6239,7 +6244,10 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.avantsb.ru/upload/iblock/9f8/r1b0o3fz7yx30416r4dt4lyqv5c0pkoz.jpg"
+        "https://www.avantsb.ru/upload/iblock/9f8/r1b0o3fz7yx30416r4dt4lyqv5c0pkoz.jpg",
+        "https://bvdshop.ru/assets/images/products/36188/5557.1693424435.jpeg",
+        "https://bvdshop.ru/assets/images/products/36188/5558.1693424435.jpeg",
+        "https://bvdshop.ru/assets/images/products/36188/5559.1693424435.jpeg"
       ],
       "variants": [
         {
@@ -6255,6 +6263,16 @@ window.ENDURO_SHOP_CATALOG = {
               "stockCheckedAt": "2026-12-21T17:18:45+00:00",
               "priceCheckedAt": "2026-12-21T17:18:45+00:00",
               "backorder": true
+            },
+            {
+              "store": "BVDSHOP",
+              "price": 2870,
+              "oldPrice": null,
+              "inStock": false,
+              "url": "https://bvdshop.ru/repair-parts/korpus-pod-akkumulyatornuyu-batareyu-avantis-enduro-kt-2840",
+              "lastAttemptedAt": "2026-12-22T02:54:49+00:00",
+              "priceCheckedAt": "2026-12-22T02:54:49+00:00",
+              "stockCheckedAt": "2026-12-22T02:54:49+00:00"
             }
           ]
         }
@@ -6267,7 +6285,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-fc0fc16f8e7c2eca",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Фара передняя Avantis Enduro 250/250Pro (в сборе)",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -6276,7 +6294,8 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.avantsb.ru/upload/iblock/f9f/qreizd9cq00qw1msbpnesuctf002xj9y.jpg"
+        "https://www.avantsb.ru/upload/iblock/f9f/qreizd9cq00qw1msbpnesuctf002xj9y.jpg",
+        "https://bvdshop.ru/assets/images/products/36148/5509.1693424259.jpeg"
       ],
       "variants": [
         {
@@ -6291,6 +6310,16 @@ window.ENDURO_SHOP_CATALOG = {
               "lastAttemptedAt": "2026-12-21T17:16:53+00:00",
               "stockCheckedAt": "2026-12-21T17:16:53+00:00",
               "priceCheckedAt": "2026-12-21T17:16:53+00:00"
+            },
+            {
+              "store": "BVDSHOP",
+              "price": 4280,
+              "oldPrice": null,
+              "inStock": false,
+              "url": "https://bvdshop.ru/repair-parts/fara-perednyaya-avantis-enduro-250250pro-v-sbore-2800",
+              "lastAttemptedAt": "2026-12-22T00:13:22+00:00",
+              "priceCheckedAt": "2026-12-22T00:13:22+00:00",
+              "stockCheckedAt": "2026-12-22T00:13:22+00:00"
             }
           ]
         }
@@ -6303,7 +6332,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-dd13b4aa836b174e",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Бобышка троса газа Avantis Enduro,MX 300Pro EFI с 2020 года",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -6423,7 +6452,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-bf2d9f2f024dad03",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Фара передняя Avantis Enduro 250/250Pro (KT) LED (в сборе)",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -6459,7 +6488,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-bed41fa3cad2bbbe",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Патрубки радиатора Avantis Enduro тип 1",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -6496,7 +6525,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-99959427e0f34e0c",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Траверса верхняя Avantis Enduro вал 29.5 мм",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -6570,7 +6599,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-3fdae4659754615e",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Корпус под аккумуляторную батарею Avantis Enduro (KT) 2020, A8",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -6579,7 +6608,9 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://www.avantsb.ru/upload/iblock/60f/zklrra2d4fi5v3ve9u9ra7a3ofj62qg3.jpg"
+        "https://www.avantsb.ru/upload/iblock/60f/zklrra2d4fi5v3ve9u9ra7a3ofj62qg3.jpg",
+        "https://bvdshop.ru/assets/images/products/37893/8630.1693432240.jpeg",
+        "https://bvdshop.ru/assets/images/products/37893/8631.1693432240.jpeg"
       ],
       "variants": [
         {
@@ -6595,6 +6626,16 @@ window.ENDURO_SHOP_CATALOG = {
               "stockCheckedAt": "2026-12-21T17:18:49+00:00",
               "priceCheckedAt": "2026-12-21T17:18:49+00:00",
               "backorder": true
+            },
+            {
+              "store": "BVDSHOP",
+              "price": 3040,
+              "oldPrice": null,
+              "inStock": false,
+              "url": "https://bvdshop.ru/repair-parts/korpus-pod-akkumulyatornuyu-batareyu-avantis-enduro-kt-2020-a8-4545",
+              "lastAttemptedAt": "2026-12-22T02:54:49+00:00",
+              "priceCheckedAt": "2026-12-22T02:54:49+00:00",
+              "stockCheckedAt": "2026-12-22T02:54:49+00:00"
             }
           ]
         }
@@ -6607,7 +6648,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-6598f2f0be11b6ef",
-      "brand": "NIBBI",
+      "brand": "Nibbi",
       "name": "Фильтр воздушный NIBBI HFF5019 KTM, Avantis Enduro 250/250Pro",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -6632,8 +6673,8 @@ window.ENDURO_SHOP_CATALOG = {
               "stockCheckedAt": "2026-12-22T03:45:40+00:00",
               "priceCheckedAt": "2026-12-21T16:57:34+00:00",
               "variantPriceRange": [
-                1455.0,
-                2740.0
+                1455,
+                2740
               ]
             }
           ]
@@ -6801,7 +6842,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-b94d55b54384a8e9",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Карбюратор Maikuni PE28 Avantis Enduro",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -6921,7 +6962,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-42242276b19b48f3",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Патрубок радиатора верхний Avantis Enduro 250/250Pro",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -6958,7 +6999,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-742a145c4461053b",
-      "brand": "",
+      "brand": "OTOM",
       "name": "Инструмент для быстрого съема передней оси OTOM",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -7044,7 +7085,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-27aa41a852414757",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Шток заднего тормоза Avantis Enduro, MX 2023",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -7077,7 +7118,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1f9d1fcef3c55faa",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Главный цилиндр (машинка) заднего тормоза н/обр Avantis Enduro",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -7114,7 +7155,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-82519182f91c8389",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Колодки дискового тормоза Avantis Enduro FA181 (под Z-HUA) усиленные передние",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -7248,7 +7289,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-05952dd52d1f51fa",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Катушка зажигания 4Т со свечным колпачком в сборе 172FMM-3A Avantis Enduro",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -7284,7 +7325,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-5990e35e414d4e8a",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Труба глушителя Avantis Enduro 250 тип 2",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -7424,7 +7465,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-68544b94492d7b46",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Носки MX PLUS SOCKS",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -7541,7 +7582,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-613aa4f686993bc7",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Джерси RACER TECH COMPASS JERSEY",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -7580,7 +7621,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-11a9731953df17a6",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "Футболка T-Shirt MX Helmet CSF",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -7619,7 +7660,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-05344a8f7f30d6af",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Мотобрюки кроссовые TECHSTAR FACTORY PANTS",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -7720,7 +7761,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-6741b5b9f743b219",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "ACERBIS Облицовка радиатора КТМ кросс.",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -7756,7 +7797,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-e387c3eaf67e07fd",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Мотозащита STORM MX CHEST PROTECTOR",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -7916,7 +7957,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-7862cde4acfcfce4",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Мотобрюки кроссовые RACER FLAGSHIP PANTS",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -8163,7 +8204,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-41134d227b137fff",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Джерси SUPERTECH JERSEY",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -8280,7 +8321,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-eb1a3fc093e32923",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Мотоперчатки Gloves SP X 7 Air",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -8396,7 +8437,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-e4dbb7eea6b6003e",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "ACERBIS Крыло перед. синий",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -8537,7 +8578,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-0023993c160bfc78",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Рюкзак CITY HUNTER BACKPACK",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -8576,7 +8617,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-b8e5adda714efe97",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Носки MX Plus Junior",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -8616,7 +8657,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-9816e6d69ef7b55f",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "ALPINESTARS Сумка HOLDALL",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -8656,7 +8697,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-25d9bdce0ef3637b",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "ACERBIS Защита вилки CR/CRF красный",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
@@ -8689,7 +8730,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-443422f6306192de",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "ACERBIS Защита вилки CR/CRF белый",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
@@ -8824,7 +8865,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-be843da6f58614f2",
-      "brand": "",
+      "brand": "OTOM",
       "name": "Колодки дискового тормоза OTOM Enduro 250/250Pro (зад.) усиленные",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -8861,7 +8902,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-64aac4ee6c343b1b",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Звезда ведомая 520-52Т, 897 52 Avantis Enduro Pro (КТМ)",
       "category": "drivetrain",
       "categoryLabel": "Цепи и звёзды",
@@ -8955,7 +8996,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-9ecc18efb59cb969",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Комплект патрубков охлаждения Avantis Enduro",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -9466,38 +9507,6 @@ window.ENDURO_SHOP_CATALOG = {
       "reviews": []
     },
     {
-      "id": "shop-acc2d1444e638728",
-      "brand": "",
-      "name": "Фара передняя Avantis Enduro 250/250Pro (в сборе)",
-      "category": "accessories",
-      "categoryLabel": "Аксессуары",
-      "subcategory": "lighting",
-      "svgKind": "accessories",
-      "rating": 0,
-      "reviewsCount": 0,
-      "images": [
-        "https://bvdshop.ru/assets/images/products/36148/5509.1693424259.jpeg"
-      ],
-      "variants": [
-        {
-          "label": "Как на странице магазина",
-          "offers": [
-            {
-              "store": "BVDSHOP",
-              "price": 4280,
-              "oldPrice": null,
-              "inStock": false,
-              "url": "https://bvdshop.ru/repair-parts/fara-perednyaya-avantis-enduro-250250pro-v-sbore-2800",
-              "lastAttemptedAt": "2026-12-22T00:13:22+00:00",
-              "priceCheckedAt": "2026-12-22T00:13:22+00:00",
-              "stockCheckedAt": "2026-12-22T00:13:22+00:00"
-            }
-          ]
-        }
-      ],
-      "reviews": []
-    },
-    {
       "id": "shop-811f2201037326d3",
       "brand": "Avantis",
       "name": "Мотоштаны Acerbis MX TRACK KID детские",
@@ -9792,7 +9801,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-a5cdd8b7ce2fb4da",
-      "brand": "NIBBI",
+      "brand": "Nibbi",
       "name": "Свеча зажигания 4T NIBBI R9IV NC250 177MM иридиевая",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -10039,79 +10048,6 @@ window.ENDURO_SHOP_CATALOG = {
       }
     },
     {
-      "id": "shop-94e8cde2f6db141f",
-      "brand": "",
-      "name": "Корпус под аккумуляторную батарею Avantis Enduro (KT)",
-      "category": "parts",
-      "categoryLabel": "Запчасти",
-      "subcategory": "electrics",
-      "svgKind": "parts",
-      "rating": 0,
-      "reviewsCount": 0,
-      "images": [
-        "https://bvdshop.ru/assets/images/products/36188/5557.1693424435.jpeg",
-        "https://bvdshop.ru/assets/images/products/36188/5558.1693424435.jpeg",
-        "https://bvdshop.ru/assets/images/products/36188/5559.1693424435.jpeg"
-      ],
-      "variants": [
-        {
-          "label": "Как на странице магазина",
-          "offers": [
-            {
-              "store": "BVDSHOP",
-              "price": 2870,
-              "oldPrice": null,
-              "inStock": false,
-              "url": "https://bvdshop.ru/repair-parts/korpus-pod-akkumulyatornuyu-batareyu-avantis-enduro-kt-2840",
-              "lastAttemptedAt": "2026-12-22T02:54:49+00:00",
-              "priceCheckedAt": "2026-12-22T02:54:49+00:00",
-              "stockCheckedAt": "2026-12-22T02:54:49+00:00"
-            }
-          ]
-        }
-      ],
-      "reviews": [],
-      "excludedImages": [
-        "https://bvdshop.ru/assets/images/products/36188/5560.1693424435.jpeg"
-      ]
-    },
-    {
-      "id": "shop-70623eadc6eb642c",
-      "brand": "",
-      "name": "Корпус под аккумуляторную батарею Avantis Enduro (KT) 2020, A8",
-      "category": "parts",
-      "categoryLabel": "Запчасти",
-      "subcategory": "electrics",
-      "svgKind": "parts",
-      "rating": 0,
-      "reviewsCount": 0,
-      "images": [
-        "https://bvdshop.ru/assets/images/products/37893/8630.1693432240.jpeg",
-        "https://bvdshop.ru/assets/images/products/37893/8631.1693432240.jpeg"
-      ],
-      "variants": [
-        {
-          "label": "Как на странице магазина",
-          "offers": [
-            {
-              "store": "BVDSHOP",
-              "price": 3040,
-              "oldPrice": null,
-              "inStock": false,
-              "url": "https://bvdshop.ru/repair-parts/korpus-pod-akkumulyatornuyu-batareyu-avantis-enduro-kt-2020-a8-4545",
-              "lastAttemptedAt": "2026-12-22T02:54:49+00:00",
-              "priceCheckedAt": "2026-12-22T02:54:49+00:00",
-              "stockCheckedAt": "2026-12-22T02:54:49+00:00"
-            }
-          ]
-        }
-      ],
-      "reviews": [],
-      "excludedImages": [
-        "https://bvdshop.ru/assets/images/products/37893/8632.1693432240.jpeg"
-      ]
-    },
-    {
       "id": "shop-181e628782605cd1",
       "brand": "LAVR",
       "name": "LAVR MOTO очиститель текстильной экипировки, 310 мл",
@@ -10198,7 +10134,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-b2700d5f44c810d3",
-      "brand": "",
+      "brand": "Avantis",
       "name": "Втулка крепления прогрессии к амортизатору d-10 D-17 l-20 Avantis Enduro",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -12439,7 +12375,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-91c1f820712401cc",
-      "brand": "NIBBI",
+      "brand": "Nibbi",
       "name": "Трос газа NIBBI для эндуро мотоцикла 1190мм черный",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -12673,7 +12609,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-0486ed527c8a3c69",
-      "brand": "KENDA",
+      "brand": "Kenda",
       "name": "Покрышка KENDA K777F 90/90-21 4PR 54R ENDURO TT",
       "category": "tires",
       "categoryLabel": "Шины и резина",
@@ -12751,7 +12687,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-17ad342c3f126a6b",
-      "brand": "NIBBI",
+      "brand": "Nibbi",
       "name": "Карбюратор для эндуро мотоцикла NIBBI PWK36",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -12859,7 +12795,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-8c66e6e59238fcc5",
-      "brand": "",
+      "brand": "Honda",
       "name": "Диск тормозной задний для эндуро мотоцикла с ступицей типа Honda 240мм. AJ1",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -13626,7 +13562,7 @@ window.ENDURO_SHOP_CATALOG = {
     {
       "id": "shop-d8b0b5d20b394e54",
       "brand": "",
-      "name": "Жилет для охлаждение тела iXS Bodycool Dry Vest",
+      "name": "Жилет для охлаждения тела iXS Bodycool Dry Vest",
       "category": "equip",
       "categoryLabel": "Экипировка",
       "subcategory": "vests",
@@ -13892,7 +13828,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-edb0140b20371b55",
-      "brand": "",
+      "brand": "Lavr",
       "name": "Смазка цепи спортивная Lavr 650 мл",
       "category": "chemistry",
       "categoryLabel": "Средства ухода и химия",
@@ -13941,7 +13877,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-94d2276897f5c4f8",
-      "brand": "",
+      "brand": "Lavr",
       "name": "Очиститель цепи Lavr 1000 мл",
       "category": "chemistry",
       "categoryLabel": "Средства ухода и химия",
@@ -14043,7 +13979,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-c4525919bea6b9c5",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "Мотозащита шеи ALPINESTARS YOUTH NECK SUPPORT черно-желтый, 155",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -14435,7 +14371,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-64e69ed00e1cd24b",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "Носки ALPINESTARS MX PLUS-1 SOCKS красно-серый",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -14866,7 +14802,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-c3d7857ffffe0775",
-      "brand": "",
+      "brand": "Lavr",
       "name": "Усилитель топлива Lavr присадка в бензин, 310мл",
       "category": "chemistry",
       "categoryLabel": "Средства ухода и химия",
@@ -15523,7 +15459,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-d4fa5c15ddf4e696",
-      "brand": "",
+      "brand": "Streetfighter",
       "name": "Моторубашка Dragonfly Streetfighter с защитой 2022 Blue",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -15908,7 +15844,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-8b4bdc25be922216",
-      "brand": "",
+      "brand": "Lavr",
       "name": "Масло Lavr OFF ROAD 4T 10W40 1Л",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -15963,7 +15899,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1dec33e0ef9d542d",
-      "brand": "NIBBI",
+      "brand": "Nibbi",
       "name": "Свеча зажигания иридиевая NIBBI (ZS177MM, NC 250, NC 300)",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -15995,7 +15931,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-ff6f476e755e493a",
-      "brand": "NIBBI",
+      "brand": "Nibbi",
       "name": "Грипсы NIBBI Racing Enduro Pro Red",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -16144,7 +16080,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-3bf1e9fe5db031a9",
-      "brand": "LEATT",
+      "brand": "Leatt",
       "name": "Линза Leatt Enduro JW Rose Ultra Contrast Lens 32%",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -16226,7 +16162,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-a3b3f606af5b61cc",
-      "brand": "NIBBI",
+      "brand": "Nibbi",
       "name": "Фильтр воздушный NIBBI KTM модели 11-15 (11-16), Husqvarna 14-16 увеличенная площадь (HFF5018)",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -16264,7 +16200,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1cc2cb19c960cbe9",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "Шлем кросс ACERBIS PROFILE 5 22-06 White/Orange (L 59-60 см)",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -16337,7 +16273,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-ad671b7c351f64c9",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "Сумка на пояс ACERBIS IMPACT BLACK/YELLOW",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -16373,7 +16309,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-b51dc3b8167abd8d",
-      "brand": "GAERNE",
+      "brand": "Gaerne",
       "name": "Мотоботы GAERNE GX-1 ENDURO Black (39)",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -16410,7 +16346,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-c387dbbc03e31322",
-      "brand": "RIVAL",
+      "brand": "Rival",
       "name": "Звезда ведомая RIVAL Enduro 520 43T (6х150х125) усиленная с самоочисткой",
       "category": "drivetrain",
       "categoryLabel": "Цепи и звёзды",
@@ -16558,7 +16494,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-4b94fe5ae3196054",
-      "brand": "KENDA",
+      "brand": "Kenda",
       "name": "Покрышка кросс KENDA K775 WASHOUGAL 68M TT 120/100-18 Rear",
       "category": "tires",
       "categoryLabel": "Шины и резина",
@@ -16662,7 +16598,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-bd6c0c95e08f7612",
-      "brand": "FOX",
+      "brand": "Fox",
       "name": "Носки кросс Fox Kila Coolmax Thick Sock Blue/Red (L)",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -16697,7 +16633,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-35c42d0088ff1f6e",
-      "brand": "AVANTIS",
+      "brand": "Avantis",
       "name": "Колодки дисковые перед Avantis Enduro FX250",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -16733,7 +16669,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-b2d63be0b81ccebc",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "Мотошлем кроссовый детский ACERBIS STEEL BLUE/GREY (L)",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -16772,7 +16708,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-546dc7873f8d8bb0",
-      "brand": "MOTUL",
+      "brand": "Motul",
       "name": "Масло моторное Motul 300V SAE 10w-50 4T Road/Off Road (1л)",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -16841,7 +16777,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-782e0b31b306e30a",
-      "brand": "LEATT",
+      "brand": "Leatt",
       "name": "Рюкзак гидропак Leatt DBX Enduro Lite WP 2.0 Black/Blue/Orange",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -16929,7 +16865,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-e44ef89a31161d95",
-      "brand": "LEATT",
+      "brand": "Leatt",
       "name": "Очки Leatt Velocity 6.5 Enduro Graphene Clear 83%",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -17001,7 +16937,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-9f39d13df4885108",
-      "brand": "RIVAL",
+      "brand": "Rival",
       "name": "Защита двигателя алюминиевая RIVAL для AVANTIS ENDURO",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
@@ -17077,7 +17013,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1f4d85f16f55c4f0",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "Штаны кросс ACERBIS X-GEAR MX blue/red (28)",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -17181,7 +17117,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-f03919c03b90d0bb",
-      "brand": "NIBBI",
+      "brand": "Nibbi",
       "name": "Грипсы NIBBI Racing Enduro Pro Grey",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -17443,7 +17379,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-0ceab7a178ba0494",
-      "brand": "HIFLO",
+      "brand": "Hiflo",
       "name": "HIFLO FILTRO фильтр масляный HF138",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -17497,7 +17433,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-dcec192e592b2fc8",
-      "brand": "HIFLO",
+      "brand": "Hiflo",
       "name": "HIFLO FILTRO фильтр воздушный HFF4020 Yamaha YZ450 2010-2013",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -17551,7 +17487,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-f57380efb75a1468",
-      "brand": "",
+      "brand": "Honda",
       "name": "Рычаг тормоза Honda CRF 250X 07-12 [MX-Pivot]",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -17588,7 +17524,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-28f502c42fd44ab0",
-      "brand": "HIFLO",
+      "brand": "Hiflo",
       "name": "HIFLO FILTRO фильтр масляный HF303С",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -17701,7 +17637,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-f90445fefe51ca50",
-      "brand": "HIFLO",
+      "brand": "Hiflo",
       "name": "HIFLO FILTRO фильтр масляный HF152",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -17783,7 +17719,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-e5c4c1370095660a",
-      "brand": "",
+      "brand": "Honda",
       "name": "Рычаги складывающиеся Honda CR125R 04-07, CR250R 04-07, CRF250X 04-17, CRF450X 05-17, CRF250R 04-06",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -17870,7 +17806,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-cde134388aef56f4",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "Воздушный фильтр Yamaha XT250 Serow 05-22, XG250 Tricker 04-17 5XT-14451-00-00 MX-PARTS",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -17920,7 +17856,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-81b730f9c451525b",
-      "brand": "HIFLO",
+      "brand": "Hiflo",
       "name": "HIFLO FILTRO фильтр масляный HF531 Suzuki GSF250 Bandit 92-97, GSX250 Katana 86-91",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -18141,7 +18077,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-5458a5e03199335c",
-      "brand": "FLY RACING",
+      "brand": "Fly Racing",
       "name": "Накладка носка FLY RACING Мini металлическая с шурупами (2шт)",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -18427,7 +18363,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-3346a1082813ad99",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "Воздушный фильтр Yamaha XT225 Serow 85-07, TTR225 99-04 1KH-14451-00-00",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -18477,7 +18413,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-e6f125fb9005542a",
-      "brand": "",
+      "brand": "Ataki",
       "name": "Защита колена шарнирная ATAKI SC-P212 Hi-Viz зеленая/черная",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -18667,7 +18603,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-31679491d692a4d6",
-      "brand": "",
+      "brand": "Honda",
       "name": "Рычаги складывающиеся Honda CRF450R 07-19, CRF450RX 17-19, CRF250R 07-19, CRF250RX 19",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -18704,7 +18640,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-4a2f166bf0a74cb6",
-      "brand": "HIFLO",
+      "brand": "Hiflo",
       "name": "HIFLO FILTRO фильтр масляный HF164 BMW R1200GS, R1200R, K1600GT",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -18754,7 +18690,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-19e14a8d71f6d9fe",
-      "brand": "",
+      "brand": "Honda",
       "name": "Рычаги складывающиеся Honda CRF250L/M 2012-2016",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -18791,7 +18727,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-a08e4b1a3fd1c663",
-      "brand": "",
+      "brand": "Suzuki",
       "name": "All Balls ремкомплект нижнего подшипника заднего амортизатора подвески Suzuki RM85 04, RM85L 04 29-5051 Lower Rear Shock Bearing Kit",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -20715,7 +20651,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-aaa05e77066c30af",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "Twin Air заглушка воздушного фильтра Yamaha YZ80/85 (160065)",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -21583,7 +21519,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-31d74178d5b0561c",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "YAMAHA Звезда 2XJ254402000",
       "category": "drivetrain",
       "categoryLabel": "Цепи и звёзды",
@@ -21667,7 +21603,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-55b1668abc062373",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "Упор для подката на натяжитель цепи Lightech FTEYA006SIL для Yamaha R6 17-20",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -21676,7 +21612,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://motorrika.ru/image/cache/catalog/spares_and__accessories/lightech_stands/FTEYA006SIL -84x84.jpg"
+        "https://motorrika.ru/image/cache/catalog/spares_and__accessories/lightech_stands/FTEYA006SIL%20-84x84.jpg"
       ],
       "variants": [
         {
@@ -21712,7 +21648,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-5b078cc143b7f440",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "Накладка на бак Carbonin для Yamaha YZF R1 09-12",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
@@ -21744,7 +21680,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-f0671f28298e4979",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "YAMAHA Свеча Зажигания B6HS 9079Q0415500",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -21778,7 +21714,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-c6ce5186a406dc53",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "YAMAHA Колодки Тормозные (К-т 2 шт.) 2C0W00450000",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -21858,7 +21794,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-f04660f19c1a4725",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "YAMAHA Кроштейн Держатель Рулевого Рычага 38V829130000",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -21951,7 +21887,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-30d3d48a53d16cae",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "YAMAHA Пробка Заливки Масла 6ET153620000",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -21985,7 +21921,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-2408540f88e6e55c",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "YAMAHA Ротор Генератора 2CR814500000",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -22020,7 +21956,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-96e0b600d5542a20",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "YAMAHA Вилка Ведомая 22U175270100",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -22055,7 +21991,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-a7a1d44f9dc469ed",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "YAMAHA Радиатор 8GC124610000",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -22263,7 +22199,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-888684202fa071ca",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "YAMAHA Подшипник 93306003X600",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -22295,8 +22231,8 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-a411d9f01d43b534",
-      "brand": "",
-      "name": "Выхлопная система Termognoni для Honda CRF-450 13",
+      "brand": "Honda",
+      "name": "Выхлопная система Termignoni для Honda CRF-450 13",
       "category": "parts",
       "categoryLabel": "Запчасти",
       "subcategory": "fuel_exhaust",
@@ -22429,7 +22365,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-8a25590c6ba0e8ef",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "YAMAHA Кожух Аккумулятора 14B8212B0000",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -22463,7 +22399,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-00e37dbc31d6d97f",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "YAMAHA Фильтр Топливный YA2286210610",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -22565,7 +22501,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-e633c43cf9169042",
-      "brand": "",
+      "brand": "Yamaha",
       "name": "YAMAHA Фонарь Задний 5RT847100000",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -22600,7 +22536,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-16e5f932818ef389",
-      "brand": "SIDI",
+      "brand": "Sidi",
       "name": "Термоноски SIDI EXTRA-LONG OFF ROAD Black/Yellow Fluo",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -22609,7 +22545,7 @@ window.ENDURO_SHOP_CATALOG = {
       "rating": 0,
       "reviewsCount": 0,
       "images": [
-        "https://motorrika.ru/image/cache/catalog/Equipment/sidi/nadkolienky sidi-800x800-84x84.jpg"
+        "https://motorrika.ru/image/cache/catalog/Equipment/sidi/nadkolienky%20sidi-800x800-84x84.jpg"
       ],
       "variants": [
         {
@@ -22645,7 +22581,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-2389905b1b43f47a",
-      "brand": "",
+      "brand": "Oxford",
       "name": "Сумка на бак Oxford черный синий",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -24056,7 +23992,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-87e2bd1092008c43",
-      "brand": "",
+      "brand": "Oxford",
       "name": "Сумка на бак Mini Oxford 18L черный",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -24798,7 +24734,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-8f9d76bdd3f39bd4",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "ACERBIS Козырек для шлема ACTIVE черный",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -24834,7 +24770,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1a377e33f9936620",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "ACERBIS Защита руля X-OPEN желтая",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
@@ -25053,7 +24989,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-0a0d86972675b01b",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "ACERBIS комплект крепления стекла для шлема JET500",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -25809,7 +25745,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-3452d1e59d7e9f20",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "ACERBIS Фара LED VISION HP желтая",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -26930,7 +26866,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-9f89936d6bd3d5d8",
-      "brand": "",
+      "brand": "Motoland",
       "name": "Свеча A7TC MotoLand двигатели 50-160см3",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -27074,7 +27010,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-f650d6ba471d70b9",
-      "brand": "MOTUL",
+      "brand": "Motul",
       "name": "Моторное масло MOTUL 300 V 4T Off Road SAE 5W40 (4 л)",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -27127,7 +27063,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-61835100fbda5bde",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Каркас фильтрующего элемента KAYO K1, T2-MX",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -27279,7 +27215,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-366e3bef810b704b",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Прокладка глушителя KAYO CRF801",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -27519,7 +27455,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-f30fd21cd3b06647",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Педаль тормоза KAYO Т2 ENDURO, Т4 (2020)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -27555,7 +27491,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-c917aa900bef4cb3",
-      "brand": "",
+      "brand": "Ataki",
       "name": "Шлем (кроссовый) Ataki JK801 Rampage красный/серый матовый XL",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -27609,7 +27545,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-ecad7410975e754e",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Глушитель KAYO CRF MINI-A",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -27655,7 +27591,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-3059bb7f8cf609ba",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Багажник KAYO Т2 ENDURO (2020)",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -27691,7 +27627,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-121a953dafcb2c67",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Решетки защитные радиатора (пара) KAYO Т6",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
@@ -27938,7 +27874,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1fef111597c561bd",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Траверса в сборе KAYO CRF MINI (W150156)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -28031,7 +27967,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-00ceab76f5ecac6a",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Сидение KAYO CRF MINI-A",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -28170,7 +28106,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-65038f9e8ecec728",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Звездочка привода распредвала KAYO двиг. ZS CB250 (вод.охл.) CN",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -28227,7 +28163,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-0467254ceb9c3525",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Клапан выпускной KAYO двиг. ZS177MM (NC250) (вод.охл.) (P061099) CN",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -28333,7 +28269,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-65d5fc4d5ad6b364",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Фара AVTextreme для мотоцикла KAYO (дизайн WR2GEN) черная",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -28369,7 +28305,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-7363354ec701456d",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Радиатор масляного охлаждения KAYO CRF801-7L",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -28409,7 +28345,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-a1bb8468e245dcb1",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Гайка штока траверсы KAYO CRF",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -28449,7 +28385,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1a8185bdc6c2dd55",
-      "brand": "RENTHAL",
+      "brand": "Renthal",
       "name": "Грипсы RENTHAL MX Original Full Diamond Soft мягкие",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -28485,7 +28421,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-9a82b526c5065cab",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Колесо 18\" заднее в сборе (диск стальной + покрышка кросс + тормозной диск + звездочка) KAYO",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -28534,7 +28470,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-bcb91f444b680fe7",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Рычаг тормоза KAYO CRF MINI-A (W450044)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -28570,7 +28506,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-55b8c8188c041ba9",
-      "brand": "FLY RACING",
+      "brand": "Fly Racing",
       "name": "Защита тела FLY RACING REVEL MX черная",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -28667,7 +28603,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-c8d446e4d7683ea4",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Крепление для аккумулятора KAYO K6",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -28753,7 +28689,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-fdbd3c6e26552747",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Брызговик задний пластиковый KAYO CRF (с 2014 года модели без АКБ)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -28798,7 +28734,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-653cac19223645ba",
-      "brand": "NIBBI",
+      "brand": "Nibbi",
       "name": "Фильтр воздушный NIBBI ProLine Honda CRF 250R 14-17, CRF450R 13-16 (HFF1025)",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -28889,7 +28825,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-33deaf80bf8f1eba",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Вал кикстартера в сборе KAYO двиг. ZS177MM (NC250) (вод.охл.) (P061299) CN",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -29413,7 +29349,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-0b6e584412c8cf0d",
-      "brand": "",
+      "brand": "Lavr",
       "name": "Моторное масло Lavr MOTO GT OFF ROAD 4T 10W-40 (Синтетика)(1 л.)",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -29729,7 +29665,7 @@ window.ENDURO_SHOP_CATALOG = {
     {
       "id": "shop-9d9a0c788ed6de80",
       "colorUnconfirmed": true,
-      "brand": "LEATT",
+      "brand": "Leatt",
       "name": "Очки Leatt Velocity 6.5 Enduro JW Red Clear 68%",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -29901,7 +29837,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-8d3d826d16a23de9",
-      "brand": "",
+      "brand": "Lavr",
       "name": "Моторное масло Lavr MOTO GT OFF ROAD 4T 10W-40 4 л.",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -29959,7 +29895,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-ee4463dc68cdf36c",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Диск тормозной передний CRF 250/KAYO K1/BSE J1/J2 (220mm)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -30034,7 +29970,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-a472d75039af5267",
-      "brand": "O'NEAL",
+      "brand": "O'Neal",
       "name": "Штаны кросс-эндуро O'NEAL Element Racewear V.25, мужской(ие) (черный/красный, 38/54)",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -30364,7 +30300,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-28b5509a95c4e3cd",
-      "brand": "",
+      "brand": "Lavr",
       "name": "LAVR Смазка цепи Белая, 520 мл",
       "category": "chemistry",
       "categoryLabel": "Средства ухода и химия",
@@ -31085,7 +31021,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-891123cf4ca4a854",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "Мотоботы ALPINESTARS TECH 7 Black/Red Fluo",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -31361,7 +31297,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-a91b5c074db211ce",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "Мотоботы ALPINESTARS TECH 10 Supervented White",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -31593,7 +31529,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1478c9bd660fecc6",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "Мотоботы ALPINESTARS TECH 7 Enduro Black/Anthracite/White",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -31709,7 +31645,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-a42c7401150a0e37",
-      "brand": "ALPINESTARS",
+      "brand": "Alpinestars",
       "name": "Мотоботы Alpinestars/TLD Tech 7 MX Boot Black/Rocket Red",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -32142,7 +32078,7 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://ride100mx.ru/upload/iblock/5fd/d2rloq1zsq3q0l4fn288lqgolrv1ufkb/abus%207000%20rs1%201.webp",
-        "https://ride100mx.ru/upload/iblock/5fd/d2rloq1zsq3q0l4fn288lqgolrv1ufkb/abus 7000 rs1 1.webp"
+        "https://ride100mx.ru/upload/iblock/5fd/d2rloq1zsq3q0l4fn288lqgolrv1ufkb/abus%207000%20rs1%201.webp"
       ],
       "variants": [
         {
@@ -32179,9 +32115,9 @@ window.ENDURO_SHOP_CATALOG = {
       "reviewsCount": 0,
       "images": [
         "https://ride100mx.ru/upload/iblock/731/91o8l4rpc298t9klmktbit4wl6slxhzz/atr-3%20reflex%20gloss%20black.webp",
-        "https://ride100mx.ru/upload/iblock/81a/q2y5h50mof35imv9mmq624mvdn0ikqwh/1130856-c (5).webp",
-        "https://ride100mx.ru/upload/iblock/d9d/olztq7log5aiif7bk4jzjajdehg45frw/1130856-c (4).webp",
-        "https://ride100mx.ru/upload/iblock/e4f/63idwhclxc6w40d10reggokhhgpugimb/1130856-c (3).webp"
+        "https://ride100mx.ru/upload/iblock/81a/q2y5h50mof35imv9mmq624mvdn0ikqwh/1130856-c%20(5).webp",
+        "https://ride100mx.ru/upload/iblock/d9d/olztq7log5aiif7bk4jzjajdehg45frw/1130856-c%20(4).webp",
+        "https://ride100mx.ru/upload/iblock/e4f/63idwhclxc6w40d10reggokhhgpugimb/1130856-c%20(3).webp"
       ],
       "variants": [
         {
@@ -32475,7 +32411,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-79976551097f2056",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Рюкзак KAYO",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -32513,7 +32449,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-f3a020bc728739d9",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Корпус воздушного фильтра KAYO T2, T4 ENDURO (2020)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -32560,7 +32496,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-592650090c18352c",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Багажник KAYO T2 MX 2022 / K1 (до 2018 года) / K2",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -32605,7 +32541,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1f9455f907adbe33",
-      "brand": "FLY RACING",
+      "brand": "Fly Racing",
       "name": "Очки для мотокросса детские FLY RACING ZONE (2021)",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -32649,7 +32585,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-c0573d78d0a15d28",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Глушитель KAYO CRF MINI LF110",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -32686,7 +32622,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-8a932f8cd82b95e4",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Облицовка заднего багажника KAYO AU125 (2022-)",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -32768,7 +32704,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-04ec2f6dc5ac8ddc",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Бак топливный KAYO K1, T2 MX (2022-) черный",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -32807,7 +32743,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1c693a040267f08a",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Регулятор напряжения KAYO K1, K2, T2-MX (4-х контактный)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -32857,7 +32793,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-88ed7927b685cf28",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Крышка правого картера KAYO K1-J 150 MX (CB150)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -32932,7 +32868,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-879a17a77ae00544",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Комплект для установки фильтра AIRBOX KAYO CRF (для моделей 2014 года)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -32968,7 +32904,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1b8f4d39e8355e3b",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Джерси KAYO EVOLUTION детская",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -33006,7 +32942,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-4958f28728b6cd61",
-      "brand": "",
+      "brand": "Lavr",
       "name": "Масло моторное LAVR MOTO GT OFF ROAD 4T 10W40 (4л) синт Ln7724",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -33104,7 +33040,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-bcccf31450a4744a",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Двигатель KAYO T1 300 ENDURO",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -33147,7 +33083,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-97062e2b3d6202aa",
-      "brand": "ACERBIS",
+      "brand": "Acerbis",
       "name": "Дождевик раздельный ACERBIS X-THUNDER",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -33208,7 +33144,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-d365b4e89f6c075b",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Корпус ручки газа KAYO KLX,CRF (W090021)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -33247,7 +33183,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-9d2ed54113360f59",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Крепление аккумулятора KAYO AU200 (2023-)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -33284,7 +33220,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-d3f7534056f42d02",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Фонарь освещения номерного знака KAYO T2 MX (2022-)",
       "category": "accessories",
       "categoryLabel": "Аксессуары",
@@ -33327,7 +33263,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-0cebc44d884b21ad",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Колесо 21\" переднее алюм.в сборе KAYO T4 ENDURO",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -33370,7 +33306,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-88cffa014bb62a5e",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Амортизатор передний левый KAYO CRF MINI KMB (2022-) 540mm",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -33449,7 +33385,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-17d3d644d8c1c18a",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Направляющие пер. амортизатора KAYO K1,T2 MX,T2 Enduro",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -33485,7 +33421,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-062325f7b03edac9",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Звезда ведомая KAYO T1-250L ENDURO",
       "category": "drivetrain",
       "categoryLabel": "Цепи и звёзды",
@@ -33528,7 +33464,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-8b07bd011153da52",
-      "brand": "REGULMOTO",
+      "brand": "Regulmoto",
       "name": "Покрышка REGULMOTO 18\" 140/80-18 Super SOFT Terra Xtreme Enduro Gummy, MT-215",
       "category": "tires",
       "categoryLabel": "Шины и резина",
@@ -33564,7 +33500,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-f46d48b3ac93e1fe",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Держатель аккумулятора KAYO EA,ES50/PRO",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -33607,7 +33543,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-031498b1fc78669f",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Шлем кроссовый ATAKI SC-18 KAYO",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -33645,7 +33581,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-b3cdc646b789c311",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Тормозной диск передний KAYO T1-250L ENDURO",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -33732,8 +33668,8 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-414e15b02df538bc",
-      "brand": "KAYO",
-      "name": "Тормозной диск передний KAYO KLX,CRF,MINI125,TT,К",
+      "brand": "Kayo",
+      "name": "Тормозной диск передний KAYO KLX, CRF, MINI125, TT",
       "category": "parts",
       "categoryLabel": "Запчасти",
       "subcategory": "brakes",
@@ -33813,7 +33749,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-a104b942b16b13b8",
-      "brand": "POLISPORT",
+      "brand": "Polisport",
       "name": "Защита рук эндуро + крепеж на руль 22/28 мм POLISPORT TOUQUET",
       "category": "bike_protection",
       "categoryLabel": "Защита мотоцикла",
@@ -33848,7 +33784,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-1e73dfafb8a6ed79",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Короб для аккумулятора KAYO MINI-A",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -33922,7 +33858,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-94b72e759f474533",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Крыло переднее KAYO T2 ENDURO,T4 (до 2019г)",
       "category": "parts",
       "categoryLabel": "Запчасти",
@@ -33959,7 +33895,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-4060622b8f6d7bee",
-      "brand": "GAERNE",
+      "brand": "Gaerne",
       "name": "Мотоботы GAERNE FASTBACK ENDURO",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -34003,7 +33939,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-2d46f00fa1339b48",
-      "brand": "KAYO",
+      "brand": "Kayo",
       "name": "Брюки для мотокросса KAYO",
       "category": "equip",
       "categoryLabel": "Экипировка",
@@ -34115,7 +34051,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-8f114154195f53f7",
-      "brand": "HIFLO",
+      "brand": "Hiflo",
       "name": "HIFLO FILTRO фильтр масляный HF138C",
       "category": "consumables",
       "categoryLabel": "Расходники",
@@ -34145,7 +34081,7 @@ window.ENDURO_SHOP_CATALOG = {
       ],
       "reviews": [],
       "details": {
-        "description": "Applications Aprilia Motorcycle RSV 1000 RSV4 R 09-11 RSV 1000 RSV4 R APRC Factory 11-13 RSV 1000 RSV4 R APRC Factory ABS 14 RSV…",
+        "description": "Масляный фильтр Hiflofiltro HF138C в хромированном корпусе для мотоциклов Aprilia, Suzuki, Cagiva, Kawasaki и других моделей — точная применяемость по модели и году выпуска доступна в гараже.",
         "sourceUrl": "https://tempmoto.ru/goods/HIFLO-FILTRO-filtr-maslyanyj-HF138C"
       }
     },
@@ -34637,7 +34573,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-20e41ca51cf3ad2c",
-      "brand": "",
+      "brand": "Honda",
       "name": "Звезда ведущая HONDA CB400SS",
       "category": "drivetrain",
       "categoryLabel": "Цепи и звёзды",
@@ -34669,7 +34605,7 @@ window.ENDURO_SHOP_CATALOG = {
     },
     {
       "id": "shop-8cd3295ccb49e080",
-      "brand": "",
+      "brand": "Suzuki",
       "name": "Багажник SUZUKI VAN VAN 200 (Kijima)",
       "category": "accessories",
       "categoryLabel": "Аксессуары",

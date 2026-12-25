@@ -10,10 +10,12 @@ globalThis.EnduroModules.catalog = function createCatalog({
     if(!Array.isArray(catalog?.products)||!catalog.products.length)throw Error("Пустой каталог");
     const ids=new Set(catalog.products.map(p=>p.id));
     const archived=DATA.products.filter(p=>!ids.has(p.id)).map(p=>({
-      ...p,archived:true,variants:p.variants.map(v=>({...v,offers:[]}))
+      ...p,archived:true,reviews:Array.isArray(p.reviews)?p.reviews:[],variants:(p.variants||[]).map(v=>({...v,offers:[]}))
     }));
     const brands=new Map();
     for(const p of catalog.products){
+      if(!Array.isArray(p.variants))p.variants=[];
+      if(!Array.isArray(p.reviews))p.reviews=[];
       if(!p.brand)continue;
       const key=p.brand.trim().toLowerCase();
       if(!brands.has(key))brands.set(key,p.brand.trim());
@@ -65,7 +67,7 @@ globalThis.EnduroModules.catalog = function createCatalog({
         if(state.activeTab==="shops"&&!catalogFailed&&location.hash.startsWith("#/shops/item/"))syncFromHash();
         else if(["home","shops","profile","search"].includes(state.activeTab))renderActiveView();
         if(state.lkOpen)renderLkPanel();
-        if(!globalSearchDropdown.classList.contains("hidden"))renderGlobalSearchDropdown(globalSearchInput.value);
+        if(globalSearchDropdown&&!globalSearchDropdown.classList.contains("hidden")&&globalSearchInput)renderGlobalSearchDropdown(globalSearchInput.value);
         if(catalogFailed&&state.activeTab!=="shops")showToast("Каталог пока недоступен. Остальные разделы работают.");
       });
   }

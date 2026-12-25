@@ -1,6 +1,6 @@
 "use strict";
 globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
-    state, logoutProfile, globalSearchInput, notifToggle, notifList, markAllReadBtn,
+    state, globalSearchInput, notifToggle, notifList, markAllReadBtn,
     clearAllNotifsBtn, profileBtn, profileDropdown, showToast, navigateTo, requireAuth,
     renderNotifications, toggleNotifDropdown, getLkVisibleKeys, deleteBulkKeys, toggleLkPanel,
     renderLkPanel, openAdminReports, defaultVariantIndex, shopProductHash, openModal, closeModal,
@@ -46,7 +46,7 @@ globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
     toggleNotifDropdown(false);
 
     state.searchQuery = "";
-    globalSearchInput.value = "";
+    if (globalSearchInput) globalSearchInput.value = "";
     if (state.modal.type && state.modal.type !== "rental") closeModal(true);
 
     if (notif.nav === "news" && notif.targetId) {
@@ -57,14 +57,14 @@ globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
       state.pendingScrollSelector = notif.openComments
         ? `#news-comments-${CSS.escape(notif.targetId)}`
         : `article.news-card-feed[data-news-id="${CSS.escape(notif.targetId)}"]`;
-      navigateTo(`#/news/${notif.targetId}`);
+      navigateTo(`#/news/${encodeURIComponent(notif.targetId)}`);
     } else if (notif.nav === "rentals" && notif.targetId) {
       state.rentalsFilter = {
         district: "all", bikeClass: "all", maxBudget: "all",
         onlyGear: false, onlyGuide: false, onlyFresh: false
       };
       state.pendingScrollSelector = notif.scrollTo === "reviews" ? "#rentalReviewsSection" : null;
-      navigateTo(`#/rentals/${notif.targetId}`);
+      navigateTo(`#/rentals/${encodeURIComponent(notif.targetId)}`);
     } else if (notif.nav === "shops" && notif.targetId) {
       state.shopsMode = "catalog";
       state.shopsFilter.category = "all";
@@ -80,16 +80,16 @@ globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
         state.openEventReviewsIds.push(notif.targetId);
       }
       state.pendingScrollSelector = `[data-event-id="${CSS.escape(notif.targetId)}"]`;
-      navigateTo(`#/events/${notif.targetId}`);
+      navigateTo(`#/events/${encodeURIComponent(notif.targetId)}`);
     } else if (notif.nav === "forum" && notif.targetId) {
       state.forumFilter = "all";
       if (notif.openThread && !state.openForumThreadIds.includes(notif.targetId)) {
         state.openForumThreadIds.push(notif.targetId);
       }
       state.pendingScrollSelector = `[data-forum-id="${CSS.escape(notif.targetId)}"]`;
-      navigateTo(`#/forum/${notif.targetId}`);
+      navigateTo(`#/forum/${encodeURIComponent(notif.targetId)}`);
     } else if (notif.nav) {
-      navigateTo(`#/${notif.nav}`);
+      navigateTo(`#/${encodeURIComponent(notif.nav)}`);
     }
   });
 
@@ -130,7 +130,7 @@ globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
       state.lkPanelList = true;
       state.lkSelectedKeys.clear();
       renderLkPanel();
-      profileDropdown.querySelector("[data-lk-back]").focus();
+      profileDropdown.querySelector("[data-lk-back]")?.focus();
       return;
     }
 
@@ -138,7 +138,7 @@ globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
       state.lkSelectedKeys.clear();
       state.lkPanelList = false;
       renderLkPanel();
-      profileDropdown.querySelector(`[data-lk-tab="${state.lkTab}"]`).focus();
+      profileDropdown.querySelector(`[data-lk-tab="${CSS.escape(state.lkTab || "")}"]`)?.focus();
       return;
     }
 
@@ -172,13 +172,13 @@ globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
 
     const openEventBtn = e.target.closest("[data-lk-open-event]");
     if (openEventBtn) {
-      navigateTo(`#/events/${openEventBtn.dataset.lkOpenEvent}`);
+      navigateTo(`#/events/${encodeURIComponent(openEventBtn.dataset.lkOpenEvent)}`);
       return;
     }
 
     const openRentalBtn = e.target.closest("[data-lk-open-rental]");
     if (openRentalBtn) {
-      navigateTo(`#/rentals/${openRentalBtn.dataset.lkOpenRental}`);
+      navigateTo(`#/rentals/${encodeURIComponent(openRentalBtn.dataset.lkOpenRental)}`);
       return;
     }
 

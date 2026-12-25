@@ -58,14 +58,23 @@ export async function handleBrowserSession(request, url, env, account, secret, s
       const expires = await getSessionExpiry(proof, secret, "logout.", 0);
       if (!expires) return new Response(null, { status: 400, headers: responseHeaders });
       if (!env.RIDERS) return new Response(null, { status: 503, headers: responseHeaders });
-      const result = await adminControl(env, "revoke", {
-        token: sessionId(proof),
-        data: { expires: Math.max(expires, Date.now()) + 90000 },
-      });
+      let result;
+      try {
+        result = await adminControl(env, "revoke", {
+          token: sessionId(proof),
+          data: { expires: Math.max(expires, Date.now()) + 90000 },
+        });
+      } catch {
+        return new Response(null, { status: 503, headers: responseHeaders });
+      }
       if (!result.revoked) return new Response(null, { status: 503, headers: responseHeaders });
     } else {
-      await linkedExpiry(cookieToken(request, browserCookieName), secret, "browser.", env, true);
-      await linkedExpiry(bearerToken(request), secret, "news.", env, true);
+      try {
+        await linkedExpiry(cookieToken(request, browserCookieName), secret, "browser.", env, true);
+        await linkedExpiry(bearerToken(request), secret, "news.", env, true);
+      } catch {
+        return new Response(null, { status: 503, headers: responseHeaders });
+      }
     }
     responseHeaders["Set-Cookie"] = `${browserCookieName}=; Max-Age=0; ${browserCookieAttributes}`;
     if (proof !== null) return Response.json({ revoked: true }, { headers: responseHeaders });
@@ -75,7 +84,11 @@ export async function handleBrowserSession(request, url, env, account, secret, s
   let expiresAt = 0;
   let source = cookieToken(request, browserCookieName);
   if (request.method === "GET") {
-    expiresAt = await linkedExpiry(source, secret, "browser.", env);
+    try {
+      expiresAt = await linkedExpiry(source, secret, "browser.", env);
+    } catch {
+      return new Response(null, { status: 503, headers: responseHeaders });
+    }
   } else if (request.method === "POST") {
     const body = await readRequestText(request, 2048);
     if (body === null) return new Response(null, { status: 413, headers: responseHeaders });
@@ -85,10 +98,18 @@ export async function handleBrowserSession(request, url, env, account, secret, s
       const challenge = await sha256Hex(verifier);
       const code = form.get("code") || "";
       source = code;
-      expiresAt = await linkedExpiry(code, secret, `connect.${challenge}.`, env);
+      try {
+        expiresAt = await linkedExpiry(code, secret, `connect.${challenge}.`, env);
+      } catch {
+        return new Response(null, { status: 503, headers: responseHeaders });
+      }
       if (expiresAt) {
         if (!env.COVER_HISTORY) return new Response(null, { status: 503, headers: responseHeaders });
-        if (!(await redeemConnection(env, code, expiresAt))) expiresAt = 0;
+        try {
+          if (!(await redeemConnection(env, code, expiresAt))) expiresAt = 0;
+        } catch {
+          return new Response(null, { status: 503, headers: responseHeaders });
+        }
       }
     }
   } else {
@@ -122,9 +143,21 @@ export async function acceptAdminTicket(request, env, secret, site, siteOrigin) 
   if (body === null) return new Response(null, { status: 413, headers: securityHeaders() });
   const code = new URLSearchParams(body).get("code") || "";
   const match = /^handoff\.(site|reports)\.(\d{13})\.[a-f0-9]{32}\./.exec(code);
-  const expiry = match && (await linkedExpiry(code, secret, match[0], env));
+  let expiry = 0;
+  let redeemed = false;
   const remaining = match && Math.floor(Number(match[2]) / 1000) - Math.floor(Date.now() / 1000);
-  if (!expiry || remaining <= 0 || remaining > siteSessionSeconds || !(await redeemConnection(env, code, expiry))) {
+  try {
+    expiry = match ? await linkedExpiry(code, secret, match[0], env) : 0;
+    if (expiry && remaining > 0 && remaining <= siteSessionSeconds) {
+      redeemed = await redeemConnection(env, code, expiry);
+    }
+  } catch {
+    return new Response("Сервис проверки сессии временно недоступен.", {
+      status: 503,
+      headers: securityHeaders({ "Content-Type": "text/plain; charset=utf-8" }),
+    });
+  }
+  if (!expiry || remaining <= 0 || remaining > siteSessionSeconds || !redeemed) {
     return new Response("Переход устарел. Открой раздел заново из профиля.", {
       status: 401,
       headers: securityHeaders({ "Content-Type": "text/plain; charset=utf-8" }),
@@ -149,7 +182,12 @@ export async function handleSiteSession(request, url, account, passwordDigest, s
     return fromSite ? siteApiPreflight(responseHeaders) : new Response(null, { status: 405, headers: responseHeaders });
   }
   if (request.method === "POST") {
-    const status = await checkCredentials(request, account, passwordDigest, env);
+    let status;
+    try {
+      status = await checkCredentials(request, account, passwordDigest, env);
+    } catch {
+      return new Response(null, { status: 503, headers: responseHeaders });
+    }
     if (status !== 200) return new Response(null, { status, headers: responseHeaders });
     if (fromAdmin) {
       const adminSession = await createSession(secret, adminSeconds);
@@ -184,7 +222,12 @@ export async function handleSiteSession(request, url, account, passwordDigest, s
         ? Response.json({ expiresAt, account, dedicated: true }, { headers: responseHeaders })
         : new Response(null, { status: 401, headers: responseHeaders });
     }
-    const expiresAt = await linkedExpiry(bearerToken(request), secret, "news.", env);
+    let expiresAt = 0;
+    try {
+      expiresAt = await linkedExpiry(bearerToken(request), secret, "news.", env);
+    } catch {
+      return new Response(null, { status: 503, headers: responseHeaders });
+    }
     if (expiresAt && url.searchParams.get("handoff") === "reports") {
       const ticket = await adminTicket(secret, bearerToken(request), expiresAt, "reports");
       return Response.json({ ticket }, { headers: responseHeaders });

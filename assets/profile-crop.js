@@ -50,7 +50,11 @@
       image.src = src;
       await image.decode();
       const w = image.naturalWidth, h = image.naturalHeight;
-      if (!w || !h || w * h > 50e6) throw new Error("Недопустимый размер фото");
+      if (!w || !h || w * h > 50e6) {
+        const sizeErr = new Error("Недопустимый размер фото");
+        sizeErr.userFacing = true;
+        throw sizeErr;
+      }
       const canvas = document.createElement("canvas");
       const factor = Math.min(1, (kind === "banner" ? 1920 : 1200) / Math.max(w, h));
       canvas.width = Math.max(1, Math.round(w * factor));
@@ -60,11 +64,24 @@
       ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
       // A bounded local copy, not a second base64 copy on each adjustment.
       const limit = kind === "banner" ? 1200000 : 750000;
+      let webpSupported = true;
       for (const q of [0.91, 0.78, 0.62]) {
         const url = canvas.toDataURL("image/webp", q);
-        if (/^data:image\/(?:webp|png);base64,.+/.test(url) && url.length < limit) return url;
+        if (!/^data:image\/webp;base64,/.test(url)) {
+          webpSupported = false;
+          if (/^data:image\/png;base64,.+/.test(url) && url.length < limit) return url;
+          break;
+        }
+        if (/^data:image\/webp;base64,.+/.test(url) && url.length < limit) return url;
       }
-    } catch {
+      if (!webpSupported) {
+        for (const q of [0.9, 0.78, 0.64]) {
+          const jpg = canvas.toDataURL("image/jpeg", q);
+          if (/^data:image\/jpeg;base64,.+/.test(jpg) && jpg.length < limit) return jpg;
+        }
+      }
+    } catch (err) {
+      if (err?.userFacing) throw err;
       throw new Error("Не удалось открыть фото. Попробуйте другое изображение JPG, PNG или WebP.");
     } finally {
       URL.revokeObjectURL(src);
@@ -121,7 +138,8 @@
   }
 
   function install(form, draft) {
-    const panel = form.querySelector("[data-photo-editor]");
+    const panel = form?.querySelector("[data-photo-editor]");
+    if (!panel) return null;
     const targets = ["avatar", "banner"];
     const photo = kind => form.querySelector('[data-frame-target="' + kind + '"] > img[data-profile-photo]');
     const fileFor = kind => form.querySelector(kind === "banner" ? "#setBannerFile" : "#setAvatarFile");
@@ -151,7 +169,7 @@
           ${[["x", "По горизонтали"], ["y", "По вертикали"]].map(([key, label]) => `
             <label class="frame-control">
               <span>${label}</span>
-              <input type="range" min="${key === "zoom" ? 100 : 0}" max="${key === "zoom" ? 300 : 100}" step="1" data-frame-field="${key}" aria-label="${label}">
+              <input type="range" min="0" max="100" step="1" data-frame-field="${key}" aria-label="${label}">
               <span data-frame-output="${key}" aria-hidden="true"></span>
             </label>`).join("")}
           <div class="frame-actions">

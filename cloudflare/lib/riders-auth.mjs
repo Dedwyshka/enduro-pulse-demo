@@ -63,9 +63,10 @@ export async function handleTelegramAuth({ action, data, actor, admin, ip, now, 
       q("INSERT INTO riders(nick,key,salt,pw,recovery,created) VALUES(?,?,?,?,?,?)", nick, nick.toLowerCase(), randomHex(), randomHex(), rh, now);
       q("INSERT INTO telegram_links SELECT ?,id FROM riders WHERE nick=?", subject, nick);
     }
+    q("DELETE FROM sessions WHERE expires<=?", now);
     q("INSERT INTO sessions SELECT ?,id,? FROM riders WHERE nick=?", hash, now + 86400000, nick);
   });
-  return Response.json({ nick, next, created: linked?.created || now, recovery: linked ? undefined : recovery });
+  return Response.json({ nick, next, maxAge: 86400, created: linked?.created || now, recovery: linked ? undefined : recovery });
 }
 
 export async function handleAccountAuth({ action, data, ip, now, session, q, storage, secret, owner, limited }) {
@@ -79,7 +80,12 @@ export async function handleAccountAuth({ action, data, ip, now, session, q, sto
   if (limited("ip:" + ip, 30) || limited("nick:" + key, 12)) {
     return fail("Слишком много попыток. Попробуй через 10 минут.", 429);
   }
-  if (!/^[\p{L}][\p{L}0-9_-]{2,31}$/u.test(nick) || ["constructor", "prototype", "tostring", (owner || "").toLowerCase()].includes(key)) {
+  const reservedNicks = new Set([
+    ...Object.getOwnPropertyNames(Object.prototype).map((name) => name.toLowerCase()),
+    "prototype",
+    (owner || "").toLowerCase(),
+  ]);
+  if (!/^[\p{L}][\p{L}0-9_-]{2,31}$/u.test(nick) || reservedNicks.has(key)) {
     return fail("Выбери другой ник. От 3 до 32 букв, цифр, дефисов или подчёркиваний, первая — буква.");
   }
   if (typeof pass !== "string" || pass.length < 12 || pass.length > 128) {

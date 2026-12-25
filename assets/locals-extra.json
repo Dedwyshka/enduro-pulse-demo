@@ -103,7 +103,7 @@
   },
   {
     "id": "loc-pitbike24-tg",
-    "name": "Питбайк 24",
+    "name": "Питбайк 24 · Telegram",
     "category": "spot",
     "platform": "telegram",
     "kind": "channel",
@@ -120,7 +120,7 @@
   },
   {
     "id": "loc-prokatenduro-tg",
-    "name": "Мото Культура",
+    "name": "Мото Культура · Telegram",
     "category": "spot",
     "platform": "telegram",
     "kind": "channel",
@@ -137,20 +137,20 @@
   },
   {
     "id": "loc-enduro-lider-tg",
-    "name": "ЭндуроЛидер",
+    "name": "ЭндуроЛидер · Telegram",
     "category": "spot",
     "platform": "telegram",
     "kind": "channel",
     "area": "МО / Балашиха",
     "description": "Канал проката о тренировках с нуля и индивидуальных турах в Подмосковье.",
-    "url": "https://t.me/enduro_lider",
+    "url": "https://t.me/ENDUROLIDER",
     "tags": [
       "Канал",
       "Прокат",
       "Туры"
     ],
     "verifiedAt": "2026-12-17",
-    "sourceUrl": "https://t.me/enduro_lider"
+    "sourceUrl": "https://t.me/ENDUROLIDER"
   },
   {
     "id": "loc-pitbikepark-tg",
@@ -307,7 +307,7 @@
   },
   {
     "id": "loc-luga-vk",
-    "name": "Лужский путь",
+    "name": "Лужский путь · VK",
     "category": "organizer",
     "platform": "vk",
     "kind": "group",

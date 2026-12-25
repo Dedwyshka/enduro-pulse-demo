@@ -54,12 +54,101 @@ def _normalize_translate_output(text: str, preserve_paragraphs: bool) -> str:
     return "\n\n".join(block for block in blocks if block)
 
 
+_TRANSLATE_CACHE_MAX = 2000
+_TRANSLATE_ERRORS_MAX = 100
+_MAX_TRANSLATE_RESP_BYTES = 512_000
+
+
+def _is_already_russian(text: str, source_language: str | None) -> bool:
+    if not _CYRILLIC_RE.search(text):
+        return False
+    if source_language is None:
+        return True
+    cyr_count = len(_CYRILLIC_RE.findall(text))
+    return cyr_count >= max(6, len(text) // 5)
+
+
+def _split_for_translate(text: str, max_chars: int) -> list[str]:
+    if len(text) <= max_chars:
+        return [text]
+    chunks: list[str] = []
+    buf: list[str] = []
+    cur_len = 0
+    for sent in _split_sentences(text):
+        if len(sent) > max_chars:
+            if buf:
+                chunks.append(" ".join(buf))
+                buf, cur_len = [], 0
+            rest = sent
+            while len(rest) > max_chars:
+                cut = rest[:max_chars].rsplit(" ", 1)[0].strip()
+                if not cut:
+                    cut = rest[:max_chars]
+                chunks.append(cut)
+                rest = rest[len(cut):].strip()
+            if rest:
+                chunks.append(rest)
+            continue
+        add = len(sent) + (1 if buf else 0)
+        if buf and cur_len + add > max_chars:
+            chunks.append(" ".join(buf))
+            buf, cur_len = [sent], len(sent)
+        else:
+            buf.append(sent)
+            cur_len += add
+    if buf:
+        chunks.append(" ".join(buf))
+    return chunks or [text[:max_chars]]
+
+
+def _translate_single_chunk(chunk: str, source_language: str | None, preserve_paragraphs: bool) -> str | None:
+    url = (
+        "https://translate.googleapis.com/translate_a/single"
+        "?client=gtx&sl=auto&tl=ru&dt=t&q="
+        + quote(chunk[:1400], safe="")
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA})
+    try:
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            raw = resp.read(_MAX_TRANSLATE_RESP_BYTES)
+        payload = json.loads(raw.decode("utf-8", errors="replace"))
+        parts = []
+        if isinstance(payload, list) and payload and isinstance(payload[0], list):
+            for seg in payload[0]:
+                if isinstance(seg, list) and seg and isinstance(seg[0], str):
+                    parts.append(seg[0])
+        translated = _normalize_translate_output("".join(parts), preserve_paragraphs)
+        if translated:
+            return translated
+    except Exception as error:
+        description = str(error)
+        with _TRANSLATE_LOCK:
+            if description not in _TRANSLATE_ERRORS and len(_TRANSLATE_ERRORS) < _TRANSLATE_ERRORS_MAX:
+                _TRANSLATE_ERRORS.add(description)
+                print(f"Перевод недоступен: {description}", file=sys.stderr, flush=True)
+    if source_language:
+        short = chunk.encode("utf-8")[:475].decode("utf-8", errors="ignore")
+        endpoint = "https://api.mymemory.translated.net/get?langpair=" + quote(source_language + "|ru", safe="")
+        endpoint += "&q=" + quote(short, safe="")
+        try:
+            request = urllib.request.Request(endpoint, headers={"User-Agent": BROWSER_UA})
+            with urllib.request.urlopen(request, timeout=5) as response:
+                raw = response.read(_MAX_TRANSLATE_RESP_BYTES)
+            payload = json.loads(raw.decode("utf-8", errors="replace"))
+            translated = html.unescape((payload.get("responseData") or {}).get("translatedText") or "").strip()
+            if str(payload.get("responseStatus")) == "200" and _CYRILLIC_RE.search(translated):
+                return _normalize_translate_output(translated, preserve_paragraphs)
+        except (OSError, ValueError):
+            pass
+    return None
+
+
 def translate_to_ru(text: str, source_language: str | None = None) -> str:
     cleaned = _normalize_translate_input(text)
     if not cleaned:
         return ""
     preserve_paragraphs = "\n\n" in cleaned
-    if _CYRILLIC_RE.search(cleaned):
+    if _is_already_russian(cleaned, source_language):
         return cleaned
 
     translate_cache = resolve("_TRANSLATE_CACHE", _TRANSLATE_CACHE)
@@ -69,47 +158,24 @@ def translate_to_ru(text: str, source_language: str | None = None) -> str:
         if cached is not None:
             return cached
 
-    url = (
-        "https://translate.googleapis.com/translate_a/single"
-        "?client=gtx&sl=auto&tl=ru&dt=t&q="
-        + quote(cleaned[:1400], safe="")
-    )
-    req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA})
-    try:
-        with urllib.request.urlopen(req, timeout=4) as resp:
-            payload = json.loads(resp.read().decode("utf-8", errors="replace"))
-        parts = []
-        if isinstance(payload, list) and payload and isinstance(payload[0], list):
-            for seg in payload[0]:
-                if isinstance(seg, list) and seg and isinstance(seg[0], str):
-                    parts.append(seg[0])
-        translated = _normalize_translate_output("".join(parts), preserve_paragraphs)
-        if translated:
-            with _TRANSLATE_LOCK:
-                translate_cache[key] = translated
-            return translated
-    except Exception as error:
-        description = str(error)
+    if preserve_paragraphs or len(cleaned) <= 1350:
+        translated = _translate_single_chunk(cleaned, source_language, preserve_paragraphs)
+    else:
+        pieces = []
+        for chunk in _split_for_translate(cleaned, 1200):
+            part = _translate_single_chunk(chunk, source_language, False)
+            if part is None:
+                pieces = []
+                break
+            pieces.append(part)
+        translated = " ".join(pieces).strip() if pieces else None
+
+    if translated:
         with _TRANSLATE_LOCK:
-            if description not in _TRANSLATE_ERRORS:
-                _TRANSLATE_ERRORS.add(description)
-                print(f"Перевод недоступен: {description}", file=sys.stderr, flush=True)
-    if source_language:
-        short = cleaned.encode("utf-8")[:475].decode("utf-8", errors="ignore")
-        endpoint = "https://api.mymemory.translated.net/get?langpair=" + quote(source_language + "|ru", safe="")
-        endpoint += "&q=" + quote(short, safe="")
-        try:
-            request = urllib.request.Request(endpoint, headers={"User-Agent": BROWSER_UA})
-            with urllib.request.urlopen(request, timeout=5) as response:
-                payload = json.load(response)
-            translated = html.unescape((payload.get("responseData") or {}).get("translatedText") or "").strip()
-            if str(payload.get("responseStatus")) == "200" and _CYRILLIC_RE.search(translated):
-                translated = _normalize_translate_output(translated, preserve_paragraphs)
-                with _TRANSLATE_LOCK:
-                    translate_cache[key] = translated
-                return translated
-        except (OSError, ValueError):
-            pass
+            if len(translate_cache) >= _TRANSLATE_CACHE_MAX:
+                translate_cache.pop(next(iter(translate_cache)), None)
+            translate_cache[key] = translated
+        return translated
     return cleaned
 
 
@@ -120,6 +186,8 @@ def _is_motorcycle_news(context: str) -> bool:
 
 
 def _match_news_word_case(word: str, replacement: str) -> str:
+    if not word or not replacement:
+        return replacement
     if word.isupper():
         return replacement.upper()
     if word[0].isupper():

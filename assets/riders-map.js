@@ -32,11 +32,13 @@ globalThis.EnduroRiders.createMap = function ({
   // Адреса и маршруты остаются доступными без библиотеки карты и её тайлов.
   function showPlaces() {
     const places = document.querySelector("#clubPlaces");
+    if (!places) return [];
     places.replaceChildren();
     const rows = [];
     for (const e of [...mapped].sort((a, b) => a.startDate.localeCompare(b.startDate) || a.title.localeCompare(b.title, "ru"))) {
       const pos = [e.coords.lat, e.coords.lng];
       const b = document.createElement("button");
+      b.type = "button";
       b.className = "link-btn";
       b.dataset.lkOpenEvent = e.id;
       b.textContent = e.startDate.split("-").reverse().join(".") + " · " + e.title;
@@ -83,6 +85,8 @@ globalThis.EnduroRiders.createMap = function ({
         if (!ok) { root.textContent = "Карта недоступна. Адреса и маршруты доступны ниже."; return; }
         root.textContent = "";
         if (mapOpen && !map) draw(rows);
+      }).catch(() => {
+        if (root.isConnected) root.textContent = "Карта недоступна. Адреса и маршруты доступны ниже.";
       });
       return;
     }
@@ -107,7 +111,11 @@ globalThis.EnduroRiders.createMap = function ({
         points.push(pos);
       }
       const popup = row.cloneNode(true);
-      popup.querySelector("button").onclick = () => navigateTo("#/events/" + encodeURIComponent(e.id));
+      const popupBtn = popup.querySelector("button");
+      if (popupBtn) {
+        delete popupBtn.dataset.lkOpenEvent;
+        popupBtn.onclick = ev => { ev.stopPropagation(); navigateTo("#/events/" + encodeURIComponent(e.id)); };
+      }
       groups.get(key).append(popup);
     }
     map.fitBounds(points, { padding: [22, 22], maxZoom: 11, animate: false });
@@ -117,21 +125,25 @@ globalThis.EnduroRiders.createMap = function ({
     const list = document.getElementById("clubModels");
     if (list) {
       const details = list.closest("details");
-      const fill = () => {
-        if (!details.open || list.childElementCount) return;
-        const models = [...new Set(Object.values(window.RIDER_PARTS || {}).flat().map(x => x[0]))].sort();
-        list.innerHTML = models.map(m => '<option value="' + esc(m) + '"></option>').join("");
-      };
-      details.ontoggle = fill;
-      fill();
+      if (details) {
+        const fill = () => {
+          if (!details.open || list.childElementCount) return;
+          const models = [...new Set(Object.values(window.RIDER_PARTS || {}).flat().map(x => x[0]))].sort();
+          list.innerHTML = models.map(m => '<option value="' + esc(m) + '"></option>').join("");
+        };
+        details.ontoggle = fill;
+        fill();
+      }
     }
     map?.remove();
     map = null;
     const root = document.querySelector("#clubMap");
     if (root) {
       const details = root.closest("details");
-      details.ontoggle = () => { if (!details.isConnected) return; mapOpen = details.open; if (mapOpen && !map) draw(); };
-      if (details.open && !map) draw();
+      if (details) {
+        details.ontoggle = () => { if (!details.isConnected) return; mapOpen = details.open; if (mapOpen && !map) draw(); };
+        if (details.open && !map) draw();
+      }
     }
   }
 

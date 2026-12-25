@@ -9,7 +9,7 @@
       return `
         <div class="ep-adm-field">
           <span class="ep-adm-field-label">Статус публикации</span>
-          <div class="ep-adm-seg" role="radiogroup" aria-label="Статус публикации">
+          <div class="ep-adm-seg" role="group" aria-label="Статус публикации">
             ${Object.entries(store.ENTITY_STATUSES).map(([code, label]) => `
               <button type="button" class="ep-adm-seg-btn${currentStatus === code ? " is-active" : ""}" data-status-seg="${esc(code)}" aria-pressed="${currentStatus === code}">${esc(label)}</button>`).join("")}
           </div>
@@ -18,12 +18,16 @@
     }
 
     function renderImagePreviewField(imageUrl = "", label = "Обложка / фото (URL или ./assets/...)") {
+      const store = getStore();
+      const rawUrl = String(imageUrl || "").trim();
+      const canRender = rawUrl && !store.isBlockedImageUrl?.(rawUrl);
+      const placeholderText = rawUrl && !canRender ? "Внешний источник заблокирован (ORB)" : "Нет изображения";
       return `
         <div class="ep-adm-field">
-          <label>${esc(label)}<input type="text" name="image" maxlength="500" value="${esc(imageUrl)}" placeholder="./assets/... или https://..." data-img-preview-input></label>
+          <label>${esc(label)}<input type="text" name="image" maxlength="500" value="${esc(rawUrl)}" placeholder="./assets/... или https://..." data-img-preview-input></label>
           <div class="ep-adm-img-preview">
             <div class="ep-adm-img-preview-box" data-img-preview-box>
-              ${imageUrl ? `<img src="${esc(imageUrl)}" alt="Предпросмотр обложки" onerror="this.style.display='none'">` : `<span>Нет изображения</span>`}
+              ${canRender ? `<img src="${esc(rawUrl)}" alt="Предпросмотр обложки">` : `<span>${esc(placeholderText)}</span>`}
             </div>
             <div class="ep-adm-img-preview-meta">Поддерживаются локальные пути <code>./assets/...</code> и безопасные <code>https://</code> ссылки.</div>
           </div>
@@ -156,7 +160,7 @@
                   <div class="ep-adm-repeater-fields">
                     <input type="text" data-rep-field="name" placeholder="Модель байка" value="${esc(b.name || "")}">
                     <input type="text" data-rep-field="price" placeholder="Цена (напр. 7 500 ₽ / 2 ч)" value="${esc(b.price || "")}">
-                    <label class="ep-adm-chip"><input type="checkbox" data-rep-field="isNew" ${b.isNew ? "checked" : ""}> NEW</label>
+                    <label class="ep-adm-chip"><input type="checkbox" data-rep-field="isNew" ${b.isNew ? "checked" : ""}> Новинка</label>
                   </div>
                   <button type="button" class="btn btn-sm" data-repeater-remove title="Удалить байк">✕</button>
                 </div>`).join("")}
@@ -166,7 +170,9 @@
 
       if (kind === "products") {
         const cat = item.category || "equip";
-        const sub = item.subcategory || "boots";
+        const catSubs = store.SHOP_CATEGORY_SUBCATEGORIES?.[cat] || Object.keys(store.SHOP_SUBCATEGORIES);
+        const sub = item.subcategory && Object.hasOwn(store.SHOP_SUBCATEGORIES, item.subcategory) ? item.subcategory : (catSubs[0] || "boots");
+        const allowedSubs = catSubs.includes(sub) ? catSubs : [sub, ...catSubs];
         const img = item.image || (Array.isArray(item.images) ? item.images[0] : "") || "";
         const firstVariant = Array.isArray(item.variants) && item.variants[0] ? item.variants[0] : { label: "Базовый", offers: [{ store: "", price: "", oldPrice: "", inStock: true, url: "" }] };
         const offers = Array.isArray(firstVariant.offers) && firstVariant.offers.length ? firstVariant.offers : [{ store: "", price: "", oldPrice: "", inStock: true, url: "" }];
@@ -177,8 +183,8 @@
             <div class="ep-adm-field"><label>Бренд *<input type="text" name="brand" required maxlength="120" value="${esc(item.brand || "")}"></label></div>
           </div>
           <div class="ep-adm-grid-2">
-            <div class="ep-adm-field"><label>Категория<select name="category">${Object.entries(store.SHOP_CATEGORIES).map(([k, v]) => `<option value="${esc(k)}"${cat === k ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label></div>
-            <div class="ep-adm-field"><label>Подкатегория<select name="subcategory">${Object.entries(store.SHOP_SUBCATEGORIES).map(([k, v]) => `<option value="${esc(k)}"${sub === k ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label></div>
+            <div class="ep-adm-field"><label>Категория<select name="category" data-shop-cat-select>${Object.entries(store.SHOP_CATEGORIES).map(([k, v]) => `<option value="${esc(k)}"${cat === k ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label></div>
+            <div class="ep-adm-field"><label>Подкатегория<select name="subcategory" data-shop-subcat-select>${allowedSubs.map((k) => `<option value="${esc(k)}"${sub === k ? " selected" : ""}>${esc(store.SHOP_SUBCATEGORIES[k] || k)}</option>`).join("")}</select></label></div>
           </div>
           ${renderImagePreviewField(img, "Фото товара")}
           <div class="ep-adm-field"><label>Основной вариант / размер<input type="text" name="variantLabel" value="${esc(firstVariant.label || "Базовый")}" placeholder="Например: 42 EU / L"></label></div>
@@ -218,12 +224,14 @@
 
       if (kind === "channels") {
         const plat = item.platform || "Telegram";
+        const platforms = ["Telegram", "VK", "Web"];
+        if (plat && !platforms.includes(plat)) platforms.push(plat);
         const tagsStr = Array.isArray(item.tags) ? item.tags.join(", ") : "";
         return `
           ${renderStatusSegmented(status)}
           <div class="ep-adm-grid-2">
             <div class="ep-adm-field"><label>Название источника *<input type="text" name="title" required maxlength="160" value="${esc(item.title || "")}"></label></div>
-            <div class="ep-adm-field"><label>Платформа<select name="platform">${["Telegram", "VK", "Web"].map((p) => `<option value="${esc(p)}"${plat === p ? " selected" : ""}>${esc(p)}</option>`).join("")}</select></label></div>
+            <div class="ep-adm-field"><label>Платформа<select name="platform">${platforms.map((p) => `<option value="${esc(p)}"${plat === p ? " selected" : ""}>${esc(p)}</option>`).join("")}</select></label></div>
           </div>
           <div class="ep-adm-grid-2">
             <div class="ep-adm-field"><label>Регион<input type="text" name="region" maxlength="80" value="${esc(item.region || "РФ")}"></label></div>

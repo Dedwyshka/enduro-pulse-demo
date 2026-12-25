@@ -4,16 +4,20 @@
   root.EnduroAdminModules.uiModeration = function createUiModeration({ shared, actions, hooks }) {
     const {
       REPORT_PRESETS, rt, uiState, getStore, getActiveData, getActiveState,
-      getActiveNick, notify, showUndoBar, navigateHash, pruneHiddenEntry
+      getActiveNick, notify, showUndoBar, captureSearchFocus, restoreSearchFocus,
+      navigateHash, pruneHiddenEntry
     } = shared;
     const {
       getFormattedReports, rebuildReportIndex, updateOwnerBarCounts,
       refreshReports, banUser
     } = actions;
 
-    async function executeHideAndMaybeBan(ctx, { reportId, entryId, author, reason, ban, title, target }) {
+    const DIRECT_ENTITY_TYPES = new Set(["rental", "news", "event", "product"]);
+
+    async function executeHideAndMaybeBan(ctx, { reportId, entryId, author, reason, ban, title, target, entityKind, entityId, typeCode, silentRender = false }) {
       const store = getStore();
       const data = getActiveData(ctx?.data);
+      const nick = getActiveNick(ctx);
       const cleanReason = String(reason || "").trim() || REPORT_PRESETS[0];
       let serverOk = false;
       if (ctx?.request && reportId && !String(reportId).startsWith("local-")) {
@@ -37,114 +41,159 @@
         store.updateReportState(
           reportId,
           { status: "resolved", hiddenBy: reportId },
-          { decision: "hide", reason: cleanReason, moderator: getActiveNick(ctx), entryId, title, target }
+          { decision: "hide", reason: cleanReason, moderator: nick, entryId, title, target }
         );
       } else if (entryId) {
         store.updateReportState(
           `direct-${entryId}`,
           { status: "resolved", hiddenBy: `direct:${entryId}` },
-          { decision: "hideDirect", reason: cleanReason, moderator: getActiveNick(ctx), entryId, title, target }
+          { decision: "hideDirect", reason: cleanReason, moderator: nick, entryId, title, target }
         );
+      }
+      if (DIRECT_ENTITY_TYPES.has(typeCode) && entityKind && entityId) {
+        store.setEntityStatus(entityKind, entityId, "hidden", data, nick);
       }
       if (entryId) pruneHiddenEntry(data, entryId);
       store.applyToData(data, getActiveState(ctx?.state));
-      if (ban && author) await banUser(ctx, author);
-      notify(ban && author ? `Контент скрыт, ${author} заблокирован` : "Контент скрыт", ctx);
+      const banned = (ban && author) ? await banUser(ctx, author) : false;
+      if (!silentRender) {
+        notify(banned ? `Контент скрыт, ${author} заблокирован` : "Контент скрыт", ctx);
+      }
       rebuildReportIndex(data);
       updateOwnerBarCounts();
-      ctx?.refresh?.();
-      if (serverOk) await refreshReports(ctx);
-      else {
-        rt.drawerApi?.renderReports?.();
-        if (rt.studioCtx) hooks.rerenderStudio?.();
-        if (rt.ownerCtx) hooks.decorateCards?.();
+      if (!silentRender) {
+        ctx?.refresh?.();
+        if (serverOk) await refreshReports(ctx);
+        else {
+          rt.drawerApi?.renderReports?.();
+          if (rt.studioCtx) hooks.rerenderStudio?.();
+          if (rt.ownerCtx) hooks.decorateCards?.();
+        }
       }
       return true;
     }
 
-    async function performModerationAction(ctx, report, action, reasonText = "") {
+    async function performModerationAction(ctx, report, action, reasonText = "", { silentRender = false } = {}) {
       const store = getStore();
       const data = getActiveData(ctx?.data);
       const nick = getActiveNick(ctx);
       const reportId = report.id;
       const isServerReport = report.source === "server" && !String(reportId).startsWith("local-");
+      const isDirectEntity = DIRECT_ENTITY_TYPES.has(report.typeCode) && report.entityKind && report.entityId;
+      let serverMutated = false;
 
       if (action === "progress") {
         store.updateReportState(reportId, { status: "progress" }, {
           decision: "progress", reason: reasonText || "Взято в работу модератором", moderator: nick,
           entryId: report.entryId, title: report.title, target: report.raw?.target
         });
-        notify("Жалоба взята в работу", ctx);
+        if (!silentRender) notify("Жалоба взята в работу", ctx);
       } else if (action === "hide") {
         return executeHideAndMaybeBan(ctx, {
           reportId, entryId: report.entryId, reason: reasonText || REPORT_PRESETS[0],
-          ban: false, title: report.title, target: report.raw?.target
+          ban: false, title: report.title, target: report.raw?.target,
+          entityKind: report.entityKind, entityId: report.entityId, typeCode: report.typeCode, silentRender
         });
       } else if (action === "hide-ban") {
         return executeHideAndMaybeBan(ctx, {
           reportId, entryId: report.entryId, author: report.author,
-          reason: reasonText || REPORT_PRESETS[0], ban: true, title: report.title, target: report.raw?.target
+          reason: reasonText || REPORT_PRESETS[0], ban: true, title: report.title, target: report.raw?.target,
+          entityKind: report.entityKind, entityId: report.entityId, typeCode: report.typeCode, silentRender
         });
       } else if (action === "restore") {
         const cleanReason = reasonText || "Материал восстановлен модератором";
         if (isServerReport && ctx?.request) {
-          try { await ctx.request("resolve", { target: reportId, decision: "restore", reason: cleanReason }, true); } catch {}
+          try {
+            const res = await ctx.request("resolve", { target: reportId, decision: "restore", reason: cleanReason }, true);
+            serverMutated = Boolean(res?.ok);
+          } catch {}
         }
         store.updateReportState(reportId, { status: "progress", hiddenBy: null, deleted: false }, {
           decision: "restore", reason: cleanReason, moderator: nick,
           entryId: report.entryId, title: report.title, target: report.raw?.target
         });
+        if (isDirectEntity) {
+          store.restoreDeletedEntity(report.entityKind, report.entityId);
+          store.setEntityStatus(report.entityKind, report.entityId, "published", data, nick);
+        }
         store.applyToData(data, getActiveState(ctx?.state));
-        notify("Материал восстановлен", ctx);
+        if (!silentRender) notify("Материал восстановлен", ctx);
       } else if (action === "delete") {
         const cleanReason = reasonText || "Контент удалён модератором";
         if (isServerReport && ctx?.request) {
-          try { await ctx.request("resolve", { target: reportId, decision: "hide", reason: cleanReason }, true); } catch {}
+          try {
+            const res = await ctx.request("resolve", { target: reportId, decision: "hide", reason: cleanReason }, true);
+            serverMutated = Boolean(res?.ok);
+          } catch {}
         }
         store.updateReportState(reportId, { status: "resolved", hiddenBy: reportId, deleted: true }, {
           decision: "delete", reason: cleanReason, moderator: nick,
           entryId: report.entryId, title: report.title, target: report.raw?.target
         });
+        if (isDirectEntity) store.deleteEntity(report.entityKind, report.entityId, data, nick);
         if (report.entryId) pruneHiddenEntry(data, report.entryId);
         store.applyToData(data, getActiveState(ctx?.state));
-        showUndoBar("Контент удалён", () => {
-          store.undoDeleteEntry(report.entryId, reportId);
-          store.applyToData(data, getActiveState(ctx?.state));
-          rebuildReportIndex(data);
-          updateOwnerBarCounts();
-          ctx?.refresh?.();
-          rt.drawerApi?.renderReports?.();
-          if (rt.studioCtx) hooks.rerenderStudio?.();
-          notify("Удаление отменено", ctx);
-        }, ctx);
+        if (!silentRender) {
+          showUndoBar("Контент удалён", async () => {
+            if (isServerReport && ctx?.request) {
+              try { await ctx.request("resolve", { target: reportId, decision: "restore", reason: "Удаление отменено модератором" }, true); } catch {}
+            }
+            store.undoDeleteEntry(report.entryId, reportId);
+            if (isDirectEntity) {
+              store.restoreDeletedEntity(report.entityKind, report.entityId);
+              store.setEntityStatus(report.entityKind, report.entityId, "published", data, nick);
+            }
+            store.applyToData(data, getActiveState(ctx?.state));
+            rebuildReportIndex(data);
+            updateOwnerBarCounts();
+            ctx?.refresh?.();
+            if (isServerReport) await refreshReports(ctx);
+            else {
+              rt.drawerApi?.renderReports?.();
+              if (rt.studioCtx) hooks.rerenderStudio?.();
+            }
+            notify("Удаление отменено", ctx);
+          }, ctx);
+        }
       } else if (action === "resolve") {
         const cleanReason = reasonText || "Жалоба рассмотрена и решена";
         if (isServerReport && ctx?.request) {
-          try { await ctx.request("resolve", { target: reportId, decision: "dismiss", reason: cleanReason }, true); } catch {}
+          try {
+            const res = await ctx.request("resolve", { target: reportId, decision: "dismiss", reason: cleanReason }, true);
+            serverMutated = Boolean(res?.ok);
+          } catch {}
         }
         store.updateReportState(reportId, { status: "resolved" }, {
           decision: "resolve", reason: cleanReason, moderator: nick,
           entryId: report.entryId, title: report.title, target: report.raw?.target
         });
-        notify("Жалоба отмечена решённой", ctx);
+        if (!silentRender) notify("Жалоба отмечена решённой", ctx);
       } else if (action === "dismiss") {
         const cleanReason = reasonText || "Нарушений правил не обнаружено";
         if (isServerReport && ctx?.request) {
-          try { await ctx.request("resolve", { target: reportId, decision: "dismiss", reason: cleanReason }, true); } catch {}
+          try {
+            const res = await ctx.request("resolve", { target: reportId, decision: "dismiss", reason: cleanReason }, true);
+            serverMutated = Boolean(res?.ok);
+          } catch {}
         }
         store.updateReportState(reportId, { status: "dismissed" }, {
           decision: "dismiss", reason: cleanReason, moderator: nick,
           entryId: report.entryId, title: report.title, target: report.raw?.target
         });
-        notify("Жалоба отклонена", ctx);
+        if (!silentRender) notify("Жалоба отклонена", ctx);
       }
 
       rebuildReportIndex(data);
       updateOwnerBarCounts();
-      ctx?.refresh?.();
-      rt.drawerApi?.renderReports?.();
-      if (rt.studioCtx) hooks.rerenderStudio?.();
-      if (rt.ownerCtx) hooks.decorateCards?.();
+      if (!silentRender) {
+        ctx?.refresh?.();
+        if (serverMutated) await refreshReports(ctx);
+        else {
+          rt.drawerApi?.renderReports?.();
+          if (rt.studioCtx) hooks.rerenderStudio?.();
+          if (rt.ownerCtx) hooks.decorateCards?.();
+        }
+      }
       return true;
     }
 
@@ -161,8 +210,10 @@
         searchInput.oninput = () => {
           clearTimeout(searchTimer);
           searchTimer = setTimeout(() => {
+            const snap = captureSearchFocus(rootEl, "[data-mod-search]");
             f.query = searchInput.value;
             rerender();
+            restoreSearchFocus(rootEl, snap);
           }, 120);
         };
       }
@@ -242,13 +293,22 @@
         const bulkBtn = e.target.closest("[data-mod-bulk]");
         if (bulkBtn) {
           const action = bulkBtn.dataset.modBulk;
+          const visibleIds = new Set([...queue.querySelectorAll("[data-report-card]")].map((el) => el.dataset.reportCard));
           const allReps = getFormattedReports(data);
-          const targets = allReps.filter((r) => f.selected.has(r.id));
+          const targets = allReps.filter((r) => visibleIds.has(r.id) && f.selected.has(r.id));
           if (!targets.length) return;
-          for (const rep of targets) {
-            await performModerationAction(ctx, rep, action, "");
+          const bulkBtns = [...queue.querySelectorAll("[data-mod-bulk]")];
+          bulkBtns.forEach((b) => { b.disabled = true; });
+          try {
+            for (const rep of targets) {
+              await performModerationAction(ctx, rep, action, "", { silentRender: true });
+              f.selected.delete(rep.id);
+            }
+          } finally {
+            bulkBtns.forEach((b) => { if (b.isConnected) b.disabled = false; });
           }
-          f.selected.clear();
+          notify(`Обработано жалоб: ${targets.length}`, ctx);
+          ctx?.refresh?.();
           rerender();
           return;
         }
@@ -266,7 +326,6 @@
           } finally {
             if (actionBtn.isConnected) actionBtn.disabled = false;
           }
-          rerender();
         }
       };
 

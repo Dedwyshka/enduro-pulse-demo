@@ -30,11 +30,20 @@
       });
 
       const isEditingThis = uiState.editing && uiState.editing.kind === kind;
-      const editingItem = isEditingThis && uiState.editing.id
-        ? allItems.find((x) => x.id === uiState.editing.id) || {}
-        : {};
+      const foundEditing = isEditingThis && uiState.editing.id
+        ? allItems.find((x) => x.id === uiState.editing.id) || null
+        : null;
+      const missingEditTarget = Boolean(isEditingThis && uiState.editing.id && !foundEditing);
+      const editingItem = foundEditing || {};
 
-      const editorBlockHtml = isEditingThis ? `
+      const editorBlockHtml = isEditingThis ? (missingEditTarget ? `
+        <div class="ep-adm-editor-panel" data-studio-editor>
+          <div class="ep-adm-head" style="margin-bottom:8px;">
+            <div class="ep-adm-head-copy"><h2 class="ep-adm-title" style="font-size:18px;">Запись не найдена</h2></div>
+            <div class="ep-adm-head-actions"><button type="button" class="btn btn-sm" data-studio-cancel-edit>← К списку</button></div>
+          </div>
+          <p class="ep-adm-sub">Выбранная запись была удалена или недоступна.</p>
+        </div>` : `
         <div class="ep-adm-editor-panel" data-studio-editor>
           <div class="ep-adm-head" style="margin-bottom:12px;">
             <div class="ep-adm-head-copy">
@@ -52,10 +61,10 @@
                 <button type="submit" class="btn btn-primary">Сохранить</button>
                 <button type="button" class="btn btn-sm" data-studio-cancel-edit>Отмена</button>
               </div>
-              ${uiState.editing.id ? `<button type="button" class="btn btn-sm" data-studio-open-site="${esc(store.getItemHash(kind, uiState.editing.id))}">Открыть на сайте ↗</button>` : ""}
+              ${uiState.editing.id && (editingItem.status || "published") === "published" ? `<button type="button" class="btn btn-sm" data-studio-open-site="${esc(store.getItemHash(kind, uiState.editing.id))}">Открыть на сайте ↗</button>` : ""}
             </div>
           </form>
-        </div>` : "";
+        </div>`) : "";
 
       return `
         <div class="ep-adm-head">
@@ -97,7 +106,9 @@
             <tbody>
               ${filtered.map((item) => {
                 const st = item.status || "published";
-                const img = item.image || (Array.isArray(item.images) ? item.images[0] : "") || "";
+                const img = typeof store.getSafeImageUrl === "function"
+                  ? store.getSafeImageUrl(item)
+                  : (item.image || (Array.isArray(item.images) ? item.images[0] : "") || "");
                 const itemTitle = store.getItemTitle(kind, item);
                 const itemSub = store.getItemSubtitle(kind, item);
                 const rowCls = [
@@ -110,7 +121,7 @@
                   <tr class="${rowCls}" data-entity-row="${esc(item.id)}">
                     <td>
                       <div class="ep-adm-cell-main">
-                        ${img ? `<img class="ep-adm-thumb" src="${esc(img)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<span class="ep-adm-thumb-fallback" aria-hidden="true">${esc(itemTitle.slice(0, 2).toUpperCase())}</span>`}
+                        ${img ? `<img class="ep-adm-thumb" src="${esc(img)}" alt="" loading="lazy">` : `<span class="ep-adm-thumb-fallback" aria-hidden="true">${esc(itemTitle.slice(0, 2).toUpperCase())}</span>`}
                         <div class="ep-adm-row-copy">
                           <div class="ep-adm-row-title">${esc(itemTitle)}</div>
                           ${itemSub ? `<div class="ep-adm-row-sub">${esc(itemSub)}</div>` : ""}
@@ -126,7 +137,7 @@
                       <div class="ep-adm-row-actions">
                         <button type="button" class="ep-adm-action-btn is-primary" data-studio-edit-kind="${esc(kind)}" data-studio-edit-id="${esc(item.id)}">Редактировать</button>
                         <button type="button" class="ep-adm-action-btn" data-studio-dup-kind="${esc(kind)}" data-studio-dup-id="${esc(item.id)}">Дублировать</button>
-                        <button type="button" class="ep-adm-action-btn" data-studio-open-site="${esc(store.getItemHash(kind, item.id))}">На сайт</button>
+                        <button type="button" class="ep-adm-action-btn" data-studio-open-site="${esc(store.getItemHash(kind, item.id))}"${st !== "published" ? ' disabled title="Доступно после публикации"' : ""}>На сайт</button>
                         <button type="button" class="ep-adm-action-btn is-danger" data-studio-del-kind="${esc(kind)}" data-studio-del-id="${esc(item.id)}">Удалить</button>
                       </div>
                     </td>
@@ -164,14 +175,17 @@
               <table class="ep-adm-table">
                 <thead><tr><th>Новость из очереди</th><th>Рубрика</th><th>Действия</th></tr></thead>
                 <tbody>
-                  ${queue.map((item) => `
+                  ${queue.map((item) => {
+                    const qImg = typeof store.getSafeImageUrl === "function" ? store.getSafeImageUrl(item) : (item.image || "");
+                    const qMeta = [item.region, item.published].filter(Boolean).join(" · ");
+                    return `
                     <tr class="ep-adm-row">
                       <td>
                         <div class="ep-adm-cell-main">
-                          ${item.image ? `<img class="ep-adm-thumb" src="${esc(item.image)}" alt="">` : ""}
+                          ${qImg ? `<img class="ep-adm-thumb" src="${esc(qImg)}" alt="" loading="lazy">` : ""}
                           <div class="ep-adm-row-copy">
                             <div class="ep-adm-row-title">${esc(item.title)}</div>
-                            <div class="ep-adm-row-sub">${esc(item.region || "")} · ${esc(item.published || "")}</div>
+                            ${qMeta ? `<div class="ep-adm-row-sub">${esc(qMeta)}</div>` : ""}
                           </div>
                         </div>
                       </td>
@@ -181,7 +195,8 @@
                           <button type="button" class="ep-adm-action-btn is-ok" data-publish-queue-id="${esc(item.id)}">Опубликовать в ленту</button>
                         </div>
                       </td>
-                    </tr>`).join("")}
+                    </tr>`;
+                  }).join("")}
                 </tbody>
               </table>` : `<div class="ep-adm-empty">Входящая очередь пуста — все материалы опубликованы.</div>`}
           </div>`;
@@ -280,15 +295,15 @@
           <button type="button" class="ep-adm-subtab${uiState.forumSubTab === "channels" ? " is-active" : ""}" data-forum-subtab="channels">Каналы и источники (${chCount})</button>
         </div>`;
 
-      const f = uiState.filters.forum;
       if (uiState.forumSubTab === "channels") {
+        const fc = uiState.filters.channels;
         const extraFilterHtml = `
-          <select class="ep-adm-select" data-studio-extra-filter="forum:platform" aria-label="Платформа">
-            <option value="all"${f.platform === "all" ? " selected" : ""}>Все платформы</option>
-            ${["Telegram", "VK", "Web"].map((p) => `<option value="${esc(p)}"${f.platform === p ? " selected" : ""}>${esc(p)}</option>`).join("")}
+          <select class="ep-adm-select" data-studio-extra-filter="channels:platform" aria-label="Платформа">
+            <option value="all"${fc.platform === "all" ? " selected" : ""}>Все платформы</option>
+            ${["Telegram", "VK", "Web"].map((p) => `<option value="${esc(p)}"${fc.platform === p ? " selected" : ""}>${esc(p)}</option>`).join("")}
           </select>`;
         return renderCrudTableSection({
-          section: "forum",
+          section: "channels",
           kind: "channels",
           title: "Форум и источники",
           subtitle: "Telegram-каналы, VK-сообщества и сайты-источники для ленты.",
@@ -298,6 +313,8 @@
           filterPredicate: (item, flt) => flt.platform === "all" || item.platform === flt.platform
         });
       }
+
+      const f = uiState.filters.forum;
 
       const extraFilterHtml = `
         <select class="ep-adm-select" data-studio-extra-filter="forum:tag" aria-label="Тег форума">

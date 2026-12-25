@@ -192,9 +192,10 @@ body.overlay-open { overflow: hidden; }
 @media (max-width: 620px) {
   .container { padding-top: 12px; }
   .topbar-inner { grid-template-columns: minmax(0, 1fr) auto; }
-  .topbar .main-nav { display: none; grid-row: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px 0 0; margin: 0; gap: 4px; }
+  .topbar .main-nav { display: none; grid-row: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; padding: 4px 0 0; margin: 0; gap: 4px; }
   .topbar.menu-open .main-nav { display: grid; }
   .nav-btn { padding-inline: 8px; white-space: normal; text-align: center; line-height: 1.2; }
+  .topbar .main-nav .nav-btn.is-active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: none; }
   .menu-toggle {
     display: block;
     grid-column: 1;
@@ -218,7 +219,7 @@ body.overlay-open { overflow: hidden; }
   .brand-text { font-size: 1.05rem; }
   #authOpenBtn { height: auto; min-height: 44px; padding-inline: 8px; font-size: .875rem; gap: 4px; }
   #authOpenBtn .ui-icon { width: 15px; height: 15px; }
-  .popover-panel { position: fixed; right: 12px; top: 64px; }
+  .popover-panel { position: absolute; right: 0; top: calc(100% + 8px); }
   .panel { padding: 12px; }
   .rentals-toolbar, .rentals-split, .shops-layout, .events-grid, .shop-cat-grid { grid-template-columns: minmax(0, 1fr); }
   .rental-top { flex-wrap: wrap; }

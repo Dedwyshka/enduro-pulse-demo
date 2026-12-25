@@ -11,10 +11,14 @@ globalThis.EnduroModules.media = function createMedia({ DATA, state, viewRoot, e
 
   function getImageRequest(src) {
     if (!/^https:\/\/(?:www\.)?dirthub\.co\.uk\//i.test(src)) return { src, referrerPolicy: "" };
-    const url = new URL(src);
-    // У Dirt Hub уменьшенная версия кешируется по тому же URL, что и оригинал.
-    url.searchParams.set("enduro-cover", "1");
-    return { src: url.href, referrerPolicy: "no-referrer" };
+    try {
+      const url = new URL(src);
+      // У Dirt Hub уменьшенная версия кешируется по тому же URL, что и оригинал.
+      url.searchParams.set("enduro-cover", "1");
+      return { src: url.href, referrerPolicy: "no-referrer" };
+    } catch {
+      return { src, referrerPolicy: "" };
+    }
   }
 
   function renderImageSource(url) {
@@ -56,7 +60,9 @@ globalThis.EnduroModules.media = function createMedia({ DATA, state, viewRoot, e
           if(timeout){controller?.abort();img.removeAttribute("src");}
           if(blobUrl)URL.revokeObjectURL(blobUrl);
           if(!http && typeof performance!=="undefined" && typeof location!=="undefined"){
-            http=performance.getEntriesByName?.(new URL(src,location.href).href)?.at(-1)?.responseStatus||undefined;
+            try {
+              http=performance.getEntriesByName?.(new URL(src,location.href).href)?.at(-1)?.responseStatus||undefined;
+            } catch {}
           }
           resolve({reason,timeout,http,width:img.naturalWidth||0,height:img.naturalHeight||0,ms:Date.now()-start});
         }
@@ -196,14 +202,15 @@ globalThis.EnduroModules.media = function createMedia({ DATA, state, viewRoot, e
   }
 
   // Shop product image protection against ORB/broken third-party hosts + local SVG placeholder
-  const BLOCKED_SHOP_IMAGE_HOST_RE = /(?:^|\.)(?:sevenmx\.com|images\.cmsnl\.com|rozetka\.com\.ua|skybike\.ua)$/i;
+  const BLOCKED_SHOP_IMAGE_HOST_RE = /(?:^|\.)(?:sevenmx\.com|images\.cmsnl\.com|rozetka\.com\.ua|skybike\.ua|avantsb\.ru)$/i;
   const failedShopImageUrls = new Set();
 
   function isBlockedShopImageUrl(url) {
     const raw = String(url || "").trim();
     if (!raw) return true;
     if (failedShopImageUrls.has(raw)) return true;
-    if (!/^https?:\/\//i.test(raw)) return false;
+    if (/^(?:\.?\/|assets\/)/i.test(raw) && !raw.startsWith("//")) return false;
+    if (!/^https?:\/\//i.test(raw)) return true;
     try {
       const parsed = new URL(raw);
       return BLOCKED_SHOP_IMAGE_HOST_RE.test(parsed.hostname);

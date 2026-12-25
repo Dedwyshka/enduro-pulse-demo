@@ -101,7 +101,7 @@ globalThis.EnduroModules.calendar = function createCalendar({
     if (!platform || url.protocol !== "https:" || url.username || url.password || url.port) return null;
     if (platform === "Telegram" && url.hostname !== "t.me") return null;
     if (platform === "VK" && !["vk.com","vk.ru"].includes(url.hostname)) return null;
-    if (platform !== "Web" && (!/^\/[a-z0-9._+-]+\/?$/i.test(url.pathname) || url.search || url.hash)) return null;
+    if (platform !== "Web" && (!/^\/(?:joinchat\/)?[a-z0-9._+-]+\/?$/i.test(url.pathname) || url.search || url.hash)) return null;
     const tags = Array.isArray(entry.tags) ? entry.tags.filter(t => typeof t === "string") : [];
     const kind = ["chat","channel","group"].includes(entry.kind) ? entry.kind
       : platform === "Web" ? "site" : platform === "VK" ? "group"
@@ -223,14 +223,16 @@ globalThis.EnduroModules.calendar = function createCalendar({
         if (!racesData && publishedRacesFeed) state.raceStatus = "Календарь не обновился. Проверьте дату у организатора.";
         if (sig !== lastLiveRacesSignature) {
           lastLiveRacesSignature = sig;
-          if(globalSearchInput.value&&!globalSearchDropdown.classList.contains("hidden"))renderGlobalSearchDropdown(globalSearchInput.value);
+          if(globalSearchInput?.value&&globalSearchDropdown&&!globalSearchDropdown.classList.contains("hidden"))renderGlobalSearchDropdown(globalSearchInput.value);
           if(state.lkOpen)renderLkPanel();
           if (state.activeTab === "ride") refreshOpenRide();
           if (["events","home","profile","search"].includes(state.activeTab)) {
-            const drafts=[...viewRoot.querySelectorAll("textarea,input[type=text]")].map(el=>[el.id||el.closest("[data-event-id]")?.dataset.eventId,el.value,el===document.activeElement]);
+            const draftKey = el => el.id || (el.closest("[data-event-id]") ? el.closest("[data-event-id]").dataset.eventId + ":" + (el.name || el.className || el.tagName) : "");
+            const drafts=[...viewRoot.querySelectorAll("textarea,input[type=text]")].map(el=>[draftKey(el),el.value,el===document.activeElement]);
             renderActiveView();
             for(const el of viewRoot.querySelectorAll("textarea,input[type=text]")){
-              const draft=drafts.find(([id])=>id&&id===(el.id||el.closest("[data-event-id]")?.dataset.eventId));
+              const key=draftKey(el);
+              const draft=drafts.find(([id])=>id&&id===key);
               if(draft){el.value=draft[1];if(draft[2])el.focus({preventScroll:true});}
             }
           }

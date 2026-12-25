@@ -1,11 +1,13 @@
 """Вспомогательные функции экспорта: чтение прошлого снимка, проверка обложек, баланс и дообогащение."""
 
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 import hashlib
 import json
 import re
 import urllib.request
+
+from atomic_io import atomic_write_bytes
 
 from .article_parser import _fetch_article_paragraphs
 from .compat import resolve
@@ -26,11 +28,22 @@ from .text_utils import (
 from .translation import _build_summary_and_full_text, _translate_paragraphs_to_ru
 
 
+_MAX_PREVIOUS_FEED_BYTES = 10 * 1024 * 1024
+
+
 def _read_previous_news(previous_feed: str) -> list[dict]:
+    parsed = urlsplit(str(previous_feed or ""))
+    if parsed.scheme not in ("http", "https", "file"):
+        raise SystemExit(f"Предыдущий выпуск недоступен. Неподдерживаемая схема: {parsed.scheme or 'empty'}")
     try:
         with urllib.request.urlopen(previous_feed, timeout=9) as response:
-            snapshot = json.load(response)
-            items = snapshot["items"]
+            raw = response.read(_MAX_PREVIOUS_FEED_BYTES + 1)
+        if len(raw) > _MAX_PREVIOUS_FEED_BYTES:
+            raise ValueError("previous feed exceeds size limit")
+        snapshot = json.loads(raw.decode("utf-8-sig"))
+        if not isinstance(snapshot, dict):
+            raise ValueError("previous feed root must be object")
+        items = snapshot["items"]
     except (OSError, ValueError, KeyError) as error:
         raise SystemExit(f"Предыдущий выпуск недоступен. Публикация пропущена: {error}") from error
     if not isinstance(items, list):
@@ -78,8 +91,7 @@ def _copy_previous_cover(previous_feed: str, image_dir: Path, image: str) -> Non
         raise SystemExit(f"Обложка предыдущего выпуска не прошла проверку: {image}")
     asset = image_dir / match[1]
     if not asset.is_file():
-        image_dir.mkdir(parents=True, exist_ok=True)
-        asset.write_bytes(data)
+        atomic_write_bytes(asset, data)
 
 
 def _select_balanced_news(

@@ -1,7 +1,7 @@
 const MAX_FEED_AGE_MS = 30 * 60_000;
 const DISPATCH_COOLDOWN_MS = 10 * 60_000;
 
-async function fetchFeedStatus(rawUrl, now, request) {
+async function fetchFeedStatus(rawUrl, now, request, isRaces = false) {
   const url = new URL(rawUrl);
   url.searchParams.set("watchdog", String(now));
   const payload = await request(url, { signal: AbortSignal.timeout(8_000) })
@@ -10,7 +10,7 @@ async function fetchFeedStatus(rawUrl, now, request) {
   const last = payload&&Object.hasOwn(payload,"lastSuccessAt")?payload.lastSuccessAt:payload?.checkedAt;
   const checkedAt = Date.parse(last);
   const items=payload?.items;
-  const races=url.pathname.endsWith("/live-races.json");
+  const races=Boolean(isRaces);
   const valid=Array.isArray(items) && (races || items.length>0) && items.every(item=>
     races ? Boolean(item?.id)&&Number.isFinite(Date.parse(item.startDate))
           : Number.isFinite(Date.parse(item?.publishedIso)));
@@ -22,8 +22,8 @@ export async function checkNewsAndDispatch(env, now = Date.now(), request = fetc
   if (!env.NEWS_FEED_URL) throw new Error("Missing NEWS_FEED_URL");
   const racesFeedUrl = env.RACES_FEED_URL || new URL("./live-races.json", env.NEWS_FEED_URL).href;
   const [news, races] = await Promise.all([
-    fetchFeedStatus(env.NEWS_FEED_URL, now, request),
-    fetchFeedStatus(racesFeedUrl, now, request),
+    fetchFeedStatus(env.NEWS_FEED_URL, now, request, false),
+    fetchFeedStatus(racesFeedUrl, now, request, true),
   ]);
   if (news.fresh && races.fresh) {
     return { action: "fresh", checkedAt: news.checkedAt, racesCheckedAt: races.checkedAt };

@@ -4,7 +4,8 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   getUserProfile, renderActiveView, requireAuth, navigateTo, access, endpoint, yandexTiles, loadMap, testTransport}) {
   let entries = [], recentEntries = [], reputation = [], joins = [];
   const money = n => Number(n).toLocaleString("ru-RU") + " ₽";
-  const terms = s => s.toLowerCase().split(",").map(x => x.trim()).filter(Boolean);
+  const terms = s => String(s || "").toLowerCase().split(",").map(x => x.trim()).filter(Boolean);
+  const reqSignal = sig => typeof AbortSignal?.timeout === "function" ? (sig && typeof AbortSignal.any === "function" ? AbortSignal.any([sig, AbortSignal.timeout(14000)]) : sig || AbortSignal.timeout(14000)) : sig;
 
   async function request(action, data = {}, silent = false, signal) {
     try {
@@ -12,14 +13,14 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       if (access?.()) headers.Authorization = "Bearer " + access();
       const res = await fetch(endpoint + action, {
         method: "POST", headers, credentials: "include",
-        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(14000)]) : AbortSignal.timeout(14000),
+        signal: reqSignal(signal),
         body: JSON.stringify({ ...data, as: state.session?.nick, profile: action === "load" && state.activeTab === "profile" ? state.viewingProfileNick : undefined })
       });
-      const result = await res.json();
+      const result = await res.json().catch(() => null);
       if (signal?.aborted) return null;
       if (!res.ok) {
         if (res.status >= 500) window.EnduroDiagnostics?.count("api_error", { action, status: res.status });
-        if (action === "publish" && data.kind === "post" && result.retryAfter) {
+        if (action === "publish" && data.kind === "post" && result?.retryAfter) {
           const btn = document.querySelector("#forumComposerForm [type=submit]");
           if (btn) {
             const until = Date.now() + result.retryAfter * 1000;
@@ -32,7 +33,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
             countdown();
           }
         }
-        if (!silent) showToast(result.error || (action === "editor" && data.mode === "preview" ? "Предпросмотр недоступен. Повтори попытку." : "Не удалось сохранить. Попробуй ещё раз."));
+        if (!silent) showToast(result?.error || (action === "editor" && data.mode === "preview" ? "Предпросмотр недоступен. Повтори попытку." : "Не удалось сохранить. Попробуй ещё раз."));
         return null;
       }
       return result;
@@ -77,7 +78,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       const { isGroupedShopVariant, shopFieldIsConfirmed } = globalThis.EnduroMarket;
       if (isGroupedShopVariant(p.variants[idx])) continue;
       const now = Date.now();
-      const offers = p.variants[idx].offers;
+      const offers = p.variants[idx].offers || [];
       const stock = offers.filter(o => typeof o.inStock === "boolean" && shopFieldIsConfirmed(o, "stock", now));
       if (!stock.length) continue;
       const best = stock.filter(o => o.inStock === true && o.price > 0 && shopFieldIsConfirmed(o, "price", now)).sort((a, b) => a.price - b.price)[0];
@@ -89,7 +90,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       const previous = typeof prev === "number" ? prev : prev?.price;
       const before = typeof prev === "number" ? prev > 0 : prev?.available;
       const hit = wish.mode === "instock" ? available && before === false :
-        wish.mode === "below" ? wish.targetPrice > 0 && previous > wish.targetPrice && price <= wish.targetPrice :
+        wish.mode === "below" ? wish.targetPrice > 0 && price <= wish.targetPrice && (previous > wish.targetPrice || (previous == null && before === false)) :
         wish.mode === "discount" && previous > 0 && price < previous;
       if (hit) {
         const observed = wish.mode === "instock"
@@ -158,7 +159,10 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
         const seen = new Set((cur || []).map(key));
         return [...(cur || []), ...(Array.isArray(inc) ? inc.filter(x => x && !seen.has(key(x))) : [])];
       };
-      if (Array.isArray(remote.garage) && remote.garage.length) state.garage = mergeUniq(state.garage, remote.garage, b => `${b?.model || ""}:${b?.year || ""}`);
+      if (Array.isArray(remote.garage) && remote.garage.length) {
+        const maxYr = new Date().getFullYear() + 1;
+        state.garage = mergeUniq(state.garage, remote.garage.map(b => ({ model: String(b?.model || "").trim().slice(0, 120), year: Number(b?.year) })).filter(b => b.model && Number.isInteger(b.year) && b.year >= 1960 && b.year <= maxYr), b => `${b?.model || ""}:${b?.year || ""}`);
+      }
       if (Array.isArray(remote.wishlist) && remote.wishlist.length) state.wishlist = mergeUniq(state.wishlist, remote.wishlist, w => `${w?.productId || ""}:${w?.variantLabel || ""}`);
       if (remote.favorites && typeof remote.favorites === "object") {
         state.favorites ||= { shops: [], rentals: [], events: [] };
@@ -228,7 +232,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       if (!parent) continue;
       const base = rememberRating(parent);
       parent.reviewsCount = base.count + row.total;
-      parent.rating = Math.round((base.points + row.points) * 10 / parent.reviewsCount) / 10;
+      parent.rating = parent.reviewsCount > 0 ? Math.round((base.points + row.points) * 10 / parent.reviewsCount) / 10 : 0;
     }
   }
 
@@ -262,32 +266,22 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     for (const row of result.visibility || []) {
       if (!row.public || !row.awards) awardCounts.delete(row.nick);
       visibility.set(row.nick, { profilePublic: !!row.public, showAwards: !!row.awards });
-      if (row.nick === state.session?.nick && DATA.users?.[row.nick]) {
-        const user = DATA.users[row.nick];
-        user.privacy = { ...user.privacy, ...visibility.get(row.nick) };
-      }
+      if (row.nick === state.session?.nick && DATA.users?.[row.nick]) DATA.users[row.nick].privacy = { ...DATA.users[row.nick].privacy, ...visibility.get(row.nick) };
     }
     for (const row of result.awardCounts || []) awardCounts.set(row.nick, row);
-    const changed = removeHidden(result.hiddenIds);
-    const displayed = new Map();
-    for (const topic of DATA.forumPosts || []) {
-      displayed.set(topic.id, topic);
-      for (const row of topic.replies || []) displayed.set(row.id, row);
-    }
-    for (const row of result.entries) {
-      const item = displayed.get(row.id);
-      if (item) Object.assign(item, { text: row.text, bumped: row.bumped, edited: row.edited });
-    }
-    const previous = new Set(entries.map(x => x.id));
-    const incoming = result.entries.filter(x => !previous.has(x.id));
-    for (const row of result.entries) {
+    const changed = removeHidden(result.hiddenIds), displayed = new Map();
+    for (const topic of DATA.forumPosts || []) { displayed.set(topic.id, topic); for (const row of topic.replies || []) displayed.set(row.id, row); }
+    const incomingEntries = Array.isArray(result?.entries) ? result.entries : [];
+    for (const row of incomingEntries) { const item = displayed.get(row.id); if (item) Object.assign(item, { text: row.text, bumped: row.bumped, edited: row.edited }); }
+    const previous = new Set(entries.map(x => x.id)), incoming = incomingEntries.filter(x => !previous.has(x.id));
+    for (const row of incomingEntries) {
       if (!previous.has(row.id) || !["rentals", "events", "products"].includes(row.kind)) continue;
       const item = DATA[row.kind]?.find(p => p.id === row.target)?.reviews?.find(r => r.id === row.id);
       if (item) Object.assign(item, { rating: row.rating, text: row.text });
     }
     if (older) loadedOlder = true;
-    else recentEntries = result.entries.slice().reverse().sort((a, b) => a.created - b.created);
-    entries = [...new Map([...entries, ...result.entries].map(x => [x.id, x])).values()];
+    else recentEntries = incomingEntries.slice().reverse().sort((a, b) => a.created - b.created);
+    entries = [...new Map([...entries, ...incomingEntries].map(x => [x.id, x])).values()];
     if (older || !loadedOlder) nextCursor = result.nextCursor || null;
     ratings = result.ratings || [];
     pending.push(...incoming);
@@ -376,7 +370,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   const saveUserDataSynced = () => { const ok = saveUserData?.(); if (state.session?.nick && prefsSyncedFor === state.session.nick) schedulePrefsSave(); return ok; };
   garageApi.bindEvents({ requireAuth, showToast, saveUserData: saveUserDataSynced, renderActiveView, request, apply, getNextCursor: () => nextCursor });
   if (endpoint && typeof document === "object" && typeof document.addEventListener === "function") {
-    const prefSel = "[data-fav-shop],[data-fav-rental],[data-fav-event],[data-remove-wishlist],[data-wl-mode-btn],#wishlistAlertForm,.garage-form,#accountSettingsForm";
+    const prefSel = "[data-fav-shop],[data-fav-rental],[data-fav-event],[data-remove-wishlist],[data-wl-mode-btn],.shop-alert-inline-form,#clubBike,[data-bike-remove],[data-bulk-delete],#bulkUndoButton,#accountSettingsForm";
     const onPrefAction = e => {
       const nick = state.session?.nick;
       if (nick && e.target?.closest?.(prefSel) && typeof setTimeout === "function") {

@@ -24,32 +24,46 @@ window.EnduroForum=(()=>{
       const choice=e.target.closest("button[data-sticker]");
       if(choice){
         const form=choice.form;
+        if(!form)return;
         form.dataset.sticker=form.dataset.sticker===choice.dataset.sticker?"":choice.dataset.sticker;
         for(const btn of form.querySelectorAll("button[data-sticker]"))btn.setAttribute("aria-pressed",String(btn.dataset.sticker===form.dataset.sticker));
-        form.querySelector("input").focus();
+        form.querySelector("input")?.focus();
         return;
       }
       const button=e.target.closest("[data-entry-action]");
       if(!button)return;
       const {entry:target,entryAction:action}=button.dataset;
-      const item=data.forumPosts.flatMap(p=>[p,...p.replies]).find(x=>x.id===target);
+      const item=data.forumPosts.flatMap(p=>[p,...(p.replies||[])]).find(x=>x.id===target);
       if(!item||item.author!==state.session?.nick)return;
       if(action==="removeEntry"&&!confirm("Убрать запись из обсуждения?"))return;
       const text=action==="editEntry"?prompt("Текст сообщения",item.text):undefined;
-      if(text===null)return;
+      if(text===null||(action==="editEntry"&&!String(text).trim()))return;
       button.disabled=true;
       try{if(await request(action,{target,text}))await update()}finally{button.disabled=false}
     });
-    let polling=false;
+    const isLocalOffline=()=>{
+      if(document.querySelector('meta[name="enduro-admin"]')?.content==="1")return false;
+      try{
+        const host=String(location?.hostname||"").toLowerCase();
+        return location?.protocol==="file:"||host==="localhost"||host==="127.0.0.1"||host==="[::1]";
+      }catch{return false;}
+    };
+    let polling=false,backoffUntil=0,fails=0;
     const poll=async()=>{
-      if(polling||document.hidden||state.activeTab!=="forum")return;
+      if(polling||document.hidden||state.activeTab!=="forum"||isLocalOffline()||Date.now()<backoffUntil)return;
       polling=true;
       try{
         const result=await request("revision",{},true);
-        if(!result||state.forumStatus!=="ready"||result.revision!==state.forumRevision)await update();
+        if(!result){
+          fails=Math.min(fails+1,5);
+          backoffUntil=Date.now()+Math.min(120000,7000*Math.pow(2,fails));
+          return;
+        }
+        fails=0;backoffUntil=0;
+        if(state.forumStatus!=="ready"||result.revision!==state.forumRevision)await update();
       }finally{polling=false}
     };
-    window.addEventListener("online",poll);
+    window.addEventListener("online",()=>{fails=0;backoffUntil=0;void poll();});
     setInterval(poll,7000);
   }
   function redraw(root,render){

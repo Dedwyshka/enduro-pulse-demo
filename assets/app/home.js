@@ -44,6 +44,7 @@ globalThis.EnduroModules.home = function createHome({
       return;
     }
     if(!event.target.closest("[data-area-picker]"))return;
+    if(!window.EnduroRideHome?.chooseArea)return;
     const regions=[...new Set(["Москва и МО",selectedArea,...DATA.events.map(eventRegion)])]
       .filter(x=>x!=="За рубежом"&&x!=="Место уточняется").sort((a,b)=>a.localeCompare(b,"ru"));
     window.EnduroRideHome.chooseArea(regions,selectedArea,DATA.events.map(ev=>({
@@ -178,7 +179,7 @@ globalThis.EnduroModules.home = function createHome({
           </div>
           <div class="home-list-panel home-events-list">
             <button type="button" class="link-btn area-choice" data-area-picker>${uiIcon("pin")} ${esc(selectedArea)} · Изменить</button>
-            ${local.length?"":'<p class="section-sub">В выбранном регионе пока нет ближайших выездов. <button class="link-btn" data-nav-jump="events">Вся афиша</button></p>'}
+            ${local.length?"":'<p class="section-sub">В выбранном регионе пока нет ближайших выездов. <button class="link-btn" type="button" data-nav-jump="events">Вся афиша</button></p>'}
             ${events
               .map((ev,i) =>
                 (i===local.length?'<h3 class="area-heading">По России</h3>':"")+

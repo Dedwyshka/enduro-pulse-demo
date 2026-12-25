@@ -4,7 +4,6 @@ from pathlib import Path
 import argparse
 import os
 import sys
-import urllib.error
 import urllib.request
 
 _SCRIPTS_DIR = str(Path(__file__).resolve().parent)

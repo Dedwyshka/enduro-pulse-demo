@@ -22,7 +22,8 @@ globalThis.EnduroModules.newsFetch = function createNewsFetch({
     const lookup = source.postLookup === "wp" ? "slug" : source.postLookup;
     const keys = new Map();
     for (const link of links) {
-      const article = new URL(link);
+      let article;
+      try { article = new URL(link); } catch (_) { continue; }
       if (article.origin !== endpoint.origin) continue;
       const slug = article.pathname.split("/").filter(Boolean).at(-1) || "";
       const key = lookup === "include" ? slug.match(/-(\d+)$/)?.[1] : slug;
@@ -32,7 +33,8 @@ globalThis.EnduroModules.newsFetch = function createNewsFetch({
 
     endpoint.searchParams.set(lookup, [...keys.keys()].join(","));
     endpoint.searchParams.set("_fields", "id,slug,featured_media,yoast_head_json.og_image,jetpack_featured_media_url");
-    const posts = await getPublisherJson(endpoint, 9000);
+    const rawPosts = await getPublisherJson(endpoint, 9000);
+    const posts = Array.isArray(rawPosts) ? rawPosts : [];
     const covers = new Map();
     const mediaLinks = new Map();
     for (const post of posts) {
@@ -51,7 +53,8 @@ globalThis.EnduroModules.newsFetch = function createNewsFetch({
       const media = publisherApi(source, "media");
       media.searchParams.set("include", [...mediaLinks.keys()].join(","));
       media.searchParams.set("_fields", "id,source_url");
-      const images = await getNewsJson(media).catch(() => []);
+      const rawImages = await getNewsJson(media).catch(() => []);
+      const images = Array.isArray(rawImages) ? rawImages : [];
       for (const image of images) {
         const url = feedUrl(image.source_url);
         if (url) for (const link of mediaLinks.get(image.id) || []) covers.set(link, url);
@@ -130,7 +133,14 @@ globalThis.EnduroModules.newsFetch = function createNewsFetch({
     if (typeof window === "object" && /^https?:$/i.test(String(window?.location?.protocol || "")) && globalThis.ENDURO_ENABLE_BROWSER_LIVE_NEWS !== true) {
       return { failed: false, incomplete: false, items: [] };
     }
-    const [posts, glossary] = await Promise.all([fetchPublisherItems(source), loadMotoGlossary()]);
+    const emptyGlossary = { titleOverrides: {}, summaryOverrides: {} };
+    const [posts, glossary] = await Promise.all([
+      fetchPublisherItems(source),
+      loadMotoGlossary().catch((err) => {
+        if (source.language === "ru") return emptyGlossary;
+        throw err;
+      })
+    ]);
     if (!posts) return { failed: true, incomplete: true, items: [] };
     const entries = posts.map((item) => ({
       item,
@@ -171,12 +181,30 @@ globalThis.EnduroModules.newsFetch = function createNewsFetch({
       const extractedParagraphs = extractNewsHtmlParagraphs(item.content, item.description, 6);
       const rawDesc = extractedParagraphs[0] || feedText(item.description);
       if (isPromoNews(link, rawTitle, extractedParagraphs.join(" ") || rawDesc)) return null;
-      const rawDate = String(item.pubDate || "").replace(" ", "T");
-      const date = new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(rawDate) ? rawDate : rawDate + "Z");
+      const rawDate = String(item.pubDate || "").trim();
+      const isoCandidate = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(rawDate)
+        ? rawDate.replace(" ", "T")
+        : "";
+      const date = new Date(
+        isoCandidate
+          ? (/(?:Z|[+-]\d\d:\d\d)$/.test(isoCandidate) ? isoCandidate : isoCandidate + "Z")
+          : rawDate
+      );
       if (!rawTitle || !Number.isFinite(+date)) return null;
 
-      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(item.link));
-      const key = Array.from(new Uint8Array(digest).slice(0, 10), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      let key;
+      if (typeof crypto !== "undefined" && crypto?.subtle?.digest) {
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(item.link));
+        key = Array.from(new Uint8Array(digest).slice(0, 10), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      } else {
+        let h1 = 2166136261, h2 = 33554467;
+        for (const ch of String(item.link || "")) {
+          const c = ch.charCodeAt(0);
+          h1 = Math.imul(h1 ^ c, 16777619);
+          h2 = Math.imul(h2 ^ c, 2246822519);
+        }
+        key = ((h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0")).slice(0, 20);
+      }
       const id = "live_" + source.slug + "_" + key;
       const originalRussian = source.language === "ru";
       const context = rawTitle + " " + rawDesc;

@@ -47,12 +47,12 @@ globalThis.EnduroRiders.createGarage = function ({
   }
 
   function garage() {
-    const bikes = state.garage.map((b, i) => '<div class="club-line"><strong>' + esc(b.model) + ' · ' + b.year + '</strong><button class="btn btn-sm" data-bike-remove="' + i + '">Убрать</button></div>').join("");
+    const bikes = state.garage.map((b, i) => '<div class="club-line"><strong>' + esc(b.model) + ' · ' + esc(b.year) + '</strong><button class="btn btn-sm" type="button" data-bike-remove="' + i + '">Убрать</button></div>').join("");
     const count = selectedBikes().length ? DATA.products.filter(p => !p.archived && fit(p).confirmed).length : 0;
     const fromProfile = selectedBikes().length > state.garage.length ? '<p>Из профиля · ' + esc(getUserProfile(state.session.nick).bike) + '</p>' : "";
     return panel("Мой гараж" + (state.garage.length ? " · " + state.garage.length : ""), bikes + fromProfile +
-      '<form class="club-line" id="clubBike"><input required name="model" list="clubModels" aria-label="Марка и модель" maxlength="120" placeholder="Например, KTM 250 EXC-F"><datalist id="clubModels"></datalist><input name="year" type="number" aria-label="Год выпуска" required min="1960" max="' + (new Date().getFullYear() + 1) + '" placeholder="Год"><button class="btn btn-primary">Добавить</button></form><p>Выбери модель из подсказок и укажи год. Для восьми фильтров есть данные Hiflofiltro. У остальных товаров можно искать упоминания модели.</p>' +
-      (selectedBikes().length ? '<div class="club-line"><button class="chip ' + (onlyBike && !candidates ? 'is-active' : '') + '" data-fit="verified">По каталогу · ' + count + '</button><button class="chip ' + (onlyBike && candidates ? 'is-active' : '') + '" data-fit="possible">По упоминанию</button><button class="chip ' + (!onlyBike ? 'is-active' : '') + '" data-fit="all">Все товары</button></div>' : ''), onlyBike);
+      '<form class="club-line" id="clubBike"><input required name="model" list="clubModels" aria-label="Марка и модель" maxlength="120" placeholder="Например, KTM 250 EXC-F"><datalist id="clubModels"></datalist><input name="year" type="number" aria-label="Год выпуска" required min="1960" max="' + (new Date().getFullYear() + 1) + '" placeholder="Год"><button class="btn btn-primary" type="submit">Добавить</button></form><p>Выбери модель из подсказок и укажи год. Для восьми фильтров есть данные Hiflofiltro. У остальных товаров можно искать упоминания модели.</p>' +
+      (selectedBikes().length ? '<div class="club-line"><button type="button" class="chip ' + (onlyBike && !candidates ? 'is-active' : '') + '" data-fit="verified">По каталогу · ' + count + '</button><button type="button" class="chip ' + (onlyBike && candidates ? 'is-active' : '') + '" data-fit="possible">По упоминанию</button><button type="button" class="chip ' + (!onlyBike ? 'is-active' : '') + '" data-fit="all">Все товары</button></div>' : ''), onlyBike);
   }
 
   function bikeMatch(p) {
@@ -71,7 +71,7 @@ globalThis.EnduroRiders.createGarage = function ({
       if (o.priceCheckedAt && o.price) rows.set(o.priceCheckedAt.slice(0, 10), o.price);
       const points = [...rows].filter(([d]) => Date.parse(d) > Date.now() - 30 * 86400000).sort();
       const prices = points.map(r => r[1]), min = Math.min(...prices), max = Math.max(...prices);
-      const coords = points.map(([d, p]) => [10 + 340 * (1 - (Date.now() - Date.parse(d)) / 2592000000), max === min ? 45 : 80 - 70 * (p - min) / (max - min)]);
+      const coords = points.map(([d, p]) => [Math.min(350, Math.max(10, 10 + 340 * (1 - (Date.now() - Date.parse(d)) / 2592000000))), max === min ? 45 : 80 - 70 * (p - min) / (max - min)]);
       const chart = points.length > 1 ? '<svg viewBox="0 0 360 90" role="img" aria-label="Изменение цены по дням"><polyline stroke="var(--accent)" stroke-width="2" fill="none" points="' + coords.join(" ") + '"/>' + coords.map(([x, y], i) => '<circle cx="' + x + '" cy="' + y + '" r="3" fill="currentColor"><title>' + esc(points[i][0]) + ' · ' + money(points[i][1]) + '</title></circle>').join("") + '</svg>' : points.length ? '<p>Пока есть одна проверка. График появится после следующей сверки в другой день.</p>' : '<p>Магазин пока не подтвердил цену за последние 30 дней.</p>';
       const delta = prices.at(-1) - prices[0];
       const summary = points.length > 1 ? '<p>Минимум ' + money(min) + ' · Максимум ' + money(max) + ' · ' + (delta === 0 ? 'Без изменений' : (delta > 0 ? '+' : '') + money(delta)) + '</p>' : '';
@@ -80,8 +80,11 @@ globalThis.EnduroRiders.createGarage = function ({
   }
 
   function matches(n) {
-    const text = [n.title, n.summary, n.categoryLabel, n.category, n.text, n.body, ...(n.paragraphs || [])].join(" ").toLowerCase();
-    return terms(state.interests).some(t => text.includes(t));
+    if (!n) return false;
+    const summary = Array.isArray(n.summary) ? n.summary : n.summary ? [n.summary] : [];
+    const full = Array.isArray(n.fullText) ? n.fullText : [];
+    const text = [n.title, ...summary, ...full, n.categoryLabel, n.category, n.text, n.body, ...(n.paragraphs || [])].join(" ").toLowerCase();
+    return terms(state.interests || "").some(t => text.includes(t));
   }
 
   function respectButton(nick) {
@@ -162,6 +165,7 @@ globalThis.EnduroRiders.createGarage = function ({
       const model = form.get("model").trim();
       if (!model) return;
       const year = Number(form.get("year"));
+      if (!Number.isInteger(year) || year < 1960 || year > new Date().getFullYear() + 1) return showToast("Укажи корректный год выпуска");
       if (state.garage.some(b => normalized(b.model) === normalized(model) && b.year === year)) return showToast("Этот мотоцикл уже в гараже");
       state.garage.push({ model, year });
       onlyBike = true;
@@ -186,27 +190,37 @@ globalThis.EnduroRiders.createGarage = function ({
         candidates = d.fit === "possible";
       } else if ("bikeRemove" in d) {
         state.garage.splice(+d.bikeRemove, 1);
-        onlyBike = !!state.garage.length;
+        if (!selectedBikes().length) onlyBike = false;
         saveUserData();
       } else if (d.join) {
         if (!requireAuth("Войди, чтобы отметить участие.")) return;
+        const button = e.target.closest("button");
+        if (button.disabled) return;
         const session = state.session, event = d.join;
         const { joins } = getClubData();
         const join = !joins.some(x => x.event === event && x.mine);
-        if (!await request("join", { target: event, join }) || session !== state.session) return;
-        const result = await request("load");
-        if (!result || session !== state.session || result.me?.nick !== session.nick) return;
-        apply(result);
+        button.disabled = true;
+        try {
+          if (!await request("join", { target: event, join }) || session !== state.session) return;
+          const result = await request("load");
+          if (!result || session !== state.session || result.me?.nick !== session.nick) return;
+          apply(result);
+        } finally { button.disabled = false; }
       } else if (d.respect) {
         if (!requireAuth("Войди, чтобы оценить автора.")) return;
+        const button = e.target.closest("button");
+        if (button.disabled) return;
         const session = state.session;
         const { reputation } = getClubData();
         const vote = !reputation.find(v => v.recipient === d.respect)?.mine;
-        if (!await request("respect", { target: d.respect, vote }) || session !== state.session) return;
-        const result = await request("load");
-        if (!result || session !== state.session || result.me?.nick !== session.nick) return;
-        apply(result);
-        showToast(vote ? "Голос учтён" : "Голос отозван");
+        button.disabled = true;
+        try {
+          if (!await request("respect", { target: d.respect, vote }) || session !== state.session) return;
+          const result = await request("load");
+          if (!result || session !== state.session || result.me?.nick !== session.nick) return;
+          apply(result);
+          showToast(vote ? "Голос учтён" : "Голос отозван");
+        } finally { button.disabled = false; }
       } else return;
       renderActiveView();
     });

@@ -2,7 +2,7 @@ export { Riders } from "./community.mjs";
 export { CoverHistory } from "./lib/cover-history.mjs";
 
 import "../assets/deployment.js";
-import { cookieToken, redirect, securityHeaders } from "./lib/http.mjs";
+import { cookieToken, redirect, resolveDeployment, securityHeaders, stripCookie } from "./lib/http.mjs";
 import {
   adminControl,
   adminSeconds,
@@ -23,9 +23,8 @@ import {
 import { serveCoverHistory } from "./lib/cover-history.mjs";
 import { handleRidersProxy, loginPage, reportsPage } from "./lib/admin-pages.mjs";
 
-const { site, siteOrigin } = globalThis.EnduroDeployment;
-
 export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
+  const { site, siteOrigin } = resolveDeployment(env);
   const { ADMIN_USERNAME: username, ADMIN_EMAIL: email, ADMIN_SESSION_SECRET: secret } = env;
   const passwordDigest = env.ADMIN_PASSWORD_PBKDF2 ?? env.ADMIN_PASSWORD_SHA256;
   const url = new URL(request.url);
@@ -44,12 +43,19 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
     const expires = await getSessionExpiry(token, secret);
     if (expires) {
       const logout = request.method === "POST" && url.pathname === "/logout" && request.headers.get("origin") === url.origin;
-      // Respect revocations recorded before linked session IDs were introduced.
-      const legacy = !logout && (await adminControl(env, "check", { token })).revoked;
-      const revoked = legacy || !(await linkedExpiry(token, secret, "", env, logout));
+      let revoked = false;
+      try {
+        // Respect revocations recorded before linked session IDs were introduced.
+        const legacy = !logout && (await adminControl(env, "check", { token })).revoked;
+        revoked = legacy || !(await linkedExpiry(token, secret, "", env, logout));
+      } catch {
+        return new Response("Сервис проверки сессии временно недоступен.", {
+          status: 503,
+          headers: securityHeaders({ "Content-Type": "text/plain; charset=utf-8" }),
+        });
+      }
       if (!logout && (revoked || expires > Date.now() + adminSeconds * 1000)) {
-        request = new Request(request, { headers: new Headers(request.headers) });
-        request.headers.delete("cookie");
+        request = stripCookie(request, cookieName);
       }
     }
   }
@@ -77,7 +83,15 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
       return redirect("/", `${cookieName}=; Max-Age=0; ${cookieAttributes}`);
     }
     if (url.pathname === "/login") {
-      const status = await checkCredentials(request, account, passwordDigest, env);
+      let status;
+      try {
+        status = await checkCredentials(request, account, passwordDigest, env);
+      } catch {
+        return new Response("Сервис входа временно недоступен.", {
+          status: 503,
+          headers: securityHeaders({ "Content-Type": "text/plain; charset=utf-8" }),
+        });
+      }
       if (status === 429) return new Response("Слишком много попыток. Повтори через 10 минут.", { status, headers: securityHeaders() });
       if (status === 401) return loginPage(true, status, env.ADMIN_TOTP_BASE32 != null);
       if (status !== 200) return new Response(null, { status, headers: securityHeaders() });
@@ -93,7 +107,10 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
     const upstream = await upstreamFetch(site + "/");
     if (!upstream.ok) return new Response("Сайт временно недоступен.", { status: 502, headers: securityHeaders() });
     const html = await upstream.text();
-    const responseHeaders = securityHeaders({ "Content-Type": "text/html; charset=utf-8" });
+    const responseHeaders = securityHeaders({
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+    });
     if (upstream.headers.has("X-Enduro-Version")) {
       responseHeaders["X-Enduro-Version"] = upstream.headers.get("X-Enduro-Version");
     }

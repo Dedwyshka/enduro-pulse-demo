@@ -487,7 +487,7 @@ class CalendarAutomationTest(unittest.TestCase):
                   mock.patch.object(rm, "fetch_project18", return_value=p18),
                   mock.patch.object(rm, "fetch_vseenduro_feed", return_value=[])):
                 snapshot, _ = rm.export_all(path, None, Path(folder), str(path), now_utc=NOW_UTC)
-            self.assertEqual(path.exists(), bool(old or snapshot["items"] or not snapshot["collectionFailed"]))
+            self.assertEqual(path.exists(), bool(old or snapshot["items"] or snapshot["collectionStatus"] in ("ok", "empty")))
             return snapshot
 
     def test_partial_does_not_refresh_last_success_or_imply_cancellation(self):
@@ -496,7 +496,8 @@ class CalendarAutomationTest(unittest.TestCase):
                      url="https://enduro-club.ru/1", registrationStatus="open")
         old = dict(checkedAt=old_stamp, items=[saved], sourceSuccess={"enduro-club": old_stamp})
         partial = self.export(old, tg=[], p18=rm.parse_project18_calendar(self.CARD, TODAY))
-        self.assertTrue(partial["collectionFailed"])
+        self.assertFalse(partial["collectionFailed"])
+        self.assertTrue(partial["partial"])
         self.assertEqual(partial["collectionStatus"], "partial")
         self.assertEqual(partial["lastSuccessAt"], old_stamp)
         self.assertEqual(partial["sourceSuccess"]["enduro-club"], old_stamp)
@@ -925,7 +926,8 @@ class Ep13DeduplicationAndCalendarTest(unittest.TestCase):
                 snap, _ = rm.export_all(out_file, None, Path(folder), str(prev_file), now_utc=NOW_UTC)
 
             self.assertEqual(snap["collectionStatus"], "partial")
-            self.assertTrue(snap["collectionFailed"])
+            self.assertFalse(snap["collectionFailed"])
+            self.assertTrue(snap["partial"])
             self.assertEqual(snap["lastSuccessAt"], old_stamp)
             self.assertEqual(snap["sourceStatus"]["enduro-club"], "failed")
             self.assertEqual(snap["sourceStatus"]["marshalone"], "ok")

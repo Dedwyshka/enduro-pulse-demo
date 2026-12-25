@@ -29,7 +29,7 @@ _VSEENDURO_AD_RE = re.compile(
     re.I,
 )
 _TG_HEADER_RE = re.compile(
-    rf"(?P<d1>\d{{1,2}})(?:(?:\s+(?P<first_mon>{_MONTH_PATTERN})(?:\s+(?P<first_year>20\d{{2}}))?)?\s*[-–—]\s*(?P<d2>\d{{1,2}}))?\s+(?P<mon>{_MONTH_PATTERN})\s+(?P<year>20\d{{2}})\s*[–—\-:]\s*(?P<title>[^\n]+)",
+    rf"(?<![\d.])(?P<d1>\d{{1,2}})(?:(?:\s+(?P<first_mon>{_MONTH_PATTERN})(?:\s+(?P<first_year>20\d{{2}}))?)?\s*[-–—]\s*(?P<d2>\d{{1,2}}))?\s+(?P<mon>{_MONTH_PATTERN})\s+(?P<year>20\d{{2}})\s*[–—\-:]\s*(?P<title>[^\n]+)",
     re.I,
 )
 _TG_SKIP_RE = re.compile(
@@ -72,7 +72,7 @@ def parse_telegram_posts(html_text: str, channel: str) -> list[dict]:
                     dt = dt.replace(tzinfo=timezone.utc)
                 published_at = dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             except ValueError:
-                published_at = dt_m.group(1)
+                published_at = ""
         posts.append({
             "postNum": post_num,
             "channel": channel,
@@ -201,11 +201,14 @@ def fetch_tg_raceenduro(today: date, http_get_text: Callable[[str], str] = _http
             return None
         cursor = re.search(r'data-before="(\d+)"', html_text)
         if cursor:
-            more = parse_telegram_posts(http_get_text(f"{base}?before={cursor[1]}"), "raceenduro")
-            if not any(post["text"] and int(post["postNum"]) < int(cursor[1]) for post in more):
-                return None
-            seen = {post["postNum"] for post in posts}
-            posts.extend(post for post in more if post["postNum"] not in seen)
+            try:
+                more = parse_telegram_posts(http_get_text(f"{base}?before={cursor[1]}"), "raceenduro")
+            except Exception as page_err:
+                print(f"Telegram @raceenduro page2: {page_err}", file=sys.stderr, flush=True)
+                more = []
+            if any(post["text"] and int(post["postNum"]) < int(cursor[1]) for post in more):
+                seen = {post["postNum"] for post in posts}
+                posts.extend(post for post in more if post["postNum"] not in seen)
         return parse_raceenduro_posts(posts, today)
     except Exception as err:
         print(f"Telegram @raceenduro недоступен: {err}", file=sys.stderr, flush=True)

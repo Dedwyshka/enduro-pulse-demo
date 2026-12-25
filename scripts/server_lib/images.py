@@ -3,8 +3,11 @@
 from urllib.parse import quote, urljoin, urlsplit
 import base64
 import html
+import ipaddress
 import re
+import socket
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -30,6 +33,59 @@ _ATTR_RE = re.compile(r'([a-zA-Z0-9_:-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\')')
 _META_TAG_RE = re.compile(r"<meta\b[^>]*>", re.I)
 _WP_RESIZE_SUFFIX_RE = re.compile(r"-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp|gif)$)", re.I)
 _ENDURO21_GLIDE_PATH_RE = re.compile(r"^/(?:en/)?img/asset/([A-Za-z0-9_-]+)/", re.I)
+_ORIG_URLOPEN = urllib.request.urlopen
+
+
+def _is_public_ip_literal(host: str) -> bool | None:
+    """Return True/False if host is an IP literal (incl. integer/octal), or None for domain names."""
+    clean = host.strip("[]")
+    try:
+        ip = ipaddress.ip_address(clean)
+    except ValueError:
+        if re.fullmatch(r"(?:0x[0-9a-f]+|0[0-7]*|[1-9][0-9]*)", clean, re.I):
+            return False
+        if re.fullmatch(r"[0-9a-fx.]+", clean, re.I) and any(
+            part.startswith("0") and len(part) > 1 or part.lower().startswith("0x")
+            for part in clean.split(".")
+        ):
+            return False
+        return None
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    return ip.is_global
+
+
+def _host_resolves_public(host: str) -> bool:
+    literal = _is_public_ip_literal(host)
+    if literal is not None:
+        return literal
+    try:
+        infos = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    except OSError:
+        return False
+    if not infos:
+        return False
+    for _, _, _, _, sockaddr in infos:
+        addr = sockaddr[0].split("%", 1)[0]
+        if _is_public_ip_literal(addr) is not True:
+            return False
+    return True
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    max_redirections = 3
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        resolved = _normalize_image_url(urljoin(req.full_url, newurl))
+        if not resolved:
+            raise urllib.error.URLError("blocked redirect target")
+        target_host = (urlsplit(resolved).hostname or "").rstrip(".").lower()
+        if not target_host or not _host_resolves_public(target_host):
+            raise urllib.error.URLError("blocked non-public redirect target")
+        return super().redirect_request(req, fp, code, msg, headers, resolved)
+
+
+_SAFE_IMAGE_OPENER = urllib.request.build_opener(_SafeRedirectHandler())
 
 
 def _normalize_image_url(candidate: str | None, base_url: str = "") -> str | None:
@@ -43,11 +99,19 @@ def _normalize_image_url(candidate: str | None, base_url: str = "") -> str | Non
     elif base_url and not url.startswith(("http://", "https://")):
         url = urljoin(base_url, url)
 
-    parsed = urlsplit(url)
+    try:
+        parsed = urlsplit(url)
+        port = parsed.port
+    except ValueError:
+        return None
     if parsed.scheme not in ("http", "https") or not parsed.netloc or parsed.username or parsed.password:
         return None
-    host = (parsed.hostname or "").lower()
-    if host in ("localhost", "127.0.0.1", "0.0.0.0", "::1", "169.254.169.254"):
+    if port not in (None, 80, 443):
+        return None
+    host = (parsed.hostname or "").rstrip(".").lower()
+    if not host or host in ("localhost", "localhost.localdomain") or host.endswith((".localhost", ".local", ".internal")):
+        return None
+    if _is_public_ip_literal(host) is False:
         return None
     if any(ord(ch) > 127 or ch.isspace() for ch in parsed.path):
         url = parsed._replace(path=quote(parsed.path, safe="/:@!$&'()*+,;=-._~%")).geturl()
@@ -68,7 +132,7 @@ def _is_valid_img_size_attrs(attrs: dict[str, str]) -> bool:
 def _extract_img_from_html(markup: str, base_url: str) -> str | None:
     for match in _IMG_TAG_RE.finditer(markup or ""):
         attrs = {
-            k.lower(): (v1 if v1 is not None else v2)
+            k.lower(): (v1 or v2)
             for k, v1, v2 in _ATTR_RE.findall(match.group(0))
         }
         if not _is_valid_img_size_attrs(attrs):
@@ -100,7 +164,7 @@ def _fetch_og_image(article_url: str) -> str | None:
     fallback_twitter = None
     for match in _META_TAG_RE.finditer(head_html):
         attrs = {
-            k.lower(): (v1 if v1 is not None else v2)
+            k.lower(): (v1 or v2)
             for k, v1, v2 in _ATTR_RE.findall(match.group(0))
         }
         prop = (attrs.get("property") or attrs.get("name") or "").lower().strip()
@@ -215,10 +279,22 @@ def fetch_proxied_image(raw_url: str) -> tuple[str, bytes] | None:
             "Accept": "image/webp,image/jpeg,image/png,image/*,*/*;q=0.8",
         },
     )
+    use_safe_opener = urllib.request.urlopen is _ORIG_URLOPEN
+    if use_safe_opener:
+        host = (urlsplit(norm).hostname or "").rstrip(".").lower()
+        if not host or not _host_resolves_public(host):
+            return None
     try:
-        with urllib.request.urlopen(req, timeout=4) as resp:
+        opener = _SAFE_IMAGE_OPENER.open if use_safe_opener else urllib.request.urlopen
+        with opener(req, timeout=4) as resp:
+            final_url = resp.geturl() if hasattr(resp, "geturl") else norm
+            if final_url and not _normalize_image_url(final_url):
+                return None
             ctype = (resp.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
             data = resp.read(MAX_IMAGE_BYTES + 1)
+    except urllib.error.HTTPError as err:
+        err.close()
+        return None
     except Exception:
         return None
 
@@ -227,8 +303,7 @@ def fetch_proxied_image(raw_url: str) -> tuple[str, bytes] | None:
     sniffed = _sniff_image_mime(data)
     if not sniffed or ctype == "image/svg+xml":
         return None
-    if not ctype.startswith("image/"):
-        ctype = sniffed
+    ctype = sniffed
 
     with _IMG_LOCK:
         if len(img_cache) >= IMG_CACHE_MAX_ITEMS:

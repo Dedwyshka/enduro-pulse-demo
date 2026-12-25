@@ -60,8 +60,9 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
     }
     const nickEl = document.getElementById("settingsPreviewNick");
     if (nickEl) nickEl.textContent = nickVal;
-    const numEl = document.getElementById("settingsPreviewNum");
-    if (numEl) numEl.textContent = numVal ? `#${numVal}` : "";
+    const statusInput = document.getElementById("setStatus");
+    const statusEl = document.getElementById("settingsPreviewStatus");
+    if (statusEl && statusInput) statusEl.textContent = statusInput.value.trim();
     const bikeEl = document.getElementById("settingsPreviewBike");
     if (bikeEl) bikeEl.textContent = [bikeVal, cityVal].filter(Boolean).join(" · ");
   }
@@ -204,28 +205,28 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
     const setAvPreset = e.target.closest("[data-set-avatar-preset]");
     if (setAvPreset) {
       if (!AVATAR_EMBLEM_PRESETS.some(({ id }) => id === setAvPreset.dataset.setAvatarPreset)) return;
-      setAvPreset.form.photoEditor.cancel("avatar");
+      setAvPreset.form?.photoEditor?.cancel?.("avatar");
       state.settingsDraftAvatarPreset = setAvPreset.dataset.setAvatarPreset;
       EnduroProfileCrop.cancel(document.getElementById("setAvatarFile"));
       state.settingsDraftCrop.avatar = null;
       state.settingsDraftAvatarUrl = null;
       updatePresetSwatches("data-set-avatar-preset", state.settingsDraftAvatarPreset);
       updateSettingsLivePreview();
-      setAvPreset.form.photoEditor.refresh();
+      setAvPreset.form?.photoEditor?.refresh?.();
       return;
     }
 
     const setBnPreset = e.target.closest("[data-set-banner-draft]");
     if (setBnPreset) {
       if (setBnPreset.dataset.setBannerDraft !== "blank" && !BANNER_GFX_PRESETS.some(({ id }) => id === setBnPreset.dataset.setBannerDraft)) return;
-      setBnPreset.form.photoEditor.cancel("banner");
+      setBnPreset.form?.photoEditor?.cancel?.("banner");
       state.settingsDraftBannerPreset = setBnPreset.dataset.setBannerDraft;
       EnduroProfileCrop.cancel(document.getElementById("setBannerFile"));
       state.settingsDraftCrop.banner = null;
       state.settingsDraftBannerUrl = null;
       updatePresetSwatches("data-set-banner-draft", state.settingsDraftBannerPreset);
       updateSettingsLivePreview();
-      setBnPreset.form.photoEditor.refresh();
+      setBnPreset.form?.photoEditor?.refresh?.();
       return;
     }
 
@@ -242,7 +243,8 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
 
   modalBody.addEventListener("change", (e) => {
     if (e.target.id === "privPublic") {
-      document.getElementById("privacyOptions").disabled = !e.target.checked;
+      const opts = document.getElementById("privacyOptions");
+      if (opts) opts.disabled = !e.target.checked;
       return;
     }
     if (e.target.id === "setAvatarFile") {
@@ -328,36 +330,19 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
     }
 
     if (id === "setStatus") {
-      document.getElementById("settingsPreviewStatus").textContent = e.target.value.trim();
+      const statusEl = document.getElementById("settingsPreviewStatus");
+      if (statusEl) statusEl.textContent = e.target.value.trim();
       return;
     }
 
     if (id === "setNick" || id === "setBike" || id === "setCity" || id === "setRiderNumber") {
-      const user = getCurrentUser();
-      const nickInput = document.getElementById("setNick");
-      const bikeInput = document.getElementById("setBike");
-      const cityInput = document.getElementById("setCity");
       const numInput = document.getElementById("setRiderNumber");
-      const nickVal = (nickInput ? nickInput.value.trim() : "") || (user ? user.nick : "");
-      const bikeVal = (bikeInput ? bikeInput.value.trim() : "") || "Эндуро райдер";
-      const cityVal = cityInput ? cityInput.value.trim() : (user && user.city) || "";
       if (id === "setRiderNumber" && numInput) {
         const cleanNum = numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3);
         if (cleanNum !== numInput.value) numInput.value = cleanNum;
         state.settingsDraftRiderNumber = cleanNum;
       }
-      const numVal = state.settingsDraftRiderNumber;
-      const initials = getInitials(nickVal);
-      const nickEl = document.getElementById("settingsPreviewNick");
-      if (nickEl) nickEl.textContent = nickVal;
-      const numEl = document.getElementById("settingsPreviewNum");
-      if (numEl) numEl.textContent = numVal ? `#${numVal}` : "";
-      const bikeEl = document.getElementById("settingsPreviewBike");
-      if (bikeEl) bikeEl.textContent = [bikeVal, cityVal].filter(Boolean).join(" · ");
-      const avatarEl = document.getElementById("settingsPreviewAvatar");
-      if (avatarEl && !state.settingsDraftAvatarUrl) {
-        avatarEl.innerHTML = renderAvatarPresetVisual(state.settingsDraftAvatarPreset || "emblem:visor", numVal, initials);
-      }
+      updateSettingsLivePreview();
       return;
     }
 
@@ -370,8 +355,9 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
   modalBody.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.closest("#accountSettingsForm") && e.target.tagName === "INPUT" && !["file", "range"].includes(e.target.type)) {
       e.preventDefault();
-      const form = e.target.closest("#accountSettingsForm");
-      const inputs = Array.from(form.querySelectorAll("input:not([type='file']):not([type='checkbox']):not([type='range']):not(.hidden)"));
+      const scope = e.target.closest(".settings-panel") || e.target.closest("#accountSettingsForm");
+      const inputs = Array.from(scope.querySelectorAll("input:not([type='file']):not([type='checkbox']):not([type='range'])"))
+        .filter((el) => !el.disabled && !el.readOnly && el.getClientRects().length > 0);
       const curIdx = inputs.indexOf(e.target);
       if (curIdx !== -1 && curIdx + 1 < inputs.length) inputs[curIdx + 1].focus();
     }

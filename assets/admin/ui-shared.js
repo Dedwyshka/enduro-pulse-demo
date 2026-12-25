@@ -3,12 +3,18 @@
   root.EnduroAdminModules = root.EnduroAdminModules || {};
   root.EnduroAdminModules.uiShared = function createUiShared() {
     const schema = {
-      rentals: ["Прокаты МО", "name", "district", "address", "website", "vk", "telegram", "priceNote", "minPrice", "status"],
-      products: ["Магазины и товары", "name", "brand", "category", "subcategory", "status"],
-      news: ["Новости", "title", "category", "region", "published", "status"],
-      events: ["Прохваты и турниры", "title", "type", "level", "location", "url", "status"],
-      channels: ["Каналы и источники", "title", "platform", "region", "url", "status"],
-      forumPosts: ["Форум", "tag", "text", "status"],
+      rentals: [
+        "Прокаты МО", "name", "district", "address", "website", "vk", "telegram",
+        "priceNote", "minPrice", "lat", "lng", "hasGear", "hasGuide", "freshUpdate", "image", "status"
+      ],
+      products: ["Магазины и товары", "name", "brand", "category", "subcategory", "image", "status"],
+      news: ["Новости", "title", "category", "region", "published", "image", "summary", "fullText", "status"],
+      events: [
+        "Прохваты и турниры", "title", "type", "level", "day", "month", "startDate", "endDate",
+        "location", "sourceName", "url", "image", "description", "route", "requirements", "schedule", "cost", "meetingPoint", "status"
+      ],
+      channels: ["Каналы и источники", "title", "platform", "region", "url", "autoParse", "status"],
+      forumPosts: ["Форум", "tag", "text", "pinned", "status"],
       users: ["Пользователи", "blocked"],
       support: ["Поддержка проекта", "url"]
     };
@@ -40,11 +46,13 @@
       active: [],
       ownerCtx: null,
       cardsEnabled: true,
-      reportsState: { reports: [], decisions: [], loaded: false, error: false, serverOnline: false },
+      reportsState: { reports: [], decisions: [], loaded: false, pending: false, error: false, serverOnline: false },
+      reportsReqId: 0,
       openReportByEntryId: new Map(),
       drawerApi: null,
       studioCtx: null,
       observer: null,
+      ownerHashHandler: null,
       decorateScheduled: false,
       savedRentalBadges: new Map(),
       justSavedId: null,
@@ -55,6 +63,7 @@
     const uiState = {
       section: "overview",
       editing: null, // { kind, id (null = create), draft }
+      lastRouteItemKey: "",
       newsSubTab: "all", // "all" | "queue"
       forumSubTab: "posts", // "posts" | "channels"
       filters: {
@@ -63,7 +72,8 @@
         events: { status: "all", type: "all", level: "all", query: "" },
         rentals: { status: "all", district: "all", query: "" },
         shops: { status: "all", category: "all", query: "" },
-        forum: { status: "all", tag: "all", platform: "all", query: "" },
+        forum: { status: "all", tag: "all", query: "" },
+        channels: { status: "all", platform: "all", query: "" },
         comments: { status: "all", section: "all", query: "", editingKey: null }
       }
     };
@@ -97,13 +107,21 @@
         RENTAL_CLASSES: { pitbike: "Питбайки", soft_enduro: "Софт-эндуро", hard_enduro: "Хард-эндуро", adv: "Турэндуро", kids: "Детская техника", electric: "Электро" },
         SHOP_CATEGORIES: { equip: "Экипировка", parts: "Запчасти и расходники", tires: "Резина и муссы", electronics: "Электроника и свет", luggage: "Багаж и туризм", tools: "Инструмент и химия" },
         SHOP_SUBCATEGORIES: { boots: "Мотоботы", helmets: "Шлемы", goggles: "Маски и очки", protection: "Защита тела и коленей" },
+        SHOP_CATEGORY_SUBCATEGORIES: { equip: ["boots", "helmets", "goggles", "protection"] },
         ENTITY_STATUSES: { published: "Опубликовано", draft: "Черновик", hidden: "Скрыто" },
         REPORT_STATUSES: fallbackStatus,
         REASON_META: { spam: { code: "spam", label: "Спам", pillClass: "pill-warn" }, rules: { code: "rules", label: "Нарушение правил", pillClass: "pill-bad" } },
         DECISION_LABELS: fallbackDec,
         FIELD_LABELS: { name: "Название", title: "Заголовок", brand: "Бренд", address: "Адрес", location: "Локация", website: "Сайт", priceNote: "Примечание к тарифу", url: "HTTPS-ссылка", category: "Рубрика", blocked: "Блокировка" },
-        loadStore: () => ({ changeLog: [], settings: { supportUrl: "", featuredRentalId: "", defaultTheme: "", ownerProfile: { nick: "Dedwyshka" } }, reports: [], decisions: [] }),
+        loadStore: () => ({ changeLog: [], settings: { supportUrl: "", featuredRentalId: "", defaultTheme: "", ownerProfileSaved: false, ownerProfile: { nick: "Dedwyshka" } }, reports: [], decisions: [] }),
+        hasStorageWriteError: () => false,
         isValidHttpsUrl: (v) => { try { const u = new URL(v); return u.protocol === "https:" && !u.username && !u.password; } catch { return false; } },
+        isValidImageUrl: (v) => { const s = String(v || "").trim(); if (s.startsWith("./assets/") && !s.includes("..")) return true; try { const u = new URL(s); return u.protocol === "https:" && !u.username && !u.password; } catch { return false; } },
+        isBlockedImageUrl: () => false,
+        getSafeImageUrl: (it) => it?.image || (Array.isArray(it?.images) ? it.images[0] : "") || "",
+        getReviewId: (rv) => String(rv?.id || ""),
+        getFieldLabel: (f) => ({ name: "Название", title: "Заголовок" }[f] || "Параметр"),
+        formatFieldValue: (_k, _f, v) => String(v ?? ""),
         formatTime: (ts) => { try { return new Date(Number(ts)).toLocaleString("ru-RU"); } catch { return ""; } },
         getDecisionLabel: (c) => fallbackDec[c] || "Обработано",
         getAllItems: (k, d) => (Array.isArray(d?.[k]) ? d[k] : []),
@@ -160,7 +178,8 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function formatTime(ts) {
@@ -185,13 +204,22 @@
     }
 
     function showUndoBar(message, onUndo, ctx) {
-      if (typeof document === "undefined") {
+      if (typeof document === "undefined" || !document.body) {
         notify(message, ctx);
         return;
       }
-      const bar = document.getElementById("bulkUndo");
-      const status = document.getElementById("bulkUndoStatus");
-      const btn = document.getElementById("bulkUndoButton");
+      let bar = document.getElementById("epAdminUndoBar");
+      if (!bar && typeof document.createElement === "function") {
+        bar = document.createElement("div");
+        bar.id = "epAdminUndoBar";
+        bar.className = "bulk-undo hidden";
+        bar.setAttribute("role", "status");
+        bar.setAttribute("aria-live", "polite");
+        bar.innerHTML = `<span data-ep-undo-status></span><button type="button" class="btn btn-sm" data-ep-undo-btn>Отменить</button>`;
+        document.body.append(bar);
+      }
+      const status = bar?.querySelector?.("[data-ep-undo-status]");
+      const btn = bar?.querySelector?.("[data-ep-undo-btn]");
       if (!bar || !status || !btn) {
         notify(message, ctx);
         return;
@@ -202,7 +230,7 @@
       const handleUndo = () => {
         clearTimeout(rt.undoTimer);
         bar.classList.add("hidden");
-        btn.removeEventListener("click", handleUndo);
+        btn.onclick = null;
         onUndo();
       };
       btn.onclick = handleUndo;
@@ -210,6 +238,27 @@
         bar.classList.add("hidden");
         btn.onclick = null;
       }, 8000);
+    }
+
+    function captureSearchFocus(rootEl, selector) {
+      if (typeof document === "undefined" || !rootEl) return null;
+      const active = document.activeElement;
+      if (!active || !active.matches?.(selector)) return null;
+      return {
+        selector,
+        attrVal: active.dataset?.studioSearch || "",
+        start: typeof active.selectionStart === "number" ? active.selectionStart : active.value.length,
+        end: typeof active.selectionEnd === "number" ? active.selectionEnd : active.value.length
+      };
+    }
+
+    function restoreSearchFocus(rootEl, snap) {
+      if (!snap || !rootEl) return;
+      const sel = snap.attrVal ? `[data-studio-search="${snap.attrVal}"]` : snap.selector;
+      const next = rootEl.querySelector?.(sel);
+      if (!next) return;
+      next.focus?.({ preventScroll: true });
+      try { next.setSelectionRange?.(snap.start, snap.end); } catch {}
     }
 
     function navigateHash(hash, ctx) {
@@ -225,6 +274,8 @@
 
     function pruneHiddenEntry(data, entryId) {
       if (!data || !entryId) return;
+      const store = getStore();
+      const revIdOf = (r) => (typeof store.getReviewId === "function" ? store.getReviewId(r) : String(r?.id || ""));
       if (Array.isArray(data.forumPosts)) {
         data.forumPosts = data.forumPosts.filter((p) => p.id !== entryId);
         for (const p of data.forumPosts) {
@@ -232,14 +283,16 @@
         }
       }
       if (Array.isArray(data.news)) {
+        data.news = data.news.filter((n) => n.id !== entryId);
         for (const n of data.news) {
           if (Array.isArray(n.comments)) n.comments = n.comments.filter((c) => c.id !== entryId);
         }
       }
       for (const k of ["products", "events", "rentals"]) {
         if (!Array.isArray(data[k])) continue;
+        data[k] = data[k].filter((item) => item.id !== entryId);
         for (const item of data[k]) {
-          if (Array.isArray(item.reviews)) item.reviews = item.reviews.filter((r) => r.id !== entryId);
+          if (Array.isArray(item.reviews)) item.reviews = item.reviews.filter((r) => revIdOf(r) !== entryId);
         }
       }
     }
@@ -259,6 +312,8 @@
       getActiveNick,
       notify,
       showUndoBar,
+      captureSearchFocus,
+      restoreSearchFocus,
       navigateHash,
       pruneHiddenEntry
     };

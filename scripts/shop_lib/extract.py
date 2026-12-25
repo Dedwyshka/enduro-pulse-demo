@@ -2,6 +2,7 @@
 
 from http.client import HTTPException
 import re
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
@@ -200,16 +201,26 @@ def read_product(html, url, label=None, *, page=None, shared=False):
 
 
 def fetch(url, limit=PAGE_LIMIT):
+    parsed = urlsplit(str(url or ""))
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise ValueError("only HTTPS URLs are allowed")
     request = Request(url, headers={"User-Agent": "EnduroPulse/1.0", "Accept": "text/html,*/*;q=0.1"})
     with urlopen(request, timeout=TIMEOUT) as response:
         data = response.read(limit + 1)
-        encoding = response.headers.get_content_charset() or "utf-8"
+        encoding = response.headers.get_content_charset() or ""
         if len(data) > limit:
             raise ValueError("response exceeds size limit")
+        if not encoding:
+            head = data[:2048].decode("ascii", errors="ignore").lower()
+            if "charset=windows-1251" in head or 'charset="windows-1251"' in head or "charset=cp1251" in head:
+                encoding = "windows-1251"
+            else:
+                encoding = "utf-8"
         try:
             decoded = data.decode(encoding)
         except (UnicodeError, LookupError):
-            decoded = data.decode("windows-1251", errors="replace")
+            fallback = "utf-8" if encoding.lower().replace("_", "-") in ("utf-8", "utf8") else "windows-1251"
+            decoded = data.decode(fallback, errors="replace")
         return decoded, response.geturl()
 
 
@@ -228,6 +239,9 @@ def check_offer(url, label, shared=False, *, pages=None, fetch_fn=None):
             if page.backorder:
                 return (*result, None, True)
             return (*result, page.available_sizes) if page.available_sizes else result
-    except (OSError, ValueError, HTTPException) as error:
+    except HTTPError as error:
+        error.close()
+        print(f"{urlsplit(url).hostname}: HTTPError")
+    except (OSError, ValueError, HTTPException, RecursionError) as error:
         print(f"{urlsplit(url).hostname}: {type(error).__name__}")
     return None, None, [], None

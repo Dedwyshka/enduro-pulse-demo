@@ -2,6 +2,15 @@ import { clean, fail, randomHex } from "./http.mjs";
 
 const MODERATABLE_KINDS = new Set(["post", "reply", "comment", "products", "events", "rentals"]);
 
+function safeJsonObject(raw) {
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
 function reportContext(q, row) {
   const parts = row.target.split(":");
   const type = parts.shift();
@@ -11,7 +20,28 @@ function reportContext(q, row) {
   const source = q("SELECT * FROM entries WHERE id=? AND kind=?", id, kind)[0];
   if (!source || (kind !== "post" && source.target !== parts.join(":"))) return;
   const hidden = q("SELECT report FROM hidden WHERE entry=?", id)[0];
-  return { ...JSON.parse(source.body), id, author: source.author, kind, hiddenBy: hidden?.report };
+  return { ...safeJsonObject(source.body), id, author: source.author, kind, hiddenBy: hidden?.report };
+}
+
+function enrichDecision(q, decisionRow) {
+  const enriched = { ...decisionRow };
+  if (decisionRow.report && !String(decisionRow.report).startsWith("direct:")) {
+    const rep = q("SELECT target FROM entries WHERE id=? AND kind IN ('report','closed')", decisionRow.report)[0];
+    if (rep?.target) enriched.target = rep.target;
+  }
+  if (decisionRow.entry) {
+    const src = q("SELECT id,kind,target,author,body FROM entries WHERE id=?", decisionRow.entry)[0];
+    if (src) {
+      enriched.context = { ...safeJsonObject(src.body), id: src.id, author: src.author, kind: src.kind };
+      if (!enriched.target) {
+        if (src.kind === "post") enriched.target = `forum:${src.id}`;
+        else if (src.kind === "reply") enriched.target = `freply:${src.target}:${src.id}`;
+        else if (src.kind === "comment") enriched.target = `comment:${src.target}:${src.id}`;
+        else if (["rentals", "products", "events"].includes(src.kind)) enriched.target = `review:${src.kind}:${src.target}:${src.id}`;
+      }
+    }
+  }
+  return enriched;
 }
 
 export function handleModeration({ action, data, moderator, now, q, storage, owner }) {
@@ -26,7 +56,7 @@ export function handleModeration({ action, data, moderator, now, q, storage, own
     const nextCursor = reports.length > 200 ? reports[199].id : null;
     reports.length = Math.min(200, reports.length);
     for (const row of reports) row.context = reportContext(q, row);
-    const decisions = q("SELECT * FROM decisions ORDER BY rowid DESC LIMIT 50");
+    const decisions = q("SELECT * FROM decisions ORDER BY rowid DESC LIMIT 50").map((d) => enrichDecision(q, d));
     return Response.json({ reports, nextCursor, decisions });
   }
 

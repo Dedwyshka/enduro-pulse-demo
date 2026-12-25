@@ -8,15 +8,16 @@
       parseBodyText,
       classifyReason,
       getDecisionLabel,
-      getStatusMeta
+      getStatusMeta,
+      getReviewId
     } = constants;
     const { loadStore, mutateStore } = persistence;
     const { parseTargetDescriptor, findItemInAnySource, getItemTitle } = resolver;
 
-    function formatReport(row, DATA, index = 0) {
-      const store = loadStore();
+    function formatReport(row, DATA, index = 0, storeArg) {
+      const store = storeArg || loadStore();
       const metaOverride = (row?.id && store.reportMeta[row.id]) || {};
-      const desc = parseTargetDescriptor(row, DATA);
+      const desc = parseTargetDescriptor(row, DATA, store);
       const complaintText = parseBodyText(row?.body || row?.complaintText || "");
       const reason = classifyReason(complaintText, metaOverride.reasonCode || row?.reasonCode);
 
@@ -31,19 +32,40 @@
       const status = getStatusMeta(statusCode);
 
       let quote = row?.context?.text ? String(row.context.text).trim() : "";
-      if (!quote && desc.typeCode === "comment" && desc.entityId) {
-        const newsItem = findItemInAnySource("news", desc.entityId, DATA);
+      let resolvedAuthor = "";
+      if (desc.typeCode === "comment" && desc.entityId) {
+        const newsItem = findItemInAnySource("news", desc.entityId, DATA, store);
         const c = newsItem?.comments?.find((x) => x.id === desc.entryId);
-        if (c?.text) quote = c.text;
-      }
-      if (!quote && desc.typeCode.startsWith("review_") && desc.entityId) {
-        const ent = findItemInAnySource(desc.entityKind, desc.entityId, DATA);
-        const r = ent?.reviews?.find((x, idx) => String(x.id ?? idx) === String(desc.entryId));
-        if (r?.text) quote = r.text;
-      }
-      if (!quote && desc.typeCode === "post" && desc.entityId) {
-        const post = findItemInAnySource("forumPosts", desc.entityId, DATA);
-        if (post?.text) quote = post.text;
+        if (c) {
+          if (!quote && c.text) quote = c.text;
+          if (c.author) resolvedAuthor = c.author;
+        }
+      } else if (desc.typeCode === "reply" && desc.entityId) {
+        const post = findItemInAnySource("forumPosts", desc.entityId, DATA, store);
+        const r = post?.replies?.find((x) => x.id === desc.entryId);
+        if (r) {
+          if (!quote && r.text) quote = r.text;
+          if (r.author) resolvedAuthor = r.author;
+        }
+      } else if (desc.typeCode.startsWith("review_") && desc.entityId) {
+        const ent = findItemInAnySource(desc.entityKind, desc.entityId, DATA, store);
+        const r = ent?.reviews?.find((x, idx) => getReviewId(x) === String(desc.entryId) || String(x.id ?? idx) === String(desc.entryId));
+        if (r) {
+          if (!quote && r.text) quote = r.text;
+          if (r.author) resolvedAuthor = r.author;
+        }
+      } else if (desc.typeCode === "post" && desc.entityId) {
+        const post = findItemInAnySource("forumPosts", desc.entityId, DATA, store);
+        if (post) {
+          if (!quote && post.text) quote = post.text;
+          if (post.author) resolvedAuthor = post.author;
+        }
+      } else if (!quote && desc.entityKind && desc.entityId) {
+        const ent = findItemInAnySource(desc.entityKind, desc.entityId, DATA, store);
+        if (ent) {
+          const sum = Array.isArray(ent.summary) ? ent.summary.join(" · ") : ent.summary;
+          quote = String(sum || ent.details?.description || ent.priceNote || ent.address || ent.brand || "").trim();
+        }
       }
       if (!quote) quote = isDeleted ? "Контент удалён модератором" : "Текст материала недоступен";
 
@@ -62,7 +84,7 @@
         editId: desc.editId,
         quote: quote.slice(0, 320),
         complaintText: complaintText || "Причина не указана заявителем",
-        author: row?.context?.author || row?.contentAuthor || "Автор не указан",
+        author: row?.context?.author || row?.contentAuthor || resolvedAuthor || "Автор не указан",
         reporter: row?.author || "Участник клуба",
         reason,
         status,
@@ -176,6 +198,7 @@
         });
       }
 
+      if (!samples.length) return store.reports;
       mutateStore((s) => {
         s.reports = samples;
         s.samplesSeeded = true;
@@ -205,11 +228,7 @@
       return formatReport(row, DATA, 0);
     }
 
-    function getOpenReportsCount(DATA) {
-      const store = loadStore();
-      if (DATA && store.reports.length === 0 && !store.samplesSeeded) {
-        ensureSampleReports(DATA);
-      }
+    function getOpenReportsCount() {
       const fresh = loadStore();
       let count = 0;
       for (const r of fresh.reports || []) {
@@ -234,24 +253,39 @@
         if (r?.id && !byId.has(r.id)) byId.set(r.id, r);
       }
       const sorted = [...byId.values()].sort((a, b) => (Number(b.created) || 0) - (Number(a.created) || 0));
-      return sorted.map((row, idx) => formatReport(row, DATA, idx));
+      return sorted.map((row, idx) => formatReport(row, DATA, idx, fresh));
     }
 
     function getMergedDecisions(serverDecisions = [], DATA, formattedReports = []) {
       const store = loadStore();
       const combined = [
-        ...(store.decisions || []),
-        ...(Array.isArray(serverDecisions) ? serverDecisions : [])
-      ];
+        ...(store.decisions || []).map((d) => ({ ...d, _src: "local" })),
+        ...(Array.isArray(serverDecisions) ? serverDecisions.map((d) => ({ ...d, _src: "server" })) : [])
+      ].filter((d) => d && typeof d === "object");
       const seen = new Set();
-      const unique = [];
+      const kept = [];
       for (const d of combined) {
-        const key = d.id || `${d.report || d.reportId || ""}:${d.entry || d.entryId || ""}:${d.decision}:${d.created}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        unique.push(formatDecision(d, DATA, formattedReports));
+        const repKey = String(d.report || d.reportId || "");
+        const entKey = String(d.entry || d.entryId || "");
+        const decKey = String(d.decision || "");
+        const ts = Number(d.created) || 0;
+        const exactKey = d.id || `${repKey}:${entKey}:${decKey}:${ts}`;
+        if (seen.has(exactKey)) continue;
+        // Deduplicate paired local+server decisions for the same report/entry within 15s
+        const isPairDup = repKey && kept.some((k) =>
+          k._repKey === repKey &&
+          (k._decKey === decKey || (k._decKey === "dismiss" && decKey === "resolve") || (k._decKey === "resolve" && decKey === "dismiss")) &&
+          Math.abs(k.created - ts) < 15000
+        );
+        if (isPairDup) continue;
+        seen.add(exactKey);
+        const formatted = formatDecision(d, DATA, formattedReports);
+        kept.push({ ...formatted, _repKey: repKey, _decKey: decKey });
       }
-      return unique.sort((a, b) => b.created - a.created).slice(0, 80);
+      return kept
+        .sort((a, b) => b.created - a.created)
+        .slice(0, 80)
+        .map(({ _repKey, _decKey, ...rest }) => rest);
     }
 
     function updateReportState(reportId, patch, { decision, reason, moderator = "Dedwyshka", entryId, title, target } = {}) {
@@ -293,10 +327,25 @@
 
     function undoDeleteEntry(entryId, reportId) {
       return mutateStore((s) => {
-        s.deletedEntryIds = s.deletedEntryIds.filter((x) => x !== entryId);
-        if (reportId && s.reportMeta[reportId]) {
-          s.reportMeta[reportId].deleted = false;
-          s.reportMeta[reportId].status = "progress";
+        if (entryId) {
+          s.deletedEntryIds = s.deletedEntryIds.filter((x) => x !== entryId);
+          s.hiddenEntryIds = s.hiddenEntryIds.filter((x) => x !== entryId);
+        }
+        if (reportId) {
+          const local = s.reports.find((r) => r.id === reportId);
+          if (local) {
+            local.deleted = false;
+            local.hiddenBy = null;
+            local.status = "progress";
+            if (local.context) local.context.hiddenBy = null;
+          }
+          s.reportMeta[reportId] = {
+            ...(s.reportMeta[reportId] || {}),
+            deleted: false,
+            hiddenBy: null,
+            status: "progress",
+            updatedAt: Date.now()
+          };
         }
       });
     }

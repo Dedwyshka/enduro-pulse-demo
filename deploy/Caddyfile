@@ -6,22 +6,36 @@
 {$SITE_DOMAIN:enduropulse.ru} {
 	encode zstd gzip
 
-	# Базовые заголовки безопасности для всего домена
+	# Базовые заголовки безопасности (префикс ? не перезаписывает более строгие заголовки backend вроде no-referrer/same-origin)
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
-		X-Content-Type-Options "nosniff"
-		X-Frame-Options "DENY"
-		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=()"
+		?X-Content-Type-Options "nosniff"
+		?X-Frame-Options "DENY"
+		?Referrer-Policy "strict-origin-when-cross-origin"
+		?Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=()"
 		-Server
 	}
 
-	# Корневой robots.txt — всегда в корне домена
+	# Корневой robots.txt — сначала из статики, иначе динамический fallback от rf-server.mjs
 	@robots path /robots.txt
 	handle @robots {
-		root * /srv/public
-		header Cache-Control "public, max-age=300, must-revalidate"
-		file_server
+		@robots_file file {
+			root /srv/public
+			try_files /robots.txt
+		}
+		handle @robots_file {
+			root * /srv/public
+			header Cache-Control "public, max-age=300, must-revalidate"
+			file_server
+		}
+		handle {
+			reverse_proxy app:3000 {
+				header_up X-Real-IP {remote_host}
+				header_up X-Forwarded-Proto {scheme}
+				header_up X-Forwarded-Host {host}
+				header_up -CF-Connecting-IP
+			}
+		}
 	}
 
 	# Healthcheck + API + админские маршруты -> Node.js РФ-сервер
@@ -29,6 +43,9 @@
 		path /healthz /api/* /login /logout /reports /admin-handoff /connect-site
 	}
 	handle @backend {
+		request_body {
+			max_size 1MB
+		}
 		reverse_proxy app:3000 {
 			header_up X-Real-IP {remote_host}
 			header_up X-Forwarded-Proto {scheme}
@@ -75,6 +92,8 @@
 		@404 expression `{http.error.status_code} == 404`
 		handle @404 {
 			root * /srv/public
+			header Cache-Control "no-cache"
+			header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://oauth.telegram.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 			rewrite * /404.html
 			file_server
 		}

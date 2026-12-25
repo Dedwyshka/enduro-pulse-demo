@@ -18,7 +18,7 @@ const active=events.filter(e=>e.registrationStatus!=="finished");
 const club=ctx.window.createRiderClub({DATA:data,state:{}});
 const mapped=active.map(e=>club.locateEvent(e)).filter(Boolean);
 const fresh=feed=>feed.items.filter(x=>x.status==="ok"&&now-Date.parse(x.checkedAt)>=0&&now-Date.parse(x.checkedAt)<=86400000);
-const percent=(n,d)=>(100*n/d).toFixed(1).replace(".",",")+"%";
+const percent=(n,d)=>d?(100*n/d).toFixed(1).replace(".",",")+"%":"0,0%";
 const both=rows.filter(o=>o.stock!==null&&o.priceConfirmed).length;
 const lines=["# Контроль источников","",new Date(now).toISOString()+" · снимки Pages и отдельный локальный сбор. Снимки не публиковались.","",
  "## Магазины","",ctx.shopCoverage(catalog.products,now)+". Доля "+percent(both,rows.length)+". Цель 95%. Групповые размеры входят в знаменатель. Свежая цена без свежего статуса не засчитывается.","",
@@ -34,8 +34,9 @@ lines.push("","## Ленты","",
  "В пределах суток на Pages "+fresh(rates).length+" из "+data.rentals.length+", при отдельном локальном сборе "+fresh(local).length+" из "+data.rentals.length+". Проверялись точные тарифы, а не наличие мест. HTTP 200 сам по себе не подтверждает услугу. Для всех баз отдельно уточнить адрес старта, контакты, залог, возраст, сезон и допуск собственной техники. Отсутствие сведений о доплате не означает бесплатность.","",
  "| База | Ответ | Прайс и открытые вопросы |","|---|---|---|");
 for(const r of data.rentals){
- const [url,status]=links[r.id],row=fresh(local).find(x=>x.id===r.id);
- lines.push("| ["+r.name+"]("+(row?.sourceUrl||url)+") | "+(status===200?(/vk.com/.test(url)?"Страница без данных":"200"):"Ошибка сети")+" | "+(row?row.tariffs.map(t=>t.label+" "+t.durationMinutes+" мин "+t.weekdayPrice+"/"+t.weekendPrice+" ₽").join(", ")+". "+row.note+(row.tariffs[0].fridayWeekend?" С пятницы второй тариф.":""):"Ручная сверка услуги, цены, длительности, экипировки и инструктора")+" |");
+ const [url,status]=links[r.id]||[r.website||"",0],row=fresh(local).find(x=>x.id===r.id);
+ const tariffText=t=>t.label+" "+t.durationMinutes+" мин "+(t.weekendOnly?t.weekendPrice+" ₽ (вых.)":t.weekdayPrice+"/"+t.weekendPrice+" ₽");
+ lines.push("| ["+r.name+"]("+(row?.sourceUrl||url)+") | "+(status===200?(/vk.com/.test(url)?"Страница без данных":"200"):"Ошибка сети")+" | "+(row&&row.tariffs?.length?row.tariffs.map(tariffText).join(", ")+". "+row.note+(row.tariffs[0]?.fridayWeekend?" С пятницы второй тариф.":""):"Ручная сверка услуги, цены, длительности, экипировки и инструктора")+" |");
 }
 fs.writeFileSync(process.argv[4]||"docs/EP-DATA.md",lines.join("\n")+"\n");
 console.log(lines[6],lines.find(l=>l.startsWith("События")));

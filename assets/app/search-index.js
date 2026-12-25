@@ -3,30 +3,32 @@ globalThis.EnduroModules.searchIndex = function createSearchIndex({
     DATA, catalogStore, esc, matchesQuery, ratingLabel, getEntityImages, getSortedNews,
     formatRentalMinPrice, summarizeShopProduct, shopSummaryLabel
   }) {
+  const pluralRu = (n, forms) => `${n} ${forms[new Intl.PluralRules("ru").select(n)] || forms.many}`;
+
   function getSearchSectionDefs() {
     return [
       {
         id: "rentals",
         label: "Прокаты",
-        cta: `Перейти в раздел «Прокаты» (${DATA.rentals.length} баз)`,
+        cta: `Перейти в раздел «Прокаты» (${pluralRu(DATA.rentals.length, { one: "база", few: "базы", many: "баз" })})`,
         keywords: ["прокат", "прокаты", "прокатов", "аренда", "база", "базы", "мотопрокат"]
       },
       {
         id: "shops",
         label: "Магазины",
-        cta: `Перейти в раздел «Магазины» (${catalogStore.shopCatalogProducts.length} товаров)`,
+        cta: `Перейти в раздел «Магазины» (${pluralRu(catalogStore.shopCatalogProducts.length, { one: "товар", few: "товара", many: "товаров" })})`,
         keywords: ["магазин", "магазины", "купить", "экип", "экипировка", "запчасти", "расходники", "аксессуары", "химия", "резина", "шины"]
       },
       {
         id: "events",
         label: "Прохваты и турниры",
-        cta: `Перейти в раздел «Прохваты и турниры» (${DATA.events.length} событий)`,
+        cta: `Перейти в раздел «Прохваты и турниры» (${pluralRu(DATA.events.length, { one: "событие", few: "события", many: "событий" })})`,
         keywords: ["прохват", "прохваты", "турнир", "турниры", "гонка", "гонки", "календарь", "выезд", "выезды"]
       },
       {
         id: "forum",
         label: "Форум",
-        cta: `Перейти в раздел «Форум» (${DATA.forumPosts.length} тем)`,
+        cta: `Перейти в раздел «Форум» (${pluralRu(DATA.forumPosts.length, { one: "тема", few: "темы", many: "тем" })})`,
         keywords: ["форум", "чат", "обсуждение", "посты", "темы"]
       },
       {
@@ -64,7 +66,7 @@ globalThis.EnduroModules.searchIndex = function createSearchIndex({
         )
         .map((r) => {
           const ratingStr = ratingLabel(r.rating, r.reviewsCount);
-          const priceStr = formatRentalMinPrice(r);
+          const priceStr = formatRentalMinPrice(r, "all");
           const fleetSnippet = (r.fleet && r.fleet.length ? `Техника: ${r.fleet.slice(0, 4).join(", ")}` : "");
           return {
             sectionKey: "rentals",

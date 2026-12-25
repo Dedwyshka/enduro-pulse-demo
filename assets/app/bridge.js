@@ -1,0 +1,181 @@
+"use strict";
+globalThis.EnduroModules.bridge = function installBridge({
+  DATA, state, viewRoot, catalogStore, ensureCatalog, adminSession, newsSource,
+  bulkUndo, bulkUndoStatus, bulkUndoButton, clearBulkUndo, prefKey, READ_NEWS_STORAGE_KEY,
+  loadUserData, sanitizeUserData, applyTheme, updateAuthTopbar, renderLkPanel, renderActiveView,
+  navigateTo, syncFromHash, showToast, openModal, openNewsCoverHistory, renderNewsCoverLog,
+  scrollMotion, riderRequest, refreshCommunity, refreshNewsFeed, hydrateRentalFeed,
+  hydrateCachedRacesAndLocals, refreshRentalFeed, refreshRacesAndLocals, syncExpiredNewsBadges,
+  queueNewsMetrics, loadReadNews, logoutPending, dedicatedNewsAdmin, connectAdminBrowser,
+  restoreSiteAdminSession
+}) {
+  let adminUndoTimer = null;
+  let adminUndoHandler = null;
+
+  function openUndo(msg, fn) {
+    if (!bulkUndo || !bulkUndoStatus || !bulkUndoButton || typeof fn !== "function") return;
+    clearBulkUndo();
+    clearTimeout(adminUndoTimer);
+    if (adminUndoHandler) bulkUndoButton.removeEventListener("click", adminUndoHandler);
+    bulkUndoStatus.textContent = String(msg || "Изменение применено");
+    bulkUndo.classList.remove("hidden");
+    adminUndoHandler = (ev) => {
+      ev.stopPropagation();
+      clearTimeout(adminUndoTimer);
+      bulkUndoButton.removeEventListener("click", adminUndoHandler);
+      adminUndoHandler = null;
+      bulkUndo.classList.add("hidden");
+      fn();
+    };
+    bulkUndoButton.addEventListener("click", adminUndoHandler);
+    adminUndoTimer = setTimeout(() => {
+      if (adminUndoHandler) {
+        bulkUndoButton.removeEventListener("click", adminUndoHandler);
+        adminUndoHandler = null;
+      }
+      bulkUndo.classList.add("hidden");
+    }, 8000);
+  }
+
+  function updateAdminBadge(count) {
+    const n = Number.isFinite(Number(count))
+      ? Math.max(0, Math.floor(Number(count)))
+      : Number(window.EnduroAdminStore?.getOpenReportsCount?.() ?? state.adminOpenReportsCount ?? 0);
+    state.adminOpenReportsCount = n;
+    const badge = document.getElementById("adminNavBadge");
+    if (badge) {
+      badge.textContent = String(n);
+      badge.classList.toggle("hidden", n <= 0);
+    }
+    const lkBadge = document.getElementById("lkAdminReportsBadge");
+    if (lkBadge) lkBadge.textContent = String(n);
+  }
+
+  window.EnduroAppBridge = {
+    getData: () => DATA,
+    getState: () => state,
+    refresh: () => {
+      window.EnduroAdminStore?.applyToData?.(DATA, state);
+      updateAuthTopbar();
+      if (state.lkOpen) renderLkPanel();
+      renderActiveView();
+      updateAdminBadge();
+    },
+    navigate: (hash) => navigateTo(hash),
+    toast: (msg, type) => showToast(msg, type),
+    openUndo,
+    updateAdminBadge,
+    openProfileSettings: () => openModal("settings"),
+    openCoverLog: () => { if (!adminSession.isLocalOrigin()) openNewsCoverHistory(); },
+    renderCoverLogHtml: () => renderNewsCoverLog(),
+    request: adminSession.ownerApi
+  };
+
+  const siteEditorBtn = document.getElementById("siteEditor");
+  if (siteEditorBtn) {
+    siteEditorBtn.hidden = false;
+    siteEditorBtn.onclick = async () => {
+      if (siteEditorBtn.disabled) return;
+      siteEditorBtn.disabled = true;
+      siteEditorBtn.setAttribute("aria-busy", "true");
+      try {
+        ensureCatalog();
+        await catalogStore.catalogLoading;
+        window.EnduroEditor?.open?.({
+          data: DATA,
+          state,
+          request: adminSession.ownerApi,
+          refresh: renderActiveView,
+          showToast,
+          navigateTo
+        });
+      } finally {
+        siteEditorBtn.disabled = false;
+        siteEditorBtn.removeAttribute("aria-busy");
+      }
+    };
+  }
+
+  if (typeof EnduroForum !== "undefined" && EnduroForum?.install) {
+    EnduroForum.install({ root: viewRoot, request: riderRequest, update: refreshCommunity, state, data: DATA });
+  }
+
+  const backTop = document.getElementById("backTop");
+  if (backTop) {
+    const updateTop = () => { backTop.hidden = window.scrollY < Math.min(500, window.innerHeight * 0.7); };
+    window.addEventListener("scroll", updateTop, { passive: true });
+    window.addEventListener("resize", updateTop);
+    backTop.addEventListener("click", () => {
+      document.querySelector(".brand")?.focus?.({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: scrollMotion() });
+    });
+    updateTop();
+  }
+
+  function boot() {
+    if (state.profileCleanupFailed) showToast("Не удалось очистить старые данные профиля в браузере.");
+    hydrateRentalFeed();
+    hydrateCachedRacesAndLocals();
+    window.EnduroAdminStore?.applyToData?.(DATA, state);
+    sanitizeUserData();
+    applyTheme(state.theme);
+    updateAuthTopbar();
+    adminSession.syncOwnerUi();
+    updateAdminBadge();
+    if (!window.location.hash) window.history.replaceState(null, "", "#/home");
+    syncFromHash();
+
+    (dedicatedNewsAdmin ? Promise.resolve(false) : connectAdminBrowser().catch(() => false))
+      .then(async (redirecting) => {
+        if (redirecting) return;
+        try {
+          await restoreSiteAdminSession();
+        } catch {}
+        if (!adminSession.isLocalOrigin()) openNewsCoverHistory();
+        void refreshCommunity(true);
+        return refreshNewsFeed(false);
+      })
+      .catch(() => {});
+
+    refreshRentalFeed();
+    refreshRacesAndLocals();
+
+    setInterval(() => {
+      if (!document.hidden && (state.session || state.activeTab === "forum" || state.activeTab === "profile" || logoutPending())) {
+        void refreshCommunity();
+      }
+    }, 60000);
+    setInterval(() => {
+      if (!adminSession.isLocalOrigin()) queueNewsMetrics(true);
+    }, 45000);
+    setInterval(() => {
+      if (document.visibilityState === "visible") {
+        refreshRentalFeed();
+        refreshRacesAndLocals();
+      }
+    }, 10 * 60 * 1000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && newsSource.initialPublishedNewsPending) void refreshNewsFeed(false);
+      if (!document.hidden && (state.session || state.activeTab === "forum" || state.activeTab === "profile" || logoutPending())) {
+        void refreshCommunity();
+      }
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === prefKey() && e.newValue && e.newValue !== JSON.stringify(state.prefBase)) {
+        loadUserData();
+        if (state.lkOpen) renderLkPanel();
+        if (!viewRoot.contains(document.activeElement) && !viewRoot.querySelector("textarea,.ep-ride[data-edited]")) {
+          renderActiveView();
+        }
+      }
+      if (e.key === READ_NEWS_STORAGE_KEY + (state.session?.nick ? ":" + state.session.nick : "")) {
+        state.readNewsMap = loadReadNews();
+        syncExpiredNewsBadges();
+      }
+    });
+  }
+
+  return { openUndo, updateAdminBadge, boot };
+};

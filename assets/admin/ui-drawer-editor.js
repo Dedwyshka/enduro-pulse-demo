@@ -98,7 +98,7 @@
                     <button class="btn btn-sm" type="button" data-drawer-duplicate>Дублировать</button>
                     <button class="btn btn-sm" type="button" data-drawer-delete style="color:var(--bad);">Удалить</button>` : ""}
                 </div>
-                <button class="link-btn" type="button" data-drawer-open-section="${esc(adminSec)}" data-drawer-open-item="${esc(drawerState.selectedTarget)}">Открыть в полной админке →</button>
+                <button class="link-btn" type="button" data-drawer-open-section="${esc(adminSec)}" data-drawer-open-item="${esc(drawerState.isCreatingNew ? "new" : drawerState.selectedTarget)}" data-drawer-open-kind="${esc(drawerState.selectedKind)}">Открыть в полной админке →</button>
               </div>
             </form>
 
@@ -189,7 +189,7 @@
                 store.applyToData(ctx.data, ctx.state);
                 drawerState.selectedTarget = removed.id;
                 ctx.refresh?.();
-                renderEditorPanel();
+                if (editorPanel.isConnected) renderEditorPanel();
               }, ctx);
             }
             return;
@@ -198,6 +198,10 @@
           if (openSecBtn) {
             const sec = openSecBtn.dataset.drawerOpenSection;
             const itm = openSecBtn.dataset.drawerOpenItem;
+            const openKind = openSecBtn.dataset.drawerOpenKind;
+            if (openKind === "channels") shared.uiState.forumSubTab = "channels";
+            else if (openKind === "forumPosts") shared.uiState.forumSubTab = "posts";
+            else if (openKind === "news") shared.uiState.newsSubTab = "all";
             close();
             navigateHash(itm && sec !== "settings" ? `#/admin/${sec}/${encodeURIComponent(itm)}` : `#/admin/${sec}`, ctx);
             return;
@@ -206,12 +210,24 @@
           if (undoBtn) {
             const id = undoBtn.dataset.undoChange;
             const src = undoBtn.dataset.undoSource;
+            let undone = false;
             if (src === "server" && ctx.request) {
-              const res = await ctx.request("editor", { mode: "undo", id: Number(id) }, true);
-              if (res?.corrections) apply(ctx.data, res.corrections);
-              await refreshHistory();
+              try {
+                const res = await ctx.request("editor", { mode: "undo", id: Number(id) }, true);
+                if (res?.ok && res?.corrections) {
+                  apply(ctx.data, res.corrections);
+                  undone = true;
+                  await refreshHistory();
+                }
+              } catch {
+                undone = false;
+              }
             } else {
-              store.undoChange(id, ctx.data);
+              undone = Boolean(store.undoChange(id, ctx.data, ctx.state));
+            }
+            if (!undone) {
+              notify("Не удалось отменить изменение", ctx);
+              return;
             }
             ctx.refresh?.();
             notify("Изменение отменено", ctx);

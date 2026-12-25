@@ -93,8 +93,8 @@ globalThis.EnduroModules.community = function createCommunity({
         closeAllCustomSelects();
         const trig = wrap.querySelector(".cselect-trigger");
         if (trig) {
-          const label = wrap.querySelector(".cselect-menu").getAttribute("aria-label");
-          if (label) trig.setAttribute("aria-label", label + " · " + valSpan.textContent);
+          const label = wrap.querySelector(".cselect-menu")?.getAttribute("aria-label");
+          if (label && valSpan) trig.setAttribute("aria-label", label + " · " + valSpan.textContent);
           trig.focus({preventScroll:true});
         }
         if (changed) sel.dispatchEvent(new Event("change", { bubbles: true }));
@@ -222,13 +222,14 @@ globalThis.EnduroModules.community = function createCommunity({
     }
     if (state.activeTab === "admin") return;
     if(![...viewRoot.querySelectorAll("textarea,input[type=text]")].some(el=>el.value||el.matches(":focus")) &&
-       (initial || statusChanged || editsChanged || removed || state.activeTab==="forum" && !viewRoot.querySelector("details[open]")))renderActiveView();
+       (initial || statusChanged || editsChanged || removed))renderActiveView();
   }
   window.addEventListener("online",()=>{if(logoutPending())void finishLogout();});
   viewRoot.addEventListener("click",event=>{
-    if(!event.target.closest("[data-retry-forum]"))return;
+    const retryBtn=event.target.closest("[data-retry-forum]");
+    if(!retryBtn)return;
     state.forumStatus="loading";
-    event.target.disabled=true;
+    retryBtn.disabled=true;
     void refreshCommunity();
   });
   document.addEventListener("click",async event=>{
@@ -236,23 +237,32 @@ globalThis.EnduroModules.community = function createCommunity({
     if(!button)return;
     const target=button.dataset.editReview;
     const session=state.session;
-    const review=[...DATA.products,...DATA.rentals,...DATA.events].flatMap(x=>x.reviews||[]).find(x=>x.id===target);
+    let reviewParent=null,review=null;
+    for(const parent of [...DATA.products,...DATA.rentals,...DATA.events]){
+      const found=(parent.reviews||[]).find(x=>x.id===target);
+      if(found){reviewParent=parent;review=found;break;}
+    }
     if(!review||!session||review.author!==session.nick)return;
     const dialog=document.createElement("dialog");
     dialog.className="club-dialog";
-    dialog.innerHTML=`<form><h2>Изменить отзыв</h2><label>Оценка от 1 до 5 <input name="rating" type="number" required min="1" max="5" value="${esc(review.rating)}"></label><label>Текст <textarea name="body" maxlength="4000">${esc(review.text)}</textarea></label><button class="btn btn-primary">Сохранить</button> <button type="button" class="btn">Отмена</button></form>`;
+    dialog.innerHTML=`<form><h2>Изменить отзыв</h2><label>Оценка от 1 до 5 <input name="rating" type="number" required min="1" max="5" step="1" value="${esc(review.rating)}"></label><label>Текст <textarea name="body" maxlength="4000">${esc(review.text)}</textarea></label><button class="btn btn-primary">Сохранить</button> <button type="button" class="btn">Отмена</button></form>`;
     dialog.querySelector('[type=button]').onclick=()=>dialog.close();
-    dialog.onclose=()=>{dialog.remove();button.focus()};
+    dialog.onclose=()=>{dialog.remove();if(button.isConnected)button.focus()};
     dialog.onsubmit=async e=>{
       e.preventDefault();
       if(session!==state.session)return dialog.close();
       const form=e.target;
       const rating=Number(form.elements.rating.value),text=form.elements.body.value.trim();
+      if(!Number.isInteger(rating)||rating<1||rating>5)return;
       form.querySelector("button").disabled=true;
       const saved=await riderRequest("editReview",{target,rating,text});
       form.querySelector("button").disabled=false;
       if(!saved||session!==state.session)return;
       Object.assign(review,{rating,text});
+      if(reviewParent?.reviews?.length){
+        const sum=reviewParent.reviews.reduce((acc,r)=>acc+(Number(r.rating)||0),0);
+        reviewParent.rating=Math.round((sum/reviewParent.reviews.length)*10)/10;
+      }
       dialog.close();
       await refreshCommunity();
       renderActiveView();

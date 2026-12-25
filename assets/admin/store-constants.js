@@ -74,6 +74,15 @@
       tools: "Инструмент"
     };
 
+    const SHOP_CATEGORY_SUBCATEGORIES = {
+      equip: ["boots", "helmets", "goggles", "protection", "jerseys", "gloves"],
+      parts: ["consumables", "suspension", "brakes"],
+      tires: ["tires", "mousses"],
+      electronics: ["lights", "nav"],
+      luggage: ["bags"],
+      tools: ["oils", "tools"]
+    };
+
     const ENTITY_STATUSES = {
       published: "Опубликовано",
       draft: "Черновик",
@@ -146,10 +155,31 @@
       platform: "Платформа",
       autoParse: "Автопарсинг",
       status: "Статус",
-      blocked: "Блокировка публикаций"
+      blocked: "Блокировка публикаций",
+      record: "Запись",
+      create: "Создание",
+      update: "Редактирование",
+      delete: "Удаление",
+      publish_queue: "Публикация из очереди",
+      lat: "Широта",
+      lng: "Долгота",
+      classes: "Классы техники",
+      images: "Галерея фото",
+      sourceName: "Источник",
+      tags: "Теги",
+      description: "Описание",
+      route: "Маршрут",
+      requirements: "Требования",
+      schedule: "Расписание",
+      cost: "Стоимость / взнос",
+      meetingPoint: "Точка сбора",
+      ownerProfile: "Профиль администратора",
+      featuredRentalId: "Рекомендуемый прокат",
+      defaultTheme: "Тема оформления"
     };
 
     const COLLECTIONS = ["news", "events", "rentals", "products", "forumPosts", "channels"];
+    const BLOCKED_IMAGE_HOST_RE = /(?:^|\.)(?:sevenmx\.com|images\.cmsnl\.com|rozetka\.com\.ua|skybike\.ua|avantsb\.ru)$/i;
 
     function clone(v) {
       if (v === null || v === undefined || typeof v !== "object") return v;
@@ -166,6 +196,59 @@
       }
     }
 
+    function isValidImageUrl(value) {
+      const s = String(value || "").trim();
+      if (!s || /[\u0000-\u001f"'<>]/.test(s)) return false;
+      if (s.startsWith("./assets/") && !s.includes("..")) return true;
+      return isValidHttpsUrl(s);
+    }
+
+    function isBlockedImageUrl(value) {
+      const s = String(value || "").trim();
+      if (!isValidImageUrl(s)) return true;
+      if (s.startsWith("./assets/")) return false;
+      try {
+        return BLOCKED_IMAGE_HOST_RE.test(new URL(s).hostname);
+      } catch {
+        return true;
+      }
+    }
+
+    function getSafeImageUrl(item) {
+      if (!item || typeof item !== "object") return "";
+      const list = [];
+      if (item.image) list.push(item.image);
+      if (Array.isArray(item.images)) list.push(...item.images);
+      for (const u of list) {
+        if (u && !isBlockedImageUrl(u)) return String(u).trim();
+      }
+      return "";
+    }
+
+    function getReviewId(review) {
+      if (review?.id) return String(review.id);
+      let hash = 2166136261;
+      const payload = JSON.stringify([review?.author, review?.text, review?.rating, review?.time]);
+      for (const ch of payload) {
+        hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
+      }
+      return "demo-" + (hash >>> 0).toString(16);
+    }
+
+    function normalizeKind(kind) {
+      const map = {
+        rental: "rentals", rentals: "rentals",
+        product: "products", products: "products", shop: "products", shops: "products",
+        event: "events", events: "events",
+        news: "news",
+        forum: "forumPosts", post: "forumPosts", forumPosts: "forumPosts",
+        channel: "channels", channels: "channels",
+        comment: "comments", comments: "comments",
+        support: "support", users: "users", user: "users"
+      };
+      return Object.hasOwn(map, kind) ? map[kind] : kind;
+    }
+
     function formatTime(ts) {
       if (!Number.isFinite(Number(ts))) return "";
       try {
@@ -180,12 +263,16 @@
     function parseBodyText(raw) {
       if (!raw) return "";
       if (typeof raw === "object") return String(raw.text || raw.reason || "");
-      try {
-        const parsed = JSON.parse(raw);
-        return String(parsed?.text || parsed?.reason || raw);
-      } catch {
-        return String(raw);
+      const str = String(raw).trim();
+      if (str.startsWith("{") || str.startsWith("[")) {
+        try {
+          const parsed = JSON.parse(str);
+          if (parsed && typeof parsed === "object") return String(parsed.text || parsed.reason || "");
+        } catch {
+          return str;
+        }
       }
+      return str;
     }
 
     function classifyReason(rawText, reasonCode) {
@@ -200,11 +287,32 @@
     }
 
     function getDecisionLabel(code) {
-      return DECISION_LABELS[code] || "Обработано";
+      return Object.hasOwn(DECISION_LABELS, code) ? DECISION_LABELS[code] : "Обработано";
     }
 
     function getStatusMeta(code) {
-      return REPORT_STATUSES[code] || REPORT_STATUSES.new;
+      return Object.hasOwn(REPORT_STATUSES, code) ? REPORT_STATUSES[code] : REPORT_STATUSES.new;
+    }
+
+    function getFieldLabel(field) {
+      return Object.hasOwn(FIELD_LABELS, field) ? FIELD_LABELS[field] : "Параметр";
+    }
+
+    function formatFieldValue(kind, field, val) {
+      if (val === null || val === undefined || val === "") return "";
+      const s = String(val);
+      if (field === "status" && Object.hasOwn(ENTITY_STATUSES, s)) return ENTITY_STATUSES[s];
+      if (field === "category") {
+        if (kind === "news" && Object.hasOwn(NEWS_CATEGORIES, s)) return NEWS_CATEGORIES[s];
+        if (kind === "products" && Object.hasOwn(SHOP_CATEGORIES, s)) return SHOP_CATEGORIES[s];
+      }
+      if (field === "subcategory" && Object.hasOwn(SHOP_SUBCATEGORIES, s)) return SHOP_SUBCATEGORIES[s];
+      if (field === "level" && Object.hasOwn(EVENT_LEVELS, s)) return EVENT_LEVELS[s];
+      if (field === "blocked") return s === "1" || s === "true" ? "Заблокирован" : "Разблокирован";
+      if (["hasGear", "hasGuide", "autoParse", "pinned"].includes(field)) {
+        return s === "1" || s === "true" ? "Да" : "Нет";
+      }
+      return s;
     }
 
     return {
@@ -218,6 +326,7 @@
       RENTAL_CLASSES,
       SHOP_CATEGORIES,
       SHOP_SUBCATEGORIES,
+      SHOP_CATEGORY_SUBCATEGORIES,
       ENTITY_STATUSES,
       REPORT_STATUSES,
       REASON_META,
@@ -226,11 +335,18 @@
       COLLECTIONS,
       clone,
       isValidHttpsUrl,
+      isValidImageUrl,
+      isBlockedImageUrl,
+      getSafeImageUrl,
+      getReviewId,
+      normalizeKind,
       formatTime,
       parseBodyText,
       classifyReason,
       getDecisionLabel,
-      getStatusMeta
+      getStatusMeta,
+      getFieldLabel,
+      formatFieldValue
     };
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);

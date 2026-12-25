@@ -3,13 +3,12 @@ import {
   bearerToken,
   cookieToken,
   readRequestText,
+  resolveDeployment,
   securityHeaders,
   siteApiHeaders,
   siteApiPreflight,
 } from "./http.mjs";
 import { browserProofPattern, cookieName, getSessionExpiry, linkedExpiry } from "./admin-auth.mjs";
-
-const { site } = globalThis.EnduroDeployment;
 
 export async function serveCoverHistory(request, url, env, secret, siteOrigin) {
   const origin = request.headers.get("origin");
@@ -19,20 +18,32 @@ export async function serveCoverHistory(request, url, env, secret, siteOrigin) {
   if (request.method === "OPTIONS" && fromSite) return siteApiPreflight(responseHeaders);
   if (!["GET", "POST"].includes(request.method)) return new Response(null, { status: 405, headers: responseHeaders });
   if (request.method === "POST" && !origin) return new Response(null, { status: 403, headers: responseHeaders });
-  const expiresAt = fromSite
-    ? await linkedExpiry(bearerToken(request), secret, "news.", env)
-    : await getSessionExpiry(cookieToken(request, cookieName), secret);
+  let expiresAt = 0;
+  try {
+    expiresAt = fromSite
+      ? await linkedExpiry(bearerToken(request), secret, "news.", env)
+      : (await getSessionExpiry(cookieToken(request, cookieName), secret))
+        || (await linkedExpiry(bearerToken(request), secret, "news.", env));
+  } catch {
+    return new Response(null, { status: 503, headers: responseHeaders });
+  }
   if (!expiresAt) return new Response(null, { status: 401, headers: responseHeaders });
   if (!env.COVER_HISTORY) return new Response(null, { status: 503, headers: responseHeaders });
-  const response = await env.COVER_HISTORY.getByName("news-cover-history").fetch(request);
+  let response;
+  try {
+    response = await env.COVER_HISTORY.getByName("news-cover-history").fetch(request);
+  } catch {
+    return new Response(null, { status: 503, headers: responseHeaders });
+  }
   const contentType = response.headers.get("Content-Type");
   if (contentType) responseHeaders["Content-Type"] = contentType;
   return new Response(response.body, { status: response.status, headers: responseHeaders });
 }
 
 export class CoverHistory {
-  constructor(state) {
+  constructor(state, env) {
     this.sql = state.storage.sql;
+    this.site = resolveDeployment(env).site;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS cover_history (
       sequence INTEGER PRIMARY KEY,
       id TEXT NOT NULL UNIQUE,
@@ -78,7 +89,8 @@ export class CoverHistory {
       return Response.json({ batches, nextBefore: rows.length > 20 ? `${last.recordedAt}.${last.sequence}` : null });
     }
 
-    if (!request.headers.get("content-type")?.startsWith("application/json")) return new Response(null, { status: 415 });
+    const contentType = (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (contentType !== "application/json") return new Response(null, { status: 415 });
     const body = await readRequestText(request, 512 * 1024);
     if (body === null) return new Response(null, { status: 413 });
     let batch;
@@ -107,7 +119,7 @@ export class CoverHistory {
         }
         if (typeof entry.url === "string") {
           try {
-            const parsed = new URL(entry.url, site + "/");
+            const parsed = new URL(entry.url, this.site + "/");
             if (["https:", "http:"].includes(parsed.protocol)) {
               cleanEntry.url = (parsed.origin + parsed.pathname).slice(0, 1024);
             }

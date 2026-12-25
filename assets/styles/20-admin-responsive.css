@@ -23,8 +23,13 @@
   }
 
   .topbar .search-box {
-    flex: 0 1 142px;
-    min-width: 112px;
+    flex: 0 1 184px;
+    min-width: 158px;
+  }
+
+  .topbar .search-box input {
+    padding: 0 8px 0 30px;
+    font-size: 0.84rem;
   }
 
   .topbar .profile-label {
@@ -44,8 +49,8 @@
   }
 
   .topbar .search-box {
-    flex: 0 1 124px;
-    min-width: 104px;
+    flex: 0 1 164px;
+    min-width: 148px;
   }
 }
 
@@ -146,8 +151,15 @@
 @media (max-width: 620px) {
   .ep-admin-drawer.ep-adm-drawer-wide,
   .ep-admin-drawer.is-wide {
-    width: 100vw;
+    width: 100%;
     border-left: 0;
+  }
+
+  .ep-kpi-strip {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 4px 6px;
+    padding: 6px 8px;
   }
 
   .ep-adm-drawer-foot {

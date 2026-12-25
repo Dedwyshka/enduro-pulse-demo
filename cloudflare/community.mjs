@@ -1,6 +1,6 @@
 import "../assets/deployment.js";
 import { edit } from "./editor.mjs";
-import { fail, sha256Hex } from "./lib/http.mjs";
+import { fail, resolveDeployment, sha256Hex } from "./lib/http.mjs";
 import { createRateLimiter, initRidersSchema } from "./lib/riders-schema.mjs";
 import {
   handleAccountAuth,
@@ -27,7 +27,7 @@ export class Riders {
       ? {
         client: String(env.TELEGRAM_CLIENT_ID),
         secret: env.TELEGRAM_CLIENT_SECRET,
-        redirect: globalThis.EnduroDeployment.site + "/",
+        redirect: resolveDeployment(env).site + "/",
       }
       : null;
     const sql = state.storage.sql;
@@ -54,7 +54,7 @@ export class Riders {
       return handleAdminControl({ q, now, session, limited, adminControl, data, ip });
     }
     if (action === "newsStats" || action === "newsLike") {
-      return handleNewsLikes({ action, data, actor, q, limited });
+      return handleNewsLikes({ action, data, actor, ip, q, limited });
     }
     if (action === "prefsGet" || action === "prefsSave") {
       return handleProfileSync({ action, data, actor, me, now, q, limited });

@@ -6,13 +6,25 @@ globalThis.EnduroModules.forum = function createForum({
   }) {
   // View 6: Forum (Twitter / X style)
   function formatForumText(text) {
-    const escaped = esc(text);
-    return escaped
-      .replace(/(#[A-Za-zА-Яа-я0-9_]+)/g, (tag) => `<button class="forum-tag-link" type="button" data-forum-filter="${tag}">${tag}</button>`)
-      .replace(/(@\p{L}[\p{L}0-9_-]{2,31})(?![\p{L}0-9_-])/gu, (mention) => {
-        const nick = mention.slice(1);
-        return `<button class="forum-mention-link" type="button" data-open-profile="${nick}">${mention}</button>`;
-      });
+    const raw = String(text == null ? "" : text);
+    const tokenRe = /(#[A-Za-zА-Яа-яЁё0-9_]+)|((?<![\p{L}\p{N}_@.-])@\p{L}[\p{L}0-9_-]{2,31})(?![\p{L}0-9_-])/gu;
+    let out = "";
+    let last = 0;
+    for (const match of raw.matchAll(tokenRe)) {
+      const idx = match.index;
+      if (idx > last) out += esc(raw.slice(last, idx));
+      if (match[1]) {
+        const safeTag = esc(match[1]);
+        out += `<button class="forum-tag-link" type="button" data-forum-filter="${safeTag}">${safeTag}</button>`;
+      } else if (match[2]) {
+        const safeMention = esc(match[2]);
+        const safeNick = esc(match[2].slice(1));
+        out += `<button class="forum-mention-link" type="button" data-open-profile="${safeNick}">${safeMention}</button>`;
+      }
+      last = idx + match[0].length;
+    }
+    if (last < raw.length) out += esc(raw.slice(last));
+    return out;
   }
 
   function forumNotice() {
@@ -29,9 +41,9 @@ globalThis.EnduroModules.forum = function createForum({
 
     let posts = DATA.forumPosts.slice();
     if (state.forumFilter === "popular") {
-      posts.sort((a, b) => b.likes - a.likes);
+      posts.sort((a, b) => (b.likes || 0) - (a.likes || 0));
     } else if (state.forumFilter !== "all") {
-      posts = posts.filter((p) => p.tag === state.forumFilter || p.text.toLowerCase().includes(state.forumFilter.toLowerCase()));
+      posts = posts.filter((p) => p.tag === state.forumFilter || String(p.text || "").toLowerCase().includes(state.forumFilter.toLowerCase()));
     }
 
     posts = posts.filter((p) =>
@@ -66,7 +78,7 @@ globalThis.EnduroModules.forum = function createForum({
           <div style="display:flex; gap:10px; align-items:flex-start;">
             <div class="forum-avatar" style="cursor:default;">${user ? renderAvatarInner(user) : "Г"}</div>
             <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
-              <textarea id="forumPostText" rows="3" placeholder="Что нового на треке или в гараже? Используйте #теги и @упоминания..." style="width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--border-subtle); background:var(--bg-canvas); font-size:14px;"></textarea>
+              <textarea id="forumPostText" rows="3" maxlength="4000" placeholder="Что нового на треке или в гараже? Используйте #теги и @упоминания..." style="width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--border-subtle); background:var(--bg-canvas); font-size:14px;"></textarea>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   <select id="forumPostTag" style="padding:6px 10px; border-radius:7px; border:1px solid var(--border-subtle); background:var(--bg-canvas); font-size:12.5px;">
@@ -124,16 +136,16 @@ globalThis.EnduroModules.forum = function createForum({
                           </button>
                           <button class="action-stat-btn ${state.repostedForumIds.includes(fp.id) ? "is-reposted" : ""}" type="button" data-repost-forum="${esc(fp.id)}">
                             ${iconRepost()}
-                            <span>${fp.reposts}</span>
+                            <span>${fp.reposts || 0}</span>
                           </button>
                           <button class="action-stat-btn ${isLiked ? "is-liked" : ""}" type="button" data-like-forum="${esc(fp.id)}">
                             ${iconHeart(isLiked)}
-                            <span>${fp.likes}</span>
+                            <span>${fp.likes || 0}</span>
                           </button>
                         </div>
                         <div class="news-views">
                           ${iconEye()}
-                          <span>${fp.views}</span>
+                          <span>${fp.views || 0}</span>
                         </div>
                       </div>
 

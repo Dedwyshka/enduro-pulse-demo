@@ -144,7 +144,7 @@ def _zona_title_card(item: dict) -> bytes:
         if len(lines) * size * 1.25 <= 330:
             break
     for i, line in enumerate(lines[:6]):
-        while draw.textlength(line, font=face) > 1020:
+        while len(line) > 1 and draw.textlength(line, font=face) > 1020:
             line = line[:-2] + "…"
         draw.text((76, 188 + int(i * size * 1.25)), line, font=face, fill="#f6f7fa")
     draw.text((80, 545), "ENDURO  /  PULSE", font=font(26), fill=accent)

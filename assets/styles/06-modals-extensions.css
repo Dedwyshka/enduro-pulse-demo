@@ -27,7 +27,7 @@
   display: grid;
   place-items: center;
   margin-left: auto;
-  margin-bottom: -32px;
+  margin-bottom: -44px;
   z-index: 5;
   width: 32px;
   height: 32px;
@@ -40,7 +40,7 @@
 
 #modalBody > .modal-meta-row:first-child,
 #modalBody > .profile-header:first-child {
-  padding-right: 44px;
+  padding-right: 52px;
 }
 
 .modal-close:hover {
@@ -75,7 +75,7 @@
   position: fixed;
   bottom: 20px;
   right: 20px;
-  z-index: 95;
+  z-index: 1500;
   padding: 10px 14px;
   border-radius: 8px;
   background: var(--bg-elevated);
@@ -421,7 +421,7 @@
 /* Owner Bar, Right Admin Drawer & Inline Card Moderation (Tarmac & Rally) */
 .ep-owner-bar {
   position: relative;
-  z-index: 45;
+  z-index: 35;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -433,6 +433,10 @@
   border-top: 2px solid var(--accent);
   border-bottom: 1px solid var(--border-subtle);
   font-size: 13px;
+}
+
+.ep-owner-bar [hidden] {
+  display: none !important;
 }
 
 .ep-owner-bar-group {
@@ -537,7 +541,8 @@
   left: auto;
   z-index: 95;
   width: min(420px, 100vw);
-  max-width: 100vw;
+  width: min(420px, 100%);
+  max-width: 100%;
   height: 100vh;
   height: 100dvh;
   max-height: none;
@@ -707,7 +712,8 @@
 
 .ep-report-reason-input:focus {
   border-color: var(--accent);
-  outline: none;
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .ep-report-actions {
@@ -905,11 +911,24 @@
 
 @media (max-width: 620px) {
   .ep-owner-bar {
-    padding: 6px 12px;
-    gap: 6px;
+    padding: 5px 10px;
+    gap: 4px 6px;
+    font-size: 12px;
+  }
+  .ep-owner-bar-group {
+    gap: 4px 6px;
+  }
+  .ep-owner-badge {
+    font-size: 11.5px;
+  }
+  .ep-owner-btn {
+    min-height: 28px;
+    padding: 3px 8px;
+    font-size: 11.5px;
   }
   .ep-admin-drawer {
     width: 100vw;
+    width: 100%;
     border-left: 0;
   }
 }

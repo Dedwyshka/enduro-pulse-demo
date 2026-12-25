@@ -10,6 +10,7 @@ _SCRIPTS_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
+from atomic_io import atomic_write_text
 from merchant_pages import MerchantPages, SkippedPage
 import shop_feed
 from shop_lib import catalog as _catalog
@@ -129,7 +130,11 @@ def main():
         refresh(catalog, previous, now, args.force)
     if args.seller_feeds:
         refresh_seller_feeds(catalog, previous, now, args.seller_feeds)
-    args.output.write_text(PREFIX + json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    atomic_write_text(
+        args.output,
+        PREFIX + json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + ";\n",
+        encoding="utf-8",
+    )
     print(json.dumps(catalog.get("monitor")))
 
 

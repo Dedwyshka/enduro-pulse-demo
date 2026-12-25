@@ -4,7 +4,9 @@ globalThis.EnduroModules.api = function createApi() {
   function loadAsset(src){
     return new Promise((resolve,reject)=>{
       const tag=document.createElement("script");
-      tag.src=src;tag.onload=resolve;tag.onerror=reject;
+      tag.src=src;
+      tag.onload=resolve;
+      tag.onerror=(err)=>{tag.remove();reject(err);};
       document.head.appendChild(tag);
     });
   }

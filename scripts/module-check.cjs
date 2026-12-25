@@ -9,11 +9,13 @@ async function check(browser, root, width) {
   page.setDefaultTimeout(15000);
   const loadedApp = [];
   const loadedRiders = [];
+  const loadedAdmin = [];
   const loadedCss = [];
   page.on("request", request => {
     const reqPath = new URL(request.url()).pathname;
     if (reqPath === "/app.js" || reqPath.startsWith("/assets/app/")) loadedApp.push(reqPath);
     if (reqPath === "/assets/riders.js" || /^\/assets\/riders-[\w-]+\.js$/.test(reqPath)) loadedRiders.push(reqPath);
+    if (reqPath === "/assets/editor.js" || reqPath === "/assets/admin-store.js" || reqPath.startsWith("/assets/admin/")) loadedAdmin.push(reqPath);
     if (reqPath === "/styles.css" || reqPath.startsWith("/assets/styles/")) loadedCss.push(reqPath);
   });
   await page.addInitScript(() => {
@@ -66,6 +68,11 @@ async function check(browser, root, width) {
     assert.equal(loadedRiders.length, expectedRiders);
     assert.ok(loadedRiders.includes("/assets/riders.js"));
 
+    const expectedAdmin = root === "." ? fs.readdirSync("assets/admin").filter(n => n.endsWith(".js")).length + 2 : 1;
+    assert.equal(new Set(loadedAdmin).size, loadedAdmin.length);
+    assert.equal(loadedAdmin.length, expectedAdmin);
+    assert.ok(loadedAdmin.includes("/assets/editor.js"));
+
     if (root === ".") {
       assert.deepEqual(loadedCss, CSS_MODULES.map(f => "/" + f));
     } else {
@@ -89,7 +96,7 @@ async function check(browser, root, width) {
     assert.equal(loadedApp.length, expectedApp + 1);
     assert.deepEqual(errors, []);
     console.log(root, width, "два прохода без повторной регистрации", {
-      app: loadedApp.length, riders: loadedRiders.length, css: loadedCss.length
+      app: loadedApp.length, riders: loadedRiders.length, admin: loadedAdmin.length, css: loadedCss.length
     });
   } finally { await page.close(); }
 }

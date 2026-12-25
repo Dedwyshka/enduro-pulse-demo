@@ -3,7 +3,10 @@
 (function (root) {
   root.EnduroAdminModules = root.EnduroAdminModules || {};
   root.EnduroAdminModules.storeSync = function createStoreSync({ constants, persistence, resolver }) {
-    const { COLLECTIONS, clone, isValidHttpsUrl } = constants;
+    const {
+      COLLECTIONS, NEWS_CATEGORIES, EVENT_LEVELS, SHOP_CATEGORIES, ENTITY_STATUSES,
+      isValidHttpsUrl, isValidImageUrl, getReviewId, clone
+    } = constants;
     const {
       loadStore,
       saveStore,
@@ -12,6 +15,86 @@
       syncOwnerProfileStorage
     } = persistence;
     const { getAllItems, getQueueItems, getItemTitle, getItemHash } = resolver;
+
+    const NUMBER_FIELDS = new Set(["minPrice", "lat", "lng"]);
+    const BOOLEAN_FIELDS = new Set(["hasGear", "hasGuide", "autoParse", "pinned"]);
+    const HTTPS_FIELDS = new Set(["url", "website", "vk", "telegram"]);
+    const EVENT_DETAIL_FIELDS = new Set(["description", "route", "requirements", "schedule", "cost", "meetingPoint"]);
+    let serverCorrections = [];
+
+    function setServerCorrections(rows) {
+      serverCorrections = Array.isArray(rows) ? rows.filter((r) => r && typeof r === "object") : [];
+    }
+
+    function filterAndMapEntries(list, makeKey, getId, store) {
+      if (!Array.isArray(list)) return list;
+      const out = [];
+      for (const item of list) {
+        const eid = getId(item);
+        const edit = store.commentEdits[makeKey(eid)];
+        if (edit?.deleted || edit?.status === "hidden") continue;
+        if (store.hiddenEntryIds.includes(eid) || store.deletedEntryIds.includes(eid)) continue;
+        out.push(edit && typeof edit.text === "string" ? { ...item, text: edit.text } : item);
+      }
+      return out;
+    }
+
+    function applyOneServerCorrection(entity, kind, field, value) {
+      if (typeof value !== "string") return;
+      const v = value.trim();
+      if (HTTPS_FIELDS.has(field)) {
+        if (!isValidHttpsUrl(v)) return;
+        entity[field] = v;
+        return;
+      }
+      if (field === "image") {
+        if (!isValidImageUrl(v)) return;
+        entity.image = v;
+        return;
+      }
+      if (NUMBER_FIELDS.has(field)) {
+        const num = Number(v);
+        if (Number.isFinite(num)) entity[field] = num;
+        return;
+      }
+      if (BOOLEAN_FIELDS.has(field)) {
+        if (["0", "1", "true", "false"].includes(v)) entity[field] = v === "1" || v === "true";
+        return;
+      }
+      if (field === "status") {
+        if (Object.hasOwn(ENTITY_STATUSES, v)) entity.status = v;
+        return;
+      }
+      if (field === "category" && kind === "news") {
+        if (Object.hasOwn(NEWS_CATEGORIES, v)) { entity.category = v; entity.categoryLabel = NEWS_CATEGORIES[v]; }
+        return;
+      }
+      if (field === "category" && kind === "products") {
+        if (Object.hasOwn(SHOP_CATEGORIES, v)) { entity.category = v; entity.categoryLabel = SHOP_CATEGORIES[v]; }
+        return;
+      }
+      if (field === "level" && kind === "events") {
+        if (Object.hasOwn(EVENT_LEVELS, v)) { entity.level = v; entity.levelLabel = EVENT_LEVELS[v]; }
+        return;
+      }
+      if (kind === "events" && EVENT_DETAIL_FIELDS.has(field)) {
+        entity.details = { ...(entity.details || {}), [field]: v };
+        return;
+      }
+      if (kind === "news" && field === "summary") {
+        entity.summary = v.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+        return;
+      }
+      if (kind === "news" && field === "fullText") {
+        entity.fullText = v.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+        return;
+      }
+      if (kind === "rentals" && field === "freshUpdate") {
+        entity.freshUpdate = { ...(entity.freshUpdate || {}), text: v };
+        return;
+      }
+      entity[field] = v;
+    }
 
     function getAllCommentsAndReviews(DATA) {
       const snap = syncSnapshotExternalItems(DATA);
@@ -82,15 +165,16 @@
         for (const ent of getAllItems(cfg.kind, DATA)) {
           const snapEnt = snap?.[cfg.kind]?.find((x) => x.id === ent.id);
           const baseRevs = snapEnt?.reviews || ent.reviews || [];
-          baseRevs.forEach((rv, idx) => {
-            const rvId = String(rv.id || `idx-${idx}`);
+          baseRevs.forEach((rv) => {
+            const rvId = getReviewId(rv);
             const key = `review:${cfg.kind}:${ent.id}:${rvId}`;
             const edit = store.commentEdits[key] || {};
-            if (edit.deleted || (rv.id && store.deletedEntryIds.includes(rv.id))) return;
-            const hidden = edit.status === "hidden" || (rv.id && store.hiddenEntryIds.includes(rv.id));
+            if (edit.deleted || store.deletedEntryIds.includes(rvId)) return;
+            const hidden = edit.status === "hidden" || store.hiddenEntryIds.includes(rvId);
+            const hasRating = rv.rating !== null && rv.rating !== undefined && rv.rating !== "" && Number.isFinite(Number(rv.rating));
             out.push({
               key,
-              entryId: rv.id || rvId,
+              entryId: rvId,
               section: cfg.section,
               sectionLabel: cfg.sectionLabel,
               typeLabel: cfg.typeLabel,
@@ -100,7 +184,7 @@
               author: rv.author || "Участник",
               time: rv.time || "",
               text: typeof edit.text === "string" ? edit.text : (rv.text || ""),
-              rating: Number.isFinite(Number(rv.rating)) ? Number(rv.rating) : null,
+              rating: hasRating ? Number(rv.rating) : null,
               status: hidden ? "hidden" : "published"
             });
           });
@@ -132,63 +216,35 @@
       const snap = syncSnapshotExternalItems(DATA);
       const store = loadStore();
 
-      // 1. Rebuild public collections (only published items visible on public pages)
+      // 1. Rebuild public collections (base + server corrections + local overrides; only published visible)
       for (const kind of COLLECTIONS) {
         if (!Array.isArray(DATA[kind]) && !(store.created[kind]?.length)) continue;
-        const all = getAllItems(kind, DATA);
+        const all = getAllItems(kind, DATA, store);
+        const kindCorrections = serverCorrections.filter((r) => r.kind === kind);
+        if (kindCorrections.length) {
+          const byId = new Map(all.map((item) => [item.id, item]));
+          const localOverrides = store.overrides[kind] || {};
+          for (const row of kindCorrections) {
+            const entity = byId.get(row.target);
+            if (!entity) continue;
+            const ov = localOverrides[row.target];
+            const hasLocalField = ov && Object.hasOwn(ov, row.field);
+            if (!hasLocalField) applyOneServerCorrection(entity, kind, row.field, row.value);
+          }
+        }
         const visible = all.filter((item) => {
           if (item.status === "hidden" || item.status === "draft") return false;
-          if (kind === "forumPosts" && (store.hiddenEntryIds.includes(item.id) || store.deletedEntryIds.includes(item.id))) return false;
+          if (store.hiddenEntryIds.includes(item.id) || store.deletedEntryIds.includes(item.id)) return false;
           return true;
         });
 
         // Apply comment / reply / review edits, hiding, deletions on visible items
         if (kind === "news") {
-          for (const n of visible) {
-            if (!Array.isArray(n.comments)) continue;
-            n.comments = n.comments
-              .filter((c) => {
-                const edit = store.commentEdits[`comment:${n.id}:${c.id}`];
-                if (edit?.deleted || edit?.status === "hidden") return false;
-                if (store.hiddenEntryIds.includes(c.id) || store.deletedEntryIds.includes(c.id)) return false;
-                return true;
-              })
-              .map((c) => {
-                const edit = store.commentEdits[`comment:${n.id}:${c.id}`];
-                return edit && typeof edit.text === "string" ? { ...c, text: edit.text } : c;
-              });
-          }
+          for (const n of visible) n.comments = filterAndMapEntries(n.comments, (id) => `comment:${n.id}:${id}`, (c) => c.id, store);
         } else if (kind === "forumPosts") {
-          for (const p of visible) {
-            if (!Array.isArray(p.replies)) continue;
-            p.replies = p.replies
-              .filter((r) => {
-                const edit = store.commentEdits[`freply:${p.id}:${r.id}`];
-                if (edit?.deleted || edit?.status === "hidden") return false;
-                if (store.hiddenEntryIds.includes(r.id) || store.deletedEntryIds.includes(r.id)) return false;
-                return true;
-              })
-              .map((r) => {
-                const edit = store.commentEdits[`freply:${p.id}:${r.id}`];
-                return edit && typeof edit.text === "string" ? { ...r, text: edit.text } : r;
-              });
-          }
+          for (const p of visible) p.replies = filterAndMapEntries(p.replies, (id) => `freply:${p.id}:${id}`, (r) => r.id, store);
         } else if (["rentals", "events", "products"].includes(kind)) {
-          for (const ent of visible) {
-            if (!Array.isArray(ent.reviews)) continue;
-            ent.reviews = ent.reviews
-              .map((rv, idx) => ({ rv, rvId: String(rv.id || `idx-${idx}`) }))
-              .filter(({ rv, rvId }) => {
-                const edit = store.commentEdits[`review:${kind}:${ent.id}:${rvId}`];
-                if (edit?.deleted || edit?.status === "hidden") return false;
-                if (rv.id && (store.hiddenEntryIds.includes(rv.id) || store.deletedEntryIds.includes(rv.id))) return false;
-                return true;
-              })
-              .map(({ rv, rvId }) => {
-                const edit = store.commentEdits[`review:${kind}:${ent.id}:${rvId}`];
-                return edit && typeof edit.text === "string" ? { ...rv, text: edit.text } : rv;
-              });
-          }
+          for (const ent of visible) ent.reviews = filterAndMapEntries(ent.reviews, (id) => `review:${kind}:${ent.id}:${id}`, getReviewId, store);
         }
 
         DATA[kind] = visible;
@@ -200,29 +256,53 @@
       }
 
       // 3. Apply settings
-      if (state && store.settings.featuredRentalId && DATA.rentals?.some((r) => r.id === store.settings.featuredRentalId)) {
-        state.featuredRentalId = store.settings.featuredRentalId;
+      if (state) {
+        if (store.settings.featuredRentalId && DATA.rentals?.some((r) => r.id === store.settings.featuredRentalId)) {
+          state.featuredRentalId = store.settings.featuredRentalId;
+        }
+        if (store.settings.defaultTheme) {
+          state.theme = store.settings.defaultTheme;
+        }
+      }
+      if (typeof document !== "undefined" && store.settings.defaultTheme) {
+        document.documentElement?.setAttribute?.("data-theme", store.settings.defaultTheme);
       }
       if (store.settings.ownerProfile && DATA.users) {
         const nick = store.settings.ownerProfile.nick || state?.session?.nick || "Dedwyshka";
-        const hasAny = Object.entries(store.settings.ownerProfile).some(([k, v]) => k !== "nick" && Boolean(v));
-        if (hasAny) {
+        if (store.settings.ownerProfileSaved) {
           DATA.users[nick] = { ...(DATA.users[nick] || { nick }), ...store.settings.ownerProfile, nick };
+        } else {
+          const nonEmpty = {};
+          for (const [k, v] of Object.entries(store.settings.ownerProfile)) {
+            if (k !== "nick" && Boolean(v)) nonEmpty[k] = v;
+          }
+          if (Object.keys(nonEmpty).length) {
+            DATA.users[nick] = { ...(DATA.users[nick] || { nick }), ...nonEmpty, nick };
+          }
         }
       }
-      if (typeof document !== "undefined" && store.settings.supportUrl && isValidHttpsUrl(store.settings.supportUrl)) {
+      if (typeof document !== "undefined") {
         const support = document.querySelector?.("#projectSupport");
         if (support) {
-          const a = document.createElement("a");
-          Object.assign(a, {
-            href: store.settings.supportUrl,
-            target: "_blank",
-            className: "btn",
-            rel: "noopener noreferrer",
-            textContent: "Поддержать проект"
-          });
-          support.querySelector("[data-support-link]")?.replaceChildren(a);
-          support.hidden = false;
+          const serverSupport = serverCorrections.find((r) => r.kind === "support" && r.field === "url" && isValidHttpsUrl(r.value));
+          const resolvedUrl = isValidHttpsUrl(store.settings.supportUrl)
+            ? store.settings.supportUrl
+            : (store.settings.supportUrl === "" && serverSupport ? serverSupport.value : "");
+          if (resolvedUrl) {
+            const a = document.createElement("a");
+            Object.assign(a, {
+              href: resolvedUrl,
+              target: "_blank",
+              className: "btn",
+              rel: "noopener noreferrer",
+              textContent: "Поддержать проект"
+            });
+            support.querySelector("[data-support-link]")?.replaceChildren(a);
+            support.hidden = false;
+          } else {
+            support.querySelector("[data-support-link]")?.replaceChildren();
+            support.hidden = true;
+          }
         }
       }
     }
@@ -240,9 +320,16 @@
         }
         if (partialSettings.ownerProfile && typeof partialSettings.ownerProfile === "object") {
           s.settings.ownerProfile = { ...s.settings.ownerProfile, ...clone(partialSettings.ownerProfile) };
+          s.settings.ownerProfileSaved = true;
         }
       });
       const store = loadStore();
+      if (state && partialSettings.featuredRentalId === "") {
+        state.featuredRentalId = DATA?.rentals?.[0]?.id || "";
+      }
+      if (partialSettings.supportUrl === "") {
+        serverCorrections = serverCorrections.filter((r) => !(r.kind === "support" && r.field === "url"));
+      }
       // Sync ownerProfile into local accounts storage so ЛК reflects edits immediately
       if (partialSettings.ownerProfile) {
         syncOwnerProfileStorage(store.settings.ownerProfile, DATA, state);
@@ -253,8 +340,17 @@
 
     function importJson(jsonString, DATA, state) {
       const parsed = JSON.parse(jsonString);
-      if (!parsed || typeof parsed !== "object") throw new Error("Некорректный формат резервной копии");
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Некорректный формат резервной копии");
+      }
+      const expectedKeys = ["version", "overrides", "created", "deleted", "reports", "settings", "changeLog", "decisions", "commentEdits"];
+      if (!expectedKeys.some((k) => Object.hasOwn(parsed, k))) {
+        throw new Error("Файл не содержит данных резервной копии админки");
+      }
       const saved = saveStore(parsed);
+      if (saved.settings?.ownerProfileSaved) {
+        syncOwnerProfileStorage(saved.settings.ownerProfile, DATA, state);
+      }
       if (DATA) applyToData(DATA, state);
       return saved;
     }
@@ -264,6 +360,8 @@
       updateCommentItem,
       saveSettings,
       importJson,
+      setServerCorrections,
+      getServerCorrections: () => serverCorrections,
       applyToData
     };
   };

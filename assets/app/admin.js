@@ -56,19 +56,27 @@ globalThis.EnduroModules.admin = function createAdmin({
     }
   }
 
+  function timeoutSignal(ms) {
+    return typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(ms) : undefined;
+  }
+
   function ensureOwnerSession() {
     if (!state.session || state.session.nick !== OWNER_NICK || !state.session.serverOwner) {
       state.session = { nick: OWNER_NICK, serverOwner: true };
     }
     const accounts = loadAccounts();
-    const saved = accounts.find((a) => a?.nick === OWNER_NICK) || accounts[0] || null;
+    const saved = accounts.find((a) => a?.nick === OWNER_NICK) || null;
     const base = getUserProfile(OWNER_NICK);
-    DATA.users[OWNER_NICK] = {
+    const merged = {
       ...base,
       ...(saved || {}),
       ...(Object.hasOwn(DATA.users, OWNER_NICK) ? DATA.users[OWNER_NICK] : {}),
       nick: OWNER_NICK
     };
+    if (!Number.isFinite(merged.registeredAt) || merged.registeredAt <= 0 || merged.registeredAt > Date.now()) {
+      merged.registeredAt = Date.now();
+    }
+    DATA.users[OWNER_NICK] = merged;
     delete DATA.users[OWNER_NICK].password;
     saveSession();
     return state.session;
@@ -143,7 +151,7 @@ globalThis.EnduroModules.admin = function createAdmin({
       const url = new URL(NEWS_ADMIN_BROWSER_URL);
       if (background) url.searchParams.set("background", "1");
       const response = await fetch(url, {
-        credentials: "include", cache: "no-store", signal: AbortSignal.timeout(6000),
+        credentials: "include", cache: "no-store", signal: timeoutSignal(6000),
       });
       if (!response.ok) return false;
       const { token, expiresAt, account, logoutProof } = await response.json();
@@ -190,7 +198,7 @@ globalThis.EnduroModules.admin = function createAdmin({
     if (dedicatedNewsAdmin) {
       try {
         const response = await fetch(NEWS_ADMIN_SESSION_URL, {
-          credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(6000),
+          credentials: "same-origin", cache: "no-store", signal: timeoutSignal(6000),
         });
         if (response.ok) {
           const { expiresAt, account, logoutProof } = await response.json();
@@ -207,7 +215,7 @@ globalThis.EnduroModules.admin = function createAdmin({
       const token = sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY);
       if (!token) return;
       const response = await fetch(NEWS_ADMIN_SESSION_URL, {
-        headers: { Authorization: "Bearer " + token }, credentials: "omit", signal: AbortSignal.timeout(6000),
+        headers: { Authorization: "Bearer " + token }, credentials: "omit", signal: timeoutSignal(6000),
       });
       if (response.ok) {
         const { expiresAt, account, logoutProof } = await response.json();

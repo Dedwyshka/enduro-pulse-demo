@@ -287,12 +287,15 @@ input[type="radio"]:disabled {
   position: relative;
   display: inline-block;
   min-width: 0;
+  max-width: 100%;
 }
 
 .field .cselect-wrap,
-.rentals-toolbar .cselect-wrap {
+.rentals-toolbar .cselect-wrap,
+.ep-adm-field .cselect-wrap {
   display: block;
   width: 100%;
+  max-width: 100%;
 }
 
 select.cselect-native {
@@ -310,6 +313,8 @@ select.cselect-native {
 
 .cselect-trigger {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 36px;
   padding: 7px 10px 7px 12px;
   border-radius: 8px;
@@ -377,7 +382,7 @@ select.cselect-native {
   max-width: min(300px, calc(100vw - 32px));
   max-height: 260px;
   overflow-y: auto;
-  z-index: 1250;
+  z-index: 38;
   padding: 4px;
   border-radius: 9px;
   border: 1px solid var(--border-strong);
@@ -386,6 +391,11 @@ select.cselect-native {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.modal-shell .cselect-menu,
+.ep-admin-drawer .cselect-menu {
+  z-index: 120;
 }
 
 .cselect-wrap:not(.is-open) .cselect-menu {

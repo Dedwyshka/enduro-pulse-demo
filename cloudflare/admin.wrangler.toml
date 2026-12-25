@@ -25,3 +25,6 @@ new_sqlite_classes = ["Riders"]
 
 [build]
 command = "node build-admin.mjs"
+
+[observability]
+enabled = true

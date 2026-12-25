@@ -10,7 +10,7 @@ globalThis.EnduroModules.profile = function createProfile({
     DATA.rentals.forEach((r) => {
       (r.reviews || []).forEach((rv) => {
         if (rv.author === nick) {
-          out.push({ kind: "Прокат", title: r.name, rating: rv.rating, text: rv.text, hash: `#/rentals/${r.id}` });
+          out.push({ kind: "Прокат", title: r.name, rating: rv.rating, text: rv.text, hash: `#/rentals/${encodeURIComponent(r.id)}` });
         }
       });
     });
@@ -24,7 +24,7 @@ globalThis.EnduroModules.profile = function createProfile({
     DATA.events.forEach((ev) => {
       (ev.reviews || []).forEach((rv) => {
         if (rv.author === nick) {
-          out.push({ kind: "Прохват", title: ev.title, rating: rv.rating, text: rv.text, hash: `#/events/${ev.id}` });
+          out.push({ kind: "Прохват", title: ev.title, rating: rv.rating, text: rv.text, hash: `#/events/${encodeURIComponent(ev.id)}` });
         }
       });
     });
@@ -57,8 +57,9 @@ globalThis.EnduroModules.profile = function createProfile({
     const userPosts = DATA.forumPosts.filter((fp) => fp.author === profile.nick);
     const userReviews = collectUserReviews(profile.nick);
 
+    const activeTab = ["posts", "reviews", "liked"].includes(state.profileTab) ? state.profileTab : "liked";
     let tabBody = "";
-    if (state.profileTab === "posts") {
+    if (activeTab === "posts") {
       tabBody =
         userPosts.length === 0
           ? `<div class="rider-empty">${iconComment()}<h3>${older?"Нет постов в загруженной части архива":"Постов пока нет"}</h3><a href="#/forum">Перейти на форум →</a></div>`
@@ -82,7 +83,7 @@ globalThis.EnduroModules.profile = function createProfile({
             .join("")}
         </div>
       `;
-    } else if (state.profileTab === "reviews") {
+    } else if (activeTab === "reviews") {
       tabBody =
         userReviews.length === 0
           ? `<div class="rider-empty">${iconComment()}<h3>${older?"Нет отзывов в загруженной части архива":"Отзывов пока нет"}</h3></div>`
@@ -159,10 +160,12 @@ globalThis.EnduroModules.profile = function createProfile({
           </div>
         `;
       } else {
-        tabBody = `<p style="color:var(--text-secondary); font-size:13px;">Публичная активность открыта: ${userPosts.length} постов и ${userReviews.length} отзывов в клубе.</p>`;
+        const pl = (n, forms) => `${n} ${forms[new Intl.PluralRules("ru").select(n)] || forms.many}`;
+        tabBody = `<p style="color:var(--text-secondary); font-size:13px;">Публичная активность открыта: ${pl(userPosts.length, { one: "пост", few: "поста", many: "постов" })} и ${pl(userReviews.length, { one: "отзыв", few: "отзыва", many: "отзывов" })} в клубе.</p>`;
       }
     }
 
+    const safeRing = /^#[0-9a-f]{3,8}$/i.test(String(profile.avatarRing || "").trim()) ? String(profile.avatarRing).trim() : "";
     const membership = profileMembershipLabel(profile);
     return `
       <div class="rider-page">
@@ -174,7 +177,7 @@ globalThis.EnduroModules.profile = function createProfile({
             </div>
             <div class="rider-details">
               <div class="profile-photo-anchor">
-                <div class="profile-avatar-xl" style="${profile.avatarRing ? `border-color:${esc(profile.avatarRing)}` : ""}">${renderAvatarInner(profile)}</div>
+                <div class="profile-avatar-xl" style="${safeRing ? `border-color:${esc(safeRing)}` : ""}">${renderAvatarInner(profile)}</div>
                 ${isOwn ? renderProfilePhotoPencil("avatar", true) : ""}
               </div>
               <h1>${esc(profile.nick)}</h1>
@@ -195,10 +198,10 @@ globalThis.EnduroModules.profile = function createProfile({
             <h2>Активность</h2>
             <div class="rider-tabs">
               ${[["posts", "Посты", userPosts.length], ["reviews", "Отзывы", userReviews.length], ["liked", "Избранное", null]].map(([id, label, count]) =>
-                `<button type="button" data-profile-tab="${id}" aria-pressed="${state.profileTab === id}">${label}${count === null ? "" : ` <span>${count}</span>`}</button>`
+                `<button type="button" data-profile-tab="${id}" aria-pressed="${activeTab === id}">${label}${count === null ? "" : ` <span>${count}</span>`}</button>`
               ).join("")}
             </div>
-            <div class="rider-content">${tabBody}${state.profileTab!=="liked"&&older?'<p>Счётчики относятся к загруженным записям.</p>'+older:""}</div>
+            <div class="rider-content">${tabBody}${activeTab!=="liked"&&older?'<p>Счётчики относятся к загруженным записям.</p>'+older:""}</div>
           </section>
         </div>
       </div>

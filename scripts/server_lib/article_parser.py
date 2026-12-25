@@ -260,6 +260,9 @@ def _fetch_article_paragraphs(url: str, feed_name: str = "", title: str = "", ti
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             ctype = resp.headers.get("Content-Type") or ""
+            mime = ctype.split(";", 1)[0].strip().lower()
+            if mime and mime not in ("text/html", "application/xhtml+xml", "text/plain", "application/xml", "text/xml"):
+                return []
             raw_bytes = resp.read(524_288)
     except urllib.error.HTTPError as err:
         err.close()
@@ -270,5 +273,7 @@ def _fetch_article_paragraphs(url: str, feed_name: str = "", title: str = "", ti
     page_html = _decode_html_bytes(raw_bytes, ctype)
     paragraphs = _extract_article_paragraphs_from_page(page_html, title=title, max_paragraphs=8)
     with _ARTICLE_CACHE_LOCK:
+        if len(article_cache) >= 500:
+            article_cache.pop(next(iter(article_cache)), None)
         article_cache[norm_url] = list(paragraphs)
     return paragraphs

@@ -13,6 +13,7 @@ import sys
 from typing import Callable
 from urllib.parse import urljoin
 
+from atomic_io import atomic_write_bytes, atomic_write_text
 from .config import IMAGE_TIMEOUT, MAX_IMAGE_BYTES, MIN_IMAGE_BYTES, SOURCES
 from .dedupe import deduplicate_races, sort_races
 from .enduro_club import fetch_enduro_club
@@ -67,8 +68,7 @@ def _preserve_previous_asset(
                 return ""
             data = local_prev.read_bytes()
         if _sniff_image_ext(data):
-            media_dir.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(data)
+            atomic_write_bytes(dest, data)
             return rel_path
     except Exception as err:
         print(f"Не удалось восстановить кеш постера {filename}: {err}", file=sys.stderr, flush=True)
@@ -93,8 +93,7 @@ def _cache_media_url(
                 safe_id = re.sub(r"[^a-z0-9_-]", "", item_id.lower())[:48] or "img"
                 digest = hashlib.sha256(data).hexdigest()[:10]
                 filename = f"{safe_id}-{digest}.{ext}"
-                media_dir.mkdir(parents=True, exist_ok=True)
-                (media_dir / filename).write_bytes(data)
+                atomic_write_bytes(media_dir / filename, data)
                 return f"./assets/live-races/{filename}"
         except Exception as err:
             print(f"Постер {item_id} не загружен: {err}", file=sys.stderr, flush=True)
@@ -115,11 +114,22 @@ def _build_locals_feed(vseenduro: list[dict], races: list[dict], checked_at: str
             continue
         seen_urls.add(r["url"])
         pub = r.get("_publishedAt") or ""
+        valid_pub = ""
+        if pub:
+            try:
+                pub_dt = datetime.fromisoformat(pub.replace("Z", "+00:00"))
+                if pub_dt.tzinfo is None:
+                    pub_dt = pub_dt.replace(tzinfo=timezone.utc)
+                pub_iso = pub_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                if pub_iso <= checked_at:
+                    valid_pub = pub_iso
+            except ValueError:
+                valid_pub = ""
         feed.append({
             "id": f"local-{r['id']}",
             "source": r["source"],
             "sourceLabel": r["sourceLabel"],
-            "publishedAt": pub if pub <= checked_at else "",
+            "publishedAt": valid_pub,
             "eventDate": r["startDate"],
             "title": f"{r['title']} ({r['startDate']})",
             "summary": r.get("summary") or f"{r.get('locationText') or 'Москва и МО'} · {r.get('registrationLabel')}",
@@ -295,13 +305,21 @@ def export_all(
         snapshot["attemptedAt"] = checked_at
         last = checked_at if success else (previous or {}).get("lastSuccessAt", (previous or {}).get("checkedAt"))
         snapshot["checkedAt"] = snapshot["lastSuccessAt"] = last
-        snapshot["collectionFailed"] = not success
+        snapshot["collectionFailed"] = status == "failed"
+        snapshot["partial"] = status == "partial"
         snapshot["collectionStatus"] = status
         return snapshot
 
     if all_failed and prev_races_data:
-        # При полном отказе всех источников сохраняем прошлый снимок целиком, даже вне окна.
-        races_snapshot["items"] = prev_races_items
+        # При полном отказе всех источников сохраняем прошлый снимок целиком и восстанавливаем его постеры.
+        preserved_prev: list[dict] = []
+        for prev_item in prev_races_items:
+            copied = dict(prev_item)
+            poster = copied.get("poster") or ""
+            if poster.startswith("./assets/live-races/"):
+                copied["poster"] = _preserve_previous_asset(poster, media_dir, previous_races, http_get=http_get)
+            preserved_prev.append(copied)
+        races_snapshot["items"] = preserved_prev
     races_snapshot = mark_result(races_snapshot, prev_races_data, races_status)
     locals_snapshot = mark_result(locals_snapshot, prev_locals_data, "ok" if locals_ok else "failed")
     prior = (prev_races_data or {}).get("sourceSuccess") or {}
@@ -311,12 +329,10 @@ def export_all(
         for name, status in by_source.items()
     }
     if races_out and (complete or clean_races or prev_races_data):
-        races_out.parent.mkdir(parents=True, exist_ok=True)
-        races_out.write_text(json.dumps(races_snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
+        atomic_write_text(races_out, json.dumps(races_snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"Экспортировано гонок: {len(races_snapshot['items'])} ({races_status}) -> {races_out}", flush=True)
     if locals_out and (locals_ok or prev_locals_data):
-        locals_out.parent.mkdir(parents=True, exist_ok=True)
-        locals_out.write_text(json.dumps(locals_snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
+        atomic_write_text(locals_out, json.dumps(locals_snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
         print(
             f"Экспортировано локалок: {len(locals_snapshot['directory'])} в каталоге, {len(locals_feed)} в ленте -> {locals_out}",
             flush=True,

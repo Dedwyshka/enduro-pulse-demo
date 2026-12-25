@@ -69,6 +69,9 @@
               <option value="review_event"${f.type === "review_event" ? " selected" : ""}>Отзыв о событии</option>
               <option value="rental"${f.type === "rental" ? " selected" : ""}>Карточка проката</option>
               <option value="news"${f.type === "news" ? " selected" : ""}>Новость</option>
+              <option value="event"${f.type === "event" ? " selected" : ""}>Событие</option>
+              <option value="product"${f.type === "product" ? " selected" : ""}>Товар</option>
+              <option value="other"${f.type === "other" ? " selected" : ""}>Другое</option>
             </select>
             <select class="ep-adm-select" data-mod-filter-reason aria-label="Фильтр по причине">
               <option value="all"${f.reason === "all" ? " selected" : ""}>Все причины</option>
@@ -150,7 +153,7 @@
                   ${REPORT_PRESETS.map((p) => `<button type="button" class="ep-preset-chip" data-preset="${esc(p)}">${esc(p)}</button>`).join("")}
                 </div>` : ""}
 
-                <input class="ep-report-reason-input" type="text" maxlength="500" aria-label="Комментарий к решению" placeholder="Комментарий к решению (необязательно)…" value="${esc(rep.isHidden ? "Материал восстановлен модератором" : "")}">
+                <input class="ep-report-reason-input" type="text" maxlength="500" aria-label="Комментарий к решению" placeholder="Комментарий к решению (необязательно)…" value="">
 
                 <div class="ep-mod-actions">
                   <button type="button" class="ep-adm-action-btn" data-mod-open-hash="${esc(rep.openHash)}" title="Открыть объект на сайте без смены профиля">Открыть объект</button>

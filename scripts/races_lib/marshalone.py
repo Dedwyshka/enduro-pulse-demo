@@ -28,17 +28,23 @@ from .normalize import (
 def _marshalone_end(title: str, start: date) -> date:
     """Берёт диапазон дат только если он начинается точно в start, не путая с датами регистрации."""
     for m in re.finditer(
-        rf"(?<![\d.])(\d{{1,2}})\s*[-–—]\s*(\d{{1,2}})\s+({_MONTH_PATTERN})\b(?:\s+(20\d{{2}}))?",
+        rf"(?<![\d.])(\d{{1,2}})(?:\s+({_MONTH_PATTERN})(?:\s+(20\d{{2}}))?)?\s*[-–—]\s*(\d{{1,2}})\s+({_MONTH_PATTERN})\b(?:\s+(20\d{{2}}))?",
         title,
         re.I,
     ):
-        first, last, month, year = m.groups()
-        if (int(first), _RU_MONTHS[month.lower()], int(year or start.year)) != (start.day, start.month, start.year):
+        first, first_mon, first_year, last, month, year = m.groups()
+        end_month = _RU_MONTHS[month.lower()]
+        start_month = _RU_MONTHS[first_mon.lower()] if first_mon else end_month
+        end_year = int(year) if year else (start.year + int(start_month == 12 and end_month == 1))
+        start_year = int(first_year) if first_year else (end_year - int(start_month > end_month))
+        if (int(first), start_month, start_year) != (start.day, start.month, start.year):
             continue
         try:
-            return max(start, start.replace(day=int(last)))
+            end_dt = date(end_year, end_month, int(last))
         except ValueError:
             continue
+        if 0 <= (end_dt - start).days <= 31:
+            return max(start, end_dt)
     return start
 
 
@@ -103,7 +109,12 @@ def parse_marshalone_races(payload: dict | list, today: date, now_ms: int) -> li
 
         desc_text = _clean_html(row.get("description"))
         pic = str(row.get("titlePicture") or row.get("logo") or "").strip()
-        poster = f"https://fget.marshalone.ru/files/race/uid/{pic}" if pic else ""
+        if pic.startswith(("http://", "https://")):
+            poster = pic
+        elif pic and re.fullmatch(r"[A-Za-z0-9_.-]+", pic) and ".." not in pic:
+            poster = f"https://fget.marshalone.ru/files/race/uid/{pic}"
+        else:
+            poster = ""
 
         items.append({
             "id": f"mo-{ruid}",
@@ -120,8 +131,8 @@ def parse_marshalone_races(payload: dict | list, today: date, now_ms: int) -> li
             "classes": [],
             "registrationStatus": reg_status,
             "registrationLabel": _REG_LABELS[reg_status],
-            "competitorsCount": comp_count if isinstance(comp_count, int) else None,
-            "maxCompetitors": max_comp if isinstance(max_comp, int) and max_comp > 0 else None,
+            "competitorsCount": comp_count if isinstance(comp_count, int) and not isinstance(comp_count, bool) else None,
+            "maxCompetitors": max_comp if isinstance(max_comp, int) and not isinstance(max_comp, bool) and max_comp > 0 else None,
             "feeText": _extract_fee(desc_text),
             "summary": _truncate(desc_text, 300),
             "url": f"https://marshalone.ru/card/{ruid}",
@@ -163,7 +174,12 @@ def fetch_marshalone(
         print(f"MarshalOne недоступен: {err}", file=sys.stderr, flush=True)
         return None
     rows = _marshalone_rows(payload)
-    if rows is None or any(not row.get("date") or not row.get("rUid") for row in rows):
+    if rows is None:
+        return None
+    if rows and not any(row.get("date") and row.get("rUid") for row in rows):
+        return None
+    moto_rows = [row for row in rows if (row.get("sportType") or {}).get("code") == MARSHALONE_MOTO_CODE]
+    if moto_rows and any(not row.get("date") or not row.get("rUid") for row in moto_rows):
         return None
     races = parse_marshalone_races(rows, today, int(now_utc.timestamp() * 1000))
 

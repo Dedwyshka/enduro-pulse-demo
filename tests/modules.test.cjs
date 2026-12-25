@@ -33,7 +33,7 @@ test("EP-19 модули загружаются один раз до входа,
     "dialogs", "dialogsRental", "dialogsSettings", "art", "artProfile", "interaction",
     "interactionShop", "interactionClub", "modalEvents", "modalSubmit", "account", "accountBulk",
     "accountLk", "topbar", "topbarPanels", "events", "forum", "profile", "search", "searchIndex",
-    "newsText", "newsTranslate", "newsFetch", "newsFeed", "newsView", "admin", "adminHistory", "api"
+    "newsText", "newsTranslate", "newsFetch", "newsFeed", "newsView", "admin", "adminHistory", "api", "bridge"
   ]) {
     assert.equal(typeof env.EnduroModules?.[name], "function", name);
   }
@@ -44,7 +44,11 @@ test("EP-19 модули загружаются один раз до входа,
   }
 });
 
-test("EP-19 каждый JS-модуль в assets/app/ и assets/riders*.js компактен (<= 400 строк)", () => {
+test("EP-19 каждый JS-модуль в assets/app/, assets/riders*.js, app.js и ride-planner*.js компактен (<= 400 строк)", () => {
+  for (const coreFile of ["app.js", "assets/ride-planner.js", "assets/ride-planner-calc.js"]) {
+    const count = lineCount(coreFile);
+    assert.ok(count <= 400, `${coreFile} имеет ${count} строк (лимит 400)`);
+  }
   for (const [, file] of files) {
     const count = lineCount(file);
     assert.ok(count <= 400, `${file} имеет ${count} строк (лимит 400)`);

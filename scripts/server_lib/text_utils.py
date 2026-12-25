@@ -290,11 +290,15 @@ def _prepare_article_paragraphs(
             trimmed: list[str] = []
             tlen = 0
             for sent in sentences:
-                if trimmed and tlen + len(sent) + 1 > 750:
+                if tlen + len(sent) + (1 if trimmed else 0) > 750:
                     break
                 trimmed.append(sent)
                 tlen += len(sent) + 1
-            p = " ".join(trimmed) if trimmed else p[:750].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
+            if trimmed:
+                p = " ".join(trimmed)
+            else:
+                cut = p[:750].rsplit(" ", 1)[0].rstrip(" ,;:-")
+                p = (cut or p[:750].rstrip(" ,;:-")) + "…"
         if selected and len(selected) >= 3 and total + len(p) > max_total_chars:
             break
         selected.append(p)

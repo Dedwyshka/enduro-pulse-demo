@@ -13,6 +13,7 @@ _SCRIPTS_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
+from atomic_io import atomic_copy_file, atomic_write_bytes, atomic_write_text
 import races_monitor as races
 import rental_monitor as rentals
 import server
@@ -44,9 +45,8 @@ def copy_snapshots(source, target):
                     raise ValueError(name)
                 for rel in set(re.findall(r'\./assets/(live-(?:news|races)/[\w-]+\.(?:png|webp|gif|jpg))',raw)):
                     if (source/rel).is_file():
-                        (target/rel).parent.mkdir(exist_ok=True,parents=True)
-                        shutil.copyfile(source/rel,target/rel)
-            (target/name).write_text(raw,encoding="utf-8")
+                        atomic_copy_file(source/rel,target/rel)
+            atomic_write_text(target/name,raw,encoding="utf-8")
         except (ValueError,AttributeError,OSError) as exc:
             print(f"::warning::Пропущен недоступный снимок {name} ({type(exc).__name__})")
 
@@ -92,11 +92,9 @@ def retain_covers(previous, out, backup):
             continue
         budget -= src.stat().st_size
         for folder in (backup,out):
-            (folder/rel).parent.mkdir(exist_ok=True,parents=True)
-            shutil.copyfile(src,folder/rel)
+            atomic_copy_file(src,folder/rel)
         kept[name] = [age+1, removed]
-    backup.mkdir(exist_ok=True, parents=True)
-    (backup/"cover-archive.json").write_text(json.dumps(kept), encoding="utf-8")
+    atomic_write_text(backup/"cover-archive.json",json.dumps(kept), encoding="utf-8")
     print("Архив обложек",len(kept),"файлов")
 
 
@@ -112,7 +110,7 @@ def community_key(value):
             path = path.removeprefix("s/")
         elif host in {"vk.ru", "vk.com"}:
             host = "vk.com"
-        if not path:
+        if not path or "/" in path or not re.fullmatch(r"[a-z0-9._+-]+", path):
             return ""
         return host + "/" + path
     except (TypeError, ValueError):
@@ -130,8 +128,13 @@ def merge_community_directory(out, additions=None):
     if not isinstance(additions, list):
         raise ValueError("Ожидается список проверенных сообществ")
     # The copied Git snapshot is used only if no other collection succeeded.
-    source = path if path.is_file() else REPO_ASSETS / path.name
+    from_repo = not path.is_file()
+    source = path if not from_repo else REPO_ASSETS / path.name
     snapshot = json.loads(source.read_text(encoding="utf-8"))
+    if not isinstance(snapshot, dict) or not isinstance(snapshot.get("directory"), list):
+        raise ValueError("Некорректный снимок каталога сообществ")
+    if from_repo:
+        snapshot["feed"] = []
     before = len(snapshot["directory"])
     urls = {community_key(entry.get("url")) for entry in snapshot["directory"]}
     ids = {entry.get("id") for entry in snapshot["directory"]}
@@ -154,7 +157,7 @@ def merge_community_directory(out, additions=None):
             snapshot["directory"].append(entry)
             urls.add(key)
             ids.add(entry["id"])
-    path.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",",":")) + "\n", encoding="utf-8")
+    atomic_write_text(path, json.dumps(snapshot, ensure_ascii=False, separators=(",",":")) + "\n", encoding="utf-8")
     return len(snapshot["directory"]) - before
 
 
@@ -177,7 +180,7 @@ def update_rentals(out, now=None):
     except (OSError, ValueError):
         try:
             previous = read_rental_snapshot(shop.fetch(SITE + RENTALS_FILE)[0])
-            path.write_text(json.dumps(previous,ensure_ascii=False)+"\n",encoding="utf-8")
+            atomic_write_text(path,json.dumps(previous,ensure_ascii=False)+"\n",encoding="utf-8")
         except (OSError, ValueError):
             previous = None
     if previous:
@@ -197,7 +200,8 @@ def update_rentals(out, now=None):
         for row in (previous or {}).get("items", []):
             if row["id"] not in ids:
                 result["items"].append({**row, "status":"stale"})
-                result["partial"] = True
+                if not result.get("collectionFailed"):
+                    result["partial"] = True
         # Verify the serialized contract before replacing the public artifact.
         staged.write_text(json.dumps(result,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
         staged.replace(path)
@@ -224,7 +228,7 @@ def update(out, cache, force=False, with_rentals=False):
             server.export_news(path)
 
     def calendar():
-        paths=[str(cache/name) if (cache/name).exists() else SITE+name for name in FILES[1:3]]
+        paths=[str(cache/name) if (cache/name).is_file() and (out/name).is_file() else SITE+name for name in FILES[1:3]]
         snapshot,_=races.export_all(out/FILES[1],out/FILES[2],out/"live-races",*paths)
         if snapshot.get("collectionStatus") == "partial":
             print("::warning::Обновилась часть источников календаря. Старые даты недоступных источников не подтверждены.")
@@ -264,7 +268,7 @@ def update(out, cache, force=False, with_rentals=False):
                                         if product.get("sellerFeed") and product["id"] not in ids)
                 if old.get("sellerFeeds"):
                     base["sellerFeeds"]=old["sellerFeeds"]
-        path.write_text(shop.PREFIX+json.dumps(base,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")
+        atomic_write_text(path,shop.PREFIX+json.dumps(base,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")
 
     jobs = [("Новости",news),("Календарь",calendar),("Магазины",catalog)]
     if with_rentals:
@@ -284,19 +288,24 @@ def update(out, cache, force=False, with_rentals=False):
                 if not rows or len({row["id"] for row in rows if row.get("id")})!=len(rows):
                     raise ValueError(name)
         except (SystemExit,Exception) as exc:
-            for name,raw in before.items():
-                (out/name).write_bytes(raw)
+            for name in outputs[label]:
+                if name in before:
+                    atomic_write_bytes(out/name, before[name])
+                else:
+                    (out/name).unlink(missing_ok=True)
             print(f"::warning::{label} — обновление не выполнено ({type(exc).__name__}). Оставлен предыдущий снимок.")
     try:
         print("Новые записи в каталоге сообществ:", merge_community_directory(out))
-    except (OSError, ValueError, KeyError) as exc:
+    except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"::warning::Каталог сообществ сохранён без дополнений ({type(exc).__name__}).")
     for name in FILES[:3]:
         if (out/name).exists():
             data=json.loads((out/name).read_text(encoding="utf-8"))
             print(name,"последний успех",data.get("lastSuccessAt",data.get("checkedAt")))
-            for source,stamp in data.get("sourceSuccess",{}).items():
-                print("  ",source,stamp or "нет успешной проверки")
+            source_success = data.get("sourceSuccess")
+            if isinstance(source_success, dict):
+                for source,stamp in source_success.items():
+                    print("  ",source,stamp or "нет успешной проверки")
     if (out/"shop-catalog.js").is_file():
         monitor=shop.read_catalog((out/"shop-catalog.js").read_text(encoding="utf-8")).get("monitor")
         print("Последняя проверка магазина", (monitor or {}).get("checkedAt"))
@@ -334,6 +343,9 @@ def validate_release(assets):
         if name != "shop-catalog.js" and not data.get("lastSuccessAt", data.get("checkedAt")):
             raise ValueError(f"Нет успешной выгрузки {name}")
         check_media(data)
+    rentals_path = assets / RENTALS_FILE
+    if rentals_path.exists():
+        read_rental_snapshot(rentals_path.read_text(encoding="utf-8"))
 
 
 def main(argv=None):
@@ -345,9 +357,9 @@ def main(argv=None):
     validate_release(assets)
     backup=Path(".feed-backup")
     used=Path(".feed-used")
+    if used.exists():
+        shutil.rmtree(used)
     if backup.exists():
-        if used.exists():
-            shutil.rmtree(used)
         backup.rename(used)
     copy_snapshots(assets,backup)
     retain_covers(used,assets,backup)

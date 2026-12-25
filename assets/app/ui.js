@@ -201,6 +201,7 @@ globalThis.EnduroModules.ui = function createUi({
   }
 
   function acceptReview(parent,saved,author,rating,text){
+    if(!Array.isArray(parent.reviews))parent.reviews=[];
     if(parent.reviews.some(r=>r.id===saved.id))return;
     parent.reviews.unshift({id:saved.id,author,rating,text,likes:0,time:"Только что"});
     // Старый Worker отдавал только id. Не выдаём частичный список за полную сводку.

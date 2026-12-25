@@ -1,5 +1,6 @@
 """Один последовательный проход по публичным страницам одного продавца."""
 from http.client import HTTPException
+import math
 import re
 import time
 from urllib.error import HTTPError
@@ -77,7 +78,7 @@ class RobotsPolicy:
                 seen_directive = True
                 try:
                     parsed = float(value)
-                    if parsed >= 0:
+                    if math.isfinite(parsed) and 0 <= parsed <= 60:
                         delay = parsed
                 except ValueError:
                     pass
@@ -168,7 +169,7 @@ class MerchantPages:
         raise SkippedPage(reason)
 
     def _policy(self, address):
-        host = address.netloc
+        host = (address.hostname or "").lower()
         if host in self.rules:
             return self.rules[host]
         url = "https://" + host + "/robots.txt"
@@ -179,9 +180,11 @@ class MerchantPages:
             if final != url or re.search(r"<(?:html|!doctype|title)\b", text, re.I):
                 self._skip("Не удалось проверить правила магазина", True, "rules_unavailable")
         except HTTPError as error:
-            if error.code in (401, 403, 429):
-                self._skip("Правила недоступны (HTTP " + str(error.code) + ")", True, "blocked_by_antibot")
-            if error.code not in (404, 410):
+            code = error.code
+            error.close()
+            if code in (401, 403, 429):
+                self._skip("Правила недоступны (HTTP " + str(code) + ")", True, "blocked_by_antibot")
+            if code not in (404, 410):
                 self._skip("Правила временно недоступны", True, "rules_unavailable")
             text = ""
         except TimeoutError:
@@ -197,8 +200,12 @@ class MerchantPages:
             return self.last_result
         if self.stopped:
             self._skip(self.stopped)
-        address = urlsplit(url)
-        if address.scheme != "https" or not address.hostname or address.username is not None or address.port not in (443, None):
+        try:
+            address = urlsplit(url)
+            port = address.port
+        except ValueError:
+            self._skip("Адрес карточки не подходит")
+        if address.scheme != "https" or not address.hostname or address.username is not None or port not in (443, None):
             self._skip("Адрес карточки не подходит")
         policy = self._policy(address)
         if not policy.can_fetch(AGENT, url):
@@ -227,15 +234,18 @@ class MerchantPages:
                 self.last_result = html, final
                 self.failures = 0
         except HTTPError as error:
-            reason = "HTTP " + str(error.code)
+            code = error.code
+            error_url = error.geturl()
+            error.close()
+            reason = "HTTP " + str(code)
             self.reasons.add(reason)
-            if error.code in (404, 410) and error.geturl() == url:
-                self.page_error = error.code
+            if code in (404, 410) and error_url == url:
+                self.page_error = code
                 self.failures = 0
-            if error.code in (401, 403, 429):
+            if code in (401, 403, 429):
                 self.stopped = reason
                 self.issue_codes.add("blocked_by_antibot")
-            elif error.code >= 500:
+            elif code >= 500:
                 self.issue_codes.add("source_error")
                 self.failures += 1
         except TimeoutError as error:

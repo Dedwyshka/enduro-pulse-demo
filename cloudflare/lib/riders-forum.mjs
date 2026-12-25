@@ -2,13 +2,25 @@ import { clean, fail, sha256Hex } from "./http.mjs";
 import { isNewsId, profileActivity } from "./riders-schema.mjs";
 import { publicEdits } from "../editor.mjs";
 
-export function handleNewsLikes({ action, data, actor, q, limited }) {
+function safeJsonObject(raw) {
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function handleNewsLikes({ action, data, actor, ip, q, limited }) {
   const articleStats = (id) => ({
     article: id,
     likes: q("SELECT count(*) AS n FROM news_likes WHERE article=?", id)[0].n,
     liked: !!actor && !!q("SELECT 1 FROM news_likes WHERE article=? AND uid=?", id, actor.uid).length,
   });
   if (action === "newsStats") {
+    if (limited("newsStats:" + (ip || "local"), 300)) {
+      return fail("Слишком много запросов. Повтори позже.", 429);
+    }
     if (!Array.isArray(data.articles) || data.articles.length > 80 || !data.articles.every(isNewsId)) {
       return fail("Проверь список новостей.");
     }
@@ -69,7 +81,7 @@ export function handleCommunityRead({ action, data, me, ip, q, telegram, limited
   const changes = q("SELECT entry,max(created) bumped FROM forum_changes WHERE action='bump' GROUP BY entry ORDER BY bumped DESC LIMIT 2000");
   const bumps = new Map(changes.map((r) => [r.entry, r.bumped]));
   const entries = rows.map((x) => ({
-    ...JSON.parse(x.body),
+    ...safeJsonObject(x.body),
     id: x.id,
     kind: x.kind,
     target: x.target,
@@ -81,9 +93,9 @@ export function handleCommunityRead({ action, data, me, ip, q, telegram, limited
     "SELECT kind,target,count(*) AS total,sum(json_extract(body,'$.rating')) AS points FROM entries WHERE id NOT IN (SELECT entry FROM hidden) AND kind IN ('products','events','rentals') GROUP BY kind,target",
   );
   const { visibility, awardCounts, reputation } = profileActivity(q, rows, me?.nick || "", clean(data.profile, 64));
-  const joins = q("SELECT event,count(*) AS count,max(author=?) AS mine FROM joins GROUP BY event ORDER BY event", me?.nick || "")
+  const joins = q("SELECT event,count(*) AS count,max(author=?) AS mine FROM joins GROUP BY event ORDER BY event LIMIT 2000", me?.nick || "")
     .map(({ event, count, mine }) => (me ? { event, count, mine: Boolean(mine) } : { event, count }));
-  const hiddenIds = q("SELECT entry FROM hidden").map((row) => row.entry);
+  const hiddenIds = q("SELECT entry FROM hidden LIMIT 5000").map((row) => row.entry);
   return Response.json({
     me,
     entries,
@@ -103,7 +115,9 @@ export function handleCommunityRead({ action, data, me, ip, q, telegram, limited
 export async function handleForumWrite({ action, data, me, now, q, storage, postPause }) {
   const target = clean(data.target, 200);
   const kind = data.kind;
+  const blocked = () => q("SELECT 1 FROM forum_blocks WHERE nick=?", me.nick).length;
   if (action === "respect" && target && target !== me.nick) {
+    if (blocked()) return fail("Публикации ограничены модератором.", 403);
     if (typeof data.vote !== "boolean") return fail("Проверь действие.");
     if (
       data.vote
@@ -122,11 +136,19 @@ export async function handleForumWrite({ action, data, me, now, q, storage, post
     return Response.json({ ok: true });
   }
   if (action === "join" && target) {
-    if (data.join) q("INSERT OR IGNORE INTO joins VALUES(?,?)", target, me.nick);
-    else q("DELETE FROM joins WHERE event=? AND author=?", target, me.nick);
+    if (blocked()) return fail("Публикации ограничены модератором.", 403);
+    if (target.length > 120 || /[\u0000-\u001f]/.test(target)) return fail("Проверь событие.");
+    if (data.join) {
+      if (
+        q("SELECT count(*) AS n FROM joins WHERE author=?", me.nick)[0].n >= 200
+        && !q("SELECT 1 FROM joins WHERE event=? AND author=?", target, me.nick).length
+      ) {
+        return fail("Достигнут лимит отметок участия.", 409);
+      }
+      q("INSERT OR IGNORE INTO joins VALUES(?,?)", target, me.nick);
+    } else q("DELETE FROM joins WHERE event=? AND author=?", target, me.nick);
     return Response.json({ ok: true });
   }
-  const blocked = () => q("SELECT 1 FROM forum_blocks WHERE nick=?", me.nick).length;
   if (["editEntry", "removeEntry", "bump"].includes(action)) {
     const row = q(
       "SELECT * FROM entries WHERE id=? AND author=? AND kind IN ('post','reply') AND id NOT IN (SELECT entry FROM hidden)",
@@ -213,6 +235,12 @@ export async function handleForumWrite({ action, data, me, now, q, storage, post
   }
   if (kind === "reply" && !q("SELECT id FROM entries WHERE id=? AND kind='post' AND id NOT IN (SELECT entry FROM hidden)", target).length) {
     return fail("Тема недоступна.", 404);
+  }
+  if (kind === "report") {
+    const existingReport = q("SELECT id,created FROM entries WHERE kind='report' AND author=? AND target=? LIMIT 1", me.nick, target)[0];
+    if (existingReport) {
+      return Response.json({ id: existingReport.id, created: existingReport.created, repeated: true });
+    }
   }
   storage.transactionSync(() => {
     q("INSERT INTO entries VALUES(?,?,?,?,?,?)", id, kind, target, me.nick, JSON.stringify(body), now);

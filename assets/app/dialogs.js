@@ -12,6 +12,7 @@ globalThis.EnduroModules.dialogs = function createDialogs({
   }
 
   let modalReturnFocus = null;
+  let lightboxReturnFocus = null;
   let authReturnFocus = null;
   let authInertElements = [];
 
@@ -37,9 +38,9 @@ globalThis.EnduroModules.dialogs = function createDialogs({
   }
 
   function openModal(type, id, meta, trigger = document.activeElement) {
+    if (type === "auth") return;
     hideBikeTooltip();
     state.modalWaitPointerMove = true;
-    if (type === "auth") return;
     if (state.modal.type === "auth") cancelAuth();
     if (state.modal.type === "auth" && type !== "auth") endAuthFocus();
     state.modal = { type, id: id || null, meta: meta || null };
@@ -70,7 +71,12 @@ globalThis.EnduroModules.dialogs = function createDialogs({
       }
     }
     if (modalShell) modalShell.classList.toggle("is-settings-modal", type === "settings");
-    renderModalContent();
+    if (!renderModalContent()) {
+      state.modal = { type: null, id: null, meta: null };
+      state.modalWaitPointerMove = false;
+      if (modalShell) modalShell.classList.remove("is-settings-modal");
+      return;
+    }
     modalOverlay.classList.remove("hidden");
     if (modalShell) modalShell.scrollTop = 0;
     if (type !== "auth") {
@@ -246,30 +252,35 @@ globalThis.EnduroModules.dialogs = function createDialogs({
   function renderModalContent() {
     if (state.modal.type === "rental") {
       const html = renderRentalModalHtml();
-      if (!html) return;
+      if (!html) return false;
       modalBody.innerHTML = html;
     } else if (state.modal.type === "auth") {
       modalBody.innerHTML = renderAuthModalHtml();
       if (!modalOverlay.classList.contains("hidden")) focusAuthField();
     } else if (state.modal.type === "settings") {
       const html = renderSettingsModalHtml();
-      if (!html) return;
+      if (!html) return false;
       modalBody.innerHTML = html;
     } else if (state.modal.type === "report") {
       modalBody.innerHTML = renderReportModalHtml();
+    } else {
+      return false;
     }
     const form = modalBody.querySelector("#accountSettingsForm");
     if (form) form.photoEditor = EnduroProfileCrop.install(form, state.settingsDraftCrop);
     enhanceCustomSelects(modalBody);
+    return true;
   }
 
   function openLightbox(src, caption) {
     if (!lightboxOverlay || !lightboxImg || !src) return;
+    lightboxReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     lightboxImg.src = src;
     lightboxImg.alt = caption || "";
     if (lightboxCaption) lightboxCaption.textContent = caption || "";
     lightboxOverlay.classList.remove("hidden");
     setOverlayState();
+    lightboxOverlay.querySelector("#lightboxClose")?.focus?.({ preventScroll: true });
   }
 
   function closeLightbox() {
@@ -278,6 +289,10 @@ globalThis.EnduroModules.dialogs = function createDialogs({
     if (lightboxImg) lightboxImg.src = "";
     if (lightboxCaption) lightboxCaption.textContent = "";
     setOverlayState();
+    if (lightboxReturnFocus?.isConnected) {
+      lightboxReturnFocus.focus({ preventScroll: true });
+    }
+    lightboxReturnFocus = null;
   }
 
   return {

@@ -53,7 +53,7 @@ async function run(){
    const mixed=products.find(product=>product.id==="shop-6598f2f0be11b6ef");
    if(mixed&&mixed.variants.length===1&&mixed.variants[0].offers.length===1){
      const offer=mixed.variants[0].offers[0];
-     if(offer.lastAttemptedAt>offer.priceCheckedAt){
+     if(Date.parse(offer.lastAttemptedAt)>Date.parse(offer.priceCheckedAt)){
        await page.goto(origin+"/#/shops/item/"+mixed.id);
      await page.getByRole("heading",{name:mixed.name,exact:true}).first().waitFor();
        await page.locator(".shop-best-price-val").filter({hasText:"Цена не подтверждена"}).waitFor();

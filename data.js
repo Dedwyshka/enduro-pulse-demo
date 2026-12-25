@@ -48,7 +48,7 @@ window.ENDURO_DATA = {
         },
         {
           "id": "c102",
-          "author": "MotoRider_77",
+          "author": "Игорь_МСК",
           "time": "1 ч назад",
           "text": "Главное что вентилятор и защита тормозных дисков уже в базе, экономит десятки тысяч сразу.",
           "likes": 5,
@@ -343,7 +343,7 @@ window.ENDURO_DATA = {
       ],
       "fullText": [
         "Сезон 2026 года в мировом хард-эндуро запомнился 30-м юбилейным штурмом «Железного гиганта» в австрийском Айзенерце. Несмотря на острую конкуренцию в скоростном прологе, в основной гонке по каменным садам Carl's Dinner Мануэль Леттенбихлер вновь подтвердил класс.",
-        "Вслед за Австрией мировой пелотон отправился в румынские Карпаты на 23-ю многодневку Red Bull Romaniacs (26 июля — 1 августа 2026, Сибиу), где четыре полных внедорожных дня проверяют выносливость райдеров и надёжность техники.",
+        "Вслед за Австрией мировой пелотон отправился в румынские Карпаты на 23-ю многодневку Red Bull Romaniacs (28 июля — 1 августа 2026, Сибиу), где четыре полных внедорожных дня проверяют выносливость райдеров и надёжность техники.",
         "Заводские команды KTM, Husqvarna (Билли Болт) и Sherco (Марио Роман, Теодор Кабакчиев) продолжают задавать темп в чемпионате."
       ],
       "sources": [
@@ -742,7 +742,7 @@ window.ENDURO_DATA = {
       "views": 442,
       "summary": [
         "Мануэль Леттенбихлер удерживает темп в мировом чемпионате FIM Hard Enduro, подтверждая ресурс двухтактных 300-кубовых TBI-платформ.",
-        "В российском календаре «100% Эндуро» и кубка ФМР заметно выросла явка в любительских классах Бронза, Хобби и Ветераны.",
+        "В российском календаре «100% Эндуро» и кубка МФР заметно выросла явка в любительских классах Бронза, Хобби и Ветераны.",
         "Организаторы всё чаще используют GPS-трекеры, раздельный старт по прологу и отдельные срезки для безопасного прохождения массовых заездов."
       ],
       "fullText": [
@@ -782,8 +782,8 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 7500,
-      "priceNote": "от 7 500 ₽ / 2 часа с полным экипом и гидом",
+      "minPrice": 7000,
+      "priceNote": "от 7 000 ₽ / тур с полным экипом и гидом",
       "rating": 0,
       "reviewsCount": 0,
       "freshUpdate": {
@@ -860,8 +860,8 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 7500,
-      "priceNote": "от 7 500 ₽ / заезд (права и залог не требуются)",
+      "minPrice": 6500,
+      "priceNote": "от 6 500 ₽ / заезд (права и залог не требуются)",
       "rating": 0,
       "reviewsCount": 0,
       "freshUpdate": {
@@ -1017,8 +1017,8 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 7500,
-      "priceNote": "от 7 500 ₽ / 2 часа (будни от 7 500 ₽, вых. 9 000 ₽)",
+      "minPrice": 6500,
+      "priceNote": "от 6 500 ₽ / заезд (будни от 6 500 ₽, вых. 7 500 ₽)",
       "rating": 0,
       "reviewsCount": 0,
       "freshUpdate": {
@@ -1093,8 +1093,8 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 6500,
-      "priceNote": "от 6 500 ₽ / тренировка или прохват с гидом",
+      "minPrice": 4000,
+      "priceNote": "от 4 000 ₽ / тренировка или прохват с гидом",
       "rating": 0,
       "reviewsCount": 0,
       "freshUpdate": {
@@ -1169,8 +1169,8 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 6000,
-      "priceNote": "от 6 000 ₽ / час с полным экипом",
+      "minPrice": 4000,
+      "priceNote": "от 4 000 ₽ / час (питбайк, кросс от 7 000 ₽)",
       "rating": 0,
       "reviewsCount": 0,
       "freshUpdate": {
@@ -1247,8 +1247,8 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 6500,
-      "priceNote": "от 6 500 ₽ / 2 часа (кросс, эндуро, полный экип)",
+      "minPrice": 5000,
+      "priceNote": "от 5 000 ₽ / заезд (кросс, эндуро)",
       "rating": 0,
       "reviewsCount": 0,
       "freshUpdate": {
@@ -1325,8 +1325,8 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 6500,
-      "priceNote": "от 6 500 ₽ / базовый тур с инструктором",
+      "minPrice": 3500,
+      "priceNote": "от 3 500 ₽ / час (2 ч от 6 000 ₽, с экипом и инструктором)",
       "rating": 0,
       "reviewsCount": 0,
       "freshUpdate": {
@@ -2240,8 +2240,8 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 4000,
-      "priceNote": "от 4 000 ₽ / ч (электроэндуро) · от 7 400 ₽ / 2 часа (бензин, без штрафов с гидом)",
+      "minPrice": 3700,
+      "priceNote": "от 3 700 ₽ / ч · от 7 400 ₽ / 2 часа (бензин, без штрафов с гидом)",
       "rating": 0,
       "reviewsCount": 0,
       "freshUpdate": {
@@ -2319,8 +2319,8 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 4500,
-      "priceNote": "от 4 500 ₽ / час · 1.5 ч обучение — 7 000 ₽ · 2 ч маршруты — 7 000–10 000 ₽",
+      "minPrice": 5500,
+      "priceNote": "от 5 500 ₽ / час · 2 ч маршруты — от 7 000 ₽",
       "rating": 0,
       "reviewsCount": 0,
       "freshUpdate": {
@@ -2522,8 +2522,8 @@ window.ENDURO_DATA = {
       ],
       "hasGear": true,
       "hasGuide": true,
-      "minPrice": 4000,
-      "priceNote": "от 4 000 ₽ / час (питбайки 50–190сс и эндуро 190–300сс с экипом и инструктором)",
+      "minPrice": 5000,
+      "priceNote": "от 5 000 ₽ / 2 ч (питбайки и эндуро с экипом, инструктор отдельно)",
       "rating": 0,
       "reviewsCount": 0,
       "freshUpdate": {
@@ -4522,7 +4522,7 @@ window.ENDURO_DATA = {
       "image": "./assets/events/e1.jpg",
       "images": ["./assets/events/e1.jpg", "./assets/events/e1_2.jpg", "./assets/events/e1_3.jpg"],
       "day": "05",
-      "month": "МАЯ",
+      "month": "МАЙ",
       "title": "100% Эндуро — Геленджик (Пролог + 3 горных дня)",
       "type": "Турнир РФ",
       "level": "hard",

@@ -9,10 +9,6 @@ globalThis.EnduroModules.state = function createState({ DATA }) {
   const READ_NEWS_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
   const READ_NEWS_MAX_ENTRIES = 1000;
 
-  function cloneInitialNotifications() {
-    return (DATA.initialNotifications || []).map((n) => ({ ...n }));
-  }
-
   const OWNER_NICK = "Dedwyshka";
   const FORUM_TAGS = ["#ремонт", "#выборбайка", "#маршруты", "#экип", "#барахолка", "#новички", "#поездки", "#соревнования"];
   const NEWS_PER_PAGE = 15;

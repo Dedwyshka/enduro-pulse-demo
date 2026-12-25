@@ -33,6 +33,8 @@ globalThis.EnduroModules.accountLk = function createAccountLk({
       const openReportsCount = Number(
         state.adminOpenReportsCount ?? window.EnduroAdminStore?.getOpenReportsCount?.() ?? 0
       );
+      const membershipText = profileMembershipLabel(user);
+      const lkMembership = membershipText === "Дата регистрации неизвестна" ? "Владелец клуба" : membershipText;
       profileDropdown.innerHTML = `
         <div class="lk-cover">
           <div class="lk-cover-art" aria-hidden="true">${renderBannerArtwork(user)}</div>
@@ -40,7 +42,7 @@ globalThis.EnduroModules.accountLk = function createAccountLk({
             <div class="profile-avatar-lg">${renderAvatarInner(user)}</div>
             <div class="lk-cover-info">
               <div class="lk-nick">${esc(user.nick)} <span class="ep-lk-role-pill">Админ</span></div>
-              <div class="lk-membership">${esc(profileMembershipLabel(user))}</div>
+              <div class="lk-membership">${esc(lkMembership)}</div>
             </div>
           </div>
         </div>
@@ -195,13 +197,15 @@ globalThis.EnduroModules.accountLk = function createAccountLk({
                   </div>`;
               }).join("")}${likedForum.map((fp) => {
                 const bk = `like:forum:${fp.id}`;
+                const fpText = String(fp.text || "");
+                const fpPreview = fpText.length > 64 ? fpText.slice(0, 64) + "…" : fpText;
                 return `
                   <div class="garage-row">
                     <label class="garage-row-left">
                       <input type="checkbox" class="lk-select-check" data-bulk-item="lk" data-bulk-key="${esc(bk)}" ${state.lkSelectedKeys.has(bk) ? "checked" : ""} aria-label="Выбрать пост форума">
                       <span style="display:block; min-width:0;">
                         <span style="display:block; font-weight:700; font-size:12px;">Форум · ${esc(fp.author)}</span>
-                        <span style="display:block; font-size:11px; color:var(--text-muted);">${esc(fp.text.slice(0, 64))}...</span>
+                        <span style="display:block; font-size:11px; color:var(--text-muted);">${esc(fpPreview)}</span>
                       </span>
                     </label>
                     <div style="display:flex; gap:6px; flex-shrink:0;">

@@ -141,7 +141,8 @@
 
 .media-nav-btn:hover {
   background: var(--accent);
-  border-color: #FFFFFF;
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .event-cover:not(.is-expanded) .media-nav-btn {
@@ -209,7 +210,8 @@
   gap: 10px;
   font-size: 11px;
   color: var(--text-muted);
-  font-family: "JetBrains Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
 }
 
 .news-title {
@@ -408,7 +410,8 @@
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 700;
-  font-family: "JetBrains Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
@@ -435,7 +438,8 @@
   gap: 5px;
   font-size: 12px;
   color: var(--text-muted);
-  font-family: "JetBrains Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
 }
 
 .news-comments-drawer {

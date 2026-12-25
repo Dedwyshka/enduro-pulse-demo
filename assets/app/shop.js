@@ -17,7 +17,7 @@ globalThis.EnduroModules.shop = function createShop({
     const collator = new Intl.Collator("ru", { numeric: true });
     const options = {
       brand: products.map((product) => product.brand),
-      size: products.flatMap((product) => product.variants.map((variant) => variant.label))
+      size: products.flatMap((product) => (product.variants || []).map((variant) => variant.label))
     };
     return `
       <aside id="shop-catalog-sidebar" class="shop-catalog-sidebar${state.shopsFiltersOpen ? " is-open" : ""}">
@@ -92,7 +92,7 @@ globalThis.EnduroModules.shop = function createShop({
     const isFav = state.favorites.shops.includes(product.id);
     const inWishlist = state.wishlist.some((entry) => entry.productId === product.id && entry.variantLabel === variant?.label);
     const id = esc(product.id);
-    const variantIndex = Math.max(0, product.variants.indexOf(variant));
+    const variantIndex = Math.max(0, (product.variants || []).indexOf(variant));
     const favLabel = isFav ? "Убрать из избранного" : "В избранное";
     const wishLabel = inWishlist ? "Настроить уведомление" : "В желаемое";
     return `
@@ -114,7 +114,7 @@ globalThis.EnduroModules.shop = function createShop({
           <button class="btn btn-primary btn-sm" type="button" data-select-product="${id}" data-variant-idx="${variantIndex}">Смотреть цены</button>
           <div class="shop-card-shortcuts">
             <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" data-fav-shop="${id}" aria-pressed="${isFav}" aria-label="${favLabel}" title="${favLabel}">${iconHeart(isFav)}</button>
-            ${variant?.offers.length && !isGroupedShopVariant(variant) ? `<button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" type="button" data-open-alert-menu="card:${id}" data-alert-product="${id}" data-alert-variant="${esc(variant.label)}" data-alert-best="${price ?? ""}" aria-label="${wishLabel}" title="${wishLabel}">${iconBell()}</button>` : ""}
+            ${variant?.offers?.length && !isGroupedShopVariant(variant) ? `<button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" type="button" data-open-alert-menu="card:${id}" data-alert-product="${id}" data-alert-variant="${esc(variant.label)}" data-alert-best="${price ?? ""}" aria-label="${wishLabel}" title="${wishLabel}">${iconBell()}</button>` : ""}
           </div>
         </div>
       </article>`;
@@ -146,7 +146,7 @@ globalThis.EnduroModules.shop = function createShop({
     const categories = [{ id: "all", label: "Все категории" }, ...(DATA.shopCategories || [])];
     const activeCat = state.shopsFilter.category;
     const subcats = (DATA.shopSubcategories && DATA.shopSubcategories[activeCat]) || [];
-    if (subcats.length === 0 && state.shopsFilter.subcategory !== "all") {
+    if (state.shopsFilter.subcategory !== "all" && !subcats.some((s) => s.id === state.shopsFilter.subcategory)) {
       state.shopsFilter.subcategory = "all";
     }
     const activeSubcat = state.shopsFilter.subcategory || "all";
@@ -158,15 +158,23 @@ globalThis.EnduroModules.shop = function createShop({
 
     const filter = state.shopsFilter;
     const subcategoryProducts = categoryProducts.filter((product) => activeSubcat === "all" || product.subcategory === activeSubcat);
+    const maxPriceNum = filter.maxPrice ? Number(filter.maxPrice) : NaN;
+    const hasMaxPrice = Number.isFinite(maxPriceNum) && maxPriceNum > 0;
     const filteredProducts = subcategoryProducts.filter((product) => {
       if (!club.bikeMatch(product)) return false;
       if (filter.brand && product.brand !== filter.brand) return false;
-      if (filter.size && !product.variants.some((variant) => variant.label === filter.size)) return false;
-      if (filter.maxPrice) {
+      if (filter.size && !(product.variants || []).some((variant) => variant.label === filter.size)) return false;
+      if (hasMaxPrice) {
         const price = getProductMinInStock(product, filter.size);
-        if (price === null || price > Number(filter.maxPrice)) return false;
+        if (price === null || price > maxPriceNum) return false;
       }
-      return !filter.query || matchesQuery([product.name, product.brand, product.categoryLabel, getSubcategoryLabel(product.category, product.subcategory)], filter.query);
+      if (!filter.query) return true;
+      const fields = [
+        product.name, product.brand, product.categoryLabel, getSubcategoryLabel(product.category, product.subcategory),
+        product.sku, product.mpn, product.article,
+        ...(product.variants || []).flatMap((v) => [v.label, v.sku, v.mpn, ...(v.offers || []).map((o) => o.store)])
+      ];
+      return matchesQuery(fields, filter.query);
     });
 
     const activeProduct = state.shopsSelectedId

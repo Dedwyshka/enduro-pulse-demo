@@ -333,8 +333,10 @@ body:has(.rentals-heading, .calendar-heading) :is(.container, .topbar-inner, .si
 #clubMap .leaflet-bar a { color: var(--text-primary); background: var(--bg-surface); border-color: var(--border-subtle); }
 .yandex-leaflet-map .leaflet-bar a:hover,
 #clubMap .leaflet-bar a:hover { background: var(--bg-hover); color: var(--text-primary); }
-[data-theme="dark"] #clubMap .leaflet-control-attribution { background: rgba(16, 16, 16, 0.82); color: var(--text-secondary); }
-[data-theme="dark"] #clubMap .leaflet-control-attribution a { color: var(--text-primary); }
+[data-theme="dark"] #clubMap .leaflet-control-attribution,
+[data-theme="dark"] .yandex-leaflet-map .leaflet-control-attribution { background: rgba(16, 16, 16, 0.82); color: var(--text-secondary); }
+[data-theme="dark"] #clubMap .leaflet-control-attribution a,
+[data-theme="dark"] .yandex-leaflet-map .leaflet-control-attribution a { color: var(--text-primary); }
 .ymap-pin {
   --pin-color: #cf2026;
   display: grid;

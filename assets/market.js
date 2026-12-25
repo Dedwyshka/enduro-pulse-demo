@@ -71,8 +71,8 @@ globalThis.EnduroMarket=(()=>{
 
   function shopSellerLinkLabel(product, variant, url, canBuy) {
     if (!canBuy) return "Проверить у продавца";
-    const shared = url && product.variants.some((other) => other.label !== variant?.label &&
-      other.offers.some((offer) => shopHttpsUrl(offer.url) === url));
+    const shared = url && (product.variants || []).some((other) => other.label !== variant?.label &&
+      (other.offers || []).some((offer) => shopHttpsUrl(offer.url) === url));
     return shared ? "В магазин · выбрать размер" : "В магазин";
   }
 
@@ -84,7 +84,7 @@ globalThis.EnduroMarket=(()=>{
   // Исключаем неоднозначные поля до группировки, сохраняя все предложения.
   function shopSummary(products) {
     const groups=new Map();
-    for (const product of products) for (const variant of product.variants) {
+    for (const product of products || []) for (const variant of product.variants || []) {
       const grouped=isGroupedShopVariant(variant);
       for (const offer of variant.offers||[]) {
         const p=Date.parse(offer.priceCheckedAt),s=Date.parse(offer.stockCheckedAt);
@@ -112,7 +112,7 @@ globalThis.EnduroMarket=(()=>{
 
   function shopCounts(shopCatalogProducts,now){
     let total=0,prices=0,stocks=0,both=0;
-    for(const product of shopCatalogProducts)for(const variant of product.variants){
+    for(const product of shopCatalogProducts || [])for(const variant of product.variants || []){
       const grouped=isGroupedShopVariant(variant);
       for(const offer of variant.offers||[]){
         const {priceConfirmed,stock}=offerStatus(offer,grouped,now);
@@ -183,7 +183,9 @@ globalThis.EnduroMarket=(()=>{
 if (typeof document!=="undefined" && typeof location!=="undefined" && /^#\/shops(?:\/item\/[^/?]+)?\/?(?:\?|$)/.test(location.hash)) {
   const root=document.querySelector("#viewRoot"),summary=document.querySelector("#shopSummary");
   if (root && summary) {
-    const info=JSON.parse(summary.textContent);
+    let info=null;
+    try { info=JSON.parse(summary.textContent); } catch { info=null; }
+    if (info) {
     root.innerHTML='<div class="section-head" data-shop-intro><div><h1>Мотомагазины</h1><p class="section-sub"></p></div>'+
       '<span class="shop-loading-count"></span></div>'+
       '<div class="club-panel shop-loading-state" role="status">Загружаем каталог…</div>'+
@@ -204,6 +206,7 @@ if (typeof document!=="undefined" && typeof location!=="undefined" && /^#\/shops
         form.dataset.submitted="true";
         root.querySelector("[role=status]").textContent="Запрос принят. Загружаем товары…";
       };
+    }
     }
   }
 }

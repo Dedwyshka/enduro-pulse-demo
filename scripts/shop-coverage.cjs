@@ -127,7 +127,9 @@ function summary(r){
 module.exports={report,summary,missingCsv,classifyMissing};
 if(require.main===module){
  const args=process.argv.slice(2),[file,time]=args.filter(a=>!a.startsWith("--"));
- const r=report(fs.readFileSync(file||"assets/shop-catalog.js","utf8"),time?Date.parse(time):Date.now());
+ const parsedTime=time?Date.parse(time):Date.now();
+ if(!Number.isFinite(parsedTime))throw Error("Некорректная дата среза: "+time);
+ const r=report(fs.readFileSync(file||"assets/shop-catalog.js","utf8"),parsedTime);
  if(args.includes("--csv"))process.stdout.write(missingCsv(r));
  else console.log(args.includes("--json")?JSON.stringify(r,null,2):summary(r));
 }

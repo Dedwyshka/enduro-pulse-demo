@@ -33,7 +33,7 @@ function normalizeNewlines(text) {
 }
 
 function rebaseModuleCssForRoot(cssText) {
-  return cssText.replace(/url\((["']?)\.\.\/fonts\//g, "url($1./assets/fonts/");
+  return cssText.replace(/url\((["']?)\.\.\/(fonts|profile|thumbs|rentals|bikes|events|news|products)\//g, "url($1./assets/$2/");
 }
 
 function readCombinedCss(rootDir = ROOT_DIR) {

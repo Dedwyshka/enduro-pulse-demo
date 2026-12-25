@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 
+from atomic_io import atomic_write_bytes, atomic_write_text
 from .compat import resolve
 from .config import _NEWS_SUMMARY_OVERRIDES, _NEWS_TITLE_OVERRIDES
 from .export_helpers import (  # noqa: F401
@@ -183,7 +184,7 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
         f"проверено обложек {len(zona)}, дополнительно к ленте {len(extra)}",
         flush=True,
     )
-    still_thin = [item for item in items if _is_thin_news_item(item)]
+    still_thin = [item for item in items if not item.get("editorial") and _is_thin_news_item(item)]
     if still_thin:
         with ThreadPoolExecutor(max_workers=min(len(still_thin), 8)) as backfill_pool:
             upgraded_count = sum(1 for ok in backfill_pool.map(backfill_thin, still_thin) if ok)
@@ -210,28 +211,41 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             name = img.removeprefix("./assets/live-news/")
             data = pending_files.get(name) or verified_prev_covers.get(img)
             if data is not None:
-                image_dir.mkdir(parents=True, exist_ok=True)
                 asset = image_dir / name
                 if not asset.is_file():
-                    asset.write_bytes(data)
+                    atomic_write_bytes(asset, data)
 
-    for item in items:
+    for item in items + extra:
         classify(item)
     prior = {}
+    prev_last_success = None
     if output.is_file():
         try:
-            prior = json.loads(output.read_text(encoding="utf-8")).get("sourceSuccess", {})
+            prev_doc = json.loads(output.read_text(encoding="utf-8"))
+            if isinstance(prev_doc, dict):
+                raw_prior = prev_doc.get("sourceSuccess")
+                if isinstance(raw_prior, dict):
+                    prior = raw_prior
+                prev_last_success = prev_doc.get("lastSuccessAt") or prev_doc.get("checkedAt")
         except (ValueError, OSError, AttributeError):
             pass
     successes = {name: checked_at if ok else prior.get(name) for name, ok in status.items()}
+    any_ok = any(status.values()) if status else True
+    any_failed = any(not ok for ok in status.values()) if status else False
+    partial = bool(any_ok and any_failed)
+    collection_failed = bool(status and not any_ok)
+    last_success_at = checked_at if not collection_failed else (prev_last_success or checked_at)
     snapshot = {
         "zonaItems": extra,
         "sourceSuccess": successes,
-        "lastSuccessAt": checked_at,
+        "lastSuccessAt": last_success_at,
         "attemptedAt": checked_at,
-        "checkedAt": checked_at,
+        "checkedAt": last_success_at,
+        "collectionFailed": collection_failed,
+        "partial": partial,
+        "collectionStatus": "failed" if collection_failed else ("partial" if partial else "ok"),
         "buildRunId": os.environ.get("GITHUB_RUN_ID"),
         "items": items,
     }
-    output.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
+    atomic_write_text(output, json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
     print(f"Опубликовано новостей: {len(items)}", flush=True)

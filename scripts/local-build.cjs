@@ -6,6 +6,7 @@ if(fs.existsSync(out)){
  const previous=fs.mkdtempSync(path.join(path.dirname(out),"previous-"));
  try{
    fs.renameSync(out,path.join(previous,"public"));
+   fs.rmSync(previous,{recursive:true,force:true,maxRetries:5,retryDelay:100});
  }catch(err){
    fs.rmSync(previous,{recursive:true,force:true});
    if(err?.code!=="EPERM"&&err?.code!=="EBUSY")throw err;

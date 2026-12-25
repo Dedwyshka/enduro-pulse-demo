@@ -237,7 +237,8 @@
 
 .studio-num-input:focus {
   border-color: var(--cb-checked-border) !important;
-  outline: none;
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 2px var(--cb-focus-ring);
 }
 
 .settings-banner-grid {

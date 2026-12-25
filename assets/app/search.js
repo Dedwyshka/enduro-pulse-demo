@@ -69,7 +69,7 @@ globalThis.EnduroModules.search = function createSearch({
     }
 
     const previous = globalSearchDropdown.querySelector('[aria-selected="true"]');
-    globalSearchInput.removeAttribute("aria-activedescendant");
+    globalSearchInput?.removeAttribute("aria-activedescendant");
     globalSearchDropdown.innerHTML = html;
     const choices = globalSearchDropdown.querySelectorAll("button");
     choices.forEach((button, index) => {
@@ -78,7 +78,7 @@ globalThis.EnduroModules.search = function createSearch({
       button.setAttribute("role", "option");
       const selected = previous && JSON.stringify(previous.dataset) === JSON.stringify(button.dataset);
       button.setAttribute("aria-selected", String(!!selected));
-      if (selected) globalSearchInput.setAttribute("aria-activedescendant", button.id);
+      if (selected) globalSearchInput?.setAttribute("aria-activedescendant", button.id);
     });
     if (!choices.length) {
       const empty = globalSearchDropdown.querySelector(".search-dd-empty");

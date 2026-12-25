@@ -7,10 +7,11 @@ WORKDIR /app
 # sqlite-клиент и curl нужны для online-бэкапов (.backup) и healthcheck
 RUN apk add --no-cache sqlite curl bash
 
-# Копируем минимально необходимый серверный код
-COPY cloudflare/ ./cloudflare/
+# Копируем только runtime-код сервера (без *.test.mjs и без 3.2MB Cloudflare admin-ui.generated.mjs)
+COPY cloudflare/admin.mjs cloudflare/community.mjs cloudflare/editor.mjs cloudflare/telegram.mjs ./cloudflare/
+COPY cloudflare/lib/ ./cloudflare/lib/
 COPY assets/deployment.js ./assets/deployment.js
-COPY deploy/rf-server.mjs ./deploy/rf-server.mjs
+COPY deploy/rf-server.mjs deploy/rf-storage.mjs deploy/rf-static.mjs deploy/rf-http.mjs ./deploy/
 COPY deploy/backup-sqlite.sh ./deploy/backup-sqlite.sh
 
 RUN chmod +x ./deploy/backup-sqlite.sh \
@@ -22,7 +23,7 @@ USER node
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3000 \
-    TRUST_PROXY=1 \
+    TRUST_PROXY=0 \
     DATA_DIR=/data \
     PUBLIC_DIR=/srv/public
 

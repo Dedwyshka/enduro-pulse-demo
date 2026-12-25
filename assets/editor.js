@@ -29,6 +29,7 @@
   const hooks = {
     scheduleDecorate: null,
     decorateCards: null,
+    syncOwnerBarRouteState: null,
     rerenderStudio: null,
     open: null
   };
@@ -56,6 +57,7 @@
 
   hooks.scheduleDecorate = ownerBar.scheduleDecorate;
   hooks.decorateCards = ownerBar.decorateCards;
+  hooks.syncOwnerBarRouteState = ownerBar.syncOwnerBarRouteState;
   hooks.rerenderStudio = studio.rerenderStudio;
   hooks.open = drawer.open;
 

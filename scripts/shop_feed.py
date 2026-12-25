@@ -8,10 +8,12 @@ legacy matches. No marketplace discovery or scraping is done here.
 from copy import deepcopy
 from datetime import datetime, timezone
 from hashlib import sha256
+from http.client import HTTPException
 import json
 from pathlib import Path
 import math
 import re
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -51,7 +53,8 @@ def trusted_url(value, hosts):
     require(isinstance(value, str) and 0 < len(value) <= 1500 and
             not any(c.isspace() or ord(c) < 32 or c == "\\" for c in value), "invalid HTTPS URL")
     url = urlsplit(value)
-    require(url.scheme == "https" and url.netloc in {url.hostname, f"{url.hostname}:443"} and
+    netloc = (url.netloc or "").lower()
+    require(url.scheme == "https" and netloc in {url.hostname, f"{url.hostname}:443"} and
             url.hostname in hosts, "URL outside configured HTTPS hosts")
     return value
 
@@ -81,8 +84,13 @@ def read_source(source, config_dir):
         trusted_url(location, source["allowedHosts"])
         request = Request(location, headers={"User-Agent": "EnduroPulse/1.0", "Accept": "application/json"})
         # Do not follow redirects to a new host, alternate service, or unexpected file.
-        with build_opener(NoRedirect()).open(request, timeout=10) as response:
-            data = response.read(MAX_BYTES + 1)
+        try:
+            with build_opener(NoRedirect()).open(request, timeout=10) as response:
+                data = response.read(MAX_BYTES + 1)
+        except HTTPError as err:
+            code = err.code
+            err.close()
+            raise OSError(f"HTTP {code}") from None
     else:
         path = (config_dir / location).resolve()
         require(path.is_relative_to(config_dir) and path.is_file(), "fixture outside config directory or missing")
@@ -123,7 +131,8 @@ def load_config(config_path):
 def observed_timestamp(value, now):
     require(isinstance(value, str) and "T" in value and len(value) <= 35, "invalid generatedAt")
     stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    require(stamp.tzinfo is not None and stamp <= now, "generatedAt must have an offset and not be in the future")
+    now_utc = now.replace(tzinfo=timezone.utc) if now.tzinfo is None else now.astimezone(timezone.utc)
+    require(stamp.tzinfo is not None and stamp <= now_utc, "generatedAt must have an offset and not be in the future")
     return stamp.astimezone(timezone.utc).isoformat()
 
 
@@ -221,40 +230,48 @@ def carry_observation(offer, old, stamp, price_history, now):
     if offer["price"] is not None:
         baseline = old.get("price")
         offer["priceCheckedAt"] = stamp
+        offer["priceAttemptedAt"] = stamp
         if baseline is not None:
             if offer["price"] < baseline:
                 offer["oldPrice"] = baseline
             elif offer["price"] == baseline:
                 offer["oldPrice"] = old.get("oldPrice")
     else:
-        for key in ("price", "oldPrice", "priceCheckedAt"):
+        for key in ("price", "oldPrice", "priceCheckedAt", "priceAttemptedAt"):
             if key in old:
                 offer[key] = old[key]
+        if "priceAttemptedAt" not in offer and "priceCheckedAt" in offer:
+            offer["priceAttemptedAt"] = offer["priceCheckedAt"]
     if offer["inStock"] is not None:
         offer["stockCheckedAt"] = stamp
+        offer["stockAttemptedAt"] = stamp
     else:
         # A previous omitted listing is not positive stock evidence when it returns.
-        for key in ("inStock", "stockCheckedAt"):
+        for key in ("inStock", "stockCheckedAt", "stockAttemptedAt"):
             if key in old and "notListedSince" not in old:
                 offer[key] = old[key]
+        if "stockAttemptedAt" not in offer and "stockCheckedAt" in offer:
+            offer["stockAttemptedAt"] = offer["stockCheckedAt"]
     price_history(offer, old, now)
 
 
 def merge_source(current, old, stamp, price_history, now):
     for model, product in current.items():
         previous = old.get(model, {})
-        variants = {v["sku"]: v for v in previous.get("variants", [])}
+        variants = {v["sku"]: v for v in previous.get("variants", []) if isinstance(v, dict) and v.get("sku")}
         for variant in product["variants"]:
             previous_variant = variants.pop(variant["sku"], None)
-            old_offer = previous_variant["offers"][0] if previous_variant else {}
+            prev_offers = previous_variant.get("offers") if isinstance(previous_variant, dict) else None
+            old_offer = prev_offers[0] if isinstance(prev_offers, list) and prev_offers and isinstance(prev_offers[0], dict) else {}
             carry_observation(variant["offers"][0], old_offer, stamp, price_history, now)
         existing_labels = {v["label"].casefold() for v in product["variants"]}
         for variant in variants.values():
             # A seller may replace a SKU under the exact same label. The old
             # offer is not an alias for the new SKU, and exposing both would
             # break legacy clients which still address a variant by label.
-            if variant["label"].casefold() not in existing_labels:
-                mark_not_listed(variant["offers"][0], stamp)
+            prev_offers = variant.get("offers")
+            if variant.get("label", "").casefold() not in existing_labels and isinstance(prev_offers, list) and prev_offers:
+                mark_not_listed(prev_offers[0], stamp)
                 product["variants"].append(variant)
         if not product.get("details") and previous.get("details"):
             product["details"] = previous["details"]
@@ -263,8 +280,10 @@ def merge_source(current, old, stamp, price_history, now):
     for model, product in old.items():
         if model in current:
             continue
-        for variant in product["variants"]:
-            mark_not_listed(variant["offers"][0], stamp)
+        for variant in product.get("variants", []):
+            prev_offers = variant.get("offers") if isinstance(variant, dict) else None
+            if isinstance(prev_offers, list) and prev_offers and isinstance(prev_offers[0], dict):
+                mark_not_listed(prev_offers[0], stamp)
         current[model] = product
     return list(current.values())
 
@@ -290,9 +309,18 @@ def refresh_seller_feeds(catalog, previous, now, config_path, price_history):
         info["lastAttemptedAt"] = attempted
         try:
             stamp, current = parse_feed(read_source(seller, config_dir), seller, now)
-            if info.get("snapshotAt") and datetime.fromisoformat(stamp) <= datetime.fromisoformat(info["snapshotAt"]):
+            prev_snap_at = info.get("snapshotAt")
+            prev_dt = None
+            if isinstance(prev_snap_at, str) and prev_snap_at:
+                try:
+                    prev_dt = datetime.fromisoformat(prev_snap_at.replace("Z", "+00:00"))
+                    if prev_dt.tzinfo is None:
+                        prev_dt = prev_dt.replace(tzinfo=timezone.utc)
+                except ValueError:
+                    prev_dt = None
+            if prev_dt is not None and datetime.fromisoformat(stamp) <= prev_dt:
                 # Old downloads never reconfirm stock, or increment a missing streak.
-                info["status"] = "unchanged" if stamp == info["snapshotAt"] else "stale"
+                info["status"] = "unchanged" if datetime.fromisoformat(stamp) == prev_dt else "stale"
                 publication.extend(old.values())
             else:
                 active = sum(len(p["variants"]) for p in current.values())
@@ -303,7 +331,7 @@ def refresh_seller_feeds(catalog, previous, now, config_path, price_history):
                 publication.extend(products)
                 info.update(status="ok", lastSuccessAt=attempted, snapshotAt=stamp, offers=active,
                             missing=sum(len(p["variants"]) for p in products) - active)
-        except (OSError, ValueError, RecursionError):
+        except (OSError, ValueError, HTTPException, RecursionError, KeyError, IndexError, TypeError):
             # Neither a transport error nor a malformed response changes the
             # previously published assortment or exact variant observations.
             info["status"] = "error"

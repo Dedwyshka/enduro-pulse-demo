@@ -12,25 +12,26 @@ async function read(p){
  return res.text();
 }
 (async()=>{
- const result={},checkedAt=new Date().toISOString();
+ const result={},errors={},checkedAt=new Date().toISOString();
  for(const p of ["index.html","app.js","styles.css","sitemap.xml","assets/shop-catalog.js","assets/live-news.json","assets/live-races.json","assets/live-rentals.json","assets/locals-data.json"]){
    try{
      const s=await read(p);
-     if(!s.trim()||p==="index.html"&&!s.includes("viewRoot")||p==="sitemap.xml"&&!s.includes("<urlset")||/\.(js|css)$/.test(p)&&s.trim().startsWith("<"))throw Error();
+     if(!s.trim()||p==="index.html"&&!s.includes("viewRoot")||p==="sitemap.xml"&&!s.includes("<urlset")||/\.(js|css)$/.test(p)&&s.trim().startsWith("<"))throw Error("invalid content");
      if(p.endsWith(".json"))diagnostics.feed(p,JSON.parse(s));
      if(p==="assets/shop-catalog.js"){
        ctx.window.EnduroMarket=globalThis.EnduroMarket;
        ctx.window.ENDURO_SHOP_CATALOG=globalThis.EnduroMarket.parseCatalog(s);
      }
      result[p]="ok";
-   }catch{
+   }catch(err){
      result[p]="failed";
+     errors[p]=err?.message||"failed";
      if(p==="assets/shop-catalog.js")diagnostics.catalogError();
      if(p.endsWith(".json"))diagnostics.feed(p,null);
      process.exitCode=1;
    }
  }
  const {feeds}=diagnostics.read();
- console.log(JSON.stringify({checkedAt,files:result,feeds},null,2));
+ console.log(JSON.stringify({checkedAt,files:result,errors,feeds},null,2));
  if(Object.values(feeds).some(f=>f.status!=="ok"))process.exitCode=1;
 })();

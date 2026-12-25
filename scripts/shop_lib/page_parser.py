@@ -263,39 +263,47 @@ class ProductPage(HTMLParser):
         if tag == "script" and self.script is not None:
             try:
                 self.data.append(json.loads("".join(self.script)))
-            except ValueError:
+            except (ValueError, RecursionError):
                 pass
             self.script = None
-        if self.capture and self.capture[-1][0] == tag:
-            record = self.capture[-1]
-            if record[3]:
-                record[3] -= 1
-            else:
-                self.capture.pop()
-                value = " ".join("".join(record[2]).split())
-                for field in record[1]:
-                    if field in {self.property_title, self.property_value}:
-                        for parent in reversed(self.capture):
-                            if self.property_group in parent[1]:
-                                parent[4].setdefault(field, value)
-                                break
-                    elif field == self.property_group:
-                        label = record[4].get(self.property_title, "").rstrip(":").strip()
-                        self.property_pairs.append((label, record[4].get(self.property_value, "")))
-                    else:
-                        self.text[field].append(value)
+        if self.capture:
+            match_idx = next(
+                (i for i in range(len(self.capture) - 1, -1, -1) if self.capture[i][0] == tag),
+                None,
+            )
+            if match_idx is not None:
+                record = self.capture[match_idx]
+                if match_idx == len(self.capture) - 1 and record[3]:
+                    record[3] -= 1
+                else:
+                    while len(self.capture) > match_idx:
+                        popped = self.capture.pop()
+                        value = " ".join("".join(popped[2]).split())
+                        for field in popped[1]:
+                            if field in {self.property_title, self.property_value}:
+                                for parent in reversed(self.capture):
+                                    if self.property_group in parent[1]:
+                                        parent[4].setdefault(field, value)
+                                        break
+                            elif field == self.property_group:
+                                label = popped[4].get(self.property_title, "").rstrip(":").strip()
+                                self.property_pairs.append((label, popped[4].get(self.property_value, "")))
+                            else:
+                                self.text[field].append(value)
 
 
-def objects(value):
+def objects(value, _depth=0):
+    if _depth > 32:
+        return
     if isinstance(value, dict):
         yield value
         if schema_type(value, "BuyAction") and isinstance(value.get("object"), dict) and value["object"].get("url"):
-            yield from objects(value["object"])
+            yield from objects(value["object"], _depth + 1)
         for field in ("@graph", "mainEntity", "hasVariant"):
-            yield from objects(value.get(field))
+            yield from objects(value.get(field), _depth + 1)
     elif isinstance(value, list):
         for item in value:
-            yield from objects(item)
+            yield from objects(item, _depth + 1)
 
 
 def schema_type(entry, expected):

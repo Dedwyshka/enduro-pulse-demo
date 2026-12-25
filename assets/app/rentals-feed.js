@@ -173,15 +173,17 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
         renderActiveView();
         if (input) {
           const field = viewRoot.querySelector("#rentalSearch");
-          field.focus({ preventScroll: true });
-          field.setSelectionRange(cursor, cursor);
+          if (field) {
+            field.focus({ preventScroll: true });
+            if (typeof cursor === "number") field.setSelectionRange(cursor, cursor);
+          }
         }
       } else if (state.activeTab === "ride") {
         refreshOpenRide();
       } else if (state.activeTab === "home") {
         const caption = viewRoot.querySelector(".cover-caption .cover-price");
         const r = DATA.rentals.find(item => item.id === state.featuredRentalId);
-        if (caption && r) caption.firstChild.textContent = formatRentalMinPrice(r, "all");
+        if (caption?.firstChild && r) caption.firstChild.textContent = formatRentalMinPrice(r, "all");
       }
       if (state.modal.type === "rental") {
         const review = modalBody.querySelector("#rentalReviewsSection");
@@ -290,7 +292,8 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
         r.name, r.district, r.address, r.description,
         r.liveTariffs ? r.liveTariffs.note : r.priceNote,
         ...rentalClassLabels(r),
-        ...(r.liveTariffs ? r.liveTariffs.tariffs.map(t => t.label) : r.fleet || []),
+        ...(r.fleet || []),
+        ...(r.liveTariffs ? r.liveTariffs.tariffs.map(t => t.label) : []),
         ...(r.bikes || []).map((b) => b && b.name),
         ...getRentalLinks(r).map((l) => `${l.label} ${l.url}`),
         r.freshUpdate ? r.freshUpdate.text : ""

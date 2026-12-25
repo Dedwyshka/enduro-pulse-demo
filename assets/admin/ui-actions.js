@@ -9,28 +9,24 @@
 
     function apply(data, rows = rt.active) {
       const store = getStore();
-      const changed = JSON.stringify(rows) !== JSON.stringify(rt.active);
-      for (const row of rt.active) {
-        const entity = data?.[row.kind]?.find?.((e) => e.id === row.target);
-        const old = entity && rt.original.get(entity);
-        if (old && Object.hasOwn(old, row.field)) {
-          entity[row.field] = old[row.field];
-          if (row.field === "category") entity.categoryLabel = old.categoryLabel;
+      const nextRows = Array.isArray(rows) ? rows : [];
+      const changed = JSON.stringify(nextRows) !== JSON.stringify(rt.active);
+      rt.active = nextRows;
+
+      if (typeof store.setServerCorrections === "function") {
+        store.setServerCorrections(rt.active);
+        store.applyToData(data, getActiveState());
+      } else {
+        // Fallback when admin-store.js is not loaded (isolated unit tests)
+        const support = typeof document !== "undefined" ? document.querySelector?.("#projectSupport") : null;
+        if (support) {
+          support.hidden = true;
+          support.querySelector("[data-support-link]")?.replaceChildren();
         }
-      }
-      rt.active = Array.isArray(rows) ? rows : [];
-      const support = typeof document !== "undefined" ? document.querySelector?.("#projectSupport") : null;
-      if (support) {
-        support.hidden = true;
-        support.querySelector("[data-support-link]")?.replaceChildren();
-      }
-      for (const { kind, target, field, value } of rt.active) {
-        if (!Object.hasOwn(schema, kind) || !schema[kind].slice(1).includes(field) || typeof value !== "string") continue;
-        if (["url", "website", "vk", "telegram"].includes(field)) {
-          if (!store.isValidHttpsUrl(value)) continue;
-        }
-        if (kind === "support") {
-          if (support) {
+        for (const { kind, target, field, value } of rt.active) {
+          if (!Object.hasOwn(schema, kind) || !schema[kind].slice(1).includes(field) || typeof value !== "string") continue;
+          if (["url", "website", "vk", "telegram"].includes(field) && !store.isValidHttpsUrl(value)) continue;
+          if (kind === "support" && support) {
             const a = document.createElement("a");
             Object.assign(a, {
               href: value, target: "_blank", className: "btn",
@@ -38,24 +34,13 @@
             });
             support.querySelector("[data-support-link]")?.replaceChildren(a);
             support.hidden = false;
+            continue;
           }
-          continue;
+          if (kind === "users") continue;
+          const entity = data?.[kind]?.find?.((e) => e.id === target);
+          if (entity) entity[field] = value;
         }
-        if (kind === "users") continue;
-        const entity = data?.[kind]?.find?.((e) => e.id === target);
-        if (!entity) continue;
-        if (!rt.original.has(entity)) rt.original.set(entity, {});
-        const old = rt.original.get(entity);
-        if (!Object.hasOwn(old, field)) old[field] = entity[field];
-        if (field === "category" && kind === "news") {
-          if (!Object.hasOwn(store.NEWS_CATEGORIES, value)) continue;
-          if (!Object.hasOwn(old, "categoryLabel")) old.categoryLabel = entity.categoryLabel;
-          entity.categoryLabel = store.NEWS_CATEGORIES[value];
-        }
-        entity[field] = value;
       }
-      // Layer local admin store overrides, created items, hidden flags & settings
-      store.applyToData(data, getActiveState());
       if (rt.ownerCtx) hooks.scheduleDecorate?.();
       return changed;
     }
@@ -63,7 +48,7 @@
     function getFormattedReports(data = getActiveData()) {
       const store = getStore();
       return store.getMergedReports(rt.reportsState.reports, data, {
-        seedIfEmpty: !rt.reportsState.serverOnline
+        seedIfEmpty: !rt.reportsState.serverOnline && !rt.reportsState.pending
       });
     }
 
@@ -97,38 +82,38 @@
       if (typeof window !== "undefined" && typeof window.EnduroAppBridge?.updateAdminBadge === "function") {
         try { window.EnduroAppBridge.updateAdminBadge(n); } catch {}
       }
+      hooks.syncOwnerBarRouteState?.();
     }
 
     async function refreshReports(ctx = rt.ownerCtx) {
+      const reqId = ++rt.reportsReqId;
+      rt.reportsState.pending = true;
       const data = getActiveData(ctx?.data);
       let serverOk = false;
+      let nextReports = [];
+      let nextDecisions = [];
       if (ctx?.request) {
         try {
           const res = await ctx.request("reports", {}, true);
+          if (reqId !== rt.reportsReqId) return false;
           if (res && Array.isArray(res.reports)) {
             serverOk = true;
-            rt.reportsState = {
-              reports: res.reports,
-              decisions: Array.isArray(res.decisions) ? res.decisions : [],
-              loaded: true,
-              error: false,
-              serverOnline: true
-            };
+            nextReports = res.reports;
+            nextDecisions = Array.isArray(res.decisions) ? res.decisions : [];
           }
         } catch {
           serverOk = false;
         }
       }
-      if (!serverOk) {
-        // Offline / local fallback: seed sample queue once and never block moderator UI!
-        rt.reportsState = {
-          reports: [],
-          decisions: [],
-          loaded: true,
-          error: false,
-          serverOnline: false
-        };
-      }
+      if (reqId !== rt.reportsReqId) return false;
+      rt.reportsState = {
+        reports: serverOk ? nextReports : [],
+        decisions: serverOk ? nextDecisions : [],
+        loaded: true,
+        pending: false,
+        error: false,
+        serverOnline: serverOk
+      };
       rebuildReportIndex(data);
       updateOwnerBarCounts();
       rt.drawerApi?.renderReports?.();
@@ -154,10 +139,13 @@
           workerSaved = null;
         }
       }
+      if (kind === "users") {
+        return workerSaved?.ok ? workerSaved : { ok: false, offline: true };
+      }
       // Always persist locally too so offline/local changes survive reloads!
       if (kind === "support") {
         store.saveSettings({ supportUrl: value || "" }, data, getActiveState(ctx?.state));
-      } else if (kind !== "users" && target) {
+      } else if (target) {
         const existing = store.resolveEntity(kind, target, data).entity;
         if (existing) {
           const patch = { id: target, [field]: value === null ? "" : value };
@@ -165,35 +153,55 @@
           store.applyToData(data, getActiveState(ctx?.state));
         }
       }
-      return workerSaved || { ok: true, local: true };
+      return workerSaved?.ok ? workerSaved : { ok: true, local: true };
     }
 
     async function banUser(ctx, nick) {
       if (!nick) return false;
       const res = await runEditorChange(ctx, { kind: "users", target: nick, field: "blocked", value: "1" });
-      if (res) {
+      if (res?.ok) {
         notify(`Пользователь ${nick} заблокирован`, ctx);
         rt.drawerApi?.refreshHistory?.();
         return true;
       }
-      notify(`Не удалось заблокировать ${nick}`, ctx);
+      notify(`Не удалось заблокировать ${nick} — нет связи с сервером`, ctx);
       return false;
+    }
+
+    const EVENT_DETAIL_FIELDS = new Set(["description", "route", "requirements", "schedule", "cost", "meetingPoint"]);
+
+    function readSyncFieldValue(kind, item, field) {
+      if (!item) return "";
+      if (kind === "events" && EVENT_DETAIL_FIELDS.has(field)) return String(item.details?.[field] ?? "").trim();
+      if (kind === "news" && field === "summary") return Array.isArray(item.summary) ? item.summary.join("\n").trim() : String(item.summary ?? "").trim();
+      if (kind === "news" && field === "fullText") return Array.isArray(item.fullText) ? item.fullText.join("\n\n").trim() : String(item.fullText ?? "").trim();
+      if (kind === "rentals" && field === "freshUpdate") return String(item.freshUpdate?.text ?? "").trim();
+      const raw = item[field];
+      if (raw === undefined || raw === null) return "";
+      if (typeof raw === "boolean") return raw ? "1" : "0";
+      if (typeof raw === "number") return Number.isFinite(raw) ? String(raw) : "";
+      if (typeof raw === "string") return raw.trim();
+      return "";
     }
 
     async function syncEntityToWorker(ctx, kind, prevItem, nextItem) {
       if (!ctx?.request || !nextItem?.id || !Object.hasOwn(schema, kind)) return;
+      const store = getStore();
       const allowedFields = schema[kind].slice(1);
       for (const field of allowedFields) {
-        const prevVal = prevItem ? prevItem[field] : undefined;
-        const nextVal = nextItem[field];
-        if (nextVal === undefined || String(nextVal) === String(prevVal ?? "")) continue;
-        if (typeof nextVal !== "string" && typeof nextVal !== "number" && typeof nextVal !== "boolean") continue;
-        const strVal = String(nextVal).trim();
-        if (!strVal) continue;
+        const prevVal = readSyncFieldValue(kind, prevItem, field);
+        const nextVal = readSyncFieldValue(kind, nextItem, field);
+        if (nextVal === prevVal) continue;
+        const payloadVal = nextVal === "" ? null : nextVal;
+        if (payloadVal === null && !prevVal) continue;
         try {
-          const preview = await ctx.request("editor", { mode: "preview", kind, target: nextItem.id, field, value: strVal }, true);
+          const preview = await ctx.request("editor", { mode: "preview", kind, target: nextItem.id, field, value: payloadVal }, true);
           if (preview && !preview.offline && preview.ok !== false && preview.version !== undefined) {
-            await ctx.request("editor", { mode: "save", kind, target: nextItem.id, field, value: strVal, version: preview.version }, true);
+            const saved = await ctx.request("editor", { mode: "save", kind, target: nextItem.id, field, value: payloadVal, version: preview.version }, true);
+            if (Array.isArray(saved?.corrections)) {
+              rt.active = saved.corrections;
+              store.setServerCorrections?.(saved.corrections);
+            }
           }
         } catch {
           // Offline / Worker unavailable — local persistence already succeeded
@@ -205,19 +213,25 @@
     function renderChangeLogHtml(data, serverHistory = []) {
       const store = getStore();
       const localLog = store.loadStore().changeLog || [];
+      const fieldLabelOf = (f) => (typeof store.getFieldLabel === "function" ? store.getFieldLabel(f) : (store.FIELD_LABELS[f] || "Параметр"));
+      const fmtVal = (k, f, v) => (typeof store.formatFieldValue === "function" ? store.formatFieldValue(k, f, v) : String(v ?? ""));
       const combined = [
-        ...localLog.map((c) => ({
-          id: c.id,
-          source: "local",
-          kind: c.kind,
-          target: c.target,
-          title: c.title || store.resolveEntity(c.kind, c.target, data).title,
-          fieldLabel: c.field === "create" ? "Создание" : c.field === "update" ? "Редактирование" : c.field === "delete" ? "Удаление" : c.field === "publish_queue" ? "Публикация из очереди" : (store.FIELD_LABELS[c.field] || c.field),
-          before: c.beforeValue,
-          after: c.afterValue,
-          author: c.author || "Dedwyshka",
-          created: c.created
-        })),
+        ...localLog.map((c) => {
+          const resolved = store.resolveEntity(c.kind, c.target, data);
+          const safeTitle = (c.title && c.title !== c.target) ? c.title : resolved.title;
+          return {
+            id: c.id,
+            source: "local",
+            kind: c.kind,
+            target: c.target,
+            title: safeTitle,
+            fieldLabel: fieldLabelOf(c.field),
+            before: fmtVal(c.kind, c.field, c.beforeValue),
+            after: fmtVal(c.kind, c.field, c.afterValue),
+            author: c.author || "Dedwyshka",
+            created: c.created
+          };
+        }),
         ...(Array.isArray(serverHistory) ? serverHistory.map((row) => {
           const resolved = store.resolveEntity(row.kind, row.target, data);
           return {
@@ -226,9 +240,9 @@
             kind: row.kind,
             target: row.target,
             title: resolved.title,
-            fieldLabel: store.FIELD_LABELS[row.field] || row.field,
-            before: row.before_value,
-            after: row.value ?? "сброс",
+            fieldLabel: fieldLabelOf(row.field),
+            before: fmtVal(row.kind, row.field, row.before_value),
+            after: row.value === null || row.value === undefined ? "сброс" : fmtVal(row.kind, row.field, row.value),
             author: row.author || "Dedwyshka",
             created: row.created
           };

@@ -20,6 +20,7 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
     const initialLoad = initialPublishedNewsPending;
     const button = viewRoot.querySelector("[data-refresh-news]");
     if (button) button.setAttribute("aria-busy", "true");
+    try {
     let addedCount = 0;
     let updatedCovers = 0;
     let updatedText = false;
@@ -50,16 +51,20 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
     const publishable = item => item && !isNewsDigest(item) && !isPromoNormalizedNews(item);
 
     function add(item, fresh = false) {
+      if (!item || typeof item !== "object") return;
       applyNewsTextOverrides(item, glossary);
-      const title = item.title.trim().toLowerCase();
+      const title = String(item.title || "").trim().toLowerCase();
+      if (!title) return;
       const urls = (item.sources || []).map((source) => feedUrl(source.url)).filter(Boolean);
       const existing = existingById.get(item.id) || urls.map((url) => existingByUrl.get(url)).find(Boolean);
       if (existing) {
         if (removeGone(existing)) updatedCovers++;
         if (applyNewsTextOverrides(existing, glossary)) updatedText = true;
-        if (getEntityImages(item).length && (!getEntityImages(existing).length || (fresh && item.image !== existing.image))) {
-          existing.image = item.image;
-          existing.images = item.images || [item.image];
+        const nextImages = getEntityImages(item);
+        const nextPrimary = item.image || nextImages[0] || "";
+        if (nextImages.length && (!getEntityImages(existing).length || (fresh && nextPrimary !== existing.image))) {
+          existing.image = nextPrimary;
+          existing.images = item.images?.length ? item.images : [nextPrimary];
           updatedCovers += 1;
         }
         if (upgradeExistingNewsContent(existing, item)) {
@@ -180,10 +185,10 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
       const hasCover = entry => checkCover.recovered?.(entry) ||
         (entry.articleId && getEntityImages(existingById.get(entry.articleId)).length > 0);
       const entries = coverRejections.map(({ title, source, reason, url, outcome, timeout, ...details }) => ({
-        ...details, url: url.split(/[?#]/)[0].slice(0, 1024),
+        ...details, url: String(url || "").split(/[?#]/)[0].slice(0, 1024),
         outcome: outcome === "failed" && hasCover({ title, source, articleId: details.articleId }) ? "fallback-ok" : outcome,
-        title: title.trim().slice(0, 2048) || "Заголовок не указан",
-        source: source.trim().slice(0, 2048) || "Источник не указан",
+        title: String(title || "").trim().slice(0, 2048) || "Заголовок не указан",
+        source: String(source || "").trim().slice(0, 2048) || "Источник не указан",
         reason,
       }));
       let batch, bytes = 0;
@@ -222,7 +227,10 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
       const deepLinkMatch = state.activeTab === "news" && !state.expandedNewsId
         ? (window.location.hash || "").match(/^#\/news\/([^/?#]+)/)
         : null;
-      const deepLinkId = deepLinkMatch ? decodeURIComponent(deepLinkMatch[1]) : null;
+      let deepLinkId = null;
+      if (deepLinkMatch) {
+        try { deepLinkId = decodeURIComponent(deepLinkMatch[1]); } catch (_) { deepLinkId = null; }
+      }
       if (deepLinkId && DATA.news.some((n) => n.id === deepLinkId)) {
         syncFromHash();
       } else if (["news", "home", "search"].includes(state.activeTab)) {
@@ -264,6 +272,11 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
             : "Не удалось обновить ленту. Попробуйте ещё раз.");
         }
       }
+    }
+    } finally {
+      state.newsRefreshing = false;
+      button?.removeAttribute("aria-busy");
+      if (initialLoad) initialPublishedNewsPending = false;
     }
     if (adminSession.adminRefreshPending) {
       adminSession.adminRefreshPending = false;

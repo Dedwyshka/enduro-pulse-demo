@@ -19,13 +19,16 @@ globalThis.EnduroModules.rentals = function createRentals({
     caption.textContent = rentalFeedCaption();
     cards.forEach((card, i) => {
       const r = rentals[i];
-      if (!r.liveTariffs) return;
-      card.querySelector(".rental-price").textContent = formatRentalMinPrice(r);
-      card.querySelector(".rental-included").textContent = rentalInclusions(r);
+      if (!r?.liveTariffs) return;
+      const priceEl = card.querySelector(".rental-price");
+      const incEl = card.querySelector(".rental-included");
+      const actionsEl = card.querySelector(".rental-actions");
+      if (priceEl) priceEl.textContent = formatRentalMinPrice(r);
+      if (incEl) incEl.textContent = rentalInclusions(r);
       const old = card.querySelector(".rental-tariffs");
       const focused = old?.contains(document.activeElement);
       old?.remove();
-      card.querySelector(".rental-actions").insertAdjacentHTML("beforebegin", renderRentalTariffs(r, true));
+      actionsEl?.insertAdjacentHTML("beforebegin", renderRentalTariffs(r, true));
       if (focused) card.querySelector(".rental-tariffs a")?.focus({ preventScroll: true });
     });
     return true;
@@ -180,7 +183,7 @@ globalThis.EnduroModules.rentals = function createRentals({
           </div>
           <div class="rental-meta">
             <div class="rental-loc">${uiIcon("pin")} ${esc(locText)}</div>
-            ${ratingLabel(r.rating, r.reviewsCount)}
+            ${ratingLabel(r.rating, getRentalReviewsCount(r))}
             <button class="rental-heart" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" aria-pressed="${isFav}" type="button" data-fav-rental="${esc(r.id)}">${uiIcon("heart")}</button>
           </div>
           <div class="rental-spec">
@@ -254,18 +257,25 @@ globalThis.EnduroModules.rentals = function createRentals({
     state.selectedFromMap = false;
     const filtered = getFilteredRentals();
     const count = filtered.length;
-    const label = { one: "база", few: "базы", many: "баз" }[new Intl.PluralRules("ru").select(count)];
-    viewRoot.querySelector(".rentals-total").innerHTML = uiIcon("layers") + " " + count + " " + label;
+    const label = ({ one: "база", few: "базы", many: "баз" })[new Intl.PluralRules("ru").select(count)] || "баз";
+    const totalEl = viewRoot.querySelector(".rentals-total");
+    if (totalEl) totalEl.innerHTML = uiIcon("layers") + " " + count + " " + label;
     const list = viewRoot.querySelector("[data-rentals-mobile=list]");
     const map = viewRoot.querySelector("[data-rentals-mobile=map]");
-    list.textContent = "Список (" + count + ")";
-    map.disabled = !count;
+    if (count === 0 && state.rentalsMobileView === "map") state.rentalsMobileView = "list";
     const mapActive = count > 0 && state.rentalsMobileView === "map";
-    list.setAttribute("aria-pressed", String(!mapActive));
-    map.setAttribute("aria-pressed", String(mapActive));
+    if (list) {
+      list.textContent = "Список (" + count + ")";
+      list.setAttribute("aria-pressed", String(!mapActive));
+    }
+    if (map) {
+      map.disabled = !count;
+      map.setAttribute("aria-pressed", String(mapActive));
+    }
     hideBikeTooltip();
     const { externalUrl } = buildYandexMapUrls(filtered, null);
-    viewRoot.querySelector("#rentalResults").innerHTML = renderRentalResults(filtered, null, externalUrl);
+    const resultsEl = viewRoot.querySelector("#rentalResults");
+    if (resultsEl) resultsEl.innerHTML = renderRentalResults(filtered, null, externalUrl);
     syncYandexLeafletMap(filtered, { fitAll: true });
   });
 

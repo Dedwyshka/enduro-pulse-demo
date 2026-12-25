@@ -140,7 +140,7 @@ def _detect_discipline(title: str, summary: str = "") -> str:
         return "Суперэндуро"
     if "хард" in text or "hard enduro" in text:
         return "Хард-эндуро"
-    if "кантри" in text or "country" in text:
+    if "кантри" in text or re.search(r"\bcross[\s-]?country\b", text):
         return "Кантри-кросс / Эндуро"
     if "спринт" in text or "sprint" in text:
         return "Эндуро-спринт"

@@ -11,7 +11,8 @@ globalThis.EnduroModules.events = function createEvents({
     const target = ordered.find(ev => ev.id === expandedId);
     const nearest = ordered.find(ev => (ev.endDate || ev.startDate) >= today);
     const initial = target?.startDate || (nearest && !onDay(nearest, today) ? nearest.startDate : today);
-    const current = month || (day || initial).slice(0, 7);
+    const rawMonth = month || (day || initial).slice(0, 7);
+    const current = /^\d{4}-(0[1-9]|1[0-2])$/.test(rawMonth) ? rawMonth : today.slice(0, 7);
     const [year, number] = current.split("-").map(Number);
     const iso = (offset, d) => new Date(Date.UTC(year, number - 1 + offset, d)).toISOString().slice(0, 10);
     const start = iso(0, 1);
@@ -39,7 +40,7 @@ globalThis.EnduroModules.events = function createEvents({
     if (/Республика Карелия/i.test(region))return "Республика Карелия";
     if (region) return region;
     const place = calendarPlace(ev) || "Место уточняется";
-    return place === place.toUpperCase() ? place[0].toUpperCase() + place.slice(1).toLowerCase() : place;
+    return place.length > 3 && place === place.toUpperCase() ? place[0].toUpperCase() + place.slice(1).toLowerCase() : place;
   }
 
   function renderEventsView() {
@@ -94,13 +95,13 @@ globalThis.EnduroModules.events = function createEvents({
       if(url&&!sources.has(url))sources.set(url,e.sourceName||host);
     }
     const dateText = (date, options) => new Date(date).toLocaleDateString("ru-RU", { timeZone: "UTC", ...options });
-    const cap = text => text[0].toUpperCase() + text.slice(1);
-    const count = n => n + " " + ({one:"событие", few:"события", many:"событий"})[new Intl.PluralRules("ru").select(n)];
+    const cap = text => text ? text[0].toUpperCase() + text.slice(1) : "";
+    const count = n => n + " " + (({one:"событие", few:"события", many:"событий"})[new Intl.PluralRules("ru").select(n)] || "событий");
     const regions = [...new Set(DATA.events.filter(ev => ev.startDate).map(eventRegion))].sort((a,b) => a.localeCompare(b, "ru"));
     const select = (key, options) => `<select data-calendar-filter="${key}" aria-label="${esc(options[0].label)}">
       ${options.map(({id,label}) => `<option value="${esc(id)}" ${(state.eventsFilter[key] || "all") === id ? "selected" : ""}>${esc(label)}</option>`).join("")}
     </select>`;
-    const kind = ev => ev.type.startsWith("Турнир") ? "race" : ev.type.startsWith("Тренировка") ? "training" : "ride";
+    const kind = ev => { const t = String(ev.type || ""); return t.startsWith("Турнир") ? "race" : t.startsWith("Тренировка") ? "training" : "ride"; };
     return `
       <div class="section-head calendar-heading">
         <h1>Прохваты и турниры</h1>
@@ -161,6 +162,7 @@ globalThis.EnduroModules.events = function createEvents({
                 const reviewsOpen = state.openEventReviewsIds.includes(ev.id);
                 const d = ev.details || {};
                 const evImgs = getEntityImages(ev);
+                const evReviews = Array.isArray(ev.reviews) ? ev.reviews : [];
               return `
               <article class="event-card ${isExpanded ? "is-expanded" : ""}" data-event-id="${esc(ev.id)}">
                 ${evImgs.length ? `<div class="event-cover has-photo" data-toggle-event-expand="${esc(ev.id)}" data-swipe-kind="events" data-swipe-id="${esc(ev.id)}">
@@ -185,7 +187,7 @@ globalThis.EnduroModules.events = function createEvents({
                     ${(ev.endDate||ev.startDate)<today?"<span>Заезд завершён</span>":typeof club!=="undefined"?club.joinButton(ev):""}
                     <strong>${esc(ev.type)} · ${esc(ev.location)}</strong>
                     ${ev.reviewsCount ? renderStars(ev.rating, ev.reviewsCount) : "Пока нет оценок"}
-                    <button class="link-btn" type="button" data-toggle-event-reviews="${esc(ev.id)}" aria-expanded="${reviewsOpen}">Отзывы (${ev.reviews.length})</button>
+                    <button class="link-btn" type="button" data-toggle-event-reviews="${esc(ev.id)}" aria-expanded="${reviewsOpen}">Отзывы (${evReviews.length})</button>
                     <p style="margin:0; font-size:13.5px; line-height:1.5;">${esc(d.description || "")}</p>
                     <div class="event-details-grid">
                       <div class="event-detail-cell"><span>Маршрут</span>${esc(d.route || "—")}</div>
@@ -208,9 +210,9 @@ globalThis.EnduroModules.events = function createEvents({
                   <div class="event-reviews-box">
                     ${partialReviews(ev)}
             ${
-                      ev.reviews.length === 0
+                      evReviews.length === 0
                         ? `<p style="color:var(--text-muted); font-size:12.5px; margin:0 0 10px;">${ev.reviewsCount?"":"Отзывов участников пока нет — оставьте первый."}</p>`
-                        : ev.reviews
+                        : evReviews
                             .map((rv) => {
                               const rk = `event:${ev.id}:${rv.id}`;
                               const rLiked = state.likedReviewKeys.includes(rk);
@@ -280,7 +282,7 @@ globalThis.EnduroModules.events = function createEvents({
             <input id="directorySearch" type="search" value="${esc(state.directoryQuery || "")}" autocomplete="off" placeholder="Город, тема или название" aria-label="Поиск по сообществам">
             <div class="channel-list">
               ${filteredChannels.map(ch => `
-                <div class="channel-card" data-kind="${esc(ch.kind)}" ${showChannel(ch) ? "" : "hidden"}>
+                <div class="channel-card" data-search="${esc(fields(ch).filter(Boolean).join(" "))}" data-kind="${esc(ch.kind)}" ${showChannel(ch) ? "" : "hidden"}>
                   <div class="directory-line">
                     <span class="pill ${ch.platform === "Telegram" ? "pill-accent" : "pill-neutral"}">${esc(ch.platform)}${kindLabel[ch.kind] ? " · " + kindLabel[ch.kind] : ""}</span>
                     <small>${esc(ch.region)}</small>
@@ -289,7 +291,7 @@ globalThis.EnduroModules.events = function createEvents({
                   ${ch.description ? `<small>${esc(ch.description)}</small>` : ""}
                   ${ch.verifiedAt ? `<small>Ссылка сверена: ${esc(ch.verifiedAt)}</small>` : ""}
                   <div class="directory-line">
-                    <div>${ch.tags.filter(t => t !== kindLabel[ch.kind]).map(t => `<span class="pill pill-neutral">${esc(t)}</span>`).join("")}</div>
+                    <div>${(ch.tags || []).filter(t => t !== kindLabel[ch.kind]).map(t => `<span class="pill pill-neutral">${esc(t)}</span>`).join("")}</div>
                     <a class="link-btn" href="${esc(ch.url)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть ${esc(ch.title)}">Открыть ↗</a>
                   </div>
                 </div>`).join("")}
@@ -308,15 +310,16 @@ globalThis.EnduroModules.events = function createEvents({
   function filterDirectory(panel) {
     if (!panel) return;
     state.directoryOpen = panel.open;
-    state.directoryQuery = panel.querySelector("#directorySearch").value;
+    state.directoryQuery = panel.querySelector("#directorySearch")?.value || "";
     const kind = panel.querySelector('[data-directory-kind][aria-pressed=true]')?.dataset.directoryKind || "all";
     state.directoryKind = kind;
     let count = 0;
     for (const card of panel.querySelectorAll(".channel-card")) {
-      card.hidden = (kind !== "all" && kind !== card.dataset.kind) || !matchesQuery([card.textContent], state.directoryQuery);
+      card.hidden = (kind !== "all" && kind !== card.dataset.kind) || !matchesQuery([card.dataset.search ?? card.textContent], state.directoryQuery);
       if (!card.hidden) count++;
     }
-    panel.querySelector("[data-directory-empty]").hidden = Boolean(count);
+    const emptyEl = panel.querySelector("[data-directory-empty]");
+    if (emptyEl) emptyEl.hidden = Boolean(count);
   }
 
   viewRoot.addEventListener("input", e => {

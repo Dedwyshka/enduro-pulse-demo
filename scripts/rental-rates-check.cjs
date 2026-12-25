@@ -1,7 +1,11 @@
 // Проверка той же услуги во всех представлениях. Только локальный проверенный снимок.
 const {fixture,origin}=require("./visual.cjs");
 const pw=require("playwright"),assert=require("node:assert/strict"),fs=require("node:fs");
-const rows=JSON.parse(fs.readFileSync("assets/live-rentals.json","utf8")).items;
+const snapshot=JSON.parse(fs.readFileSync("assets/live-rentals.json","utf8"));
+const freshNow=new Date().toISOString();
+const rows=process.env.EP_RATES_RAW==="1"
+  ? snapshot.items
+  : snapshot.items.map(r=>r.status==="ok"?{...r,checkedAt:freshNow}:r);
 const available=id=>rows.find(r=>r.id===id && r.status==="ok").tariffs;
 const cheapest=id=>available(id).toSorted((a,b)=>a.weekendPrice-b.weekendPrice)[0];
 const compact=t=>t.replace(/\s/g,"");
@@ -11,6 +15,11 @@ async function run(){
  try{
  for(const width of [390,1366]){
    const {page,errors}=await fixture(browser,width);
+   if(process.env.EP_RATES_RAW!=="1"){
+     await page.route("**/assets/live-rentals.json*",route=>route.fulfill({
+       json:{...snapshot,attemptedAt:freshNow,lastSuccessAt:freshNow,checkedAt:freshNow,items:rows}
+     }));
+   }
    page.setDefaultTimeout(14000);
    const shot=async label=>page.screenshot({path:"output/playwright/"+(process.env.EP_SHOT_PREFIX||"")+"rates-"+width+"-"+label+".png"});
    const item=q=>page.locator(q).first();

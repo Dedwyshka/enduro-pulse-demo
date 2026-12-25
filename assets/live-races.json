@@ -24,12 +24,12 @@
         "Без шипов",
         "Перед шипы"
       ],
-      "registrationStatus": "open",
-      "registrationLabel": "Регистрация открыта",
+      "registrationStatus": "closed",
+      "registrationLabel": "Регистрация закрыта",
       "competitorsCount": 18,
       "maxCompetitors": null,
       "feeText": "3 000 ₽",
-      "summary": "Описание: Трасса представляет собой круговую гонку или гонку в формате спринт из точки А в точку Б. Зависит от количества снега. Все классы едут по летней трассе ?бронзы? или ?железа? (тоже зависит от количества снега). Длинна трека 10-30 км. Препятствия подъемы и спуски с разгоном, лес и холмы.…",
+      "summary": "Описание: Трасса представляет собой круговую гонку или гонку в формате спринт из точки А в точку Б. Зависит от количества снега. Все классы едут по летней трассе ?бронзы? или ?железа? (тоже зависит от количества снега). Длина трека 10-30 км. Препятствия подъемы и спуски с разгоном, лес и холмы.…",
       "url": "https://marshalone.ru/card/298bee18-00d4-407b-9d02-f9587ba59e2d",
       "extraUrls": [
         {
@@ -53,8 +53,8 @@
       "isMskMo": false,
       "discipline": "Эндуро",
       "classes": [],
-      "registrationStatus": "open",
-      "registrationLabel": "Регистрация открыта",
+      "registrationStatus": "closed",
+      "registrationLabel": "Регистрация закрыта",
       "competitorsCount": null,
       "maxCompetitors": null,
       "feeText": "5 000 ₽",
@@ -102,7 +102,7 @@
       "id": "mo-b0dbbe31-cfc1-4cf8-995f-6d464a91a3b8",
       "source": "marshalone",
       "sourceLabel": "MarshalOne",
-      "title": "\"Замерзший творожок\"",
+      "title": "«Замерзший творожок»",
       "startDate": "2026-12-12",
       "endDate": "2026-12-12",
       "city": "УФА",
@@ -115,12 +115,12 @@
         "Без шипов",
         "Перед шипы"
       ],
-      "registrationStatus": "open",
-      "registrationLabel": "Регистрация открыта",
+      "registrationStatus": "closed",
+      "registrationLabel": "Регистрация закрыта",
       "competitorsCount": 4,
       "maxCompetitors": null,
       "feeText": "",
-      "summary": "Круг будет одинаковый для всех и состоять из стадиона и треку по всем нашим карьерам . Количество кругов - 5 для каждого класса. Эндуро-стадион едут только классы \"Перед шипы\" и \"Без шипов\". Классы: Шипы Без Шипов Перед шипы Абсолют (лучшие гонщики на зависимо от резины) Стартовые взносы у всех…",
+      "summary": "Круг будет одинаковый для всех и состоять из стадиона и треку по всем нашим карьерам . Количество кругов - 5 для каждого класса. Эндуро-стадион едут только классы \"Перед шипы\" и \"Без шипов\". Классы: Шипы Без Шипов Перед шипы Абсолют (лучшие гонщики независимо от резины) Стартовые взносы у всех…",
       "url": "https://marshalone.ru/card/b0dbbe31-cfc1-4cf8-995f-6d464a91a3b8",
       "extraUrls": [],
       "poster": "./assets/live-races/mo-b0dbbe31-cfc1-4cf8-995f-6d464a91a3b8-50ba99de64.jpg",
@@ -143,12 +143,12 @@
         "Лайт",
         "ПитБайк"
       ],
-      "registrationStatus": "open",
-      "registrationLabel": "Регистрация открыта",
+      "registrationStatus": "closed",
+      "registrationLabel": "Регистрация закрыта",
       "competitorsCount": 8,
       "maxCompetitors": null,
       "feeText": "3 000 ₽",
-      "summary": "Приглашаю на «Снежный переполох» 🎄🏍️ — вместе отмечаем день рождения клуба «Эндуро ОпаНа»!📅 12 декабря. Регистрация — в 9:30.🏁 Классы и формат:Хобби. Тайм-бар: 2 ч 30 мин. Максимум — 3 круга.Лайт. Тайм-бар: 1 ч 30 мин. Максимум — 2 круга.Питбайки. Максимум — 3 круга по 7 км.🛣 Трасса: кантрикросс…",
+      "summary": "Приглашаю на «Снежный переполох» 🎄🏍️ — вместе отмечаем день рождения клуба «Эндуро ОпаНа»!📅 12 декабря. Регистрация — в 9:30.🏁 Классы и формат:Хобби. Тайм-бар: 2 ч 30 мин. Максимум — 3 круга.Лайт. Тайм-бар: 1 ч 30 мин. Максимум — 2 круга. Питбайки. Максимум — 3 круга по 7 км.🛣 Трасса: кантрикросс…",
       "url": "https://enduro-club.ru/1283",
       "extraUrls": [
         {
@@ -178,8 +178,8 @@
         "Хард",
         "Лайт"
       ],
-      "registrationStatus": "open",
-      "registrationLabel": "Регистрация открыта",
+      "registrationStatus": "closed",
+      "registrationLabel": "Регистрация закрыта",
       "competitorsCount": 73,
       "maxCompetitors": null,
       "feeText": "2 000 ₽",
@@ -209,8 +209,8 @@
         "Без Шипов",
         "Перед шипы"
       ],
-      "registrationStatus": "open",
-      "registrationLabel": "Регистрация открыта",
+      "registrationStatus": "closed",
+      "registrationLabel": "Регистрация закрыта",
       "competitorsCount": 9,
       "maxCompetitors": 100,
       "feeText": "3 000 ₽",
@@ -442,33 +442,6 @@
       "coords": null
     },
     {
-      "id": "tg-raceenduro-2965",
-      "source": "tg-raceenduro",
-      "sourceLabel": "Telegram @raceenduro",
-      "title": "Открытая тренировка в КВАДРО93",
-      "startDate": "2026-11-28",
-      "endDate": "2026-11-28",
-      "city": "Геленджик",
-      "region": "",
-      "locationText": "г. Геленджик, п. Светлый, ул. Шоссейная, 45Б",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [
-        "ВЗРОСЛЫЕ – HARD и LIGHT",
-        "ДЕТИ 6–12 ЛЕТ – HARD и LIGHT"
-      ],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": null,
-      "maxCompetitors": null,
-      "feeText": "2 500 ₽",
-      "summary": "Мы построили специальный эндуро-трек с подъёмами, спусками, секциями и препятствиями разной сложности · После заездов участников и гостей ждут: · 🍔 вкусная еда · 🔥 отличная компания · 🎁 подарки от наших партнёров · Взнос – 2 500 р. · Регистрация: +7 (928) 333-26-45",
-      "url": "https://t.me/raceenduro/2965",
-      "extraUrls": [],
-      "poster": "./assets/live-races/tg-raceenduro-2965-f8dcd7765e.jpg",
-      "coords": null
-    },
-    {
       "id": "tg-raceenduro-2969",
       "source": "tg-raceenduro",
       "sourceLabel": "Telegram @raceenduro",
@@ -628,39 +601,6 @@
       "extraUrls": [],
       "poster": "./assets/live-races/tg-raceenduro-2960-fa7fd1e1f4.jpg",
       "coords": null
-    },
-    {
-      "id": "mo-5437e344-044c-4f21-a2c0-b4fb6ab4026e",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "HECC2026",
-      "startDate": "2026-11-15",
-      "endDate": "2026-11-15",
-      "city": "Сиануквиль",
-      "region": "",
-      "locationText": "Сиануквиль",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [
-        "Gold",
-        "Silver",
-        "Bronze",
-        "VIP",
-        "Iron"
-      ],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": 10,
-      "maxCompetitors": 100,
-      "feeText": "",
-      "summary": "",
-      "url": "https://marshalone.ru/card/5437e344-044c-4f21-a2c0-b4fb6ab4026e",
-      "extraUrls": [],
-      "poster": "./assets/live-races/mo-5437e344-044c-4f21-a2c0-b4fb6ab4026e-460b5c0d8d.jpg",
-      "coords": {
-        "lat": 10.626891,
-        "lng": 103.511532
-      }
     },
     {
       "id": "mo-09b5d51b-bd33-4f73-91e4-7f0dbeeb950d",
@@ -999,41 +939,6 @@
       "coords": null
     },
     {
-      "id": "mo-717c5720-e7cf-4399-91f5-19b0b5da9eeb",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "Кантри-Кросс Солянка (Копия)",
-      "startDate": "2026-10-29",
-      "endDate": "2026-10-29",
-      "city": "Солянка",
-      "region": "Волгоградская область",
-      "locationText": "Солянка, Волгоградская обл.",
-      "isMskMo": false,
-      "discipline": "Кантри-кросс / Эндуро",
-      "classes": [
-        "ATV Любители",
-        "ATV Новички",
-        "ATV Про",
-        "Кантри Кросс Лайт",
-        "Кантри Кросс Хобби",
-        "Кантри- Кросс Хард",
-        "Мотокросс Любители А, Б, С"
-      ],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": 79,
-      "maxCompetitors": null,
-      "feeText": "",
-      "summary": "Ежегодный Кантри-Кросс на мотоциклах и квадроциклах",
-      "url": "https://marshalone.ru/card/717c5720-e7cf-4399-91f5-19b0b5da9eeb",
-      "extraUrls": [],
-      "poster": "./assets/live-races/mo-717c5720-e7cf-4399-91f5-19b0b5da9eeb-465564ab22.jpg",
-      "coords": {
-        "lat": 48.423053,
-        "lng": 44.429012
-      }
-    },
-    {
       "id": "mo-4e037fee-9731-4277-b096-1049cae977c2",
       "source": "marshalone",
       "sourceLabel": "MarshalOne",
@@ -1066,37 +971,6 @@
       "coords": {
         "lat": 48.423053,
         "lng": 44.429012
-      }
-    },
-    {
-      "id": "mo-aab0ad84-bb73-4af8-87cb-48b161b68849",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "Солянка 2025.2, Мотокросс 2 заезд (Копия)",
-      "startDate": "2026-10-24",
-      "endDate": "2026-10-24",
-      "city": "Волгоград",
-      "region": "Волгоградская область",
-      "locationText": "Волгоград, Волгоградская обл.",
-      "isMskMo": false,
-      "discipline": "Кантри-кросс / Эндуро",
-      "classes": [
-        "Любители A",
-        "Любители B",
-        "Любители C"
-      ],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": 23,
-      "maxCompetitors": null,
-      "feeText": "",
-      "summary": "Регламент: https://docs.google.com/document/d/12AIOMSiEDBtDO62VNeIa6pIAZ2WWtmsA9Q-1Brg2J1Q/edit?tab=t.0 Оплата участия: информация в чате гонки . Регистрация Мотокросс: https://marshalone.ru/card/f76f8150-56c8-4fb9-9128-f80162347333 Регистрация Кантри-кросс ATV…",
-      "url": "https://marshalone.ru/card/aab0ad84-bb73-4af8-87cb-48b161b68849",
-      "extraUrls": [],
-      "poster": "./assets/live-races/mo-aab0ad84-bb73-4af8-87cb-48b161b68849-72d41dbb72.jpg",
-      "coords": {
-        "lat": 48.708048,
-        "lng": 44.513303
       }
     },
     {

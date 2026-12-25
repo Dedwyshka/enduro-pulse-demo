@@ -55,7 +55,7 @@
 
 .ep-adm-shell {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-columns: 260px minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -281,6 +281,17 @@
 }
 
 .ep-kpi-strip::-webkit-scrollbar { display: none; }
+
+.ep-admin-drawer .ep-kpi-strip {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  gap: 5px 6px;
+}
+
+.ep-admin-drawer .ep-kpi-btn {
+  padding: 4px 8px;
+  font-size: 12px;
+}
 
 .ep-kpi-btn {
   appearance: none;

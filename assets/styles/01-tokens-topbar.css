@@ -55,8 +55,6 @@
   --bad: #ff9995;
   --bad-soft: rgba(255, 153, 149, 0.14);
   --map-land: #1c1d1f;
-  --map-road: #383b40;
-  --map-ring: #595e66;
   --cb-bg: #0f1114;
   --cb-border: #4a5360;
   --cb-border-hover: #717d8e;
@@ -91,8 +89,6 @@
   --bad: #9e332d;
   --bad-soft: rgba(158, 51, 45, 0.12);
   --map-land: #ece9e7;
-  --map-road: #cdc7c4;
-  --map-ring: #9d9491;
   --cb-bg: #ffffff;
   --cb-border: #9aa3b0;
   --cb-border-hover: #525b66;
@@ -198,7 +194,8 @@ a:hover {
 
 .brand-text small {
   font-size: 10px;
-  font-family: "JetBrains Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   letter-spacing: 0.08em;
 }
@@ -301,7 +298,8 @@ a:hover {
   color: #fff;
   font-size: 10px;
   font-weight: 700;
-  font-family: "JetBrains Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   display: grid;
   place-items: center;
 }

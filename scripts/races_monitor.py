@@ -15,12 +15,9 @@ if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from races_lib import (  # noqa: E402
-    dedupe as _dedupe,
     enduro_club as _enduro_club,
     export_pipeline as _export_pipeline,
-    http_client as _http_client,
     marshalone as _marshalone,
-    normalize as _normalize,
     project18 as _project18,
     telegram_sources as _telegram_sources,
 )

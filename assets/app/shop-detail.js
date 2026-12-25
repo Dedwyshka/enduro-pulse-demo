@@ -11,7 +11,7 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
     try {
       const target = new URL(url);
       if (target.protocol === "https:" || target.protocol === "http:") {
-        return `<a href="${esc(target.href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+        return `<a href="${esc(target.href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
       }
     } catch {
       // Invalid source links are omitted.
@@ -70,7 +70,7 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
                 ? `<td>${esc(cell)}</td>` : `<th scope="row">${esc(cell)}</th>`).join("")}</tr>`).join("")}</tbody>
             </table>
           </div>
-          ${renderShopSource(source, chart.sourceLabel ? esc(chart.sourceLabel) : "Источник таблицы размеров")}
+          ${renderShopSource(source, chart.sourceLabel || "Источник таблицы размеров")}
         </div>
       </details>`;
   }
@@ -83,8 +83,9 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
   }
 
   function renderShopDetailView(activeProduct, getSubcategoryLabel) {
-    const safeVariantIdx = Math.min(state.shopsFilter.variantIdx, Math.max(0, activeProduct.variants.length - 1));
-    const activeVariant = activeProduct.variants[safeVariantIdx] || activeProduct.variants[0];
+    const variants = Array.isArray(activeProduct.variants) ? activeProduct.variants : [];
+    const safeVariantIdx = Math.min(state.shopsFilter.variantIdx, Math.max(0, variants.length - 1));
+    const activeVariant = variants[safeVariantIdx] || variants[0];
     const rawImgs = variantPhotos(activeProduct, activeVariant);
     const shopMedia = globalThis.EnduroShopMedia;
     const imgs = shopMedia ? shopMedia.filterImages(rawImgs) : rawImgs;
@@ -180,7 +181,7 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
               <div class="shop-variant-picker">
                 <div class="shop-variant-heading" id="shopVariantTitle">Размер и цвет / версия</div>
                 <div class="shop-variant-list" role="group" aria-labelledby="shopVariantTitle">
-                  ${activeProduct.variants.map((v, idx) => {
+                  ${variants.map((v, idx) => {
                     const availability = idx === safeVariantIdx ? quote : shopVariantAvailability(v, now);
                     return `
                     <button class="chip shop-variant-chip ${idx === safeVariantIdx ? "is-active" : ""}" type="button"
@@ -271,11 +272,11 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
         ${renderShopProductDetails(details)}
 
         <div class="modal-section">
-          <h3>Отзывы покупателей (${activeProduct.reviews.length})</h3>
+          <h3>Отзывы покупателей (${(activeProduct.reviews || []).length})</h3>
           ${partialReviews(activeProduct)}
-          ${activeProduct.reviews.length === 0
-            ? `<p style="color:var(--text-muted); font-size:13px; margin:0 0 10px;">${activeProduct.reviewsCount ? "" : "Отзывов пока нет — поделитесь опытом использования."}</p>`
-            : activeProduct.reviews.map((rv) => {
+          ${(activeProduct.reviews || []).length === 0
+            ? (activeProduct.reviewsCount ? "" : `<p style="color:var(--text-muted); font-size:13px; margin:0 0 10px;">Отзывов пока нет — поделитесь опытом использования.</p>`)
+            : (activeProduct.reviews || []).map((rv) => {
                 const rk = `shop:${activeProduct.id}:${rv.id}`;
                 const rLiked = state.likedReviewKeys.includes(rk);
                 return `

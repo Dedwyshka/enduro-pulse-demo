@@ -73,29 +73,7 @@ globalThis.EnduroModules.galleryEvents = function installGalleryEvents({
     (e) => {
       const img = e.target;
       if (!img || img.tagName !== "IMG" || !img.dataset) return;
-      if (img.dataset.fallbackProduct) {
-        const prod = DATA.products.find((p) => p.id === img.dataset.fallbackProduct);
-        const parent = img.parentElement;
-        if (prod && parent) {
-          if (parent.classList.contains("shop-photo-frame")) {
-            const nextIndex = Number(img.dataset.coverIndex || 0) + 1;
-            const nextPhoto = prod.images?.filter(Boolean)[nextIndex];
-            if (nextPhoto) {
-              img.dataset.coverIndex = nextIndex;
-              img.src = nextPhoto;
-              return;
-            }
-          }
-          parent.classList.remove("is-photo", "is-zoom");
-          if (parent.matches("[data-shop-gallery]") && catalogStore.verifiedCatalog && !prod.archived) {
-            parent.textContent = "Нет фото";
-            parent.classList.add("is-unavailable");
-            parent.setAttribute("aria-label", parent.textContent+" · "+parent.getAttribute("aria-label"));
-          } else {
-            parent.innerHTML = renderProductPhotoFallback(prod, img.dataset.fallbackView || "side");
-          }
-        }
-      } else if (img.dataset.fallbackNews) {
+      if (img.dataset.fallbackNews) {
         hideInvalidNewsCover(img);
       } else if (img.dataset.fallbackEvent) {
         // The text card stays usable even if an organizer's poster stops loading.
@@ -112,8 +90,10 @@ globalThis.EnduroModules.galleryEvents = function installGalleryEvents({
         const parent = img.parentElement;
         if (r && parent) {
           const avif = parent.querySelector('source[type="image/avif"]');
-          if (avif && img.currentSrc.endsWith(".avif")) {
+          if (avif && /\.avif(?:[?#]|$)/i.test(img.currentSrc || "")) {
             avif.remove();
+            const fallbackSrc = img.getAttribute("src");
+            if (fallbackSrc) img.src = fallbackSrc;
             return;
           }
           parent.removeAttribute("data-lightbox-src");

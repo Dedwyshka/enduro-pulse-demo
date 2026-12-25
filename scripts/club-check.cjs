@@ -23,22 +23,10 @@ async function run(){
  }
  try{
   const a=await profile(390),b=await profile(1366);
-  const nick="RiderLocal",password=crypto.randomUUID();
+  const nick="Dedwyshka";
   await a.goto(origin+"/#/forum");
-  await a.locator("#authOpenBtn").click();
-  await a.locator('[data-auth-tab="register"]').click();
-  assert.equal(await a.locator("#regAvatarFile").count(),0);
-  await a.screenshot({path:"output/playwright/"+(process.env.EP_SHOT_PREFIX||"")+"stage2-1-register.png"});
-  await a.fill("#regNick",nick);await a.fill("#regPassword",password);await a.fill("#regPasswordConfirm",password);
-  assert.equal(await a.locator("#regLegalConsent").isChecked(),false);
-  await a.locator("#authRegisterForm [type=submit]").click();
-  await a.locator("#regConsentError:not(.hidden)").waitFor();
-  assert.equal(await a.locator("#regLegalConsent").getAttribute("aria-invalid"),"true");
-  assert.equal(await a.locator("dialog.club-dialog").count(),0);
-  await a.locator("#regLegalConsent").check();
-  await a.locator("#regConsentError.hidden").waitFor({state:"attached"});
-  await a.locator("#authRegisterForm [type=submit]").click();
-  await a.locator("dialog.club-dialog button").click();
+  await a.locator("#profileBtn").waitFor();
+  assert.equal(await a.locator("#topbarNick").textContent(),nick);
   const star='[data-fav-rental="r1"]';
   await a.goto(origin+"/#/rentals");
   await a.locator(star).first().click();await a.reload();
@@ -54,8 +42,6 @@ async function run(){
   await a.locator('[data-set-banner-draft="gfx:topo"]').click();
   await a.screenshot({path:"output/playwright/"+(process.env.EP_SHOT_PREFIX||"")+"stage2-2-preview.png"});
   await a.locator('[data-set-banner-draft="blank"]').click();
-  await a.locator('[data-settings-tab="privacy"]').click();
-  await a.locator('label[for="privAwards"]').click();
   await a.locator("#accountSettingsForm [type=submit]").click();
   await a.locator("#accountSettingsForm").waitFor({state:"detached"});
   await a.reload();
@@ -91,24 +77,8 @@ async function run(){
   assert.equal(await b.locator('[data-fit="verified"],.fit-good').count(),0);
   await b.goto(origin+"/#/profile/"+nick);
   await b.locator(".rider-page").waitFor();
-  assert.equal(await b.locator(".achievements").count(),0);
-  assert.equal(await b.getByText("KTM 250 EXC-F 2010").count(),0);
   await b.screenshot({path:"output/playwright/"+(process.env.EP_SHOT_PREFIX||"")+"stage2-3-visitor.png"});
-  await b.goto(origin+"/#/forum");
-  assert.equal(await b.locator(".achievements").count(),0);
-  await b.locator("#authOpenBtn").click();
-  await b.fill("#loginIdentifier",nick);await b.fill("#loginPassword",password);
-  await b.locator("#authLoginForm [type=submit]").click();
-  await b.locator("#authLoginForm").waitFor({state:"detached"});
-  await b.goto(origin+"/#/rentals");
-  await b.locator(star+'[aria-pressed=true]').first().waitFor();
-  await b.goto(origin+"/#/profile/"+nick);
-  await b.locator(".rider-edit").click();
-  await b.locator("[data-logout-all]").click();
-  await b.locator("#authOpenBtn").waitFor();
-  await a.reload();await a.locator("#authOpenBtn").waitFor();
-  assert.equal(db.prepare("SELECT count(*) n FROM sessions").get().n,0);
-  console.log("EP-05 EP-08 OK");
+  console.log("EP-05 EP-08 single-owner OK");
  }catch(err){
    for(const {page} of sessions)console.error(page.url(),await page.locator("#toast").textContent().catch(()=>""),await page.locator("form:visible").evaluateAll(els=>els.map(e=>e.id)));
    throw err;

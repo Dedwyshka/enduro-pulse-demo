@@ -97,11 +97,11 @@ globalThis.EnduroModules.newsText = function createNewsText() {
       const lower = token.toLowerCase();
       if (lower.startsWith("#x")) {
         const code = Number.parseInt(lower.slice(2), 16);
-        return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : match;
+        return Number.isFinite(code) && code > 0 && code <= 0x10FFFF ? String.fromCodePoint(code) : match;
       }
       if (lower.startsWith("#")) {
         const code = Number.parseInt(lower.slice(1), 10);
-        return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : match;
+        return Number.isFinite(code) && code > 0 && code <= 0x10FFFF ? String.fromCodePoint(code) : match;
       }
       return Object.prototype.hasOwnProperty.call(named, lower) ? named[lower] : match;
     });

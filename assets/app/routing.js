@@ -27,7 +27,9 @@ globalThis.EnduroModules.routing = function createRouting({
     const rawPath = qIdx === -1 ? rawHash : rawHash.slice(0, qIdx);
     const rawQuery = qIdx === -1 ? "" : rawHash.slice(qIdx + 1);
     const parts = rawPath.split("/").filter(Boolean);
-    const route = parts[0] || "home";
+    const rawRoute = parts[0] || "home";
+    const routeAliases = { shop: "shops", calendar: "events", riders: "forum", club: "forum" };
+    const route = routeAliases[rawRoute] || rawRoute;
     const decode=value=>{try{return value?decodeURIComponent(value):null}catch{return null}};
     const sub=decode(parts[1]),sub2=decode(parts[2]);
 
@@ -51,9 +53,9 @@ globalThis.EnduroModules.routing = function createRouting({
       if (globalSearchInput) globalSearchInput.value = q;
     } else {
       state.searchQuery = "";
-      if (route === "profile" && sub) {
+      if (route === "profile") {
         state.activeTab = "profile";
-        state.viewingProfileNick = sub;
+        state.viewingProfileNick = sub || state.session?.nick || "Dedwyshka";
         state.profileTab = "posts";
       } else if (route === "news") {
         state.activeTab = "news";
@@ -215,18 +217,22 @@ globalThis.EnduroModules.routing = function createRouting({
     if (early && (early.dataset.submitted || catalogStore.catalogFailed)) state.shopsFilter.query=input.value.trim();
     const markup=renderShopsView(deferred);
     const current=viewRoot.querySelector("[data-shop-intro]");
-    if (current && catalogStore.verifiedCatalog) {
+    if (current && catalogStore.verifiedCatalog && !state.shopsSelectedId && state.shopsMode === "catalog") {
       // Список и карточка используют одну сводку. Сохраняем первый кадр.
       const template=document.createElement("template");
       template.innerHTML=markup;
       const head=template.content.querySelector(".section-head");
-      const caption=current.querySelector(".section-sub"),text=head.querySelector(".section-sub").textContent;
-      if (caption.textContent!==text) caption.textContent=text;
-      current.removeAttribute("data-shop-intro");
-      current.lastElementChild.replaceWith(head.lastElementChild);
-      head.remove();
-      while (current.nextSibling) current.nextSibling.remove();
-      current.after(template.content);
+      const caption=current.querySelector(".section-sub");
+      const headSub=head?.querySelector(".section-sub");
+      if (head && caption && headSub && current.lastElementChild && head.lastElementChild) {
+        const text=headSub.textContent;
+        if (caption.textContent!==text) caption.textContent=text;
+        current.removeAttribute("data-shop-intro");
+        current.lastElementChild.replaceWith(head.lastElementChild);
+        head.remove();
+        while (current.nextSibling) current.nextSibling.remove();
+        current.after(template.content);
+      } else viewRoot.innerHTML=markup;
     } else viewRoot.innerHTML=markup;
     const search=viewRoot.querySelector("[data-shop-search-form] input");
     if (search && input) {
@@ -253,7 +259,7 @@ globalThis.EnduroModules.routing = function createRouting({
     if (state.activeTab !== "rentals") {
       destroyYandexMap();
     }
-    if (state.activeTab === "home" || state.activeTab === "pulse") {
+    if (state.activeTab === "home") {
       if (window.EnduroRideHome) {
         if (!viewRoot.querySelector("#homeRidePlanner")) {
           viewRoot.innerHTML = '<div id="homeRidePlanner"></div><div id="homeFeed"></div>';
@@ -295,8 +301,10 @@ globalThis.EnduroModules.routing = function createRouting({
       mountRentalView(early);
       if (focused && !state.selectedRentalId) {
         const input=viewRoot.querySelector("#rentalSearch");
-        input.focus({preventScroll:true});
-        input.setSelectionRange(early.selectionStart,early.selectionEnd);
+        if (input) {
+          input.focus({preventScroll:true});
+          input.setSelectionRange(early.selectionStart,early.selectionEnd);
+        }
       }
       syncYandexLeafletMap(getFilteredRentals(), mapOpts);
     } else if (state.activeTab === "shops") {
@@ -307,8 +315,10 @@ globalThis.EnduroModules.routing = function createRouting({
       viewRoot.innerHTML = renderEventsView();
       if (field) {
         const input = viewRoot.querySelector("#directorySearch");
-        input.focus({preventScroll:true});
-        input.setSelectionRange(cursor,cursor);
+        if (input) {
+          input.focus({preventScroll:true});
+          input.setSelectionRange(cursor,cursor);
+        }
       }
     } else if (state.activeTab === "forum") {
       viewRoot.innerHTML = renderForumView();

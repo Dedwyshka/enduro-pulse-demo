@@ -2,7 +2,7 @@
 globalThis.EnduroModules.newsView = function createNewsView({
     NEWS_PER_PAGE, state, viewRoot, esc, renderEmptyState, iconHeart, iconComment, iconRepost,
     renderAuthorInline, renderReportBtn, getEntityImages, renderEntityCarousel, isNewsItemNew,
-    getNewsDateGroupLabel, getSortedNews, dedicatedNewsAdmin, newsSource, adminSession,
+    getNewsDateGroupLabel, getSortedNews, newsSource, adminSession,
     canViewNewsCoverLog, buildNewsExpandedViewModel, club
   }) {
   // View 2: News (Editorial 2-column + Accordion + Multi-photo Carousel + Pagination)
@@ -16,16 +16,17 @@ globalThis.EnduroModules.newsView = function createNewsView({
         <div class="news-cover-log-body">
           ${history.batches.map(({ recordedAt, entries }) => {
             const date = new Date(recordedAt);
+            const validDate = Number.isFinite(date.getTime());
             return `<section class="news-cover-log-batch">
-              <h2><time datetime="${date.toISOString()}">${esc(dateFormat.format(date))}</time></h2>
-              <ul role="list">${entries.map(({ title, source, reason, ...info }) => `
+              <h2>${validDate ? `<time datetime="${date.toISOString()}">${esc(dateFormat.format(date))}</time>` : "Дата неизвестна"}</h2>
+              <ul role="list">${(Array.isArray(entries) ? entries : []).map(({ title, source, reason, ...info }) => `
                 <li>
                   <div class="news-cover-log-article">
                     <strong>${esc(title)}</strong>
                     <span>${esc(source)}</span>
                   </div>
                   <span class="news-cover-log-reason">${esc(reason)}
-                    ${info.outcome ? `<br><strong>${esc(({"retry-ok":"Повтор успешен","fallback-ok":"Есть другая обложка",failed:"Нет прошедшей проверку обложки"})[info.outcome])}</strong>
+                    ${info.outcome ? `<br><strong>${esc(({"retry-ok":"Повтор успешен","fallback-ok":"Есть другая обложка",failed:"Нет прошедшей проверку обложки"})[info.outcome] || info.outcome)}</strong>
                     ${info.attempts===2 && info.finalReason ? esc(" · "+info.finalReason) : ""}
                     <br>${esc([info.stage,info.http?"HTTP "+info.http:"HTTP недоступен",info.attempts+" попыт.",info.ms+" мс загрузки","очередь "+info.waitMs+" мс",info.width?info.width+"×"+info.height:""].filter(Boolean).join(" · "))}
                     <br><span style="overflow-wrap:anywhere">${esc(info.url)}</span>` : ""}
@@ -152,6 +153,7 @@ globalThis.EnduroModules.newsView = function createNewsView({
               lastDateGroup = dateGroup;
 
               const expandedVm = buildNewsExpandedViewModel(n);
+              const comments = Array.isArray(n.comments) ? n.comments : [];
 
               return `
             ${dateDividerHtml}
@@ -206,9 +208,10 @@ globalThis.EnduroModules.newsView = function createNewsView({
                         ${expandedVm.sources
                           .map((s, idx) => {
                             const isProminent = idx === 0 && (expandedVm.isShortNote || expandedVm.isStubOnly);
+                            const srcName = s.name || "Источник";
                             const label = isProminent
-                              ? `Читать полностью в источнике (${s.name}) ↗`
-                              : `${s.name} ↗`;
+                              ? `Читать полностью в источнике (${srcName}) ↗`
+                              : `${srcName} ↗`;
                             return `<a class="source-link${isProminent ? " source-link-primary" : ""}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" data-news-source-link="${esc(n.id)}">${esc(label)}</a>`;
                           })
                           .join("")}
@@ -238,9 +241,9 @@ globalThis.EnduroModules.newsView = function createNewsView({
                     ${iconHeart(isLiked)}
                     <span data-news-like-count${counters ? "" : ' title="Число лайков ещё не получено"'}>${counters?.likes ?? 0}</span>
                   </button>
-                  <button class="action-stat-btn ${commentsOpen ? "is-active" : ""}" type="button" data-toggle-comments="${esc(n.id)}" aria-label="Комментарии · ${n.comments.length}">
+                  <button class="action-stat-btn ${commentsOpen ? "is-active" : ""}" type="button" data-toggle-comments="${esc(n.id)}" aria-label="Комментарии · ${comments.length}">
                     ${iconComment()}
-                    <span>${n.comments.length}</span>
+                    <span>${comments.length}</span>
                   </button>
                   <button class="action-stat-btn" type="button" data-repost-news="${esc(n.id)}" aria-label="Репост" title="Поделиться новостью">
                     ${iconRepost()}
@@ -254,9 +257,9 @@ globalThis.EnduroModules.newsView = function createNewsView({
                 <div id="news-comments-${esc(n.id)}" class="news-comments-drawer">
                   <div class="comments-scroll">
                     ${
-                      n.comments.length === 0
+                      comments.length === 0
                         ? `<p style="color:var(--text-muted); font-size:13px; margin:0 0 8px;">Комментариев пока нет — оставьте первый.</p>`
-                        : n.comments
+                        : comments
                             .map((c) => {
                               const cKey = `${n.id}:${c.id}`;
                               const cLiked = state.likedCommentKeys.includes(cKey);

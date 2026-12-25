@@ -23,8 +23,8 @@ from .text_utils import (
 _ALL_MOTO_CARD_RE = re.compile(r'<article\b[^>]*class="[^"]*news-card[^"]*"[^>]*>([\s\S]*?)</article>', re.I)
 _MOTOGONKI_CARD_RE = re.compile(
     r'<a\s+href="(/(?:mx|offroad)/(\d{2})-(\d{2})-(\d{4})_[^"]+\.html)"[^>]*title="([^"]*)"[^>]*>'
-    r"[\s\S]{0,600}?background-image:url\('([^']+)'\)"
-    r'[\s\S]{0,1200}?<p\s+class="titlenewstext23">([\s\S]*?)</p>',
+    r"(?:(?!<a\s+href=\"/(?:mx|offroad)/\d{2}-\d{2}-\d{4}_)[\s\S]){0,600}?background-image:url\('([^']+)'\)"
+    r'(?:(?!<a\s+href="/(?:mx|offroad)/\d{2}-\d{2}-\d{4}_)[\s\S]){0,1200}?<p\s+class="titlenewstext23">([\s\S]*?)</p>',
     re.I,
 )
 
@@ -302,7 +302,7 @@ def _parse_rgpmx_payload(
         )
         preview = (entry.get("preview") or "").strip()
         img_candidates: list[str] = []
-        if preview:
+        if preview and ".." not in preview and re.fullmatch(r"[A-Za-z0-9_.-]+", preview):
             for fmt in ("webp", "jpg"):
                 candidate = _normalize_image_url(
                     f"https://admin.rgpmx.ru/assets/{preview}?width=1200&quality=82&format={fmt}"
@@ -336,5 +336,8 @@ def _load_rgpmx(feed_name: str, feed_url: str, category: str, category_label: st
     )
     req = urllib.request.Request(endpoint, headers={"User-Agent": BROWSER_UA, "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=8) as response:
-        payload = json.load(response)
+        raw = response.read(2_500_001)
+    if len(raw) > 2_500_000:
+        raise ValueError("Ответ API RGP MX превышает допустимый размер.")
+    payload = json.loads(raw.decode("utf-8-sig"))
     return _parse_rgpmx_payload(payload, feed_name, category, category_label)

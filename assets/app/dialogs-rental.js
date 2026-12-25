@@ -73,7 +73,7 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
       <div class="modal-section">
         <h3>Ссылки и запись</h3>
         <div class="sources-row">
-          ${links.map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join("")}
+          ${links.filter((s) => /^https?:\/\//i.test(String(s?.url || "").trim())).map((s) => `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join("")}
           ${hasCoords
             ? `<a class="source-link" href="https://yandex.ru/maps/?rtext=~${encodeURIComponent(rental.lat)},${encodeURIComponent(rental.lng)}" target="_blank" rel="noopener noreferrer">Маршрут в Яндекс.Картах ↗</a>`
             : ""}
@@ -126,13 +126,20 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
   }
 
   function renderReportModalHtml() {
-    const reportKey = state.modal.id;
-    const targetNick = String(state.modal.meta || "участника").replace(/^(Комментарий|Отзыв|Пост|Ответ)\s+/i, "").trim();
+    const reportKey = String(state.modal.id || "");
+    const targetNick = String(state.modal.meta || "участника").replace(/^(Комментарий|Отзыв|Пост|Ответ)\s+/i, "").replace(/^@+/, "").trim() || "участника";
+    const subjectLabel = reportKey.startsWith("review:")
+      ? "отзыв"
+      : reportKey.startsWith("forum:")
+      ? "пост на форуме"
+      : reportKey.startsWith("freply:")
+      ? "ответ на форуме"
+      : "комментарий";
     return `
       <div class="modal-meta-row">
         <span class="pill pill-bad">Модерация</span>
       </div>
-      <h2 id="modalTitle" class="modal-title">Пожаловаться на комментарий · @${esc(targetNick)}</h2>
+      <h2 id="modalTitle" class="modal-title">Пожаловаться на ${subjectLabel} · @${esc(targetNick)}</h2>
 
       <form id="reportForm" class="form-stack" data-submit-report-key="${esc(reportKey)}">
         <label class="alert-option is-selected">

@@ -138,7 +138,7 @@ globalThis.EnduroModules.artProfile = function createArtProfile({ getInitials, e
 
   function renderAvatarInner(user) {
     if (user && user.avatarUrl) {
-      return `<img src="${esc(user.avatarUrl)}" alt="${esc(user.nick)}" draggable="false" data-profile-photo style="${user.avatarCrop ? EnduroProfileCrop.style(user.avatarCrop) : ""}">`;
+      return `<img src="${esc(user.avatarUrl)}" alt="${esc(user.nick)}" draggable="false" data-profile-photo style="${user.avatarCrop ? globalThis.EnduroProfileCrop?.style?.(user.avatarCrop) || "" : ""}">`;
     }
     const initials = (user && user.initials) || getInitials(user && user.nick);
     const riderNum = (user && user.riderNumber) || "77";
@@ -297,7 +297,7 @@ globalThis.EnduroModules.artProfile = function createArtProfile({ getInitials, e
 
   function renderBannerArtwork(user) {
     if (user && user.bannerUrl) {
-      return `<img class="profile-banner-custom" src="${esc(user.bannerUrl)}" alt="Баннер ${esc(user.nick)}" draggable="false" data-profile-photo style="${user.bannerCrop ? EnduroProfileCrop.style(user.bannerCrop) : ""}">`;
+      return `<img class="profile-banner-custom" src="${esc(user.bannerUrl)}" alt="Баннер ${esc(user.nick)}" draggable="false" data-profile-photo style="${user.bannerCrop ? globalThis.EnduroProfileCrop?.style?.(user.bannerCrop) || "" : ""}">`;
     }
     return renderBannerPresetVisual(user && user.bannerPreset, user ? `Баннер ${user.nick}` : "Баннер профиля");
   }

@@ -52,16 +52,19 @@ async function run(){
       await page.screenshot({path:"output/playwright/"+(process.env.EP_SHOT_PREFIX||"")+"stage5-"+width+"-landscape.png"});
       await key("Escape");
       await page.setViewportSize({width,height:385});
-      await page.click("#authOpenBtn");
-      await page.locator("#loginIdentifier").focus();
+      await page.locator("#globalSearch").focus();await key("Control+a");
+      await page.keyboard.insertText("Дмитровка");
+      await page.locator("#globalSearchDropdown [data-open-rental=r1]").click();
+      await page.locator("#modalOverlay").waitFor();
       await page.screenshot({path:"output/playwright/"+(process.env.EP_SHOT_PREFIX||"")+"stage5-"+width+"-short.png"});
       assert.ok(await page.evaluate(()=>{
         const a=document.getElementById("modalClose").getBoundingClientRect();
-        const b=document.querySelector(".auth-tabs").getBoundingClientRect();
-        return a.bottom<=b.top&&a.top>=0;
+        return a.top>=0&&a.bottom<=innerHeight;
       }));
-      await key("Escape");assert.equal(await focus(),"authOpenBtn");
+      await key("Escape");
       await page.setViewportSize({width,height:844});
+      await page.goto(origin+"/#/shops");
+      await page.locator("[data-shop-card]").first().waitFor();
     }
     await page.evaluate(()=>window.scrollTo(0,800));
     await top.waitFor();

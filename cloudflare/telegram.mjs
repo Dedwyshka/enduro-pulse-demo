@@ -31,14 +31,17 @@ export async function telegramSubject({client,secret,redirect,code,verifier},tra
   const keys=await transport(issuer+"/.well-known/jwks.json",{signal,redirect:"error"});
   if(!keys.ok)throw Error("JWKS");
   const jwksPayload=await keys.json();
-  const jwk=jwksPayload?.keys?.find(k=>k&&k.kid===header.kid&&k.kty==="RSA"&&(!k.use||k.use==="sig"));
+  const jwk=jwksPayload?.keys?.find(k=>k&&k.kid===header.kid&&k.kty==="RSA"&&(!k.use||k.use==="sig")&&(!k.alg||k.alg==="RS256"));
   if(!jwk)throw Error("JWKS");
   const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
   let sigBytes;
   try{sigBytes=decode(s);}catch{throw Error("JWT");}
   if(!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,sigBytes,enc.encode(h+"."+p)))throw Error("JWT");
   const claims=json(p),now=Date.now()/1000;
-  if(!claims||typeof claims!=="object"||claims.iss!==issuer||String(claims.aud)!==client||!Number.isSafeInteger(claims.exp)||claims.exp<=now||
+  const audValid=typeof claims?.aud==="string"
+    ? claims.aud===client
+    : Array.isArray(claims?.aud)&&claims.aud.every(a=>typeof a==="string")&&claims.aud.includes(client)&&(claims.aud.length===1||claims.azp===client);
+  if(!claims||typeof claims!=="object"||claims.iss!==issuer||!audValid||!Number.isSafeInteger(claims.exp)||claims.exp<=now||
      !Number.isSafeInteger(claims.iat)||claims.iat>now+60||claims.iat<now-600||typeof claims.sub!=="string"||
      !claims.sub||claims.sub.length>255)throw Error("JWT");
   return claims.sub;

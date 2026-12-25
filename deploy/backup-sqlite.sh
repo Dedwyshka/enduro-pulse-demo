@@ -5,6 +5,7 @@
 #   ./deploy/backup-sqlite.sh --restore /path/to/backup # восстановить из каталога бэкапа (или файла .sqlite)
 
 set -euo pipefail
+umask 077
 
 DATA_DIR="${DATA_DIR:-./deploy/data}"
 BACKUP_DIR="${BACKUP_DIR:-./deploy/backups}"
@@ -30,15 +31,12 @@ check_integrity() {
   fi
 }
 
-online_backup_one() {
+backup_to_temp() {
   local src="$1"
-  local dst="$2"
-  local tmp="${dst}.tmp"
+  local tmp="$2"
   rm -f "$tmp"
 
-  if command -v sqlite3 >/dev/null 2>&1; then
-    sqlite3 "$src" ".timeout 5000" ".backup '$tmp'"
-  else
+  if command -v "$NODE_BIN" >/dev/null 2>&1; then
     "$NODE_BIN" -e '
       const { DatabaseSync, backup } = require("node:sqlite");
       (async () => {
@@ -51,9 +49,28 @@ online_backup_one() {
         }
       })().catch((err) => { console.error(err); process.exit(1); });
     ' "$src" "$tmp"
+  elif command -v sqlite3 >/dev/null 2>&1; then
+    if [[ "$tmp" == *$'\n'* || "$tmp" == *$'\r'* ]]; then
+      echo "[backup-sqlite] ОШИБКА: недопустимый путь назначения: $tmp" >&2
+      return 1
+    fi
+    local escaped_tmp="${tmp//\\/\\\\}"
+    escaped_tmp="${escaped_tmp//\"/\\\"}"
+    sqlite3 "$src" ".timeout 5000" ".backup \"$escaped_tmp\""
+  else
+    echo "[backup-sqlite] ОШИБКА: не найден ни node, ни sqlite3" >&2
+    return 1
   fi
 
+  chmod 600 "$tmp" 2>/dev/null || true
   check_integrity "$tmp"
+}
+
+online_backup_one() {
+  local src="$1"
+  local dst="$2"
+  local tmp="${dst}.tmp"
+  backup_to_temp "$src" "$tmp"
   mv -f "$tmp" "$dst"
 }
 
@@ -74,9 +91,13 @@ restore_one() {
     echo "[backup-sqlite] Текущая база сохранена в ${pre_dir}/$(basename "$dst")"
   fi
 
-  # Удаляем старые WAL/SHM хвосты перед заменой файла
+  # Сначала собираем и проверяем новый файл во временном пути, не трогая текущие WAL/SHM.
+  local tmp="${dst}.tmp"
+  backup_to_temp "$src" "$tmp"
+
+  # Только после успешной сборки и проверки целостности убираем старые WAL/SHM и атомарно заменяем БД.
   rm -f "${dst}-wal" "${dst}-shm"
-  online_backup_one "$src" "$dst"
+  mv -f "$tmp" "$dst"
   check_integrity "$dst"
   echo "[backup-sqlite] Восстановлено: $src -> $dst (integrity_check=ok)"
 }
@@ -93,6 +114,10 @@ if [[ "${1:-}" == "--restore" ]]; then
     restore_one "${TARGET}/cover-history.sqlite" "${DATA_DIR}/cover-history.sqlite"
   elif [[ -f "$TARGET" ]]; then
     base="$(basename "$TARGET")"
+    if [[ "$base" != "riders.sqlite" && "$base" != "cover-history.sqlite" ]]; then
+      echo "[backup-sqlite] ОШИБКА: ожидался riders.sqlite или cover-history.sqlite, получен: $base" >&2
+      exit 1
+    fi
     restore_one "$TARGET" "${DATA_DIR}/${base}"
   else
     echo "[backup-sqlite] ОШИБКА: путь не найден: $TARGET" >&2
@@ -103,6 +128,11 @@ fi
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 DEST="${BACKUP_DIR}/${STAMP}"
+if [[ -e "$DEST" ]]; then
+  sleep 1
+  STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+  DEST="${BACKUP_DIR}/${STAMP}"
+fi
 mkdir -p "$DEST"
 
 backed_up=0
@@ -122,7 +152,12 @@ if [[ "$backed_up" -eq 0 ]]; then
 fi
 
 if [[ "$RETENTION_DAYS" =~ ^[0-9]+$ ]] && [[ "$RETENTION_DAYS" -gt 0 ]]; then
-  find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name '20*' -mtime +"$RETENTION_DAYS" -exec rm -rf {} +
+  while IFS= read -r dir; do
+    base="$(basename "$dir")"
+    if [[ "$base" =~ ^20[0-9]{6}T[0-9]{6}Z$ ]]; then
+      rm -rf "$dir"
+    fi
+  done < <(find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -mtime +"$RETENTION_DAYS")
 fi
 
 echo "[backup-sqlite] Завершено успешно: ${DEST} (файлов: ${backed_up})"

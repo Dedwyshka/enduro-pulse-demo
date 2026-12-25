@@ -34,6 +34,10 @@ async function run(){
    });
    await page.goto(origin+"/#/forum");
    await page.getByText(/Тем пока нет/).waitFor();
+   if(await page.locator("#authOpenBtn").count()===0){
+     console.log(width,mode,"SKIP (режим единого профиля владельца без экрана входа)");
+     assert.deepEqual(errors,[]);await page.close();continue;
+   }
    await page.click("#authOpenBtn");await page.click('[data-telegram=login]');
    await page.locator("#return").click();
    await page.waitForURL(origin+"/#/forum");

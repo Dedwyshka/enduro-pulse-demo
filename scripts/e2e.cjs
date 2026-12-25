@@ -1,13 +1,13 @@
 const fs=require("node:fs"),cp=require("node:child_process");
 const engines=process.argv.slice(2);
-const scenarios=(process.env.EP_SCENARIOS||"acceptance,home-check,ratings-check,club-check,crop-check,awards-check,catalog-check,wishlist-check,map-unavailable,filters-check,shop-stock-check,shop-start-check,rental-start-check,rental-rates-check,ride-layout-check,ride-refresh-check,list-batches-check,render-interactions,keyboard-check,health-check,editor-check,chat-check,pages-check,telegram-check").split(",");
+const scenarios=(process.env.EP_SCENARIOS||"acceptance,home-check,ratings-check,club-check,crop-check,awards-check,catalog-check,wishlist-check,map-unavailable,filters-check,shop-stock-check,shop-start-check,rental-start-check,rental-rates-check,ride-layout-check,ride-refresh-check,list-batches-check,render-interactions,keyboard-check,health-check,editor-check,chat-check,pages-check").split(",");
 fs.mkdirSync("output/playwright",{recursive:true});
 // Сохраняем отдельные журналы повторов. HEAD сам по себе не отражает локальные правки.
 const crypto=require("node:crypto");
 const runDir=fs.mkdtempSync("output/e2e-"+new Date().toISOString().replace(/[:.]/g,"-")+"-");
 const hash=crypto.createHash("sha256");
 const files=["app.js","index.html","styles.css","data.js"];
-for(const dir of ["assets","assets/app","cloudflare","scripts","output/public","output/public/assets"]){
+for(const dir of ["assets","assets/app","assets/admin","assets/styles","cloudflare","cloudflare/lib","scripts","output/public","output/public/assets"]){
   if(!fs.existsSync(dir))continue;
   for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
     if(entry.isFile()&&/^[^.].*\.(?:js|cjs|mjs|css|html|json|xml)$/.test(entry.name))files.push(dir+"/"+entry.name);

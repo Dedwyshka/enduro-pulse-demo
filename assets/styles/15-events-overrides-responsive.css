@@ -144,22 +144,22 @@
 #clubBike input[name="year"]{max-width:130px}
 
 .rental-search{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:44px;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:10px;color:var(--text-secondary);margin:0 0 16px}
-.rental-search:focus-within{border-color:var(--accent)}
+.rental-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
 .rental-search .ui-icon{width:18px;height:18px;flex:none}
-.rental-search #rentalSearch{flex:1;min-width:0;background:transparent;color:var(--text-primary);padding:11px 0;border:none;box-shadow:none;outline:none;font-size:16px}
+.rental-search #rentalSearch{flex:1;min-width:0;background:transparent;color:var(--text-primary);padding:11px 0;border:none;box-shadow:none;outline:2px solid transparent;font-size:16px}
 #feedHint{line-height:1.55;margin-top:6px}
 @media(min-width:1200px){
   .rentals-heading{padding-right:365px;min-height:54px}
   .rentals-heading + .rental-search{position:absolute;right:0;top:5px;width:345px}
   #viewRoot:has(.rentals-heading){position:relative}
 }
-@media(max-width:760px){.settings-nav-btn[data-settings-tab="feed"]{grid-column:1/-1}}
+@media(max-width:640px){.settings-nav-btn[data-settings-tab="feed"]{grid-column:1/-1}}
 
 .achievements{margin:12px 0 16px}
 .achievements>small{color:var(--text-secondary);line-height:1.55}
 .award-set{display:flex;flex-wrap:wrap;gap:10px 6px}
 .award{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;font-weight:650}
-.medal{color:var(--metal);width:38px;height:42px;flex:none}
+.medal{color:var(--metal, var(--accent));width:38px;height:42px;flex:none}
 .awards-patch .award{flex-direction:column;flex:1 0 68px}
 .awards-compact .award{border:1px solid var(--border-subtle);border-radius:8px;padding:4px 7px;background:var(--bg-canvas)}
 .awards-compact .medal{width:20px;height:23px}
@@ -421,7 +421,7 @@ html.wish-locked, html.wish-locked body {overflow:hidden;overscroll-behavior:non
 .project-support[hidden],#siteEditor[hidden],.edit-catalog [hidden]{display:none}
 .project-support {flex-basis:100%;padding:20px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .edit-catalog {overflow-wrap:anywhere}
-.edit-catalog :is(input:not([type=checkbox]),select,textarea),.club-dialog textarea {display:block;width:100%;padding:10px;background:var(--bg-canvas);color:var(--text-primary);border:1px solid var(--border-subtle);border-radius:8px}
+.edit-catalog :where(input:not([type=checkbox]):not([type=radio]),select,textarea),.club-dialog textarea {display:block;width:100%;padding:10px;background:var(--bg-canvas);color:var(--text-primary);border:1px solid var(--border-subtle);border-radius:8px}
 .edit-catalog details {margin:16px 0}
 
 /* Узкая шапка и вывод подсказки в две строки */
@@ -444,7 +444,7 @@ html.wish-locked, html.wish-locked body {overflow:hidden;overscroll-behavior:non
   box-shadow:0 3px 14px #0003;z-index:25}
 @media(max-width:1760px){.site-footer{padding-inline-end:max(68px,calc(54px + env(safe-area-inset-right)))}}
 #backTop:hover {color:var(--accent)}
-#backTop[hidden],body:has(.menu-open,#modalOverlay:not(.hidden),#lightboxOverlay:not(.hidden),dialog[open],#notifDropdown:not(.hidden),#profileDropdown:not(.hidden),#wishlistPopoverRoot:not(.hidden),#globalSearchDropdown:not(.hidden)) #backTop {display:none}
+#backTop[hidden],body:has(.menu-open,#modalOverlay:not(.hidden),#lightboxOverlay:not(.hidden),dialog[open],.ep-admin-drawer:not([hidden]),#notifDropdown:not(.hidden),#profileDropdown:not(.hidden),#wishlistPopoverRoot:not(.hidden),#globalSearchDropdown:not(.hidden)) #backTop {display:none}
 
 .sr-only {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap;clip-path:inset(50%);border:0}
 .modal-shell:not(.is-settings-modal) .modal-close {position:relative}

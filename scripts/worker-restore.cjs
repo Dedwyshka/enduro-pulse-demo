@@ -2,6 +2,7 @@
 // Никаких учётных данных проекта. Постоянные файлы существуют только внутри нового каталога ОС.
 const fs=require("node:fs"),path=require("node:path"),os=require("node:os"),cp=require("node:child_process");
 const crypto=require("node:crypto"),assert=require("node:assert/strict"),{DatabaseSync}=require("node:sqlite");
+if(!process.env.EP_LAB)throw Error("Задайте EP_LAB с установленными miniflare и esbuild");
 const lab=path.resolve(process.env.EP_LAB,"node_modules");
 const {Miniflare,Response:MFResponse}=require(path.join(lab,"miniflare"));
 const esbuild=require(path.join(lab,"esbuild"));

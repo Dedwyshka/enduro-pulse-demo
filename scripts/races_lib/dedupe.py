@@ -35,7 +35,10 @@ def _norm_alnum(text: str) -> str:
 
 def _title_tokens(text: str) -> set[str]:
     clean = re.sub(r"[^a-zа-яё0-9]+", " ", (text or "").lower().replace("ё", "е"))
-    return {tok for tok in clean.split() if len(tok) >= 3 and tok not in _STOP_WORDS}
+    return {
+        tok for tok in clean.split()
+        if len(tok) >= 3 and tok not in _STOP_WORDS and not re.fullmatch(r"20\d{2}", tok)
+    }
 
 
 def _norm_city(city: str) -> str:
@@ -208,7 +211,7 @@ def _is_duplicate_race(a: dict, b: dict) -> bool:
 
     if effective_same_place and (shared or (not ta and not tb)):
         return True
-    if len(shared) >= 2:
+    if len(_distinctive_tokens(shared)) >= 2:
         return True
     if (
         ta

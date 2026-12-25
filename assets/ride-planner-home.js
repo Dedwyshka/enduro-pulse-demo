@@ -92,7 +92,7 @@
     modal.setAttribute("aria-label","Регион выездов");
     modal.innerHTML=`<h2>Регион выездов</h2>
       <input type="search" aria-label="Поиск региона" placeholder="Найди регион" autofocus>
-      <button class="link-btn" type="button">Определить по геопозиции</button>
+      <button class="link-btn" type="button" data-geo>Определить по геопозиции</button>
       <p role="status"></p><div class="area-options"></div>
       <form method="dialog"><button class="btn">Отмена</button></form>`;
     const field=modal.querySelector("input"),status=modal.querySelector("p"),list=modal.querySelector("div");
@@ -111,7 +111,7 @@
       status.textContent=matches.length?"":"Такого региона в афише пока нет.";
     };
     field.oninput();
-    modal.querySelector("button").onclick=()=>{
+    modal.querySelector("[data-geo]").onclick=()=>{
       const id=++request;
       const fallback=()=>{
         if(modal.open&&id===request)status.textContent="Не удалось определить регион. Выбери его из списка.";
@@ -120,7 +120,7 @@
       status.textContent="Ищем ближайший регион…";
       navigator.geolocation.getCurrentPosition(({coords})=>{
         if(!modal.open||id!==request)return;
-        const distances=[...points,{region:"Москва и МО",coords:{lat:55.75,lng:37.62}}]
+        const distances=[...(Array.isArray(points)?points:[]),{region:"Москва и МО",coords:{lat:55.75,lng:37.62}}]
           .filter(p=>p.coords&&regions.includes(p.region))
           .map(p=>({region:p.region,km:111*Math.hypot(coords.latitude-p.coords.lat,
             (coords.longitude-p.coords.lng)*Math.cos(coords.latitude*Math.PI/180))})).sort((a,b)=>a.km-b.km);

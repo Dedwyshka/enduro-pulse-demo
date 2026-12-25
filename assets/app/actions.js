@@ -177,10 +177,10 @@ globalThis.EnduroModules.actions = function createActions({
     const idx = state.likedForumPostIds.indexOf(postId);
     if (idx === -1) {
       state.likedForumPostIds.push(postId);
-      fp.likes += 1;
+      fp.likes = (Number(fp.likes) || 0) + 1;
     } else {
       state.likedForumPostIds.splice(idx, 1);
-      fp.likes = Math.max(0, fp.likes - 1);
+      fp.likes = Math.max(0, (Number(fp.likes) || 1) - 1);
     }
     if(!saveChange(()=>{state.likedForumPostIds=previous;fp.likes=likes;}))return;
     renderActiveView();

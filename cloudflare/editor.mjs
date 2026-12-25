@@ -58,7 +58,7 @@ export function edit(q, storage, data, owner) {
     /[\u0000-\u001f]/.test(target)
   ) return fail("Проверь раздел и идентификатор.");
   if (kind === "support" && target !== "footer") return fail("Проверь адрес блока.");
-  if (kind === "users" && (target === owner || !q("SELECT 1 FROM riders WHERE nick=?", target).length)) {
+  if (kind === "users" && (target.toLowerCase() === String(owner || "").toLowerCase() || !q("SELECT 1 FROM riders WHERE nick=?", target).length)) {
     return fail("Неизвестный или защищённый профиль.");
   }
   if (value !== null) {
@@ -75,7 +75,11 @@ export function edit(q, storage, data, owner) {
       value = url.href;
     }
     if (field === "image") {
-      if (!value.startsWith("./assets/")) {
+      if (value.startsWith("./assets/")) {
+        if (value.includes("..") || !/^\.\/assets\/[A-Za-z0-9/_.-]+\.(?:png|jpe?g|webp|avif|gif|svg)$/i.test(value)) {
+          return fail("Некорректный локальный путь к изображению ./assets/...");
+        }
+      } else {
         let url;
         try { url = new URL(value); } catch { return fail("Нужна HTTPS-ссылка или путь ./assets/..."); }
         if (url.protocol !== "https:" || url.username || url.password) return fail("Нужна HTTPS-ссылка без учётных данных.");

@@ -253,6 +253,8 @@ def fetch_live_news(
             live_cache["ts"] = time.monotonic()
             live_cache["items"] = collected
             return list(collected)
+        if force or skip_ids is not None:
+            return []
         return list(live_cache["items"])
 
 

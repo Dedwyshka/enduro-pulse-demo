@@ -8,16 +8,20 @@
     function renderOverviewSection(ctx) {
       const store = getStore();
       const DATA = ctx.DATA;
+      const allReports = getFormattedReports(DATA);
+      const openReportsAll = allReports.filter((r) => r.status.code === "new" || r.status.code === "progress");
+      const eventsAll = store.getAllItems("events", DATA);
+      const rentalsAll = store.getAllItems("rentals", DATA);
       const stats = [
-        { sec: "reports", label: "Открытые жалобы", val: countOpenReports(DATA), meta: `Всего в очереди: ${getFormattedReports(DATA).length}`, alert: countOpenReports(DATA) > 0 },
+        { sec: "reports", label: "Открытые жалобы", val: openReportsAll.length, meta: `Всего в очереди: ${allReports.length}`, alert: openReportsAll.length > 0 },
         { sec: "news", label: "Новости", val: store.getAllItems("news", DATA).length, meta: `В очереди: ${store.getQueueItems(DATA).length}` },
-        { sec: "events", label: "Прохваты и турниры", val: store.getAllItems("events", DATA).length, meta: `Опубликовано: ${store.getAllItems("events", DATA).filter((x) => (x.status || "published") === "published").length}` },
-        { sec: "rentals", label: "Прокаты МО", val: store.getAllItems("rentals", DATA).length, meta: `С экипом: ${store.getAllItems("rentals", DATA).filter((x) => x.hasGear).length}` },
+        { sec: "events", label: "Прохваты и турниры", val: eventsAll.length, meta: `Опубликовано: ${eventsAll.filter((x) => (x.status || "published") === "published").length}` },
+        { sec: "rentals", label: "Прокаты МО", val: rentalsAll.length, meta: `С экипом: ${rentalsAll.filter((x) => x.hasGear).length}` },
         { sec: "shops", label: "Магазины и товары", val: store.getAllItems("products", DATA).length, meta: `Позиций в каталоге` },
         { sec: "comments", label: "Комментарии и отзывы", val: store.getAllCommentsAndReviews(DATA).length, meta: `Источников: ${store.getAllItems("channels", DATA).length}` }
       ];
 
-      const openReports = getFormattedReports(DATA).filter((r) => r.status.code === "new" || r.status.code === "progress").slice(0, 4);
+      const openReports = openReportsAll.slice(0, 4);
       const coverLogHtml = typeof ctx.renderCoverLogHtml === "function" ? ctx.renderCoverLogHtml() : "";
 
       return `
@@ -172,8 +176,11 @@
       const s = store.loadStore().settings;
       const nick = getActiveNick(ctx);
       const liveProfile = (ctx.DATA?.users && ctx.DATA.users[nick]) || {};
-      const prof = { ...liveProfile, ...s.ownerProfile, nick };
-      const rentals = store.getAllItems("rentals", ctx.DATA);
+      const savedProf = s.ownerProfileSaved
+        ? (s.ownerProfile || {})
+        : Object.fromEntries(Object.entries(s.ownerProfile || {}).filter(([k, v]) => k !== "nick" && Boolean(v)));
+      const prof = { ...liveProfile, ...savedProf, nick };
+      const rentals = store.getAllItems("rentals", ctx.DATA).filter((r) => (r.status || "published") === "published");
       const featuredId = s.featuredRentalId || ctx.state?.featuredRentalId || "";
       const curTheme = s.defaultTheme || ctx.state?.theme || "dark";
 

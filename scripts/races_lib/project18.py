@@ -16,32 +16,42 @@ def parse_project18_calendar(raw: str, today: date) -> list[dict] | None:
     parts = re.split(r'<h2 class="title__inner">\s*[А-Яа-яЁё]+\s+(20\d{2})\s*</h2>', raw)
     items: dict[str, dict] = {}
     seen_cards = 0
+    valid_cards = 0
+    broken_cards = 0
     for year, month_block in zip(parts[1::2], parts[2::2]):
         for card in month_block.split('<div class="calendar__item"')[1:]:
             seen_cards += 1
             kind = re.search(r'calendar__item-text_type">([^<]+)<', card)
             if not kind:
-                return None
-            if "тренировка" not in _clean_html(kind[1]).lower():
+                broken_cards += 1
                 continue
-            link = re.search(r'href="/?turyi/([a-z0-9-]+)\.html"\s+class="calendar__item-info"', card)
+            if "тренировка" not in _clean_html(kind[1]).lower():
+                valid_cards += 1
+                continue
+            link = re.search(r'href="/?turyi/([a-z0-9-]+)\.html"\s+class="calendar__item-info[^"]*"', card)
             if not link:
-                return None
+                broken_cards += 1
+                continue
             slug = link[1]
             if slug not in _PROJECT18_LOCATIONS:
+                valid_cards += 1
                 continue
             title = re.search(r'calendar__item-place">([^<]+)<', card)
             period = re.search(r'calendar__item-time">\s*(\d{2}\.\d{2})\s*[-–—]\s*(\d{2}\.\d{2})\s*<', card)
             if not title or not period:
-                return None
+                broken_cards += 1
+                continue
             try:
                 start = datetime.strptime(f"{period[1]}.{year}", "%d.%m.%Y").date()
                 end_year = int(year) + int(start.month == 12 and period[2].endswith(".01"))
                 end = datetime.strptime(f"{period[2]}.{end_year}", "%d.%m.%Y").date()
             except ValueError:
-                return None
+                broken_cards += 1
+                continue
             if not 0 <= (end - start).days <= 31:
-                return None
+                broken_cards += 1
+                continue
+            valid_cards += 1
             if not _in_date_window(start.isoformat(), today):
                 continue
             city, region = _PROJECT18_LOCATIONS[slug]
@@ -72,7 +82,9 @@ def parse_project18_calendar(raw: str, today: date) -> list[dict] | None:
                 "poster": "",
                 "coords": None,
             }
-    return list(items.values()) if seen_cards else None
+    if not seen_cards or (broken_cards > 0 and valid_cards == 0):
+        return None
+    return list(items.values())
 
 
 def fetch_project18(today: date, http_get_text: Callable[[str], str] = _http_get_text) -> list[dict] | None:

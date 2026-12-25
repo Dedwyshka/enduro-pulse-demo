@@ -2,8 +2,8 @@
 (function (root) {
   root.EnduroAdminModules = root.EnduroAdminModules || {};
   root.EnduroAdminModules.uiStudioEvents = function createUiStudioEvents({ shared, actions, moderation, formsParse, hooks }) {
-    const { rt, uiState, getStore, getActiveNick, notify, showUndoBar, navigateHash } = shared;
-    const { runEditorChange, syncEntityToWorker } = actions;
+    const { rt, uiState, getStore, getActiveNick, notify, showUndoBar, captureSearchFocus, restoreSearchFocus, navigateHash } = shared;
+    const { apply, runEditorChange, syncEntityToWorker } = actions;
     const { bindModerationQueue } = moderation;
     const { bindFormInteractiveControls, extractEntityFormPayload } = formsParse;
 
@@ -16,6 +16,20 @@
       const syncAfterChange = () => {
         ctx.onDataChange?.();
         if (container.isConnected !== false) rerender();
+      };
+      const clearEditingRoute = () => {
+        uiState.editing = null;
+        uiState.lastRouteItemKey = "";
+        if (ctx.state) ctx.state.adminItemId = null;
+        if (typeof window !== "undefined" && window.location?.hash) {
+          const baseHash = `#/admin/${uiState.section}`;
+          if (window.location.hash.startsWith(`${baseHash}/`)) {
+            try { window.history?.replaceState?.(window.history.state, "", baseHash); } catch {}
+          }
+        }
+      };
+      const scrollToEditor = () => {
+        rootEl.querySelector?.("[data-studio-editor]")?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
       };
 
       // Bind Moderation Queue if present
@@ -43,8 +57,8 @@
           void syncEntityToWorker({ request: ctx.request }, kind, existing, saved);
           rt.justSavedId = saved.id;
           setTimeout(() => { if (rt.justSavedId === saved.id) rt.justSavedId = null; }, 3000);
-          uiState.editing = null;
-          notify("Сохранено", ctx);
+          clearEditingRoute();
+          notify(store.hasStorageWriteError?.() ? "Сохранено только в текущей вкладке (память браузера заполнена)" : "Сохранено", ctx);
           syncAfterChange();
         };
       }
@@ -85,8 +99,9 @@
           const featuredRentalId = siteForm.elements.featuredRentalId.value;
           const defaultTheme = siteForm.elements.defaultTheme.value;
           store.saveSettings({ supportUrl, featuredRentalId, defaultTheme }, ctx.DATA, ctx.state);
-          if (defaultTheme && typeof document !== "undefined") {
-            document.documentElement.setAttribute("data-theme", defaultTheme);
+          if (defaultTheme) {
+            if (ctx.state) ctx.state.theme = defaultTheme;
+            if (typeof document !== "undefined") document.documentElement.setAttribute("data-theme", defaultTheme);
             try { localStorage.setItem("enduro_pulse_theme", defaultTheme); } catch {}
           }
           await runEditorChange({ ...ctx, data: ctx.DATA }, { kind: "support", target: "footer", field: "url", value: supportUrl || null });
@@ -108,11 +123,13 @@
             syncAfterChange();
           } catch {
             notify("Не удалось прочитать JSON-файл резервной копии", ctx);
+          } finally {
+            importInput.value = "";
           }
         };
       }
 
-      // Search inputs (120ms debounce)
+      // Search inputs (120ms debounce, preserving focus & caret)
       let searchTimer = null;
       rootEl.querySelectorAll("[data-studio-search]").forEach((inp) => {
         inp.oninput = () => {
@@ -120,8 +137,10 @@
           clearTimeout(searchTimer);
           searchTimer = setTimeout(() => {
             if (uiState.filters[sec]) {
+              const snap = captureSearchFocus(rootEl, "[data-studio-search]");
               uiState.filters[sec].query = inp.value;
               rerender();
+              restoreSearchFocus(rootEl, snap);
             }
           }, 120);
         };
@@ -143,8 +162,10 @@
         sel.onchange = () => {
           const kind = sel.dataset.inlineStatusKind;
           const id = sel.dataset.inlineStatusId;
-          store.setEntityStatus(kind, id, sel.value, ctx.DATA, getActiveNick(ctx));
+          const prev = store.resolveEntity(kind, id, ctx.DATA).entity;
+          const next = store.setEntityStatus(kind, id, sel.value, ctx.DATA, getActiveNick(ctx));
           store.applyToData(ctx.DATA, ctx.state);
+          if (next) void syncEntityToWorker({ request: ctx.request }, kind, prev, next);
           rt.justSavedId = id;
           setTimeout(() => { if (rt.justSavedId === id) rt.justSavedId = null; }, 2500);
           notify("Статус обновлён", ctx);
@@ -153,10 +174,10 @@
       });
 
       // Delegated click handlers (use onclick to avoid stacking duplicate listeners on same container!)
-      rootEl.onclick = (e) => {
+      rootEl.onclick = async (e) => {
         const navBtn = e.target.closest("[data-studio-nav]");
         if (navBtn) {
-          uiState.editing = null;
+          clearEditingRoute();
           navigateHash(`#/admin/${navBtn.dataset.studioNav}`, ctx);
           return;
         }
@@ -181,10 +202,11 @@
           uiState.editing = { kind: createBtn.dataset.studioCreate, id: null };
           if (createBtn.dataset.studioCreate === "news") uiState.newsSubTab = "all";
           rerender();
+          scrollToEditor();
           return;
         }
         if (e.target.closest("[data-studio-cancel-edit]")) {
-          uiState.editing = null;
+          clearEditingRoute();
           rerender();
           return;
         }
@@ -192,6 +214,7 @@
         if (editBtn) {
           uiState.editing = { kind: editBtn.dataset.studioEditKind, id: editBtn.dataset.studioEditId };
           rerender();
+          scrollToEditor();
           return;
         }
         const dupBtn = e.target.closest("[data-studio-dup-kind]");
@@ -268,6 +291,10 @@
         if (cSave) {
           const row = cSave.closest("tr");
           const nextText = row?.querySelector("[data-comment-edit-input]")?.value?.trim() || "";
+          if (!nextText) {
+            notify("Текст комментария не может быть пустым", ctx);
+            return;
+          }
           store.updateCommentItem(cSave.dataset.commentSave, { text: nextText }, cSave.dataset.commentEntry);
           store.applyToData(ctx.DATA, ctx.state);
           uiState.filters.comments.editingKey = null;
@@ -322,7 +349,11 @@
         if (e.target.closest("[data-settings-reset]")) {
           const ok = typeof confirm === "function" ? confirm("Сбросить все локальные правки, созданные карточки и настройки админки?") : true;
           if (!ok) return;
+          clearEditingRoute();
           store.resetStore();
+          store.setServerCorrections?.([]);
+          rt.active = [];
+          if (ctx.state) ctx.state.featuredRentalId = ctx.DATA?.rentals?.[0]?.id || "";
           store.applyToData(ctx.DATA, ctx.state);
           notify("Локальные правки сброшены", ctx);
           syncAfterChange();
@@ -330,9 +361,24 @@
         }
         const undoBtn = e.target.closest("[data-undo-change]");
         if (undoBtn) {
-          store.undoChange(undoBtn.dataset.undoChange, ctx.DATA);
-          notify("Изменение отменено", ctx);
-          syncAfterChange();
+          const id = undoBtn.dataset.undoChange;
+          const src = undoBtn.dataset.undoSource;
+          let undone = false;
+          if (src === "server" && ctx.request) {
+            try {
+              const res = await ctx.request("editor", { mode: "undo", id: Number(id) }, true);
+              if (res?.ok && res?.corrections) {
+                apply(ctx.DATA, res.corrections);
+                undone = true;
+              }
+            } catch {
+              undone = false;
+            }
+          } else {
+            undone = Boolean(store.undoChange(id, ctx.DATA, ctx.state));
+          }
+          notify(undone ? "Изменение отменено" : "Не удалось отменить изменение", ctx);
+          if (undone) syncAfterChange();
         }
       };
     }

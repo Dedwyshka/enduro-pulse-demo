@@ -1,6 +1,6 @@
 "use strict";
 globalThis.EnduroModules.interactionClub = function createInteractionClub({
-    DATA, state, viewRoot, saveUserData, showToast, requireAuth, renderActiveView,
+    DATA, state, viewRoot, saveUserData, saveChange, showToast, requireAuth, renderActiveView,
     toggleForumLike, toggleForumReplyLike
   }) {
   async function handleClubClick(e) {
@@ -20,8 +20,10 @@ globalThis.EnduroModules.interactionClub = function createInteractionClub({
         viewRoot.querySelector(prev ? ".race-switch button:first-child" : ".race-switch button:last-child")?.focus({ preventScroll: true });
       } else if (state.eventDay && window.matchMedia("(max-width: 860px)").matches) {
         const agenda = viewRoot.querySelector(".race-agenda");
-        agenda.focus({ preventScroll: true });
-        agenda.scrollIntoView({ block: "start" });
+        if (agenda) {
+          agenda.focus({ preventScroll: true });
+          agenda.scrollIntoView({ block: "start" });
+        }
       } else {
         viewRoot.querySelector('.race-day[aria-pressed="true"]')?.focus({ preventScroll: true });
       }
@@ -32,7 +34,7 @@ globalThis.EnduroModules.interactionClub = function createInteractionClub({
     if (toggleEvExpand) {
       if (Date.now() - state.justSwipedAt < 250) return true;
       const evId = toggleEvExpand.dataset.toggleEventExpand;
-      state.eventDay = viewRoot.querySelector('.race-day[aria-pressed="true"]')?.dataset.day;
+      state.eventDay = viewRoot.querySelector('.race-day[aria-pressed="true"]')?.dataset.day || null;
       state.expandedEventId = state.expandedEventId === evId ? null : evId;
       history.replaceState(null, "", state.expandedEventId ? "#/events/" + encodeURIComponent(evId) : "#/events");
       if (!state.expandedEventId) state.openEventReviewsIds = state.openEventReviewsIds.filter(id => id !== evId);
@@ -83,22 +85,25 @@ globalThis.EnduroModules.interactionClub = function createInteractionClub({
     if (repostForumBtn) {
       const fp = DATA.forumPosts.find((p) => p.id === repostForumBtn.dataset.repostForum);
       if (fp) {
+        const prevReposts = state.repostedForumIds.slice();
+        const prevCount = fp.reposts;
+        const persist = (undo) => (typeof saveChange === "function" ? saveChange(undo) : (saveUserData(), true));
         const idx = state.repostedForumIds.indexOf(fp.id);
         if (idx === -1) {
           state.repostedForumIds.push(fp.id);
-          fp.reposts += 1;
+          fp.reposts = (Number(fp.reposts) || 0) + 1;
+          if (!persist(() => { state.repostedForumIds = prevReposts; fp.reposts = prevCount; })) return true;
           let copied = false;
           try {
-            await navigator.clipboard.writeText(`${window.location.href.split("#")[0]}#/forum/${fp.id}`);
+            await navigator.clipboard.writeText(`${window.location.href.split("#")[0]}#/forum/${encodeURIComponent(fp.id)}`);
             copied = true;
           } catch {}
-          saveUserData();
           renderActiveView();
           showToast(copied ? "Ссылка на пост скопирована" : "Не удалось скопировать ссылку");
         } else {
           state.repostedForumIds.splice(idx, 1);
-          fp.reposts = Math.max(0, fp.reposts - 1);
-          saveUserData();
+          fp.reposts = Math.max(0, (Number(fp.reposts) || 1) - 1);
+          if (!persist(() => { state.repostedForumIds = prevReposts; fp.reposts = prevCount; })) return true;
           renderActiveView();
           showToast("Репост отменён");
         }

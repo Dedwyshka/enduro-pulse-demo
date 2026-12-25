@@ -3,7 +3,22 @@
 from __future__ import annotations
 
 
-LOCALS_DIRECTORY: tuple[dict, ...] = (
+_CURATED_VERIFIED_AT = "2026-12-25"
+
+
+def _infer_kind(entry: dict) -> str:
+    if entry.get("kind"):
+        return entry["kind"]
+    platform = entry.get("platform")
+    if platform == "site":
+        return "site"
+    if platform == "vk":
+        return "group"
+    tags = entry.get("tags") or ()
+    return "chat" if "Чат" in tags else "channel"
+
+
+_RAW_LOCALS_DIRECTORY: tuple[dict, ...] = (
     # Чаты и сообщества (community)
     {
         "id": "loc-endurorussia",
@@ -292,4 +307,9 @@ LOCALS_DIRECTORY: tuple[dict, ...] = (
         "url": "https://prokatpit.ru/",
         "tags": ["Прокат", "Обучение", "Сеть баз"],
     },
+)
+
+LOCALS_DIRECTORY: tuple[dict, ...] = tuple(
+    {**entry, "kind": _infer_kind(entry), "verifiedAt": entry.get("verifiedAt") or _CURATED_VERIFIED_AT}
+    for entry in _RAW_LOCALS_DIRECTORY
 )

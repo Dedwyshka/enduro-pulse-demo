@@ -20,6 +20,9 @@ from .text_utils import (
 )
 
 
+_MAX_FEED_BYTES = 4 * 1024 * 1024
+
+
 def _parse_rss_raw_entries(
     feed_name: str,
     feed_url: str,
@@ -33,7 +36,9 @@ def _parse_rss_raw_entries(
         headers={"User-Agent": BROWSER_UA},
     )
     with urllib.request.urlopen(req, timeout=4) as resp:
-        raw_bytes = resp.read()
+        raw_bytes = resp.read(_MAX_FEED_BYTES + 1)
+    if len(raw_bytes) > _MAX_FEED_BYTES:
+        raise ValueError("RSS-лента превышает допустимый размер")
     root = ET.fromstring(raw_bytes)
 
     nodes = root.findall(".//item")
@@ -48,7 +53,11 @@ def _parse_rss_raw_entries(
         if is_atom:
             ns = "{http://www.w3.org/2005/Atom}"
             title = _clean_html_text(node.findtext(f"{ns}title"))
-            link_el = node.find(f"{ns}link")
+            links = node.findall(f"{ns}link")
+            link_el = next(
+                (el for el in links if (el.attrib.get("rel") or "alternate").lower() == "alternate" and el.attrib.get("href")),
+                links[0] if links else None,
+            )
             link = link_el.attrib.get("href", feed_url) if link_el is not None else feed_url
             pub_raw = node.findtext(f"{ns}updated") or node.findtext(f"{ns}published")
             content_raw = node.findtext(f"{ns}content") or ""
@@ -113,11 +122,14 @@ def _parse_rss_bridge(
 ) -> list[dict]:
     endpoint = "https://api.rss2json.com/v1/api.json?rss_url=" + quote(feed_url, safe="")
     with urllib.request.urlopen(endpoint, timeout=6) as response:
-        payload = json.load(response)
-    if payload.get("status") != "ok" or not isinstance(payload.get("items"), list):
+        raw = response.read(_MAX_FEED_BYTES + 1)
+    if len(raw) > _MAX_FEED_BYTES:
+        raise ValueError("Ответ rss2json превышает допустимый размер")
+    payload = json.loads(raw.decode("utf-8-sig"))
+    if not isinstance(payload, dict) or payload.get("status") != "ok" or not isinstance(payload.get("items"), list):
         raise ValueError("RSS недоступен через JSON")
 
-    slug = re.sub(r"[^a-z0-9]+", "", feed_name.lower())
+    slug = _feed_slug(feed_name, feed_url)
     items = []
     for entry in payload["items"][:20 if topic else 12]:
         title = _clean_html_text(entry.get("title"))
@@ -212,6 +224,7 @@ def _parse_publisher_posts(
     feed_url: str,
     category: str,
     category_label: str,
+    topic: str | None = None,
     *_extra,
 ) -> list[dict]:
     base_endpoint = resolve("PUBLISHER_POSTS", PUBLISHER_POSTS)[feed_name]
@@ -228,14 +241,19 @@ def _parse_publisher_posts(
         posts = fetch_wp(fallback_endpoint, agent, timeout=8.0)
     if not isinstance(posts, list):
         raise ValueError("Некорректный ответ API издателя.")
-    slug = re.sub(r"[^a-z0-9]+", "", feed_name.lower())
+    slug = _feed_slug(feed_name, feed_url)
     items = []
     for post in posts:
+        if not isinstance(post, dict):
+            continue
         link = post.get("link") or ""
-        title = _clean_html_text((post.get("title") or {}).get("rendered"))
+        title_obj = post.get("title")
+        title = _clean_html_text(title_obj.get("rendered") if isinstance(title_obj, dict) else title_obj)
         published = post.get("date_gmt")
-        excerpt_html = (post.get("excerpt") or {}).get("rendered") or ""
-        content_html = (post.get("content") or {}).get("rendered") or ""
+        excerpt_obj = post.get("excerpt")
+        content_obj = post.get("content")
+        excerpt_html = (excerpt_obj.get("rendered") if isinstance(excerpt_obj, dict) else "") or ""
+        content_html = (content_obj.get("rendered") if isinstance(content_obj, dict) else "") or ""
         excerpt_text = _clean_html_text(excerpt_html)
         paragraphs = _extract_paragraphs_from_html(content_html, title=title, max_paragraphs=8)
         if not paragraphs:
@@ -250,14 +268,24 @@ def _parse_publisher_posts(
             continue
         if _is_promo_or_ad(link, title, f"{desc_text} {' '.join(paragraphs[:2])}"):
             continue
-        meta = (post.get("yoast_head_json") or {}).get("og_image") or []
-        meta_url = meta[0].get("url") if meta and isinstance(meta[0], dict) else None
-        embedded_media = (post.get("_embedded") or {}).get("wp:featuredmedia") or []
-        media = embedded_media[0] if embedded_media and isinstance(embedded_media[0], dict) else {}
+        if topic and not re.search(topic, f"{title} {desc_text}", re.IGNORECASE):
+            continue
+        yoast = post.get("yoast_head_json")
+        meta = (yoast.get("og_image") if isinstance(yoast, dict) else None) or []
+        meta_url = meta[0].get("url") if isinstance(meta, list) and meta and isinstance(meta[0], dict) else None
+        embedded = post.get("_embedded")
+        embedded_media = (embedded.get("wp:featuredmedia") if isinstance(embedded, dict) else None) or []
+        media = embedded_media[0] if isinstance(embedded_media, list) and embedded_media and isinstance(embedded_media[0], dict) else {}
         cover_variants = []
         if feed_name == "Zona Enduro":
-            sizes = (media.get("media_details") or {}).get("sizes") or {}
-            cover_variants = [(sizes.get(size) or {}).get("source_url") for size in ("ze-article-840", "large")]
+            details = media.get("media_details")
+            sizes = (details.get("sizes") if isinstance(details, dict) else None) or {}
+            if isinstance(sizes, dict):
+                cover_variants = [
+                    sizes[size].get("source_url")
+                    for size in ("ze-article-840", "large")
+                    if isinstance(sizes.get(size), dict)
+                ]
         img_candidates = _expand_image_candidates(
             [*cover_variants, media.get("source_url"), meta_url, post.get("jetpack_featured_media_url")],
             link,

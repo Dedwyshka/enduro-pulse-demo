@@ -14,7 +14,7 @@ globalThis.EnduroModules.newsTranslate = function createNewsTranslate({
         bikeWord: new RegExp(rules.bikeWord, "giu"),
         bikeTranslations: rules.bikeTranslations,
         russianBicycleWord: new RegExp(rules.russianBicycleWord, "giu"),
-        replacements: rules.replacements.map(([pattern, replacement]) => [new RegExp(pattern, "giu"), replacement])
+        replacements: (Array.isArray(rules.replacements) ? rules.replacements : []).map(([pattern, replacement]) => [new RegExp(pattern, "giu"), replacement])
       })).catch((error) => {
         motoGlossaryPromise = null;
         throw error;
@@ -51,6 +51,7 @@ globalThis.EnduroModules.newsTranslate = function createNewsTranslate({
   }
 
   function matchNewsWordCase(word, replacement) {
+    if (!word || !replacement) return replacement || "";
     if (word === word.toUpperCase()) return replacement.toUpperCase();
     if (word[0] === word[0].toUpperCase()) return replacement[0].toUpperCase() + replacement.slice(1);
     return replacement;
@@ -90,7 +91,7 @@ globalThis.EnduroModules.newsTranslate = function createNewsTranslate({
     const shortText = new TextDecoder().decode(new TextEncoder().encode(text).slice(0, 475)).replace(/\uFFFD$/, "");
     backup.search = new URLSearchParams({ langpair: language + "|ru", q: shortText });
     const data = await getNewsJson(backup);
-    if (Number(data.responseStatus) !== 200) throw new Error("Russian translation unavailable");
+    if (Number(data?.responseStatus) !== 200) throw new Error("Russian translation unavailable");
     return feedText(data.responseData?.translatedText);
   }
 

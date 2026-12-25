@@ -61,8 +61,8 @@
   function describe(entry,now){
     const age=now-entry.time;
     const status=entry.failed?"failed":
-      !Number.isFinite(age)||age<0||age>entry.limit?"stale":entry.partial?"partial":"ok";
-    return {status,ageMinutes:Number.isFinite(age)?Math.floor(age/60000):null};
+      !Number.isFinite(age)||age<-300000||age>entry.limit?"stale":entry.partial?"partial":"ok";
+    return {status,ageMinutes:Number.isFinite(age)?Math.max(0,Math.floor(age/60000)):null};
   }
   function feed(url,payload){
     const id=String(url).split("?")[0].split("/").pop();

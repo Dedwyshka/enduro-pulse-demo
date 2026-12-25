@@ -41,6 +41,7 @@ async function run(){
   await page.close();
  }
  }finally{await browser.close()}
+ fs.mkdirSync("output",{recursive:true});
  fs.writeFileSync("output/"+(process.argv[2]||"render")+"-render.json",JSON.stringify(report,null,2));
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

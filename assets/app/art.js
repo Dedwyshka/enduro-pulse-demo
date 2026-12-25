@@ -119,7 +119,7 @@ globalThis.EnduroModules.art = function createArt({ catalogStore, esc }) {
   function renderBikePreviewSvg(bike) {
     const color = (bike.spec && bike.spec.color) || "#FF5A1F";
     const patternId = `bgrid-${++svgCounter}`;
-    const isAdv = bike.spec && bike.spec.cls.includes("Турэндуро");
+    const isAdv = Boolean(bike?.spec?.cls?.includes("Турэндуро"));
     return `
       <svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="color:var(--text-primary);">
         <defs>
@@ -149,7 +149,7 @@ globalThis.EnduroModules.art = function createArt({ catalogStore, esc }) {
   function renderProductGallerySvg(product, view) {
     const pid = `pg-${++svgCounter}`;
     const cat = (product && (product.svgKind || product.category)) || "protection";
-    const isHandguard = product && (product.id === "p6" || /рук|cycra/i.test(product.name || ""));
+    const isHandguard = product && (product.id === "p6" || /защит[а-я]* рук|handguard|cycra/i.test(product.name || ""));
     const accent =
       cat === "boots" ? "#FF5A1F"
         : cat === "tires" ? "#22C55E"

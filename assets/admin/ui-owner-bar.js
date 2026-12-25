@@ -6,6 +6,23 @@
     const { countOpenReports, refreshReports, runEditorChange, banUser } = actions;
     const { executeHideAndMaybeBan } = moderation;
 
+    function isOnAdminRoute() {
+      if (typeof window !== "undefined" && /^#\/admin(?:\/|$|\?)/i.test(String(window.location?.hash || ""))) return true;
+      if (typeof document !== "undefined" && document.getElementById("viewRoot")?.querySelector?.(".ep-adm-root")) return true;
+      return false;
+    }
+
+    function syncOwnerBarRouteState() {
+      if (typeof document === "undefined") return;
+      const studioBtn = document.querySelector(".ep-owner-bar [data-owner-open-studio]");
+      if (!studioBtn) return;
+      const inAdmin = isOnAdminRoute();
+      studioBtn.hidden = inAdmin;
+      studioBtn.style.display = inAdmin ? "none" : "";
+      studioBtn.classList?.toggle?.("hidden", inAdmin);
+      studioBtn.setAttribute?.("aria-hidden", String(inAdmin));
+    }
+
     function removeInlineBars() {
       if (typeof document === "undefined") return;
       document.querySelectorAll(".ep-inline-mod-bar, .ep-inline-card-bar").forEach((el) => el.remove());
@@ -27,6 +44,7 @@
       if (typeof document === "undefined") return;
       const viewRoot = document.getElementById("viewRoot");
       if (!viewRoot) return;
+      syncOwnerBarRouteState();
       if (!rt.ownerCtx || !rt.cardsEnabled || viewRoot.querySelector(".ep-adm-root")) {
         removeInlineBars();
         return;
@@ -34,6 +52,9 @@
       const ctx = rt.ownerCtx;
       const data = ctx.data || {};
       const now = Date.now();
+      for (const [rid, exp] of rt.savedRentalBadges.entries()) {
+        if (exp <= now) rt.savedRentalBadges.delete(rid);
+      }
 
       // 1. Forum posts (.forum-post is a CSS Grid -> .ep-inline-mod-bar has grid-column: 1 / -1)
       viewRoot.querySelectorAll(".forum-post[data-forum-id]").forEach((card) => {
@@ -63,14 +84,16 @@
           e.stopPropagation();
           btn.disabled = true;
           try {
+            const postTitle = post ? getStore().getItemTitle("forumPosts", post) : "";
+            const postTarget = `forum:${id}`;
             if (btn.dataset.inlineHideReport) {
-              await executeHideAndMaybeBan(ctx, { reportId: btn.dataset.inlineHideReport, entryId: btn.dataset.entryId, ban: false });
+              await executeHideAndMaybeBan(ctx, { reportId: btn.dataset.inlineHideReport, entryId: btn.dataset.entryId, ban: false, title: postTitle, target: postTarget });
             } else if (btn.dataset.inlineHideBanReport) {
-              await executeHideAndMaybeBan(ctx, { reportId: btn.dataset.inlineHideBanReport, entryId: btn.dataset.entryId, author: btn.dataset.author, ban: true });
+              await executeHideAndMaybeBan(ctx, { reportId: btn.dataset.inlineHideBanReport, entryId: btn.dataset.entryId, author: btn.dataset.author, ban: true, title: postTitle, target: postTarget });
             } else if (btn.dataset.inlineHideDirect) {
-              await executeHideAndMaybeBan(ctx, { entryId: btn.dataset.inlineHideDirect, ban: false });
+              await executeHideAndMaybeBan(ctx, { entryId: btn.dataset.inlineHideDirect, ban: false, title: postTitle, target: postTarget });
             } else if (btn.dataset.inlineHideBanDirect) {
-              await executeHideAndMaybeBan(ctx, { entryId: btn.dataset.inlineHideBanDirect, author: btn.dataset.author, ban: true });
+              await executeHideAndMaybeBan(ctx, { entryId: btn.dataset.inlineHideBanDirect, author: btn.dataset.author, ban: true, title: postTitle, target: postTarget });
             } else if (btn.dataset.inlineBan) {
               await banUser(ctx, btn.dataset.inlineBan);
             }
@@ -128,6 +151,12 @@
                 return;
               }
               rt.savedRentalBadges.set(id, Date.now() + 4500);
+              setTimeout(() => {
+                if ((rt.savedRentalBadges.get(id) || 0) <= Date.now()) {
+                  rt.savedRentalBadges.delete(id);
+                  card.querySelector(".ep-inline-saved")?.remove();
+                }
+              }, 4600);
               ctx.refresh?.();
               rt.drawerApi?.refreshHistory?.();
             };
@@ -175,6 +204,7 @@
       }
       const nick = getActiveNick(rt.ownerCtx);
       const openCount = countOpenReports(rt.ownerCtx.data);
+      const onAdmin = isOnAdminRoute();
       bar.innerHTML = `
         <div class="ep-owner-bar-group">
           <span class="ep-owner-badge">Режим администратора${nick ? " · " + esc(nick) : ""}</span>
@@ -187,7 +217,7 @@
             Жалобы <span class="ep-owner-count${openCount ? " has-open" : ""}" data-owner-reports-count>${openCount}</span>
           </button>
           <button type="button" class="ep-owner-btn" data-owner-open-editor>Быстрый редактор</button>
-          <button type="button" class="ep-owner-btn is-accent" data-owner-open-studio>Полная админка →</button>
+          <button type="button" class="ep-owner-btn is-accent${onAdmin ? " hidden" : ""}" data-owner-open-studio${onAdmin ? ' hidden aria-hidden="true" style="display:none"' : ""}>Полная админка →</button>
         </div>`;
       bar.onclick = (e) => {
         if (e.target.closest("[data-owner-toggle-cards]")) {
@@ -212,25 +242,47 @@
     }
 
     function mountOwner(ctx) {
+      const hadPending = rt.reportsState.pending && rt.ownerCtx?.request === ctx?.request;
       rt.ownerCtx = { ...ctx };
       if (ctx?.data) getStore().applyToData(ctx.data, ctx.state);
+      if (ctx?.request && !rt.reportsState.loaded) {
+        rt.reportsState.pending = true;
+      }
       renderOwnerBar();
+      if (typeof window !== "undefined" && !rt.ownerHashHandler) {
+        rt.ownerHashHandler = () => syncOwnerBarRouteState();
+        window.addEventListener?.("hashchange", rt.ownerHashHandler);
+      }
       if (typeof MutationObserver === "function" && typeof document !== "undefined") {
         const viewRoot = document.getElementById("viewRoot");
         if (viewRoot && !rt.observer) {
-          rt.observer = new MutationObserver(() => scheduleDecorate());
+          rt.observer = new MutationObserver((records) => {
+            if (viewRoot.querySelector(".ep-adm-root")) {
+              syncOwnerBarRouteState();
+              return;
+            }
+            const onlyInline = records.every((rec) => {
+              const nodes = [...rec.addedNodes, ...rec.removedNodes];
+              return nodes.length > 0 && nodes.every((n) => n.nodeType === 1 && (n.classList?.contains("ep-inline-mod-bar") || n.classList?.contains("ep-inline-card-bar") || n.classList?.contains("ep-inline-note-form")));
+            });
+            if (!onlyInline) scheduleDecorate();
+          });
           rt.observer.observe(viewRoot, { childList: true, subtree: true });
         }
       }
       scheduleDecorate();
-      void refreshReports(rt.ownerCtx);
+      if (!hadPending) void refreshReports(rt.ownerCtx);
     }
 
     function unmountOwner() {
       rt.ownerCtx = null;
-      rt.reportsState = { reports: [], decisions: [], loaded: false, error: false, serverOnline: false };
+      rt.reportsState = { reports: [], decisions: [], loaded: false, pending: false, error: false, serverOnline: false };
       rt.openReportByEntryId.clear();
       if (rt.observer) { rt.observer.disconnect(); rt.observer = null; }
+      if (rt.ownerHashHandler && typeof window !== "undefined") {
+        window.removeEventListener?.("hashchange", rt.ownerHashHandler);
+        rt.ownerHashHandler = null;
+      }
       rt.drawerApi?.close?.();
       if (typeof document !== "undefined") {
         document.querySelector(".ep-owner-bar")?.remove();
@@ -243,6 +295,7 @@
       scheduleDecorate,
       decorateCards,
       renderOwnerBar,
+      syncOwnerBarRouteState,
       mountOwner,
       unmountOwner
     };

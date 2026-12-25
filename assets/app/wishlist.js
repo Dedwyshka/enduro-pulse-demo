@@ -15,6 +15,33 @@ globalThis.EnduroModules.wishlist = function installWishlist({
       e.stopPropagation();
       if (e.target.closest("[data-close-alert-menu]")) {
         closeWishlistPopover();
+        return;
+      }
+      const priceStep = e.target.closest("[data-price-step]");
+      if (priceStep) {
+        const wrap = priceStep.closest("[data-threshold-field]");
+        const inp = wrap && wrap.querySelector("#inlineAlertPrice");
+        if (inp) {
+          const cur = Number(inp.value) || 0;
+          const next = Math.max(1, Math.round(cur + Number(priceStep.dataset.priceStep)));
+          inp.value = String(next);
+          wrap.querySelectorAll(".price-preset-btn").forEach((b) => {
+            b.classList.toggle("is-active", Number(b.dataset.pricePreset) === next);
+          });
+        }
+        return;
+      }
+      const pricePreset = e.target.closest("[data-price-preset]");
+      if (pricePreset) {
+        const wrap = pricePreset.closest("[data-threshold-field]");
+        const inp = wrap && wrap.querySelector("#inlineAlertPrice");
+        if (inp) {
+          const next = Number(pricePreset.dataset.pricePreset);
+          inp.value = String(next);
+          wrap.querySelectorAll(".price-preset-btn").forEach((b) => {
+            b.classList.toggle("is-active", b === pricePreset);
+          });
+        }
       }
     });
 

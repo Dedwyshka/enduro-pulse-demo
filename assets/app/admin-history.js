@@ -17,27 +17,36 @@ globalThis.EnduroModules.adminHistory = function createAdminHistory({
     panel.outerHTML = renderNewsCoverLog();
     if (hadFocus) {
       const current = viewRoot.querySelector("[data-news-cover-log]");
+      if (!current) return;
       const target = Array.from(current.querySelectorAll("[data-cover-history-action]"))
         .find((button) => button.dataset.coverHistoryAction === control && !button.disabled);
-      (target || current.querySelector("summary")).focus({ preventScroll: true });
+      (target || current.querySelector("summary"))?.focus({ preventScroll: true });
     }
   }
 
   function mergeNewsCoverHistory(history, batches) {
-    const byId = new Map([...history.batches, ...batches].map((batch) => [batch.id, batch]));
-    history.batches = [...byId.values()].sort((a, b) => b.recordedAt - a.recordedAt || b.sequence - a.sequence);
+    const incoming = Array.isArray(batches) ? batches.filter(Boolean) : [];
+    const byId = new Map([...history.batches, ...incoming].map((batch) => [batch.id, batch]));
+    history.batches = [...byId.values()].sort((a, b) => (b.recordedAt || 0) - (a.recordedAt || 0) || (b.sequence || 0) - (a.sequence || 0));
+  }
+
+  function canRequestRemoteCoverHistory() {
+    if (adminSession.isLocalOrigin?.()) return false;
+    return Boolean(adminSession.dedicatedNewsAdmin || adminSession.newsAdminToken);
   }
 
   async function requestNewsCoverHistory(url, options = {}) {
+    if (!canRequestRemoteCoverHistory()) throw new Error("Cover history is offline");
     const headers = new Headers(options.headers);
-    if (!adminSession.dedicatedNewsAdmin) headers.set("Authorization", "Bearer " + adminSession.newsAdminToken);
+    if (!adminSession.dedicatedNewsAdmin && adminSession.newsAdminToken) {
+      headers.set("Authorization", "Bearer " + adminSession.newsAdminToken);
+    }
     const response = await fetch(url, {
       ...options, headers, credentials: adminSession.dedicatedNewsAdmin ? "same-origin" : "omit",
-      signal: AbortSignal.timeout(8000),
+      signal: typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(8000) : undefined,
     });
     if (response.status === 401) {
       adminSession.clearSiteAdminSession();
-      if (adminSession.dedicatedNewsAdmin && typeof window === "object" && window.location?.reload) window.location.reload();
     }
     if (!response.ok) throw new Error("Cover history is unavailable");
     return response.json();
@@ -65,6 +74,12 @@ globalThis.EnduroModules.adminHistory = function createAdminHistory({
   async function loadNewsCoverHistory(older = false) {
     const history = adminSession.newsCoverHistory;
     if (!adminSession.canViewNewsCoverLog() || history.reading || (older && !history.nextBefore)) return;
+    if (!canRequestRemoteCoverHistory()) {
+      history.loaded = true;
+      history.readError = false;
+      updateNewsCoverHistoryView();
+      return;
+    }
     history.reading = true;
     history.readError = false;
     updateNewsCoverHistoryView();
@@ -87,6 +102,7 @@ globalThis.EnduroModules.adminHistory = function createAdminHistory({
   async function saveNewsCoverHistory() {
     const history = adminSession.newsCoverHistory;
     if (!adminSession.canViewNewsCoverLog() || history.writing || !history.pending.length) return;
+    if (!canRequestRemoteCoverHistory()) return;
     history.writing = true;
     history.writeError = false;
     updateNewsCoverHistoryView();

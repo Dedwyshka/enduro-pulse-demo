@@ -117,7 +117,6 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
       const accounts = loadAccounts();
       const user = getCurrentUser();
       if (!user) return;
-      const nickInput = null;
       const emailInput = document.getElementById("setEmail");
       const emailVal = emailInput ? emailInput.value.trim() : "";
       if (emailVal && !isValidEmail(emailVal)) {
@@ -142,15 +141,25 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
       const privacy = { profilePublic: document.getElementById("privPublic").checked, showAwards: document.getElementById("privAwards").checked };
       if (privacy.profilePublic !== (user.privacy?.profilePublic !== false) || privacy.showAwards !== (user.privacy?.showAwards !== false)) {
         const session = state.session;
-        if (!await riderRequest("visibility", { public: privacy.profilePublic, awards: privacy.showAwards }) || session !== state.session) return;
-        club.visibility.set(session.nick, privacy);
-        if (!e.target.isConnected) return;
+        const isLocalHost = typeof location === "object" && (
+          location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(String(location.hostname || "").toLowerCase())
+        );
+        if (isLocalHost || session?.serverOwner) {
+          club.visibility.set(session.nick, privacy);
+          if (!isLocalHost) {
+            void riderRequest("visibility", { public: privacy.profilePublic, awards: privacy.showAwards }).catch(() => {});
+          }
+        } else {
+          if (!await riderRequest("visibility", { public: privacy.profilePublic, awards: privacy.showAwards }) || session !== state.session) return;
+          club.visibility.set(session.nick, privacy);
+          if (!e.target.isConnected) return;
+        }
       }
       const previous = structuredClone(user);
       const { interests: oldInterests, newsPage, newsFilter, channelsConfig } = state;
       state.channelsConfig = { ...channelsConfig };
       const oldNick = user.nick;
-      const newNick = (nickInput ? nickInput.value.trim() : "") || oldNick;
+      const newNick = oldNick;
 
       user.awardStyle = document.getElementById("awardStyle").value;
       user.status = document.getElementById("setStatus").value.trim();
@@ -232,11 +241,13 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
         location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(String(location.hostname || "").toLowerCase())
       );
       if (!isLocal) {
-        const sent = await publishEntry(e.target, "report", key, reason + " " + details);
+        const sent = await publishEntry(e.target, "report", key, [reason, details].filter(Boolean).join(" "));
         if (!sent && !localReport) return;
       }
       if (key && !state.reportedKeys.includes(key)) {
+        const prevReported = state.reportedKeys.slice();
         state.reportedKeys.push(key);
+        saveChange(() => { state.reportedKeys = prevReported; });
       }
       if (typeof window === "object") window.EnduroAppBridge?.updateAdminBadge?.();
       closeModal(true);

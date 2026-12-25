@@ -24,7 +24,7 @@ def iso_utc_key(value):
             return stamp.astimezone(timezone.utc).isoformat(timespec="seconds")
         return stamp.isoformat(timespec="seconds")
     except ValueError:
-        return value
+        return ""
 
 
 def apply_observation(offer, observation, timestamp, sizes=None, backorder=False, page_error=None, variant_range=None):
@@ -124,27 +124,30 @@ def snapshot_key(key):
 
 
 def record_price(offer, previous, now, archived=None):
-    cutoff = (now - timedelta(days=29)).date().isoformat()
+    now_utc = now.replace(tzinfo=timezone.utc) if now.tzinfo is None else now.astimezone(timezone.utc)
+    today_iso = now_utc.date().isoformat()
+    cutoff = (now_utc - timedelta(days=29)).date().isoformat()
     history = dict(offer.get("history", []))
     if archived:
         history[archived[0]] = archived[1]
     history.update(previous.get("history", []))
     for sample in sorted((previous, offer), key=lambda x: iso_utc_key(x.get("priceCheckedAt") or "")):
-        stamp = sample.get("priceCheckedAt")
-        if stamp and sample.get("price") is not None:
+        stamp = iso_utc_key(sample.get("priceCheckedAt") or "")
+        if len(stamp) >= 10 and sample.get("price") is not None:
             history[stamp[:10]] = sample["price"]
     if history:
-        offer["history"] = sorted((d, p) for d, p in history.items() if cutoff <= d <= now.date().isoformat())
+        offer["history"] = sorted((d, p) for d, p in history.items() if cutoff <= d <= today_iso)
 
 
 def refresh(catalog, previous, now, force=False, *, fetch_fn=None, check_offer_fn=None, snapshot_dir=None):
     # Same product, variant, store and URL only. Never infer prices between observations.
     loader = fetch_fn or fetch
     checker = check_offer_fn or check_offer
+    now_utc = now.replace(tzinfo=timezone.utc) if now.tzinfo is None else now.astimezone(timezone.utc)
     base_dir = Path(snapshot_dir) if snapshot_dir is not None else Path(__file__).resolve().parents[1]
     snapshot = base_dir / "price-snapshot-20261211.json"
     archive = (json.loads(snapshot.read_text(encoding="utf-8"))
-               if snapshot.is_file() and now.date().isoformat() <= "2027-01-09" else {})
+               if snapshot.is_file() and now_utc.date().isoformat() <= "2027-01-09" else {})
     saved = previous.get("monitor")
     saved_offers = dict(catalog_offers(previous))
     saved_photos = {product["id"]: product.get("images", []) for product in previous["products"]}
@@ -158,8 +161,14 @@ def refresh(catalog, previous, now, force=False, *, fetch_fn=None, check_offer_f
         previous_offer = saved_offers.get(key, {})
         record_price(offer, previous_offer, now, archive.get(snapshot_key(key)))
         keep_latest(offer, previous_offer)
+        try:
+            host = product_url(url)[0]
+        except ValueError:
+            continue
+        if not host:
+            continue
         labels_by_url[url].add(key[1])
-        offers_by_host[product_url(url)[0]].setdefault((url, key[1]), []).append((key[0], offer))
+        offers_by_host[host].setdefault((url, key[1]), []).append((key[0], offer))
 
     due_before = iso_utc_key((now - INTERVAL).isoformat(timespec="seconds"))
 

@@ -1,6 +1,6 @@
 "use strict";
 globalThis.EnduroModules.interaction = function installInteraction({
-    state, logoutProfile, viewRoot, mapView, scrollMotion, navigateTo, requireAuth,
+    state, viewRoot, mapView, scrollMotion, navigateTo, requireAuth,
     resetActiveFilters, getProfileLikedVisibleKeys, deleteBulkKeys, renderCoverCaption,
     stepEntitySlide, markNewsAsRead, loadNewsCoverHistory, saveNewsCoverHistory, refreshNewsFeed,
     getFilteredRentals, showBikeTooltip, openModal, openLightbox, renderActiveView, toggleNewsLike,
@@ -11,8 +11,8 @@ globalThis.EnduroModules.interaction = function installInteraction({
   viewRoot.addEventListener("input",e=>{
     if (e.target.form?.id === "shopReviewForm") {
       const id = e.target.form.dataset.productId;
-      const text = document.getElementById("shopReviewText").value;
-      const rating = Number(document.getElementById("shopReviewRating").value);
+      const text = document.getElementById("shopReviewText")?.value ?? "";
+      const rating = Number(document.getElementById("shopReviewRating")?.value || 5);
       if (text || rating !== 5) state.shopReviewDrafts.set(id, {text, rating});
       else state.shopReviewDrafts.delete(id);
       return;
@@ -76,7 +76,7 @@ globalThis.EnduroModules.interaction = function installInteraction({
 
     if (e.target.closest("[data-history-back]")) {
       if (window.history.length > 1) window.history.back();
-      else navigateTo("#/pulse");
+      else navigateTo("#/home");
       return;
     }
 
@@ -177,7 +177,7 @@ globalThis.EnduroModules.interaction = function installInteraction({
 
     const lkOpenEvent = e.target.closest("[data-lk-open-event]");
     if (lkOpenEvent) {
-      navigateTo(`#/events/${lkOpenEvent.dataset.lkOpenEvent}`);
+      navigateTo(`#/events/${encodeURIComponent(lkOpenEvent.dataset.lkOpenEvent)}`);
       return;
     }
 
@@ -332,7 +332,7 @@ globalThis.EnduroModules.interaction = function installInteraction({
     if (openRentalEl) {
       e.stopPropagation();
       state.returnToSearch = state.activeTab === "search";
-      navigateTo(`#/rentals/${openRentalEl.dataset.openRental}`);
+      navigateTo(`#/rentals/${encodeURIComponent(openRentalEl.dataset.openRental)}`);
       return;
     }
 

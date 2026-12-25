@@ -11,12 +11,16 @@ globalThis.EnduroModules.format = function createFormat() {
   }
 
   function formatMoscowTime(date) {
-    return timestamp.format(date);
+    const parsed = date instanceof Date ? date : new Date(date);
+    if (!Number.isFinite(parsed.getTime())) return "";
+    return timestamp.format(parsed);
   }
 
   const priceFormatter = new Intl.NumberFormat("ru-RU");
   function formatPrice(value) {
-    return priceFormatter.format(Number(value)) + " ₽";
+    const num = Number(value);
+    if (!Number.isFinite(num)) return "";
+    return priceFormatter.format(num) + " ₽";
   }
 
   function matchesQuery(fields, query) {

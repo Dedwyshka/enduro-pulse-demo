@@ -16,14 +16,43 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-function Invoke-SqliteOnlineBackup {
+function Test-SqliteIntegrity {
   param(
-    [Parameter(Mandatory = $true)][string]$SourcePath,
-    [Parameter(Mandatory = $true)][string]$DestPath
+    [Parameter(Mandatory = $true)][string]$DbPath
   )
 
-  $tmpPath = "$DestPath.tmp"
-  if (Test-Path -LiteralPath $tmpPath) { Remove-Item -LiteralPath $tmpPath -Force }
+  $script = @'
+const { DatabaseSync } = require("node:sqlite");
+const db = new DatabaseSync(process.env.EP_SQLITE_CHK, { readOnly: true });
+try {
+  const row = db.prepare("PRAGMA integrity_check").get();
+  if (!row || row.integrity_check !== "ok") {
+    throw new Error("integrity_check failed: " + JSON.stringify(row));
+  }
+} finally {
+  db.close();
+}
+'@
+
+  $prevChk = $env:EP_SQLITE_CHK
+  try {
+    $env:EP_SQLITE_CHK = $DbPath
+    $script | & $NodeBin -
+  } finally {
+    $env:EP_SQLITE_CHK = $prevChk
+  }
+  if ($LASTEXITCODE -ne 0) {
+    throw "Integrity check failed for $DbPath"
+  }
+}
+
+function Invoke-SqliteBackupToTemp {
+  param(
+    [Parameter(Mandatory = $true)][string]$SourcePath,
+    [Parameter(Mandatory = $true)][string]$TempPath
+  )
+
+  if (Test-Path -LiteralPath $TempPath) { Remove-Item -LiteralPath $TempPath -Force }
 
   $script = @'
 const { DatabaseSync, backup } = require("node:sqlite");
@@ -56,17 +85,26 @@ const dst = process.env.EP_SQLITE_DST;
   $prevDst = $env:EP_SQLITE_DST
   try {
     $env:EP_SQLITE_SRC = $SourcePath
-    $env:EP_SQLITE_DST = $tmpPath
+    $env:EP_SQLITE_DST = $TempPath
     $script | & $NodeBin -
   } finally {
     $env:EP_SQLITE_SRC = $prevSrc
     $env:EP_SQLITE_DST = $prevDst
   }
   if ($LASTEXITCODE -ne 0) {
-    if (Test-Path -LiteralPath $tmpPath) { Remove-Item -LiteralPath $tmpPath -Force }
+    if (Test-Path -LiteralPath $TempPath) { Remove-Item -LiteralPath $TempPath -Force }
     throw "Online backup failed for $SourcePath"
   }
+}
 
+function Invoke-SqliteOnlineBackup {
+  param(
+    [Parameter(Mandatory = $true)][string]$SourcePath,
+    [Parameter(Mandatory = $true)][string]$DestPath
+  )
+
+  $tmpPath = "$DestPath.tmp"
+  Invoke-SqliteBackupToTemp -SourcePath $SourcePath -TempPath $tmpPath
   Move-Item -LiteralPath $tmpPath -Destination $DestPath -Force
 }
 
@@ -80,6 +118,9 @@ function Restore-OneDatabase {
     Write-Host "[backup-sqlite] Пропуск: $SourceFile не найден"
     return
   }
+
+  # Сначала проверяем целостность исходного бэкапа до любых изменений рабочей базы.
+  Test-SqliteIntegrity -DbPath $SourceFile
 
   $targetParent = Split-Path -Parent $TargetFile
   if ($targetParent -and -not (Test-Path -LiteralPath $targetParent)) {
@@ -95,12 +136,17 @@ function Restore-OneDatabase {
     Write-Host "[backup-sqlite] Текущая база сохранена в $preCopy"
   }
 
+  # Сначала собираем и проверяем временный файл, и только затем убираем старые WAL/SHM и заменяем БД.
+  $tmpPath = "$TargetFile.tmp"
+  Invoke-SqliteBackupToTemp -SourcePath $SourceFile -TempPath $tmpPath
+
   foreach ($suffix in @("-wal", "-shm")) {
     $sidecar = "$TargetFile$suffix"
     if (Test-Path -LiteralPath $sidecar) { Remove-Item -LiteralPath $sidecar -Force }
   }
 
-  Invoke-SqliteOnlineBackup -SourcePath $SourceFile -DestPath $TargetFile
+  Move-Item -LiteralPath $tmpPath -Destination $TargetFile -Force
+  Test-SqliteIntegrity -DbPath $TargetFile
   Write-Host "[backup-sqlite] Восстановлено: $SourceFile -> $TargetFile (integrity_check=ok)"
 }
 
@@ -114,6 +160,9 @@ if ($Restore) {
     }
   } else {
     $leaf = Split-Path -Leaf $Restore
+    if ($leaf -notin @("riders.sqlite", "cover-history.sqlite")) {
+      throw "Ожидался файл riders.sqlite или cover-history.sqlite, получен: $leaf"
+    }
     Restore-OneDatabase -SourceFile $Restore -TargetFile (Join-Path $DataDir $leaf)
   }
   exit 0
@@ -121,6 +170,11 @@ if ($Restore) {
 
 $stamp = (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
 $destDir = Join-Path $BackupDir $stamp
+if (Test-Path -LiteralPath $destDir) {
+  Start-Sleep -Seconds 1
+  $stamp = (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
+  $destDir = Join-Path $BackupDir $stamp
+}
 New-Item -ItemType Directory -Path $destDir -Force | Out-Null
 
 $count = 0

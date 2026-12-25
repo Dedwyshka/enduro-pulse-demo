@@ -8,7 +8,10 @@
     const { bindModerationQueue } = moderation;
     const { createDrawerEditorRenderer } = drawerEditor;
 
-    function open({ data, state, request, refresh, showToast, navigateTo, tab = "editor", kind = "rentals", target = "", field } = {}) {
+    function open(opts = {}) {
+      const { data, state, request, refresh, showToast, navigateTo, tab = "editor", kind, target, field } = opts;
+      const resolvedKind = kind || "rentals";
+      const resolvedTarget = target || "";
       const ctx = {
         data: data || rt.ownerCtx?.data || rt.studioCtx?.DATA || {},
         state: state || rt.ownerCtx?.state || rt.studioCtx?.state || {},
@@ -19,16 +22,19 @@
       };
 
       if (rt.drawerApi) {
-        rt.drawerApi.switchTab(tab);
-        if (kind || target) rt.drawerApi.selectEntity(kind || "rentals", target || "");
+        if (kind !== undefined || target !== undefined) {
+          rt.drawerApi.selectEntity(resolvedKind, resolvedTarget, { silent: true });
+        }
+        rt.drawerApi.switchTab(tab, field);
         return;
       }
 
       const store = getStore();
+      const prevFocused = typeof document !== "undefined" ? document.activeElement : null;
       const drawerState = {
         activeTab: tab === "reports" ? "reports" : "editor",
-        selectedKind: Object.hasOwn(schema, kind) && kind !== "users" ? kind : "rentals",
-        selectedTarget: target || "",
+        selectedKind: Object.hasOwn(schema, resolvedKind) && resolvedKind !== "users" ? resolvedKind : "rentals",
+        selectedTarget: resolvedTarget,
         isCreatingNew: false,
         pickerQuery: "",
         serverHistory: []
@@ -67,11 +73,14 @@
 
       function close() {
         document.removeEventListener("keydown", onKeyDown);
+        if (typeof window !== "undefined") window.removeEventListener?.("hashchange", onHashChange);
         backdrop.remove();
         drawer.remove();
         rt.drawerApi = null;
+        if (prevFocused && prevFocused.isConnected) prevFocused.focus?.({ preventScroll: true });
       }
       function onKeyDown(e) { if (e.key === "Escape") close(); }
+      function onHashChange() { close(); }
 
       function renderReportsPanel() {
         updateOwnerBarCounts();
@@ -101,7 +110,7 @@
         refreshHistory
       });
 
-      function switchTab(nextTab) {
+      function switchTab(nextTab, focusField) {
         drawerState.activeTab = nextTab === "reports" ? "reports" : "editor";
         drawer.querySelectorAll("[data-drawer-tab]").forEach((btn) => {
           const on = btn.dataset.drawerTab === drawerState.activeTab;
@@ -115,18 +124,22 @@
           void refreshReports(ctx);
         } else {
           renderEditorPanel();
+          if (focusField) {
+            const inp = editorPanel.querySelector(`[name="${focusField}"]`);
+            inp?.focus?.();
+          }
           void refreshHistory();
         }
       }
 
-      function selectEntity(nextKind, nextTarget) {
+      function selectEntity(nextKind, nextTarget, { silent = false } = {}) {
         if (nextKind && Object.hasOwn(schema, nextKind) && nextKind !== "users") {
           drawerState.selectedKind = nextKind;
         }
         drawerState.selectedTarget = nextTarget || "";
         drawerState.isCreatingNew = false;
         drawerState.pickerQuery = "";
-        if (drawerState.activeTab === "editor") renderEditorPanel();
+        if (!silent && drawerState.activeTab === "editor") renderEditorPanel();
       }
 
       drawer.querySelectorAll("[data-drawer-tab]").forEach((btn) => {
@@ -140,10 +153,11 @@
       };
       backdrop.onclick = close;
       document.addEventListener("keydown", onKeyDown);
+      if (typeof window !== "undefined") window.addEventListener?.("hashchange", onHashChange);
       document.body.append(backdrop, drawer);
 
       rt.drawerApi = { close, switchTab, selectEntity, renderReports: renderReportsPanel, refreshHistory };
-      switchTab(drawerState.activeTab);
+      switchTab(drawerState.activeTab, field);
     }
 
     return { open };

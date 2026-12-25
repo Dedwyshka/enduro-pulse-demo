@@ -5,7 +5,7 @@
 /* 1. Wide Admin Drawer Modifier & Sticky Footer */
 .ep-admin-drawer.ep-adm-drawer-wide,
 .ep-admin-drawer.is-wide {
-  width: min(580px, 100vw);
+  width: min(580px, 100%);
 }
 
 .ep-adm-drawer-head-meta {
@@ -28,6 +28,13 @@
   background: var(--bg-canvas);
 }
 
+.ep-admin-drawer .ep-adm-drawer-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  margin: 4px -16px -24px;
+}
+
 .ep-adm-drawer-foot-group {
   display: flex;
   align-items: center;
@@ -40,6 +47,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .ep-adm-seg {
@@ -163,16 +171,29 @@
   min-width: 0;
 }
 
-.ep-adm-field label {
+.ep-adm-field label,
+.ep-adm-field-label {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   font-size: 12px;
   font-weight: 700;
   color: var(--text-secondary);
+}
+
+.ep-adm-field > label:not(.ep-adm-chip):not(.ep-adm-toggle-row) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .ep-adm-field input:not([type="checkbox"]):not([type="radio"]),
 .ep-adm-field select,
 .ep-adm-field textarea {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 36px;
   padding: 7px 10px;
   border-radius: 5px;
@@ -181,7 +202,12 @@
   color: var(--text-primary);
   font-size: 13px;
   line-height: 1.4;
+  text-overflow: ellipsis;
   transition: border-color 140ms ease;
+}
+
+.ep-adm-field select {
+  overflow: hidden;
 }
 
 .ep-adm-field textarea {
@@ -193,7 +219,8 @@
 .ep-adm-field select:focus,
 .ep-adm-field textarea:focus {
   border-color: var(--accent);
-  outline: none;
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .ep-adm-field .is-invalid,

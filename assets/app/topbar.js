@@ -1,11 +1,11 @@
 "use strict";
 globalThis.EnduroModules.topbar = function createTopbar({
     ensureCatalog, state, viewRoot, globalSearchInput, globalSearchDropdown, notifToggle,
-    notifDropdown, themeToggleBtn, authOpenBtn, profileBtn, modalOverlay, modalCloseBtn,
+    notifDropdown, themeToggleBtn, profileBtn, modalOverlay, modalCloseBtn,
     lightboxOverlay, lightboxCloseBtn, mapView, applyTheme, showToast, navigateTo, syncFromHash,
     toggleNotifDropdown, closeAllCustomSelects, toggleLkPanel, closeGlobalSearchDropdown,
     renderGlobalSearchDropdown, getFilteredRentals, hideBikeTooltip, closeWishlistPopover,
-    defaultVariantIndex, openModal, closeModal, closeLightbox, syncYandexLeafletMap,
+    defaultVariantIndex, closeModal, closeLightbox, syncYandexLeafletMap,
     jumpToLikedTarget
   }) {
   const menuButton = document.getElementById("menuButton");
@@ -136,7 +136,7 @@ globalThis.EnduroModules.topbar = function createTopbar({
         return;
       }
       if (e.target.closest("[data-open-rental],[data-open-shop-product],[data-lk-open-event],[data-jump-news],[data-jump-forum]")) {
-        const query = globalSearchInput.value.trim();
+        const query = (globalSearchInput?.value || "").trim();
         const results = "#/search?q=" + encodeURIComponent(query);
         if (query && location.hash !== results) history.pushState(null, "", results);
       }
@@ -231,6 +231,17 @@ globalThis.EnduroModules.topbar = function createTopbar({
   });
 
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Tab" && lightboxOverlay && !lightboxOverlay.classList.contains("hidden") && !document.querySelector("dialog[open]")) {
+      const controls = Array.from(lightboxOverlay.querySelectorAll("button, [href], [tabindex]"))
+        .filter((control) => control.tabIndex >= 0 && !control.matches(":disabled") && control.getClientRects().length);
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (first && (!controls.includes(document.activeElement) || document.activeElement === (e.shiftKey ? first : last))) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+      return;
+    }
     if (e.key === "Tab" && state.modal.type && !document.querySelector("dialog[open]") && (!lightboxOverlay || lightboxOverlay.classList.contains("hidden"))) {
       const controls = Array.from(modalOverlay.querySelectorAll("button, input, select, textarea, summary, a[href], [tabindex]"))
         .filter((control) => control.tabIndex >= 0 && !control.matches(":disabled") && control.getClientRects().length);
@@ -254,9 +265,9 @@ globalThis.EnduroModules.topbar = function createTopbar({
         closeLightbox();
         return;
       }
-      if (!modalOverlay.classList.contains("hidden")) closeModal();
-      if (!notifDropdown.classList.contains("hidden")) { toggleNotifDropdown(false); notifToggle.focus(); }
-      if (state.lkOpen) { toggleLkPanel(false); profileBtn.focus(); }
+      if (!modalOverlay.classList.contains("hidden")) { closeModal(); return; }
+      if (!notifDropdown.classList.contains("hidden")) { toggleNotifDropdown(false); notifToggle.focus(); return; }
+      if (state.lkOpen) { toggleLkPanel(false); profileBtn.focus(); return; }
       if (state.openShopAlertKey) closeWishlistPopover();
       closeGlobalSearchDropdown();
       hideBikeTooltip();

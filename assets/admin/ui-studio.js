@@ -36,13 +36,27 @@
       const sectionChanged = uiState.section !== validSection;
       uiState.section = validSection;
 
-      if (itemId) {
-        const kindMap = { news: "news", events: "events", rentals: "rentals", shops: "products", forum: "forumPosts" };
-        if (kindMap[validSection]) {
+      const kindMap = { news: "news", events: "events", rentals: "rentals", shops: "products", forum: "forumPosts" };
+      const routeItemKey = itemId ? `${validSection}:${itemId}` : "";
+      if (itemId && routeItemKey !== uiState.lastRouteItemKey) {
+        uiState.lastRouteItemKey = routeItemKey;
+        if (validSection === "forum") {
+          const isChannel = (itemId === "new" && uiState.forumSubTab === "channels")
+            || store.getAllItems("channels", DATA).some((c) => c.id === itemId);
+          uiState.forumSubTab = isChannel ? "channels" : "posts";
+          uiState.editing = { kind: isChannel ? "channels" : "forumPosts", id: itemId === "new" ? null : itemId };
+        } else if (kindMap[validSection]) {
+          if (validSection === "news") uiState.newsSubTab = "all";
           uiState.editing = { kind: kindMap[validSection], id: itemId === "new" ? null : itemId };
         }
-      } else if (sectionChanged && uiState.editing && uiState.editing.id !== null) {
-        uiState.editing = null;
+      } else if (!itemId) {
+        uiState.lastRouteItemKey = "";
+        if (sectionChanged && uiState.editing) {
+          const allowedKinds = validSection === "forum" ? ["forumPosts", "channels"] : (kindMap[validSection] ? [kindMap[validSection]] : []);
+          if (!allowedKinds.includes(uiState.editing.kind) || uiState.editing.id !== null) {
+            uiState.editing = null;
+          }
+        }
       }
 
       rt.studioCtx = {
@@ -122,6 +136,9 @@
 
       bindStudioEvents(container, rt.studioCtx);
       updateOwnerBarCounts();
+      if (validSection === "reports" && !rt.reportsState.loaded && !rt.reportsState.pending && rt.studioCtx.request) {
+        void actions.refreshReports({ ...rt.studioCtx, data: DATA, refresh: onDataChange });
+      }
     }
 
     return {

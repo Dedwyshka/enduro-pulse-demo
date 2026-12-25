@@ -11,7 +11,8 @@ const escapeHtml = (value) => String(value)
   .replaceAll("&", "&amp;")
   .replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;")
-  .replaceAll('"', "&quot;");
+  .replaceAll('"', "&quot;")
+  .replaceAll("'", "&#39;");
 
 const DECISION_NAMES = {
   hide: "Скрыто",
@@ -119,19 +120,24 @@ export async function reportsPage(request, url, env, secret, site) {
   const form = new URLSearchParams(rawBody);
   const target = form.get("id");
   if (post && !target) return new Response(null, { status: 400, headers: h });
-  const response = await env.RIDERS.getByName("community").fetch("https://riders/", {
-    method: "POST",
-    body: JSON.stringify({
-      moderator: true,
-      action: post ? "resolve" : "reports",
-      data: {
-        target,
-        decision: form.get("decision"),
-        reason: form.get("reason"),
-        cursor: url.searchParams.get("cursor"),
-      },
-    }),
-  });
+  let response;
+  try {
+    response = await env.RIDERS.getByName("community").fetch("https://riders/", {
+      method: "POST",
+      body: JSON.stringify({
+        moderator: true,
+        action: post ? "resolve" : "reports",
+        data: {
+          target,
+          decision: form.get("decision"),
+          reason: form.get("reason"),
+          cursor: url.searchParams.get("cursor"),
+        },
+      }),
+    });
+  } catch {
+    return new Response("Сервис жалоб временно недоступен.", { status: 503, headers: h });
+  }
   if (!response.ok) {
     const message = response.status === 409
       ? "Решение уже изменилось. Обновите список жалоб."
@@ -142,7 +148,13 @@ export async function reportsPage(request, url, env, secret, site) {
     });
   }
   if (post) return new Response(null, { status: 303, headers: { ...h, Location: "/reports" } });
-  const { reports, nextCursor, decisions = [] } = await response.json();
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    return new Response("Сервис жалоб вернул некорректный ответ.", { status: 502, headers: h });
+  }
+  const { reports = [], nextCursor, decisions = [] } = payload || {};
   const reportTitleById = new Map();
   const cards = reports.map((row, idx) => {
     const time = formatMskTime(row.created);
@@ -180,7 +192,10 @@ export async function reportsPage(request, url, env, secret, site) {
 
   const log = decisions.map((d, idx) => {
     const decisionName = DECISION_NAMES[d.decision] || "Обработано";
-    const subjectTitle = reportTitleById.get(d.report) || "Материал сообщества";
+    const resolvedTitle = d.target || d.context
+      ? describeModerationTarget(d.target || "", d.context).title
+      : "";
+    const subjectTitle = reportTitleById.get(d.report) || resolvedTitle || "Материал сообщества";
     return `<li><span class="pill pill-neutral">${escapeHtml(decisionName)}</span> <strong>${escapeHtml(subjectTitle)}</strong> · ${escapeHtml(d.reason || "Без комментария")}<br><small>${escapeHtml(formatMskTime(d.created))} МСК · Модератор: ${escapeHtml(d.moderator || "Администратор")} · #${idx + 1}</small></li>`;
   }).join("");
 
@@ -213,7 +228,7 @@ export async function reportsPage(request, url, env, secret, site) {
     .btn-primary{background:#ff493e;color:#160908}.btn-secondary{background:#23262a;color:#f3f4f6;border-color:#3a3f45}
     details{margin-top:20px;padding:14px;border:1px solid #2c3035;border-radius:10px;background:#141619}
     summary{cursor:pointer;font-weight:600}ol{padding-left:20px;display:grid;gap:10px}</style>
-    <nav><a href="${site}/#/home">← Вернуться на сайт</a><a href="${site}/#/admin/reports">Открыть в панели управления</a></nav>
+    <nav><a href="${escapeHtml(site)}/#/home">← Вернуться на сайт</a><a href="${escapeHtml(site)}/#/admin/reports">Открыть в панели управления</a></nav>
     <h1>Очередь модерации · ${reports.length}</h1>${cards || "<p class=\"muted\">Открытых жалоб нет — на сайте чисто.</p>"}${nextCursor ? `<a href="/reports?cursor=${encodeURIComponent(nextCursor)}">Ещё жалобы</a>` : ""}<details><summary>Последние решения (${decisions.length})</summary><ol>${log || "<li>Решений пока нет.</li>"}</ol></details></html>`, { headers: h });
 }
 
@@ -229,8 +244,11 @@ export async function handleRidersProxy(request, url, env, { adminReady, usernam
   const routeMatch = /^\/api\/riders\/([A-Za-z]+)$/.exec(url.pathname);
   if (!routeMatch) return new Response(null, { status: 404, headers: h });
   const action = routeMatch[1];
+  if (request.method !== "POST") {
+    return new Response(null, { status: 405, headers: { ...h, Allow: "POST, OPTIONS" } });
+  }
   const contentType = (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-  if (request.method !== "POST" || contentType !== "application/json") {
+  if (contentType !== "application/json") {
     return new Response(null, { status: 415, headers: h });
   }
   const maxBodyBytes = action === "prefsSave" ? 72 * 1024 : 20000;
@@ -239,29 +257,49 @@ export async function handleRidersProxy(request, url, env, { adminReady, usernam
   let data;
   try { data = JSON.parse(rawBody); } catch {}
   if (!data || typeof data !== "object" || Array.isArray(data)) return new Response(null, { status: 400, headers: h });
-  const admin = adminReady && Boolean(
-    origin === siteOrigin
-      ? await linkedExpiry(bearerToken(request), secret, "news.", env)
-      : await getSessionExpiry(cookieToken(request, cookieName), secret),
-  );
+  let admin = false;
+  if (adminReady) {
+    try {
+      if (origin === siteOrigin) {
+        admin = Boolean(await linkedExpiry(bearerToken(request), secret, "news.", env));
+      } else {
+        const cookieOk = Boolean(await getSessionExpiry(cookieToken(request, cookieName), secret));
+        admin = cookieOk || Boolean(await linkedExpiry(bearerToken(request), secret, "news.", env));
+      }
+    } catch {
+      return Response.json({ error: "Проверка сессии временно недоступна." }, { status: 503, headers: h });
+    }
+  }
   if (!env.RIDERS || (["register", "recover", "login", "renewRecovery"].includes(action) && (!username || !(env.RIDER_PEPPER || secret)))) {
     return Response.json({ error: "Клуб временно недоступен. Попробуй позже." }, { status: 503, headers: h });
   }
   const token = cookieToken(request, "__Host-rider");
-  const result = await env.RIDERS.getByName("community").fetch("https://riders/", {
-    method: "POST",
-    body: JSON.stringify({
-      action,
-      data,
-      token,
-      admin,
-      moderator: admin,
-      ip: request.headers.get("cf-connecting-ip") || "local",
-    }),
-  });
-  const { next, clear, ...body } = await result.json();
+  let result;
+  let parsed;
+  try {
+    result = await env.RIDERS.getByName("community").fetch("https://riders/", {
+      method: "POST",
+      body: JSON.stringify({
+        action,
+        data,
+        token,
+        admin,
+        moderator: admin,
+        ip: request.headers.get("cf-connecting-ip") || "local",
+      }),
+    });
+    parsed = await result.json();
+  } catch {
+    return Response.json({ error: "Клуб временно недоступен. Попробуй позже." }, { status: 503, headers: h });
+  }
+  const { next, clear, maxAge, ...body } = parsed && typeof parsed === "object" ? parsed : {};
   if (next || clear) {
-    h["Set-Cookie"] = "__Host-rider=" + (next || "") + "; " + browserCookieAttributes + (clear ? "; Max-Age=0" : data.remember ? "; Max-Age=2592000" : "");
+    const cookieMaxAge = clear
+      ? "; Max-Age=0"
+      : Number.isSafeInteger(maxAge) && maxAge > 0
+        ? `; Max-Age=${maxAge}`
+        : data.remember ? "; Max-Age=2592000" : "";
+    h["Set-Cookie"] = "__Host-rider=" + (next || "") + "; " + browserCookieAttributes + cookieMaxAge;
   }
   return Response.json(body, { status: result.status, headers: h });
 }

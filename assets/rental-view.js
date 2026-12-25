@@ -6,7 +6,7 @@ globalThis.EnduroRentalView=({esc,uiIcon,getInitials})=>{
       <div class="section-head rentals-heading">
         <h1>Прокаты эндуро</h1>
         <span>${uiIcon("pin")} Москва и область</span>
-        <span class="rentals-total" role="status">${uiIcon("layers")} ${total} ${countForms[new Intl.PluralRules("ru").select(total)]}</span>
+        <span class="rentals-total" role="status">${uiIcon("layers")} ${total} ${countForms[new Intl.PluralRules("ru").select(total)] || "баз"}</span>
       </div>
 
       <p class="catalog-check" role="status">${esc(caption)}</p>

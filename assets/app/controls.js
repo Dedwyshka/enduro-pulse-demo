@@ -19,7 +19,7 @@ globalThis.EnduroModules.controls = function createControls({ esc }) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     const trigger = wrap.querySelector(".cselect-trigger");
-    if (!wrap.classList.contains("is-open")) trigger.click();
+    if (!wrap.classList.contains("is-open")) trigger?.click();
     const options = [...wrap.querySelectorAll(".cselect-opt:not(:disabled)")];
     if (!options.length) return;
     const current = options.indexOf(event.target);

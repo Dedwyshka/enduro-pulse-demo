@@ -36,6 +36,7 @@ globalThis.EnduroModules.maps = function createMaps({
       ? `
         <div class="sources-row ymap-popup-links">
           ${links
+            .filter((s) => /^https?:\/\//i.test(String(s?.url || "").trim()))
             .map(
               (s) =>
                 `<a class="source-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.shortLabel || s.label)} ↗</a>`
@@ -113,7 +114,7 @@ globalThis.EnduroModules.maps = function createMaps({
         occupied.some(q => Math.abs(q.x - p.x) < 80 && Math.abs(q.y - p.y) < 40));
       el.classList.toggle("is-compact", compact);
       const visible = (el.querySelector(".ymap-pin")?.textContent || "").replace(/\s+/g, " ").trim();
-      const title = marker.options.title;
+      const title = String(marker.options.title ?? "");
       const normalizedTitle = String(title || "").replace(/\s+/g, " ");
       const visibleRe = visible
         ? new RegExp(`(?:^|[^\\p{L}\\p{N}])${visible.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\\p{L}\\p{N}])`, "iu")
@@ -239,7 +240,7 @@ globalThis.EnduroModules.maps = function createMaps({
         const btn = e.target.closest("[data-popup-open-rental]");
         if (btn) {
           e.stopPropagation();
-          navigateTo(`#/rentals/${btn.dataset.popupOpenRental}`);
+          navigateTo(`#/rentals/${encodeURIComponent(btn.dataset.popupOpenRental)}`);
         }
       });
     }

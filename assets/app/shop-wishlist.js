@@ -131,7 +131,7 @@ globalThis.EnduroModules.shopWishlist = function createShopWishlist({
             return `
             <article class="wishlist-card">
               <div style="display:flex; gap:12px; align-items:center;">
-                <div class="wishlist-thumb-frame">${product ? renderProductPhotoHtml(product, 0, "side", variant) : ""}</div>
+                <div class="wishlist-thumb-frame">${product ? (globalThis.EnduroShopMedia ? globalThis.EnduroShopMedia.renderPhoto(product, 0, "side", variant) : renderProductPhotoHtml(product, 0, "side", variant)) : ""}</div>
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:800; font-size:15px;">${esc(w.productName)}</div>
                   <div style="font-size:12px; color:var(--text-secondary);">Размер / версия: <strong class="mono">${esc(w.variantLabel)}</strong></div>

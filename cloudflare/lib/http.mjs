@@ -83,3 +83,32 @@ export function cookieToken(request, name) {
   const cookie = (request.headers.get("cookie") || "").split(/;\s*/).find((entry) => entry.startsWith(prefix));
   return cookie?.slice(prefix.length) || "";
 }
+
+export function stripCookie(request, name) {
+  const prefix = name + "=";
+  const kept = (request.headers.get("cookie") || "")
+    .split(/;\s*/)
+    .filter((entry) => entry && !entry.startsWith(prefix));
+  const headers = new Headers(request.headers);
+  if (kept.length) headers.set("cookie", kept.join("; "));
+  else headers.delete("cookie");
+  return new Request(request, { headers });
+}
+
+export function resolveDeployment(env) {
+  const raw = typeof env?.SITE_URL === "string" ? env.SITE_URL.trim() : "";
+  if (raw) {
+    try {
+      const base = new URL(raw);
+      if ((base.protocol === "https:" || base.protocol === "http:") && !base.username && !base.password && !base.search && !base.hash) {
+        const path = base.pathname.replace(/\/+$/, "") + "/";
+        return {
+          site: base.origin + path.slice(0, -1),
+          siteOrigin: base.origin,
+          path,
+        };
+      }
+    } catch {}
+  }
+  return globalThis.EnduroDeployment;
+}

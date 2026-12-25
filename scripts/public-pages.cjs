@@ -24,16 +24,17 @@ const referrerTag='<meta name="referrer" content="strict-origin-when-cross-origi
 // статическая сборка использует встроенные скрипты предзагрузки/каталога и внешние тайлы карт.
 // В исходниках модули загружаются обычными script/link, в том числе через file://.
 // Для Pages объединяем их в том же порядке и обновляем версию по содержимому.
-const {rebaseModuleCssForRoot}=require("./css-manifest.cjs");
+const {CSS_MODULES,rebaseModuleCssForRoot}=require("./css-manifest.cjs");
 const cssParts=[];
 let cssSlot=false;
-const withCss=rawIndex.replace(/<link rel="stylesheet" href="\.\/(assets\/styles\/[\w-]+\.css)\?v=[\w-]+">/g,(_,file)=>{
+const withCss=rawIndex.replace(/<link rel="stylesheet" href="\.\/(assets\/styles\/[\w-]+\.css)(?:\?[^"]*)?">/g,(_,file)=>{
   cssParts.push(read(file).replace(/\r\n/g,"\n"));
   if(!cssSlot){cssSlot=true;return "<!--EP_CSS_BUNDLE-->";}
   return "";
 });
 let styled=withCss,cssHash="";
 if(cssParts.length){
+  if(cssParts.length!==CSS_MODULES.length)throw Error("Не все CSS-модули попали в бандл: "+cssParts.length+" != "+CSS_MODULES.length);
   const combinedCss=rebaseModuleCssForRoot(cssParts.join(""));
   cssHash=require("node:crypto").createHash("sha256").update(combinedCss,"utf8").digest("hex").slice(0,16);
   write("styles.css",combinedCss);
@@ -122,7 +123,7 @@ function rentalIntro(items) {
   '<script>if(/^#\\/rentals\\/?(?:\\?|$)/.test(location.hash))document.getElementById("viewRoot").replaceChildren(document.getElementById("initialRentals").content.cloneNode(true))</script>';
 }
 const riderParts=[],riderFiles=[];
-const withRiders=styled.replace(/<script defer src="\.\/(assets\/riders-[\w-]+\.js)\?v=[\w-]+"><\/script>/g,(_,file)=>{
+const withRiders=styled.replace(/<script defer src="\.\/(assets\/riders-[\w-]+\.js)(?:\?[^"]*)?"><\/script>/g,(_,file)=>{
   riderFiles.push(file);
   riderParts.push(read(file));
   return "";
@@ -132,11 +133,11 @@ if(riderParts.length){
   const ridersBundle=[...riderParts,read("assets/riders.js")].join("\n;\n");
   const ridersHash=require("node:crypto").createHash("sha256").update(ridersBundle).digest("hex").slice(0,16);
   write("assets/riders.js",ridersBundle);
-  ridersStyled=withRiders.replace(/src="\.\/assets\/riders\.js\?v=[\w-]+"/,'src="./assets/riders.js?v='+ridersHash+'"');
+  ridersStyled=withRiders.replace(/src="\.\/assets\/riders\.js(?:\?[^"]*)?"/,'src="./assets/riders.js?v='+ridersHash+'"');
   for(const file of riderFiles)fs.rmSync(path.join(out,file),{force:true});
 }
 const adminParts=[];
-const withAdmin=ridersStyled.replace(/<script defer src="\.\/(assets\/admin\/[\w-]+\.js|assets\/admin-store\.js)\?v=[\w-]+"><\/script>/g,(_,file)=>{
+const withAdmin=ridersStyled.replace(/<script defer src="\.\/(assets\/admin\/[\w-]+\.js|assets\/admin-store\.js)(?:\?[^"]*)?"><\/script>/g,(_,file)=>{
   adminParts.push(read(file));
   return "";
 });
@@ -145,12 +146,12 @@ if(adminParts.length){
   const adminBundle=[...adminParts,read("assets/editor.js")].join("\n;\n");
   const adminHash=require("node:crypto").createHash("sha256").update(adminBundle).digest("hex").slice(0,16);
   write("assets/editor.js",adminBundle);
-  adminStyled=withAdmin.replace(/src="\.\/assets\/editor\.js\?v=[\w-]+"/,'src="./assets/editor.js?v='+adminHash+'"');
+  adminStyled=withAdmin.replace(/src="\.\/assets\/editor\.js(?:\?[^"]*)?"/,'src="./assets/editor.js?v='+adminHash+'"');
   fs.rmSync(path.join(out,"assets","admin"),{recursive:true,force:true});
   fs.rmSync(path.join(out,"assets","admin-store.js"),{force:true});
 }
 const scripts=[];
-const template=adminStyled.replace(/<script defer src="\.\/(assets\/app\/[\w-]+\.js)\?v=[\w-]+"><\/script>/g,(_,file)=>{
+const template=adminStyled.replace(/<script defer src="\.\/(assets\/app\/[\w-]+\.js)(?:\?[^"]*)?"><\/script>/g,(_,file)=>{
   scripts.push(read(file));
   return "";
 });
@@ -159,7 +160,7 @@ if(scripts.length){
   const bundle=[...scripts,read("app.js")].join("\n;\n");
   const hash=require("node:crypto").createHash("sha256").update(bundle).digest("hex").slice(0,16);
   write("app.js",bundle);
-  entry=template.replace(/src="\.\/app\.js\?v=[\w-]+"/,'src="./app.js?v='+hash+'"');
+  entry=template.replace(/src="\.\/app\.js(?:\?[^"]*)?"/,'src="./app.js?v='+hash+'"');
   fs.rmSync(path.join(out,"assets","app"),{recursive:true,force:true});
 }
 const home=entry

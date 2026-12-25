@@ -74,17 +74,25 @@ def parse_enduro_club_list(html_text: str, today: date) -> list[dict]:
 def enrich_enduro_club_detail(item: dict, detail_html: str, today: date) -> dict:
     updated = dict(item)
     start = date.fromisoformat(updated["startDate"])
+    clean_detail = _clean_html(detail_html)
     for match in re.finditer(
-        rf"\b(\d{{1,2}})\s*[-–—]\s*(\d{{1,2}})\s+({_MONTH_PATTERN})\s+(20\d{{2}})",
-        _clean_html(detail_html),
+        rf"(?<![\d.])(\d{{1,2}})(?:\s+({_MONTH_PATTERN})(?:\s+(20\d{{2}}))?)?\s*[-–—]\s*(\d{{1,2}})\s+({_MONTH_PATTERN})\b(?:\s+(20\d{{2}}))?",
+        clean_detail,
         re.I,
     ):
-        d1, d2, month, year = match.groups()
-        if (int(year), _RU_MONTHS[month.lower()], int(d1)) == (start.year, start.month, start.day) and int(d2) > start.day:
-            try:
-                updated["endDate"] = start.replace(day=int(d2)).isoformat()
-            except ValueError:
-                continue
+        d1, m1, y1, d2, m2, y2 = match.groups()
+        end_month = _RU_MONTHS[m2.lower()]
+        start_month = _RU_MONTHS[m1.lower()] if m1 else end_month
+        end_year = int(y2) if y2 else (start.year + int(start_month == 12 and end_month == 1))
+        start_year = int(y1) if y1 else (end_year - int(start_month > end_month))
+        if (start_year, start_month, int(d1)) != (start.year, start.month, start.day):
+            continue
+        try:
+            end_dt = date(end_year, end_month, int(d2))
+        except ValueError:
+            continue
+        if 0 < (end_dt - start).days <= 31:
+            updated["endDate"] = end_dt.isoformat()
             break
     is_past = date.fromisoformat(updated.get("endDate") or updated["startDate"]) < today
 
@@ -154,12 +162,13 @@ def fetch_enduro_club(today: date, http_get_text: Callable[[str], str] = _http_g
         return None
     # Страница обслуживания/капчи или сломанная вёрстка — это ошибка источника, а не пустой календарь.
     cards = listing.split('<div class="card features"')[1:]
-    if not cards or not all(
-        re.search(r'href="(?:https?:)?//enduro-club\.ru/\d+"', card)
+    valid_cards = sum(
+        1 for card in cards
+        if re.search(r'href="(?:https?:)?//enduro-club\.ru/\d+"', card)
         and '<h4 class="card-title">' in card
         and re.search(r"<b>Дата:</b>\s*\d{2}\.\d{2}\.\d{4}", card)
-        for card in cards
-    ):
+    )
+    if not cards or valid_cards == 0 or valid_cards * 2 < len(cards):
         return None
     races = parse_enduro_club_list(listing, today)
 

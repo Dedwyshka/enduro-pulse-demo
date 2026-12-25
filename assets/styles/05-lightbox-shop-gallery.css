@@ -29,6 +29,7 @@
 .lightbox-close:hover {
   border-color: var(--accent);
   background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .lightbox-figure {
@@ -81,7 +82,8 @@
 }
 
 .bike-spec-cell strong {
-  font-family: "JetBrains Mono", monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
 }
 

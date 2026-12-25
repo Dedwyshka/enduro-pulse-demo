@@ -60,7 +60,7 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
           if(!raw)continue;
           const value=JSON.parse(raw);
           if(Array.isArray(value))value.forEach((v,i)=>value[i]=storedProfile(v));
-          else for(const [id,v] of Object.entries(value.users||{}))value.users[id]=storedProfile(v);
+          else if(value && typeof value==="object") for(const [id,v] of Object.entries(value.users||{}))value.users[id]=storedProfile(v);
           const safe=JSON.stringify(value);
           if(raw!==safe)localStorage.setItem(key,safe);
         }catch{state.profileCleanupFailed=true;}
@@ -108,10 +108,10 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
 
   function snapshotPrefs(){
     const {notifications,seen,garage,interests,wishlist,favorites,likedNewsIds,likedCommentKeys,
-      likedForumPostIds,likedForumReplyKeys,likedReviewKeys,repostedNewsIds,repostedForumIds,channelsConfig}=state;
+      likedForumPostIds,likedForumReplyKeys,likedReviewKeys,repostedNewsIds,repostedForumIds,reportedKeys,channelsConfig}=state;
     return structuredClone({users:state.session?{[state.session.nick]:storedProfile(getCurrentUser())}:{},
       notifications,seen,garage,interests,wishlist,favorites,likedNewsIds,likedCommentKeys,
-      likedForumPostIds,likedForumReplyKeys,likedReviewKeys,repostedNewsIds,repostedForumIds,channelsConfig});
+      likedForumPostIds,likedForumReplyKeys,likedReviewKeys,repostedNewsIds,repostedForumIds,reportedKeys,channelsConfig});
   }
 
   function loadUserData() {
@@ -124,7 +124,10 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
         if(profile) raw=JSON.stringify({...old,users:{[state.session.nick]:profile}});
       }
       const saved = JSON.parse(raw||"{}");
-      for(const field of ["notifications","seen","garage","interests"]) if(saved[field]) state[field]=saved[field];
+      if (Array.isArray(saved.notifications)) state.notifications = saved.notifications;
+      if (saved.seen && typeof saved.seen === "object" && !Array.isArray(saved.seen)) state.seen = saved.seen;
+      if (Array.isArray(saved.garage)) state.garage = saved.garage;
+      if (typeof saved.interests === "string") state.interests = saved.interests;
       const nick=state.session?.nick || "Dedwyshka";
       if(nick && Object.hasOwn(saved.users||{},nick)){
         const base = typeof getUserProfile === "function" && !Object.hasOwn(DATA.users, nick) ? getUserProfile(nick) : {};
@@ -132,9 +135,9 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
       } else if (nick && state.session?.serverOwner && typeof loadAccounts === "function" && typeof getUserProfile === "function") {
         const ownerAccounts = loadAccounts();
         const savedOwner = ownerAccounts.find((a) => a?.nick === nick) || ownerAccounts[0];
-        DATA.users[nick] = { ...getUserProfile(nick), ...(savedOwner ? storedProfile(savedOwner) : {}), ...DATA.users[nick], nick };
+        DATA.users[nick] = { ...getUserProfile(nick), ...DATA.users[nick], ...(savedOwner ? storedProfile(savedOwner) : {}), nick };
       }
-      for(const field of ["likedForumReplyKeys","likedReviewKeys"])if(Array.isArray(saved[field]))state[field]=saved[field];
+      for(const field of ["likedForumReplyKeys","likedReviewKeys","reportedKeys"])if(Array.isArray(saved[field]))state[field]=saved[field];
       if (Array.isArray(saved.wishlist)) state.wishlist = saved.wishlist;
       if (saved.favorites) state.favorites = { ...state.favorites, ...saved.favorites };
       if (Array.isArray(saved.likedNewsIds)) state.likedNewsIds = saved.likedNewsIds;
@@ -220,7 +223,8 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
       for(const field of Object.keys(local)){
         merged[field]=mergePrefs(state.prefBase?.[field],local[field],latest[field]);
       }
-      merged.wishlist=[...new Map(merged.wishlist.map(w=>[JSON.stringify([w.productId,w.variantLabel]),w])).values()];
+      const rawWishlist=Array.isArray(merged.wishlist)?merged.wishlist:[];
+      merged.wishlist=[...new Map(rawWishlist.map(w=>[JSON.stringify([w.productId,w.variantLabel]),w])).values()];
       const nick=state.session?.nick;
       merged.users=nick?{[nick]:storedProfile(merged.users?.[nick]||local.users[nick])}:{};
       const serialized=JSON.stringify(merged);

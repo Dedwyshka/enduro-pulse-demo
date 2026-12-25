@@ -22,7 +22,8 @@ globalThis.EnduroModules.interactionShop = function createInteractionShop({
         if (!product) { showToast("Товар временно недоступен"); return true; }
         state.alertDraftMode = "below";
         openWishlistPopover(wlModeBtn, product, wl.variantLabel, "wish:" + wl.id, getProductMinInStock(product, wl.variantLabel));
-        if (wl.targetPrice) wishlistPopoverRoot.querySelector("#inlineAlertPrice").value = wl.targetPrice;
+        const priceEl = wishlistPopoverRoot.querySelector("#inlineAlertPrice");
+        if (wl.targetPrice && priceEl) priceEl.value = wl.targetPrice;
         return true;
       }
       if (wl && nextMode && wl.mode !== nextMode) {
@@ -56,7 +57,8 @@ globalThis.EnduroModules.interactionShop = function createInteractionShop({
         return true;
       }
       const prod = DATA.products.find((p) => p.id === openAlertBtn.dataset.alertProduct);
-      const variantLabel = openAlertBtn.dataset.alertVariant || (prod && prod.variants[0] ? prod.variants[0].label : "");
+      if (!prod) { showToast("Товар временно недоступен"); return true; }
+      const variantLabel = openAlertBtn.dataset.alertVariant || (prod.variants?.[0] ? prod.variants[0].label : "");
       const bestRaw = openAlertBtn.dataset.alertBest;
       const bestPrice = bestRaw ? Number(bestRaw) : Infinity;
       const subscription = state.wishlist.find((entry) => entry.productId === prod?.id && entry.variantLabel === variantLabel);
@@ -65,13 +67,18 @@ globalThis.EnduroModules.interactionShop = function createInteractionShop({
       return true;
     }
 
+    const parseVariantIdx = (raw, targetId) => {
+      const parsed = raw !== undefined && raw !== "" ? Number(raw) : NaN;
+      return Number.isInteger(parsed) && parsed >= 0 ? parsed : defaultVariantIndex(targetId);
+    };
+
     const openShopProductEl = e.target.closest("[data-open-shop-product]");
     if (openShopProductEl) {
       const targetId = openShopProductEl.dataset.openShopProduct;
       state.shopsFilter.category = "all";
       state.shopsSelectedId = targetId;
       state.shopsFilter.productId = targetId;
-      state.shopsFilter.variantIdx = Number(openShopProductEl.dataset.variantIdx ?? defaultVariantIndex(targetId));
+      state.shopsFilter.variantIdx = parseVariantIdx(openShopProductEl.dataset.variantIdx, targetId);
       state.shopsFilter.galleryIdx = 0;
       navigateTo(shopProductHash(targetId, state.shopsFilter.variantIdx, openShopProductEl.dataset.variantLabel));
       return true;
@@ -158,7 +165,7 @@ globalThis.EnduroModules.interactionShop = function createInteractionShop({
       const targetId = selectProductBtn.dataset.selectProduct || selectProductBtn.dataset.shopCard;
       state.shopsSelectedId = targetId;
       state.shopsFilter.productId = targetId;
-      state.shopsFilter.variantIdx = Number(selectProductBtn.dataset.variantIdx ?? defaultVariantIndex(targetId));
+      state.shopsFilter.variantIdx = parseVariantIdx(selectProductBtn.dataset.variantIdx, targetId);
       state.shopsFilter.galleryIdx = 0;
       state.openShopAlertKey = null;
       navigateTo(shopProductHash(targetId, state.shopsFilter.variantIdx));

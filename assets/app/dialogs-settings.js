@@ -1,6 +1,6 @@
 "use strict";
 globalThis.EnduroModules.dialogsSettings = function createDialogsSettings({
-    AVATAR_RINGS, state, legacyProfile, getCurrentUser, getInitials, esc, iconBell,
+    AVATAR_RINGS, state, getCurrentUser, getInitials, esc, iconBell,
     iconSettingsProfile, iconSettingsAppearance, iconSettingsPrivacy, renderProfilePhotoPencil,
     normalizeAvatarPreset, normalizeBannerPreset, renderAvatarInner, renderBannerArtwork,
     renderStudioBannerTiles, renderStudioAvatarTiles, uiIcon, club
@@ -13,7 +13,8 @@ globalThis.EnduroModules.dialogsSettings = function createDialogsSettings({
     const draftAvPreset = normalizeAvatarPreset(state.settingsDraftAvatarPreset || user.avatarPreset || "emblem:visor");
     const draftBnPreset = normalizeBannerPreset(state.settingsDraftBannerPreset || user.bannerPreset || "blank");
     const draftNum = state.settingsDraftRiderNumber;
-    const draftRing = state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7";
+    const rawRing = String(state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7").trim();
+    const draftRing = /^#[0-9a-f]{3,8}$/i.test(rawRing) ? rawRing : "#F2F4F7";
     const previewUser = {
       nick: user.nick,
       initials: getInitials(user.nick),
@@ -112,7 +113,7 @@ globalThis.EnduroModules.dialogsSettings = function createDialogsSettings({
               </div>
               <div class="settings-panel-head">
                 <h3 class="settings-panel-title">Внешний вид</h3>
-                <p class="settings-panel-desc">Аватар и баннер в шапке вашего профиля</p>
+                <p class="settings-panel-desc">Аватар и баннер в шапке твоего профиля</p>
               </div>
 
               <div class="settings-preview-card" id="settingsPreviewCard">
@@ -208,7 +209,7 @@ globalThis.EnduroModules.dialogsSettings = function createDialogsSettings({
                 <label class="settings-privacy-row" for="privLiked">
                   <span class="settings-privacy-copy">
                     <span class="settings-privacy-title">Понравившиеся и избранное</span>
-                    <span class="settings-privacy-sub">Показывать другим ваши лайки и избранные позиции</span>
+                    <span class="settings-privacy-sub">Показывать другим твои лайки и избранные позиции</span>
                   </span>
                   <input id="privLiked" class="settings-switch" type="checkbox" ${priv.showLiked !== false ? "checked" : ""}>
                 </label>

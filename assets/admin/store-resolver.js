@@ -10,7 +10,8 @@
       RENTAL_CLASSES,
       SHOP_CATEGORIES,
       COLLECTIONS,
-      clone
+      clone,
+      normalizeKind
     } = constants;
     const { loadStore, ensureBaseSnapshot, getBaseSnapshot, syncSnapshotExternalItems } = persistence;
 
@@ -42,10 +43,10 @@
       return merged;
     }
 
-    function getAllItems(kind, DATA) {
+    function getAllItems(kind, DATA, storeArg) {
       if (!COLLECTIONS.includes(kind)) return [];
       const snap = syncSnapshotExternalItems(DATA);
-      const store = loadStore();
+      const store = storeArg || loadStore();
       const deletedSet = new Set(store.deleted[kind] || []);
       const overrides = store.overrides[kind] || {};
       const list = [];
@@ -117,22 +118,28 @@
       return "#/home";
     }
 
-    function findItemInAnySource(kind, id, DATA) {
+    function findItemInAnySource(kind, id, DATA, storeArg) {
       if (!id) return null;
-      const all = getAllItems(kind, DATA);
-      const hit = all.find((x) => x.id === id);
-      if (hit) return hit;
+      const cleanKind = normalizeKind(kind);
+      if (!COLLECTIONS.includes(cleanKind)) return null;
+      const store = storeArg || loadStore();
+      const overrides = store.overrides[cleanKind] || {};
+      const createdHit = (store.created[cleanKind] || []).find((x) => x.id === id);
+      if (createdHit) return mergeEntity(createdHit, overrides[id], cleanKind);
       const snap = getBaseSnapshot(DATA);
-      const snapHit = snap?.[kind]?.find((x) => x.id === id);
-      if (snapHit) return snapHit;
-      const liveHit = Array.isArray(DATA?.[kind]) ? DATA[kind].find((x) => x.id === id) : null;
-      if (liveHit) return liveHit;
-      const store = loadStore();
-      return (store.created[kind] || []).find((x) => x.id === id) || null;
+      const snapHit = snap?.[cleanKind]?.find((x) => x.id === id);
+      if (snapHit) return mergeEntity(snapHit, overrides[id], cleanKind);
+      if (cleanKind === "news" && snap?.newsIncomingQueue) {
+        const qHit = snap.newsIncomingQueue.find((x) => x.id === id);
+        if (qHit) return mergeEntity(qHit, overrides[id], cleanKind);
+      }
+      const liveHit = Array.isArray(DATA?.[cleanKind]) ? DATA[cleanKind].find((x) => x.id === id) : null;
+      if (liveHit) return mergeEntity(liveHit, overrides[id], cleanKind);
+      return null;
     }
 
-    function resolveEntity(kind, id, DATA) {
-      const cleanKind = kind === "forum" ? "forumPosts" : (kind === "shops" ? "products" : kind);
+    function resolveEntity(kind, id, DATA, storeArg) {
+      const cleanKind = normalizeKind(kind);
       const meta = KIND_META[cleanKind] || { plural: "Раздел", singular: "Запись", route: "home", adminSection: "overview" };
       if (cleanKind === "support") {
         return {
@@ -164,7 +171,7 @@
           entity: null
         };
       }
-      const entity = findItemInAnySource(cleanKind, id, DATA);
+      const entity = findItemInAnySource(cleanKind, id, DATA, storeArg);
       if (!entity) {
         return {
           found: false,
@@ -196,18 +203,18 @@
       };
     }
 
-    function parseTargetDescriptor(row, DATA) {
+    function parseTargetDescriptor(row, DATA, storeArg) {
       const target = String(row?.target || "");
       const parts = target.split(":");
       const prefix = parts[0] || "";
       const ctxKind = row?.context?.kind || "";
 
       // review:<rentals|products|events>:<entityId>:<revId>
-      if (prefix === "review" || ["rentals", "products", "events"].includes(ctxKind)) {
-        const subKind = prefix === "review" ? parts[1] : ctxKind;
+      if (prefix === "review" || ["rentals", "products", "events", "rental", "product", "event", "shops"].includes(ctxKind)) {
+        const subKind = normalizeKind(prefix === "review" ? parts[1] : ctxKind);
         const entityId = prefix === "review" ? parts[2] : (row?.context?.target || "");
         const reviewId = prefix === "review" ? parts.slice(3).join(":") : (row?.context?.id || "");
-        const resolved = resolveEntity(subKind, entityId, DATA);
+        const resolved = resolveEntity(subKind, entityId, DATA, storeArg);
         const map = {
           rentals: { typeCode: "review_rental", typeLabel: "Жалоба на отзыв о прокате", sectionLabel: "Прокаты МО", titlePrefix: "Отзыв о прокате" },
           products: { typeCode: "review_product", typeLabel: "Жалоба на отзыв о товаре", sectionLabel: "Магазины", titlePrefix: "Отзыв о товаре" },
@@ -225,7 +232,7 @@
           entryId: row?.context?.id || reviewId || target,
           openHash: resolved.hash,
           editSection: resolved.adminSection,
-          editId: entityId
+          editId: resolved.found ? entityId : ""
         };
       }
 
@@ -233,7 +240,7 @@
       if (prefix === "comment" || ctxKind === "comment") {
         const newsId = prefix === "comment" ? parts[1] : (row?.context?.target || "");
         const commentId = prefix === "comment" ? parts.slice(2).join(":") : (row?.context?.id || "");
-        const resolved = resolveEntity("news", newsId, DATA);
+        const resolved = resolveEntity("news", newsId, DATA, storeArg);
         const title = resolved.found
           ? `Комментарий к новости «${resolved.title}»`
           : "Комментарий к новости (материал удалён)";
@@ -247,7 +254,7 @@
           entryId: row?.context?.id || commentId || target,
           openHash: resolved.hash,
           editSection: "news",
-          editId: newsId
+          editId: resolved.found ? newsId : ""
         };
       }
 
@@ -255,7 +262,7 @@
       if (prefix === "freply" || ctxKind === "reply") {
         const postId = prefix === "freply" ? parts[1] : (row?.context?.target || "");
         const replyId = prefix === "freply" ? parts.slice(2).join(":") : (row?.context?.id || "");
-        const resolved = resolveEntity("forumPosts", postId, DATA);
+        const resolved = resolveEntity("forumPosts", postId, DATA, storeArg);
         const title = resolved.found
           ? `Ответ в теме «${resolved.title}»`
           : "Ответ в теме форума";
@@ -269,18 +276,19 @@
           entryId: row?.context?.id || replyId || target,
           openHash: resolved.hash,
           editSection: "forum",
-          editId: postId
+          editId: resolved.found ? postId : ""
         };
       }
 
-      // forum:<postId>
-      if (prefix === "forum" || ctxKind === "post") {
-        const postId = prefix === "forum" ? parts.slice(1).join(":") : (row?.context?.id || "");
-        const resolved = resolveEntity("forumPosts", postId, DATA);
-        const snippet = row?.context?.text ? String(row.context.text).trim().slice(0, 64) : "";
+      // forum:<postId> | post:<postId> | forumPosts:<postId>
+      if (prefix === "forum" || prefix === "post" || prefix === "forumPosts" || ctxKind === "post") {
+        const postId = ["forum", "post", "forumPosts"].includes(prefix) ? parts.slice(1).join(":") : (row?.context?.id || "");
+        const resolved = resolveEntity("forumPosts", postId, DATA, storeArg);
+        const rawCtxText = row?.context?.text ? String(row.context.text).trim() : "";
+        const snippet = rawCtxText.slice(0, 64);
         const title = resolved.found
           ? `Пост форума «${resolved.title}»`
-          : (snippet ? `Пост форума «${snippet}${row.context.text.length > 64 ? "…" : ""}»` : "Пост на форуме (архивная запись)");
+          : (snippet ? `Пост форума «${snippet}${rawCtxText.length > 64 ? "…" : ""}»` : "Пост на форуме (архивная запись)");
         return {
           typeCode: "post",
           typeLabel: "Жалоба на пост форума",
@@ -291,7 +299,7 @@
           entryId: row?.context?.id || postId || target,
           openHash: resolved.hash,
           editSection: "forum",
-          editId: postId
+          editId: resolved.found ? postId : ""
         };
       }
 
@@ -308,7 +316,7 @@
       if (Object.hasOwn(directMap, prefix)) {
         const dm = directMap[prefix];
         const entityId = parts.slice(1).join(":");
-        const resolved = resolveEntity(dm.kind, entityId, DATA);
+        const resolved = resolveEntity(dm.kind, entityId, DATA, storeArg);
         return {
           typeCode: dm.typeCode,
           typeLabel: dm.typeLabel,
@@ -319,7 +327,7 @@
           entryId: row?.context?.id || entityId || target,
           openHash: resolved.hash,
           editSection: resolved.adminSection,
-          editId: entityId
+          editId: resolved.found ? entityId : ""
         };
       }
 
