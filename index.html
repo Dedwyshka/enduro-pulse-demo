@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101010">
+  <meta name="theme-color" content="#0d1016">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="enduro-news-feed" content="./assets/live-news.json">
   <meta name="enduro-races-feed" content="./assets/live-races.json">
@@ -12,6 +12,8 @@
   <title>ENDURO.PULSE — Эндуро и Турэндуро Хаб (МСК · РФ · Мир)</title>
   <meta name="description" content="Прокаты эндуро в Подмосковье, сравнение цен в мотомагазинах, календарь прохватов и турниров, новости и форум.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff493e'/%3E%3Cpath d='M6 22l7-12 5 7 3-4 5 9M10 22h12' fill='none' stroke='%2321150f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
   <script>
     // Загружаем только ресурс первого экрана текущего раздела.
     (() => {
@@ -50,26 +52,38 @@
   <link rel="preload" href="./assets/fonts/condensed.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/open-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/vendor/leaflet.css">
-  <link rel="stylesheet" href="./assets/styles/01-tokens-topbar.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/02-popovers-layout.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/03-news-carousel.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/04-rentals-shops-events.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/05-lightbox-shop-gallery.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/06-modals-extensions.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/07-forum-profile-home.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/08-roadbook-editorial.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/09-editorial-news-search.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/10-custom-controls.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/11-settings-shell-preview.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/12-settings-pickers-privacy.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/13-spotlight-search-article.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/14-catalog-rentals-theme.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/15-events-overrides-responsive.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/16-admin-shell.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/17-admin-tables.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/18-admin-moderation.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/19-admin-forms.css?v=20261225-ep53">
-  <link rel="stylesheet" href="./assets/styles/20-admin-responsive.css?v=20261225-ep53">
+  <link rel="stylesheet" href="./assets/styles/01-tokens-topbar.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/02a-popovers-lk.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/02b-layout-buttons-pulse.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/03a-news-media-carousel.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/03b-news-cover-log-comments.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/04a-rentals-map.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/04b-shops-events-bikes.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/05-lightbox-shop-gallery.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/06a-modals-extensions.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/06b-owner-bar-drawer.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/06c-inline-moderation.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/07a-forum-profile-home.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/07b-shops-grid-auth-responsive.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/08a-roadbook-chrome.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/08b-roadbook-frontpage.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/09a-editorial-news-responsive.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/09b-search-dropdown-bulk-map.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/10a-checks-radios-stars.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/10b-cselect-price-stepper.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/11-settings-shell-preview.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/12a-settings-pickers.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/12b-settings-privacy-mobile.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/13a-spotlight-feed.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/13b-spotlight-preview-article.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/14-catalog-rentals-theme.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/15a-events-club-variants.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/15b-tariffs-crop-overrides.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/16-admin-shell.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/17-admin-tables.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/18-admin-moderation.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/19-admin-forms.css?v=20261225-ep54">
+  <link rel="stylesheet" href="./assets/styles/20-admin-responsive.css?v=20261225-ep54">
   <link rel="stylesheet" href="./assets/ride-planner-home.css?v=20261225-ep53">
   <link rel="stylesheet" href="./assets/ride-planner.css?v=20261220-ep30">
   <script defer src="./assets/market.js?v=20261221-ep39"></script>

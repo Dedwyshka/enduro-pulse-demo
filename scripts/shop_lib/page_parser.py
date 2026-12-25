@@ -23,6 +23,8 @@ from shop_lib.config import (
     SPECIFICATIONS,
     TEXT_FIELDS,
     VOID_TAGS,
+    is_small_thumbnail_url,
+    upgrade_thumbnail_url,
 )
 
 
@@ -132,13 +134,15 @@ class ProductPage(HTMLParser):
         classes = set((attrs.get("class") or "").split())
         if self.gallery_stack or self.gallery_fields.intersection(classes):
             in_original_link = any(original for _, original in self.gallery_stack)
-            original = tag == "a" and image_path(attrs.get("href"))
+            href = upgrade_thumbnail_url(attrs.get("href"))
+            original = tag == "a" and image_path(href) and not is_small_thumbnail_url(href)
             if original:
-                self.gallery.append(attrs["href"])
+                self.gallery.append(href)
             if tag == "img" and not in_original_link:
                 for field in ("data-large_image", "data-full", "data-zoom-image", "data-src", "src"):
-                    if image_path(attrs.get(field)):
-                        self.gallery.append(attrs[field])
+                    cand = upgrade_thumbnail_url(attrs.get(field))
+                    if image_path(cand) and not is_small_thumbnail_url(cand):
+                        self.gallery.append(cand)
                         break
             if tag not in VOID_TAGS:
                 self.gallery_stack.append((tag, original))
@@ -355,8 +359,9 @@ def image_path(value):
 
 def unique_photos(urls):
     seen = set()
-    for url in urls:
-        if not image_path(url):
+    for raw_url in urls:
+        url = upgrade_thumbnail_url(raw_url)
+        if not image_path(url) or is_small_thumbnail_url(url):
             continue
         hostname, path, _ = product_url(url)
         path = re.sub(r"/image/cache/", "/image/", path, flags=re.I)

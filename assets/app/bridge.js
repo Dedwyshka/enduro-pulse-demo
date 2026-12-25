@@ -112,6 +112,32 @@ globalThis.EnduroModules.bridge = function installBridge({
     updateTop();
   }
 
+  function registerServiceWorker() {
+    try {
+      if (typeof navigator === "undefined" || !navigator?.serviceWorker?.register) return;
+      if (typeof location === "undefined") return;
+      const host = String(location.hostname || "").toLowerCase();
+      const allowed = location.protocol === "https:" || host === "localhost" || host === "127.0.0.1";
+      if (!allowed) return;
+      const run = () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+      };
+      if (typeof document !== "undefined" && document.readyState === "complete") run();
+      else window.addEventListener?.("load", run, { once: true });
+    } catch {}
+  }
+
+  function installNetworkStatus() {
+    try {
+      window.addEventListener?.("offline", () => {
+        showToast("Нет связи — показаны сохранённые данные");
+      });
+      window.addEventListener?.("online", () => {
+        showToast("Связь восстановлена");
+      });
+    } catch {}
+  }
+
   function boot() {
     if (state.profileCleanupFailed) showToast("Не удалось очистить старые данные профиля в браузере.");
     hydrateRentalFeed();
@@ -124,6 +150,8 @@ globalThis.EnduroModules.bridge = function installBridge({
     updateAdminBadge();
     if (!window.location.hash) window.history.replaceState(null, "", "#/home");
     syncFromHash();
+    registerServiceWorker();
+    installNetworkStatus();
 
     (dedicatedNewsAdmin ? Promise.resolve(false) : connectAdminBrowser().catch(() => false))
       .then(async (redirecting) => {

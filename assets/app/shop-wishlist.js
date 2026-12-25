@@ -4,6 +4,18 @@ globalThis.EnduroModules.shopWishlist = function createShopWishlist({
     renderProductPhotoHtml
   }) {
   const { shopVariantAvailability, shopStockLabel, summarizeShopProduct } = globalThis.EnduroMarket;
+  const pluralStores = (n) => `${n} ${({ one: "магазин", few: "магазина", many: "магазинов" })[new Intl.PluralRules("ru").select(n)] || "магазинов"}`;
+
+  function renderWishlistThumb(product, variant) {
+    if (!product) return "";
+    const html = globalThis.EnduroShopMedia
+      ? globalThis.EnduroShopMedia.renderPhoto(product, 0, "side", variant)
+      : renderProductPhotoHtml(product, 0, "side", variant);
+    return html.replace(/<img\b([^>]*?)\bsrc="([^"]+)"/, (full, before, src) => {
+      const m = /^(?:\.\/)?assets\/products\/([^/?#]+)\.(?:jpe?g|png)$/i.exec(String(src || "").trim());
+      return m ? `<img${before}src="${esc(`./assets/thumbs/prod-${m[1]}.webp`)}" data-fallback-src="${esc(src)}"` : full;
+    });
+  }
 
   function getProductMinInStock(product, variantLabel) {
     return summarizeShopProduct(product, variantLabel).price;
@@ -128,16 +140,17 @@ globalThis.EnduroModules.shopWishlist = function createShopWishlist({
             const product = DATA.products.find((p) => p.id === w.productId);
             const variant = product?.variants.find((v) => v.label === w.variantLabel);
             const quote = shopVariantAvailability(variant);
+            const storeCount = new Set((quote.offers || []).filter((o) => !o.pageMissing && o.offer?.store).map((o) => o.offer.store.trim().toLowerCase())).size;
             return `
             <article class="wishlist-card">
               <div style="display:flex; gap:12px; align-items:center;">
-                <div class="wishlist-thumb-frame">${product ? (globalThis.EnduroShopMedia ? globalThis.EnduroShopMedia.renderPhoto(product, 0, "side", variant) : renderProductPhotoHtml(product, 0, "side", variant)) : ""}</div>
+                <div class="wishlist-thumb-frame">${renderWishlistThumb(product, variant)}</div>
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:800; font-size:15px;">${esc(w.productName)}</div>
                   <div style="font-size:12px; color:var(--text-secondary);">Размер / версия: <strong class="mono">${esc(w.variantLabel)}</strong></div>
                   <div style="margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span class="pill ${quote.stock === true ? "pill-ok" : quote.stock === false ? "pill-bad" : "pill-neutral"}">${quote.offers.length ? shopStockLabel(quote.stock, quote.offers) : "Нет предложений"}</span>
-                    ${quote.lowest !== null ? `<span class="price-num">от ${formatPrice(quote.lowest)}</span>` : ""}
+                    ${quote.lowest !== null ? `<span class="price-num">от ${formatPrice(quote.lowest)}${storeCount > 1 ? ` · ${pluralStores(storeCount)}` : ""}</span>` : ""}
                     <span class="pill pill-accent">${esc(modeNames[w.mode] || "Оповещение")}${w.mode === "below" && w.targetPrice ? `: до ${formatPrice(w.targetPrice)}` : ""}</span>
                   </div>
                 </div>

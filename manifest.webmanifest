@@ -1,0 +1,33 @@
+{
+  "name": "Enduro Pulse",
+  "short_name": "Enduro Pulse",
+  "description": "Прокаты эндуро в Подмосковье, сравнение цен в мотомагазинах, календарь прохватов и турниров, новости и форум.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1016",
+  "theme_color": "#0d1016",
+  "lang": "ru",
+  "dir": "ltr",
+  "categories": ["sports", "navigation", "shopping"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

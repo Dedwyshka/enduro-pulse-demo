@@ -21,6 +21,7 @@ from shop_lib.page_parser import (
     schema_images,
     schema_type,
     unique_photos,
+    upgrade_thumbnail_url,
 )
 
 
@@ -41,7 +42,11 @@ def read_gallery(html, url, *, page=None):
         metadata.extend(page.meta["og:image"])
         if not metadata:
             metadata.extend(page.meta["image"][:1])
-    addresses = (urljoin(url, image) for image in metadata + page.gallery if image_path(image))
+    addresses = (
+        upgrade_thumbnail_url(urljoin(url, image))
+        for image in metadata + page.gallery
+        if isinstance(image, str) and image.strip()
+    )
     return list(unique_photos(addresses))
 
 

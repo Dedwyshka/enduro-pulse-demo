@@ -49,7 +49,7 @@ globalThis.EnduroDeployment = deployment("https://enduropulse.ru", "https://endu
 > Если выделяете отдельный поддомен для API/админки, укажите:
 > `deployment("https://enduropulse.ru", "https://api.enduropulse.ru")`
 
-После правки `assets/deployment.js` выполните сборку:
+После правки `assets/deployment.js` выполните сборку (с указанием `SITE_URL` для генерации статических SEO-страниц `/rentals/*`, `/events/*`, `/shops/*`, JSON-LD, `sitemap.xml` и `robots.txt` под ваш РФ-домен):
 
 ```bash
 # 1. Обновить бандл админ-интерфейса (если используется)
@@ -58,11 +58,13 @@ node cloudflare/build-admin.mjs
 # 2. Проверить CSS-манифест
 node scripts/css-manifest.cjs
 
-# 3. Собрать публичную статику в output/public (включая /robots.txt, /sitemap.xml, 404.html, info/*)
-node scripts/local-build.cjs output/public
+# 3. Собрать публичную статику и SEO-страницы под ваш домен
+SITE_URL=https://enduropulse.ru node scripts/local-build.cjs
+# либо напрямую в ./public (с автоподготовкой и копированием PWA-файлов manifest.webmanifest / sw.js):
+SITE_URL=https://enduropulse.ru node scripts/public-pages.cjs
 ```
 
-Проверьте, что в `output/public/robots.txt` и `output/public/sitemap.xml` прописан новый домен `https://enduropulse.ru/`.
+Проверьте, что в `output/public/robots.txt`, `output/public/sitemap.xml` и статических карточках (`rentals/*/index.html`, `events/*/index.html`, `shops/*/index.html`) прописан новый домен `https://enduropulse.ru/`.
 
 ---
 
@@ -99,8 +101,18 @@ console.log(`pbkdf2-sha256:${salt}:${hash}`);
 - `SITE_URL=https://enduropulse.ru`
 - `ACME_EMAIL=admin@enduropulse.ru`
 - `TRUST_PROXY=1`
-- `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_PBKDF2`, `ADMIN_SESSION_SECRET`, `RIDER_PEPPER`
+- `ADMIN_USERNAME=Dedwyshka`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_PBKDF2`, `ADMIN_SESSION_SECRET`, `RIDER_PEPPER`
 - По желанию `ADMIN_TOTP_BASE32` (32 символа Base32 для 2FA входа владельца)
+
+Перед запуском прогоните автоматическую preflight-проверку конфигурации, секретов, SEO/PWA-артефактов и конфигов Caddy/Nginx:
+
+```bash
+# Проверка реального deploy/.env и собранной статики
+node deploy/preflight.mjs
+
+# Сухой прогон по шаблону .env.example (без реальных секретов)
+node deploy/preflight.mjs --example
+```
 
 ---
 
@@ -110,11 +122,10 @@ console.log(`pbkdf2-sha256:${salt}:${hash}`);
 
 ```bash
 cd deploy
-mkdir -p data backups
 docker compose up -d --build
 ```
 
-Caddy автоматически выпустит и будет продлевать TLS-сертификат Let's Encrypt, раздаст статику из `../output/public`, отдаст `/robots.txt` в корне домена и проксирует `/api/*`, `/login`, `/logout`, `/reports`, `/admin-handoff`, `/connect-site`, `/healthz` на контейнер `app:3000`.
+SQLite БД и бэкапы хранятся в именованных Docker-volumes `ep_data` и `ep_backups` (автоматически с правами `node:node` без `EACCES` на первом запуске). Caddy автоматически выпустит и будет продлевать TLS-сертификат Let's Encrypt на `ACME_EMAIL`, раздаст статику из `../output/public` (включая SEO-страницы `/rentals/*`, `/events/*`, `/shops/*`, PWA `manifest.webmanifest`, `sw.js` и `/robots.txt`) и проксирует `/api/*`, `/login`, `/logout`, `/reports`, `/admin-handoff`, `/connect-site`, `/healthz` на контейнер `app:3000`.
 
 Проверка логов и состояния:
 ```bash

@@ -82,6 +82,25 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
     return formatMoscowTime(new Date(checked)) + " МСК" + (failed ? " · не удалось перепроверить" : shopFieldIsConfirmed(offer, field, Date.now()) ? "" : " · устарело");
   }
 
+  function sortShopOffers(offers) {
+    const rankOf = (o) => {
+      if (o.pageMissing) return 4;
+      const inStock = o.stock === true || (o.stock === null && o.offer?.inStock === true);
+      if (o.stock === true && o.priceConfirmed && o.price !== null) return 0;
+      if (inStock && o.price !== null) return 1;
+      if (o.price !== null) return 2;
+      if (inStock) return 3;
+      return 4;
+    };
+    return [...(offers || [])].sort((a, b) => {
+      const ra = rankOf(a), rb = rankOf(b);
+      if (ra !== rb) return ra - rb;
+      if (a.price !== null && b.price !== null && a.price !== b.price) return a.price - b.price;
+      if (a.priceConfirmed !== b.priceConfirmed) return a.priceConfirmed ? -1 : 1;
+      return String(a.offer?.store || "").localeCompare(String(b.offer?.store || ""), "ru");
+    });
+  }
+
   function renderShopDetailView(activeProduct, getSubcategoryLabel) {
     const variants = Array.isArray(activeProduct.variants) ? activeProduct.variants : [];
     const safeVariantIdx = Math.min(state.shopsFilter.variantIdx, Math.max(0, variants.length - 1));
@@ -100,6 +119,18 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
     const details = shopProductDetails(activeProduct);
     const now = Date.now();
     const quote = shopVariantAvailability(activeVariant, now);
+    const sortedOffers = sortShopOffers(quote.offers);
+    const bestOffer = !quote.grouped
+      ? sortedOffers.find((o) => !o.pageMissing && o.price !== null && (o.stock === true || (o.stock === null && o.offer?.inStock === true))) || null
+      : null;
+    const bestOfferPrice = bestOffer ? bestOffer.price : null;
+    const validPrices = !quote.grouped
+      ? sortedOffers.filter((o) => !o.pageMissing && o.price !== null && o.stock !== false).map((o) => o.price)
+      : [];
+    const maxOfferPrice = validPrices.length > 1 ? Math.max(...validPrices) : null;
+    const minOfferPrice = validPrices.length > 1 ? Math.min(...validPrices) : null;
+    const offerSaving = maxOfferPrice !== null && minOfferPrice !== null ? maxOfferPrice - minOfferPrice : 0;
+    const showOfferSaving = offerSaving >= 200 && maxOfferPrice > 0 && (offerSaving / maxOfferPrice) >= 0.05;
     const selectedOffer = quote.selected;
     function variantCaption(variant, availability) {
       const offer = availability.offers[0]?.offer;
@@ -245,10 +276,15 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
         </div>
 
         <section class="shop-offers" aria-label="Предложения для выбранного варианта">
-          <h3>Предложения магазинов${activeVariant ? ` · ${esc(activeCaption)}` : ""}</h3>
-          ${!quote.offers.length ? "<p>Для этого варианта пока нет предложений.</p>" : `
+          <h3>Предложения магазинов${activeVariant ? ` · ${esc(activeCaption)}` : ""}${showOfferSaving ? ` <span class="pill pill-ok" style="margin-left:6px;">Экономия до ${formatPrice(offerSaving)}</span>` : ""}</h3>
+          ${!sortedOffers.length ? "<p>Для этого варианта пока нет предложений.</p>" : `
             <ul class="shop-offers-list">
-              ${quote.offers.map(({ offer, stock, price, priceConfirmed, url, pageMissing }) => `
+              ${sortedOffers.map((entry) => {
+                const { offer, stock, price, priceConfirmed, url, pageMissing } = entry;
+                const isBest = entry === bestOffer;
+                const diff = !isBest && !pageMissing && !quote.grouped && bestOfferPrice !== null && price !== null && price > bestOfferPrice
+                  ? price - bestOfferPrice : 0;
+                return `
                 <li class="shop-offer-card">
                   <div class="shop-offer-store">
                     <strong>${esc(offer.store)}</strong>
@@ -260,10 +296,13 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
                   <div class="shop-offer-price">
                     ${priceConfirmed ? `<strong>${formatPrice(price)}</strong>` : `<span>Цена не подтверждена</span>
                       ${price !== null && !quote.grouped ? `<small>Ранее: ${formatPrice(price)}</small>` : ""}`}
+                    ${isBest ? '<span class="pill pill-ok">Лучшая цена</span>' : ""}
+                    ${diff > 0 ? `<small class="mono">+${formatPrice(diff)}</small>` : ""}
                   </div>
                   ${url && (pageMissing || url !== selectedOffer?.url || quote.stock === false) ? `<a class="btn btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
                     ${pageMissing ? "Проверить ссылку ещё раз" : shopSellerLinkLabel(activeProduct, activeVariant, url, stock === true && priceConfirmed)} ↗</a>` : ""}
-                </li>`).join("")}
+                </li>`;
+              }).join("")}
             </ul>`}
         </section>
 

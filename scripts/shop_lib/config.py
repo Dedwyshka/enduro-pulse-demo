@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 import re
+from urllib.parse import parse_qs, urlsplit, urlunsplit
 
 
 PREFIX = "window.ENDURO_SHOP_CATALOG = "
@@ -107,3 +108,55 @@ SALES_DESCRIPTION = re.compile(
     r"\bкупить\s+в\s+байк\s+ленд\b|\bв\s+интернет-магазине\b.{0,30}:\s*купить\b)",
     re.I,
 )
+
+_BITRIX_RESIZE_CACHE_RE = re.compile(
+    r"^(/upload)/resize_cache/(iblock/.+?)/(\d{1,4})_(\d{1,4})(?:_[^/]+)?/([^/]+)$",
+    re.I,
+)
+_THUMB_SUFFIX_RE = re.compile(r"[-_](\d{1,4})x(\d{1,4})(?:_\d+)?(?=\.[^./]+$)", re.I)
+_THUMB_DIR_RE = re.compile(r"/(\d{1,4})[x_](\d{1,4})(?:_[^/]+)?(?=/[^/]+$)", re.I)
+
+
+def upgrade_thumbnail_url(url):
+    """Upgrade small Bitrix resize_cache thumbnails (<160px) to full-size /upload/iblock/ URLs."""
+    if not isinstance(url, str):
+        return url
+    raw = url.strip()
+    if not raw or "resize_cache" not in raw.lower():
+        return raw
+    try:
+        parsed = urlsplit(raw)
+    except ValueError:
+        return raw
+    match = _BITRIX_RESIZE_CACHE_RE.match(parsed.path)
+    if not match:
+        return raw
+    width, height = int(match.group(3)), int(match.group(4))
+    if min(width, height) >= 160:
+        return raw
+    full_path = f"{match.group(1)}/{match.group(2)}/{match.group(5)}"
+    return urlunsplit((parsed.scheme, parsed.netloc, full_path, parsed.query, parsed.fragment))
+
+
+def is_small_thumbnail_url(url, min_px=150):
+    """Return True if URL explicitly encodes thumbnail dimensions smaller than min_px."""
+    if not isinstance(url, str) or not url.strip():
+        return False
+    try:
+        parsed = urlsplit(url.strip())
+    except ValueError:
+        return False
+    for pattern in (_THUMB_SUFFIX_RE, _THUMB_DIR_RE):
+        match = pattern.search(parsed.path)
+        if match:
+            w, h = int(match.group(1)), int(match.group(2))
+            if (0 < w < min_px) or (0 < h < min_px):
+                return True
+    if parsed.query:
+        query = parse_qs(parsed.query)
+        for key in ("w", "width", "h", "height"):
+            for raw_val in query.get(key, ()):
+                val = raw_val.strip().rstrip("pxPX")
+                if val.isdigit() and 0 < int(val) < min_px:
+                    return True
+    return False

@@ -1,6 +1,6 @@
 "use strict";
 globalThis.EnduroModules.catalog = function createCatalog({
-    DATA, loadAsset, state, globalSearchInput, globalSearchDropdown, showToast, syncFromHash,
+    DATA, loadAsset, fetchShopCatalogJson, state, globalSearchInput, globalSearchDropdown, showToast, syncFromHash,
     renderLkPanel, renderGlobalSearchDropdown, renderActiveView, club
   }) {
   let verifiedCatalog=null,shopCatalogProducts=[];
@@ -30,27 +30,99 @@ globalThis.EnduroModules.catalog = function createCatalog({
     state.shopsFilter.productId = DATA.products[0].id;
   }
 
+  function buildFetchOpts(timeout = 15000) {
+    const opts = { mode: "same-origin" };
+    if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+      opts.signal = AbortSignal.timeout(timeout);
+    }
+    return opts;
+  }
+
+  function parseShopText(rawText) {
+    const trimmed = String(rawText || "").trim();
+    if (trimmed.startsWith("{")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed?.products) && parsed.products.length) return parsed;
+      } catch {}
+    }
+    return window.EnduroMarket.parseCatalog(rawText);
+  }
+
+  async function tryFetchCatalogJson(jsonUrl) {
+    if (!jsonUrl) return null;
+    if (typeof fetchShopCatalogJson === "function") {
+      return fetchShopCatalogJson(jsonUrl, 15000);
+    }
+    if (typeof fetch !== "function") return null;
+    try {
+      const response = await fetch(jsonUrl, buildFetchOpts(15000));
+      if (!response?.ok) return null;
+      const data = await response.json();
+      return Array.isArray(data?.products) && data.products.length ? data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function loadCatalogViaScript(src) {
+    await loadAsset(src);
+    return window.ENDURO_SHOP_CATALOG;
+  }
+
   async function readShopCatalog() {
-    const src=document.documentElement.dataset.catalog;
-    if (location.protocol==="file:") {
-      await loadAsset(src);
-      return window.ENDURO_SHOP_CATALOG;
+    const ds = document.documentElement.dataset || {};
+    const src = ds.catalog || "./assets/shop-catalog.js";
+    if (location.protocol === "file:") {
+      return loadCatalogViaScript(src);
     }
-    const early=window.EnduroInitialCatalog;
+
+    const hasEarly = Object.prototype.hasOwnProperty.call(window, "EnduroInitialCatalog") && window.EnduroInitialCatalog !== undefined;
+    const early = window.EnduroInitialCatalog;
     delete window.EnduroInitialCatalog;
-    let response=null;
-    if (early) {
-      try { response=await early; } catch { response=null; }
-    }
-    if (!response) {
-      const opts={mode:"same-origin"};
-      if (typeof AbortSignal!=="undefined"&&typeof AbortSignal.timeout==="function") {
-        opts.signal=AbortSignal.timeout(15000);
+
+    if (hasEarly) {
+      let response = null;
+      if (early) {
+        try { response = await early; } catch { response = null; }
       }
-      response=await fetch(src,opts);
+      if (response) {
+        if (!response.ok) throw Error("Каталог недоступен");
+        const catalog = parseShopText(await response.text());
+        window.ENDURO_SHOP_CATALOG = catalog;
+        return catalog;
+      }
+      const fallbackRes = await fetch(src, buildFetchOpts(15000));
+      if (!fallbackRes?.ok) {
+        if (/\.js(?:[?#]|$)/i.test(src)) return loadCatalogViaScript(src);
+        throw Error("Каталог недоступен");
+      }
+      const catalog = parseShopText(await fallbackRes.text());
+      window.ENDURO_SHOP_CATALOG = catalog;
+      return catalog;
     }
-    if (!response?.ok) throw Error("Каталог недоступен");
-    return window.EnduroMarket.parseCatalog(await response.text());
+
+    const jsonSrc = ds.catalogJson || (/\.js(?:[?#]|$)/i.test(src) ? src.replace(/\.js(?=[?#]|$)/i, ".json") : "./assets/shop-catalog.json");
+    const fastCatalog = await tryFetchCatalogJson(jsonSrc);
+    if (fastCatalog) {
+      window.ENDURO_SHOP_CATALOG = fastCatalog;
+      return fastCatalog;
+    }
+
+    try {
+      const response = await fetch(src, buildFetchOpts(15000));
+      if (response?.ok) {
+        const catalog = parseShopText(await response.text());
+        window.ENDURO_SHOP_CATALOG = catalog;
+        return catalog;
+      }
+    } catch {}
+
+    if (/\.js(?:[?#]|$)/i.test(src)) {
+      const fromScript = await loadCatalogViaScript(src);
+      if (Array.isArray(fromScript?.products) && fromScript.products.length) return fromScript;
+    }
+    throw Error("Каталог недоступен");
   }
   function ensureCatalog(){
     if(verifiedCatalog||catalogLoading||catalogFailed)return;

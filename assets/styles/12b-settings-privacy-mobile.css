@@ -1,0 +1,259 @@
+/* Section 3: Privacy — Divided Rows + Monochrome Toggle Switches */
+.settings-privacy-list {
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.settings-privacy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 140ms ease;
+}
+
+.settings-privacy-row + .settings-privacy-row {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.settings-privacy-row:hover {
+  background: var(--cb-row-selected-bg);
+}
+
+.settings-privacy-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-privacy-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.settings-privacy-sub {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+input[type="checkbox"].settings-switch {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  min-width: 42px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1.5px solid var(--cb-border);
+  background-color: var(--bg-elevated);
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(.2, .8, .2, 1),
+    border-color 160ms cubic-bezier(.2, .8, .2, 1),
+    box-shadow 160ms ease;
+}
+
+input[type="checkbox"].settings-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 9999px;
+  background-color: var(--text-muted);
+  opacity: 1;
+  transform: translateX(0);
+  -webkit-mask-image: none;
+  mask-image: none;
+  transition: transform 160ms cubic-bezier(.2, .8, .2, 1),
+    background-color 160ms ease;
+}
+
+input[type="checkbox"].settings-switch:hover:not(:checked),
+.settings-privacy-row:hover > input[type="checkbox"].settings-switch:not(:checked) {
+  border-color: var(--cb-border-hover);
+}
+
+input[type="checkbox"].settings-switch:checked {
+  background-color: var(--cb-checked-bg);
+  border-color: var(--cb-checked-border);
+}
+
+input[type="checkbox"].settings-switch:checked::before {
+  transform: translateX(18px);
+  background-color: var(--cb-checked-fg);
+  opacity: 1;
+}
+
+input[type="checkbox"].settings-switch:focus-visible {
+  outline: 2px solid var(--cb-focus-ring);
+  outline-offset: 2px;
+}
+
+.settings-footer {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.privacy-options { padding: 0; margin: 0; min-width: 0; border: 0; border-top: 1px solid var(--border-subtle); }
+.privacy-options:disabled .settings-privacy-row { opacity: .65; cursor: default; }
+.privacy-hint { display: none; margin: 0; padding: 10px 16px; color: var(--text-secondary); font-size: 13px; }
+.privacy-options:disabled + .privacy-hint { display: block; }
+.settings-footer .btn { min-width: 96px; }
+.settings-footer .btn-primary { min-width: 130px; }
+
+/* Mobile Bottom Sheet & Top Tab Strip (< 640px / <= 680px) */
+@media (max-width: 680px) {
+  .modal-shell.is-settings-modal {
+    padding: 0;
+    max-height: 90vh;
+    max-height: 90dvh;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .modal-shell.is-settings-modal .modal-close {
+    top: 12px;
+    right: 12px;
+    border-radius: 50%;
+  }
+}
+
+@media (max-width: 640px) {
+  .settings-modal {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .settings-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 14px 12px 10px;
+    gap: 10px;
+  }
+
+  .settings-sidebar-head {
+    padding: 0 42px 0 2px;
+  }
+
+  .settings-sidebar-title {
+    font-size: 16px;
+  }
+
+  .settings-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .settings-nav-btn {
+    justify-content: center;
+    padding: 8px 4px;
+    gap: 5px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .settings-nav-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .settings-body {
+    padding: 14px 14px 16px;
+  }
+
+  .settings-panel-head {
+    padding-right: 0;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+
+  .settings-fields-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  .settings-avatar-grid,
+  .settings-banner-grid {
+    gap: 6px;
+  }
+
+  .settings-avatar-grid.is-grouped {
+    gap: 12px;
+  }
+
+  .settings-emblem-pack-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .settings-emblem-pack-grid .settings-avatar-tile {
+    padding: 8px 4px;
+  }
+
+  .settings-emblem-pack-grid .settings-avatar-tile-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .settings-avatar-tile {
+    padding: 8px 3px;
+    gap: 4px;
+  }
+
+  .settings-avatar-tile-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .settings-banner-thumb {
+    height: 34px;
+  }
+
+  .settings-avatar-tile-name,
+  .settings-banner-tile-name {
+    font-size: 10.5px;
+  }
+
+  .settings-banner-tile {
+    padding: 5px 4px;
+    gap: 4px;
+  }
+
+  .settings-banner-swatch {
+    height: 22px;
+  }
+
+  .settings-privacy-row {
+    padding: 12px 13px;
+    gap: 12px;
+  }
+
+  .settings-footer {
+    padding: 12px 14px max(14px, env(safe-area-inset-bottom));
+  }
+}
+

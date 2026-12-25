@@ -7,20 +7,32 @@ const ROOT_DIR = path.resolve(__dirname, "..");
 
 const CSS_MODULES = Object.freeze([
   "assets/styles/01-tokens-topbar.css",
-  "assets/styles/02-popovers-layout.css",
-  "assets/styles/03-news-carousel.css",
-  "assets/styles/04-rentals-shops-events.css",
+  "assets/styles/02a-popovers-lk.css",
+  "assets/styles/02b-layout-buttons-pulse.css",
+  "assets/styles/03a-news-media-carousel.css",
+  "assets/styles/03b-news-cover-log-comments.css",
+  "assets/styles/04a-rentals-map.css",
+  "assets/styles/04b-shops-events-bikes.css",
   "assets/styles/05-lightbox-shop-gallery.css",
-  "assets/styles/06-modals-extensions.css",
-  "assets/styles/07-forum-profile-home.css",
-  "assets/styles/08-roadbook-editorial.css",
-  "assets/styles/09-editorial-news-search.css",
-  "assets/styles/10-custom-controls.css",
+  "assets/styles/06a-modals-extensions.css",
+  "assets/styles/06b-owner-bar-drawer.css",
+  "assets/styles/06c-inline-moderation.css",
+  "assets/styles/07a-forum-profile-home.css",
+  "assets/styles/07b-shops-grid-auth-responsive.css",
+  "assets/styles/08a-roadbook-chrome.css",
+  "assets/styles/08b-roadbook-frontpage.css",
+  "assets/styles/09a-editorial-news-responsive.css",
+  "assets/styles/09b-search-dropdown-bulk-map.css",
+  "assets/styles/10a-checks-radios-stars.css",
+  "assets/styles/10b-cselect-price-stepper.css",
   "assets/styles/11-settings-shell-preview.css",
-  "assets/styles/12-settings-pickers-privacy.css",
-  "assets/styles/13-spotlight-search-article.css",
+  "assets/styles/12a-settings-pickers.css",
+  "assets/styles/12b-settings-privacy-mobile.css",
+  "assets/styles/13a-spotlight-feed.css",
+  "assets/styles/13b-spotlight-preview-article.css",
   "assets/styles/14-catalog-rentals-theme.css",
-  "assets/styles/15-events-overrides-responsive.css",
+  "assets/styles/15a-events-club-variants.css",
+  "assets/styles/15b-tariffs-crop-overrides.css",
   "assets/styles/16-admin-shell.css",
   "assets/styles/17-admin-tables.css",
   "assets/styles/18-admin-moderation.css",
@@ -135,6 +147,9 @@ function verifyCssModules(rootDir = ROOT_DIR, options = {}) {
       throw new Error(`Нарушен баланс скобок/комментариев в ${relPath}: ${JSON.stringify(bal)}`);
     }
     const lines = normalizeNewlines(raw).split("\n").length - (raw.endsWith("\n") ? 1 : 0);
+    if (lines > 450) {
+      throw new Error(`CSS-модуль превышает лимит 450 строк: ${relPath} (${lines} строк)`);
+    }
     stats.push({ file: relPath, lines, bytes: Buffer.byteLength(raw, "utf8") });
   }
 

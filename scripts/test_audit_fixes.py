@@ -18,7 +18,7 @@ import shop_feed
 import update_feeds
 from races_lib import dedupe, enduro_club, locals_directory, marshalone, normalize
 from server_lib import html_sources, http_server, images, rss_parsers, text_utils, translation
-from shop_lib import catalog, extract, merchants_extra, page_parser
+from shop_lib import catalog, dedupe as shop_dedupe, details as shop_details, extract, merchants_extra, page_parser
 
 
 class AuditFixesTest(unittest.TestCase):
@@ -230,6 +230,158 @@ class AuditFixesTest(unittest.TestCase):
     def test_update_feeds_community_key_matches_frontend(self):
         self.assertEqual(update_feeds.community_key("https://t.me/enduro_club/"), "t.me/enduro_club")
         self.assertEqual(update_feeds.community_key("https://t.me/enduro_club/123"), "")
+
+    def test_upgrade_thumbnail_url_and_small_thumb_filtering(self):
+        self.assertEqual(
+            merchants_extra.upgrade_thumbnail_url(
+                "https://motorrika.ru/upload/resize_cache/iblock/ab1/84_84_1/boot.jpg"
+            ),
+            "https://motorrika.ru/upload/iblock/ab1/boot.jpg",
+        )
+        self.assertEqual(
+            extract.upgrade_thumbnail_url(
+                "https://motorrika.ru/upload/resize_cache/iblock/ab1/cd2/120_120_2/boot.png"
+            ),
+            "https://motorrika.ru/upload/iblock/ab1/cd2/boot.png",
+        )
+        self.assertEqual(
+            list(page_parser.unique_photos([
+                "https://motorrika.ru/upload/resize_cache/iblock/ab1/84_84_1/boot.jpg",
+                "https://shop.example/img/photo-84x84.jpg",
+                "https://shop.example/img/100x100/small.jpg",
+                "https://shop.example/img/photo.jpg?w=120",
+                "https://shop.example/img/full-800x600.jpg",
+            ])),
+            [
+                "https://motorrika.ru/upload/iblock/ab1/boot.jpg",
+                "https://shop.example/img/full-800x600.jpg",
+            ],
+        )
+        html = (
+            '<div class="product-gallery">'
+            '<img src="/upload/resize_cache/iblock/f12/84_84_1/helmet.jpg">'
+            '<img src="/img/tiny-84x84.jpg">'
+            "</div>"
+        )
+        self.assertEqual(
+            shop_details.read_gallery(html, "https://motorrika.ru/catalog/item/"),
+            ["https://motorrika.ru/upload/iblock/f12/helmet.jpg"],
+        )
+
+    def test_infer_brand_and_canonicalize_brand(self):
+        self.assertEqual(extract.canonicalize_brand("ALPINESTARS"), "Alpinestars")
+        self.assertEqual(extract.canonicalize_brand("gas gas"), "GasGas")
+        self.assertEqual(extract.canonicalize_brand("oneal"), "O'Neal")
+        self.assertEqual(extract.canonicalize_brand("d.i.d."), "DID")
+        self.assertEqual(extract.infer_brand("Очки мотокросс 100% Armega"), "100%")
+        self.assertEqual(extract.infer_brand("Цепь D.I.D. 520 ERVT 118L"), "DID")
+        self.assertEqual(extract.infer_brand("Наколенники POD K4 2.0"), "Pod")
+        self.assertEqual(extract.infer_brand("Мотоцикл GR7 250 Enduro"), "GR")
+        self.assertEqual(extract.infer_brand("Подставка под мотоцикл 500 gr"), "")
+        self.assertEqual(
+            extract.infer_brand(
+                "Фильтр воздушный",
+                "https://shop.example/catalog/twin-air-ktm-exc/",
+            ),
+            "Twin Air",
+        )
+        self.assertEqual(
+            extract.infer_brand(
+                "Мотоботы",
+                "",
+                [{"url": "https://shop.example/catalog/gaerne-sg12/"}],
+            ),
+            "Gaerne",
+        )
+
+    def test_shop_dedupe_merges_cross_merchant_and_keeps_distinct_items(self):
+        products = [
+            {
+                "id": "p-main",
+                "brand": "alpinestars",
+                "name": "Мотоботы Alpinestars Tech 7",
+                "category": "equip",
+                "subcategory": "boots",
+                "images": ["https://motorrika.ru/upload/resize_cache/iblock/a1/84_84_1/t7.jpg"],
+                "details": {"description": "Короткое"},
+                "variants": [{
+                    "label": "Как на странице магазина",
+                    "offers": [
+                        {"store": "Motorrika", "url": "https://motorrika.ru/t7", "price": 45000, "inStock": False},
+                    ],
+                }],
+            },
+            {
+                "id": "p-dup",
+                "brand": "",
+                "name": "Боты Alpinestars Tech-7",
+                "category": "equip",
+                "subcategory": "boots",
+                "images": ["https://bikeland.ru/upload/iblock/b2/t7-big.jpg"],
+                "details": {
+                    "description": "Подробное описание эндуро мотобот Tech 7.",
+                    "specifications": [{"label": "Застёжки", "value": "4 пряжки"}],
+                },
+                "variants": [{
+                    "label": "Версия по ссылке магазина",
+                    "offers": [
+                        {"store": "Bikeland", "url": "https://bikeland.ru/t7", "price": 42000, "inStock": True},
+                        {"store": "Motorrika", "url": "https://motorrika.ru/t7", "price": 45000, "inStock": False},
+                    ],
+                }],
+            },
+            {
+                "id": "p-enduro",
+                "brand": "Alpinestars",
+                "name": "Мотоботы Alpinestars Tech 7 Enduro",
+                "category": "equip",
+                "subcategory": "boots",
+                "variants": [{
+                    "label": "Как на странице магазина",
+                    "offers": [{"store": "Rolling Moto", "url": "https://rollingmoto.ru/t7e", "price": 47000, "inStock": True}],
+                }],
+            },
+            {
+                "id": "p-tire-110",
+                "brand": "Mitas",
+                "name": "Шина Mitas EF-07 110/100-18",
+                "category": "tires",
+                "subcategory": "tires",
+                "variants": [{"label": "110/100-18", "offers": [{"store": "A", "url": "https://a/1", "price": 8000, "inStock": True}]}],
+            },
+            {
+                "id": "p-tire-120",
+                "brand": "Mitas",
+                "name": "Шина Mitas EF-07 120/90-18",
+                "category": "tires",
+                "subcategory": "tires",
+                "variants": [{"label": "120/90-18", "offers": [{"store": "B", "url": "https://b/2", "price": 8500, "inStock": True}]}],
+            },
+        ]
+        merged = shop_dedupe.dedupe_products(products)
+        self.assertEqual(len(merged), 4)
+        t7 = next(p for p in merged if p["id"] in ("p-main", "p-dup"))
+        self.assertEqual(t7["brand"], "Alpinestars")
+        self.assertEqual(t7["minPrice"], 42000)
+        self.assertEqual([o["store"] for o in t7["variants"][0]["offers"]], ["Bikeland", "Motorrika"])
+        self.assertIn("https://motorrika.ru/upload/iblock/a1/t7.jpg", t7["images"])
+        self.assertIn("https://bikeland.ru/upload/iblock/b2/t7-big.jpg", t7["images"])
+        self.assertEqual(t7["details"]["specifications"], [{"label": "Застёжки", "value": "4 пряжки"}])
+
+    def test_compact_catalog_write_and_json_companion(self):
+        sample = {"checkedOn": "2026-12-25", "products": [{"id": "p1", "brand": "KTM", "variants": []}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            js_path = Path(tmp) / "shop-catalog.js"
+            out_js, out_json = catalog.write_catalog(sample, js_path)
+            self.assertEqual(out_js, js_path)
+            self.assertEqual(out_json, js_path.with_suffix(".json"))
+            raw_js = out_js.read_text(encoding="utf-8")
+            raw_json = out_json.read_text(encoding="utf-8")
+            self.assertNotIn("\n  ", raw_js)
+            self.assertEqual(catalog.read_catalog(raw_js), sample)
+            self.assertEqual(json.loads(raw_json), sample)
+            # Also verify read_catalog accepts no-space minified prefix.
+            self.assertEqual(catalog.read_catalog("window.ENDURO_SHOP_CATALOG=" + raw_json.strip() + ";"), sample)
 
 
 if __name__ == "__main__":

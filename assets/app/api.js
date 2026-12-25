@@ -61,5 +61,22 @@ globalThis.EnduroModules.api = function createApi() {
     return parsePublisherJsonText(await response.text());
   }
 
-  return { loadAsset, loadMap, getNewsJson, getPublisherJson };
+  async function fetchShopCatalogJson(url, timeout = 15000) {
+    if (!url || typeof fetch !== "function") return null;
+    try {
+      const opts = { mode: "same-origin" };
+      if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+        opts.signal = AbortSignal.timeout(timeout);
+      }
+      const response = await fetch(url, opts);
+      if (!response?.ok) return null;
+      const data = await response.json();
+      if (!Array.isArray(data?.products) || !data.products.length) return null;
+      return data;
+    } catch {
+      return null;
+    }
+  }
+
+  return { loadAsset, loadMap, getNewsJson, getPublisherJson, fetchShopCatalogJson };
 };

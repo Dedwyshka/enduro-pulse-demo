@@ -11,7 +11,7 @@ const root = path.join(__dirname, "..");
 test("index.html и applyTheme поддерживают favicon и meta[name=theme-color]", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.match(html, /<link\s+rel="icon"\s+type="image\/svg\+xml"\s+href="data:image\/svg\+xml,/);
-  assert.match(html, /<meta\s+name="theme-color"\s+content="#101010">/);
+  assert.match(html, /<meta\s+name="theme-color"\s+content="#0d1016">/);
 
   let themeAttr = "dark";
   let themeColor = "#101010";
@@ -52,7 +52,7 @@ test("index.html и applyTheme поддерживают favicon и meta[name=the
 test("public-pages.cjs добавляет favicon/theme-color на статические страницы и удаляет склеенные исходники", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ep-public-build-"));
   try {
-    for (const item of ["index.html", "styles.css", "app.js", "data.js", "assets"]) {
+    for (const item of ["index.html", "styles.css", "app.js", "data.js", "manifest.webmanifest", "sw.js", "assets"]) {
       fs.cpSync(path.join(root, item), path.join(tmp, item), { recursive: true });
     }
     cp.execFileSync(process.execPath, [path.join(root, "scripts/public-pages.cjs"), tmp], {
@@ -90,8 +90,38 @@ test("public-pages.cjs добавляет favicon/theme-color на статич�
     for (const rel of ["404.html", "rentals/index.html", "rentals/r1/index.html"]) {
       const pageHtml = fs.readFileSync(path.join(tmp, rel), "utf8");
       assert.match(pageHtml, /<link\s+rel="icon"\s+type="image\/svg\+xml"/, rel);
-      assert.match(pageHtml, /<meta\s+name="theme-color"\s+content="#101010">/, rel);
+      assert.match(pageHtml, /<meta\s+name="theme-color"\s+content="#0d1016">/, rel);
       assert.match(pageHtml, /styles\.css\?v=[a-f0-9]{16}/, rel);
+    }
+
+    // Проверка PWA-файлов и компактного JSON-спутника каталога
+    assert.equal(fs.existsSync(path.join(tmp, "manifest.webmanifest")), true);
+    assert.equal(fs.existsSync(path.join(tmp, "sw.js")), true);
+    assert.equal(fs.existsSync(path.join(tmp, "assets/icons/icon-192.png")), true);
+    assert.equal(fs.existsSync(path.join(tmp, "assets/shop-catalog.json")), true);
+
+    // Проверка sitemap.xml (> 700 URL)
+    const sitemap = fs.readFileSync(path.join(tmp, "sitemap.xml"), "utf8");
+    const urlCount = [...sitemap.matchAll(/<url>/g)].length;
+    assert.ok(urlCount > 700, `Ожидалось > 700 URL в sitemap.xml, получено ${urlCount}`);
+
+    // Проверка SEO-страниц (rentals, events, shops) и валидности Schema.org JSON-LD
+    const firstEventDir = fs.readdirSync(path.join(tmp, "events"), { withFileTypes: true }).find((d) => d.isDirectory())?.name;
+    const firstShopDir = fs.readdirSync(path.join(tmp, "shops"), { withFileTypes: true }).find((d) => d.isDirectory())?.name;
+    assert.ok(firstEventDir, "Должна быть сгенерирована хотя бы одна карточка events/<id>/index.html");
+    assert.ok(firstShopDir, "Должна быть сгенерирована хотя бы одна карточка shops/<id>/index.html");
+    for (const [rel, expectedType] of [
+      ["rentals/r1/index.html", "SportsActivityLocation"],
+      [`events/${firstEventDir}/index.html`, "SportsEvent"],
+      [`shops/${firstShopDir}/index.html`, "Product"],
+    ]) {
+      const html = fs.readFileSync(path.join(tmp, rel), "utf8");
+      assert.match(html, /<link\s+rel="canonical"\s+href="https:\/\//, rel);
+      const ldMatches = [...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+      assert.ok(ldMatches.length >= 1, `Нет JSON-LD в ${rel}`);
+      const parsed = ldMatches.map((m) => JSON.parse(m[1]));
+      const types = parsed.flatMap((obj) => (Array.isArray(obj["@graph"]) ? obj["@graph"].map((g) => g["@type"]) : [obj["@type"]]));
+      assert.ok(types.includes(expectedType), `В ${rel} ожидался @type=${expectedType}, найдено: ${types.join(",")}`);
     }
 
     for (const [, asset] of builtIndex.matchAll(/(?:src|href)="\.\/([^"?#]+)/g)) {

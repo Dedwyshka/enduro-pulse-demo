@@ -6,12 +6,17 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
+import re
 
+from atomic_io import atomic_write_text
 from merchant_pages import MerchantPages, SkippedPage
 import shop_feed
-from shop_lib.config import INTERVAL, MAX_OFFERS_PER_STORE, MAX_WORKERS, PREFIX
-from shop_lib.extract import check_offer, fetch
+from shop_lib.config import INTERVAL, MAX_OFFERS_PER_STORE, MAX_WORKERS, PREFIX, upgrade_thumbnail_url
+from shop_lib.dedupe import dedupe_catalog
+from shop_lib.extract import canonicalize_brand, check_offer, fetch, infer_brand
 from shop_lib.page_parser import product_url, unique_photos
+
+_CATALOG_PREFIX_RE = re.compile(r"^window\.ENDURO_SHOP_CATALOG\s*=\s*")
 
 
 def iso_utc_key(value):
@@ -65,9 +70,47 @@ def catalog_offers(catalog):
 
 def read_catalog(source):
     source = source.lstrip("\ufeff").strip()
-    if not source.startswith(PREFIX) or not source.endswith(";"):
+    match = _CATALOG_PREFIX_RE.match(source)
+    if not match or not source.endswith(";"):
         raise ValueError("invalid catalog script")
-    return json.loads(source[len(PREFIX):-1])
+    return json.loads(source[match.end():-1])
+
+
+def write_catalog(catalog, output_path, *, json_path=None, write_json=True):
+    """Atomically write compact shop-catalog.js and optional companion shop-catalog.json."""
+    out = Path(output_path)
+    payload = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
+    atomic_write_text(out, PREFIX + payload + ";\n", encoding="utf-8")
+    companion = None
+    if write_json:
+        target = Path(json_path) if json_path is not None else out.with_suffix(".json")
+        if target != out:
+            atomic_write_text(target, payload + "\n", encoding="utf-8")
+            companion = target
+    return out, companion
+
+
+def enrich_brands(catalog):
+    """Canonicalize existing brands and infer missing brands from name/URL/offers."""
+    for product in catalog.get("products") or ():
+        if not isinstance(product, dict):
+            continue
+        current = (product.get("brand") or "").strip()
+        if current:
+            product["brand"] = canonicalize_brand(current)
+            continue
+        offers = [
+            offer
+            for variant in product.get("variants") or ()
+            if isinstance(variant, dict)
+            for offer in variant.get("offers") or ()
+            if isinstance(offer, dict)
+        ]
+        offers.extend(o for o in (product.get("offers") or ()) if isinstance(o, dict))
+        inferred = infer_brand(product.get("name") or "", product.get("url") or "", offers)
+        if inferred:
+            product["brand"] = inferred
+    return catalog
 
 
 def keep_latest(offer, previous):
@@ -87,8 +130,8 @@ def keep_latest(offer, previous):
 
 
 def keep_gallery(product, additional):
-    excluded = set(product.get("excludedImages", []))
-    combined = product.get("images", []) + additional
+    excluded = {upgrade_thumbnail_url(url) for url in product.get("excludedImages", [])} | set(product.get("excludedImages", []))
+    combined = [upgrade_thumbnail_url(url) for url in (product.get("images", []) + additional)]
     product["images"] = list(unique_photos(url for url in combined if url not in excluded))
 
 
@@ -201,6 +244,8 @@ def refresh(catalog, previous, now, force=False, *, fetch_fn=None, check_offer_f
         for product in catalog["products"]:
             keep_gallery(product, saved_photos.get(product["id"], []))
             keep_details(product, saved_details.get(product["id"]))
+        enrich_brands(catalog)
+        dedupe_catalog(catalog)
         if saved:
             catalog["monitor"] = saved
         return
@@ -259,6 +304,8 @@ def refresh(catalog, previous, now, force=False, *, fetch_fn=None, check_offer_f
         gallery = new_photos[identifier] or saved_photos.get(identifier, [])
         keep_gallery(product, gallery)
         keep_details(product, *new_details[identifier], saved_details.get(identifier))
+    enrich_brands(catalog)
+    dedupe_catalog(catalog)
     catalog["monitor"] = {"checkedAt": timestamp, "total": total, "prices": prices, "stocks": stocks,
                           "skipped": skipped, "requests": requests, "issues": issues,
                           "diagnostics": diagnostics, "stores": stores}

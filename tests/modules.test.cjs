@@ -67,8 +67,8 @@ test("EP-19 каждый JS-модуль в assets/app/, assets/riders*.js, app.
   }
 });
 
-test("EP-19 все 20 CSS-модулей подключены в index.html в точном порядке каскада и админ-CSS <= 450 строк", () => {
-  assert.equal(CSS_MODULES.length, 20, "Ожидается ровно 20 CSS-модулей");
+test("EP-19 все 32 CSS-модуля подключены в index.html в точном порядке каскада и каждый <= 450 строк", () => {
+  assert.equal(CSS_MODULES.length, 32, "Ожидается ровно 32 CSS-модуля");
   assert.deepEqual(cssLinks.map(m => m[1]), [...CSS_MODULES]);
   const leafletIdx = index.indexOf("./assets/vendor/leaflet.css");
   const plannerIdx = index.indexOf("./assets/ride-planner-home.css");
@@ -78,7 +78,7 @@ test("EP-19 все 20 CSS-модулей подключены в index.html в �
   }
   const adminCss = CSS_MODULES.filter(file => /^assets\/styles\/(?:1[6-9]|20)-/.test(file));
   assert.equal(adminCss.length, 5, "Ожидается 5 админских CSS-модулей (16..20)");
-  for (const file of adminCss) {
+  for (const file of CSS_MODULES) {
     const count = lineCount(file);
     assert.ok(count <= 450, `${file} имеет ${count} строк (лимит 450)`);
   }

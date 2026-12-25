@@ -1,0 +1,284 @@
+/* Custom Monochrome Checkboxes (Variant 1: Strict Square — Monochrome) */
+.check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  vertical-align: middle;
+  border-radius: 5px;
+  border: 1.5px solid var(--cb-border);
+  background-color: var(--cb-bg);
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(.2, .8, .2, 1),
+    border-color 150ms cubic-bezier(.2, .8, .2, 1),
+    box-shadow 150ms cubic-bezier(.2, .8, .2, 1),
+    opacity 150ms cubic-bezier(.2, .8, .2, 1);
+}
+
+input[type="checkbox"]::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background-color: var(--cb-checked-fg);
+  transform: scale(0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 150ms cubic-bezier(.2, .8, .2, 1),
+    opacity 120ms cubic-bezier(.2, .8, .2, 1);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 6.2L5 8.7L9.5 3.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 6.2L5 8.7L9.5 3.5' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 12px 12px;
+  mask-size: 12px 12px;
+}
+
+input[type="checkbox"]:hover:not(:disabled):not(:checked):not(:indeterminate),
+label:hover > input[type="checkbox"]:not(:disabled):not(:checked):not(:indeterminate) {
+  border-color: var(--cb-border-hover);
+}
+
+input[type="checkbox"]:checked,
+input[type="checkbox"]:indeterminate {
+  background-color: var(--cb-checked-bg);
+  border-color: var(--cb-checked-border);
+}
+
+input[type="checkbox"]:checked::before,
+input[type="checkbox"]:indeterminate::before {
+  transform: scale(1);
+  opacity: 1;
+}
+
+input[type="checkbox"]:indeterminate::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 6H9' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 6H9' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--cb-focus-ring);
+  outline-offset: 2px;
+}
+
+input[type="checkbox"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+label:has(> input[type="checkbox"]:disabled) {
+  cursor: not-allowed;
+}
+
+/* Custom Monochrome Radio Buttons ("Галка" style) */
+input[type="radio"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  vertical-align: middle;
+  border-radius: 9999px;
+  border: 1.5px solid var(--cb-border);
+  background-color: var(--cb-bg);
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(.2, .8, .2, 1),
+    border-color 150ms cubic-bezier(.2, .8, .2, 1),
+    box-shadow 150ms cubic-bezier(.2, .8, .2, 1),
+    opacity 150ms cubic-bezier(.2, .8, .2, 1);
+}
+
+input[type="radio"]::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background-color: var(--cb-checked-fg);
+  transform: scale(0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 150ms cubic-bezier(.34, 1.56, .64, 1),
+    opacity 120ms ease;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.4 6.2L5 8.7L9.6 3.5' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.4 6.2L5 8.7L9.6 3.5' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 11px 11px;
+  mask-size: 11px 11px;
+}
+
+input[type="radio"]:hover:not(:disabled):not(:checked),
+label:hover > input[type="radio"]:not(:disabled):not(:checked) {
+  border-color: var(--cb-border-hover);
+}
+
+input[type="radio"]:checked {
+  background-color: var(--cb-checked-bg);
+  border-color: var(--cb-checked-border);
+}
+
+input[type="radio"]:checked::before {
+  transform: scale(1);
+  opacity: 1;
+}
+
+input[type="radio"]:focus-visible {
+  outline: 2px solid var(--cb-focus-ring);
+  outline-offset: 2px;
+}
+
+input[type="radio"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Segmented Control (Wishlist alert mode) */
+.seg-control {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  max-width: 100%;
+}
+
+.seg-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 5px 10px;
+  min-height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.seg-btn:hover:not(.is-active) {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.seg-btn.is-active {
+  background: var(--cb-checked-bg);
+  color: var(--cb-checked-fg);
+  font-weight: 700;
+}
+
+.seg-btn:focus-visible {
+  outline: 2px solid var(--cb-focus-ring);
+  outline-offset: 1px;
+}
+
+/* Interactive Star Rating Picker */
+.star-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  transition: border-color 150ms ease;
+}
+
+.star-picker:hover,
+.star-picker:focus-within {
+  border-color: var(--border-strong);
+}
+
+.star-picker-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.star-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cb-border);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: transform 130ms cubic-bezier(.34, 1.56, .64, 1), color 130ms ease;
+}
+
+.star-btn:hover {
+  transform: scale(1.14);
+}
+
+.star-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  transition: fill 130ms ease, stroke 130ms ease;
+}
+
+.star-btn.is-lit {
+  color: var(--cb-checked-bg);
+}
+
+.star-btn.is-lit svg {
+  fill: currentColor;
+}
+
+.star-btn:focus-visible {
+  outline: 2px solid var(--cb-focus-ring);
+  outline-offset: 1px;
+}
+
+.star-picker-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  user-select: none;
+}
+

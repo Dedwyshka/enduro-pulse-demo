@@ -1,0 +1,299 @@
+/* Custom Monochrome Dropdown (replaces native browser select menus) */
+.cselect-wrap {
+  position: relative;
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.field .cselect-wrap,
+.rentals-toolbar .cselect-wrap,
+.ep-adm-field .cselect-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+select.cselect-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+
+.cselect-trigger {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 7px 10px 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.field .cselect-trigger {
+  min-height: 40px;
+}
+
+.cselect-trigger:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.cselect-wrap.is-open .cselect-trigger {
+  border-color: var(--cb-checked-border);
+  box-shadow: 0 0 0 2px var(--cb-focus-ring);
+}
+
+.cselect-trigger:focus-visible {
+  outline: 2px solid var(--cb-focus-ring);
+  outline-offset: 1px;
+}
+
+.cselect-value {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cselect-chevron {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 160ms ease, color 160ms ease;
+}
+
+.cselect-wrap.is-open .cselect-chevron {
+  transform: rotate(180deg);
+  color: var(--text-primary);
+}
+
+.cselect-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 32px));
+  max-height: 260px;
+  overflow-y: auto;
+  z-index: 38;
+  padding: 4px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.modal-shell .cselect-menu,
+.ep-admin-drawer .cselect-menu {
+  z-index: 120;
+}
+
+.cselect-wrap:not(.is-open) .cselect-menu {
+  display: none;
+}
+
+.cselect-opt {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  padding: 7px 9px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.cselect-opt:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.cselect-opt.is-selected {
+  background: var(--cb-row-selected-bg);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.cselect-check {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  opacity: 0;
+  color: var(--cb-checked-bg);
+}
+
+.cselect-opt.is-selected .cselect-check {
+  opacity: 1;
+}
+
+/* Remove native white spin buttons on number inputs */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Price Threshold Stepper & Quick Discount Presets */
+.price-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.price-field-now {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.price-stepper {
+  display: flex;
+  align-items: stretch;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  overflow: hidden;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.price-stepper:hover {
+  border-color: var(--border-strong);
+}
+
+.price-stepper:focus-within {
+  border-color: var(--cb-checked-border);
+  box-shadow: 0 0 0 2px var(--cb-focus-ring);
+}
+
+.price-stepper input[type="number"] {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 8px 6px 8px 10px !important;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.price-stepper-unit {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.price-stepper-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  width: 34px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+
+.price-stepper-btn:first-child {
+  border-right: 1px solid var(--border-subtle);
+}
+
+.price-stepper-btn:last-child {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.price-stepper-btn:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.price-stepper-btn:active {
+  background: var(--cb-row-selected-bg);
+}
+
+.price-presets {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.price-preset-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 130ms ease;
+}
+
+.price-preset-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.price-preset-btn.is-active {
+  background: var(--cb-checked-bg);
+  border-color: var(--cb-checked-border);
+  color: var(--cb-checked-fg);
+  font-weight: 700;
+}
+

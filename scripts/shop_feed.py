@@ -17,6 +17,9 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from shop_lib.config import is_small_thumbnail_url, upgrade_thumbnail_url
+from shop_lib.extract import canonicalize_brand, infer_brand
+
 
 MAX_BYTES = 8_000_000
 MAX_ROWS = 15_000
@@ -174,7 +177,12 @@ def parse_feed(document, seller, now):
         labels[model].add(label.casefold())
         images = raw.get("images", [])
         require(isinstance(images, list) and len(images) <= 8, "invalid images")
-        images = list(dict.fromkeys(trusted_url(image, hosts) for image in images))
+        images = list(dict.fromkeys(
+            upgraded
+            for image in images
+            for upgraded in (upgrade_thumbnail_url(trusted_url(image, hosts)),)
+            if not is_small_thumbnail_url(upgraded)
+        ))
         description = clean(raw.get("description"), "description", 3_000, optional=True)
         specs = raw.get("specifications", [])
         require(isinstance(specs, list) and len(specs) <= 40, "invalid specifications")
@@ -183,8 +191,11 @@ def parse_feed(document, seller, now):
             require(isinstance(field, dict), "invalid specification")
             fields.append({"label": clean(field.get("label"), "spec label", 80),
                            "value": clean(field.get("value"), "spec value", 300)})
-        brand = clean(raw.get("brand"), "brand", 80)
         name = clean(raw.get("name"), "name", 230)
+        raw_brand = raw.get("brand")
+        if raw_brand is None or (isinstance(raw_brand, str) and not raw_brand.strip()):
+            raw_brand = infer_brand(name, offer_url) or raw_brand
+        brand = canonicalize_brand(clean(raw_brand, "brand", 80))
         product = products.setdefault(model, {
             "id": synthetic_product_id(seller["id"], model), "sellerFeed": seller["id"],
             "sellerProductId": model, "name": name, "brand": brand, "category": category,

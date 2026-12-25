@@ -5,6 +5,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
+from shop_lib.config import is_small_thumbnail_url, upgrade_thumbnail_url  # noqa: F401
 from shop_lib.page_parser import exact_url, product_url, schema_type
 
 

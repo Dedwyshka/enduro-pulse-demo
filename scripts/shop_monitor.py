@@ -10,7 +10,6 @@ _SCRIPTS_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
-from atomic_io import atomic_write_text
 from merchant_pages import MerchantPages, SkippedPage
 import shop_feed
 from shop_lib import catalog as _catalog
@@ -18,6 +17,7 @@ from shop_lib import extract as _extract
 from shop_lib.catalog import (
     apply_observation,
     catalog_offers,
+    enrich_brands,
     iso_utc_key,
     keep_details,
     keep_gallery,
@@ -26,6 +26,14 @@ from shop_lib.catalog import (
     record_price,
     refresh_seller_feeds,
     snapshot_key,
+    write_catalog,
+)
+from shop_lib.dedupe import (
+    compute_min_price,
+    dedupe_catalog,
+    dedupe_products,
+    product_match_key,
+    sort_offers,
 )
 from shop_lib.config import (
     ASPRO_DETAIL_FIELDS,
@@ -52,6 +60,8 @@ from shop_lib.config import (
     TIMEOUT,
     VARIANT_SPEC_FIELDS,
     VOID_TAGS,
+    is_small_thumbnail_url,
+    upgrade_thumbnail_url,
 )
 from shop_lib.details import (
     description_excerpt,
@@ -60,7 +70,7 @@ from shop_lib.details import (
     read_size_chart,
     read_specification_pairs,
 )
-from shop_lib.extract import fetch, read_product
+from shop_lib.extract import canonicalize_brand, fetch, infer_brand, read_product
 from shop_lib.merchants import (
     avantis_model,
     bikeland_sizes,
@@ -130,11 +140,9 @@ def main():
         refresh(catalog, previous, now, args.force)
     if args.seller_feeds:
         refresh_seller_feeds(catalog, previous, now, args.seller_feeds)
-    atomic_write_text(
-        args.output,
-        PREFIX + json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + ";\n",
-        encoding="utf-8",
-    )
+    enrich_brands(catalog)
+    dedupe_catalog(catalog)
+    write_catalog(catalog, args.output)
     print(json.dumps(catalog.get("monitor")))
 
 

@@ -6,7 +6,13 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-from shop_lib.config import PAGE_LIMIT, RUB, TIMEOUT
+from shop_lib.config import (
+    PAGE_LIMIT,
+    RUB,
+    TIMEOUT,
+    is_small_thumbnail_url,
+    upgrade_thumbnail_url,
+)
 from shop_lib.details import read_details, read_gallery
 from shop_lib.merchants import (
     atvarmor_variations,
@@ -245,3 +251,136 @@ def check_offer(url, label, shared=False, *, pages=None, fetch_fn=None):
     except (OSError, ValueError, HTTPException, RecursionError) as error:
         print(f"{urlsplit(url).hostname}: {type(error).__name__}")
     return None, None, [], None
+
+
+_CANONICAL_BRANDS = (
+    "Alpinestars", "Leatt", "Airoh", "Fox", "100%", "Gaerne", "Sidi", "KTM",
+    "Husqvarna", "GasGas", "Beta", "Sherco", "BSE", "Kayo", "GR", "Avantis",
+    "Regulmoto", "Progasi", "Hengjian", "Motul", "Maxima", "Putoline", "DID",
+    "JT", "Supersprox", "Hiflofiltro", "Twin Air", "Brembo", "Nissin", "Renthal",
+    "ProTaper", "Cycra", "Polisport", "Acerbis", "AXP", "Michelin", "Mitas",
+    "Metzeler", "Dunlop", "Pirelli", "Kenda", "Kriega", "Mosko Moto", "Quad Lock",
+    "All Balls", "Prox", "Vertex", "Athena", "NGK", "Zeta", "FMF", "Akrapovic",
+    "Termignoni", "Scott", "Oakley", "O'Neal", "Thor", "Shift", "Seven", "Klim",
+    "Pod", "EVS", "Sena", "Cardo", "LS2", "Arai", "Shoei", "Bell", "Fly Racing",
+    "Kenny", "Troy Lee Designs", "Starks", "WLT", "Nibbi", "Koso", "Yuasa",
+    "Hinson", "Rekluse", "KYB", "WP", "Showa", "Ohlins", "EBC", "Galfer",
+    "Motorex", "Liqui Moly", "Ipone", "Silkolene", "Castrol", "Yamalube",
+    "Honda", "Yamaha", "Suzuki", "Kawasaki", "Kove", "Zuum", "Zuumav", "Ataki",
+    "Motoland", "Roliz", "Sharmax", "FXMoto", "Kews", "Scorpion", "HJC", "Nolan",
+    "AGV", "MT Helmets", "UFO", "Racetech", "ODI", "Domino", "Magura", "ASV",
+    "ARC", "Moose Racing", "Tusk", "IMS", "Enduristan", "USWE", "OGIO", "Dainese",
+    "Rev'It", "Forma", "TCX", "Shot", "Jitsie", "Hebo", "Just1", "6D", "LeoVince",
+    "Yoshimura", "Pro Circuit", "Scalvini", "HGS", "X-Grip", "Tubliss", "S3 Parts",
+    "OTOM", "SZC", "SYM", "ProGrip", "Wossner", "Wiseco", "RK", "Sunstar", "AFAM",
+    "K&N", "RAM Mounts", "SW-Motech", "Givi", "Barkbusters", "SC-Project",
+)
+
+_BRAND_ALIASES = {
+    **{b.casefold(): b for b in _CANONICAL_BRANDS},
+    "gas gas": "GasGas", "gas-gas": "GasGas",
+    "oneal": "O'Neal", "o neal": "O'Neal", "o-neal": "O'Neal",
+    "pro taper": "ProTaper", "pro-taper": "ProTaper",
+    "100 %": "100%", "100percent": "100%", "100-percent": "100%", "ride100percent": "100%",
+    "d.i.d": "DID", "d.i.d.": "DID",
+    "twinair": "Twin Air", "twin-air": "Twin Air",
+    "hiflo": "Hiflofiltro",
+    "allballs": "All Balls", "all-balls": "All Balls",
+    "quadlock": "Quad Lock", "quad-lock": "Quad Lock",
+    "moskomoto": "Mosko Moto", "mosko-moto": "Mosko Moto",
+    "fox racing": "Fox", "fox-racing": "Fox",
+    "fly-racing": "Fly Racing",
+    "troy lee": "Troy Lee Designs", "troy-lee-designs": "Troy Lee Designs", "tld": "Troy Lee Designs",
+    "revit": "Rev'It", "rev'it!": "Rev'It", "rev-it": "Rev'It",
+    "öhlins": "Ohlins", "akrapovič": "Akrapovic",
+    "jt sprockets": "JT", "jt-sprockets": "JT",
+    "liquimoly": "Liqui Moly", "liqui-moly": "Liqui Moly",
+    "pod active": "Pod", "pod-active": "Pod",
+    "pro-circuit": "Pro Circuit", "x grip": "X-Grip", "xgrip": "X-Grip",
+    "mt-helmets": "MT Helmets", "s3-parts": "S3 Parts",
+    "ram-mounts": "RAM Mounts", "sw motech": "SW-Motech", "sc project": "SC-Project",
+    "moose-racing": "Moose Racing", "pro grip": "ProGrip", "pro-grip": "ProGrip",
+}
+
+_BOUND_L = r"(?<![A-Za-zА-Яа-яЁё0-9])"
+_BOUND_R = r"(?![A-Za-zА-Яа-яЁё0-9])"
+_SPECIAL_BRAND_TOKENS = {"gr", "pod", "wp", "100%", "100 %", "rk"}
+_BRAND_PATTERNS = tuple(
+    (
+        re.compile(_BOUND_L + re.escape(alias) + _BOUND_R, re.I),
+        canonical,
+    )
+    for alias, canonical in sorted(_BRAND_ALIASES.items(), key=lambda kv: (-len(kv[0]), kv[0]))
+    if alias not in _SPECIAL_BRAND_TOKENS
+)
+_PERCENT_100_RE = re.compile(_BOUND_L + r"100\s*%" + _BOUND_R)
+_GR_BRAND_RE = re.compile(_BOUND_L + r"GR(?:\s*[1-9]\b|(?=\s+[A-ZА-Я0-9]))")
+_POD_BRAND_RE = re.compile(_BOUND_L + r"(?:POD(?=\s*(?:K[1-9]|MX|Active|[A-Z0-9-]))|POD\b)")
+_WP_BRAND_RE = re.compile(_BOUND_L + r"WP(?=\s*(?:XACT|XPLOR|PRO|APEX|SUSPENSION|[0-9]{2}\b|\b))")
+_RK_BRAND_RE = re.compile(_BOUND_L + r"RK(?=\s*(?:520|525|530|428|420|TAKASAGO|MXZ|GXW|GB|CHAIN|ЦЕП))", re.I)
+
+
+def canonicalize_brand(value):
+    """Canonicalize known enduro brand casing/spelling; preserve unknown non-empty names trimmed."""
+    if not isinstance(value, str):
+        return ""
+    cleaned = " ".join(value.split()).strip()
+    if not cleaned:
+        return ""
+    key = cleaned.casefold()
+    if key in _BRAND_ALIASES:
+        return _BRAND_ALIASES[key]
+    compact = re.sub(r"[\s._-]+", " ", key).strip()
+    if compact in _BRAND_ALIASES:
+        return _BRAND_ALIASES[compact]
+    return cleaned
+
+
+def _match_brand_in_text(text, *, is_url_path=False):
+    if not isinstance(text, str) or not text.strip():
+        return ""
+    if not is_url_path:
+        if _PERCENT_100_RE.search(text):
+            return "100%"
+        if _GR_BRAND_RE.search(text):
+            return "GR"
+        if _POD_BRAND_RE.search(text):
+            return "Pod"
+        if _RK_BRAND_RE.search(text):
+            return "RK"
+    for pattern, canonical in _BRAND_PATTERNS:
+        if pattern.search(text):
+            return canonical
+    if not is_url_path and _WP_BRAND_RE.search(text):
+        return "WP"
+    if is_url_path and re.search(_BOUND_L + r"gr[1-9]" + _BOUND_R, text, re.I):
+        return "GR"
+    return ""
+
+
+def infer_brand(name="", url="", offers=None):
+    """Infer canonical enduro brand from product name, URL path, and offers."""
+    found = _match_brand_in_text(name or "")
+    if found:
+        return found
+    if isinstance(url, str) and url.strip():
+        path_text = re.sub(r"[/_\-]+", " ", urlsplit(url.strip()).path)
+        found = _match_brand_in_text(path_text, is_url_path=True)
+        if found:
+            return found
+    for offer in offers or ():
+        if not isinstance(offer, dict):
+            continue
+        direct = canonicalize_brand(offer.get("brand") or "")
+        if direct:
+            return direct
+        found = _match_brand_in_text(offer.get("name") or "")
+        if found:
+            return found
+        offer_url = offer.get("url")
+        if isinstance(offer_url, str) and offer_url.strip():
+            path_text = re.sub(r"[/_\-]+", " ", urlsplit(offer_url.strip()).path)
+            found = _match_brand_in_text(path_text, is_url_path=True)
+            if found:
+                return found
+    return ""

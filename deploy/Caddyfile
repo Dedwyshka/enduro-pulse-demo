@@ -38,6 +38,25 @@
 		}
 	}
 
+	# PWA Web App Manifest
+	@manifest path /manifest.webmanifest
+	handle @manifest {
+		root * /srv/public
+		header Content-Type "application/manifest+json; charset=utf-8"
+		header Cache-Control "public, max-age=3600"
+		file_server
+	}
+
+	# PWA Service Worker (всегда свежий, с областью видимости на корень сайта)
+	@sw path /sw.js
+	handle @sw {
+		root * /srv/public
+		header Content-Type "text/javascript; charset=utf-8"
+		header Cache-Control "no-cache, no-store, must-revalidate"
+		header Service-Worker-Allowed "/"
+		file_server
+	}
+
 	# Healthcheck + API + админские маршруты -> Node.js РФ-сервер
 	@backend {
 		path /healthz /api/* /login /logout /reports /admin-handoff /connect-site
@@ -60,6 +79,16 @@
 		respond 404
 	}
 
+	# Статические SEO-каталоги (/rentals/*, /events/*, /shops/*, /news/*, /info/*)
+	@seo path /rentals /rentals/* /events /events/* /shops /shops/* /news /news/* /info /info/*
+	handle @seo {
+		root * /srv/public
+		try_files {path} {path}/index.html
+		header Cache-Control "no-cache"
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://oauth.telegram.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		file_server
+	}
+
 	# Статика сайта из собранного output/public
 	handle {
 		root * /srv/public
@@ -78,11 +107,11 @@
 		}
 
 		# Свежие ленты и карта сайта — короткий кэш
-		@feeds path /assets/live-*.json /assets/locals-*.json /assets/shop-catalog.js /sitemap.xml /version.txt
+		@feeds path /assets/live-*.json /assets/locals-*.json /assets/shop-catalog.js /assets/shop-catalog.json /sitemap.xml /version.txt
 		header @feeds Cache-Control "public, max-age=300, must-revalidate"
 
 		# Медиа и шрифты — длинный кэш
-		@assets path /assets/fonts/* /assets/thumbs/* /assets/bikes/* /assets/events/* /assets/rentals/* /assets/products/* /assets/profile/* /assets/vendor/*
+		@assets path /assets/fonts/* /assets/icons/* /assets/thumbs/* /assets/bikes/* /assets/events/* /assets/rentals/* /assets/products/* /assets/profile/* /assets/vendor/*
 		header @assets Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
 
 		file_server

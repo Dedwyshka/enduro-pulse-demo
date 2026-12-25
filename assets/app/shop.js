@@ -1,10 +1,73 @@
 "use strict";
 globalThis.EnduroModules.shop = function createShop({
-    DATA, catalogStore, SHOP_PAGE_SIZE, state, esc, formatPrice, matchesQuery, renderEmptyState,
+    DATA, catalogStore, SHOP_PAGE_SIZE, state, viewRoot, esc, formatPrice, matchesQuery, renderEmptyState,
     renderStars, iconHeart, iconBell, renderProductPhotoHtml, renderActiveView, club,
     getProductMinInStock, renderShopsWishlistSubView, renderShopDetailView
   }) {
   const { isGroupedShopVariant, shopStockLabel, summarizeShopProduct } = globalThis.EnduroMarket;
+  const pluralStores = (n) => `${n} ${({ one: "магазин", few: "магазина", many: "магазинов" })[new Intl.PluralRules("ru").select(n)] || "магазинов"}`;
+
+  function toLocalProductThumb(url) {
+    const match = /^(?:\.\/)?assets\/products\/([^/?#]+)\.(?:jpe?g|png)$/i.exec(String(url || "").trim());
+    return match ? `./assets/thumbs/prod-${match[1]}.webp` : "";
+  }
+
+  function renderShopCardPhoto(product, variant) {
+    const html = globalThis.EnduroShopMedia
+      ? globalThis.EnduroShopMedia.renderPhoto(product, 0, "side", variant)
+      : renderProductPhotoHtml(product, 0, "side", variant);
+    return html.replace(/<img\b([^>]*?)\bsrc="([^"]+)"/, (full, before, src) => {
+      const thumb = toLocalProductThumb(src);
+      return thumb ? `<img${before}src="${esc(thumb)}" data-fallback-src="${esc(src)}"` : full;
+    });
+  }
+
+  function analyzeProductComparison(summary) {
+    const confirmedByStore = new Map();
+    const pricedByStore = new Map();
+    for (const entry of summary.offers || []) {
+      const store = String(entry?.offer?.store || "").trim().toLowerCase();
+      if (!store || entry.pageMissing || entry.price === null || entry.stock === false) continue;
+      const prev = pricedByStore.get(store);
+      if (prev === undefined || entry.price < prev) pricedByStore.set(store, entry.price);
+      if (entry.priceConfirmed && entry.stock === true) {
+        const prevConf = confirmedByStore.get(store);
+        if (prevConf === undefined || entry.price < prevConf) confirmedByStore.set(store, entry.price);
+      }
+    }
+    const activeMap = confirmedByStore.size > 1 ? confirmedByStore : pricedByStore;
+    const storeCount = activeMap.size;
+    const prices = storeCount > 1 ? [...activeMap.values()] : [];
+    const minPrice = prices.length ? Math.min(...prices) : null;
+    const maxPrice = prices.length ? Math.max(...prices) : null;
+    const saving = minPrice !== null && maxPrice !== null ? maxPrice - minPrice : 0;
+    const hasSaving = storeCount > 1 && saving >= 200 && maxPrice > 0 && (saving / maxPrice) >= 0.05;
+    return { storeCount, minPrice, maxPrice, saving, hasSaving, isComparable: storeCount > 1 };
+  }
+
+  if (viewRoot?.addEventListener) {
+    viewRoot.addEventListener("click", (e) => {
+      if (e.target.closest("[data-shop-reset]")) {
+        state.shopsFilter.compareOnly = false;
+      }
+    }, true);
+    viewRoot.addEventListener("click", (e) => {
+      const compareBtn = e.target.closest("[data-shop-compare-only]");
+      if (!compareBtn) return;
+      state.shopsFilter.compareOnly = !state.shopsFilter.compareOnly;
+      state.shopVisibleCounts.clear();
+      renderActiveView();
+      viewRoot.querySelector("[data-shop-compare-only]")?.focus({ preventScroll: true });
+    });
+    viewRoot.addEventListener("error", (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== "IMG" || !img.dataset?.fallbackSrc) return;
+      if (img.getAttribute("src") !== img.dataset.fallbackSrc) {
+        img.src = img.dataset.fallbackSrc;
+        delete img.dataset.fallbackSrc;
+      }
+    }, true);
+  }
 
   function getSubcategoryLabel(catId, subId) {
     const list = (DATA.shopSubcategories && DATA.shopSubcategories[catId]) || [];
@@ -39,7 +102,7 @@ globalThis.EnduroModules.shop = function createShop({
             </label>`).join("")}
           <label>Цена до, ₽<input type="number" min="1" step="1" inputmode="numeric" name="maxPrice" value="${esc(filter.maxPrice)}"></label>
           <button type="submit" class="btn btn-sm">Применить</button>
-          ${filter.brand || filter.size || filter.maxPrice || filter.query
+          ${filter.brand || filter.size || filter.maxPrice || filter.query || filter.compareOnly
             ? '<button type="button" class="link-btn" data-shop-reset>Сбросить фильтры</button>' : ""}
         </form>
       </aside>`;
@@ -54,7 +117,7 @@ globalThis.EnduroModules.shop = function createShop({
           <button type="submit" class="btn btn-sm">Найти</button>
         </form>
         <select aria-label="Сортировка в категории" data-shop-sort>
-          ${[["default", "По умолчанию"], ["price-asc", "Сначала дешевле"], ["price-desc", "Сначала дороже"]]
+          ${[["default", "По умолчанию"], ["price-asc", "Сначала дешевле"], ["price-desc", "Сначала дороже"], ["savings-desc", "Сначала с большей экономией"]]
             .map(([value, label]) => `<option value="${value}" ${filter.sort === value ? "selected" : ""}>${label}</option>`).join("")}
         </select>
         <div class="shop-view-switch" role="group" aria-label="Вид каталога">
@@ -88,6 +151,7 @@ globalThis.EnduroModules.shop = function createShop({
   function renderShopCatalogCard(product, size) {
     const summary = summarizeShopProduct(product, size);
     const { offers, price, variant, stock } = summary;
+    const cmp = analyzeProductComparison(summary);
     const sellers = [...new Set(offers.map(({ offer }) => offer.store).filter(Boolean))];
     const isFav = state.favorites.shops.includes(product.id);
     const inWishlist = state.wishlist.some((entry) => entry.productId === product.id && entry.variantLabel === variant?.label);
@@ -95,9 +159,12 @@ globalThis.EnduroModules.shop = function createShop({
     const variantIndex = Math.max(0, (product.variants || []).indexOf(variant));
     const favLabel = isFav ? "Убрать из избранного" : "В избранное";
     const wishLabel = inWishlist ? "Настроить уведомление" : "В желаемое";
+    const priceHeadline = price !== null && cmp.isComparable
+      ? `${shopSummaryLabel(summary)} · ${pluralStores(cmp.storeCount)}`
+      : shopSummaryLabel(summary);
     return `
       <article class="shop-item-card" data-shop-card="${id}" data-variant-idx="${variantIndex}" data-price="${price ?? ""}">
-        <div class="shop-photo-frame">${globalThis.EnduroShopMedia ? globalThis.EnduroShopMedia.renderPhoto(product, 0, "side", variant) : renderProductPhotoHtml(product, 0, "side", variant)}</div>
+        <div class="shop-photo-frame">${renderShopCardPhoto(product, variant)}</div>
         <div class="shop-card-name">
           <span>${esc(getSubcategoryLabel(product.category, product.subcategory) || product.brand)}</span>
           <h3>${esc(product.name)}</h3>
@@ -106,10 +173,12 @@ globalThis.EnduroModules.shop = function createShop({
           ${renderStars(product.rating, product.reviewsCount)}
         </div>
         <div class="shop-card-price">
-          <strong class="price-num">${shopSummaryLabel(summary)}</strong>
+          <strong class="price-num">${priceHeadline}</strong>
+          ${price === null && cmp.isComparable && cmp.minPrice !== null ? `<small>от ${formatPrice(cmp.minPrice)} · ${pluralStores(cmp.storeCount)}</small>` : ""}
           ${price === null && stock === true ? '<small>В наличии</small>' : ""}
+          ${cmp.hasSaving ? `<span class="pill pill-ok">Экономия до ${formatPrice(cmp.saving)}</span>` : ""}
         </div>
-        <span class="shop-card-store">${sellers.length === 1 ? esc(sellers[0]) : sellers.length ? `Магазинов: ${sellers.length}` : ""}</span>
+        <span class="shop-card-store">${sellers.length === 1 ? esc(sellers[0]) : sellers.length ? pluralStores(sellers.length) : ""}</span>
         <div class="shop-card-actions">
           <button class="btn btn-primary btn-sm" type="button" data-select-product="${id}" data-variant-idx="${variantIndex}">Смотреть цены</button>
           <div class="shop-card-shortcuts">
@@ -160,7 +229,7 @@ globalThis.EnduroModules.shop = function createShop({
     const subcategoryProducts = categoryProducts.filter((product) => activeSubcat === "all" || product.subcategory === activeSubcat);
     const maxPriceNum = filter.maxPrice ? Number(filter.maxPrice) : NaN;
     const hasMaxPrice = Number.isFinite(maxPriceNum) && maxPriceNum > 0;
-    const filteredProducts = subcategoryProducts.filter((product) => {
+    const baseFilteredProducts = subcategoryProducts.filter((product) => {
       if (!club.bikeMatch(product)) return false;
       if (filter.brand && product.brand !== filter.brand) return false;
       if (filter.size && !(product.variants || []).some((variant) => variant.label === filter.size)) return false;
@@ -176,6 +245,15 @@ globalThis.EnduroModules.shop = function createShop({
       ];
       return matchesQuery(fields, filter.query);
     });
+    const compareMap = new Map();
+    const getCompare = (product) => {
+      if (!compareMap.has(product.id)) compareMap.set(product.id, analyzeProductComparison(summarizeShopProduct(product, filter.size)));
+      return compareMap.get(product.id);
+    };
+    const comparableCount = baseFilteredProducts.filter((product) => getCompare(product).isComparable).length;
+    const filteredProducts = filter.compareOnly
+      ? baseFilteredProducts.filter((product) => getCompare(product).isComparable)
+      : baseFilteredProducts;
 
     const activeProduct = state.shopsSelectedId
       ? DATA.products.find((p) => p.id === state.shopsSelectedId) || null
@@ -189,7 +267,16 @@ globalThis.EnduroModules.shop = function createShop({
       .map((category) => {
         let items = filteredProducts.filter((product) => product.category === category.id);
         if (!items.length) return "";
-        if (filter.sort !== "default") {
+        if (filter.sort === "savings-desc") {
+          items = items.map((product) => ({ product, cmp: getCompare(product), price: getProductMinInStock(product, filter.size) }))
+            .sort((a, b) => {
+              if (b.cmp.saving !== a.cmp.saving) return b.cmp.saving - a.cmp.saving;
+              if (b.cmp.storeCount !== a.cmp.storeCount) return b.cmp.storeCount - a.cmp.storeCount;
+              if (a.price === null) return b.price === null ? 0 : 1;
+              if (b.price === null) return -1;
+              return a.price - b.price;
+            }).map(({ product }) => product);
+        } else if (filter.sort !== "default") {
           items = items.map((product) => ({ product, price: getProductMinInStock(product, filter.size) }))
             .sort((a, b) => {
               if (a.price === null) return b.price === null ? 0 : 1;
@@ -246,6 +333,12 @@ globalThis.EnduroModules.shop = function createShop({
           ${renderShopCatalogSidebar(categories, subcategoryProducts)}
           <div class="shop-catalog-main">
             ${renderShopCatalogToolbar()}
+            ${comparableCount > 0 || filter.compareOnly ? `
+              <div class="chips-row" style="margin-bottom:10px;" role="group" aria-label="Сравнение цен">
+                <button class="chip${filter.compareOnly ? " is-active" : ""}" type="button" data-shop-compare-only="1" aria-pressed="${Boolean(filter.compareOnly)}">
+                  Сравнить цены (2+ магазина · ${comparableCount})
+                </button>
+              </div>` : ""}
             ${subcats.length ? renderShopSubcategories(subcats, categoryProducts, activeSubcat) : ""}
             ${catSectionsHtml ? `<div class="shop-category-blocks">${catSectionsHtml}</div>` : `
               <div class="empty-state">
