@@ -5,6 +5,7 @@ const index=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 for(const [,file] of index.matchAll(/href="\.\/(assets\/styles\/[\w-]+\.css)\?/g)) paths.push(file);
 for(const [,file] of index.matchAll(/src="\.\/(assets\/app\/[\w-]+\.js)\?/g)) paths.push(file);
 for(const [,file] of index.matchAll(/src="\.\/(assets\/riders-[\w-]+\.js)\?/g)) paths.push(file);
+for(const [,file] of index.matchAll(/src="\.\/(assets\/admin\/[\w-]+\.js)\?/g)) paths.push(file);
 const files=Object.fromEntries(paths.map(path=>["/"+path,readFileSync(new URL("../"+path,import.meta.url),"utf8")]));
 for(const [,path] of files["/index.html"].matchAll(/(?:src|href)="\.\/([^"?]+\.(?:css|js))/g)){
   if(!files["/"+path])throw Error("В сборке нет "+path);

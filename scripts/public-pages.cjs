@@ -135,8 +135,22 @@ if(riderParts.length){
   ridersStyled=withRiders.replace(/src="\.\/assets\/riders\.js\?v=[\w-]+"/,'src="./assets/riders.js?v='+ridersHash+'"');
   for(const file of riderFiles)fs.rmSync(path.join(out,file),{force:true});
 }
+const adminParts=[];
+const withAdmin=ridersStyled.replace(/<script defer src="\.\/(assets\/admin\/[\w-]+\.js|assets\/admin-store\.js)\?v=[\w-]+"><\/script>/g,(_,file)=>{
+  adminParts.push(read(file));
+  return "";
+});
+let adminStyled=withAdmin;
+if(adminParts.length){
+  const adminBundle=[...adminParts,read("assets/editor.js")].join("\n;\n");
+  const adminHash=require("node:crypto").createHash("sha256").update(adminBundle).digest("hex").slice(0,16);
+  write("assets/editor.js",adminBundle);
+  adminStyled=withAdmin.replace(/src="\.\/assets\/editor\.js\?v=[\w-]+"/,'src="./assets/editor.js?v='+adminHash+'"');
+  fs.rmSync(path.join(out,"assets","admin"),{recursive:true,force:true});
+  fs.rmSync(path.join(out,"assets","admin-store.js"),{force:true});
+}
 const scripts=[];
-const template=ridersStyled.replace(/<script defer src="\.\/(assets\/app\/[\w-]+\.js)\?v=[\w-]+"><\/script>/g,(_,file)=>{
+const template=adminStyled.replace(/<script defer src="\.\/(assets\/app\/[\w-]+\.js)\?v=[\w-]+"><\/script>/g,(_,file)=>{
   scripts.push(read(file));
   return "";
 });

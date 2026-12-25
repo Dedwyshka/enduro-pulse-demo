@@ -62,10 +62,13 @@ test("public-pages.cjs добавляет favicon/theme-color на статич�
 
     assert.equal(fs.existsSync(path.join(tmp, "assets/styles")), false, "assets/styles должен быть удалён после склейки");
     assert.equal(fs.existsSync(path.join(tmp, "assets/app")), false, "assets/app должен быть удалён после склейки");
+    assert.equal(fs.existsSync(path.join(tmp, "assets/admin")), false, "assets/admin должен быть удалён после склейки");
+    assert.equal(fs.existsSync(path.join(tmp, "assets/admin-store.js")), false, "assets/admin-store.js должен быть удалён после склейки");
     assert.equal(fs.existsSync(path.join(tmp, "assets/riders-garage.js")), false, "assets/riders-garage.js должен быть удалён");
     assert.equal(fs.existsSync(path.join(tmp, "assets/riders-map.js")), false, "assets/riders-map.js должен быть удалён");
     assert.equal(fs.existsSync(path.join(tmp, "assets/market.js")), false, "assets/market.js должен быть удалён после инлайна");
     assert.equal(fs.existsSync(path.join(tmp, "assets/riders.js")), true);
+    assert.equal(fs.existsSync(path.join(tmp, "assets/editor.js")), true);
     assert.equal(fs.existsSync(path.join(tmp, "styles.css")), true);
     assert.equal(fs.existsSync(path.join(tmp, "app.js")), true);
 
@@ -73,9 +76,16 @@ test("public-pages.cjs добавляет favicon/theme-color на статич�
     assert.match(builtIndex, /<link\s+rel="stylesheet"\s+href="\.\/styles\.css\?v=[a-f0-9]{16}">/);
     assert.match(builtIndex, /<script\s+defer\s+src="\.\/app\.js\?v=[a-f0-9]{16}"><\/script>/);
     assert.match(builtIndex, /<script\s+defer\s+src="\.\/assets\/riders\.js\?v=[a-f0-9]{16}"><\/script>/);
-    assert.doesNotMatch(builtIndex, /assets\/(?:styles|app)\//);
+    assert.match(builtIndex, /<script\s+defer\s+src="\.\/assets\/editor\.js\?v=[a-f0-9]{16}"><\/script>/);
+    assert.doesNotMatch(builtIndex, /assets\/(?:styles|app|admin)\//);
+    assert.doesNotMatch(builtIndex, /assets\/admin-store\.js/);
     assert.doesNotMatch(builtIndex, /assets\/riders-[\w-]+\.js/);
     assert.match(builtIndex, /<meta\s+property="og:image"\s+content="https:\/\/[^"]+\/assets\/profile\/banner-forest\.webp">/);
+
+    const bundledEditorEnv = vm.createContext({ window: {}, URL, Date });
+    vm.runInContext(fs.readFileSync(path.join(tmp, "assets/editor.js"), "utf8"), bundledEditorEnv, { filename: "public/assets/editor.js" });
+    assert.equal(typeof bundledEditorEnv.window.EnduroAdminStore, "object");
+    assert.equal(typeof bundledEditorEnv.window.EnduroEditor, "object");
 
     for (const rel of ["404.html", "rentals/index.html", "rentals/r1/index.html"]) {
       const pageHtml = fs.readFileSync(path.join(tmp, rel), "utf8");

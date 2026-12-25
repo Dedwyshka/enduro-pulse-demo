@@ -1,0 +1,132 @@
+"use strict";
+(function (root) {
+  root.EnduroAdminModules = root.EnduroAdminModules || {};
+  root.EnduroAdminModules.uiStudio = function createUiStudio({ shared, actions, moderationView, studioLists, studioSections, studioEvents }) {
+    const { ADMIN_SECTIONS, rt, uiState, getStore, esc, getActiveData, getActiveState, getActiveNick } = shared;
+    const { countOpenReports, updateOwnerBarCounts } = actions;
+    const { renderModerationQueueHtml } = moderationView;
+    const { renderNewsSection, renderEventsSection, renderRentalsSection, renderShopsSection, renderForumSection } = studioLists;
+    const { renderOverviewSection, renderCommentsSection, renderSettingsSection } = studioSections;
+    const { bindStudioEvents } = studioEvents;
+
+    function rerenderStudio() {
+      if (!rt.studioCtx || !rt.studioCtx.container) return;
+      renderAdminPage(rt.studioCtx);
+    }
+
+    function renderAdminPage(params = {}) {
+      const store = getStore();
+      const {
+        container,
+        section = "overview",
+        itemId = "",
+        DATA = getActiveData(),
+        state = getActiveState(),
+        onDataChange = () => {},
+        navigateTo,
+        showToast,
+        openCoverLog,
+        renderCoverLogHtml,
+        openProfileSettings,
+        request
+      } = params;
+
+      if (!container) return;
+      const validSection = ADMIN_SECTIONS.some((s) => s.id === section) ? section : "overview";
+      const sectionChanged = uiState.section !== validSection;
+      uiState.section = validSection;
+
+      if (itemId) {
+        const kindMap = { news: "news", events: "events", rentals: "rentals", shops: "products", forum: "forumPosts" };
+        if (kindMap[validSection]) {
+          uiState.editing = { kind: kindMap[validSection], id: itemId === "new" ? null : itemId };
+        }
+      } else if (sectionChanged && uiState.editing && uiState.editing.id !== null) {
+        uiState.editing = null;
+      }
+
+      rt.studioCtx = {
+        container,
+        section: validSection,
+        itemId: "",
+        DATA,
+        state,
+        onDataChange,
+        navigateTo: navigateTo || rt.ownerCtx?.navigateTo,
+        showToast: showToast || rt.ownerCtx?.showToast,
+        openCoverLog,
+        renderCoverLogHtml,
+        openProfileSettings,
+        request: request || rt.ownerCtx?.request
+      };
+
+      store.applyToData(DATA, state);
+      if (typeof openCoverLog === "function" && validSection === "overview") {
+        try { openCoverLog(); } catch {}
+      }
+
+      const openReportsCount = countOpenReports(DATA);
+      const navCounts = {
+        reports: openReportsCount,
+        news: store.getAllItems("news", DATA).length,
+        events: store.getAllItems("events", DATA).length,
+        rentals: store.getAllItems("rentals", DATA).length,
+        products: store.getAllItems("products", DATA).length,
+        forum: store.getAllItems("forumPosts", DATA).length + store.getAllItems("channels", DATA).length,
+        comments: store.getAllCommentsAndReviews(DATA).length
+      };
+
+      let mainHtml = "";
+      if (validSection === "overview") mainHtml = renderOverviewSection(rt.studioCtx);
+      else if (validSection === "reports") {
+        mainHtml = `
+          <div class="ep-adm-head">
+            <div class="ep-adm-head-copy">
+              <h1 class="ep-adm-title">Модерация и жалобы</h1>
+              <p class="ep-adm-sub">Человекочитаемая очередь обращений, заметки модератора и действия в 1 клик.</p>
+            </div>
+          </div>
+          ${renderModerationQueueHtml(DATA)}`;
+      } else if (validSection === "news") mainHtml = renderNewsSection(rt.studioCtx);
+      else if (validSection === "events") mainHtml = renderEventsSection(rt.studioCtx);
+      else if (validSection === "rentals") mainHtml = renderRentalsSection(rt.studioCtx);
+      else if (validSection === "shops") mainHtml = renderShopsSection(rt.studioCtx);
+      else if (validSection === "forum") mainHtml = renderForumSection(rt.studioCtx);
+      else if (validSection === "comments") mainHtml = renderCommentsSection(rt.studioCtx);
+      else if (validSection === "settings") mainHtml = renderSettingsSection(rt.studioCtx);
+
+      if (container.classList && !container.classList.contains("ep-adm-root")) {
+        container.classList.add("ep-adm-root");
+      }
+      container.innerHTML = `
+        <div class="ep-adm-shell">
+          <aside class="ep-adm-sidebar" aria-label="Разделы панели управления">
+            <div class="ep-adm-sidebar-head">
+              <span class="ep-adm-kicker">Панель администратора</span>
+              <strong class="ep-adm-sidebar-title">${esc(getActiveNick(rt.studioCtx))}</strong>
+            </div>
+            <nav class="ep-adm-nav">
+              ${ADMIN_SECTIONS.map((s) => {
+                const count = s.badge ? navCounts[s.badge] : null;
+                const isAlert = s.id === "reports" && count > 0;
+                return `
+                  <button type="button" class="ep-adm-nav-btn${validSection === s.id ? " is-active" : ""}" data-studio-nav="${esc(s.id)}" ${validSection === s.id ? 'aria-current="page"' : ""}>
+                    <span class="ep-adm-nav-btn-label">${esc(s.label)}</span>
+                    ${count !== null ? `<span class="ep-adm-nav-count${isAlert ? " is-alert" : ""}">${count}</span>` : ""}
+                  </button>`;
+              }).join("")}
+            </nav>
+          </aside>
+          <section class="ep-adm-main">${mainHtml}</section>
+        </div>`;
+
+      bindStudioEvents(container, rt.studioCtx);
+      updateOwnerBarCounts();
+    }
+
+    return {
+      rerenderStudio,
+      renderAdminPage
+    };
+  };
+})(typeof globalThis !== "undefined" ? globalThis : window);

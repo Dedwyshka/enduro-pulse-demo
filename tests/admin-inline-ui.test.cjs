@@ -252,8 +252,14 @@ function loadAdminEnv(storage = makeMemoryStorage()) {
     window: { localStorage: storage, location: { hash: "#/home" } },
     document: dom.document,
   });
-  vm.runInContext(read("assets/admin-store.js"), env);
-  vm.runInContext(read("assets/editor.js"), env);
+  const indexHtml = read("index.html");
+  const adminScripts = [
+    ...indexHtml.matchAll(/<script defer src="\.\/(assets\/admin\/[\w-]+\.js|assets\/admin-store\.js|assets\/editor\.js)\?v=[\w-]+"><\/script>/g),
+  ].map((m) => m[1]);
+  assert.ok(adminScripts.length >= 21, "index.html must include all admin store + UI modules");
+  for (const file of adminScripts) {
+    vm.runInContext(read(file), env, { filename: file });
+  }
   return { env, dom, storage, store: env.window.EnduroAdminStore, editor: env.window.EnduroEditor };
 }
 

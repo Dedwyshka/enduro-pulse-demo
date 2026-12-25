@@ -21,7 +21,11 @@ const CSS_MODULES = Object.freeze([
   "assets/styles/13-spotlight-search-article.css",
   "assets/styles/14-catalog-rentals-theme.css",
   "assets/styles/15-events-overrides-responsive.css",
-  "assets/styles/16-admin-studio.css",
+  "assets/styles/16-admin-shell.css",
+  "assets/styles/17-admin-tables.css",
+  "assets/styles/18-admin-moderation.css",
+  "assets/styles/19-admin-forms.css",
+  "assets/styles/20-admin-responsive.css",
 ]);
 
 function normalizeNewlines(text) {

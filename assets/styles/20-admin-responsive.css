@@ -1,0 +1,209 @@
+/* ==========================================================================
+   ENDURO.PULSE — Admin Studio Responsive Breakpoints & Theme Refinements
+   ========================================================================== */
+
+/* 1. Topbar Single-Row Fit (1241px–1440px+) */
+@media (min-width: 1241px) {
+  .topbar-inner {
+    max-width: 1400px;
+    padding-inline: 20px;
+    gap: 6px;
+  }
+
+  .topbar .main-nav {
+    gap: 0;
+    overflow: visible;
+  }
+
+  .topbar .main-nav .nav-btn {
+    padding: 7px 6px;
+    font-size: 0.8125rem;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .topbar .search-box {
+    flex: 0 1 142px;
+    min-width: 112px;
+  }
+
+  .topbar .profile-label {
+    max-width: 110px;
+  }
+}
+
+@media (min-width: 1241px) and (max-width: 1340px) {
+  .topbar-inner {
+    padding-inline: 14px;
+    gap: 5px;
+  }
+
+  .topbar .main-nav .nav-btn {
+    padding: 7px 5px;
+    font-size: 0.79rem;
+  }
+
+  .topbar .search-box {
+    flex: 0 1 124px;
+    min-width: 104px;
+  }
+}
+
+/* 2. Responsive Breakpoints (1024px, 768px, 620px, 480px) */
+@media (max-width: 1024px) {
+  .ep-adm-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .ep-adm-sidebar {
+    position: static;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .ep-adm-sidebar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px 8px;
+  }
+
+  .ep-adm-nav {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+
+  .ep-adm-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ep-adm-nav-btn {
+    width: auto;
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-color: var(--border-subtle);
+    background: var(--bg-canvas);
+  }
+
+  .ep-adm-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ep-adm-split,
+  .ep-adm-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .ep-adm-table thead {
+    display: none;
+  }
+
+  .ep-adm-table,
+  .ep-adm-table tbody,
+  .ep-adm-row,
+  .ep-adm-row td {
+    display: block;
+    width: 100%;
+  }
+
+  .ep-adm-row {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ep-adm-row td {
+    padding: 0;
+  }
+
+  .ep-adm-row-meta {
+    white-space: normal;
+  }
+
+  .ep-adm-row-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .ep-adm-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .ep-admin-drawer.ep-adm-drawer-wide,
+  .ep-admin-drawer.is-wide {
+    width: 100vw;
+    border-left: 0;
+  }
+
+  .ep-adm-drawer-foot {
+    padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .ep-adm-action-btn,
+  .ep-adm-chip,
+  .ep-kpi-btn {
+    min-height: 36px;
+  }
+
+  .ep-adm-seg {
+    width: 100%;
+  }
+
+  .ep-adm-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ep-adm-toolbar {
+    padding: 8px;
+  }
+
+  .ep-adm-search {
+    min-width: 100%;
+  }
+
+  .ep-adm-filters {
+    width: 100%;
+  }
+
+  .ep-adm-select {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+
+  .ep-adm-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ep-adm-img-preview {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ep-adm-img-preview-box {
+    width: 100%;
+    height: 110px;
+  }
+}
+
+/* 3. Light/Dark Theme Refinements */
+[data-theme="light"] .ep-adm-nav-btn.is-active .ep-adm-nav-count:not(.is-alert) {
+  background: rgba(255, 255, 255, 0.2);
+}
