@@ -39,6 +39,7 @@ jobs:
         run: |
           python -m pip install Pillow==12.2.0
           node scripts/css-manifest.cjs
+          node cloudflare/build-admin.mjs
           node cloudflare/build-admin.mjs --check
           node --test tests/*.cjs tests/*.mjs cloudflare/*.test.mjs
           python -B -W error::ResourceWarning -m unittest discover -s scripts -p 'test_*.py'
@@ -55,6 +56,7 @@ jobs:
           SCHEDULE_CRON: ${{ github.event.schedule }}
           ENDURO_SHOP_FEEDS_CONFIG: ${{ vars.ENDURO_SHOP_FEEDS_CONFIG }}
         run: |
+          rm -rf public
           mkdir -p public
           cp -r index.html styles.css app.js data.js assets public/
           cp -f manifest.webmanifest sw.js public/ 2>/dev/null || true
@@ -74,7 +76,7 @@ jobs:
           PLAYWRIGHT_BROWSERS_PATH: ~/.cache/ms-playwright
           NODE_PATH: /tmp/pw/node_modules
         run: |
-          mkdir -p /tmp/pw
+          mkdir -p /tmp/pw output/playwright
           npm --prefix /tmp/pw install --no-save --no-audit --no-fund playwright@1.52.0
           if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
             /tmp/pw/node_modules/.bin/playwright install chromium --with-deps
