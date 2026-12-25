@@ -69,11 +69,11 @@ jobs:
         id: pw-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/ms-playwright
-          key: pw-chromium-v2-${{ runner.os }}-1.66.1
+          path: ${{ runner.temp }}/ms-playwright
+          key: pw-chromium-v3-${{ runner.os }}-1.66.1
       - name: Playwright E2E smoke
         env:
-          PLAYWRIGHT_BROWSERS_PATH: ~/.cache/ms-playwright
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
           NODE_PATH: /tmp/pw/node_modules
         run: |
           mkdir -p /tmp/pw output/playwright
@@ -85,7 +85,7 @@ jobs:
           fi
           node scripts/render-check.cjs ci public
           node scripts/home-check.cjs chromium
-          node scripts/health-check.cjs chromium
+          node scripts/visual.cjs ci chromium home,shops,rentals,forum,admin 390,1366
       - name: Сохранение снимков для следующего выпуска
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         continue-on-error: true
