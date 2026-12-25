@@ -30,9 +30,6 @@ globalThis.EnduroModules.accountLk = function createAccountLk({
     if (!user) return;
 
     if (!state.lkPanelList) {
-      const openReportsCount = Number(
-        state.adminOpenReportsCount ?? window.EnduroAdminStore?.getOpenReportsCount?.() ?? 0
-      );
       const membershipText = profileMembershipLabel(user);
       const lkMembership = membershipText === "Дата регистрации неизвестна" ? "Владелец клуба" : membershipText;
       profileDropdown.innerHTML = `
@@ -50,7 +47,6 @@ globalThis.EnduroModules.accountLk = function createAccountLk({
         <button class="lk-menu-row" type="button" data-lk-tab="favorites">${uiIcon("bookmark")} <span>Избранное</span><small>${getTotalFavoritesCount()}</small>${uiIcon("chevron")}</button>
         <button class="lk-menu-row" type="button" data-lk-tab="likes">${iconHeart(false)} <span>Понравилось</span><small>${getTotalLikesCount()}</small>${uiIcon("chevron")}</button>
         <button class="lk-menu-row" type="button" data-nav="admin">${uiIcon("layers")} <span>Панель управления</span>${uiIcon("chevron")}</button>
-        <button class="lk-menu-row" type="button" data-admin-reports="1">${uiIcon("layers")} <span>Модерация жалоб</span><small id="lkAdminReportsBadge" data-admin-reports-count>${openReportsCount}</small>${uiIcon("chevron")}</button>
         <button class="lk-menu-row" type="button" data-open-settings="1">${iconGear()} <span>Настройки</span>${uiIcon("chevron")}</button>
       `;
       return;

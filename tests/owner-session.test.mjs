@@ -321,14 +321,15 @@ test("Разметка и шаблоны: нет #authOpenBtn, MotoRider_77, /re
   assert.doesNotMatch(adminSrc, /submitAdminTicket|\/admin-handoff|assign\(["']\/reports["']\)|_2/);
 
   const newsViewSrc = readFile("assets/app/news-view.js");
-  assert.doesNotMatch(newsViewSrc, /href="\/reports"|Выйти из админки/);
-  assert.match(newsViewSrc, /data-admin-reports="1"/);
+  assert.doesNotMatch(newsViewSrc, /href="\/reports"|Выйти из админки|data-admin-reports="1"/);
 
   const accountLkSrc = readFile("assets/app/account-lk.js");
-  assert.doesNotMatch(accountLkSrc, /data-logout|Выйти/);
+  assert.doesNotMatch(accountLkSrc, /data-logout|Выйти|data-admin-reports="1"|Модерация жалоб/);
   assert.match(accountLkSrc, /Админ/);
   assert.match(accountLkSrc, /data-nav="admin"/);
-  assert.match(accountLkSrc, /data-admin-reports="1"/);
+
+  const ownerBarSrc = readFile("assets/admin/ui-owner-bar.js");
+  assert.doesNotMatch(ownerBarSrc, /data-owner-open-reports/);
 
   const settingsSrc = readFile("assets/app/dialogs-settings.js");
   assert.doesNotMatch(settingsSrc, /data-logout-all|data-telegram|Выйти на всех устройствах/);

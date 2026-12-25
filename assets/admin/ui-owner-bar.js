@@ -203,7 +203,6 @@
         else document.body?.prepend?.(bar);
       }
       const nick = getActiveNick(rt.ownerCtx);
-      const openCount = countOpenReports(rt.ownerCtx.data);
       const onAdmin = isOnAdminRoute();
       bar.innerHTML = `
         <div class="ep-owner-bar-group">
@@ -213,9 +212,6 @@
           </button>
         </div>
         <div class="ep-owner-bar-group">
-          <button type="button" class="ep-owner-btn" data-owner-open-reports>
-            Жалобы <span class="ep-owner-count${openCount ? " has-open" : ""}" data-owner-reports-count>${openCount}</span>
-          </button>
           <button type="button" class="ep-owner-btn" data-owner-open-editor>Быстрый редактор</button>
           <button type="button" class="ep-owner-btn is-accent${onAdmin ? " hidden" : ""}" data-owner-open-studio${onAdmin ? ' hidden aria-hidden="true" style="display:none"' : ""}>Полная админка →</button>
         </div>`;
@@ -224,10 +220,6 @@
           rt.cardsEnabled = !rt.cardsEnabled;
           renderOwnerBar();
           decorateCards();
-          return;
-        }
-        if (e.target.closest("[data-owner-open-reports]")) {
-          hooks.open?.({ ...rt.ownerCtx, tab: "reports" });
           return;
         }
         if (e.target.closest("[data-owner-open-editor]")) {
