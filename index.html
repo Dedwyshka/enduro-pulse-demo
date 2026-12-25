@@ -65,6 +65,7 @@
   <link rel="stylesheet" href="./assets/styles/13-spotlight-search-article.css?v=20261223-ep45">
   <link rel="stylesheet" href="./assets/styles/14-catalog-rentals-theme.css?v=20261223-ep45">
   <link rel="stylesheet" href="./assets/styles/15-events-overrides-responsive.css?v=20261223-ep45">
+  <link rel="stylesheet" href="./assets/styles/16-admin-studio.css?v=20261224-ep52">
   <link rel="stylesheet" href="./assets/ride-planner-home.css?v=20261219-ep30">
   <link rel="stylesheet" href="./assets/ride-planner.css?v=20261220-ep30">
   <script defer src="./assets/market.js?v=20261221-ep39"></script>
@@ -103,6 +104,7 @@
         <button class="nav-btn" data-nav="events" type="button">Прохваты и турниры</button>
         <button class="nav-btn" data-nav="forum" type="button">Форум</button>
         <button class="nav-btn" data-nav="ride" type="button">Мой выезд</button>
+        <button class="nav-btn" data-nav="admin" type="button">Админка <span id="adminNavBadge" class="ep-nav-badge hidden">0</span></button>
       </nav>
 
       <button type="button" id="menuButton" class="menu-toggle" aria-controls="sectionNav" aria-expanded="false">Разделы</button>
@@ -149,10 +151,9 @@
         </button>
 
         <div class="profile-wrap" id="accountSlot">
-          <button id="authOpenBtn" class="btn btn-primary btn-sm" type="button"><svg class="ui-icon" aria-hidden="true"><use href="#i-user"/></svg> Вход</button>
-          <button id="profileBtn" class="profile-btn hidden" type="button" aria-expanded="false">
-            <span id="topbarAvatar" class="avatar-dot">MR</span>
-            <span id="topbarNick" class="profile-label">MotoRider_77</span>
+          <button id="profileBtn" class="profile-btn" type="button" aria-expanded="false" title="Dedwyshka" aria-label="Профиль Dedwyshka">
+            <span id="topbarAvatar" class="avatar-dot">DE</span>
+            <span id="topbarNick" class="profile-label">Dedwyshka</span>
           </button>
           <div id="profileDropdown" class="lk-panel hidden" role="dialog" aria-label="Личный кабинет"></div>
         </div>
@@ -173,7 +174,7 @@
     <span data-support-link></span>
     <small>Все функции бесплатны. Поддержка не даёт преимуществ.</small>
   </aside>
-    <button id="siteEditor" class="link-btn" type="button" hidden>Редактор сайта</button>
+    <button id="siteEditor" class="link-btn" type="button">Редактор сайта</button>
     <strong>ENDURO.PULSE</strong>
     <span>Москва, МО и Россия · Эндуро и турэндуро</span>
     <nav class="footer-info-nav" aria-label="Информация">
@@ -225,7 +226,8 @@
   <script defer src="./assets/ride-planner.js?v=20261220-ep30"></script>
   <script defer src="./assets/profile-crop.js?v=20261220-ep34"></script>
   <script defer src="./assets/forum.js"></script>
-  <script defer src="./assets/editor.js?v=20261222-ep45"></script>
+  <script defer src="./assets/admin-store.js?v=20261224-ep52"></script>
+  <script defer src="./assets/editor.js?v=20261224-ep52"></script>
   <script defer src="./assets/app/api.js?v=20261223-ep51"></script>
   <script defer src="./assets/app/format.js?v=20261223-ep51"></script>
   <script defer src="./assets/app/news-text.js?v=20261223-ep51"></script>

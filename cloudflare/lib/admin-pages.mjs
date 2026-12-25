@@ -13,6 +13,64 @@ const escapeHtml = (value) => String(value)
   .replaceAll(">", "&gt;")
   .replaceAll('"', "&quot;");
 
+const DECISION_NAMES = {
+  hide: "Скрыто",
+  hideDirect: "Скрыто",
+  restore: "Восстановлено",
+  restoreDirect: "Восстановлено",
+  dismiss: "Отклонено",
+  resolve: "Решено",
+};
+
+function classifyReportReason(text) {
+  const t = String(text || "").toLowerCase();
+  if (/мошен|развод|кидал|обман|фишинг/.test(t)) return { label: "Мошенничество", cls: "pill-bad" };
+  if (/спам|реклам|гараж|куплю|продам|рассыл|бот/.test(t)) return { label: "Спам", cls: "pill-warn" };
+  if (/оскорб|травл|мат|хам|груб/.test(t)) return { label: "Оскорбление", cls: "pill-bad" };
+  if (/фейк|накрут|выдум|лож|недостовер/.test(t)) return { label: "Фейк", cls: "pill-warn" };
+  if (/неактуал|устарел|закрыт|не работа/.test(t)) return { label: "Неактуально", cls: "pill-neutral" };
+  return { label: "Нарушение правил", cls: "pill-bad" };
+}
+
+function describeModerationTarget(target, context) {
+  const raw = String(target || "");
+  const parts = raw.split(":");
+  const prefix = parts[0] || "";
+  const ctxKind = context?.kind || "";
+  const snippet = context?.text ? String(context.text).trim().slice(0, 72) : "";
+  const shortQuote = snippet ? `«${snippet}${context.text.length > 72 ? "…" : ""}»` : "";
+
+  if (prefix === "review" || ["rentals", "products", "events"].includes(ctxKind)) {
+    const sub = prefix === "review" ? parts[1] : ctxKind;
+    if (sub === "rentals") return { typeLabel: "Жалоба на отзыв о прокате", section: "Прокаты МО", title: shortQuote ? `Отзыв о прокате: ${shortQuote}` : "Отзыв о прокате" };
+    if (sub === "products") return { typeLabel: "Жалоба на отзыв о товаре", section: "Магазины", title: shortQuote ? `Отзыв о товаре: ${shortQuote}` : "Отзыв о товаре" };
+    if (sub === "events") return { typeLabel: "Жалоба на отзыв о событии", section: "Прохваты и турниры", title: shortQuote ? `Отзыв о событии: ${shortQuote}` : "Отзыв о событии" };
+    return { typeLabel: "Жалоба на отзыв", section: "Отзывы", title: shortQuote ? `Отзыв: ${shortQuote}` : "Отзыв на сайте" };
+  }
+  if (prefix === "comment" || ctxKind === "comment") {
+    return { typeLabel: "Жалоба на комментарий", section: "Новости", title: shortQuote ? `Комментарий к новости: ${shortQuote}` : "Комментарий к новости" };
+  }
+  if (prefix === "freply" || ctxKind === "reply") {
+    return { typeLabel: "Жалоба на ответ в форуме", section: "Форум", title: shortQuote ? `Ответ в форуме: ${shortQuote}` : "Ответ в обсуждении форума" };
+  }
+  if (prefix === "forum" || ctxKind === "post") {
+    return { typeLabel: "Жалоба на пост форума", section: "Форум", title: shortQuote ? `Пост форума: ${shortQuote}` : "Пост на форуме" };
+  }
+  if (prefix === "rental" || prefix === "rentals") return { typeLabel: "Жалоба на прокат", section: "Прокаты МО", title: "Карточка проката" };
+  if (prefix === "event" || prefix === "events") return { typeLabel: "Жалоба на событие", section: "Прохваты и турниры", title: "Карточка события" };
+  if (prefix === "news") return { typeLabel: "Жалоба на новость", section: "Новости", title: "Публикация в новостях" };
+  if (prefix === "product" || prefix === "products") return { typeLabel: "Жалоба на товар", section: "Магазины", title: "Карточка товара" };
+  return { typeLabel: "Жалоба на материал", section: "Сайт", title: shortQuote || "Обращение по материалу на сайте" };
+}
+
+function formatMskTime(ts) {
+  try {
+    return new Date(Number(ts)).toLocaleString("ru-RU", { timeZone: "Europe/Moscow" });
+  } catch {
+    return "";
+  }
+}
+
 export function loginPage(error = false, status = 200, otp = false) {
   return new Response(`<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -85,33 +143,78 @@ export async function reportsPage(request, url, env, secret, site) {
   }
   if (post) return new Response(null, { status: 303, headers: { ...h, Location: "/reports" } });
   const { reports, nextCursor, decisions = [] } = await response.json();
-  const cards = reports.map((row) => {
-    const time = new Date(row.created).toLocaleString("ru-RU", { timeZone: "Europe/Moscow" });
+  const reportTitleById = new Map();
+  const cards = reports.map((row, idx) => {
+    const time = formatMskTime(row.created);
     let reportText = "";
     try { reportText = JSON.parse(row.body)?.text ?? ""; } catch {}
-    return `<article><small>${escapeHtml(time)} МСК · Отправитель ${escapeHtml(row.author)}</small>
-      <h2>${escapeHtml(row.target)}</h2><p>${escapeHtml(reportText)}</p>
+    const desc = describeModerationTarget(row.target, row.context);
+    const reason = classifyReportReason(reportText);
+    const isHidden = Boolean(row.context?.hiddenBy);
+    const statusLabel = isHidden ? "Скрыто" : "Новая";
+    reportTitleById.set(row.id, desc.title);
+    return `<article class="${isHidden ? "is-hidden" : ""}">
+      <div class="meta-top">
+        <div class="pills">
+          <span class="pill pill-type">${escapeHtml(desc.typeLabel)}</span>
+          <span class="pill ${reason.cls}">${escapeHtml(reason.label)}</span>
+          <span class="pill ${isHidden ? "pill-ok" : "pill-accent"}">${escapeHtml(statusLabel)}</span>
+        </div>
+        <small class="idx">${escapeHtml(time)} МСК · #${idx + 1}</small>
+      </div>
+      <h2>${escapeHtml(desc.title)}</h2>
       ${row.context
-        ? `<blockquote>${escapeHtml(row.context.author)} · ${escapeHtml(row.context.id)}<br>${escapeHtml(row.context.text || "Без текста")}</blockquote>`
-        : "<p>Материал не найден. Нужна ручная сверка.</p>"}
+        ? `<blockquote><div class="quote-meta">Автор: <strong>${escapeHtml(row.context.author || "Не указан")}</strong> · Раздел: ${escapeHtml(desc.section)}</div>${escapeHtml(row.context.text || "Без текста")}</blockquote>`
+        : "<p class=\"muted\">Материал удалён или не найден. Нужна ручная сверка.</p>"}
+      <p class="complaint"><strong>Пояснение заявителя</strong> (${escapeHtml(row.author || "Участник")}): ${escapeHtml(reportText || "Без комментария")}</p>
       <form method="post" action="/reports"><input type="hidden" name="id" value="${escapeHtml(row.id)}">
-        <label>Причина решения <input name="reason" maxlength="500" required></label>
+        <label>Причина решения <input name="reason" maxlength="500" placeholder="Укажите основание решения..." required></label>
+        <div class="actions">
         ${row.context?.hiddenBy === row.id
-          ? '<button name="decision" value="restore">Вернуть материал</button>'
-          : (row.context && !row.context.hiddenBy ? '<button name="decision" value="hide">Скрыть материал</button> ' : "")
-            + '<button name="decision" value="dismiss">Отклонить жалобу</button>'}
+          ? '<button class="btn-secondary" name="decision" value="restore">Восстановить материал</button>'
+          : (row.context && !row.context.hiddenBy ? '<button class="btn-primary" name="decision" value="hide">Скрыть контент</button>' : "")
+            + '<button class="btn-secondary" name="decision" value="dismiss">Отклонить жалобу</button>'}
+        </div>
       </form></article>`;
   }).join("");
-  const names = { hide: "Скрыто", restore: "Возвращено", dismiss: "Отклонено" };
-  const log = decisions.map(
-    (d) => `<li>${escapeHtml(new Date(d.created).toISOString())} · ${escapeHtml(d.moderator)} · ${escapeHtml(names[d.decision])} · ${escapeHtml(d.entry || d.report)} · ${escapeHtml(d.reason)}</li>`,
-  ).join("");
+
+  const log = decisions.map((d, idx) => {
+    const decisionName = DECISION_NAMES[d.decision] || "Обработано";
+    const subjectTitle = reportTitleById.get(d.report) || "Материал сообщества";
+    return `<li><span class="pill pill-neutral">${escapeHtml(decisionName)}</span> <strong>${escapeHtml(subjectTitle)}</strong> · ${escapeHtml(d.reason || "Без комментария")}<br><small>${escapeHtml(formatMskTime(d.created))} МСК · Модератор: ${escapeHtml(d.moderator || "Администратор")} · #${idx + 1}</small></li>`;
+  }).join("");
+
   return new Response(`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Жалобы · ENDURO.PULSE</title>
-    <style>body{margin:40px auto;padding:0 20px;max-width:760px;background:#0d0e10;color:#fafafa;font:16px/1.5 system-ui;overflow-wrap:anywhere}
-    a,small{color:#bdc1c6}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}article{padding:22px;border:1px solid #34383c;background:#17191c;border-radius:12px;margin:12px 0}
-    form{display:flex;flex-wrap:wrap;gap:12px}label{width:100%}input{display:block;width:100%;box-sizing:border-box;padding:10px;font:inherit}p{white-space:pre-wrap}h2{font-size:18px}button{background:#ff493e;color:#160908;border:0;border-radius:8px;font-weight:bold;padding:12px;cursor:pointer}</style>
-    <nav><a href="${site}/#/news">← На сайт</a><a href="/#/news">В админку</a></nav><h1>Жалобы · ${reports.length}</h1>${cards || "<p>Открытых жалоб нет.</p>"}${nextCursor ? `<a href="/reports?cursor=${encodeURIComponent(nextCursor)}">Ещё жалобы</a>` : ""}<details><summary>Последние решения</summary><ol>${log}</ol></details></html>`, { headers: h });
+    <title>Модерация жалоб · ENDURO.PULSE</title>
+    <style>body{margin:32px auto;padding:0 20px;max-width:820px;background:#0d0e10;color:#fafafa;font:15px/1.5 system-ui,-apple-system,sans-serif;overflow-wrap:anywhere}
+    a{color:#ff7b72;text-decoration:none}a:hover{text-decoration:underline}small{color:#9ca3af}
+    nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #26292d}
+    article{padding:20px;border:1px solid #2c3035;border-left:3px solid #ff493e;background:#16181b;border-radius:10px;margin:14px 0}
+    article.is-hidden{border-left-color:#22c55e}
+    .meta-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+    .pills{display:flex;gap:6px;flex-wrap:wrap}
+    .pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid #34383c;background:#202327;color:#e5e7eb}
+    .pill-type{background:#1f242c;color:#93c5fd;border-color:#2c3b52}
+    .pill-accent{background:#3b1a17;color:#ff8a80;border-color:#6e2822}
+    .pill-warn{background:#3a2a12;color:#fbbf24;border-color:#694a1c}
+    .pill-bad{background:#3b181b;color:#f87171;border-color:#6e262c}
+    .pill-ok{background:#143322;color:#4ade80;border-color:#1f5738}
+    .pill-neutral{background:#23262a;color:#cbd5e1}
+    .idx{font-variant-numeric:tabular-nums}
+    h1{font-size:22px;margin:0 0 12px}h2{font-size:17px;margin:0 0 10px;line-height:1.35}
+    blockquote{margin:10px 0;padding:10px 14px;border-left:2px solid #4b5563;background:#111315;border-radius:6px;white-space:pre-wrap}
+    .quote-meta{font-size:12px;color:#9ca3af;margin-bottom:6px}
+    .complaint{margin:10px 0 14px;font-size:14px;color:#d1d5db}
+    .muted{color:#9ca3af;font-size:14px}
+    form{display:grid;gap:10px}label{display:grid;gap:6px;font-size:13px;color:#cbd5e1}
+    input{display:block;width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;border-radius:8px;border:1px solid #34383c;background:#0d0e10;color:#fafafa}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    button{border:1px solid transparent;border-radius:8px;font-weight:600;padding:9px 14px;cursor:pointer;font:inherit;font-size:14px}
+    .btn-primary{background:#ff493e;color:#160908}.btn-secondary{background:#23262a;color:#f3f4f6;border-color:#3a3f45}
+    details{margin-top:20px;padding:14px;border:1px solid #2c3035;border-radius:10px;background:#141619}
+    summary{cursor:pointer;font-weight:600}ol{padding-left:20px;display:grid;gap:10px}</style>
+    <nav><a href="${site}/#/home">← Вернуться на сайт</a><a href="${site}/#/admin/reports">Открыть в панели управления</a></nav>
+    <h1>Очередь модерации · ${reports.length}</h1>${cards || "<p class=\"muted\">Открытых жалоб нет — на сайте чисто.</p>"}${nextCursor ? `<a href="/reports?cursor=${encodeURIComponent(nextCursor)}">Ещё жалобы</a>` : ""}<details><summary>Последние решения (${decisions.length})</summary><ol>${log || "<li>Решений пока нет.</li>"}</ol></details></html>`, { headers: h });
 }
 
 export async function handleRidersProxy(request, url, env, { adminReady, username, secret, siteOrigin }) {

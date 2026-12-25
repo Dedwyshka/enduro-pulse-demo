@@ -41,7 +41,6 @@ globalThis.EnduroModules.newsView = function createNewsView({
             <button class="btn" type="button" data-cover-history-action="${history.nextBefore ? "older" : "load"}">${history.readError ? "Повторить загрузку" : "Ещё обновления"}</button>` : ""}
           ${history.writing ? '<p role="status">Сохраняем отклонения…</p>' : ""}
           ${history.writeError ? '<p class="news-cover-log-error" role="status">Есть записи, которые пока не сохранились.</p><button class="btn" type="button" data-cover-history-action="save">Повторить сохранение</button>' : ""}
-          ${dedicatedNewsAdmin ? '<form class="news-cover-log-footer" action="/logout" method="post"><button class="btn" type="submit">Выйти из админки</button></form>' : ""}
         </div>
       </details>`;
   }
@@ -106,7 +105,7 @@ globalThis.EnduroModules.newsView = function createNewsView({
         <button class="btn btn-sm" type="button" data-refresh-news="1">↻ Обновить ленту</button>
       </div>
 
-      ${dedicatedNewsAdmin && canViewNewsCoverLog() ? '<a href="/reports" class="btn btn-sm" style="margin-bottom:14px">Жалобы</a>' : ""}
+      ${canViewNewsCoverLog() ? '<button class="btn btn-sm" type="button" data-admin-reports="1" style="margin-bottom:14px">Жалобы</button>' : ""}
       ${canViewNewsCoverLog() ? renderNewsCoverLog() : ""}
 
       <div class="chips-row news-filter-chips" role="group" aria-label="Категории новостей">

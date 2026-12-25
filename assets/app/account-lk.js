@@ -30,13 +30,16 @@ globalThis.EnduroModules.accountLk = function createAccountLk({
     if (!user) return;
 
     if (!state.lkPanelList) {
+      const openReportsCount = Number(
+        state.adminOpenReportsCount ?? window.EnduroAdminStore?.getOpenReportsCount?.() ?? 0
+      );
       profileDropdown.innerHTML = `
         <div class="lk-cover">
           <div class="lk-cover-art" aria-hidden="true">${renderBannerArtwork(user)}</div>
           <div class="lk-identity">
             <div class="profile-avatar-lg">${renderAvatarInner(user)}</div>
             <div class="lk-cover-info">
-              <div class="lk-nick">${esc(user.nick)}</div>
+              <div class="lk-nick">${esc(user.nick)} <span class="ep-lk-role-pill">Админ</span></div>
               <div class="lk-membership">${esc(profileMembershipLabel(user))}</div>
             </div>
           </div>
@@ -44,9 +47,9 @@ globalThis.EnduroModules.accountLk = function createAccountLk({
         <button class="lk-menu-row" type="button" data-open-profile="${esc(user.nick)}">${iconSettingsProfile()} <span>Мой профиль</span>${uiIcon("chevron")}</button>
         <button class="lk-menu-row" type="button" data-lk-tab="favorites">${uiIcon("bookmark")} <span>Избранное</span><small>${getTotalFavoritesCount()}</small>${uiIcon("chevron")}</button>
         <button class="lk-menu-row" type="button" data-lk-tab="likes">${iconHeart(false)} <span>Понравилось</span><small>${getTotalLikesCount()}</small>${uiIcon("chevron")}</button>
-        ${canViewNewsCoverLog() ? `<button class="lk-menu-row" type="button" data-admin-reports>${uiIcon("layers")} <span>Модерация жалоб</span>${uiIcon("chevron")}</button>` : ""}
+        <button class="lk-menu-row" type="button" data-nav="admin">${uiIcon("layers")} <span>Панель управления</span>${uiIcon("chevron")}</button>
+        <button class="lk-menu-row" type="button" data-admin-reports="1">${uiIcon("layers")} <span>Модерация жалоб</span><small id="lkAdminReportsBadge" data-admin-reports-count>${openReportsCount}</small>${uiIcon("chevron")}</button>
         <button class="lk-menu-row" type="button" data-open-settings="1">${iconGear()} <span>Настройки</span>${uiIcon("chevron")}</button>
-        <button class="lk-menu-row lk-menu-logout" type="button" data-logout="1">${uiIcon("logout")} <span>Выйти</span></button>
       `;
       return;
     }

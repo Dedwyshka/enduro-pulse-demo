@@ -1,5 +1,6 @@
 "use strict";
 globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAGE_KEY, USERDATA_STORAGE_KEY, ACCOUNTS_STORAGE_KEY, state, showToast }) {
+  const OWNER_NICK = "Dedwyshka";
   function normalizePhone(raw) {
     let digits = String(raw || "").replace(/\D/g, "");
     if (!digits) return "";
@@ -76,64 +77,25 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
     try { localStorage.setItem("ep-owner-profile",JSON.stringify(list.map(storedProfile))); } catch {}
   }
 
-  // The old demo had one browser-wide list. Only offer an explicit local copy.
-  function legacyProfile(nick="") {
-    try {
-      const accounts=JSON.parse(localStorage.getItem(ACCOUNTS_STORAGE_KEY)||"[]");
-      const saved=JSON.parse(localStorage.getItem(USERDATA_STORAGE_KEY)||"null");
-      if (!saved || !Array.isArray(accounts)) return null;
-      const candidates=accounts.filter(x=>x?.nick && x.nick!=="MotoRider_77" && !x.serverOwner);
-      if(!nick)return candidates.length ? {available:true} : null;
-      const account=candidates.find(x=>x.nick.toLowerCase()===nick.toLowerCase());
-      if(!account || state.seen.legacyImported)return null;
-      return {saved,profile:saved.users?.[account.nick]||account};
-    } catch {return null;}
+  function legacyProfile() {
+    return null;
   }
 
   function importDemo(){
-    const legacy=legacyProfile(state.session?.nick);
-    if(!legacy?.saved||state.session?.serverOwner)return false;
-    const {saved,profile}=legacy;
-    const merge=(a,b)=>[...new Set([...a,...(Array.isArray(b)?b.filter(x=>typeof x==="string"):[])])];
-    for(const k of ["shops","events","rentals"])state.favorites[k]=merge(state.favorites[k],saved.favorites?.[k]);
-    for(const k of ["likedNewsIds","likedCommentKeys","likedForumPostIds"])state[k]=merge(state[k],saved[k]);
-    for(const w of Array.isArray(saved.wishlist)?saved.wishlist:[]){
-      if(!w?.productId||state.wishlist.some(i=>i.productId===w.productId&&i.variantLabel===w.variantLabel))continue;
-      const p=DATA.products.find(p=>p.id===w.productId&&!p.archived);
-      if(!p)continue;
-      state.wishlist.push({id:"wl-"+crypto.randomUUID(),productId:p.id,productName:p.name,
-        variantLabel:String(w.variantLabel||""),mode:["discount","below","instock"].includes(w.mode)?w.mode:"discount",
-        targetPrice:Number(w.targetPrice)||null,createdAt:"Из демоверсии"});
-    }
-    const model=typeof profile.bike==="string"?profile.bike.trim():"";
-    if(model && !state.garage.length)getCurrentUser().bike=model;
-    sanitizeUserData();
-    state.seen.legacyImported=true;
-    if(!saveUserData()){delete state.seen.legacyImported;return false;}
-    return true;
+    return false;
   }
 
-  function prefKey() { return USERDATA_STORAGE_KEY + (state.session ? ":user:"+state.session.nick : ":guest"); }
+  function prefKey() { return USERDATA_STORAGE_KEY + ":user:" + (state.session?.nick || "Dedwyshka"); }
 
   function loadSession() {
-    try {
-      const raw = window.localStorage.getItem(SESSION_STORAGE_KEY) || window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      return parsed?.serverOwner && parsed.nick ? parsed : null;
-    } catch (_) {
-      return null;
-    }
+    return { nick: "Dedwyshka", serverOwner: true };
   }
 
   function saveSession() {
     try {
-      window.localStorage.removeItem(SESSION_STORAGE_KEY);
-      window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
-      if (state.session?.serverOwner) {
-        const target = state.rememberMe ? window.localStorage : window.sessionStorage;
-        target.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.session));
-      }
+      const active = { nick: state.session?.nick || "Dedwyshka", serverOwner: true };
+      window.sessionStorage?.removeItem?.(SESSION_STORAGE_KEY);
+      window.localStorage?.setItem?.(SESSION_STORAGE_KEY, JSON.stringify(active));
     } catch (_) {
       // ignore
     }
@@ -163,9 +125,14 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
       }
       const saved = JSON.parse(raw||"{}");
       for(const field of ["notifications","seen","garage","interests"]) if(saved[field]) state[field]=saved[field];
-      const nick=state.session?.nick;
+      const nick=state.session?.nick || "Dedwyshka";
       if(nick && Object.hasOwn(saved.users||{},nick)){
-        DATA.users[nick]={...DATA.users[nick],...storedProfile(saved.users[nick])};
+        const base = typeof getUserProfile === "function" && !Object.hasOwn(DATA.users, nick) ? getUserProfile(nick) : {};
+        DATA.users[nick]={...base,...DATA.users[nick],...storedProfile(saved.users[nick])};
+      } else if (nick && state.session?.serverOwner && typeof loadAccounts === "function" && typeof getUserProfile === "function") {
+        const ownerAccounts = loadAccounts();
+        const savedOwner = ownerAccounts.find((a) => a?.nick === nick) || ownerAccounts[0];
+        DATA.users[nick] = { ...getUserProfile(nick), ...(savedOwner ? storedProfile(savedOwner) : {}), ...DATA.users[nick], nick };
       }
       for(const field of ["likedForumReplyKeys","likedReviewKeys"])if(Array.isArray(saved[field]))state[field]=saved[field];
       if (Array.isArray(saved.wishlist)) state.wishlist = saved.wishlist;
@@ -261,7 +228,17 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
       for(const field of Object.keys(local)){
         if(field!=="users"&&JSON.stringify(local[field])!==JSON.stringify(merged[field]))state[field]=merged[field];
       }
-      if(nick)Object.assign(getCurrentUser(),merged.users[nick]);
+      if(nick){
+        Object.assign(getCurrentUser(),merged.users[nick]);
+        if(state.session?.serverOwner && typeof loadAccounts === "function" && typeof saveAccounts === "function"){
+          const ownerAccounts = loadAccounts();
+          const idx = ownerAccounts.findIndex((a) => a?.nick === nick);
+          const cleanOwner = storedProfile(merged.users[nick]);
+          if (idx >= 0) ownerAccounts[idx] = { ...ownerAccounts[idx], ...cleanOwner, nick };
+          else ownerAccounts.push({ ...cleanOwner, nick });
+          saveAccounts(ownerAccounts);
+        }
+      }
       state.prefBase=structuredClone(merged);
       return true;
     } catch (_) {
@@ -277,8 +254,14 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
   }
 
   function getCurrentUser() {
-    if (!state.session) return null;
-    return getUserProfile(state.session.nick);
+    if (!state.session) state.session = { nick: OWNER_NICK, serverOwner: true };
+    const nick = state.session.nick || OWNER_NICK;
+    if (!Object.hasOwn(DATA.users, nick)) {
+      const ownerAccounts = loadAccounts();
+      const savedOwner = ownerAccounts.find((a) => a?.nick === nick) || (nick === OWNER_NICK ? ownerAccounts[0] : null);
+      DATA.users[nick] = { ...getUserProfile(nick), ...(savedOwner ? storedProfile(savedOwner) : {}), nick };
+    }
+    return DATA.users[nick];
   }
 
   function getInitials(nick) {

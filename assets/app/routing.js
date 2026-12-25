@@ -6,8 +6,10 @@ globalThis.EnduroModules.routing = function createRouting({
     renderGlobalSearchView, renderHomeView, markNewsAsRead, getSortedNews, renderNewsView,
     getFilteredRentals, appendInBatches, mountRentalView, hideBikeTooltip, closeWishlistPopover,
     defaultVariantIndex, renderShopsView, renderEventsView, renderForumView, renderProfileView,
-    openModal, closeModal, destroyYandexMap, syncYandexLeafletMap, queueNewsMetrics, club
+    openModal, closeModal, destroyYandexMap, syncYandexLeafletMap, queueNewsMetrics, club,
+    openNewsCoverHistory, renderNewsCoverLog, adminSession, showToast, openUndo, updateAdminBadge
   }) {
+  const ADMIN_SECTIONS = new Set(["overview", "reports", "news", "events", "rentals", "shops", "forum", "comments", "settings"]);
   function navigateTo(hash) {
     const normalized = hash.startsWith("#") ? hash : "#" + hash;
     if (window.location.hash === normalized) {
@@ -125,10 +127,15 @@ globalThis.EnduroModules.routing = function createRouting({
             state.openForumThreadIds.push(sub);
           }
         }
+      } else if (route === "admin") {
+        state.activeTab = "admin";
+        state.adminSection = sub && ADMIN_SECTIONS.has(sub) ? sub : "overview";
+        state.adminItemId = sub2 || null;
       } else {
         state.activeTab = "home";
       }
     }
+    state.route = state.activeTab;
 
     syncNavActiveState();
 
@@ -237,8 +244,9 @@ globalThis.EnduroModules.routing = function createRouting({
 
   // Main View Switch
   function renderActiveView(mapOpts) {
-    window.EnduroEditor?.apply(DATA);
-    if(["shops","profile","search"].includes(state.activeTab)||state.wishlist.length)ensureCatalog();
+    window.EnduroAdminStore?.applyToData?.(DATA, state);
+    window.EnduroEditor?.apply?.(DATA);
+    if(["shops","profile","search","admin"].includes(state.activeTab)||state.wishlist.length)ensureCatalog();
     club.merge();
     hideBikeTooltip();
     closeWishlistPopover();
@@ -308,6 +316,29 @@ globalThis.EnduroModules.routing = function createRouting({
     } else if (state.activeTab === "profile") {
       viewRoot.innerHTML = renderProfileView();
       syncBulkIndeterminate(viewRoot);
+    } else if (state.activeTab === "admin") {
+      viewRoot.innerHTML = '<section id="adminStudioRoot" class="ep-adm-root"></section>';
+      const container = viewRoot.querySelector("#adminStudioRoot");
+      const onDataChange = () => {
+        window.EnduroAdminStore?.applyToData?.(DATA, state);
+        updateAdminBadge?.();
+        renderActiveView();
+      };
+      window.EnduroEditor?.renderAdminPage?.({
+        container,
+        section: state.adminSection || "overview",
+        itemId: state.adminItemId || null,
+        DATA,
+        state,
+        onDataChange,
+        navigateTo,
+        showToast,
+        openUndo,
+        openCoverLog: () => { if (!adminSession?.isLocalOrigin?.()) openNewsCoverHistory?.(); },
+        renderCoverLogHtml: renderNewsCoverLog,
+        openProfileSettings: () => openModal("settings"),
+        request: adminSession?.ownerApi
+      });
     }
     club.mount();
     enhanceCustomSelects(viewRoot);

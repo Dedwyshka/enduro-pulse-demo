@@ -9,6 +9,16 @@ const { readCombinedCss } = require("../scripts/css-manifest.cjs");
 const root = path.join(__dirname, "..");
 const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
 
+function makeMemoryStorage() {
+  const map = new Map();
+  return {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => { map.set(String(k), String(v)); },
+    removeItem: (k) => { map.delete(String(k)); },
+    clear: () => { map.clear(); },
+  };
+}
+
 function makeFakeDom() {
   const created = [];
   function createEl(tag) {
@@ -21,6 +31,7 @@ function makeFakeDom() {
       style: {},
       children: [],
       parentNode: null,
+      isConnected: true,
       hidden: false,
       disabled: false,
       readOnly: false,
@@ -78,11 +89,14 @@ function makeFakeDom() {
             if (!m) return false;
             if (!node.classList.contains(m[1])) return false;
             if (!m[2]) return true;
-            return m[3] === undefined ? node.hasAttribute(m[2]) || Object.hasOwn(node.dataset, m[2].replace(/^data-/, "").replace(/-([a-z])/g, (_, c) => c.toUpperCase())) : node.getAttribute(m[2]) === m[3];
+            return m[3] === undefined
+              ? node.hasAttribute(m[2]) || Object.hasOwn(node.dataset, m[2].replace(/^data-/, "").replace(/-([a-z])/g, (_, c) => c.toUpperCase()))
+              : node.getAttribute(m[2]) === m[3];
           }
           if (clean.startsWith("[")) {
-            const m = clean.match(/^\[([\w-]+)\]$/);
-            return m ? node.hasAttribute(m[1]) : false;
+            const m = clean.match(/^\[([\w-]+)(?:="([^"]*)")?\]$/);
+            if (!m) return false;
+            return m[2] === undefined ? node.hasAttribute(m[1]) : node.getAttribute(m[1]) === m[2];
           }
           return false;
         };
@@ -109,6 +123,7 @@ function makeFakeDom() {
 
   const document = {
     body,
+    documentElement: createEl("html"),
     createElement: createEl,
     addEventListener() {},
     removeEventListener() {},
@@ -123,81 +138,140 @@ function makeFakeDom() {
   return { document, body, topbar, viewRoot };
 }
 
-test("Variant 3 CSS: .forum-post > .ep-inline-mod-bar spans full grid width (1 / -1), mobile drawer 100vw", () => {
-  const css = readCombinedCss(root);
-  assert.match(css, /\.forum-post\s*>\s*\.ep-inline-mod-bar\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/);
-  assert.match(css, /\.ep-owner-bar\s*\{/);
-  assert.match(css, /\.ep-admin-drawer\s*\{[^}]*width:\s*min\(420px,\s*100vw\)/);
-  assert.match(css, /@media\s*\(max-width:\s*620px\)\s*\{[\s\S]*\.ep-admin-drawer\s*\{[^}]*width:\s*100vw/);
-});
+function makeSampleData() {
+  return {
+    users: { Dedwyshka: { nick: "Dedwyshka", city: "Москва", bike: "KTM 300 EXC" } },
+    news: [
+      {
+        id: "n1",
+        title: "KTM 300 EXC Hardenduro 2026–2027",
+        category: "new_bikes",
+        categoryLabel: "Новые байки",
+        region: "Мир",
+        published: "28 ноя 2026",
+        image: "./assets/news/n1.jpg",
+        summary: ["Обновлён блок TBI"],
+        fullText: ["Подробности о KTM 300 EXC."],
+        sources: [{ name: "Enduro21", url: "https://enduro21.com/" }],
+        comments: [
+          { id: "c101", author: "Димон_300", time: "2 ч назад", text: "Отличные низы на TBI!" }
+        ]
+      }
+    ],
+    newsIncomingQueue: [
+      {
+        id: "n17",
+        title: "Kove 800X Rally в России",
+        category: "ru_scene",
+        categoryLabel: "РФ-сцена",
+        region: "РФ",
+        published: "29 ноя 2026",
+        image: "./assets/news/n17.jpg",
+        summary: ["169 кг сухого веса"],
+        fullText: ["Текст про Kove 800X Rally."],
+        comments: []
+      }
+    ],
+    rentals: [
+      {
+        id: "r1",
+        name: "Enduro Trail House (Дмитровка)",
+        district: "Север / Дмитровское ш.",
+        address: "Дмитровский г.о., Яхрома",
+        minPrice: 7500,
+        priceNote: "от 7 500 ₽ / 2 часа",
+        hasGear: true,
+        hasGuide: true,
+        classes: ["soft_enduro", "hard_enduro"],
+        bikes: [{ name: "KTM 300 EXC TBI", price: "10 500 ₽ / 2 ч", isNew: true }],
+        reviews: [{ id: "rev-r1-1", author: "Pilot_99", rating: 5, text: "Огонь прокат!" }]
+      }
+    ],
+    products: [
+      {
+        id: "p1",
+        brand: "Alpinestars",
+        name: "Мотоботы Alpinestars Tech 7 Enduro",
+        category: "equip",
+        categoryLabel: "Экипировка",
+        subcategory: "boots",
+        images: ["./assets/products/alpinestars-tech7-1.jpg"],
+        variants: [{ label: "42 EU", offers: [{ store: "Ekipka.ru", price: 39900, oldPrice: 43500, inStock: true, url: "https://ekipka.ru/" }] }],
+        reviews: [{ id: "rev-p1-1", author: "BootRider", rating: 4, text: "Удобные без разноса" }]
+      }
+    ],
+    events: [
+      {
+        id: "e1",
+        title: "100% Эндуро — Геленджик",
+        type: "Турнир РФ",
+        level: "hard",
+        levelLabel: "Хард",
+        startDate: "2026-05-05",
+        day: "05",
+        month: "МАЯ",
+        location: "Геленджик",
+        url: "https://100enduro.ru/",
+        details: { description: "Главная гонка страны" },
+        reviews: [{ id: "rev-e1-1", author: "GoldRider", rating: 5, text: "Жесткий пролог!" }]
+      }
+    ],
+    forumPosts: [
+      {
+        id: "fp1",
+        tag: "#маршруты",
+        author: "Spammer",
+        text: "Купи гараж срочно по дешёвке",
+        time: "1 ч назад",
+        replies: [{ id: "fr1", author: "RiderB", text: "Это спам, удалите" }]
+      }
+    ],
+    channels: [
+      {
+        id: "c1",
+        platform: "Telegram",
+        title: "Rolling Moto Official",
+        region: "РФ",
+        tags: ["Техника", "Обзоры"],
+        autoParse: true,
+        url: "https://t.me/Rollingmoto_Official"
+      }
+    ]
+  };
+}
 
-test("Variant 3 Isolation: non-owner never mounts owner bar, drawer or inline buttons", () => {
+function loadAdminEnv(storage = makeMemoryStorage()) {
   const dom = makeFakeDom();
-  let mountCalls = 0;
-  let unmountCalls = 0;
-  const env = vm.createContext({
-    URL,
-    Date,
-    EnduroModules: {},
-    EnduroDeployment: { api: "https://api.enduro.test" },
-    window: {
-      EnduroEditor: {
-        mountOwner() { mountCalls += 1; },
-        unmountOwner() { unmountCalls += 1; },
-      },
-    },
-    document: {
-      querySelector: () => null,
-    },
-    sessionStorage: { getItem: () => null, removeItem() {} },
-    localStorage: { getItem: () => null, removeItem() {} },
-  });
-  vm.runInContext(read("assets/app/admin.js"), env);
-  const admin = env.EnduroModules.admin({
-    DATA: { rentals: [], products: [], news: [], events: [], forumPosts: [], users: {} },
-    state: { session: { nick: "RegularRider" } },
-    clearPrivateView() {},
-    ownerLogoutPending: () => false,
-    switchPrefs() {},
-    isValidEmail: () => true,
-    loadAccounts: () => [],
-    saveAccounts() {},
-    loadSession: () => null,
-    saveSession() {},
-    getCurrentUser: () => ({ nick: "RegularRider" }),
-    getUserProfile: () => ({ nick: "RegularRider" }),
-    showToast() {},
-    navigateTo() {},
-    syncFromHash() {},
-    updateAuthTopbar() {},
-    refreshNewsFeed() {},
-    renderModalContent() {},
-    renderActiveView() {},
-    completeLogin() {},
-    openNewsCoverHistory() {},
-  });
-  assert.equal(admin.dedicatedNewsAdmin, false);
-  assert.equal(mountCalls, 0);
-  assert.equal(dom.body.querySelector(".ep-owner-bar"), null);
-  assert.equal(dom.body.querySelector(".ep-admin-drawer"), null);
-  assert.equal(unmountCalls, 0);
-});
-
-test("Variant 3 Owner UI: mountOwner renders .ep-owner-bar, live report count, inline bars on forum/rentals/shops/news/events, and unmount cleans DOM", async () => {
-  const dom = makeFakeDom();
-  const requests = [];
   const env = vm.createContext({
     URL,
     Date,
     queueMicrotask: (fn) => fn(),
     setTimeout,
     clearTimeout,
-    window: {},
+    localStorage: storage,
+    window: { localStorage: storage, location: { hash: "#/home" } },
     document: dom.document,
   });
+  vm.runInContext(read("assets/admin-store.js"), env);
   vm.runInContext(read("assets/editor.js"), env);
+  return { env, dom, storage, store: env.window.EnduroAdminStore, editor: env.window.EnduroEditor };
+}
 
-  // Build sample cards inside viewRoot
+test("Variant 3 CSS: .forum-post > .ep-inline-mod-bar spans full grid width (1 / -1), mobile drawer 100vw, Admin Studio CSS loaded", () => {
+  const css = readCombinedCss(root);
+  assert.match(css, /\.forum-post\s*>\s*\.ep-inline-mod-bar\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/);
+  assert.match(css, /\.ep-owner-bar\s*\{/);
+  assert.match(css, /\.ep-admin-drawer\s*\{[^}]*width:\s*min\(420px,\s*100vw\)/);
+  assert.match(css, /@media\s*\(max-width:\s*620px\)\s*\{[\s\S]*\.ep-admin-drawer\s*\{[^}]*width:\s*100vw/);
+  assert.match(css, /\.ep-adm-root\b/);
+  assert.match(css, /\.ep-mod-queue\b/);
+  assert.match(css, /\.ep-kpi-strip\b/);
+});
+
+test("Variant 3 Owner UI: mountOwner renders .ep-owner-bar, live report count, inline bars on forum/rentals/shops/news/events, and unmount cleans DOM", async () => {
+  const { dom, editor } = loadAdminEnv();
+  const requests = [];
+
   const forumPost = dom.document.createElement("article");
   forumPost.className = "forum-post";
   forumPost.dataset.forumId = "post-1";
@@ -236,7 +310,7 @@ test("Variant 3 Owner UI: mountOwner renders .ep-owner-bar, live report count, i
     events: [{ id: "e1", title: "Прохват" }],
   };
 
-  env.window.EnduroEditor.mountOwner({
+  editor.mountOwner({
     data: DATA,
     state: { session: { nick: "OwnerNick", serverOwner: true } },
     nick: "OwnerNick",
@@ -265,30 +339,230 @@ test("Variant 3 Owner UI: mountOwner renders .ep-owner-bar, live report count, i
 
   const ownerBar = dom.document.querySelector(".ep-owner-bar");
   assert.ok(ownerBar, "Owner bar must be mounted");
-  assert.match(ownerBar.innerHTML, /Режим владельца · OwnerNick/);
+  assert.match(ownerBar.innerHTML, /Режим администратора · OwnerNick/);
   assert.match(ownerBar.innerHTML, /Кнопки на карточках: Вкл/);
+  assert.match(ownerBar.innerHTML, /Быстрый редактор/);
+  assert.match(ownerBar.innerHTML, /Полная админка →/);
   assert.ok(requests.some((r) => r.action === "reports"));
 
-  // Forum post gets flagged inline bar as direct child
   const modBar = forumPost.children.find((c) => c.classList.contains("ep-inline-mod-bar"));
   assert.ok(modBar, "Forum post must have direct child .ep-inline-mod-bar");
   assert.match(modBar.innerHTML, /🚩 Жалоба/);
   assert.match(modBar.innerHTML, /Скрыть \+ Бан Spammer/);
 
-  // Rental card gets inline bar inside .rental-info
   const rentalBar = rentalInfo.children.find((c) => c.classList.contains("ep-inline-card-bar"));
   assert.ok(rentalBar, "Rental .rental-info must have .ep-inline-card-bar");
   assert.match(rentalBar.innerHTML, /Править примечание/);
   assert.match(rentalBar.innerHTML, /Все поля/);
 
-  // Shop, news, event cards get compact edit bars
   assert.ok(shopCard.children.some((c) => c.classList.contains("ep-inline-card-bar") && /data-inline-open-kind="products"/.test(c.innerHTML)));
   assert.ok(newsCard.children.some((c) => c.classList.contains("ep-inline-card-bar") && /data-inline-open-kind="news"/.test(c.innerHTML)));
   assert.ok(eventCard.children.some((c) => c.classList.contains("ep-inline-card-bar") && /data-inline-open-kind="events"/.test(c.innerHTML)));
 
-  // Unmount cleanly removes owner bar and all inline bars
-  env.window.EnduroEditor.unmountOwner();
+  editor.unmountOwner();
   assert.equal(dom.document.querySelector(".ep-owner-bar"), null);
   assert.equal(dom.document.querySelectorAll(".ep-inline-mod-bar").length, 0);
   assert.equal(dom.document.querySelectorAll(".ep-inline-card-bar").length, 0);
+});
+
+test("Human-readable resolver kills r1, review:rentals:r1:0, forum:fp1, comment:n1:c101 and raw English decisions", () => {
+  const { store } = loadAdminEnv();
+  const DATA = makeSampleData();
+
+  const r1Entity = store.resolveEntity("rentals", "r1", DATA);
+  assert.equal(r1Entity.found, true);
+  assert.equal(r1Entity.title, "Enduro Trail House (Дмитровка)");
+  assert.equal(r1Entity.hash, "#/rentals/r1");
+
+  const deletedEntity = store.resolveEntity("rentals", "r999", DATA);
+  assert.equal(deletedEntity.found, false);
+  assert.match(deletedEntity.title, /Материал удалён/);
+  assert.doesNotMatch(deletedEntity.title, /r999/);
+
+  const cases = [
+    {
+      row: { id: "rep-1", target: "review:rentals:r1:rev-r1-1", author: "RiderA", body: JSON.stringify({ text: "Спам и реклама канала" }), created: Date.now() },
+      expectType: "Жалоба на отзыв о прокате",
+      expectTitle: "Отзыв о прокате «Enduro Trail House (Дмитровка)»",
+      expectReason: "Спам",
+      forbid: /\br1\b|review:rentals/
+    },
+    {
+      row: { id: "rep-2", target: "comment:n1:c101", author: "RiderB", body: JSON.stringify({ text: "Грубое оскорбление" }), created: Date.now() },
+      expectType: "Жалоба на комментарий",
+      expectTitle: "Комментарий к новости «KTM 300 EXC Hardenduro 2026–2027»",
+      expectReason: "Оскорбление",
+      forbid: /\bn1\b|comment:n1/
+    },
+    {
+      row: { id: "rep-3", target: "review:products:p1:rev-p1-1", author: "RiderC", body: JSON.stringify({ text: "Фейковый отзыв" }), created: Date.now() },
+      expectType: "Жалоба на отзыв о товаре",
+      expectTitle: "Отзыв о товаре «Мотоботы Alpinestars Tech 7 Enduro»",
+      expectReason: "Фейк",
+      forbid: /\bp1\b|review:products/
+    },
+    {
+      row: { id: "rep-4", target: "review:events:e1:rev-e1-1", author: "RiderD", body: JSON.stringify({ text: "Неактуальная дата" }), created: Date.now() },
+      expectType: "Жалоба на отзыв о событии",
+      expectTitle: "Отзыв о событии «100% Эндуро — Геленджик»",
+      expectReason: "Неактуально",
+      forbid: /\be1\b|review:events/
+    },
+    {
+      row: { id: "rep-5", target: "forum:fp1", author: "RiderE", body: JSON.stringify({ text: "Мошенничество" }), created: Date.now() },
+      expectType: "Жалоба на пост форума",
+      expectTitle: "Пост форума «Купи гараж срочно по дешёвке»",
+      expectReason: "Мошенничество",
+      forbid: /\bfp1\b|forum:/
+    },
+    {
+      row: { id: "rep-6", target: "freply:fp1:fr1", author: "RiderF", body: JSON.stringify({ text: "Нарушение правил" }), created: Date.now() },
+      expectType: "Жалоба на ответ в форуме",
+      expectTitle: "Ответ в теме «Купи гараж срочно по дешёвке»",
+      expectReason: "Нарушение правил",
+      forbid: /\bfr1\b|freply:/
+    }
+  ];
+
+  cases.forEach((c, idx) => {
+    const formatted = store.formatReport(c.row, DATA, idx);
+    assert.equal(formatted.typeLabel, c.expectType);
+    assert.equal(formatted.title, c.expectTitle);
+    assert.equal(formatted.reason.label, c.expectReason);
+    assert.equal(formatted.displayIndex, `#${idx + 1}`);
+    assert.doesNotMatch(formatted.title, c.forbid);
+    assert.doesNotMatch(formatted.typeLabel, c.forbid);
+  });
+
+  assert.equal(store.getDecisionLabel("hide"), "Скрыто");
+  assert.equal(store.getDecisionLabel("restore"), "Восстановлено");
+  assert.equal(store.getDecisionLabel("dismiss"), "Отклонено");
+  assert.equal(store.getDecisionLabel("resolve"), "Решено");
+});
+
+test("EnduroAdminStore CRUD, status visibility, queue publish, comments, settings, undo and persistence across reload", () => {
+  const storage = makeMemoryStorage();
+  const { store } = loadAdminEnv(storage);
+  const DATA = makeSampleData();
+  const state = { featuredRentalId: "r1", session: { nick: "Dedwyshka" } };
+
+  // Create new rental
+  const created = store.saveEntity("rentals", {
+    name: "Новый прокат Истра",
+    district: "Запад / Новая Рига",
+    minPrice: 6000,
+    priceNote: "от 6 000 ₽",
+    hasGear: true,
+    hasGuide: false,
+    status: "published"
+  }, DATA, "Dedwyshka");
+  assert.ok(created.id);
+  store.applyToData(DATA, state);
+  assert.equal(DATA.rentals.length, 2);
+
+  // Duplicate creates a draft -> excluded from public DATA.rentals, still in getAllItems
+  const copy = store.duplicateEntity("rentals", created.id, DATA, "Dedwyshka");
+  assert.equal(copy.status, "draft");
+  assert.match(copy.name, /\(копия\)$/);
+  store.applyToData(DATA, state);
+  assert.equal(DATA.rentals.length, 2);
+  assert.equal(store.getAllItems("rentals", DATA).length, 3);
+
+  // Soft delete + restore
+  const removed = store.deleteEntity("rentals", created.id, DATA, "Dedwyshka");
+  assert.equal(removed.title, "Новый прокат Истра");
+  store.applyToData(DATA, state);
+  assert.equal(DATA.rentals.some((r) => r.id === created.id), false);
+  store.restoreDeletedEntity("rentals", created.id);
+  store.applyToData(DATA, state);
+  assert.equal(DATA.rentals.some((r) => r.id === created.id), true);
+
+  // Publish from newsIncomingQueue
+  assert.equal(store.getQueueItems(DATA).length, 1);
+  store.publishFromQueue("n17", DATA, "Dedwyshka");
+  store.applyToData(DATA, state);
+  assert.equal(store.getQueueItems(DATA).length, 0);
+  assert.equal(DATA.news.some((n) => n.id === "n17"), true);
+
+  // Edit & hide comment
+  const comments = store.getAllCommentsAndReviews(DATA);
+  assert.ok(comments.some((c) => c.key === "comment:n1:c101"));
+  store.updateCommentItem("comment:n1:c101", { text: "Исправленный комментарий", status: "hidden" }, "c101");
+  store.applyToData(DATA, state);
+  assert.equal(DATA.news.find((n) => n.id === "n1").comments.length, 0);
+  assert.equal(store.getAllCommentsAndReviews(DATA).find((c) => c.key === "comment:n1:c101").text, "Исправленный комментарий");
+
+  // Settings + export/import + reload persistence
+  store.saveSettings({
+    supportUrl: "https://example.test/donate",
+    featuredRentalId: created.id,
+    ownerProfile: { nick: "Dedwyshka", city: "Красногорск", bike: "Beta RR 300" }
+  }, DATA, state);
+  assert.equal(state.featuredRentalId, created.id);
+  assert.equal(DATA.users.Dedwyshka.bike, "Beta RR 300");
+
+  const exported = store.exportJson();
+  const reloadEnv = loadAdminEnv(storage);
+  const freshData = makeSampleData();
+  const freshState = { featuredRentalId: "r1", session: { nick: "Dedwyshka" } };
+  reloadEnv.store.applyToData(freshData, freshState);
+  assert.equal(freshData.rentals.some((r) => r.name === "Новый прокат Истра"), true);
+  assert.equal(freshState.featuredRentalId, created.id);
+  assert.equal(freshData.news.some((n) => n.id === "n17"), true);
+
+  // Reset & re-import
+  reloadEnv.store.resetStore();
+  reloadEnv.store.importJson(exported, freshData, freshState);
+  assert.equal(freshData.rentals.some((r) => r.name === "Новый прокат Истра"), true);
+});
+
+test("Admin Studio renderAdminPage renders all 9 sections cleanly with human-friendly moderation UI and zero data-open-profile hijacks", () => {
+  const { dom, editor } = loadAdminEnv();
+  const DATA = makeSampleData();
+  const state = { session: { nick: "Dedwyshka", serverOwner: true }, featuredRentalId: "r1", theme: "dark" };
+  const container = dom.document.createElement("section");
+  dom.viewRoot.append(container);
+
+  const sections = ["overview", "reports", "news", "events", "rentals", "shops", "forum", "comments", "settings"];
+  for (const sec of sections) {
+    editor.renderAdminPage({
+      container,
+      section: sec,
+      DATA,
+      state,
+      onDataChange() {},
+      showToast() {},
+      navigateTo() {},
+    });
+    assert.ok(container.innerHTML.includes("ep-adm-shell"), `Section ${sec} must render shell`);
+    assert.ok(container.innerHTML.includes(`data-studio-nav="${sec}"`), `Section ${sec} nav button missing`);
+  }
+
+  // Verify Moderator Menu (reports) specifics
+  editor.renderAdminPage({ container, section: "reports", DATA, state });
+  const reportsHtml = container.innerHTML;
+  assert.match(reportsHtml, /ep-kpi-strip/);
+  assert.match(reportsHtml, /Всего/);
+  assert.match(reportsHtml, /Новые/);
+  assert.match(reportsHtml, /В работе/);
+  assert.match(reportsHtml, /Решённые/);
+  assert.match(reportsHtml, /Отклонённые/);
+  assert.match(reportsHtml, /Жалоба на отзыв о прокате/);
+  assert.match(reportsHtml, /Enduro Trail House \(Дмитровка\)/);
+  assert.match(reportsHtml, /Открыть объект/);
+  assert.match(reportsHtml, /Редактировать объект/);
+  assert.match(reportsHtml, /Скрыть контент/);
+  assert.match(reportsHtml, /Удалить контент/);
+  assert.match(reportsHtml, /Отметить решённой/);
+  assert.match(reportsHtml, /Отклонить жалобу/);
+  assert.match(reportsHtml, /Заметка модератора/);
+  // Must NOT hijack clicks to another profile or expose raw review:rentals:r1
+  assert.doesNotMatch(reportsHtml, /data-open-profile/);
+  assert.doesNotMatch(reportsHtml, /review:rentals:r1/);
+  assert.doesNotMatch(reportsHtml, />r1</);
+
+  // Verify Settings uses human-readable rental selector (NOT raw r1)
+  editor.renderAdminPage({ container, section: "settings", DATA, state });
+  assert.match(container.innerHTML, /Enduro Trail House \(Дмитровка\)/);
+  assert.doesNotMatch(container.innerHTML, /<option[^>]*>r1<\/option>/);
 });

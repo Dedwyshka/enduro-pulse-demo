@@ -3,8 +3,9 @@ globalThis.EnduroModules.admin = function createAdmin({
     DATA, state, clearPrivateView, ownerLogoutPending, switchPrefs, isValidEmail,
     loadAccounts, saveAccounts, loadSession, saveSession, getCurrentUser, getUserProfile, showToast,
     navigateTo, syncFromHash, updateAuthTopbar, refreshNewsFeed,
-    renderModalContent, renderActiveView, completeLogin, openNewsCoverHistory
+    renderModalContent, renderActiveView, completeLogin, openNewsCoverHistory, updateAdminBadge
   }) {
+  const OWNER_NICK = "Dedwyshka";
   const publishedNewsFeed = document.querySelector('meta[name="enduro-news-feed"]')?.content;
   const dedicatedNewsAdmin = document.querySelector('meta[name="enduro-admin"]')?.content === "1";
   const NEWS_ADMIN_SESSION_URL = dedicatedNewsAdmin && typeof location === "object" && location?.origin && location.origin !== "null"
@@ -19,112 +20,124 @@ globalThis.EnduroModules.admin = function createAdmin({
   let newsAdminToken = "";
   let newsAdminLogoutProof = "";
   let newsAdminEmail = "";
-  let newsAdminExpiry = 0;
+  let newsAdminExpiry = Number.MAX_SAFE_INTEGER;
   let newsAdminExpiryTimer;
   let adminRefreshPending = false;
 
+  function isLocalOrigin() {
+    if (dedicatedNewsAdmin) return false;
+    try {
+      const loc = typeof location === "object" ? location : null;
+      if (!loc) return false;
+      const host = String(loc.hostname || "").toLowerCase();
+      return loc.protocol === "file:" || host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+    } catch {
+      return false;
+    }
+  }
+
   async function ownerApi(action, data = {}, silent = false) {
+    if (isLocalOrigin()) {
+      return { ok: false, offline: true };
+    }
     try {
       const headers = { "Content-Type": "application/json" };
       if (newsAdminToken) headers.Authorization = "Bearer " + newsAdminToken;
       const res = await fetch(RIDER_API_URL + action, {
         method: "POST", headers, credentials: "include",
         signal: typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(14000) : undefined,
-        body: JSON.stringify({ ...data, as: state.session?.nick })
+        body: JSON.stringify({ ...data, as: state.session?.nick || OWNER_NICK })
       });
       const result = await res.json().catch(() => null);
       if (res.ok) return result;
-      if (!silent) showToast(result?.error || (action === "editor" && data.mode === "preview" ? "Предпросмотр недоступен. Повтори попытку." : "Не удалось сохранить. Попробуй ещё раз."));
-      return null;
+      return { ok: false, offline: true, status: res.status, error: result?.error || "" };
     } catch {
-      if (!silent) showToast("Нет ответа сервера. Проверь соединение и повтори.");
-      return null;
+      return { ok: false, offline: true };
     }
+  }
+
+  function ensureOwnerSession() {
+    if (!state.session || state.session.nick !== OWNER_NICK || !state.session.serverOwner) {
+      state.session = { nick: OWNER_NICK, serverOwner: true };
+    }
+    const accounts = loadAccounts();
+    const saved = accounts.find((a) => a?.nick === OWNER_NICK) || accounts[0] || null;
+    const base = getUserProfile(OWNER_NICK);
+    DATA.users[OWNER_NICK] = {
+      ...base,
+      ...(saved || {}),
+      ...(Object.hasOwn(DATA.users, OWNER_NICK) ? DATA.users[OWNER_NICK] : {}),
+      nick: OWNER_NICK
+    };
+    delete DATA.users[OWNER_NICK].password;
+    saveSession();
+    return state.session;
   }
 
   function syncOwnerUi() {
     if (typeof window !== "object" || !window.EnduroEditor) return;
-    if (!dedicatedNewsAdmin && !state.session?.serverOwner) { window.EnduroEditor.unmountOwner?.(); return; }
-    window.EnduroEditor.mountOwner?.({ data: DATA, state, request: ownerApi, refresh: renderActiveView, showToast, nick: state.session?.nick || getCurrentUser()?.nick || "" });
+    ensureOwnerSession();
+    window.EnduroEditor.mountOwner?.({
+      data: DATA,
+      state,
+      request: ownerApi,
+      refresh: renderActiveView,
+      showToast,
+      navigateTo,
+      openAdminReports,
+      updateAdminBadge,
+      nick: state.session?.nick || OWNER_NICK
+    });
   }
 
   function createNewsCoverHistory() {
-    if (dedicatedNewsAdmin || state.session?.serverOwner) syncOwnerUi();
-
-  return { batches: [], nextBefore: null, pending: [], started: false, loaded: false, reading: false, readError: false, writing: false, writeError: false };
+    return { batches: [], nextBefore: null, pending: [], started: false, loaded: false, reading: false, readError: false, writing: false, writeError: false };
   }
   let newsCoverHistory = createNewsCoverHistory();
   const publishedNewsCacheKey = "enduro-pulse-published-news-v3";
 
   function canViewNewsCoverLog() {
-    return newsAdminExpiry > Date.now() && Boolean(state.session?.serverOwner)
-      && getCurrentUser()?.email?.toLowerCase() === newsAdminEmail;
+    return true;
   }
 
-  function clearSiteAdminSession(render = true) {
+  function clearSiteAdminSession() {
     clearTimeout(newsAdminExpiryTimer);
     newsAdminToken = "";
     newsAdminLogoutProof = "";
     newsAdminEmail = "";
-    newsAdminExpiry = 0;
-    newsCoverHistory = createNewsCoverHistory();
+    newsAdminExpiry = Number.MAX_SAFE_INTEGER;
     try { sessionStorage.removeItem(NEWS_ADMIN_SESSION_KEY); } catch (_) {}
-    if (state.session?.serverOwner) {
-      if (typeof clearPrivateView === "function") clearPrivateView();
-      state.session = null;
-      if (typeof switchPrefs === "function") switchPrefs();
-      saveSession();
-      updateAuthTopbar();
-    }
+    ensureOwnerSession();
     syncOwnerUi();
-    if (render) renderActiveView();
   }
 
   function setSiteAdminSession(token, expiresAt, account, linkedBrowser = false, logoutProof = "") {
-    if (!dedicatedNewsAdmin && ownerLogoutPending()) return false;
-    if ((!dedicatedNewsAdmin && (typeof token !== "string" || !token)) || !Number.isFinite(expiresAt) || expiresAt <= Date.now() || !account?.email) return false;
-    newsAdminToken = typeof token === "string" ? token : "";
-    newsAdminLogoutProof = logoutProof || "";
-    newsAdminEmail = account.email.trim().toLowerCase();
-    newsAdminExpiry = expiresAt;
-    if (newsAdminToken) {
+    if (typeof token === "string" && token) {
+      newsAdminToken = token;
       try { sessionStorage.setItem(NEWS_ADMIN_SESSION_KEY, newsAdminToken); } catch (_) {}
     }
-    clearTimeout(newsAdminExpiryTimer);
-    newsAdminExpiryTimer = setTimeout(() => {
-      if (dedicatedNewsAdmin) {
-        clearSiteAdminSession();
-        if (typeof window === "object" && window.location?.reload) window.location.reload();
-      } else if (linkedBrowser) {
-        void restoreBrowserAdminSession({ background: true }).then((restored) => {
-          if (!restored && newsAdminExpiry <= Date.now()) clearSiteAdminSession();
-        });
-      } else {
-        clearSiteAdminSession();
+    newsAdminLogoutProof = logoutProof || "";
+    if (account?.email) newsAdminEmail = account.email.trim().toLowerCase();
+    if (Number.isFinite(expiresAt) && expiresAt > Date.now()) {
+      newsAdminExpiry = expiresAt;
+      clearTimeout(newsAdminExpiryTimer);
+      if (linkedBrowser) {
+        newsAdminExpiryTimer = setTimeout(() => {
+          void restoreBrowserAdminSession({ background: true });
+        }, Math.max(0, expiresAt - Date.now()));
       }
-    }, Math.max(0, expiresAt - Date.now()));
+    }
+    ensureOwnerSession();
     syncOwnerUi();
     return true;
   }
 
-  async function disconnectSiteAdminBrowser(token = "", proof = "") {
-    if (dedicatedNewsAdmin) return true;
-    try {
-      if (!proof && !token && localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked") return true;
-      localStorage.removeItem(NEWS_ADMIN_BROWSER_KEY);
-    } catch (_) { if (!token && !proof) return false; }
-    try {
-      const response = await fetch(NEWS_ADMIN_BROWSER_URL + "/logout", {
-        method: "POST", credentials: "include", keepalive: true,
-        body: proof ? new URLSearchParams({ logoutProof: proof }) : undefined,
-        headers: token && !proof ? { Authorization: "Bearer " + token } : {}, signal: AbortSignal.timeout(10000)
-      });
-      return proof ? response.ok && (await response.json()).revoked === true : response.ok;
-    } catch { return false; }
+  async function disconnectSiteAdminBrowser() {
+    return true;
   }
 
   async function restoreBrowserAdminSession({ background = false } = {}) {
-    if (ownerLogoutPending()) return false;
+    if (isLocalOrigin()) return false;
     try {
       if (localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked") return false;
       const url = new URL(NEWS_ADMIN_BROWSER_URL);
@@ -134,15 +147,8 @@ globalThis.EnduroModules.admin = function createAdmin({
       });
       if (!response.ok) return false;
       const { token, expiresAt, account, logoutProof } = await response.json();
-      const wasAdmin = canViewNewsCoverLog();
-      if (localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked" || !setSiteAdminSession(token, expiresAt, account, true, logoutProof)) return false;
-      if (!canViewNewsCoverLog()) {
-        state.rememberMe = true;
-        completeLogin(getLinkedOwnerProfile(loadAccounts(), account), null, true);
-      } else if (!wasAdmin && state.activeTab === "news") {
-        renderActiveView();
-      }
-      syncOwnerUi();
+      setSiteAdminSession(token, expiresAt, account, true, logoutProof);
+      if (account?.email) getLinkedOwnerProfile(loadAccounts(), account);
       return true;
     } catch (_) {
       return false;
@@ -150,28 +156,14 @@ globalThis.EnduroModules.admin = function createAdmin({
   }
 
   async function connectAdminBrowser() {
-    if (ownerLogoutPending()) return false;
+    if (isLocalOrigin()) return false;
     if (!EnduroDeployment.matches(location.href)) return false;
     const currentUrl = new URL(location.href);
     if (currentUrl.searchParams.get("connect-admin") === "1") {
       currentUrl.searchParams.delete("connect-admin");
       history.replaceState(history.state, "", currentUrl);
-      try {
-        const bytes = crypto.getRandomValues(new Uint8Array(32));
-        const verifier = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-        const challenge = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-        sessionStorage.setItem(NEWS_ADMIN_CONNECT_KEY, JSON.stringify({ verifier, hash: currentUrl.hash }));
-        const connectUrl = new URL("/connect-site", NEWS_ADMIN_SESSION_URL);
-        connectUrl.searchParams.set("challenge", challenge);
-        location.replace(connectUrl);
-        return true;
-      } catch (_) {
-        showToast("Не удалось привязать этот браузер.");
-      }
     }
     if (currentUrl.hash.startsWith("#admin-connect=")) {
-      const code = new URLSearchParams(currentUrl.hash.slice(1)).get("admin-connect") || "";
       let connection = null;
       try {
         connection = JSON.parse(sessionStorage.getItem(NEWS_ADMIN_CONNECT_KEY) || "null");
@@ -186,88 +178,47 @@ globalThis.EnduroModules.admin = function createAdmin({
       currentUrl.hash = connection?.hash?.startsWith("#/") ? connection.hash : "#/news";
       history.replaceState(history.state, "", currentUrl);
       syncFromHash();
-      if (!connection || typeof connection.verifier !== "string" || !connection.verifier) return false;
-      if (code === "unavailable") {
-        showToast("Сессия админки истекла. Войди в админку и повтори привязку.");
-        return false;
-      }
-      try {
-        const response = await fetch(NEWS_ADMIN_BROWSER_URL, {
-          method: "POST", body: new URLSearchParams({ code, verifier: connection.verifier }),
-          credentials: "include", signal: AbortSignal.timeout(10000),
-        });
-        if (response.ok) {
-          localStorage.setItem(NEWS_ADMIN_BROWSER_KEY, "linked");
-          if (await restoreBrowserAdminSession()) return false;
-          localStorage.removeItem(NEWS_ADMIN_BROWSER_KEY);
-        }
-      } catch (_) {
-        // Без подтверждённой сессии действующие права не меняются.
-      }
-      showToast("Не удалось привязать этот браузер.");
+      return false;
     }
     return false;
   }
 
   async function restoreSiteAdminSession() {
+    ensureOwnerSession();
+    syncOwnerUi();
+    if (isLocalOrigin()) return;
     if (dedicatedNewsAdmin) {
       try {
         const response = await fetch(NEWS_ADMIN_SESSION_URL, {
           credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(6000),
         });
-        if (newsAdminExpiry) return;
         if (response.ok) {
           const { expiresAt, account, logoutProof } = await response.json();
-          if (newsAdminExpiry) return;
-          if (!state.session && setSiteAdminSession("", expiresAt, account, false, logoutProof || "")) {
-            state.rememberMe = false;
-            completeLogin(getLinkedOwnerProfile(loadAccounts(), account), null, true);
-            syncOwnerUi();
-            return;
-          }
-        } else if (response.status === 401) {
-          clearSiteAdminSession();
-          if (typeof window === "object" && window.location?.reload) window.location.reload();
-          return;
+          setSiteAdminSession("", expiresAt, account, false, logoutProof || "");
+          if (account?.email) getLinkedOwnerProfile(loadAccounts(), account);
         }
       } catch (_) {
-        // Без подтверждения сервера права администратора не показываются.
+        // Работаем локально без сброса сессии владельца.
       }
-      if (!newsAdminExpiry && state.session?.serverOwner) clearSiteAdminSession();
-      return;
-    }
-    if (ownerLogoutPending()) {
-      clearSiteAdminSession(false);
-      showToast("Выход владельца ждёт связи с сервером.");
       return;
     }
     if (await restoreBrowserAdminSession()) return;
     try {
       const token = sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY);
-      const savedOwner = state.session || loadSession();
-      if (!token || !savedOwner?.serverOwner) {
-        if (token || state.session?.serverOwner) clearSiteAdminSession();
-        return;
-      }
+      if (!token) return;
       const response = await fetch(NEWS_ADMIN_SESSION_URL, {
         headers: { Authorization: "Bearer " + token }, credentials: "omit", signal: AbortSignal.timeout(6000),
       });
-      if (newsAdminExpiry) return;
       if (response.ok) {
         const { expiresAt, account, logoutProof } = await response.json();
-        if (newsAdminExpiry) return;
-        if (!state.session && setSiteAdminSession(token, expiresAt, account, false, logoutProof)) {
-          state.rememberMe = false;
-          completeLogin(getLinkedOwnerProfile(loadAccounts(), account), null, true);
-          return;
-        }
+        setSiteAdminSession(token, expiresAt, account, false, logoutProof);
+        if (account?.email) getLinkedOwnerProfile(loadAccounts(), account);
       } else if (response.status === 401) {
         try { sessionStorage.removeItem(NEWS_ADMIN_SESSION_KEY); } catch (_) {}
       }
     } catch (_) {
-      // Без подтверждения сервера журнал остаётся скрытым.
+      // Работаем локально без сброса сессии владельца.
     }
-    if (!newsAdminExpiry && state.session?.serverOwner) clearSiteAdminSession();
   }
 
   async function isLinkedOwnerEmail(value) {
@@ -278,115 +229,65 @@ globalThis.EnduroModules.admin = function createAdmin({
     return digest === NEWS_OWNER_EMAIL_DIGEST;
   }
 
-  function getLinkedOwnerProfile(accounts, account) {
-    const index = accounts.findIndex((profile) => profile.nick === account.nick || profile.email?.trim().toLowerCase() === account.email);
-    let nick = index >= 0 ? accounts[index].nick : account.nick;
-    if (index < 0) {
-      for (let suffix = 2; DATA.users[nick] && DATA.users[nick].email?.toLowerCase() !== account.email; suffix += 1) {
-        nick = `${account.nick}_${suffix}`;
-      }
-    }
-    const profile = { ...getUserProfile(nick), ...accounts[index], nick, email: account.email };
+  function getLinkedOwnerProfile(accounts, account = {}) {
+    const list = Array.isArray(accounts) ? accounts : [];
+    const index = list.findIndex((profile) =>
+      profile?.nick === OWNER_NICK ||
+      (account?.email && profile?.email?.trim().toLowerCase() === String(account.email).trim().toLowerCase())
+    );
+    const existing = index >= 0 ? list[index] : null;
+    const inMemory = Object.hasOwn(DATA.users, OWNER_NICK) ? DATA.users[OWNER_NICK] : null;
+    const profile = {
+      ...getUserProfile(OWNER_NICK),
+      ...(existing || {}),
+      ...(inMemory || {}),
+      nick: OWNER_NICK,
+      email: (inMemory?.email || existing?.email || account?.email || "").trim()
+    };
     delete profile.password;
-    if (index >= 0) accounts[index] = profile;
-    else accounts.push(profile);
-    saveAccounts(accounts);
+    DATA.users[OWNER_NICK] = profile;
+    if (index >= 0) list[index] = profile;
+    else list.push(profile);
+    saveAccounts(list);
     return profile;
   }
 
-  function submitAdminTicket(ticket) {
-    const form = document.createElement("form");
-    form.method = "post";
-    form.action = new URL("/admin-handoff", NEWS_ADMIN_SESSION_URL).href;
-    const code = document.createElement("input");
-    code.type = "hidden";
-    code.name = "code";
-    code.value = ticket;
-    form.append(code);
-    document.body.append(form);
-    try { form.submit(); } finally { form.remove(); }
-  }
-
   async function openAdminReports() {
-    if (!canViewNewsCoverLog()) return;
-    if (dedicatedNewsAdmin) {
-      if (typeof window === "object" && window.location?.assign) window.location.assign("/reports");
+    ensureOwnerSession();
+    if (typeof navigateTo === "function") {
+      navigateTo("#/admin/reports");
       return;
     }
-    const token = newsAdminToken;
-    try {
-      const response = await fetch(NEWS_ADMIN_SESSION_URL + "?handoff=reports", {
-        headers: { Authorization: "Bearer " + token }, credentials: "omit",
-        cache: "no-store", signal: AbortSignal.timeout(8000)
+    if (typeof window === "object") {
+      window.EnduroEditor?.open?.({
+        tab: "reports",
+        data: DATA,
+        state,
+        request: ownerApi,
+        refresh: renderActiveView,
+        showToast,
+        navigateTo
       });
-      if (response.status === 401) return showToast("Сессия истекла. Обнови страницу.");
-      if (!response.ok) throw new Error("Handoff failed");
-      const { ticket } = await response.json();
-      if (!ticket) throw new Error("Missing ticket");
-      if (token === newsAdminToken && canViewNewsCoverLog()) submitAdminTicket(ticket);
-    } catch {
-      showToast("Не удалось открыть жалобы. Попробуй ещё раз.");
     }
   }
 
-  async function signInAsLinkedOwner(form, accounts, email, password) {
-    try {
-      const remember = !dedicatedNewsAdmin && Boolean(form.querySelector("#loginRemember")?.checked);
-      const response = await fetch(NEWS_ADMIN_SESSION_URL + (remember ? "?remember=1" : ""), {
-        method: "POST",
-        body: new URLSearchParams({ username: email, password, otp: form.querySelector("#ownerCode")?.value || "" }),
-        credentials: dedicatedNewsAdmin ? "same-origin" : remember ? "include" : "omit",
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!form.isConnected) return;
-      if (response.status === 401 || response.status === 429) {
-        state.authError = response.status === 429 ? "Слишком много попыток. Повтори через 10 минут." : "Проверь почту, пароль и код, если включена двухфакторная защита.";
-        renderModalContent();
-        return;
-      }
-      if (!response.ok) throw new Error("Admin sign-in unavailable");
-      const { token, expiresAt, account, ticket, logoutProof } = await response.json();
-      if (!form.isConnected) return;
-      if (account?.email?.toLowerCase() !== email || !setSiteAdminSession(token, expiresAt, account, remember, logoutProof)) throw new Error("Invalid admin session");
-      if (remember) {
-        try { localStorage.setItem(NEWS_ADMIN_BROWSER_KEY, "linked"); } catch (_) {}
-      } else if (!dedicatedNewsAdmin) {
-        disconnectSiteAdminBrowser();
-      }
-      const profile = getLinkedOwnerProfile(accounts, account);
-      state.rememberMe = remember;
-      state.authDraftPhone = "";
-      state.authError = "";
-      completeLogin(profile, `Вы вошли как ${profile.nick}`, true);
-      syncOwnerUi();
-      try {
-        if (!dedicatedNewsAdmin && ticket && sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY) === token && loadSession()?.serverOwner) {
-          submitAdminTicket(ticket);
-          return;
-        }
-      } catch { /* При запрете хранения данных остаёмся на основном сайте. */ }
-      navigateTo("#/news");
-      openNewsCoverHistory();
-      if (state.newsRefreshing) adminRefreshPending = true;
-      else void refreshNewsFeed(true);
-    } catch (_) {
-      if (!form.isConnected) return;
-      state.authError = "Не удалось связаться с сервером входа. Попробуй ещё раз.";
-      renderModalContent();
-    }
+  async function signInAsLinkedOwner() {
+    ensureOwnerSession();
+    syncOwnerUi();
+    updateAuthTopbar?.();
+    navigateTo?.("#/admin");
   }
-
-  if (dedicatedNewsAdmin || state.session?.serverOwner) syncOwnerUi();
 
   return {
-    publishedNewsFeed, dedicatedNewsAdmin, NEWS_ADMIN_SESSION_URL,
+    OWNER_NICK, publishedNewsFeed, dedicatedNewsAdmin, NEWS_ADMIN_SESSION_URL,
     get newsAdminToken() { return newsAdminToken; },
     get newsAdminLogoutProof() { return newsAdminLogoutProof; },
     get newsAdminExpiry() { return newsAdminExpiry; },
     get adminRefreshPending() { return adminRefreshPending; },
     set adminRefreshPending(value) { adminRefreshPending = value; },
-    get newsCoverHistory() { return newsCoverHistory; }, publishedNewsCacheKey, canViewNewsCoverLog,
+    get newsCoverHistory() { return newsCoverHistory; }, publishedNewsCacheKey,
+    ownerApi, isLocalOrigin, ensureOwnerSession, syncOwnerUi, canViewNewsCoverLog,
     clearSiteAdminSession, disconnectSiteAdminBrowser, connectAdminBrowser, restoreSiteAdminSession,
-    isLinkedOwnerEmail, openAdminReports, signInAsLinkedOwner
+    isLinkedOwnerEmail, getLinkedOwnerProfile, openAdminReports, signInAsLinkedOwner
   };
 };

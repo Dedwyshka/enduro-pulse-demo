@@ -21,6 +21,7 @@ const CSS_MODULES = Object.freeze([
   "assets/styles/13-spotlight-search-article.css",
   "assets/styles/14-catalog-rentals-theme.css",
   "assets/styles/15-events-overrides-responsive.css",
+  "assets/styles/16-admin-studio.css",
 ]);
 
 function normalizeNewlines(text) {

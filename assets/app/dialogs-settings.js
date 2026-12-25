@@ -60,15 +60,7 @@ globalThis.EnduroModules.dialogsSettings = function createDialogsSettings({
         <div class="settings-main">
           <div class="settings-body">
             <section id="settingsPanel-profile" class="settings-panel ${activeSettingsTab === "profile" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="profile">
-              <p class="form-hint">Контакты, дата рождения, фото, гараж, избранное и подписки хранятся в этом браузере отдельно для каждого профиля. Модель и год в поле «Мотоцикл» участвуют в подборе товаров. При очистке данных сайта они могут пропасть.</p>
-              ${!state.session?.serverOwner ? `<button type="button" class="btn" data-logout-all>Выйти на всех устройствах</button>
-              ${state.telegramEnabled ? '<button class="btn" type="button" data-telegram="link">Привязать Telegram</button>' : ""}
-              <details class="field"><summary>Заменить резервный код</summary>
-                <p>Старый код перестанет действовать. Если ответ потеряется, войди с действующим паролем и запроси новый код.</p>
-                <label for="renewPassword">Текущий пароль</label>
-                <input type="password" id="renewPassword" autocomplete="current-password" maxlength="128">
-                <button type="button" class="btn" data-renew-recovery>Получить новый код</button></details>` : ""}
-              ${!state.session?.serverOwner && legacyProfile(user.nick)?.saved ? '<div class="field"><small>Списки демоверсии были общими для этого браузера. Перенос объединит их с твоими и скопирует модель байка.</small><button type="button" class="btn" data-import-demo>Перенести избранное, лайки и желаемое</button></div>' : ""}
+              <p class="form-hint">Контакты, дата рождения, фото, гараж, избранное и подписки хранятся локально в этом браузере для профиля владельца. Модель и год в поле «Мотоцикл» участвуют в подборе товаров.</p>
               <div class="settings-panel-head">
                 <h3 class="settings-panel-title">Профиль</h3>
                 <p class="settings-panel-desc">Основные данные райдера, контакты и техника</p>
@@ -89,7 +81,7 @@ globalThis.EnduroModules.dialogsSettings = function createDialogsSettings({
                 </div>
                 <div class="field">
                   <label for="setEmail">Почта</label>
-                  <input id="setEmail" type="email" value="${esc(user.email || "")}" placeholder="rider@enduro.ru"${state.session?.serverOwner ? " readonly" : ""}>
+                  <input id="setEmail" type="email" value="${esc(user.email || "")}" placeholder="rider@enduro.ru">
                 </div>
                 <div class="field">
                   <label for="setPhone">Номер телефона</label>

@@ -169,38 +169,43 @@ globalThis.EnduroModules.community = function createCommunity({
     }
   });
 
+  function isLocalOfflineOrigin() {
+    if (dedicatedNewsAdmin) return false;
+    try {
+      const host = String(location?.hostname || "").toLowerCase();
+      return location?.protocol === "file:" || host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+    } catch {
+      return false;
+    }
+  }
+
   async function refreshCommunity(initial=false){
     const session=state.session;
-    const pending=logoutPending();
-    if(pending&&!await finishLogout())return;
-    if(pending)initial=false;
+    if (isLocalOfflineOrigin()) {
+      state.forumStatus = "ready";
+      window.EnduroAdminStore?.applyToData?.(DATA, state);
+      window.EnduroEditor?.apply?.(DATA);
+      const notice = viewRoot.querySelector("[data-forum-notice]");
+      if (notice) notice.innerHTML = forumNotice();
+      return;
+    }
     const result=await riderRequest("load",{},true);
     if(!Array.isArray(result?.entries)){
       if(session!==state.session)return;
-      state.forumStatus="error";
+      state.forumStatus="ready";
+      window.EnduroAdminStore?.applyToData?.(DATA, state);
+      window.EnduroEditor?.apply?.(DATA);
       const notice=viewRoot.querySelector("[data-forum-notice]");
       if(notice)notice.innerHTML=forumNotice();
-      else if(state.activeTab==="home")renderActiveView();
-      if(initial)showToast("Клуб пока недоступен. Профиль и обсуждения могут быть неполными.");
       return;
     }
-    if(session!==state.session||authDialog.pendingAuth||logoutPending())return;
-    if(!state.session&&state.modal.type==="auth")return;
-    if(initial && result.me && !state.session && !dedicatedNewsAdmin && state.modal.type!=="auth"){
-      state.session={nick:result.me.nick};
-      DATA.users[result.me.nick]={...getUserProfile(result.me.nick),registeredAt:result.me.created};
-      switchPrefs();
-      updateAuthTopbar();
-    }
-    if(!state.session?.serverOwner && state.session && state.session.nick!==result.me?.nick){
-      expireRider();
-      return;
-    }
+    if(session!==state.session)return;
     queueNewsMetrics();
-    state.telegramEnabled=result.telegramEnabled===true;
+    state.telegramEnabled=false;
     const statusChanged=state.forumStatus!=="ready";
     state.forumStatus="ready";
     const editsChanged=window.EnduroEditor.apply(DATA,result.corrections||[]);
+    window.EnduroAdminStore?.applyToData?.(DATA, state);
     const forumChanged=state.forumRevision!==result.revision;
     state.forumRevision=result.revision;
     const removed=applyCommunity(result);
@@ -215,12 +220,7 @@ globalThis.EnduroModules.community = function createCommunity({
       if (editsChanged) refreshOpenRide();
       return;
     }
-    // A guest loading an empty community has no change to the catalog.
-    // Avoid replacing the results (and keyboard focus) after an unrelated request.
-    const catalogKind=state.activeTab==="shops"?"products":state.activeTab==="rentals"?"rentals":null;
-    if(catalogKind && !state.session && !removed && !editsChanged &&
-       !result.entries.some(row=>row.kind===catalogKind) &&
-       !result.ratings?.some(row=>row.kind===catalogKind))return;
+    if (state.activeTab === "admin") return;
     if(![...viewRoot.querySelectorAll("textarea,input[type=text]")].some(el=>el.value||el.matches(":focus")) &&
        (initial || statusChanged || editsChanged || removed || state.activeTab==="forum" && !viewRoot.querySelector("details[open]")))renderActiveView();
   }
@@ -260,42 +260,7 @@ globalThis.EnduroModules.community = function createCommunity({
     };
     document.body.append(dialog);dialog.showModal();
   });
-  document.addEventListener("click",async e=>{
-    if(e.target.closest("[data-logout-all]")){
-      const session=state.session;
-      if(await riderRequest("logoutAll")&&session===state.session)await logoutProfile();
-      return;
-    }
-    const button=e.target.closest("[data-telegram]");
-    if(!button)return;
-    const link=button.dataset.telegram==="link";
-    if(link&&!confirm("Разрешить вход в текущий профиль через выбранный аккаунт Telegram?"))return;
-    if(logoutPending())return showToast("Дождись завершения выхода.");
-    button.disabled=true;
-    const auth=await riderRequest("telegramBegin",{link});
-    button.disabled=false;
-    if(!auth||!button.isConnected||new URL(auth.url).origin!=="https://oauth.telegram.org")return;
-    try{sessionStorage.setItem("ep-telegram",JSON.stringify({state:auth.state,proof:auth.proof,hash:location.hash}));}
-    catch{return showToast("Разреши временное хранение данных вкладки.")}
-    location.assign(auth.url);
-  });
-  async function finishTelegram(){
-    const url=new URL(location.href);
-    if(!url.searchParams.has("state")||(!url.searchParams.has("code")&&!url.searchParams.has("error")))return;
-    let pending;
-    try{pending=JSON.parse(sessionStorage.getItem("ep-telegram"))}catch{}
-    const code=url.searchParams.get("code"),key=url.searchParams.get("state");
-    for(const name of ["code","state","error","error_description"])url.searchParams.delete(name);
-    if(pending?.hash?.startsWith("#/"))url.hash=pending.hash;
-    history.replaceState(null,"",url);syncFromHash();
-    if(!pending||pending.state!==key)return showToast("Запрос входа не найден.");
-    try{sessionStorage.removeItem("ep-telegram");}catch{}
-    if(!code||logoutPending())return showToast("Вход через Telegram отменён.");
-    const result=await riderRequest("telegramFinish",{state:key,proof:pending.proof,code});
-    if(result?.recovery)showRecovery(result.recovery);
-    if(result?.linked)showToast("Telegram привязан.");
-    if(result?.nick)showToast("Проверяем сессию Telegram…");
-  }
+  async function finishTelegram(){}
 
   return { refreshCommunity, finishTelegram };
 };

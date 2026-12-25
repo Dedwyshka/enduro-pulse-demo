@@ -24,8 +24,8 @@ globalThis.EnduroModules.dialogs = function createDialogs({
     for (const element of authInertElements) element.inert = false;
     authInertElements = [];
     const trigger = state.session ? profileBtn : authReturnFocus;
-    const target = trigger?.isConnected && trigger.getClientRects().length ? trigger : authOpenBtn;
-    target.focus({ preventScroll: true });
+    const target = trigger?.isConnected && trigger.getClientRects?.().length ? trigger : (profileBtn || authOpenBtn);
+    target?.focus?.({ preventScroll: true });
     authReturnFocus = null;
   }
 
@@ -39,6 +39,7 @@ globalThis.EnduroModules.dialogs = function createDialogs({
   function openModal(type, id, meta, trigger = document.activeElement) {
     hideBikeTooltip();
     state.modalWaitPointerMove = true;
+    if (type === "auth") return;
     if (state.modal.type === "auth") cancelAuth();
     if (state.modal.type === "auth" && type !== "auth") endAuthFocus();
     state.modal = { type, id: id || null, meta: meta || null };
@@ -239,7 +240,6 @@ globalThis.EnduroModules.dialogs = function createDialogs({
         </div>` : ""}
       ${state.authError ? `<div id="authErrorBox" class="auth-error-box" style="margin-bottom:12px;">${esc(state.authError)}</div>` : `<div id="authErrorBox" class="auth-error-box hidden" style="margin-bottom:12px;"></div>`}
       ${bodyAuthHtml}
-      ${(isLogin || isReg) && state.telegramEnabled ? '<button class="btn" type="button" data-telegram="login">Войти или зарегистрироваться через Telegram</button>' : ""}
     `;
   }
 

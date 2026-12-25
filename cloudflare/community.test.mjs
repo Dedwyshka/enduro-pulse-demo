@@ -164,8 +164,8 @@ test("Единый вход владельца, одноразовый пере�
     assert.equal(opened.headers.get("location"),"/reports");
     const reportsHtml=await reports(opened);
     assert.match(reportsHtml,/Последние решения/);
-    assert.match(reportsHtml,/href="https:\/\/dedwyshka\.github\.io\/enduro-pulse-demo\/#\/news">← На сайт<\/a>/);
-    assert.match(reportsHtml,/href="\/#\/news">В админку<\/a>/);
+    assert.match(reportsHtml,/href="https:\/\/dedwyshka\.github\.io\/enduro-pulse-demo\/#\/home">← Вернуться на сайт<\/a>/);
+    assert.match(reportsHtml,/href="https:\/\/dedwyshka\.github\.io\/enduro-pulse-demo\/#\/admin\/reports">Открыть в панели управления<\/a>/);
     const reportsCookie=opened.headers.get("set-cookie").split(";")[0];
     const dedicatedHydrate=await handleAdminRequest(new Request("https://unit.test/api/admin/session",{headers:{cookie:reportsCookie}}),env);
     assert.equal(dedicatedHydrate.status,200);

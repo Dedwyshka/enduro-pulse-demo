@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
-const paths=["index.html","assets/diagnostics.js","assets/market.js","assets/editor.js","assets/forum.js","assets/deployment.js","styles.css","app.js","data.js","assets/rental-view.js","assets/riders.js","assets/profile-crop.js","assets/ride-planner-home.js","assets/ride-planner-home.css","assets/ride-planner.js","assets/ride-planner.css","assets/bike-parts.js","assets/shop-catalog.js","assets/shop-verified-details.js","assets/vendor/leaflet.js","assets/vendor/leaflet.css"];
+const paths=["index.html","assets/diagnostics.js","assets/market.js","assets/admin-store.js","assets/editor.js","assets/forum.js","assets/deployment.js","styles.css","app.js","data.js","assets/rental-view.js","assets/riders.js","assets/profile-crop.js","assets/ride-planner-home.js","assets/ride-planner-home.css","assets/ride-planner.js","assets/ride-planner.css","assets/bike-parts.js","assets/shop-catalog.js","assets/shop-verified-details.js","assets/vendor/leaflet.js","assets/vendor/leaflet.css"];
 const index=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 for(const [,file] of index.matchAll(/href="\.\/(assets\/styles\/[\w-]+\.css)\?/g)) paths.push(file);
 for(const [,file] of index.matchAll(/src="\.\/(assets\/app\/[\w-]+\.js)\?/g)) paths.push(file);

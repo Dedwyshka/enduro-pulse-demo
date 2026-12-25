@@ -156,7 +156,7 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
       user.status = document.getElementById("setStatus").value.trim();
       user.nick = newNick;
       user.initials = getInitials(newNick);
-      if (!state.session?.serverOwner) user.email = document.getElementById("setEmail").value.trim();
+      user.email = emailVal;
       user.phone = document.getElementById("setPhone").value.trim();
       user.birthday = document.getElementById("setBirthday").value;
       user.bike = document.getElementById("setBike").value.trim();
@@ -195,8 +195,9 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
         Object.assign(state, { interests: oldInterests, newsPage, newsFilter, channelsConfig });
       })) return;
       const accIdx = accounts.findIndex((a) => a.nick === oldNick);
-      if (state.session?.serverOwner && accIdx !== -1) {
-        accounts[accIdx] = { ...accounts[accIdx], ...user };
+      if (state.session?.serverOwner) {
+        if (accIdx !== -1) accounts[accIdx] = { ...accounts[accIdx], ...user };
+        else accounts.push({ ...user });
         saveAccounts(accounts);
       }
       updateAuthTopbar();
@@ -212,23 +213,39 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
 
     if (e.target.id === "reportForm") {
       e.preventDefault();
-      if (!state.session) return showToast("Войди, чтобы отправить жалобу");
       const key = e.target.dataset.submitReportKey;
       const reasonInput = e.target.querySelector("input[name='reportReason']:checked");
       const reason = reasonInput ? reasonInput.value : "Другое";
       const detailsEl = e.target.querySelector("#reportDetails");
       const details = detailsEl ? detailsEl.value.trim() : "";
-      if (!await publishEntry(e.target, "report", key, reason + " " + details)) return;
+      const text = [reason, details].filter(Boolean).join(" — ");
+      const localReport = typeof window === "object"
+        ? window.EnduroAdminStore?.addReport?.({
+            target: key,
+            reason,
+            details,
+            text,
+            author: state.session?.nick || "Dedwyshka"
+          }, DATA)
+        : null;
+      const isLocal = typeof location === "object" && (
+        location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(String(location.hostname || "").toLowerCase())
+      );
+      if (!isLocal) {
+        const sent = await publishEntry(e.target, "report", key, reason + " " + details);
+        if (!sent && !localReport) return;
+      }
       if (key && !state.reportedKeys.includes(key)) {
         state.reportedKeys.push(key);
       }
+      if (typeof window === "object") window.EnduroAppBridge?.updateAdminBadge?.();
       closeModal(true);
       if (window.location.hash.startsWith("#/rentals/")) {
         syncFromHash();
       } else {
         renderActiveView();
       }
-      showToast("Жалоба отправлена администратору");
+      showToast("Жалоба отправлена в модерацию");
     }
   }
 

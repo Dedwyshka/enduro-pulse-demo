@@ -418,7 +418,7 @@
   margin-bottom: 2px;
 }
 
-/* Owner Bar, Right Admin Drawer & Inline Card Moderation (Variant 3) */
+/* Owner Bar, Right Admin Drawer & Inline Card Moderation (Tarmac & Rally) */
 .ep-owner-bar {
   position: relative;
   z-index: 45;
@@ -427,12 +427,12 @@
   justify-content: space-between;
   gap: 8px 14px;
   flex-wrap: wrap;
-  padding: 7px 16px;
-  background: linear-gradient(90deg, #a61b1b 0%, #c82323 55%, #b62021 100%);
-  color: #ffffff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 7px 20px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid var(--border-subtle);
   font-size: 13px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
 }
 
 .ep-owner-bar-group {
@@ -444,10 +444,22 @@
 }
 
 .ep-owner-badge {
-  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
   letter-spacing: 0.01em;
-  color: #ffffff;
+  color: var(--text-primary);
   white-space: nowrap;
+}
+
+.ep-owner-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex-shrink: 0;
 }
 
 .ep-owner-btn {
@@ -456,51 +468,65 @@
   gap: 6px;
   min-height: 32px;
   padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  background: rgba(16, 16, 18, 0.28);
-  color: #ffffff;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .ep-owner-btn:hover {
-  background: rgba(16, 16, 18, 0.48);
-  border-color: rgba(255, 255, 255, 0.6);
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 .ep-owner-btn.is-active {
-  background: #ffffff;
-  color: #9e1a1a;
-  border-color: #ffffff;
+  background: var(--cb-checked-bg);
+  color: var(--cb-checked-fg);
+  border-color: var(--cb-checked-border);
+}
+
+.ep-owner-btn.is-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.ep-owner-btn.is-accent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-ink);
 }
 
 .ep-owner-count {
   display: inline-grid;
   place-items: center;
-  min-width: 20px;
-  height: 20px;
+  min-width: 19px;
+  height: 19px;
   padding: 0 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .ep-owner-count.has-open {
-  background: #ffffff;
-  color: #a61b1b;
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .ep-admin-backdrop {
   position: fixed;
   inset: 0;
   z-index: 94;
-  background: rgba(8, 10, 14, 0.56);
+  background: rgba(8, 10, 14, 0.62);
 }
 
 .ep-admin-drawer {
@@ -538,15 +564,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 14px 16px;
+  padding: 13px 16px;
   border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
+  background: var(--bg-canvas);
+  flex-shrink: 0;
 }
 
 .ep-admin-drawer-head h2 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 800;
+  font-family: "Open Sans Condensed", "Segoe UI", system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 .ep-admin-drawer-tabs {
@@ -556,24 +586,32 @@
   padding: 10px 16px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
+  flex-shrink: 0;
 }
 
 .ep-admin-tab {
   min-height: 36px;
   padding: 6px 10px;
-  border-radius: 7px;
+  border-radius: 5px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.ep-admin-tab:hover:not(.is-active) {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 .ep-admin-tab.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: var(--cb-checked-bg);
+  border-color: var(--cb-checked-border);
+  color: var(--cb-checked-fg);
 }
 
 .ep-admin-drawer-body {
@@ -585,6 +623,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  overscroll-behavior: contain;
 }
 
 .ep-admin-panel[hidden] {
@@ -592,25 +631,27 @@
 }
 
 .ep-report-card {
-  padding: 12px;
-  border-radius: 8px;
+  position: relative;
+  padding: 13px 14px 13px 16px;
+  border-radius: 6px;
   border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
+  border-left: 3px solid var(--accent);
+  background: var(--bg-surface);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
   overflow-wrap: anywhere;
 }
 
 .ep-report-card.is-hidden-entry {
-  border-color: var(--warn);
+  border-left-color: var(--warn);
 }
 
 .ep-report-meta {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
+  gap: 6px 10px;
   flex-wrap: wrap;
   font-size: 12px;
   color: var(--text-muted);
@@ -618,11 +659,12 @@
 
 .ep-report-quote {
   margin: 0;
-  padding: 8px 10px;
-  border-left: 3px solid var(--accent);
-  border-radius: 4px;
-  background: var(--bg-surface);
+  padding: 7px 11px;
+  border-left: 2px solid var(--border-strong);
+  background: var(--bg-canvas);
+  border-radius: 0 4px 4px 0;
   font-size: 13px;
+  line-height: 1.45;
   color: var(--text-primary);
   overflow-wrap: anywhere;
 }
@@ -634,31 +676,38 @@
 }
 
 .ep-preset-chip {
-  padding: 3px 8px;
-  border-radius: 5px;
+  padding: 4px 8px;
+  border-radius: 4px;
   border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+  background: var(--bg-canvas);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
   text-align: left;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
 }
 
 .ep-preset-chip:hover {
-  border-color: var(--accent);
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
   color: var(--text-primary);
 }
 
 .ep-report-reason-input {
   width: 100%;
-  padding: 7px 9px;
-  border-radius: 6px;
+  padding: 7px 10px;
+  border-radius: 5px;
   border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+  background: var(--bg-canvas);
   color: var(--text-primary);
   font-size: 12.5px;
   box-sizing: border-box;
+}
+
+.ep-report-reason-input:focus {
+  border-color: var(--accent);
+  outline: none;
 }
 
 .ep-report-actions {
@@ -681,8 +730,8 @@
 }
 
 .ep-decision-row {
-  padding: 7px 9px;
-  border-radius: 6px;
+  padding: 8px 10px;
+  border-radius: 5px;
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
   font-size: 12px;
@@ -698,10 +747,10 @@
 }
 
 .ep-editor-matches {
-  max-height: 150px;
+  max-height: 190px;
   overflow-y: auto;
   border: 1px solid var(--border-subtle);
-  border-radius: 7px;
+  border-radius: 6px;
   background: var(--bg-canvas);
   display: flex;
   flex-direction: column;
@@ -712,7 +761,7 @@
 }
 
 .ep-editor-match-btn {
-  padding: 6px 10px;
+  padding: 7px 10px;
   border: 0;
   border-bottom: 1px solid var(--border-subtle);
   background: transparent;
@@ -722,6 +771,7 @@
   cursor: pointer;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 8px;
 }
 
@@ -735,13 +785,14 @@
 
 .ep-editor-match-btn small {
   color: var(--text-muted);
-  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
 .ep-editor-diff {
   padding: 9px 11px;
-  border-radius: 7px;
+  border-radius: 6px;
   border: 1px solid var(--border-strong);
   background: var(--bg-canvas);
   font-size: 12.5px;
@@ -775,9 +826,10 @@
   gap: 6px;
   margin-top: 8px;
   padding: 7px 10px;
-  border-radius: 7px;
-  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border-subtle));
-  background: color-mix(in srgb, var(--accent) 8%, var(--bg-canvas));
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--accent);
+  background: var(--bg-canvas);
   font-size: 12px;
 }
 
@@ -786,10 +838,10 @@
   align-items: center;
   gap: 4px;
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--bad-soft);
   color: var(--bad);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 11.5px;
 }
 
@@ -799,28 +851,31 @@
   gap: 4px;
   min-height: 28px;
   padding: 3px 9px;
-  border-radius: 6px;
-  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-primary);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .ep-inline-btn:hover {
-  border-color: var(--accent);
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
   color: var(--accent);
 }
 
 .ep-inline-btn.is-danger {
-  border-color: color-mix(in srgb, var(--bad) 55%, var(--border-subtle));
+  border-color: color-mix(in srgb, var(--bad) 50%, var(--border-subtle));
   color: var(--bad);
 }
 
 .ep-inline-btn.is-danger:hover {
   background: var(--bad-soft);
   border-color: var(--bad);
+  color: var(--bad);
 }
 
 .ep-inline-saved {
@@ -841,7 +896,7 @@
   flex: 1;
   min-width: 160px;
   padding: 5px 8px;
-  border-radius: 6px;
+  border-radius: 5px;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -850,7 +905,7 @@
 
 @media (max-width: 620px) {
   .ep-owner-bar {
-    padding: 6px 10px;
+    padding: 6px 12px;
     gap: 6px;
   }
   .ep-admin-drawer {

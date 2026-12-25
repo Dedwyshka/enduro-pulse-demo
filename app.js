@@ -79,7 +79,8 @@
     renderModalContent: (...args) => renderModalContent(...args),
     renderActiveView: (...args) => renderActiveView(...args),
     completeLogin: (...args) => completeLogin(...args),
-    openNewsCoverHistory: (...args) => openNewsCoverHistory(...args)
+    openNewsCoverHistory: (...args) => openNewsCoverHistory(...args),
+    updateAdminBadge: (...args) => updateAdminBadge(...args)
   });
   const {
     publishedNewsFeed, dedicatedNewsAdmin, NEWS_ADMIN_SESSION_URL, publishedNewsCacheKey,
@@ -155,6 +156,7 @@
   });
 
   cleanStoredProfiles();
+  adminSession.ensureOwnerSession();
   loadUserData();
   state.readNewsMap = loadReadNews();
 
@@ -241,7 +243,7 @@
     getCurrentUser, esc, renderAvatarInner, navigateTo: (...args) => navigateTo(...args),
     closeGlobalSearchDropdown: (...args) => closeGlobalSearchDropdown(...args), openModal,
     renderActiveView: (...args) => renderActiveView(...args),
-    queueNewsMetrics: (...args) => queueNewsMetrics(...args),
+    queueNewsMetrics: (...args) => { if (!adminSession.isLocalOrigin()) return queueNewsMetrics(...args); },
     renderLkPanel: (...args) => renderLkPanel(...args)
   });
 
@@ -345,7 +347,12 @@
     renderGlobalSearchView, renderHomeView, markNewsAsRead, getSortedNews, renderNewsView,
     getFilteredRentals, appendInBatches, mountRentalView, hideBikeTooltip, closeWishlistPopover,
     defaultVariantIndex, renderShopsView, renderEventsView, renderForumView, renderProfileView,
-    openModal, closeModal, destroyYandexMap, syncYandexLeafletMap, queueNewsMetrics, club
+    openModal, closeModal, destroyYandexMap, syncYandexLeafletMap,
+    queueNewsMetrics: (...args) => { if (!adminSession.isLocalOrigin()) return queueNewsMetrics(...args); }, club,
+    openNewsCoverHistory: (...args) => { if (!adminSession.isLocalOrigin()) return openNewsCoverHistory(...args); },
+    renderNewsCoverLog, adminSession, showToast,
+    openUndo: (...args) => openUndo(...args),
+    updateAdminBadge: (...args) => updateAdminBadge(...args)
   });
 
   const { hydrateCachedRacesAndLocals, refreshRacesAndLocals } = modules.calendar({
@@ -386,7 +393,10 @@
   modules.interaction({
     state, logoutProfile, viewRoot, mapView, scrollMotion, navigateTo, requireAuth,
     resetActiveFilters, getProfileLikedVisibleKeys, deleteBulkKeys, renderCoverCaption,
-    stepEntitySlide, markNewsAsRead, loadNewsCoverHistory, saveNewsCoverHistory, refreshNewsFeed,
+    stepEntitySlide, markNewsAsRead,
+    loadNewsCoverHistory: (...args) => { if (!adminSession.isLocalOrigin()) return loadNewsCoverHistory(...args); },
+    saveNewsCoverHistory: (...args) => { if (!adminSession.isLocalOrigin()) return saveNewsCoverHistory(...args); },
+    refreshNewsFeed,
     getFilteredRentals, showBikeTooltip, openModal, openLightbox, renderActiveView, toggleNewsLike,
     shareNews, toggleCommentLike, toggleFavorite, jumpToLikedTarget, jumpToSearchSection,
     handleShopClick, handleClubClick
@@ -437,20 +447,88 @@
     riderRequest, applyCommunity, showRecovery
   });
 
-  if (dedicatedNewsAdmin) {
-    const button = document.getElementById("siteEditor");
-    button.hidden = false;
-    button.onclick = async () => {
-      if (button.disabled || document.querySelector(".edit-catalog[open]")) return;
-      button.disabled = true;
-      button.setAttribute("aria-busy", "true");
+  let adminUndoTimer = null;
+  let adminUndoHandler = null;
+  function openUndo(msg, fn) {
+    if (!bulkUndo || !bulkUndoStatus || !bulkUndoButton || typeof fn !== "function") return;
+    clearBulkUndo();
+    clearTimeout(adminUndoTimer);
+    if (adminUndoHandler) bulkUndoButton.removeEventListener("click", adminUndoHandler);
+    bulkUndoStatus.textContent = String(msg || "Изменение применено");
+    bulkUndo.classList.remove("hidden");
+    adminUndoHandler = (ev) => {
+      ev.stopPropagation();
+      clearTimeout(adminUndoTimer);
+      bulkUndoButton.removeEventListener("click", adminUndoHandler);
+      adminUndoHandler = null;
+      bulkUndo.classList.add("hidden");
+      fn();
+    };
+    bulkUndoButton.addEventListener("click", adminUndoHandler);
+    adminUndoTimer = setTimeout(() => {
+      if (adminUndoHandler) {
+        bulkUndoButton.removeEventListener("click", adminUndoHandler);
+        adminUndoHandler = null;
+      }
+      bulkUndo.classList.add("hidden");
+    }, 8000);
+  }
+
+  function updateAdminBadge(count) {
+    const n = Number.isFinite(Number(count))
+      ? Math.max(0, Math.floor(Number(count)))
+      : Number(window.EnduroAdminStore?.getOpenReportsCount?.() ?? state.adminOpenReportsCount ?? 0);
+    state.adminOpenReportsCount = n;
+    const badge = document.getElementById("adminNavBadge");
+    if (badge) {
+      badge.textContent = String(n);
+      badge.classList.toggle("hidden", n <= 0);
+    }
+    const lkBadge = document.getElementById("lkAdminReportsBadge");
+    if (lkBadge) lkBadge.textContent = String(n);
+  }
+
+  window.EnduroAppBridge = {
+    getData: () => DATA,
+    getState: () => state,
+    refresh: () => {
+      window.EnduroAdminStore?.applyToData?.(DATA, state);
+      updateAuthTopbar();
+      if (state.lkOpen) renderLkPanel();
+      renderActiveView();
+      updateAdminBadge();
+    },
+    navigate: (hash) => navigateTo(hash),
+    toast: (msg, type) => showToast(msg, type),
+    openUndo,
+    updateAdminBadge,
+    openProfileSettings: () => openModal("settings"),
+    openCoverLog: () => { if (!adminSession.isLocalOrigin()) openNewsCoverHistory(); },
+    renderCoverLogHtml: () => renderNewsCoverLog(),
+    request: adminSession.ownerApi
+  };
+
+  const siteEditorBtn = document.getElementById("siteEditor");
+  if (siteEditorBtn) {
+    siteEditorBtn.hidden = false;
+    siteEditorBtn.onclick = async () => {
+      if (siteEditorBtn.disabled) return;
+      siteEditorBtn.disabled = true;
+      siteEditorBtn.setAttribute("aria-busy", "true");
       try {
         ensureCatalog();
         await catalogStore.catalogLoading;
-        EnduroEditor.open({ data: DATA, request: riderRequest, refresh: renderActiveView });
+        window.EnduroEditor?.open?.({
+          data: DATA,
+          state,
+          request: adminSession.ownerApi,
+          refresh: renderActiveView,
+          showToast,
+          navigateTo
+        });
       } finally {
-        button.disabled = false;
-        button.removeAttribute("aria-busy");
+        siteEditorBtn.disabled = false;
+        siteEditorBtn.removeAttribute("aria-busy");
       }
     };
   }
@@ -469,17 +547,19 @@
   if (state.profileCleanupFailed) showToast("Не удалось очистить старые данные профиля в браузере.");
   hydrateRentalFeed();
   hydrateCachedRacesAndLocals();
+  window.EnduroAdminStore?.applyToData?.(DATA, state);
   sanitizeUserData();
   applyTheme(state.theme);
   updateAuthTopbar();
+  adminSession.syncOwnerUi();
+  updateAdminBadge();
   if (!window.location.hash) window.history.replaceState(null, "", "#/home");
   syncFromHash();
 
   (dedicatedNewsAdmin ? Promise.resolve(false) : connectAdminBrowser().catch(() => false)).then(async (redirecting) => {
     if (redirecting) return;
-    await finishTelegram();
-    if (!adminSession.newsAdminExpiry) await restoreSiteAdminSession();
-    openNewsCoverHistory();
+    await restoreSiteAdminSession();
+    if (!adminSession.isLocalOrigin()) openNewsCoverHistory();
     void refreshCommunity(true);
     return refreshNewsFeed(false);
   });
@@ -491,7 +571,7 @@
     syncExpiredNewsBadges();
     refreshNewsFeed(false);
   }, 45000);
-  setInterval(() => queueNewsMetrics(true), 45000);
+  setInterval(() => { if (!adminSession.isLocalOrigin()) queueNewsMetrics(true); }, 45000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && newsSource.initialPublishedNewsPending) void refreshNewsFeed(false);
     if (!document.hidden && (state.session || state.activeTab === "forum" || state.activeTab === "profile" || logoutPending())) void refreshCommunity();
@@ -502,15 +582,6 @@
     }
   });
   window.addEventListener("storage", (e) => {
-    if (e.key === "ep-logout" && state.session && e.newValue) {
-      try {
-        if (JSON.parse(e.newValue).nick === state.session.nick) {
-          if (state.session.serverOwner) clearSiteAdminSession();
-          else expireRider();
-        }
-      } catch {}
-      return;
-    }
     if (e.key === prefKey() && e.newValue && e.newValue !== JSON.stringify(state.prefBase)) {
       loadUserData();
       if (state.lkOpen) renderLkPanel();

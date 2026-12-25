@@ -27,14 +27,6 @@ globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
   });
 
   notifList.addEventListener("click", (e) => {
-    const openAuth = e.target.closest("[data-open-auth]");
-    if (openAuth) {
-      toggleNotifDropdown(false);
-      state.authModalTab = openAuth.dataset.openAuth || "login";
-      openModal("auth");
-      return;
-    }
-
     const deleteBtn = e.target.closest("[data-delete-notif]");
     if (deleteBtn) {
       e.stopPropagation();
@@ -108,6 +100,13 @@ globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
 
   profileDropdown.addEventListener("click", async (e) => {
     e.stopPropagation();
+    const navBtn = e.target.closest("[data-nav]");
+    if (navBtn) {
+      toggleLkPanel(false);
+      navigateTo(`#/${navBtn.dataset.nav}`);
+      return;
+    }
+
     if (e.target.closest("[data-admin-reports]")) {
       toggleLkPanel(false);
       return openAdminReports();
@@ -122,11 +121,6 @@ globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
     if (e.target.closest("[data-open-settings]")) {
       toggleLkPanel(false);
       openModal("settings");
-      return;
-    }
-
-    if (e.target.closest("[data-logout]")) {
-      await logoutProfile();
       return;
     }
 

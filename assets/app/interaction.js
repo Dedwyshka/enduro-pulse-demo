@@ -94,8 +94,8 @@ globalThis.EnduroModules.interaction = function installInteraction({
       return;
     }
 
-    if (e.target.closest("[data-logout]")) {
-      await logoutProfile();
+    if (e.target.closest("[data-admin-reports]")) {
+      navigateTo("#/admin/reports");
       return;
     }
 

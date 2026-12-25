@@ -195,11 +195,6 @@ globalThis.EnduroModules.topbar = function createTopbar({
     showToast(state.theme === "dark" ? "Включена тёмная тема" : "Включена светлая тема");
   });
 
-  authOpenBtn.addEventListener("click", () => {
-    state.authModalTab = "login";
-    openModal("auth", null, null, authOpenBtn);
-  });
-
   let modalBackdropMouseDown = false;
   modalCloseBtn.addEventListener("click", () => closeModal());
   modalOverlay.addEventListener("mousedown", (e) => {

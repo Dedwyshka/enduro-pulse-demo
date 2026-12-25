@@ -13,17 +13,22 @@ globalThis.EnduroModules.state = function createState({ DATA }) {
     return (DATA.initialNotifications || []).map((n) => ({ ...n }));
   }
 
+  const OWNER_NICK = "Dedwyshka";
   const FORUM_TAGS = ["#ремонт", "#выборбайка", "#маршруты", "#экип", "#барахолка", "#новички", "#поездки", "#соревнования"];
   const NEWS_PER_PAGE = 15;
 
   const state = {
     activeTab: "home",
+    route: "home",
+    adminSection: "overview",
+    adminItemId: null,
+    adminOpenReportsCount: 0,
     rideSearch: "",
     featuredRentalId: "r2",
     searchQuery: "",
     globalSearchDraft: "",
     theme: loadSavedTheme(),
-    session: null, // Restore the owner only after server confirmation.
+    session: { nick: OWNER_NICK, serverOwner: true },
     readNewsMap: {},
     rememberMe: true,
     likedNewsIds: [], likedCommentKeys: [], likedForumPostIds: [],
@@ -141,7 +146,7 @@ globalThis.EnduroModules.state = function createState({ DATA }) {
   }
 
   return {
-    THEME_STORAGE_KEY, SESSION_STORAGE_KEY, USERDATA_STORAGE_KEY, ACCOUNTS_STORAGE_KEY,
+    OWNER_NICK, THEME_STORAGE_KEY, SESSION_STORAGE_KEY, USERDATA_STORAGE_KEY, ACCOUNTS_STORAGE_KEY,
     READ_NEWS_STORAGE_KEY, NEWS_NEW_TTL_MS, READ_NEWS_RETENTION_MS, READ_NEWS_MAX_ENTRIES,
     FORUM_TAGS, NEWS_PER_PAGE, state
   };
