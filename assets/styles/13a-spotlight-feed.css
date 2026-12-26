@@ -225,6 +225,26 @@
   transform: translateX(2px);
 }
 
+@media (max-width: 600px) {
+  .search-feed-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 4px 8px;
+    padding: 12px;
+  }
+
+  .search-feed-right { display: contents; }
+  .search-feed-copy { grid-area: 1 / 1; }
+  .search-feed-title { overflow-wrap: anywhere; }
+  .search-feed-meta {
+    grid-area: 2 / 1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .search-row-mobile-thumb { grid-area: 1 / 2 / 3; }
+  .search-feed-chevron { grid-area: 1 / 3 / 3; }
+}
+
 .search-feed-more {
   appearance: none;
   width: 100%;

@@ -55,11 +55,18 @@ test("public-pages.cjs добавляет favicon/theme-color на статич�
     for (const item of ["index.html", "styles.css", "app.js", "data.js", "manifest.webmanifest", "sw.js", "assets"]) {
       fs.cpSync(path.join(root, item), path.join(tmp, item), { recursive: true });
     }
+    // Монитор мог обновить только JS после копирования assets в public.
+    const catalogPath = path.join(tmp, "assets/shop-catalog.json");
+    fs.writeFileSync(catalogPath, '{"products":[{"id":"stale"}]}');
     cp.execFileSync(process.execPath, [path.join(root, "scripts/public-pages.cjs"), tmp], {
       cwd: root,
       stdio: "pipe",
     });
 
+    const expected = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(tmp, "assets/shop-catalog.js"), "utf8"), expected);
+    assert.ok(JSON.stringify(JSON.parse(fs.readFileSync(catalogPath, "utf8"))) === JSON.stringify(expected.window.ENDURO_SHOP_CATALOG),
+      "JSON для переходов внутри сайта должен совпадать с JS для прямого входа");
     assert.equal(fs.existsSync(path.join(tmp, "assets/styles")), false, "assets/styles должен быть удалён после склейки");
     assert.equal(fs.existsSync(path.join(tmp, "assets/app")), false, "assets/app должен быть удалён после склейки");
     assert.equal(fs.existsSync(path.join(tmp, "assets/admin")), false, "assets/admin должен быть удалён после склейки");

@@ -305,6 +305,8 @@
             snap[kind].push(copy);
             snapById.set(item.id, copy);
           } else {
+            // Тарифы обновляются после создания снимка, в том числе при переходе в архив.
+            if (kind === "rentals" && item.liveTariffs) existing.liveTariffs = clone(item.liveTariffs);
             if (kind === "news") mergeNestedUnique(existing, item, "comments", (c) => String(c.id || `${c.author}:${c.text}`));
             else if (kind === "forumPosts") mergeNestedUnique(existing, item, "replies", (r) => String(r.id || `${r.author}:${r.text}`));
             else if (["rentals", "events", "products"].includes(kind)) mergeNestedUnique(existing, item, "reviews", (rv) => getReviewId(rv));

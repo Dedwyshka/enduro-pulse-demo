@@ -447,6 +447,19 @@ test("Human-readable resolver kills r1, review:rentals:r1:0, forum:fp1, comment:
   assert.equal(store.getDecisionLabel("resolve"), "Решено");
 });
 
+test("Повторное применение админки сохраняет новые тарифы и отметку об устаревании", () => {
+  const { store } = loadAdminEnv(makeMemoryStorage());
+  const data = makeSampleData();
+  store.applyToData(data, {});
+  const row = { id: data.rentals[0].id, status: "ok", checkedAt: "2026-12-26T19:00:00Z", tariffs: [{ weekdayPrice: 7000 }] };
+  data.rentals[0].liveTariffs = row;
+  store.applyToData(data, {});
+  assert.equal(data.rentals[0].liveTariffs?.tariffs[0].weekdayPrice, 7000);
+  data.rentals[0].liveTariffs = { ...row, status: "stale" };
+  store.applyToData(data, {});
+  assert.equal(data.rentals[0].liveTariffs.status, "stale");
+});
+
 test("EnduroAdminStore CRUD, status visibility, queue publish, comments, settings, undo and persistence across reload", () => {
   const storage = makeMemoryStorage();
   const { store } = loadAdminEnv(storage);

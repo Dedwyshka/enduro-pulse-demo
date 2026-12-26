@@ -33,8 +33,8 @@ if (!explicitOut) {
   throw Error("Нужна отдельная сборка с index.html");
 }
 
-// Копируем опциональные PWA-файлы и JSON-каталог из корня проекта, если они есть.
-for (const optional of ["manifest.webmanifest", "sw.js", "assets/icons", "assets/shop-catalog.json"]) {
+// Копируем опциональные PWA-файлы из корня проекта.
+for (const optional of ["manifest.webmanifest", "sw.js", "assets/icons"]) {
   const src = path.join(repoRoot, optional);
   const dst = path.join(out, optional);
   if (fs.existsSync(src) && !fs.existsSync(dst)) {
@@ -63,10 +63,9 @@ const readFeed = (name) => {
 
 require("../assets/market.js");
 const catalogJsSource = read("assets/shop-catalog.js");
-const catalogJsonPath = path.join(out, "assets", "shop-catalog.json");
-const parsedCatalog = fs.existsSync(catalogJsonPath)
-  ? JSON.parse(fs.readFileSync(catalogJsonPath, "utf8"))
-  : globalThis.EnduroMarket.parseCatalog(catalogJsSource);
+// После обновления фидов исходный JSON может отставать от JS в каталоге публикации.
+const parsedCatalog = globalThis.EnduroMarket.parseCatalog(catalogJsSource);
+write("assets/shop-catalog.json", JSON.stringify(parsedCatalog) + "\n");
 const { products, monitor } = parsedCatalog;
 
 const races = readFeed("live-races");

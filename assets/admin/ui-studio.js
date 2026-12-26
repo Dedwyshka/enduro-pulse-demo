@@ -134,6 +134,16 @@
           <section class="ep-adm-main">${mainHtml}</section>
         </div>`;
 
+      // После замены разметки сдвигаем только горизонтальное меню, сохраняя прокрутку страницы.
+      const current = container.querySelector?.('[data-studio-nav][aria-current="page"]');
+      const nav = current?.parentElement;
+      if (nav && nav.scrollWidth > nav.clientWidth) {
+        const bounds = nav.getBoundingClientRect();
+        const tab = current.getBoundingClientRect();
+        if (tab.right > bounds.right || tab.left < bounds.left) {
+          nav.scrollLeft += tab.left - bounds.left + (tab.width - nav.clientWidth) / 2;
+        }
+      }
       bindStudioEvents(container, rt.studioCtx);
       updateOwnerBarCounts();
       if (validSection === "reports" && !rt.reportsState.loaded && !rt.reportsState.pending && rt.studioCtx.request) {
