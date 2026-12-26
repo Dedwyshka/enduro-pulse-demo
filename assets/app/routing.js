@@ -22,6 +22,8 @@ globalThis.EnduroModules.routing = function createRouting({
   function syncFromHash() {
     const prevTab = state.activeTab;
     const prevExpandedNewsId = state.expandedNewsId;
+    const prevShopsSelectedId = state.shopsSelectedId;
+    const prevShopsMode = state.shopsMode;
     const rawHash = (window.location.hash || "#/home").replace(/^#\/?/, "");
     const qIdx = rawHash.indexOf("?");
     const rawPath = qIdx === -1 ? rawHash : rawHash.slice(0, qIdx);
@@ -157,15 +159,37 @@ globalThis.EnduroModules.routing = function createRouting({
       }
     }
 
+    const isShopDetail = route === "shops" && sub === "item" && Boolean(state.shopsSelectedId);
+    const shopSubViewChanged = route === "shops" && (
+      prevShopsSelectedId !== state.shopsSelectedId || prevShopsMode !== state.shopsMode
+    );
+    const resetScrollTop = () => {
+      window.scrollTo?.({ top: 0, left: 0, behavior: "instant" });
+      if (document.documentElement) document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+      if (viewRoot && "scrollTop" in viewRoot) viewRoot.scrollTop = 0;
+    };
+
     if (state.pendingScrollSelector) {
       const sel = state.pendingScrollSelector;
       state.pendingScrollSelector = null;
       const target = document.querySelector(sel);
-      flashElement(target, { behavior: "auto" });
+      if (target) flashElement(target, { behavior: "auto" });
+      else if (isShopDetail) resetScrollTop();
       requestAnimationFrame(() => {
         const liveTarget = document.querySelector(sel);
         if (liveTarget) scrollElementIntoTopView(liveTarget, "auto");
+        else if (isShopDetail && state.activeTab === "shops") resetScrollTop();
       });
+    } else if (isShopDetail) {
+      resetScrollTop();
+      viewRoot.focus?.({ preventScroll: true });
+      const openedShopId = state.shopsSelectedId;
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => {
+          if (state.activeTab === "shops" && state.shopsSelectedId === openedShopId) resetScrollTop();
+        });
+      }
     } else if (route === "news" && sub) {
       const sel = `article.news-card-feed[data-news-id="${CSS.escape(sub)}"]`;
       const target = viewRoot.querySelector(sel);
@@ -191,8 +215,9 @@ globalThis.EnduroModules.routing = function createRouting({
       requestAnimationFrame(() => {
         flashElement(viewRoot.querySelector(`[data-forum-id="${CSS.escape(sub)}"]`), { behavior: "smooth" });
       });
-    } else if (prevTab !== state.activeTab) {
-      window.scrollTo({ top: 0, behavior: "auto" });
+    } else if (prevTab !== state.activeTab || shopSubViewChanged) {
+      resetScrollTop();
+      if (shopSubViewChanged) viewRoot.focus?.({ preventScroll: true });
     }
   }
 

@@ -154,7 +154,7 @@ function makeSampleData() {
         fullText: ["Подробности о KTM 300 EXC."],
         sources: [{ name: "Enduro21", url: "https://enduro21.com/" }],
         comments: [
-          { id: "c101", author: "Димон_300", time: "2 ч назад", text: "Отличные низы на TBI!" }
+          { id: "cm-user-1", author: "TestRider", time: "2 ч назад", text: "Отличные низы на TBI!" }
         ]
       }
     ],
@@ -394,7 +394,7 @@ test("Human-readable resolver kills r1, review:rentals:r1:0, forum:fp1, comment:
       forbid: /\br1\b|review:rentals/
     },
     {
-      row: { id: "rep-2", target: "comment:n1:c101", author: "RiderB", body: JSON.stringify({ text: "Грубое оскорбление" }), created: Date.now() },
+      row: { id: "rep-2", target: "comment:n1:cm-user-1", author: "RiderB", body: JSON.stringify({ text: "Грубое оскорбление" }), created: Date.now() },
       expectType: "Жалоба на комментарий",
       expectTitle: "Комментарий к новости «KTM 300 EXC Hardenduro 2026–2027»",
       expectReason: "Оскорбление",
@@ -492,11 +492,11 @@ test("EnduroAdminStore CRUD, status visibility, queue publish, comments, setting
 
   // Edit & hide comment
   const comments = store.getAllCommentsAndReviews(DATA);
-  assert.ok(comments.some((c) => c.key === "comment:n1:c101"));
-  store.updateCommentItem("comment:n1:c101", { text: "Исправленный комментарий", status: "hidden" }, "c101");
+  assert.ok(comments.some((c) => c.key === "comment:n1:cm-user-1"));
+  store.updateCommentItem("comment:n1:cm-user-1", { text: "Исправленный комментарий", status: "hidden" }, "cm-user-1");
   store.applyToData(DATA, state);
   assert.equal(DATA.news.find((n) => n.id === "n1").comments.length, 0);
-  assert.equal(store.getAllCommentsAndReviews(DATA).find((c) => c.key === "comment:n1:c101").text, "Исправленный комментарий");
+  assert.equal(store.getAllCommentsAndReviews(DATA).find((c) => c.key === "comment:n1:cm-user-1").text, "Исправленный комментарий");
 
   // Settings + export/import + reload persistence
   store.saveSettings({
@@ -523,7 +523,7 @@ test("EnduroAdminStore CRUD, status visibility, queue publish, comments, setting
 });
 
 test("Admin Studio renderAdminPage renders all 9 sections cleanly with human-friendly moderation UI and zero data-open-profile hijacks", () => {
-  const { dom, editor } = loadAdminEnv();
+  const { dom, store, editor } = loadAdminEnv();
   const DATA = makeSampleData();
   const state = { session: { nick: "Dedwyshka", serverOwner: true }, featuredRentalId: "r1", theme: "dark" };
   const container = dom.document.createElement("section");
@@ -544,7 +544,20 @@ test("Admin Studio renderAdminPage renders all 9 sections cleanly with human-fri
     assert.ok(container.innerHTML.includes(`data-studio-nav="${sec}"`), `Section ${sec} nav button missing`);
   }
 
-  // Verify Moderator Menu (reports) specifics
+  // Verify Moderator Menu (reports) starts clean with 0 artificial reports
+  editor.renderAdminPage({ container, section: "reports", DATA, state });
+  const emptyReportsHtml = container.innerHTML;
+  assert.match(emptyReportsHtml, /ep-kpi-strip/);
+  assert.match(emptyReportsHtml, /Жалоб нет — на сайте чисто/);
+  assert.doesNotMatch(emptyReportsHtml, /PromoBot_99|OldPriceUser|local-rep-1|demo-rev-1/);
+
+  // Add a real user report and verify human-friendly moderation card rendering
+  store.addReport({
+    target: "review:rentals:r1:rev-r1-1",
+    reason: "Спам / реклама",
+    details: "Тестовая пользовательская жалоба на спам",
+    author: "RealRider"
+  }, DATA);
   editor.renderAdminPage({ container, section: "reports", DATA, state });
   const reportsHtml = container.innerHTML;
   assert.match(reportsHtml, /ep-kpi-strip/);

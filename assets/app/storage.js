@@ -173,9 +173,12 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
       (n.comments || []).forEach((c) => validComments.add(`${n.id}:${c.id}`));
     });
 
+    const legacySeedKeyRe = /:(?:demo-rev-[12]|c(?:101|102|201|301|401|601|801))$/;
     state.likedNewsIds = Array.from(new Set(state.likedNewsIds || [])).filter((id) => newsIds.has(id) || String(id).startsWith("live_"));
-    state.likedCommentKeys = Array.from(new Set(state.likedCommentKeys || [])).filter((k) => validComments.has(k) || String(k).startsWith("live_"));
+    state.likedCommentKeys = Array.from(new Set(state.likedCommentKeys || [])).filter((k) => !legacySeedKeyRe.test(String(k)) && (validComments.has(k) || String(k).startsWith("live_")));
     state.likedForumPostIds = Array.from(new Set(state.likedForumPostIds || []));
+    state.likedReviewKeys = Array.from(new Set(state.likedReviewKeys || [])).filter((k) => !legacySeedKeyRe.test(String(k)));
+    state.reportedKeys = Array.from(new Set(state.reportedKeys || [])).filter((k) => !legacySeedKeyRe.test(String(k)));
     state.wishlist = (state.wishlist || []).filter((w) => typeof w?.productId==="string" && w.productId);
   }
 

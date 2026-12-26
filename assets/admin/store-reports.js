@@ -1,5 +1,5 @@
 "use strict";
-// Reports, moderation decisions, sample report seeding, and entry hide/restore state transitions.
+// Reports, moderation decisions, and entry hide/restore state transitions.
 (function (root) {
   root.EnduroAdminModules = root.EnduroAdminModules || {};
   root.EnduroAdminModules.storeReports = function createStoreReports({ constants, persistence, resolver }) {
@@ -11,7 +11,7 @@
       getStatusMeta,
       getReviewId
     } = constants;
-    const { loadStore, mutateStore } = persistence;
+    const { loadStore, mutateStore, isLegacySeedReport } = persistence;
     const { parseTargetDescriptor, findItemInAnySource, getItemTitle } = resolver;
 
     function formatReport(row, DATA, index = 0, storeArg) {
@@ -127,85 +127,6 @@
       };
     }
 
-    function ensureSampleReports(DATA) {
-      const store = loadStore();
-      if (store.samplesSeeded || store.reports.length > 0) return store.reports;
-      const now = Date.now();
-      const rental1 = DATA?.rentals?.[0];
-      const news1 = DATA?.news?.[0];
-      const prod1 = DATA?.products?.[0];
-      const comment1 = news1?.comments?.[0];
-
-      const samples = [];
-      if (rental1) {
-        samples.push({
-          id: "local-rep-1",
-          target: `review:rentals:${rental1.id}:demo-rev-1`,
-          author: "Alex_EXC",
-          body: JSON.stringify({ text: "Реклама стороннего Telegram-канала и накрученный отзыв со ссылками" }),
-          created: now - 35 * 60 * 1000,
-          status: "new",
-          reasonCode: "spam",
-          note: "",
-          source: "sample",
-          context: {
-            id: "demo-rev-1",
-            kind: "rentals",
-            target: rental1.id,
-            author: "PromoBot_99",
-            text: "Скидки на запчасти только в нашем канале, переходите по ссылке в профиле!"
-          }
-        });
-      }
-      if (news1) {
-        samples.push({
-          id: "local-rep-2",
-          target: `comment:${news1.id}:${comment1?.id || "c101"}`,
-          author: "KtmRider_MO",
-          body: JSON.stringify({ text: "Переход на личности и грубое оскорбление участников обсуждения" }),
-          created: now - 2 * 60 * 60 * 1000,
-          status: "new",
-          reasonCode: "insult",
-          note: "",
-          source: "sample",
-          context: {
-            id: comment1?.id || "c101",
-            kind: "comment",
-            target: news1.id,
-            author: comment1?.author || "Димон_300",
-            text: comment1?.text || "Если реально низы поправили на TBI без сторонней прошивки — это огромный плюс для леса."
-          }
-        });
-      }
-      if (prod1) {
-        samples.push({
-          id: "local-rep-3",
-          target: `review:products:${prod1.id}:demo-rev-2`,
-          author: "MotoTrail_77",
-          body: JSON.stringify({ text: "Неактуальная информация о цене и наличии в магазине, модель уже обновилась" }),
-          created: now - 6 * 60 * 60 * 1000,
-          status: "progress",
-          reasonCode: "outdated",
-          note: "Проверяем актуальный прайс у дилера",
-          source: "sample",
-          context: {
-            id: "demo-rev-2",
-            kind: "products",
-            target: prod1.id,
-            author: "OldPriceUser",
-            text: "Видел эти боты за 15 000 ₽ на рынке в прошлом году, тут завышено."
-          }
-        });
-      }
-
-      if (!samples.length) return store.reports;
-      mutateStore((s) => {
-        s.reports = samples;
-        s.samplesSeeded = true;
-      });
-      return loadStore().reports;
-    }
-
     function addReport({ target, reason, details, text, author = "Dedwyshka", reasonCode, context }, DATA) {
       const id = `local-rep-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const bodyText = String(text || [reason, details].filter(Boolean).join(" — ") || "").trim();
@@ -223,7 +144,6 @@
       };
       mutateStore((s) => {
         s.reports.unshift(row);
-        s.samplesSeeded = true;
       });
       return formatReport(row, DATA, 0);
     }
@@ -232,6 +152,7 @@
       const fresh = loadStore();
       let count = 0;
       for (const r of fresh.reports || []) {
+        if (isLegacySeedReport(r)) continue;
         const meta = fresh.reportMeta[r.id] || {};
         const st = meta.status || r.status || (r.context?.hiddenBy ? "resolved" : "new");
         if (st === "new" || st === "progress") count += 1;
@@ -239,18 +160,14 @@
       return count;
     }
 
-    function getMergedReports(serverReports = [], DATA, { seedIfEmpty = false } = {}) {
-      const store = loadStore();
-      if (seedIfEmpty && (!Array.isArray(serverReports) || serverReports.length === 0) && store.reports.length === 0 && !store.samplesSeeded) {
-        ensureSampleReports(DATA);
-      }
+    function getMergedReports(serverReports = [], DATA) {
       const fresh = loadStore();
       const byId = new Map();
       for (const r of Array.isArray(serverReports) ? serverReports : []) {
-        if (r?.id) byId.set(r.id, { ...r, source: "server" });
+        if (r?.id && !isLegacySeedReport(r)) byId.set(r.id, { ...r, source: "server" });
       }
       for (const r of fresh.reports || []) {
-        if (r?.id && !byId.has(r.id)) byId.set(r.id, r);
+        if (r?.id && !isLegacySeedReport(r) && !byId.has(r.id)) byId.set(r.id, r);
       }
       const sorted = [...byId.values()].sort((a, b) => (Number(b.created) || 0) - (Number(a.created) || 0));
       return sorted.map((row, idx) => formatReport(row, DATA, idx, fresh));
@@ -353,7 +270,6 @@
     return {
       formatReport,
       formatDecision,
-      ensureSampleReports,
       addReport,
       getOpenReportsCount,
       getMergedReports,

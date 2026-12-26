@@ -37,24 +37,7 @@ window.ENDURO_DATA = {
           "url": "https://dirtbikemagazine.com/"
         }
       ],
-      "comments": [
-        {
-          "id": "c101",
-          "author": "Димон_300",
-          "time": "2 ч назад",
-          "text": "Если реально низы поправили на TBI без сторонней прошивки — это огромный плюс для леса.",
-          "likes": 8,
-          "replyTo": null
-        },
-        {
-          "id": "c102",
-          "author": "Игорь_МСК",
-          "time": "1 ч назад",
-          "text": "Главное что вентилятор и защита тормозных дисков уже в базе, экономит десятки тысяч сразу.",
-          "likes": 5,
-          "replyTo": "Димон_300"
-        }
-      ]
+      "comments": []
     },
     {
       "id": "n2",
@@ -92,16 +75,7 @@ window.ENDURO_DATA = {
           "url": "https://www.alpinestars.com/"
         }
       ],
-      "comments": [
-        {
-          "id": "c201",
-          "author": "Sanya_Bot",
-          "time": "4 ч назад",
-          "text": "Катаю в обычных Tech 7 Enduro второй сезон — для леса и сырой глины подошва просто спасение.",
-          "likes": 6,
-          "replyTo": null
-        }
-      ]
+      "comments": []
     },
     {
       "id": "n3",
@@ -139,16 +113,7 @@ window.ENDURO_DATA = {
           "url": "https://enduro-club.ru/"
         }
       ],
-      "comments": [
-        {
-          "id": "c301",
-          "author": "Паша_Gold",
-          "time": "5 ч назад",
-          "text": "Главное не сжечь сцепление на прологе и беречь силы на второй горный день.",
-          "likes": 9,
-          "replyTo": null
-        }
-      ]
+      "comments": []
     },
     {
       "id": "n4",
@@ -186,16 +151,7 @@ window.ENDURO_DATA = {
           "url": "https://moto-magazine.ru/"
         }
       ],
-      "comments": [
-        {
-          "id": "c401",
-          "author": "Турэндурист_77",
-          "time": "1 день назад",
-          "text": "Наконец-то кнопку отключения ABS сделали человеческой, без копания в меню на светофоре.",
-          "likes": 11,
-          "replyTo": null
-        }
-      ]
+      "comments": []
     },
     {
       "id": "n5",
@@ -271,16 +227,7 @@ window.ENDURO_DATA = {
           "url": "https://www.cfmoto.de/"
         }
       ],
-      "comments": [
-        {
-          "id": "c601",
-          "author": "Денис_ADV",
-          "time": "2 дня назад",
-          "text": "На 450MT отъездил весь сезон по Подмосковью и Карелии — подвеска KYB реально отрабатывает.",
-          "likes": 7,
-          "replyTo": null
-        }
-      ]
+      "comments": []
     },
     {
       "id": "n7",
@@ -356,16 +303,7 @@ window.ENDURO_DATA = {
           "url": "https://www.redbull.com/"
         }
       ],
-      "comments": [
-        {
-          "id": "c801",
-          "author": "HardRider_RU",
-          "time": "3 дня назад",
-          "text": "Леттенбихлер на KTM в Carl's Dinner едет так, будто там ровный асфальт.",
-          "likes": 12,
-          "replyTo": null
-        }
-      ]
+      "comments": []
     },
     {
       "id": "n9",

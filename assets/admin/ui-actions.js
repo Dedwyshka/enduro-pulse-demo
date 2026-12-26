@@ -47,9 +47,7 @@
 
     function getFormattedReports(data = getActiveData()) {
       const store = getStore();
-      return store.getMergedReports(rt.reportsState.reports, data, {
-        seedIfEmpty: !rt.reportsState.serverOnline && !rt.reportsState.pending
-      });
+      return store.getMergedReports(rt.reportsState.reports, data);
     }
 
     function countOpenReports(data = getActiveData()) {

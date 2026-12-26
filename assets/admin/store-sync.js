@@ -12,7 +12,9 @@
       saveStore,
       mutateStore,
       syncSnapshotExternalItems,
-      syncOwnerProfileStorage
+      syncOwnerProfileStorage,
+      isLegacySeedReview,
+      isLegacySeedEntryId
     } = persistence;
     const { getAllItems, getQueueItems, getItemTitle, getItemHash } = resolver;
 
@@ -106,6 +108,7 @@
         const snapNews = snap?.news?.find((x) => x.id === n.id);
         const baseComments = snapNews?.comments || n.comments || [];
         for (const c of baseComments) {
+          if (isLegacySeedEntryId?.(c?.id)) continue;
           const key = `comment:${n.id}:${c.id}`;
           const edit = store.commentEdits[key] || {};
           if (edit.deleted || store.deletedEntryIds.includes(c.id)) continue;
@@ -166,6 +169,7 @@
           const snapEnt = snap?.[cfg.kind]?.find((x) => x.id === ent.id);
           const baseRevs = snapEnt?.reviews || ent.reviews || [];
           baseRevs.forEach((rv) => {
+            if (isLegacySeedReview?.(rv)) return;
             const rvId = getReviewId(rv);
             const key = `review:${cfg.kind}:${ent.id}:${rvId}`;
             const edit = store.commentEdits[key] || {};
@@ -240,11 +244,17 @@
 
         // Apply comment / reply / review edits, hiding, deletions on visible items
         if (kind === "news") {
-          for (const n of visible) n.comments = filterAndMapEntries(n.comments, (id) => `comment:${n.id}:${id}`, (c) => c.id, store);
+          for (const n of visible) {
+            const cleanComments = Array.isArray(n.comments) ? n.comments.filter((c) => !isLegacySeedEntryId?.(c?.id)) : n.comments;
+            n.comments = filterAndMapEntries(cleanComments, (id) => `comment:${n.id}:${id}`, (c) => c.id, store);
+          }
         } else if (kind === "forumPosts") {
           for (const p of visible) p.replies = filterAndMapEntries(p.replies, (id) => `freply:${p.id}:${id}`, (r) => r.id, store);
         } else if (["rentals", "events", "products"].includes(kind)) {
-          for (const ent of visible) ent.reviews = filterAndMapEntries(ent.reviews, (id) => `review:${kind}:${ent.id}:${id}`, getReviewId, store);
+          for (const ent of visible) {
+            const cleanRevs = Array.isArray(ent.reviews) ? ent.reviews.filter((rv) => !isLegacySeedReview?.(rv)) : ent.reviews;
+            ent.reviews = filterAndMapEntries(cleanRevs, (id) => `review:${kind}:${ent.id}:${id}`, getReviewId, store);
+          }
         }
 
         DATA[kind] = visible;

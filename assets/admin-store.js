@@ -56,7 +56,6 @@
     resolveEntity: resolver.resolveEntity,
     formatReport: reports.formatReport,
     formatDecision: reports.formatDecision,
-    ensureSampleReports: reports.ensureSampleReports,
     addReport: reports.addReport,
     getOpenReportsCount: reports.getOpenReportsCount,
     getMergedReports: reports.getMergedReports,

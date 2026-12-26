@@ -80,12 +80,13 @@ globalThis.EnduroModules.interactionShop = function createInteractionShop({
       state.shopsFilter.productId = targetId;
       state.shopsFilter.variantIdx = parseVariantIdx(openShopProductEl.dataset.variantIdx, targetId);
       state.shopsFilter.galleryIdx = 0;
+      closeWishlistPopover();
       navigateTo(shopProductHash(targetId, state.shopsFilter.variantIdx, openShopProductEl.dataset.variantLabel));
       return true;
     }
 
     if (e.target.closest("[data-shop-back-catalog]")) {
-      state.openShopAlertKey = null;
+      closeWishlistPopover();
       navigateTo("#/shops");
       return true;
     }
@@ -135,7 +136,7 @@ globalThis.EnduroModules.interactionShop = function createInteractionShop({
       state.shopVisibleCounts.clear();
       state.shopsFilter.variantIdx = 0;
       state.shopsFilter.galleryIdx = 0;
-      state.openShopAlertKey = null;
+      closeWishlistPopover();
       if (state.shopsSelectedId) navigateTo("#/shops");
       else renderActiveView();
       return true;
@@ -167,7 +168,7 @@ globalThis.EnduroModules.interactionShop = function createInteractionShop({
       state.shopsFilter.productId = targetId;
       state.shopsFilter.variantIdx = parseVariantIdx(selectProductBtn.dataset.variantIdx, targetId);
       state.shopsFilter.galleryIdx = 0;
-      state.openShopAlertKey = null;
+      closeWishlistPopover();
       navigateTo(shopProductHash(targetId, state.shopsFilter.variantIdx));
       return true;
     }

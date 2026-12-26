@@ -169,7 +169,7 @@
                 </div>
               </article>`;
           }).join("")}</div>`
-        : `<div class="ep-adm-empty">По выбранным фильтрам жалоб нет — на сайте чисто.</div>`;
+        : `<div class="ep-adm-empty">${allReports.length === 0 ? "Жалоб нет — на сайте чисто." : "По выбранным фильтрам жалоб нет — на сайте чисто."}</div>`;
 
       const decisionsHtml = `
         <div class="ep-mod-decisions">

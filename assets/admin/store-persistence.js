@@ -10,6 +10,60 @@
     let storageWriteFailed = false;
 
     const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+    const LEGACY_SEED_REPORT_IDS = new Set(["local-rep-1", "local-rep-2", "local-rep-3"]);
+    const LEGACY_SEED_ENTRY_IDS = new Set(["demo-rev-1", "demo-rev-2", "c101", "c102", "c201", "c301", "c401", "c601", "c801"]);
+    const LEGACY_SEED_ENTRY_RE = /:(?:demo-rev-[12]|c(?:101|102|201|301|401|601|801))$/;
+    const LEGACY_SEED_SIGNATURES = [
+      { author: "Alex_EXC", contextAuthor: "PromoBot_99", text: "Реклама стороннего Telegram-канала и накрученный отзыв со ссылками" },
+      { author: "KtmRider_MO", text: "Переход на личности и грубое оскорбление участников обсуждения" },
+      { author: "MotoTrail_77", contextAuthor: "OldPriceUser", text: "Неактуальная информация о цене и наличии в магазине, модель уже обновилась" }
+    ];
+
+    function isLegacySeedEntryId(id) {
+      const s = String(id || "").trim();
+      if (!s) return false;
+      return LEGACY_SEED_ENTRY_IDS.has(s) || LEGACY_SEED_ENTRY_RE.test(s);
+    }
+
+    function isLegacySeedReview(rv) {
+      if (!rv || typeof rv !== "object") return false;
+      if (isLegacySeedEntryId(rv.id)) return true;
+      if (rv.author === "PromoBot_99" && String(rv.text || "").includes("Скидки на запчасти только в нашем канале")) return true;
+      if (rv.author === "OldPriceUser" && String(rv.text || "").includes("Видел эти боты за 15 000")) return true;
+      return false;
+    }
+
+    function isLegacySeedReport(row) {
+      if (!row || typeof row !== "object") return false;
+      if (row.source === "sample") return true;
+      if (LEGACY_SEED_REPORT_IDS.has(String(row.id || ""))) return true;
+      if (isLegacySeedEntryId(row.context?.id) || isLegacySeedEntryId(row.target)) return true;
+      const bodyStr = typeof row.body === "string" ? row.body : JSON.stringify(row.body || "");
+      return LEGACY_SEED_SIGNATURES.some((sig) =>
+        row.author === sig.author &&
+        (!sig.contextAuthor || !row.context?.author || row.context.author === sig.contextAuthor) &&
+        bodyStr.includes(sig.text)
+      );
+    }
+
+    function stripLegacySeedReviews(item) {
+      if (!item || typeof item !== "object") return item;
+      if (Array.isArray(item.reviews)) {
+        const filtered = item.reviews.filter((rv) => !isLegacySeedReview(rv));
+        if (filtered.length !== item.reviews.length) {
+          item.reviews = filtered;
+          if (filtered.length === 0) {
+            item.reviewsCount = 0;
+            item.rating = 0;
+          }
+        }
+      }
+      if (Array.isArray(item.comments)) {
+        item.comments = item.comments.filter((c) => !isLegacySeedEntryId(c?.id));
+      }
+      return item;
+    }
+
     function sanitizePlainMap(obj) {
       const out = {};
       if (!obj || typeof obj !== "object" || Array.isArray(obj)) return out;
@@ -53,8 +107,7 @@
             email: "",
             phone: ""
           }
-        },
-        samplesSeeded: false
+        }
       };
     }
 
@@ -63,22 +116,64 @@
       if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
       for (const k of COLLECTIONS) {
         if (raw.overrides && raw.overrides[k]) {
-          base.overrides[k] = sanitizePlainMap(raw.overrides[k]);
+          const map = sanitizePlainMap(raw.overrides[k]);
+          if (["rentals", "events", "products", "news"].includes(k)) {
+            for (const ent of Object.values(map)) stripLegacySeedReviews(ent);
+          }
+          base.overrides[k] = map;
         }
         if (raw.created && Array.isArray(raw.created[k])) {
-          base.created[k] = sanitizeObjectArray(raw.created[k], true);
+          const list = sanitizeObjectArray(raw.created[k], true);
+          if (["rentals", "events", "products", "news"].includes(k)) list.forEach(stripLegacySeedReviews);
+          base.created[k] = list;
         }
         if (raw.deleted && Array.isArray(raw.deleted[k])) {
           base.deleted[k] = [...new Set(raw.deleted[k].filter(Boolean).map(String))];
         }
       }
       if (Array.isArray(raw.publishedQueueIds)) base.publishedQueueIds = [...new Set(raw.publishedQueueIds.filter(Boolean).map(String))];
-      if (raw.commentEdits) base.commentEdits = sanitizePlainMap(raw.commentEdits);
-      if (Array.isArray(raw.reports)) base.reports = sanitizeObjectArray(raw.reports, true);
-      if (raw.reportMeta) base.reportMeta = sanitizePlainMap(raw.reportMeta);
-      if (Array.isArray(raw.decisions)) base.decisions = sanitizeObjectArray(raw.decisions, false);
-      if (Array.isArray(raw.hiddenEntryIds)) base.hiddenEntryIds = [...new Set(raw.hiddenEntryIds.filter(Boolean).map(String))];
-      if (Array.isArray(raw.deletedEntryIds)) base.deletedEntryIds = [...new Set(raw.deletedEntryIds.filter(Boolean).map(String))];
+      if (raw.commentEdits) {
+        const edits = sanitizePlainMap(raw.commentEdits);
+        for (const key of Object.keys(edits)) {
+          if (isLegacySeedEntryId(key)) delete edits[key];
+        }
+        base.commentEdits = edits;
+      }
+      const purgedReportIds = new Set(LEGACY_SEED_REPORT_IDS);
+      if (Array.isArray(raw.reports)) {
+        const cleanReports = [];
+        for (const r of sanitizeObjectArray(raw.reports, true)) {
+          if (isLegacySeedReport(r)) {
+            if (r.id) purgedReportIds.add(String(r.id));
+            continue;
+          }
+          cleanReports.push(r);
+        }
+        base.reports = cleanReports;
+      }
+      if (raw.reportMeta) {
+        const meta = sanitizePlainMap(raw.reportMeta);
+        for (const key of Object.keys(meta)) {
+          if (purgedReportIds.has(key)) delete meta[key];
+        }
+        base.reportMeta = meta;
+      }
+      if (Array.isArray(raw.decisions)) {
+        base.decisions = sanitizeObjectArray(raw.decisions, false).filter((d) => {
+          const repId = String(d.reportId || d.report || "");
+          const entId = String(d.entry || d.entryId || "");
+          if (repId && purgedReportIds.has(repId)) return false;
+          if (entId && isLegacySeedEntryId(entId)) return false;
+          if (d.target && isLegacySeedEntryId(d.target)) return false;
+          return true;
+        });
+      }
+      if (Array.isArray(raw.hiddenEntryIds)) {
+        base.hiddenEntryIds = [...new Set(raw.hiddenEntryIds.filter(Boolean).map(String).filter((id) => !isLegacySeedEntryId(id)))];
+      }
+      if (Array.isArray(raw.deletedEntryIds)) {
+        base.deletedEntryIds = [...new Set(raw.deletedEntryIds.filter(Boolean).map(String).filter((id) => !isLegacySeedEntryId(id)))];
+      }
       if (Array.isArray(raw.changeLog)) base.changeLog = sanitizeObjectArray(raw.changeLog, false).slice(0, 120);
       if (raw.settings && typeof raw.settings === "object" && !Array.isArray(raw.settings)) {
         base.settings.supportUrl = typeof raw.settings.supportUrl === "string" ? raw.settings.supportUrl : "";
@@ -94,7 +189,6 @@
           base.settings.ownerProfileSaved = Boolean(raw.settings.ownerProfileSaved || hasSavedFields);
         }
       }
-      base.samplesSeeded = Boolean(raw.samplesSeeded);
       return base;
     }
 
@@ -105,8 +199,20 @@
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
               if (raw === cachedRawJson && memoryFallback) return memoryFallback;
-              memoryFallback = normalizeStore(JSON.parse(raw));
-              cachedRawJson = raw;
+              const parsed = JSON.parse(raw);
+              const normalized = normalizeStore(parsed);
+              memoryFallback = normalized;
+              const serialized = JSON.stringify(normalized);
+              if (serialized !== raw && localStorage?.setItem) {
+                try {
+                  localStorage.setItem(STORAGE_KEY, serialized);
+                  cachedRawJson = serialized;
+                } catch {
+                  cachedRawJson = raw;
+                }
+              } else {
+                cachedRawJson = raw;
+              }
               return memoryFallback;
             }
           }
@@ -146,9 +252,7 @@
     }
 
     function resetStore() {
-      const empty = createEmptyStore();
-      empty.samplesSeeded = true;
-      return saveStore(empty);
+      return saveStore(createEmptyStore());
     }
 
     function ensureBaseSnapshot(DATA) {
@@ -264,7 +368,10 @@
       getBaseSnapshot,
       syncSnapshotExternalItems,
       syncOwnerProfileStorage,
-      exportJson
+      exportJson,
+      isLegacySeedReport,
+      isLegacySeedReview,
+      isLegacySeedEntryId
     };
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
