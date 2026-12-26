@@ -230,12 +230,18 @@
         }
         const delBtn = e.target.closest("[data-studio-del-kind]");
         if (delBtn) {
-          const removed = store.deleteEntity(delBtn.dataset.studioDelKind, delBtn.dataset.studioDelId, ctx.DATA, getActiveNick(ctx));
+          const kind = delBtn.dataset.studioDelKind, id = delBtn.dataset.studioDelId;
+          const removed = store.deleteEntity(kind, id, ctx.DATA, getActiveNick(ctx));
           if (removed) {
+            const syncForumServer = kind === "forumPosts" && ctx.request && !String(id).startsWith("fp-adm-");
+            if (syncForumServer) void ctx.request("resolve", { entryId: id, decision: "hideDirect", reason: "Удалено администратором" }, true).catch(() => {});
+            if (kind === "forumPosts" && typeof window !== "undefined") window.EnduroAppBridge?.pruneClubEntry?.(id);
+            if (uiState.editing?.kind === kind && uiState.editing?.id === id) clearEditingRoute();
             store.applyToData(ctx.DATA, ctx.state);
             syncAfterChange();
             showUndoBar(`Удалено: ${removed.title}`, () => {
               store.restoreDeletedEntity(removed.kind, removed.id);
+              if (syncForumServer) void ctx.request("resolve", { entryId: id, decision: "restoreDirect", reason: "Удаление отменено" }, true).catch(() => {});
               store.applyToData(ctx.DATA, ctx.state);
               syncAfterChange();
             }, ctx);

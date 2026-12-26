@@ -212,12 +212,44 @@ globalThis.EnduroModules.forms = function installForms({
     if (e.target.id === "forumComposerForm") {
       e.preventDefault();
       if (!requireAuth("Войдите, чтобы публиковать посты на форуме.")) return;
-      const text = document.getElementById("forumPostText").value.trim();
+      const textEl = document.getElementById("forumPostText");
+      const text = textEl ? textEl.value.trim() : "";
       const tag = document.getElementById("forumPostTag").value;
       const motif = document.getElementById("forumPostMotif").value || null;
       if (!text) return showToast("Напишите текст поста");
 
-      if (!await publishEntry(e.target,"post","",text,{tag,motif})) return;
+      const user = getCurrentUser();
+      const store = typeof window === "object" ? window.EnduroAdminStore : null;
+      const isLocal = typeof location === "object" && (
+        location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(String(location.hostname || "").toLowerCase())
+      ) && document.querySelector?.('meta[name="enduro-admin"]')?.content !== "1";
+
+      let published = false;
+      if (!isLocal) {
+        published = Boolean(await publishEntry(e.target, "post", "", text, { tag, motif }, Boolean(store?.saveEntity && state.session?.serverOwner)));
+      }
+      if (!published && store?.saveEntity && (isLocal || state.session?.serverOwner)) {
+        store.saveEntity("forumPosts", {
+          kind: "post",
+          author: user.nick,
+          handle: "@" + user.nick,
+          tag,
+          motif,
+          text,
+          time: new Date().toLocaleString("ru-RU"),
+          created: Date.now(),
+          likes: 0,
+          reposts: 0,
+          views: 0,
+          replies: [],
+          accent: "#ff493e",
+          status: "published"
+        }, DATA, user.nick);
+        store.applyToData?.(DATA, state);
+        published = true;
+      }
+      if (!published) return;
+      if (textEl) textEl.value = "";
       renderActiveView();
       showToast("Пост опубликован на форуме");
       return;
@@ -237,7 +269,41 @@ globalThis.EnduroModules.forms = function installForms({
       const sticker=e.target.dataset.sticker||"";
       if(!text)text=EnduroForum.caption(sticker);
       if (!text) return showToast("Введи текст ответа или выбери стикер");
-      if (!await publishEntry(e.target,"reply",fpId,text,{replyTo:replyAuthor,sticker})) return;
+
+      const user = getCurrentUser();
+      const store = typeof window === "object" ? window.EnduroAdminStore : null;
+      const isLocal = String(fpId).startsWith("fp-adm-") || (typeof location === "object" && (
+        location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(String(location.hostname || "").toLowerCase())
+      ) && document.querySelector?.('meta[name="enduro-admin"]')?.content !== "1");
+
+      let published = false;
+      if (!isLocal) {
+        published = Boolean(await publishEntry(e.target, "reply", fpId, text, { replyTo: replyAuthor, sticker }, Boolean(store?.saveEntity && state.session?.serverOwner)));
+      }
+      if (!published && (isLocal || state.session?.serverOwner)) {
+        const reply = {
+          id: `fr-adm-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+          kind: "reply",
+          target: fpId,
+          author: user.nick,
+          text,
+          replyTo: replyAuthor || "",
+          sticker,
+          time: new Date().toLocaleString("ru-RU"),
+          created: Date.now(),
+          likes: 0
+        };
+        const nextReplies = [...(Array.isArray(fp.replies) ? fp.replies : []), reply];
+        fp.replies = nextReplies;
+        if (store?.saveEntity && String(fpId).startsWith("fp-adm-")) {
+          store.saveEntity("forumPosts", { ...fp, replies: nextReplies }, DATA, user.nick);
+          store.applyToData?.(DATA, state);
+        }
+        published = true;
+      }
+      if (!published) return;
+      if (input) input.value = "";
+      e.target.dataset.sticker = "";
       state.replyingForumTo = { postId: null, author: null };
       renderActiveView();
       showToast("Ответ добавлен");

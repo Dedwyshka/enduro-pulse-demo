@@ -187,6 +187,9 @@ globalThis.EnduroModules.community = function createCommunity({
       window.EnduroEditor?.apply?.(DATA);
       const notice = viewRoot.querySelector("[data-forum-notice]");
       if (notice) notice.innerHTML = forumNotice();
+      if (!initial && state.activeTab === "forum" && typeof EnduroForum !== "undefined") {
+        EnduroForum.redraw(viewRoot, renderActiveView);
+      }
       return;
     }
     const result=await riderRequest("load",{},true);

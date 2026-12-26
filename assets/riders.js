@@ -202,9 +202,11 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       ...x, time: x.created != null && Number.isFinite(new Date(x.created).getTime())
         ? new Date(x.created).toLocaleString("ru-RU") : "Дата неизвестна", likes: 0
     });
+    const adminStore = typeof window !== "undefined" ? window.EnduroAdminStore?.loadStore?.() : null;
+    const blockedIds = adminStore ? new Set([...(adminStore.deleted?.forumPosts || []), ...(adminStore.hiddenEntryIds || []), ...(adminStore.deletedEntryIds || [])]) : null;
     const posts = lookup("forumPosts"), fresh = [];
     for (const x of pending) {
-      if (x.kind !== "post" || posts.has(x.id)) continue;
+      if (x.kind !== "post" || posts.has(x.id) || blockedIds?.has(x.id)) continue;
       const post = { ...format(x), handle: "@" + x.author, replies: [], reposts: 0, views: 0, accent: "#ff493e" };
       posts.set(x.id, post); fresh.push(post);
     }
@@ -216,7 +218,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     for (const x of [...pending].reverse()) {
       const review = ["products", "events", "rentals"].includes(x.kind);
       const field = review ? x.kind : x.kind === "reply" ? "forumPosts" : x.kind === "comment" ? "news" : null;
-      if (!field) continue;
+      if (!field || blockedIds?.has(x.id)) continue;
       const parent = lookup(field).get(x.target);
       if (!parent) { waiting.push(x); continue; }
       const list = parent[review ? "reviews" : x.kind === "reply" ? "replies" : "comments"] ??= [];
@@ -236,8 +238,9 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     }
   }
 
-  function removeHidden(ids) {
+  function removeHidden(ids, syncSnapshot = false) {
     if (!ids?.length) return false;
+    if (syncSnapshot && typeof window !== "undefined") window.EnduroAdminStore?.pruneExternalEntries?.(DATA, ids);
     const hidden = new Set(ids), visible = x => !hidden.has(x.id) && !(x.kind === "reply" && hidden.has(x.target));
     entries = entries.filter(visible); recentEntries = recentEntries.filter(visible); pending = pending.filter(visible);
     let changed = false;
@@ -269,7 +272,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       if (row.nick === state.session?.nick && DATA.users?.[row.nick]) DATA.users[row.nick].privacy = { ...DATA.users[row.nick].privacy, ...visibility.get(row.nick) };
     }
     for (const row of result.awardCounts || []) awardCounts.set(row.nick, row);
-    const changed = removeHidden(result.hiddenIds), displayed = new Map();
+    const changed = removeHidden(result.hiddenIds, true), displayed = new Map();
     for (const topic of DATA.forumPosts || []) { displayed.set(topic.id, topic); for (const row of topic.replies || []) displayed.set(row.id, row); }
     const incomingEntries = Array.isArray(result?.entries) ? result.entries : [];
     for (const row of incomingEntries) { const item = displayed.get(row.id); if (item) Object.assign(item, { text: row.text, bumped: row.bumped, edited: row.edited }); }
@@ -309,13 +312,13 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     return changed || before !== signature();
   }
 
-  async function publish(form, kind, target, text, extra = {}) {
+  async function publish(form, kind, target, text, extra = {}, silent = false) {
     if (form.dataset.sending) return false;
     const session = state.session;
     form.dataset.sending = "1";
     const key = JSON.stringify([session?.nick, kind, target, text, extra]);
     if (!operations.has(key)) operations.set(key, crypto.randomUUID());
-    const r = await request("publish", { kind, target, text, ...extra, operation: operations.get(key) });
+    const r = await request("publish", { kind, target, text, ...extra, operation: operations.get(key) }, silent);
     delete form.dataset.sending;
     if (!r || session !== state.session) return false;
     operations.delete(key);
@@ -388,6 +391,6 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     garage: garageApi.garage, bikeMatch: garageApi.bikeMatch, history: garageApi.history, matches: garageApi.matches,
     awardStyle: garageApi.awardStyle, achievements: garageApi.achievements, respectButton: garageApi.respectButton,
     joinButton: garageApi.joinButton, fitLabel: garageApi.fitLabel, fit: garageApi.fit,
-    mapPanel: mapApi.mapPanel, mount: mapApi.mount, merge, evaluate, locateEvent
+    mapPanel: mapApi.mapPanel, mount: mapApi.mount, merge, evaluate, locateEvent, removeHidden
   };
 };

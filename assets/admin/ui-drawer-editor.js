@@ -178,14 +178,19 @@
           }
           const delBtn = e.target.closest("[data-drawer-delete]");
           if (delBtn && currentItem) {
-            const removed = store.deleteEntity(drawerState.selectedKind, currentItem.id, ctx.data, getActiveNick(ctx));
+            const kind = drawerState.selectedKind, id = currentItem.id;
+            const removed = store.deleteEntity(kind, id, ctx.data, getActiveNick(ctx));
             if (removed) {
+              const syncForumServer = kind === "forumPosts" && ctx.request && !String(id).startsWith("fp-adm-");
+              if (syncForumServer) void ctx.request("resolve", { entryId: id, decision: "hideDirect", reason: "Удалено администратором" }, true).catch(() => {});
+              if (kind === "forumPosts" && typeof window !== "undefined") window.EnduroAppBridge?.pruneClubEntry?.(id);
               store.applyToData(ctx.data, ctx.state);
               drawerState.selectedTarget = "";
               ctx.refresh?.();
               renderEditorPanel();
               showUndoBar(`Удалено: ${removed.title}`, () => {
                 store.restoreDeletedEntity(removed.kind, removed.id);
+                if (syncForumServer) void ctx.request("resolve", { entryId: id, decision: "restoreDirect", reason: "Удаление отменено" }, true).catch(() => {});
                 store.applyToData(ctx.data, ctx.state);
                 drawerState.selectedTarget = removed.id;
                 ctx.refresh?.();

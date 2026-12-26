@@ -117,7 +117,7 @@ globalThis.EnduroModules.forum = function createForum({
                       <div class="forum-post-head">
                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                           <button class="author-link" type="button" data-open-profile="${esc(fp.author)}">${esc(fp.author)}</button>
-                          <span class="mono" style="font-size:11.5px; color:var(--text-muted);">${esc(fp.handle)} · ${esc(fp.time)}</span>
+                          <span class="mono" style="font-size:11.5px; color:var(--text-muted);">${esc(fp.handle || (fp.author ? "@" + fp.author : ""))} · ${esc(fp.time || "только что")}</span>
                           <span class="pill pill-accent">${esc(fp.tag)}</span>
                         </div>
                         ${renderReportBtn(`forum:${fp.id}`, fp.author)}

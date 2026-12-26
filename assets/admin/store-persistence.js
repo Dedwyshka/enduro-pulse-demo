@@ -352,6 +352,26 @@
       }
     }
 
+    function pruneExternalEntries(DATA, ids) {
+      const snap = getBaseSnapshot(DATA);
+      if (!snap || !Array.isArray(ids) || !ids.length) return;
+      const hidden = new Set(ids.map(String));
+      if (Array.isArray(snap.forumPosts)) {
+        snap.forumPosts = snap.forumPosts.filter((p) => !hidden.has(String(p?.id || "")));
+        for (const p of snap.forumPosts) {
+          if (Array.isArray(p.replies)) p.replies = p.replies.filter((r) => !hidden.has(String(r?.id || "")));
+        }
+      }
+      if (Array.isArray(snap.news)) {
+        for (const n of snap.news) if (Array.isArray(n.comments)) n.comments = n.comments.filter((c) => !hidden.has(String(c?.id || "")));
+      }
+      for (const k of ["rentals", "events", "products"]) {
+        for (const item of snap[k] || []) {
+          if (Array.isArray(item.reviews)) item.reviews = item.reviews.filter((rv) => !hidden.has(getReviewId(rv)));
+        }
+      }
+    }
+
     function exportJson() {
       return JSON.stringify(loadStore(), null, 2);
     }
@@ -367,6 +387,7 @@
       ensureBaseSnapshot,
       getBaseSnapshot,
       syncSnapshotExternalItems,
+      pruneExternalEntries,
       syncOwnerProfileStorage,
       exportJson,
       isLegacySeedReport,

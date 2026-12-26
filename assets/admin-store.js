@@ -77,6 +77,7 @@
     importJson: sync.importJson,
     setServerCorrections: sync.setServerCorrections,
     getServerCorrections: sync.getServerCorrections,
+    pruneExternalEntries: persistence.pruneExternalEntries,
     applyToData: sync.applyToData
   };
 

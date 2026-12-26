@@ -7,7 +7,7 @@ globalThis.EnduroModules.bridge = function installBridge({
   scrollMotion, riderRequest, refreshCommunity, refreshNewsFeed, hydrateRentalFeed,
   hydrateCachedRacesAndLocals, refreshRentalFeed, refreshRacesAndLocals, syncExpiredNewsBadges,
   queueNewsMetrics, loadReadNews, logoutPending, dedicatedNewsAdmin, connectAdminBrowser,
-  restoreSiteAdminSession
+  restoreSiteAdminSession, club
 }) {
   let adminUndoTimer = null;
   let adminUndoHandler = null;
@@ -68,6 +68,7 @@ globalThis.EnduroModules.bridge = function installBridge({
     openProfileSettings: () => openModal("settings"),
     openCoverLog: () => { if (!adminSession.isLocalOrigin()) openNewsCoverHistory(); },
     renderCoverLogHtml: () => renderNewsCoverLog(),
+    pruneClubEntry: (id) => { if (id) club?.removeHidden?.([id]); },
     request: adminSession.ownerApi
   };
 
@@ -97,7 +98,17 @@ globalThis.EnduroModules.bridge = function installBridge({
   }
 
   if (typeof EnduroForum !== "undefined" && EnduroForum?.install) {
-    EnduroForum.install({ root: viewRoot, request: riderRequest, update: refreshCommunity, state, data: DATA });
+    EnduroForum.install({
+      root: viewRoot,
+      request: riderRequest,
+      update: refreshCommunity,
+      refresh: renderActiveView,
+      showToast,
+      openUndo,
+      state,
+      data: DATA,
+      club
+    });
   }
 
   const backTop = document.getElementById("backTop");

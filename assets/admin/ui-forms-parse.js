@@ -302,11 +302,14 @@
       if (kind === "forumPosts") {
         const text = val("text");
         if (!text) return failField("text", "Введите текст поста.");
+        const author = val("author") || getActiveNick();
         return {
           data: {
             ...existingItem,
+            kind: existingItem.kind || "post",
             tag: val("tag") || FORUM_TAGS[0],
-            author: val("author") || getActiveNick(),
+            author,
+            handle: existingItem.handle || ("@" + author),
             text,
             pinned: Boolean(form.elements.pinned?.checked),
             time: existingItem.time || "только что",

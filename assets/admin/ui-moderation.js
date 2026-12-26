@@ -53,7 +53,10 @@
       if (DIRECT_ENTITY_TYPES.has(typeCode) && entityKind && entityId) {
         store.setEntityStatus(entityKind, entityId, "hidden", data, nick);
       }
-      if (entryId) pruneHiddenEntry(data, entryId);
+      if (entryId) {
+        pruneHiddenEntry(data, entryId);
+        if (typeof window !== "undefined") window.EnduroAppBridge?.pruneClubEntry?.(entryId);
+      }
       store.applyToData(data, getActiveState(ctx?.state));
       const banned = (ban && author) ? await banUser(ctx, author) : false;
       if (!silentRender) {
@@ -131,7 +134,10 @@
           entryId: report.entryId, title: report.title, target: report.raw?.target
         });
         if (isDirectEntity) store.deleteEntity(report.entityKind, report.entityId, data, nick);
-        if (report.entryId) pruneHiddenEntry(data, report.entryId);
+        if (report.entryId) {
+          pruneHiddenEntry(data, report.entryId);
+          if (typeof window !== "undefined") window.EnduroAppBridge?.pruneClubEntry?.(report.entryId);
+        }
         store.applyToData(data, getActiveState(ctx?.state));
         if (!silentRender) {
           showUndoBar("Контент удалён", async () => {
