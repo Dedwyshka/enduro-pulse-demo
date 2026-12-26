@@ -26,6 +26,7 @@
   };
   const mount = (api) => Object.assign(deps, api);
 
+  mount(modules.icons());
   mount(modules.format());
   mount(modules.api());
   mount(modules.newsText());
@@ -84,6 +85,7 @@
 
   mount(modules.artProfile(deps));
   mount(modules.art(deps));
+  mount(modules.controlsCombobox(deps));
   mount(modules.controls(deps));
   mount(modules.media(deps));
   mount(modules.newsRead(deps));
@@ -150,6 +152,7 @@
     renderActiveView: lazy("renderActiveView")
   }));
   mount(modules.events(deps));
+  mount(modules.forumMedia(deps));
   mount(modules.forum(deps));
   mount(modules.searchIndex(deps));
   mount(modules.search(deps));

@@ -10,6 +10,7 @@
     "uiModerationView",
     "uiModeration",
     "uiOwnerBar",
+    "uiMapPicker",
     "uiFormsRender",
     "uiFormsParse",
     "uiDrawerEditor",
@@ -39,8 +40,9 @@
   const moderationView = mods.uiModerationView({ shared, actions });
   const moderation = mods.uiModeration({ shared, actions, hooks });
   const ownerBar = mods.uiOwnerBar({ shared, actions, moderation, hooks });
+  const mapPicker = mods.uiMapPicker();
   const formsRender = mods.uiFormsRender({ shared });
-  const formsParse = mods.uiFormsParse({ shared });
+  const formsParse = mods.uiFormsParse({ shared, mapPicker });
   const drawerEditor = mods.uiDrawerEditor({ shared, actions, formsRender, formsParse });
   const drawer = mods.uiDrawer({ shared, actions, moderationView, moderation, drawerEditor });
   const studioLists = mods.uiStudioLists({ shared, formsRender });
@@ -71,7 +73,8 @@
     renderAdminPage: studio.renderAdminPage,
     countOpenReports: actions.countOpenReports,
     getFormattedReports: actions.getFormattedReports,
-    syncBadges: actions.updateOwnerBarCounts
+    syncBadges: actions.updateOwnerBarCounts,
+    parseMapLink: mapPicker.parseMapLink
   };
 
   if (typeof window !== "undefined") window.EnduroEditor = api;

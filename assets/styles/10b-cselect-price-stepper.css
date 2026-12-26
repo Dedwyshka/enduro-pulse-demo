@@ -8,10 +8,81 @@
 
 .field .cselect-wrap,
 .rentals-toolbar .cselect-wrap,
-.ep-adm-field .cselect-wrap {
+.ep-adm-field .cselect-wrap,
+.ride-home-fields .cselect-wrap,
+.ep-ride .cselect-wrap {
   display: block;
   width: 100%;
   max-width: 100%;
+}
+
+.cselect-wrap.is-disabled .cselect-trigger {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.ep-adm-field .cselect-trigger {
+  min-height: 36px;
+  border-radius: 5px;
+  background: var(--bg-surface);
+}
+
+.cselect-wrap.cselect-compact .cselect-trigger {
+  min-height: 36px;
+  min-width: 140px;
+  border-radius: 5px;
+  font-size: 12.5px;
+}
+
+.cselect-wrap.cselect-status .cselect-trigger {
+  min-height: 30px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cselect-wrap.cselect-status.is-published .cselect-trigger {
+  border-color: color-mix(in srgb, var(--ok) 55%, var(--border-subtle));
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.cselect-wrap.cselect-status.is-draft .cselect-trigger {
+  border-color: color-mix(in srgb, var(--warn) 55%, var(--border-subtle));
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.cselect-wrap.cselect-status.is-hidden .cselect-trigger {
+  border-color: var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+.cselect-wrap.is-invalid .cselect-trigger {
+  border-color: var(--bad);
+}
+
+.cselect-wrap.cselect-ride-home .cselect-trigger {
+  min-height: 46px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 7px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cselect-wrap.cselect-ride {
+  margin-top: 6px;
+}
+
+.cselect-wrap.cselect-ride .cselect-trigger {
+  min-height: 44px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 400;
 }
 
 select.cselect-native {
@@ -90,32 +161,99 @@ select.cselect-native {
 }
 
 .cselect-menu {
-  position: absolute;
+  position: fixed;
   top: calc(100% + 5px);
   left: 0;
-  min-width: 100%;
+  min-width: 160px;
   width: max-content;
-  max-width: min(300px, calc(100vw - 32px));
-  max-height: 260px;
+  max-width: min(360px, calc(100vw - 20px));
+  max-height: 280px;
   overflow-y: auto;
-  z-index: 38;
+  z-index: 220;
   padding: 4px;
-  border-radius: 9px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  border-radius: var(--ep-popover-radius, 10px);
+  border: 1px solid var(--ep-popover-border, var(--border-strong));
+  background: var(--ep-popover-bg, var(--bg-surface));
+  box-shadow: var(--ep-popover-shadow, 0 14px 34px rgba(0, 0, 0, 0.48));
   display: flex;
   flex-direction: column;
   gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.cselect-menu::-webkit-scrollbar { width: 6px; }
+.cselect-menu::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
 }
 
 .modal-shell .cselect-menu,
 .ep-admin-drawer .cselect-menu {
-  z-index: 120;
+  z-index: 240;
 }
 
-.cselect-wrap:not(.is-open) .cselect-menu {
+.cselect-wrap:not(.is-open) .cselect-menu,
+.ep-combobox-wrap:not(.is-open) .ep-combobox-menu {
   display: none;
+}
+
+.ep-combobox-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.ep-combobox-wrap > input {
+  width: 100%;
+  min-width: 0;
+  padding-right: 34px !important;
+}
+
+.ep-combobox-toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.ep-combobox-toggle:hover {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+
+.ep-combobox-wrap.is-open .ep-combobox-toggle .cselect-chevron {
+  transform: rotate(180deg);
+  color: var(--text-primary);
+}
+
+.ep-combobox-opt.is-active {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.ep-combobox-hint {
+  padding: 7px 9px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 2px;
+}
+
+.ep-combobox-hint:first-child {
+  border-top: 0;
+  margin-top: 0;
 }
 
 .cselect-opt {

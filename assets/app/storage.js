@@ -108,10 +108,10 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
 
   function snapshotPrefs(){
     const {notifications,seen,garage,interests,wishlist,favorites,likedNewsIds,likedCommentKeys,
-      likedForumPostIds,likedForumReplyKeys,likedReviewKeys,repostedNewsIds,repostedForumIds,reportedKeys,channelsConfig}=state;
+      likedForumPostIds,likedForumReplyKeys,likedReviewKeys,repostedNewsIds,repostedForumIds,reportedKeys,channelsConfig,customForumTags}=state;
     return structuredClone({users:state.session?{[state.session.nick]:storedProfile(getCurrentUser())}:{},
       notifications,seen,garage,interests,wishlist,favorites,likedNewsIds,likedCommentKeys,
-      likedForumPostIds,likedForumReplyKeys,likedReviewKeys,repostedNewsIds,repostedForumIds,reportedKeys,channelsConfig});
+      likedForumPostIds,likedForumReplyKeys,likedReviewKeys,repostedNewsIds,repostedForumIds,reportedKeys,channelsConfig,customForumTags});
   }
 
   function loadUserData() {
@@ -145,6 +145,12 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
       if (Array.isArray(saved.likedForumPostIds)) state.likedForumPostIds = saved.likedForumPostIds;
       if (Array.isArray(saved.repostedNewsIds)) state.repostedNewsIds = saved.repostedNewsIds;
       if (Array.isArray(saved.repostedForumIds)) state.repostedForumIds = saved.repostedForumIds;
+      if (Array.isArray(saved.customForumTags)) {
+        const merged = [...(Array.isArray(state.customForumTags) ? state.customForumTags : []), ...saved.customForumTags]
+          .map((t) => String(t || "").trim().toLowerCase())
+          .filter((t) => /^#[a-zа-яё0-9_]{1,32}$/i.test(t));
+        state.customForumTags = [...new Set(merged)].slice(0, 60);
+      }
       if (saved.channelsConfig) state.channelsConfig = { ...state.channelsConfig, ...saved.channelsConfig };
     } catch (_) {
       // ignore

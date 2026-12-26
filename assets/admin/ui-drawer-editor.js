@@ -7,7 +7,7 @@
     const { renderEntityFormFields } = formsRender;
     const { bindFormInteractiveControls, extractEntityFormPayload } = formsParse;
 
-    function createDrawerEditorRenderer({ ctx, editorPanel, drawerState, close, refreshHistory }) {
+    function createDrawerEditorRenderer({ ctx, editorPanel, drawerFooter, drawerState, close, refreshHistory }) {
       const store = getStore();
       const editableKinds = [
         ["rentals", "Прокаты МО"],
@@ -87,19 +87,10 @@
                 </label>` : ""}
             </div>` : ""}
 
-            <form class="form-stack" data-drawer-entity-form novalidate>
+            <form id="epDrawerEntityForm" class="form-stack" data-drawer-entity-form novalidate>
               <input type="hidden" name="target" value="${esc(drawerState.selectedKind === "support" ? "footer" : (drawerState.isCreatingNew ? "" : drawerState.selectedTarget))}">
               ${renderEntityFormFields(drawerState.selectedKind, drawerState.isCreatingNew ? {} : (currentItem || {}), { compact: true })}
               <p role="status" data-editor-status style="font-size:13px; color:var(--text-secondary); margin:4px 0;"></p>
-              <div class="ep-adm-drawer-foot">
-                <div class="ep-adm-drawer-foot-group">
-                  <button class="btn btn-primary" type="submit">Сохранить</button>
-                  ${drawerState.selectedKind !== "support" && !drawerState.isCreatingNew && currentItem ? `
-                    <button class="btn btn-sm" type="button" data-drawer-duplicate>Дублировать</button>
-                    <button class="btn btn-sm" type="button" data-drawer-delete style="color:var(--bad);">Удалить</button>` : ""}
-                </div>
-                <button class="link-btn" type="button" data-drawer-open-section="${esc(adminSec)}" data-drawer-open-item="${esc(drawerState.isCreatingNew ? "new" : drawerState.selectedTarget)}" data-drawer-open-kind="${esc(drawerState.selectedKind)}">Открыть в полной админке →</button>
-              </div>
             </form>
 
             <details style="margin-top:14px;">
@@ -107,6 +98,23 @@
               <div data-history style="margin-top:8px;">${renderChangeLogHtml(ctx.data, drawerState.serverHistory)}</div>
             </details>
           </div>`;
+
+        const footHtml = `
+          <div class="ep-adm-drawer-foot">
+            <div class="ep-adm-drawer-foot-group">
+              <button class="btn btn-primary" type="submit" form="epDrawerEntityForm">Сохранить</button>
+              ${drawerState.selectedKind !== "support" && !drawerState.isCreatingNew && currentItem ? `
+                <button class="btn btn-sm" type="button" data-drawer-duplicate>Дублировать</button>
+                <button class="btn btn-sm" type="button" data-drawer-delete style="color:var(--bad);">Удалить</button>` : ""}
+            </div>
+            <button class="link-btn" type="button" data-drawer-open-section="${esc(adminSec)}" data-drawer-open-item="${esc(drawerState.isCreatingNew ? "new" : drawerState.selectedTarget)}" data-drawer-open-kind="${esc(drawerState.selectedKind)}">Открыть в полной админке →</button>
+          </div>`;
+        if (drawerFooter) {
+          drawerFooter.innerHTML = footHtml;
+          drawerFooter.hidden = drawerState.activeTab !== "editor";
+        } else {
+          editorPanel.querySelector("[data-drawer-entity-form]")?.insertAdjacentHTML?.("beforeend", footHtml);
+        }
 
         const form = editorPanel.querySelector("[data-drawer-entity-form]");
         bindFormInteractiveControls(form);
@@ -156,7 +164,7 @@
           };
         }
 
-        editorPanel.onclick = async (e) => {
+        const handleDrawerClick = async (e) => {
           const pickBtn = e.target.closest("[data-pick-id]");
           if (pickBtn) {
             drawerState.selectedTarget = pickBtn.dataset.pickId;
@@ -239,6 +247,8 @@
             renderEditorPanel();
           }
         };
+        editorPanel.onclick = handleDrawerClick;
+        if (drawerFooter) drawerFooter.onclick = handleDrawerClick;
 
         form.onsubmit = async (e) => {
           e.preventDefault();

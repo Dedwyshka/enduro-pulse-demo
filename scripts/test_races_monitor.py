@@ -446,6 +446,46 @@ class CalendarAutomationTest(unittest.TestCase):
         self.assertIsNone(rm.parse_project18_calendar(self.CARD.replace("31.03", "32.03"), TODAY))
         self.assertIsNone(rm.parse_project18_calendar("сервис недоступен", TODAY))
 
+    def test_project18_parses_russian_rides_and_skips_snowbikes_and_abroad(self):
+        ride_mo = """
+        <h2 class="title__inner">Июнь 2027</h2>
+        <div class="calendar__item">
+          <div class="calendar__item-time">12.06 - 14.06</div>
+          <div class="calendar__item-place">Палаточный тур в Коломну</div>
+          <div class="calendar__item-text calendar__item-text_type">короткий тур, по России</div>
+          <div class="calendar__item-pay"><div class="calendar__item-text">55 000 ₽</div></div>
+          <a href="turyi/palatochnyij-tur-v-kolomnu.html" class="calendar__item-info">Подробнее</a>
+        </div>
+        <div class="calendar__item">
+          <div class="calendar__item-time">20.06 - 23.06</div>
+          <div class="calendar__item-place">Тверской хайвэй</div>
+          <div class="calendar__item-text calendar__item-text_type">короткий тур, по России</div>
+          <a href="turyi/tverskoj-xajvej.html" class="calendar__item-info">Подробнее</a>
+        </div>
+        <div class="calendar__item">
+          <div class="calendar__item-time">05.02 - 08.02</div>
+          <div class="calendar__item-place">На Сноубайках по Архызу</div>
+          <div class="calendar__item-text calendar__item-text_type">короткий тур, по России</div>
+          <a href="turyi/na-snoubajkax-po-arxyizu.html" class="calendar__item-info">Подробнее</a>
+        </div>
+        <div class="calendar__item">
+          <div class="calendar__item-time">10.07 - 20.07</div>
+          <div class="calendar__item-place">Непал</div>
+          <div class="calendar__item-text calendar__item-text_type">продолжительный тур, Зарубежные</div>
+          <a href="turyi/nepal.html" class="calendar__item-info">Подробнее</a>
+        </div>"""
+        races = rm.parse_project18_calendar(ride_mo, TODAY)
+        self.assertEqual(len(races), 2)
+        by_id = {r["id"]: r for r in races}
+        mo = by_id["p18-palatochnyij-tur-v-kolomnu-2027-06-12"]
+        self.assertEqual(mo["discipline"], "Эндуро-прохват")
+        self.assertTrue(mo["isMskMo"])
+        self.assertEqual(mo["region"], "Московская область")
+        rf = by_id["p18-tverskoj-xajvej-2027-06-20"]
+        self.assertEqual(rf["discipline"], "Эндуро-прохват")
+        self.assertFalse(rf["isMskMo"])
+        self.assertEqual(rf["region"], "Тверская область")
+
     def test_marshalone_range_and_status(self):
         row = dict(rUid="abc", date="2027-06-26", name='APOCALYPTO, 26-29 июня',
                    sportType={"code": rm.MARSHALONE_MOTO_CODE}, competitorsCount=3)

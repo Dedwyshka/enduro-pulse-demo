@@ -66,7 +66,7 @@ globalThis.EnduroModules.bridge = function installBridge({
     openUndo,
     updateAdminBadge,
     openProfileSettings: () => openModal("settings"),
-    openCoverLog: () => { if (!adminSession.isLocalOrigin()) openNewsCoverHistory(); },
+    openCoverLog: () => { openNewsCoverHistory(); },
     renderCoverLogHtml: () => renderNewsCoverLog(),
     pruneClubEntry: (id) => { if (id) club?.removeHidden?.([id]); },
     request: adminSession.ownerApi
@@ -170,7 +170,7 @@ globalThis.EnduroModules.bridge = function installBridge({
         try {
           await restoreSiteAdminSession();
         } catch {}
-        if (!adminSession.isLocalOrigin()) openNewsCoverHistory();
+        openNewsCoverHistory();
         void refreshCommunity(true);
         return refreshNewsFeed(false);
       })

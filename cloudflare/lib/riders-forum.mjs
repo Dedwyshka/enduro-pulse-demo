@@ -2,6 +2,61 @@ import { clean, fail, sha256Hex } from "./http.mjs";
 import { isNewsId, profileActivity } from "./riders-schema.mjs";
 import { publicEdits } from "../editor.mjs";
 
+function sanitizeForumTags(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of raw) {
+    const tag = clean(String(item || ""), 32);
+    if (!tag) continue;
+    const normalized = tag.startsWith("#") ? tag : "#" + tag;
+    const key = normalized.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(normalized);
+    if (out.length >= 12) break;
+  }
+  return out;
+}
+
+function isSafeAttachmentUrl(raw) {
+  const s = String(raw || "").trim();
+  if (!s || s.length > 65536) return false;
+  if (s.startsWith("./assets/")) return true;
+  if (/^data:(?:image|video)\/[a-z0-9.+-]+;base64,/i.test(s)) return true;
+  try {
+    const u = new URL(s);
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeForumAttachments(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const type = item.type === "video" ? "video" : item.type === "image" ? "image" : "";
+    const url = typeof item.url === "string" ? item.url.trim() : "";
+    if (!type || !isSafeAttachmentUrl(url)) continue;
+    const att = {
+      id: clean(item.id, 64) || crypto.randomUUID(),
+      type,
+      url,
+      source: item.source === "file" ? "file" : "url",
+      status: "pending",
+    };
+    const name = clean(item.name, 160);
+    if (name) att.name = name;
+    const poster = typeof item.poster === "string" ? item.poster.trim() : "";
+    if (poster && isSafeAttachmentUrl(poster)) att.poster = poster;
+    out.push(att);
+    if (out.length >= 4) break;
+  }
+  return out;
+}
+
 function safeJsonObject(raw) {
   try {
     const parsed = JSON.parse(raw);
@@ -214,6 +269,12 @@ export async function handleForumWrite({ action, data, me, now, q, storage, post
     motif: ["bike", "gear", "map"].includes(data.motif) ? data.motif : null,
     rating: [1, 2, 3, 4, 5].includes(data.rating) ? data.rating : 5,
   };
+  if (kind === "post") {
+    const tags = sanitizeForumTags(data.tags);
+    if (tags.length) body.tags = tags;
+    const attachments = sanitizeForumAttachments(data.attachments);
+    if (attachments.length) body.attachments = attachments;
+  }
   if (kind === "reply" && ["trail", "flag", "tools"].includes(data.sticker)) body.sticker = data.sticker;
   const operation = clean(data.operation, 64);
   const id = operation ? await sha256Hex(JSON.stringify([me.nick, operation])) : crypto.randomUUID();
@@ -245,6 +306,15 @@ export async function handleForumWrite({ action, data, me, now, q, storage, post
   storage.transactionSync(() => {
     q("INSERT INTO entries VALUES(?,?,?,?,?,?)", id, kind, target, me.nick, JSON.stringify(body), now);
     if (kind === "post" || kind === "reply") q("INSERT INTO forum_changes(entry,action,created) VALUES(?,?,?)", id, "publish", now);
+    if (kind === "post" && Array.isArray(body.attachments) && body.attachments.length) {
+      const mediaReportId = "media-" + id;
+      const mediaBody = JSON.stringify({
+        text: "Проверка медиавложений",
+        reasonCode: "media",
+        attachments: body.attachments,
+      });
+      q("INSERT OR IGNORE INTO entries VALUES(?,?,?,?,?,?)", mediaReportId, "report", "forum-media:" + id, me.nick, mediaBody, now);
+    }
   });
   return Response.json({ id, created: now, summary: review ? summary(kind, target) : undefined });
 }

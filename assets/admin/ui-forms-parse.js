@@ -1,7 +1,7 @@
 "use strict";
 (function (root) {
   root.EnduroAdminModules = root.EnduroAdminModules || {};
-  root.EnduroAdminModules.uiFormsParse = function createUiFormsParse({ shared }) {
+  root.EnduroAdminModules.uiFormsParse = function createUiFormsParse({ shared, mapPicker }) {
     const { FORUM_TAGS, getStore, esc, getActiveNick } = shared;
 
     function bindFormInteractiveControls(form) {
@@ -77,6 +77,9 @@
           subSel.innerHTML = allowed.map((k) => `<option value="${esc(k)}"${k === nextVal ? " selected" : ""}>${esc(store.SHOP_SUBCATEGORIES[k] || k)}</option>`).join("");
         });
       }
+
+      mapPicker?.bindAutoGrowTextareas?.(form);
+      mapPicker?.initMapPickers?.(form);
     }
 
     const RU_MONTHS_SHORT = ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЯ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"];
@@ -179,13 +182,23 @@
         if (!location) return failField("location", "Укажите локацию.");
         const urlErr = checkHttpsIfSet("url") || checkImageIfSet("image");
         if (urlErr) return urlErr;
-        const startDate = val("startDate"), endDate = val("endDate"), image = val("image");
+        const startDate = val("startDate"), endDate = val("endDate"), image = val("image"), mapUrl = val("mapUrl");
         if (startDate && endDate && endDate < startDate) {
           return failField("endDate", "Дата окончания не может быть раньше даты начала.");
         }
+        const parsedFromUrl = mapUrl ? mapPicker?.parseMapLink?.(mapUrl) : null;
+        const latRaw = val("lat"), lngRaw = val("lng");
+        const latNum = latRaw !== "" ? Number(latRaw.replace(",", ".")) : parsedFromUrl?.lat;
+        const lngNum = lngRaw !== "" ? Number(lngRaw.replace(",", ".")) : parsedFromUrl?.lng;
+        if (latRaw !== "" && (!Number.isFinite(latNum) || Math.abs(latNum) > 90)) return failField("lat", "Широта: число от -90 до 90.");
+        if (lngRaw !== "" && (!Number.isFinite(lngNum) || Math.abs(lngNum) > 180)) return failField("lng", "Долгота: число от -180 до 180.");
+        const hasCoords = Number.isFinite(latNum) && Number.isFinite(lngNum);
         return {
           data: {
-            ...existingItem, title, startDate, endDate, location, image, status,
+            ...existingItem, title, startDate, endDate, location, image, status, mapUrl,
+            lat: hasCoords ? latNum : undefined,
+            lng: hasCoords ? lngNum : undefined,
+            coords: hasCoords ? { lat: latNum, lng: lngNum } : null,
             type: val("type") || "Турнир РФ",
             level: val("level") || "hard",
             day: val("day") || (startDate ? startDate.slice(8, 10) : ""),
@@ -216,17 +229,19 @@
         const minPriceRaw = val("minPrice");
         const minPriceNum = minPriceRaw === "" ? 0 : Number(minPriceRaw.replace(",", "."));
         if (!Number.isFinite(minPriceNum) || minPriceNum < 0) return failField("minPrice", "Укажите неотрицательную цену.");
-        const parseCoord = (fieldName, min, max, label) => {
+        const mapUrl = val("mapUrl");
+        const parsedFromUrl = mapUrl ? mapPicker?.parseMapLink?.(mapUrl) : null;
+        const parseCoord = (fieldName, fallback, min, max, label) => {
           const raw = val(fieldName);
-          if (raw === "") return { ok: true, value: undefined };
+          if (raw === "") return { ok: true, value: fallback };
           const num = Number(raw.replace(",", "."));
           return (Number.isFinite(num) && num >= min && num <= max)
             ? { ok: true, value: num }
             : { ok: false, err: failField(fieldName, `${label}: число от ${min} до ${max}.`) };
         };
-        const latParsed = parseCoord("lat", -90, 90, "Широта");
+        const latParsed = parseCoord("lat", parsedFromUrl?.lat, -90, 90, "Широта");
         if (!latParsed.ok) return latParsed.err;
-        const lngParsed = parseCoord("lng", -180, 180, "Долгота");
+        const lngParsed = parseCoord("lng", parsedFromUrl?.lng, -180, 180, "Долгота");
         if (!lngParsed.ok) return lngParsed.err;
 
         const classInputs = form.querySelectorAll('input[name="classes"]');
@@ -249,7 +264,7 @@
           : null;
         return {
           data: {
-            ...existingItem, name, minPrice: minPriceNum, lat: latParsed.value, lng: lngParsed.value, freshUpdate, status,
+            ...existingItem, name, minPrice: minPriceNum, lat: latParsed.value, lng: lngParsed.value, mapUrl, freshUpdate, status,
             district: val("district"), address: val("address"), priceNote: val("priceNote"),
             classes: classInputs.length ? checkedClasses : (existingItem.classes || []),
             hasGear: Boolean(form.elements.hasGear?.checked), hasGuide: Boolean(form.elements.hasGuide?.checked),

@@ -22,12 +22,27 @@ SOURCE_PRIORITY = {"enduro-club": 2, "marshalone": 2, "tg-raceenduro": 1, "proje
 
 PROJECT18_CALENDAR = "https://motoproject18.ru/kalendar.html"
 # В календаре нет отдельного поля локации. Используем только известные
-# российские тренировочные программы на эндуро (без снегоходов и обзорных туров).
+# российские тренировочные программы и внедорожные прохваты на эндуро (без снегоходов и зарубежных туров).
 _PROJECT18_LOCATIONS = {
     "dag-trening-tur": ("", "Республика Дагестан"),
     "gelendzhik-trening-tur": ("Геленджик", "Краснодарский край"),
     "trening-tur-orlyonok": ("", "Краснодарский край"),
     "trening-lesnoj-skit": ("", "Тверская область"),
+}
+
+_PROJECT18_RIDE_LOCATIONS = {
+    "palatochnyij-tur-v-kolomnu": ("Коломна", "Московская область"),
+    "tverskoj-xajvej": ("", "Тверская область"),
+    "zolotoe-kolczo": ("", "Ярославская область"),
+    "mini-dag": ("", "Республика Дагестан"),
+    "mini-kareliya": ("", "Республика Карелия"),
+    "drugaya-kareliya": ("", "Республика Карелия"),
+    "dag-tur": ("", "Республика Дагестан"),
+    "dikij-dag-tur": ("", "Республика Дагестан"),
+    "chetyire-gornyie-respubliki": ("", "Республика Дагестан"),
+    "altajskaya-krugosvetka": ("", "Республика Алтай"),
+    "kolskij": ("", "Мурманская область"),
+    "prielbruse": ("", "Кабардино-Балкарская Республика"),
 }
 
 _COMMENT_RE = re.compile(r"<!--[\s\S]*?-->")

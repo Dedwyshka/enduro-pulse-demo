@@ -2,7 +2,7 @@
 (function (root) {
   root.EnduroAdminModules = root.EnduroAdminModules || {};
   root.EnduroAdminModules.uiStudioSections = function createUiStudioSections({ shared, actions }) {
-    const { uiState, getStore, esc, getActiveNick } = shared;
+    const { uiState, getStore, esc, renderIcon, getActiveNick } = shared;
     const { getFormattedReports, countOpenReports, renderChangeLogHtml } = actions;
 
     function renderOverviewSection(ctx) {
@@ -139,7 +139,7 @@
                         <div class="ep-adm-row-copy">
                           <div class="ep-adm-row-meta">
                             <span class="ep-mod-type-pill">${esc(item.typeLabel)}</span>
-                            ${item.rating ? `<span class="pill pill-warn">★ ${item.rating}/5</span>` : ""}
+                            ${item.rating ? `<span class="pill pill-warn">${renderIcon("star-filled", 12)} ${item.rating}/5</span>` : ""}
                           </div>
                           <div class="ep-adm-row-title">${esc(item.parentTitle)}</div>
                           ${isEditing ? `
@@ -182,7 +182,6 @@
       const prof = { ...liveProfile, ...savedProf, nick };
       const rentals = store.getAllItems("rentals", ctx.DATA).filter((r) => (r.status || "published") === "published");
       const featuredId = s.featuredRentalId || ctx.state?.featuredRentalId || "";
-      const curTheme = s.defaultTheme || ctx.state?.theme || "dark";
 
       return `
         <div class="ep-adm-head">
@@ -222,14 +221,6 @@
                 <select name="featuredRentalId">
                   <option value="">По умолчанию (автовыбор)</option>
                   ${rentals.map((r) => `<option value="${esc(r.id)}"${featuredId === r.id ? " selected" : ""}>${esc(r.name)}${r.district ? " · " + esc(r.district) : ""}</option>`).join("")}
-                </select>
-              </label>
-            </div>
-            <div class="ep-adm-field">
-              <label>Тема оформления по умолчанию
-                <select name="defaultTheme">
-                  <option value="dark"${curTheme === "dark" ? " selected" : ""}>Тёмная (Тармак)</option>
-                  <option value="light"${curTheme === "light" ? " selected" : ""}>Светлая (Ралли)</option>
                 </select>
               </label>
             </div>

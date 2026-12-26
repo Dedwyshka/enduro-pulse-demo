@@ -1,8 +1,9 @@
 "use strict";
 globalThis.EnduroModules.ui = function createUi({
     THEME_STORAGE_KEY, state, themeIconSun, themeIconMoon, modalOverlay, toastEl, getUserProfile,
-    renderAvatarInner
+    renderAvatarInner, epIcon
   }) {
+  const icon = epIcon || ((name, opts) => globalThis.EP_ICONS?.render(name, opts) || "");
   let toastTimer = null;
 
   function applyTheme(theme) {
@@ -66,7 +67,8 @@ globalThis.EnduroModules.ui = function createUi({
     const rounded = Math.round(Number(rating) || 0);
     let starsHtml = "";
     for (let i = 1; i <= 5; i += 1) {
-      starsHtml += `<span class="star-glyph ${i <= rounded ? "is-filled" : ""}" aria-hidden="true">★</span>`;
+      const filled = i <= rounded;
+      starsHtml += `<span class="star-glyph ${filled ? "is-filled" : ""}" aria-hidden="true">${icon(filled ? "star-filled" : "star", { size: 13 })}</span>`;
     }
     return `
       <span class="star-rating" aria-label="Рейтинг ${Number(rating).toFixed(1)} из 5">

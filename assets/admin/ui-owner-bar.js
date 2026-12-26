@@ -2,7 +2,7 @@
 (function (root) {
   root.EnduroAdminModules = root.EnduroAdminModules || {};
   root.EnduroAdminModules.uiOwnerBar = function createUiOwnerBar({ shared, actions, moderation, hooks }) {
-    const { rt, getStore, esc, getActiveNick, notify, navigateHash } = shared;
+    const { rt, getStore, esc, renderIcon, getActiveNick, notify, navigateHash } = shared;
     const { countOpenReports, refreshReports, runEditorChange, banUser } = actions;
     const { executeHideAndMaybeBan } = moderation;
 
@@ -72,12 +72,12 @@
         bar.className = "ep-inline-mod-bar";
         bar.dataset.modSig = sig;
         bar.innerHTML = openRep
-          ? `<span class="ep-inline-flag">🚩 Жалоба</span>
-             <button type="button" class="ep-inline-btn is-danger" data-inline-hide-report="${esc(openRep.id)}" data-entry-id="${esc(id)}">👁️ Скрыть</button>
-             ${author ? `<button type="button" class="ep-inline-btn is-danger" data-inline-hide-ban-report="${esc(openRep.id)}" data-entry-id="${esc(id)}" data-author="${esc(author)}">🚫 Скрыть + Бан ${esc(author)}</button>` : ""}`
-          : `<button type="button" class="ep-inline-btn is-danger" data-inline-hide-direct="${esc(id)}">👁️ Скрыть пост</button>
-             ${author ? `<button type="button" class="ep-inline-btn is-danger" data-inline-hide-ban-direct="${esc(id)}" data-author="${esc(author)}">🚫 Скрыть + Бан ${esc(author)}</button>
-             <button type="button" class="ep-inline-btn" data-inline-ban="${esc(author)}">🚫 Бан ${esc(author)}</button>` : ""}`;
+          ? `<span class="ep-inline-flag">${renderIcon("flag", 13)} Жалоба</span>
+             <button type="button" class="ep-inline-btn is-danger" data-inline-hide-report="${esc(openRep.id)}" data-entry-id="${esc(id)}">${renderIcon("eye-off", 13)} Скрыть</button>
+             ${author ? `<button type="button" class="ep-inline-btn is-danger" data-inline-hide-ban-report="${esc(openRep.id)}" data-entry-id="${esc(id)}" data-author="${esc(author)}">${renderIcon("ban", 13)} Скрыть + Бан ${esc(author)}</button>` : ""}`
+          : `<button type="button" class="ep-inline-btn is-danger" data-inline-hide-direct="${esc(id)}">${renderIcon("eye-off", 13)} Скрыть пост</button>
+             ${author ? `<button type="button" class="ep-inline-btn is-danger" data-inline-hide-ban-direct="${esc(id)}" data-author="${esc(author)}">${renderIcon("ban", 13)} Скрыть + Бан ${esc(author)}</button>
+             <button type="button" class="ep-inline-btn" data-inline-ban="${esc(author)}">${renderIcon("ban", 13)} Бан ${esc(author)}</button>` : ""}`;
         bar.addEventListener("click", async (e) => {
           const btn = e.target.closest("button");
           if (!btn) return;
@@ -115,9 +115,9 @@
         const hasNoteCorrection = rt.active.some((row) => row.kind === "rentals" && row.target === id && row.field === "priceNote");
         const justSaved = (rt.savedRentalBadges.get(id) || 0) > now;
         bar.innerHTML = `
-          <button type="button" class="ep-inline-btn" data-inline-edit-note="${esc(id)}">✏️ Править примечание</button>
-          <button type="button" class="ep-inline-btn" data-inline-open-kind="rentals" data-inline-open-id="${esc(id)}">⚙️ Все поля</button>
-          ${justSaved ? '<span class="ep-inline-saved" role="status">✓ Сохранено</span>' : ""}
+          <button type="button" class="ep-inline-btn" data-inline-edit-note="${esc(id)}">${renderIcon("edit", 13)} Править примечание</button>
+          <button type="button" class="ep-inline-btn" data-inline-open-kind="rentals" data-inline-open-id="${esc(id)}">${renderIcon("settings", 13)} Все поля</button>
+          ${justSaved ? `<span class="ep-inline-saved" role="status">${renderIcon("check", 13)} Сохранено</span>` : ""}
           ${hasNoteCorrection && rental?.priceNote ? `<span class="ep-inline-note-preview" style="flex-basis:100%; font-size:12px; color:var(--text-secondary);">Примечание: ${esc(rental.priceNote)}</span>` : ""}`;
         bar.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -179,7 +179,7 @@
           if (!id || card.querySelector(":scope > .ep-inline-card-bar")) return;
           const bar = document.createElement("div");
           bar.className = "ep-inline-card-bar";
-          bar.innerHTML = `<button type="button" class="ep-inline-btn" data-inline-open-kind="${kind}" data-inline-open-id="${esc(id)}">✏️ Править</button>`;
+          bar.innerHTML = `<button type="button" class="ep-inline-btn" data-inline-open-kind="${kind}" data-inline-open-id="${esc(id)}">${renderIcon("edit", 13)} Править</button>`;
           bar.addEventListener("click", (e) => {
             e.stopPropagation();
             const btn = e.target.closest("[data-inline-open-kind]");

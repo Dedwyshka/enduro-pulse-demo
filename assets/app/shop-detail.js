@@ -2,8 +2,9 @@
 globalThis.EnduroModules.shopDetail = function createShopDetail({
     DATA, state, formatMoscowTime, esc, formatPrice, partialReviews, renderStars, iconHeart,
     iconBell, renderAuthorInline, reviewKey, renderReportBtn, variantPhotos, renderProductPhotoHtml,
-    renderStarRatingField, club
+    renderStarRatingField, club, epIcon
   }) {
+  const icon = epIcon || ((name, opts) => globalThis.EP_ICONS?.render(name, opts) || "");
   const { shopFieldAttempt, shopFieldIsConfirmed, shopVariantAvailability, shopHttpsUrl, shopSellerLinkLabel, shopStockLabel } = globalThis.EnduroMarket;
 
   function renderShopSource(url, label) {
@@ -254,7 +255,7 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
 
             <div class="shop-actions-row">
               <button class="fav-btn ${state.favorites.shops.includes(activeProduct.id) ? "is-fav" : ""}" type="button" data-fav-shop="${esc(activeProduct.id)}" aria-pressed="${state.favorites.shops.includes(activeProduct.id)}">
-                ${state.favorites.shops.includes(activeProduct.id) ? "★ В избранном" : "☆ В избранное"}
+                ${icon(state.favorites.shops.includes(activeProduct.id) ? "star-filled" : "star", { size: 14 })} ${state.favorites.shops.includes(activeProduct.id) ? "В избранном" : "В избранное"}
               </button>
               ${activeVariant && quote.offers.length && !quote.grouped ? `
                 <div class="shop-alert-wrap">

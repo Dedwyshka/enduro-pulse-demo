@@ -11,7 +11,7 @@
       news: ["Новости", "title", "category", "region", "published", "image", "summary", "fullText", "status"],
       events: [
         "Прохваты и турниры", "title", "type", "level", "day", "month", "startDate", "endDate",
-        "location", "sourceName", "url", "image", "description", "route", "requirements", "schedule", "cost", "meetingPoint", "status"
+        "location", "lat", "lng", "mapUrl", "sourceName", "url", "image", "description", "route", "requirements", "schedule", "cost", "meetingPoint", "status"
       ],
       channels: ["Каналы и источники", "title", "platform", "region", "url", "autoParse", "status"],
       forumPosts: ["Форум", "tag", "text", "pinned", "status"],
@@ -113,7 +113,7 @@
         REASON_META: { spam: { code: "spam", label: "Спам", pillClass: "pill-warn" }, rules: { code: "rules", label: "Нарушение правил", pillClass: "pill-bad" } },
         DECISION_LABELS: fallbackDec,
         FIELD_LABELS: { name: "Название", title: "Заголовок", brand: "Бренд", address: "Адрес", location: "Локация", website: "Сайт", priceNote: "Примечание к тарифу", url: "HTTPS-ссылка", category: "Рубрика", blocked: "Блокировка" },
-        loadStore: () => ({ changeLog: [], settings: { supportUrl: "", featuredRentalId: "", defaultTheme: "", ownerProfileSaved: false, ownerProfile: { nick: "Dedwyshka" } }, reports: [], decisions: [] }),
+        loadStore: () => ({ changeLog: [], settings: { supportUrl: "", featuredRentalId: "", ownerProfileSaved: false, ownerProfile: { nick: "Dedwyshka" } }, reports: [], decisions: [] }),
         hasStorageWriteError: () => false,
         isValidHttpsUrl: (v) => { try { const u = new URL(v); return u.protocol === "https:" && !u.username && !u.password; } catch { return false; } },
         isValidImageUrl: (v) => { const s = String(v || "").trim(); if (s.startsWith("./assets/") && !s.includes("..")) return true; try { const u = new URL(s); return u.protocol === "https:" && !u.username && !u.password; } catch { return false; } },
@@ -155,6 +155,7 @@
         getMergedDecisions: (sd) => (sd || []).map((d) => ({ ...d, decisionLabel: fallbackDec[d.decision] || "Обработано", title: "Материал сообщества", createdLabel: "" })),
         updateReportState: () => {},
         undoDeleteEntry: () => {},
+        deleteReport: () => false,
         saveEntity: (_k, item) => item,
         duplicateEntity: () => null,
         setEntityStatus: () => null,
@@ -171,6 +172,28 @@
         addReport: () => null,
         applyToData: () => {}
       };
+    }
+
+    const ICON_PATHS = {
+      flag: "M5 3v18M5 4h11l-2 4 2 4H5",
+      "eye-off": "M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10.9 10.9 0 0 1 12 5c5 0 9 4.5 10 7-.5 1.2-1.5 2.7-3 4M6.6 6.6C4.4 8 2.9 10 2 12c1 2.5 5 7 10 7 1.6 0 3.1-.4 4.4-1.1",
+      ban: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM4.9 4.9l14.2 14.2",
+      edit: "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z",
+      settings: "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm7.4 3.5 1.6-1-1.5-2.6-1.9.3a6.9 6.9 0 0 0-1.5-.9L15.6 5h-3l-.5 2.8c-.5.2-1 .5-1.5.9l-1.9-.3L7.2 11l1.6 1-.1 1 1.5 2.6 1.9-.3c.5.4 1 .7 1.5.9l.5 2.8h3l.5-2.8c.5-.2 1-.5 1.5-.9l1.9.3 1.5-2.6-1.6-1Z",
+      check: "M4 12.5 9.5 18 20 6",
+      "star-filled": "m12 2 3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1Z",
+      trash: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
+      pin: "M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Zm-8 2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"
+    };
+
+    function renderIcon(name, size = 14) {
+      if (typeof window !== "undefined" && typeof window.EP_ICONS?.render === "function") {
+        return window.EP_ICONS.render(name, { size });
+      }
+      const d = ICON_PATHS[name];
+      if (!d) return "";
+      const fill = name === "star-filled" ? "currentColor" : "none";
+      return `<svg class="ep-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     }
 
     function esc(v) {
@@ -306,6 +329,7 @@
       uiState,
       getStore,
       esc,
+      renderIcon,
       formatTime,
       getActiveData,
       getActiveState,

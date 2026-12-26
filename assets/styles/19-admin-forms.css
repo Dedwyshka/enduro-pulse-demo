@@ -28,13 +28,6 @@
   background: var(--bg-canvas);
 }
 
-.ep-admin-drawer .ep-adm-drawer-foot {
-  position: sticky;
-  bottom: 0;
-  z-index: 4;
-  margin: 4px -16px -24px;
-}
-
 .ep-adm-drawer-foot-group {
   display: flex;
   align-items: center;
@@ -171,7 +164,7 @@
   min-width: 0;
 }
 
-.ep-adm-field label,
+.ep-adm-field label:not(.ep-adm-chip):not(.ep-adm-toggle-row),
 .ep-adm-field-label {
   display: block;
   width: 100%;
@@ -180,6 +173,22 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--text-secondary);
+}
+
+.ep-adm-field label.ep-adm-chip,
+.ep-adm-repeater-fields label.ep-adm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  max-width: 100%;
+  color: var(--text-primary);
+}
+
+.ep-adm-chip:has(> input[type="checkbox"]:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
 }
 
 .ep-adm-field > label:not(.ep-adm-chip):not(.ep-adm-toggle-row) {
@@ -211,7 +220,7 @@
 }
 
 .ep-adm-field textarea {
-  min-height: 80px;
+  min-height: 88px;
   resize: vertical;
 }
 
@@ -323,8 +332,8 @@
 .ep-adm-repeater-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px;
-  align-items: start;
+  gap: 8px;
+  align-items: center;
   padding: 8px;
   border-radius: 5px;
   border: 1px solid var(--border-subtle);
@@ -334,14 +343,20 @@
 .ep-adm-repeater-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 6px;
+  gap: 8px;
+  align-items: center;
   min-width: 0;
 }
 
-.ep-adm-repeater-fields input,
+.ep-adm-repeater[data-repeater="bikes"] .ep-adm-repeater-fields {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) auto;
+}
+
+.ep-adm-repeater-fields input:not([type="checkbox"]):not([type="radio"]),
 .ep-adm-repeater-fields select {
   width: 100%;
-  min-height: 32px;
+  min-width: 0;
+  min-height: 34px;
   padding: 5px 8px;
   border-radius: 4px;
   border: 1px solid var(--border-subtle);

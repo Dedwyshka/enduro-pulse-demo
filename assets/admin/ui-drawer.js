@@ -66,10 +66,12 @@
         <div class="ep-admin-drawer-body">
           <section class="ep-admin-panel" data-drawer-panel="reports" hidden></section>
           <section class="ep-admin-panel" data-drawer-panel="editor" hidden></section>
-        </div>`;
+        </div>
+        <div class="ep-admin-drawer-footer" data-drawer-footer hidden></div>`;
 
       const reportsPanel = drawer.querySelector('[data-drawer-panel="reports"]');
       const editorPanel = drawer.querySelector('[data-drawer-panel="editor"]');
+      const drawerFooter = drawer.querySelector("[data-drawer-footer]");
 
       function close() {
         document.removeEventListener("keydown", onKeyDown);
@@ -105,6 +107,7 @@
       const renderEditorPanel = createDrawerEditorRenderer({
         ctx,
         editorPanel,
+        drawerFooter,
         drawerState,
         close,
         refreshHistory
@@ -119,6 +122,7 @@
         });
         reportsPanel.hidden = drawerState.activeTab !== "reports";
         editorPanel.hidden = drawerState.activeTab !== "editor";
+        if (drawerFooter) drawerFooter.hidden = drawerState.activeTab !== "editor";
         if (drawerState.activeTab === "reports") {
           renderReportsPanel();
           void refreshReports(ctx);

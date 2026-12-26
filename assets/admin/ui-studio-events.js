@@ -97,13 +97,7 @@
           }
           if (errEl) errEl.textContent = "";
           const featuredRentalId = siteForm.elements.featuredRentalId.value;
-          const defaultTheme = siteForm.elements.defaultTheme.value;
-          store.saveSettings({ supportUrl, featuredRentalId, defaultTheme }, ctx.DATA, ctx.state);
-          if (defaultTheme) {
-            if (ctx.state) ctx.state.theme = defaultTheme;
-            if (typeof document !== "undefined") document.documentElement.setAttribute("data-theme", defaultTheme);
-            try { localStorage.setItem("enduro_pulse_theme", defaultTheme); } catch {}
-          }
+          store.saveSettings({ supportUrl, featuredRentalId }, ctx.DATA, ctx.state);
           await runEditorChange({ ...ctx, data: ctx.DATA }, { kind: "support", target: "footer", field: "url", value: supportUrl || null });
           notify("Настройки сайта сохранены", ctx);
           syncAfterChange();
@@ -381,7 +375,14 @@
               undone = false;
             }
           } else {
+            const chg = (store.loadStore().changeLog || []).find((c) => c.id === id);
             undone = Boolean(store.undoChange(id, ctx.DATA, ctx.state));
+            if (undone && chg?.kind === "forumPosts" && chg.field === "create" && chg.target) {
+              if (typeof window !== "undefined") window.EnduroAppBridge?.pruneClubEntry?.(chg.target);
+              if (ctx.request && !String(chg.target).startsWith("fp-adm-")) {
+                void ctx.request("resolve", { entryId: chg.target, decision: "hideDirect", reason: "Создание отменено администратором" }, true).catch(() => {});
+              }
+            }
           }
           notify(undone ? "Изменение отменено" : "Не удалось отменить изменение", ctx);
           if (undone) syncAfterChange();

@@ -1,8 +1,9 @@
 "use strict";
 globalThis.EnduroModules.shopWishlist = function createShopWishlist({
     DATA, state, wishlistPopoverRoot, esc, formatPrice, matchesQuery, renderEmptyState,
-    renderProductPhotoHtml
+    renderProductPhotoHtml, epIcon
   }) {
+  const icon = epIcon || ((name, opts) => globalThis.EP_ICONS?.render(name, opts) || "");
   const { shopVariantAvailability, shopStockLabel, summarizeShopProduct } = globalThis.EnduroMarket;
   const pluralStores = (n) => `${n} ${({ one: "магазин", few: "магазина", many: "магазинов" })[new Intl.PluralRules("ru").select(n)] || "магазинов"}`;
 
@@ -59,7 +60,7 @@ globalThis.EnduroModules.shopWishlist = function createShopWishlist({
     wishlistPopoverRoot.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
         <strong style="font-size:12.5px;">В желаемое: ${esc(product.brand)} (${esc(variantLabel)})</strong>
-        <button class="link-btn" type="button" data-close-alert-menu="1" aria-label="Закрыть">✕</button>
+        <button class="link-btn" type="button" data-close-alert-menu="1" aria-label="Закрыть">${icon("close", { size: 15 })}</button>
       </div>
       <form class="shop-alert-inline-form form-stack" data-product-id="${esc(product.id)}" data-variant-label="${esc(variantLabel)}">
         <label class="alert-option ${state.alertDraftMode === "discount" ? "is-selected" : ""}">

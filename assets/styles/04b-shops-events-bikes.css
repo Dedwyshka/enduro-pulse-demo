@@ -217,7 +217,9 @@ tr:last-child td {
 }
 
 .star-glyph {
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   line-height: 1;
   color: var(--border-strong);
 }
@@ -257,10 +259,10 @@ tr:last-child td {
   z-index: 130;
   width: 296px;
   max-width: calc(100vw - 24px);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52);
+  background: var(--ep-popover-bg, var(--bg-surface));
+  border: 1px solid var(--ep-popover-border, var(--border-strong));
+  border-radius: var(--ep-popover-radius, 10px);
+  box-shadow: var(--ep-popover-shadow, 0 14px 34px rgba(0, 0, 0, 0.48));
   padding: 12px;
   pointer-events: none;
 }

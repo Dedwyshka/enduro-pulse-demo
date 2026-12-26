@@ -9,7 +9,7 @@
   } = calc;
 
   function field(key, label, values, active) {
-    return '<label>' + html(label) + '<select id="ep-r-' + key + '" name="' + key + '" data-ride-native>' +
+    return '<label>' + html(label) + '<select id="ep-r-' + key + '" name="' + key + '">' +
       Object.entries(values).map(([v, s]) => '<option value="' + html(v) + '"' +
         (active === v ? ' selected' : '') + '>' + html(s) + '</option>').join('') + '</select></label>';
   }
@@ -148,7 +148,8 @@
     form.addEventListener('input', count);
     count();
     if (nextFocus) {
-      root.querySelector('#ep-r-' + nextFocus)?.focus({ preventScroll: true });
+      const nextEl = root.querySelector('#ep-r-' + nextFocus);
+      (nextEl?.matches('.cselect-native') ? nextEl.nextElementSibling : nextEl)?.focus({ preventScroll: true });
       nextFocus = '';
     }
     root.querySelector('form').addEventListener('submit', event => {

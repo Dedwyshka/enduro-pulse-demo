@@ -181,6 +181,7 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
     button?.removeAttribute("aria-busy");
     if (initialLoad) initialPublishedNewsPending = false;
     if (!canViewNewsCoverLog()) coverRejections.length = 0;
+    let recordedAuditBatch = false;
     if (coverRejections.length) {
       const hasCover = entry => checkCover.recovered?.(entry) ||
         (entry.articleId && getEntityImages(existingById.get(entry.articleId)).length > 0);
@@ -202,10 +203,47 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
         batch.entries.push(entry);
         bytes += size;
       }
+      recordedAuditBatch = true;
       rememberPendingNewsCoverHistory(adminSession.newsCoverHistory);
       void saveNewsCoverHistory();
+    } else if (canViewNewsCoverLog() && (manual || initialLoad || snapshotAvailable || checkedSources) && DATA.news.length) {
+      const allNews = getSortedNews();
+      const withCover = allNews.filter((item) => getEntityImages(item).length > 0).length;
+      const missingList = allNews.filter((item) => getEntityImages(item).length === 0);
+      const summaryReason = `Проверено новостей: ${allNews.length} · с обложками: ${withCover} · без обложки: ${missingList.length} · отклонено: 0`;
+      const lastBatch = adminSession.newsCoverHistory.batches[0];
+      const sameRecentOk = !manual && lastBatch?.entries?.[0]?.outcome === "ok" &&
+        lastBatch.entries[0].reason === summaryReason &&
+        Date.now() - (lastBatch.recordedAt || 0) < 10 * 60 * 1000;
+      if (!sameRecentOk) {
+        const entries = [{
+          title: manual ? "Ручная проверка обложек ленты" : "Автопроверка обложек ленты",
+          source: "Контроль качества (≥640×360)",
+          reason: summaryReason,
+          outcome: "ok",
+          stage: "Лента",
+        }];
+        for (const item of missingList.slice(0, 8)) {
+          entries.push({
+            title: String(item.title || "Без заголовка").slice(0, 2048),
+            source: item.sources?.map((s) => s?.name).filter(Boolean).join(", ") || "Источник не указан",
+            reason: "У публикации отсутствует обложка",
+            outcome: "failed",
+            stage: "Лента",
+            articleId: item.id,
+          });
+        }
+        adminSession.newsCoverHistory.pending.push({
+          id: crypto.randomUUID(),
+          recordedAt: Date.now(),
+          entries,
+        });
+        recordedAuditBatch = true;
+        rememberPendingNewsCoverHistory(adminSession.newsCoverHistory);
+        void saveNewsCoverHistory();
+      }
     }
-    if (initialLoad || addedCount > 0 || updatedCovers > 0 || updatedText || updatedContent > 0 || (coverRejections.length && state.activeTab === "news")) {
+    if (initialLoad || addedCount > 0 || updatedCovers > 0 || updatedText || updatedContent > 0 || ((coverRejections.length || recordedAuditBatch) && state.activeTab === "news")) {
       const refocus = button && document.activeElement === button;
       const keepExpandedId = !manual && state.activeTab === "news" ? state.expandedNewsId : null;
       const prevExpandedEl = keepExpandedId

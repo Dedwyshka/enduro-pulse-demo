@@ -90,6 +90,7 @@
         commentEdits: {},
         reports: [],
         reportMeta: {},
+        deletedReportIds: [],
         decisions: [],
         hiddenEntryIds: [],
         deletedEntryIds: [],
@@ -97,16 +98,8 @@
         settings: {
           supportUrl: "",
           featuredRentalId: "",
-          defaultTheme: "",
           ownerProfileSaved: false,
-          ownerProfile: {
-            nick: "Dedwyshka",
-            status: "",
-            bike: "",
-            city: "",
-            email: "",
-            phone: ""
-          }
+          ownerProfile: { nick: "Dedwyshka", status: "", bike: "", city: "", email: "", phone: "" }
         }
       };
     }
@@ -139,6 +132,10 @@
         }
         base.commentEdits = edits;
       }
+      if (Array.isArray(raw.deletedReportIds)) {
+        base.deletedReportIds = [...new Set(raw.deletedReportIds.filter(Boolean).map(String))];
+      }
+      const deletedReportsSet = new Set(base.deletedReportIds);
       const purgedReportIds = new Set(LEGACY_SEED_REPORT_IDS);
       if (Array.isArray(raw.reports)) {
         const cleanReports = [];
@@ -147,6 +144,7 @@
             if (r.id) purgedReportIds.add(String(r.id));
             continue;
           }
+          if (r.id && deletedReportsSet.has(String(r.id))) continue;
           cleanReports.push(r);
         }
         base.reports = cleanReports;
@@ -154,7 +152,7 @@
       if (raw.reportMeta) {
         const meta = sanitizePlainMap(raw.reportMeta);
         for (const key of Object.keys(meta)) {
-          if (purgedReportIds.has(key)) delete meta[key];
+          if (purgedReportIds.has(key) || deletedReportsSet.has(key)) delete meta[key];
         }
         base.reportMeta = meta;
       }
@@ -178,7 +176,6 @@
       if (raw.settings && typeof raw.settings === "object" && !Array.isArray(raw.settings)) {
         base.settings.supportUrl = typeof raw.settings.supportUrl === "string" ? raw.settings.supportUrl : "";
         base.settings.featuredRentalId = typeof raw.settings.featuredRentalId === "string" ? raw.settings.featuredRentalId : "";
-        base.settings.defaultTheme = typeof raw.settings.defaultTheme === "string" ? raw.settings.defaultTheme : "";
         if (raw.settings.ownerProfile && typeof raw.settings.ownerProfile === "object" && !Array.isArray(raw.settings.ownerProfile)) {
           const cleanProf = {};
           for (const [pk, pv] of Object.entries(raw.settings.ownerProfile)) {
@@ -301,7 +298,7 @@
         const deletedIds = new Set(store.deleted[kind] || []);
         const snapById = new Map(snap[kind].map((x) => [x.id, x]));
         for (const item of liveArr) {
-          if (!item?.id || createdIds.has(item.id) || deletedIds.has(item.id)) continue;
+          if (!item?.id || createdIds.has(item.id) || deletedIds.has(item.id) || /-adm-/.test(String(item.id))) continue;
           const existing = snapById.get(item.id);
           if (!existing) {
             const copy = clone(item);
@@ -354,22 +351,21 @@
 
     function pruneExternalEntries(DATA, ids) {
       const snap = getBaseSnapshot(DATA);
-      if (!snap || !Array.isArray(ids) || !ids.length) return;
+      if (!Array.isArray(ids) || !ids.length) return;
       const hidden = new Set(ids.map(String));
-      if (Array.isArray(snap.forumPosts)) {
-        snap.forumPosts = snap.forumPosts.filter((p) => !hidden.has(String(p?.id || "")));
-        for (const p of snap.forumPosts) {
-          if (Array.isArray(p.replies)) p.replies = p.replies.filter((r) => !hidden.has(String(r?.id || "")));
+      const pruneTarget = (obj) => {
+        if (!obj) return;
+        for (const k of COLLECTIONS) {
+          if (Array.isArray(obj[k])) obj[k] = obj[k].filter((x) => !hidden.has(String(x?.id || "")));
         }
-      }
-      if (Array.isArray(snap.news)) {
-        for (const n of snap.news) if (Array.isArray(n.comments)) n.comments = n.comments.filter((c) => !hidden.has(String(c?.id || "")));
-      }
-      for (const k of ["rentals", "events", "products"]) {
-        for (const item of snap[k] || []) {
-          if (Array.isArray(item.reviews)) item.reviews = item.reviews.filter((rv) => !hidden.has(getReviewId(rv)));
+        for (const p of obj.forumPosts || []) if (Array.isArray(p.replies)) p.replies = p.replies.filter((r) => !hidden.has(String(r?.id || "")));
+        for (const n of obj.news || []) if (Array.isArray(n.comments)) n.comments = n.comments.filter((c) => !hidden.has(String(c?.id || "")));
+        for (const k of ["rentals", "events", "products"]) {
+          for (const item of obj[k] || []) if (Array.isArray(item.reviews)) item.reviews = item.reviews.filter((rv) => !hidden.has(getReviewId(rv)));
         }
-      }
+      };
+      if (snap) pruneTarget(snap);
+      if (DATA && typeof DATA === "object") pruneTarget(DATA);
     }
 
     function exportJson() {

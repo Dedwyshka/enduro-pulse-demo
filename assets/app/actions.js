@@ -7,11 +7,34 @@ globalThis.EnduroModules.actions = function createActions({
   }) {
   // Toggle Actions (guarded by Auth!)
   // Public totals come only from the Worker; legacy local likes never seed it.
+  const LOCAL_NEWS_LIKES_KEY = "ep_local_news_likes_v1";
   let newsMetricsFlight = null;
   let lastNewsMetrics = "";
   let lastNewsMetricsAt = 0;
   let newsMetricsRevision = 0;
   const newsLikePending = new Set();
+  function readLocalNewsLikes() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LOCAL_NEWS_LIKES_KEY) || "[]");
+      return new Set(Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string" && x) : []);
+    } catch { return new Set(); }
+  }
+  function saveLocalNewsLike(newsId, active) {
+    try {
+      const set = readLocalNewsLikes();
+      if (active) set.add(newsId); else set.delete(newsId);
+      localStorage.setItem(LOCAL_NEWS_LIKES_KEY, JSON.stringify([...set]));
+    } catch {}
+  }
+  function hydrateLocalNewsLikes(session) {
+    if (!session?.serverOwner) return;
+    const saved = readLocalNewsLikes();
+    if (!saved.size) return;
+    for (const id of saved) {
+      const prev = state.newsCounters?.get(id)?.likes || 0;
+      putNewsCounters({ article: id, likes: Math.max(1, prev), liked: true }, session);
+    }
+  }
   function putNewsCounters(row, session) {
     if (!row || typeof row.article !== "string" ||
         !Number.isSafeInteger(row.likes) || row.likes < 0) return;
@@ -59,6 +82,7 @@ globalThis.EnduroModules.actions = function createActions({
     if (!articles.length) return;
     const key = articles.join(",");
     if (newsMetricsFlight) return;
+    hydrateLocalNewsLikes(session);
     if (!force && state.newsMetricsOwner === session && key === lastNewsMetrics &&
         Date.now() - lastNewsMetricsAt < 45000) return;
     const revision = newsMetricsRevision;
@@ -93,16 +117,29 @@ globalThis.EnduroModules.actions = function createActions({
     const session = state.session;
     newsLikePending.add(newsId);
     try {
-      if (state.newsMetricsOwner !== session || !state.newsCounters?.has(newsId)) {
-        const response = await riderRequest("newsStats", {articles:[newsId]});
-        if (!response?.stats?.[0] || state.session !== session) return;
-        putNewsCounters(response.stats[0], session);
+      const offlineOwner = Boolean(
+        session?.serverOwner &&
+        (adminSession?.isLocalOrigin?.() || (!adminSession?.newsAdminToken && !dedicatedNewsAdmin))
+      );
+      let stat = null;
+      if (!offlineOwner) {
+        if (state.newsMetricsOwner !== session || !state.newsCounters?.has(newsId)) {
+          const response = await riderRequest("newsStats", {articles:[newsId]}, Boolean(session?.serverOwner));
+          if (response?.stats?.[0] && state.session === session) putNewsCounters(response.stats[0], session);
+        }
+        const active = !state.newsVerifiedLikes?.has(newsId);
+        const result = await riderRequest("newsLike", {article:newsId, active}, Boolean(session?.serverOwner));
+        if (result?.stat) stat = result.stat;
       }
-      const active = !state.newsVerifiedLikes?.has(newsId);
-      const result = await riderRequest("newsLike", {article:newsId, active});
-      if (!result?.stat || state.session !== session) return;
+      if (!stat && session?.serverOwner) {
+        const active = !state.newsVerifiedLikes?.has(newsId);
+        const prevLikes = state.newsCounters?.get(newsId)?.likes || 0;
+        stat = { article: newsId, likes: Math.max(0, prevLikes + (active ? 1 : -1)), liked: active };
+        saveLocalNewsLike(newsId, active);
+      }
+      if (!stat || state.session !== session) return;
       newsMetricsRevision++;
-      putNewsCounters(result.stat, session);
+      putNewsCounters(stat, session);
       if (state.activeTab === "news" && state.newsFilter === "liked" || state.activeTab === "profile") renderActiveView();
       else paintNewsCounters();
       renderLkPanel();

@@ -33,6 +33,7 @@
 
       let quote = row?.context?.text ? String(row.context.text).trim() : "";
       let resolvedAuthor = "";
+      let postEntity = null;
       if (desc.typeCode === "comment" && desc.entityId) {
         const newsItem = findItemInAnySource("news", desc.entityId, DATA, store);
         const c = newsItem?.comments?.find((x) => x.id === desc.entryId);
@@ -54,11 +55,11 @@
           if (!quote && r.text) quote = r.text;
           if (r.author) resolvedAuthor = r.author;
         }
-      } else if (desc.typeCode === "post" && desc.entityId) {
-        const post = findItemInAnySource("forumPosts", desc.entityId, DATA, store);
-        if (post) {
-          if (!quote && post.text) quote = post.text;
-          if (post.author) resolvedAuthor = post.author;
+      } else if ((desc.typeCode === "post" || desc.typeCode === "forum_media") && desc.entityId) {
+        postEntity = findItemInAnySource("forumPosts", desc.entityId, DATA, store);
+        if (postEntity) {
+          if (!quote && postEntity.text) quote = postEntity.text;
+          if (postEntity.author) resolvedAuthor = postEntity.author;
         }
       } else if (!quote && desc.entityKind && desc.entityId) {
         const ent = findItemInAnySource(desc.entityKind, desc.entityId, DATA, store);
@@ -67,7 +68,30 @@
           quote = String(sum || ent.details?.description || ent.priceNote || ent.address || ent.brand || "").trim();
         }
       }
-      if (!quote) quote = isDeleted ? "Контент удалён модератором" : "Текст материала недоступен";
+      const rawAtts = Array.isArray(postEntity?.attachments) && postEntity.attachments.length
+        ? postEntity.attachments
+        : (Array.isArray(row?.context?.attachments) ? row.context.attachments : []);
+      const isSafeMediaUrl = (u) => {
+        const s = String(u || "").trim();
+        if (!s || /[\u0000-\u001f"'<>]/.test(s)) return false;
+        return s.startsWith("./assets/") || s.startsWith("https://") || s.startsWith("blob:")
+          || /^data:(?:image|video)\/[a-z0-9.+-]+;base64,/i.test(s);
+      };
+      const attachments = rawAtts
+        .filter((a) => a && typeof a === "object" && isSafeMediaUrl(a.url))
+        .map((a, i) => ({
+          id: String(a.id || `att-${i + 1}`),
+          type: a.type === "video" ? "video" : "image",
+          url: String(a.url).trim(),
+          poster: isSafeMediaUrl(a.poster) ? String(a.poster).trim() : "",
+          name: String(a.name || "").trim(),
+          status: String(a.status || (metaOverride.mediaHidden ? "hidden" : metaOverride.mediaApproved ? "approved" : "pending"))
+        }));
+      const isMediaModeration = desc.typeCode === "forum_media";
+      const mediaHidden = Boolean(metaOverride.mediaHidden ?? postEntity?.mediaHidden);
+      const mediaApproved = Boolean(metaOverride.mediaApproved)
+        || (attachments.length > 0 && attachments.every((a) => a.status === "approved") && !mediaHidden);
+      if (!quote) quote = isDeleted ? "Контент удалён модератором" : (attachments.length ? "Пост с медиавложениями" : "Текст материала недоступен");
 
       return {
         id: String(row?.id || `rep-${index + 1}`),
@@ -83,13 +107,17 @@
         editSection: desc.editSection,
         editId: desc.editId,
         quote: quote.slice(0, 320),
-        complaintText: complaintText || "Причина не указана заявителем",
+        complaintText: complaintText || (isMediaModeration ? "Проверка медиавложений поста" : "Причина не указана заявителем"),
         author: row?.context?.author || row?.contentAuthor || resolvedAuthor || "Автор не указан",
         reporter: row?.author || "Участник клуба",
         reason,
         status,
         isHidden: Boolean(isHidden),
         isDeleted: Boolean(isDeleted),
+        isMediaModeration,
+        mediaHidden,
+        mediaApproved,
+        attachments,
         note: typeof metaOverride.note === "string" ? metaOverride.note : (row?.note || ""),
         created: Number(row?.created) || Date.now(),
         createdLabel: formatTime(row?.created || Date.now()),
@@ -150,9 +178,10 @@
 
     function getOpenReportsCount() {
       const fresh = loadStore();
+      const deletedSet = new Set(fresh.deletedReportIds || []);
       let count = 0;
       for (const r of fresh.reports || []) {
-        if (isLegacySeedReport(r)) continue;
+        if (!r?.id || isLegacySeedReport(r) || deletedSet.has(String(r.id))) continue;
         const meta = fresh.reportMeta[r.id] || {};
         const st = meta.status || r.status || (r.context?.hiddenBy ? "resolved" : "new");
         if (st === "new" || st === "progress") count += 1;
@@ -162,12 +191,13 @@
 
     function getMergedReports(serverReports = [], DATA) {
       const fresh = loadStore();
+      const deletedSet = new Set(fresh.deletedReportIds || []);
       const byId = new Map();
       for (const r of Array.isArray(serverReports) ? serverReports : []) {
-        if (r?.id && !isLegacySeedReport(r)) byId.set(r.id, { ...r, source: "server" });
+        if (r?.id && !isLegacySeedReport(r) && !deletedSet.has(String(r.id))) byId.set(r.id, { ...r, source: "server" });
       }
       for (const r of fresh.reports || []) {
-        if (r?.id && !isLegacySeedReport(r) && !byId.has(r.id)) byId.set(r.id, r);
+        if (r?.id && !isLegacySeedReport(r) && !deletedSet.has(String(r.id)) && !byId.has(r.id)) byId.set(r.id, r);
       }
       const sorted = [...byId.values()].sort((a, b) => (Number(b.created) || 0) - (Number(a.created) || 0));
       return sorted.map((row, idx) => formatReport(row, DATA, idx, fresh));
@@ -267,6 +297,30 @@
       });
     }
 
+    function deleteReport(reportId, { moderator = "Dedwyshka", title = "", target = "", entryId = "" } = {}) {
+      if (!reportId) return false;
+      const rid = String(reportId);
+      mutateStore((s) => {
+        s.reports = (s.reports || []).filter((r) => String(r?.id) !== rid);
+        if (s.reportMeta) delete s.reportMeta[rid];
+        if (!Array.isArray(s.deletedReportIds)) s.deletedReportIds = [];
+        if (!s.deletedReportIds.includes(rid)) s.deletedReportIds.push(rid);
+        s.decisions.unshift({
+          id: `dec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          reportId: rid,
+          target: target || "",
+          entry: entryId || "",
+          decision: "deleteReport",
+          reason: "Жалоба удалена модератором",
+          moderator,
+          title: title || "Жалоба",
+          created: Date.now()
+        });
+        s.decisions = s.decisions.slice(0, 100);
+      });
+      return true;
+    }
+
     return {
       formatReport,
       formatDecision,
@@ -275,7 +329,8 @@
       getMergedReports,
       getMergedDecisions,
       updateReportState,
-      undoDeleteEntry
+      undoDeleteEntry,
+      deleteReport
     };
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);

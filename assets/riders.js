@@ -3,17 +3,25 @@
 window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, renderNotifications,
   getUserProfile, renderActiveView, requireAuth, navigateTo, access, endpoint, yandexTiles, loadMap, testTransport}) {
   let entries = [], recentEntries = [], reputation = [], joins = [];
-  const money = n => Number(n).toLocaleString("ru-RU") + " ₽";
-  const terms = s => String(s || "").toLowerCase().split(",").map(x => x.trim()).filter(Boolean);
+  const LOCAL_KEY = "ep_local_club_entries_v1", AUTH_WRITES = new Set(["publish","prefsGet","prefsSave","newsLike","join","respect","visibility","editEntry","removeEntry","bump","editReview"]);
+  const money = n => Number(n).toLocaleString("ru-RU") + " ₽", terms = s => String(s || "").toLowerCase().split(",").map(x => x.trim()).filter(Boolean);
   const reqSignal = sig => typeof AbortSignal?.timeout === "function" ? (sig && typeof AbortSignal.any === "function" ? AbortSignal.any([sig, AbortSignal.timeout(14000)]) : sig || AbortSignal.timeout(14000)) : sig;
+  const isDedicated = () => typeof document === "object" && document.querySelector?.('meta[name="enduro-admin"]')?.content === "1";
+  const isLocalOrigin = () => { try { if (isDedicated() || typeof location !== "object" || !location?.hostname) return false; const h = String(location.hostname).toLowerCase(); return location.protocol === "file:" || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; } catch { return false; } };
+  const ownerOffline = () => Boolean(state.session?.serverOwner && !isDedicated() && typeof location === "object" && location?.hostname && (isLocalOrigin() || !access?.()));
+  const readLocal = () => { try { const p = typeof localStorage !== "undefined" ? JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]") : []; return Array.isArray(p) ? p.filter(x => x && typeof x === "object" && x.id) : []; } catch { return []; } };
+  const writeLocal = list => { try { if (typeof localStorage !== "undefined") localStorage.setItem(LOCAL_KEY, JSON.stringify(list.slice(0, 500))); } catch {} };
+  const saveLocalEntry = row => writeLocal([row, ...readLocal().filter(x => x.id !== row.id)]);
+  const updateLocalEntry = (id, patch) => { const list = readLocal(), i = list.findIndex(x => x.id === id); if (i < 0) return false; list[i] = { ...list[i], ...patch }; writeLocal(list); return true; };
+  const pruneLocal = ids => { if (!ids?.length) return; const h = new Set(ids.map(String)), list = readLocal(), next = list.filter(x => !h.has(String(x.id)) && !(x.kind === "reply" && h.has(String(x.target)))); if (next.length !== list.length) writeLocal(next); };
 
   async function request(action, data = {}, silent = false, signal) {
+    if (isLocalOrigin() || (ownerOffline() && AUTH_WRITES.has(action))) return null;
     try {
       const headers = { "Content-Type": "application/json" };
       if (access?.()) headers.Authorization = "Bearer " + access();
       const res = await fetch(endpoint + action, {
-        method: "POST", headers, credentials: "include",
-        signal: reqSignal(signal),
+        method: "POST", headers, credentials: "include", signal: reqSignal(signal),
         body: JSON.stringify({ ...data, as: state.session?.nick, profile: action === "load" && state.activeTab === "profile" ? state.viewingProfileNick : undefined })
       });
       const result = await res.json().catch(() => null);
@@ -24,22 +32,19 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
           const btn = document.querySelector("#forumComposerForm [type=submit]");
           if (btn) {
             const until = Date.now() + result.retryAfter * 1000;
-            const countdown = () => {
-              if (!btn.isConnected) return;
-              const left = Math.ceil((until - Date.now()) / 1000);
-              btn.disabled = left > 0; btn.textContent = left > 0 ? "Новая тема через " + left + " с" : "Опубликовать";
-              if (left > 0) setTimeout(countdown, 1000);
-            };
-            countdown();
+            const tick = () => { if (!btn.isConnected) return; const s = Math.ceil((until - Date.now()) / 1000); btn.disabled = s > 0; btn.textContent = s > 0 ? "Новая тема через " + s + " с" : "Опубликовать"; if (s > 0) setTimeout(tick, 1000); };
+            tick();
           }
         }
-        if (!silent) showToast(result?.error || (action === "editor" && data.mode === "preview" ? "Предпросмотр недоступен. Повтори попытку." : "Не удалось сохранить. Попробуй ещё раз."));
+        if (!silent && !(res.status === 401 && state.session?.serverOwner)) {
+          showToast(result?.error || (action === "editor" && data.mode === "preview" ? "Предпросмотр недоступен. Повтори попытку." : "Не удалось сохранить. Попробуй ещё раз."));
+        }
         return null;
       }
       return result;
     } catch {
       if (!signal?.aborted) window.EnduroDiagnostics?.count("api_error", { action });
-      if (!silent && !signal?.aborted) showToast("Нет ответа сервера. Результат неизвестен. Проверь данные перед повтором.");
+      if (!silent && !signal?.aborted && !state.session?.serverOwner) showToast("Нет ответа сервера. Результат неизвестен. Проверь данные перед повтором.");
       return null;
     }
   }
@@ -128,7 +133,8 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     renderNotifications();
   }
 
-  let nextCursor = null, ratings = [], pending = [], loadedOlder = false, prefsSyncedFor = null, prefsTimer = null, lastPrefsJson = "";
+  let nextCursor = null, ratings = [], pending = readLocal(), loadedOlder = false, prefsSyncedFor = null, prefsTimer = null, lastPrefsJson = "";
+  if (pending.length) entries = pending.slice();
   const operations = new Map(), baseline = new WeakMap();
   const buildPrefsPayload = () => ({
     v: 1, garage: Array.isArray(state.garage) ? state.garage : [], wishlist: Array.isArray(state.wishlist) ? state.wishlist : [],
@@ -184,24 +190,15 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   }
 
   function rememberRating(parent) {
-    if (!baseline.has(parent)) {
-      const count = parent.reviewsCount ?? parent.reviews?.length ?? 0;
-      baseline.set(parent, { count, points: count * (parent.rating || 0) });
-    }
+    if (!baseline.has(parent)) { const count = parent.reviewsCount ?? parent.reviews?.length ?? 0; baseline.set(parent, { count, points: count * (parent.rating || 0) }); }
     return baseline.get(parent);
   }
 
   function merge() {
     if (!pending.length && !ratings.length) return;
     const indexes = new Map(), known = new WeakMap();
-    const lookup = field => {
-      if (!indexes.has(field)) indexes.set(field, new Map((DATA[field] || []).map(x => [x.id, x])));
-      return indexes.get(field);
-    };
-    const format = x => ({
-      ...x, time: x.created != null && Number.isFinite(new Date(x.created).getTime())
-        ? new Date(x.created).toLocaleString("ru-RU") : "Дата неизвестна", likes: 0
-    });
+    const lookup = field => indexes.get(field) || (indexes.set(field, new Map((DATA[field] || []).map(x => [x.id, x]))), indexes.get(field));
+    const format = x => ({ ...x, time: x.created != null && Number.isFinite(new Date(x.created).getTime()) ? new Date(x.created).toLocaleString("ru-RU") : "Дата неизвестна", likes: 0 });
     const adminStore = typeof window !== "undefined" ? window.EnduroAdminStore?.loadStore?.() : null;
     const blockedIds = adminStore ? new Set([...(adminStore.deleted?.forumPosts || []), ...(adminStore.hiddenEntryIds || []), ...(adminStore.deletedEntryIds || [])]) : null;
     const posts = lookup("forumPosts"), fresh = [];
@@ -210,10 +207,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       const post = { ...format(x), handle: "@" + x.author, replies: [], reposts: 0, views: 0, accent: "#ff493e" };
       posts.set(x.id, post); fresh.push(post);
     }
-    if (fresh.length) {
-      DATA.forumPosts.unshift(...fresh);
-      DATA.forumPosts.sort((a, b) => (b.created || 0) - (a.created || 0));
-    }
+    if (fresh.length) { DATA.forumPosts.unshift(...fresh); DATA.forumPosts.sort((a, b) => (b.created || 0) - (a.created || 0)); }
     const waiting = [];
     for (const x of [...pending].reverse()) {
       const review = ["products", "events", "rentals"].includes(x.kind);
@@ -225,8 +219,13 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       if (!known.has(list)) known.set(list, new Set(list.map(v => v.id)));
       if (known.get(list).has(x.id)) continue;
       known.get(list).add(x.id);
-      if (review) { rememberRating(parent); list.unshift(format(x)); }
-      else list.push(format(x));
+      if (review) {
+        rememberRating(parent); list.unshift(format(x));
+        if (!ratings.some(r => r.kind === x.kind && r.target === x.target)) {
+          parent.reviewsCount = list.length;
+          parent.rating = list.length ? Math.round((list.reduce((a, r) => a + (Number(r.rating) || 0), 0) / list.length) * 10) / 10 : 0;
+        }
+      } else list.push(format(x));
     }
     pending = waiting.reverse();
     for (const row of ratings) {
@@ -240,6 +239,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
 
   function removeHidden(ids, syncSnapshot = false) {
     if (!ids?.length) return false;
+    pruneLocal(ids);
     if (syncSnapshot && typeof window !== "undefined") window.EnduroAdminStore?.pruneExternalEntries?.(DATA, ids);
     const hidden = new Set(ids), visible = x => !hidden.has(x.id) && !(x.kind === "reply" && hidden.has(x.target));
     entries = entries.filter(visible); recentEntries = recentEntries.filter(visible); pending = pending.filter(visible);
@@ -314,26 +314,27 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
 
   async function publish(form, kind, target, text, extra = {}, silent = false) {
     if (form.dataset.sending) return false;
-    const session = state.session;
+    const session = state.session, key = JSON.stringify([session?.nick, kind, target, text, extra]);
     form.dataset.sending = "1";
-    const key = JSON.stringify([session?.nick, kind, target, text, extra]);
     if (!operations.has(key)) operations.set(key, crypto.randomUUID());
-    const r = await request("publish", { kind, target, text, ...extra, operation: operations.get(key) }, silent);
+    let r = await request("publish", { kind, target, text, ...extra, operation: operations.get(key) }, silent || Boolean(session?.serverOwner));
     delete form.dataset.sending;
-    if (!r || session !== state.session) return false;
+    if (session !== state.session) return false;
+    if (!r && session?.serverOwner && ["comment", "products", "events", "rentals", "post", "reply"].includes(kind)) {
+      const pfx = { comment: "cm", post: "fp", reply: "fr" }[kind] || "rev", created = Date.now();
+      const id = `${pfx}-local-${created.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      saveLocalEntry({ id, kind, target, text, author: session.nick, created, ...extra });
+      r = { id, created, local: true };
+    }
+    if (!r) return false;
     operations.delete(key);
     if (["products", "events", "rentals"].includes(kind)) {
       const parent = DATA[kind].find(x => x.id === target);
-      if (parent) {
-        rememberRating(parent);
-        if (r.summary) ratings = ratings.filter(x => x.kind !== kind || x.target !== target).concat(r.summary);
-      }
+      if (parent) { rememberRating(parent); if (r.summary) ratings = ratings.filter(x => x.kind !== kind || x.target !== target).concat(r.summary); }
     }
-    if (["post", "reply", "comment"].includes(kind)) {
-      if (!entries.some(x => x.id === r.id)) {
-        const row = { ...r, kind, target, text, author: session.nick, ...extra };
-        entries.unshift(row); pending.push(row); merge();
-      }
+    if (["post", "reply", "comment"].includes(kind) && !entries.some(x => x.id === r.id)) {
+      const row = { ...r, kind, target, text, author: session.nick, ...extra };
+      entries.unshift(row); pending.push(row); merge();
     }
     return r;
   }
@@ -374,20 +375,15 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   garageApi.bindEvents({ requireAuth, showToast, saveUserData: saveUserDataSynced, renderActiveView, request, apply, getNextCursor: () => nextCursor });
   if (endpoint && typeof document === "object" && typeof document.addEventListener === "function") {
     const prefSel = "[data-fav-shop],[data-fav-rental],[data-fav-event],[data-remove-wishlist],[data-wl-mode-btn],.shop-alert-inline-form,#clubBike,[data-bike-remove],[data-bulk-delete],#bulkUndoButton,#accountSettingsForm";
-    const onPrefAction = e => {
-      const nick = state.session?.nick;
-      if (nick && e.target?.closest?.(prefSel) && typeof setTimeout === "function") {
-        setTimeout(() => { if (state.session?.nick === nick && JSON.stringify(buildPrefsPayload()) !== lastPrefsJson) schedulePrefsSave(450); }, 0);
-      }
-    };
-    document.addEventListener("click", onPrefAction, true); document.addEventListener("submit", onPrefAction, true);
+    const onPref = e => { const nick = state.session?.nick; if (nick && e.target?.closest?.(prefSel) && typeof setTimeout === "function") setTimeout(() => { if (state.session?.nick === nick && JSON.stringify(buildPrefsPayload()) !== lastPrefsJson) schedulePrefsSave(450); }, 0); };
+    document.addEventListener("click", onPref, true); document.addEventListener("submit", onPref, true);
   }
   return {
     visibility, hasProfile: nick => awardCounts.has(nick) || visibility.has(nick),
     moreButton: () => nextCursor ? '<button class="btn" type="button" data-older-entries>Загрузить более ранние записи</button>' : "",
     resetBikeFilter: garageApi.resetBikeFilter,
     resetSession() { clearPrefsTimer(); prefsSyncedFor = null; lastPrefsJson = ""; operations.clear(); awardCounts.clear(); joins = joins.map(({ event, count }) => ({ event, count })); reputation = []; garageApi.resetBikeFilter(); },
-    request, apply, publish, recovery: garageApi.recovery, syncPrefs: pullPrefs, pushPrefs: schedulePrefsSave,
+    request, apply, publish, updateLocalEntry, recovery: garageApi.recovery, syncPrefs: pullPrefs, pushPrefs: schedulePrefsSave,
     garage: garageApi.garage, bikeMatch: garageApi.bikeMatch, history: garageApi.history, matches: garageApi.matches,
     awardStyle: garageApi.awardStyle, achievements: garageApi.achievements, respectButton: garageApi.respectButton,
     joinButton: garageApi.joinButton, fitLabel: garageApi.fitLabel, fit: garageApi.fit,

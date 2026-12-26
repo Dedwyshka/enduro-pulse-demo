@@ -3,8 +3,9 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
     DATA, state, esc, partialReviews, renderStars, renderAuthorInline, reviewKey,
     renderReportBtn, renderStarRatingField, getRentalLinks, rentalClassLabels,
     renderRentalTariffs, freshRental, formatRentalMinPrice, getRentalReviewsCount,
-    getRentalNum, renderRentalAvatarHtml
+    getRentalNum, renderRentalAvatarHtml, epIcon
   }) {
+  const icon = epIcon || ((name, opts) => globalThis.EP_ICONS?.render(name, opts) || "");
   function renderRentalModalHtml() {
     const rental = DATA.rentals.find((r) => r.id === state.modal.id);
     if (!rental) return "";
@@ -39,7 +40,7 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
         <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
           <button class="btn btn-sm" type="button" data-focus-rental-map="${esc(rental.id)}">На карте</button>
           <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" data-fav-rental="${esc(rental.id)}">
-            ${isFav ? "★ В избранном" : "☆ В избранное"}
+            ${icon(isFav ? "star-filled" : "star", { size: 14 })} ${isFav ? "В избранном" : "В избранное"}
           </button>
         </div>
       </div>

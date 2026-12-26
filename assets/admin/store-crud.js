@@ -10,7 +10,7 @@
       clone,
       isValidHttpsUrl
     } = constants;
-    const { loadStore, mutateStore, ensureBaseSnapshot } = persistence;
+    const { loadStore, mutateStore, ensureBaseSnapshot, pruneExternalEntries } = persistence;
     const { mergeEntity, getItemTitle, findItemInAnySource } = resolver;
     const { applyToData } = sync;
 
@@ -193,6 +193,7 @@
           } else if (chg.field === "create") {
             s.created[chg.kind] = s.created[chg.kind].filter((x) => x.id !== chg.target);
             delete s.overrides[chg.kind][chg.target];
+            if (chg.target && !s.deleted[chg.kind].includes(chg.target)) s.deleted[chg.kind].push(chg.target);
           } else if (chg.field === "publish_queue") {
             s.publishedQueueIds = s.publishedQueueIds.filter((x) => x !== chg.target);
           } else if (chg.snapshotBefore) {
@@ -211,6 +212,9 @@
         }
         s.changeLog = s.changeLog.filter((c) => c.id !== changeId);
       });
+      if (chg.field === "create" && chg.target && DATA) {
+        pruneExternalEntries?.(DATA, [chg.target]);
+      }
       if (DATA) applyToData(DATA, state);
       return true;
     }

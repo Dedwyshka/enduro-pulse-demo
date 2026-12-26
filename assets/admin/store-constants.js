@@ -102,7 +102,8 @@
       fake: { code: "fake", label: "Фейк", pillClass: "pill-warn" },
       outdated: { code: "outdated", label: "Неактуально", pillClass: "pill-neutral" },
       rules: { code: "rules", label: "Нарушение правил", pillClass: "pill-bad" },
-      scam: { code: "scam", label: "Мошенничество", pillClass: "pill-bad" }
+      scam: { code: "scam", label: "Мошенничество", pillClass: "pill-bad" },
+      media: { code: "media", label: "Медиавложение", pillClass: "pill-neutral" }
     };
 
     const DECISION_LABELS = {
@@ -113,6 +114,9 @@
       dismiss: "Отклонено",
       resolve: "Решено",
       delete: "Удалено",
+      deleteReport: "Жалоба удалена",
+      approveMedia: "Медиа одобрено",
+      hideMedia: "Медиа скрыто",
       progress: "Взято в работу"
     };
 
@@ -163,6 +167,7 @@
       publish_queue: "Публикация из очереди",
       lat: "Широта",
       lng: "Долгота",
+      mapUrl: "Ссылка на карту",
       classes: "Классы техники",
       images: "Галерея фото",
       sourceName: "Источник",
@@ -174,8 +179,7 @@
       cost: "Стоимость / взнос",
       meetingPoint: "Точка сбора",
       ownerProfile: "Профиль администратора",
-      featuredRentalId: "Рекомендуемый прокат",
-      defaultTheme: "Тема оформления"
+      featuredRentalId: "Рекомендуемый прокат"
     };
 
     const COLLECTIONS = ["news", "events", "rentals", "products", "forumPosts", "channels"];

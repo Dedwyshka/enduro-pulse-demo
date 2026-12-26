@@ -78,7 +78,7 @@ test("Аватар и фон настраиваются отдельно; лок
     structuredClone, getCurrentUser:()=>DATA.users[nick], normalizeAvatarPreset:x=>x,normalizeBannerPreset:x=>x});
   vm.runInContext(['const USERDATA_STORAGE_KEY="prefs";',section("  function prefKey()", "  function getCurrentUser()"),
     fn("esc"),fn("renderAvatarInner"),fn("renderBannerArtwork"),"loadUserData();",
-    section('      user.avatarPreset = state.settingsDraftAvatarPreset', '      const numInput =')].join("\n"),ctx);
+    section('      user.avatarPreset = state.settingsDraftAvatarPreset', '      user.avatarRing =')].join("\n"),ctx);
   assert.ok(ctx.saveUserData());
   DATA.users[nick]={nick};
   ctx.loadUserData();

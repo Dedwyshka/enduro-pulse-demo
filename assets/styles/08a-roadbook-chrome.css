@@ -19,6 +19,17 @@ body {
   stroke-linejoin: round;
 }
 
+.ep-icon {
+  display: inline-block;
+  vertical-align: -0.16em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .icon-library { position: absolute; width: 0; height: 0; pointer-events: none; }
 
 .skip-link {
@@ -222,7 +233,7 @@ body {
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
-.popover-panel, .lk-panel { top: 53px; border-radius: 8px; }
+.popover-panel, .lk-panel { top: 53px; border-radius: var(--ep-popover-radius, 10px); }
 .modal-shell { border-radius: 10px; }
 .modal-close { width: 44px; height: 44px; }
 .modal-shell, .popover-panel, .lk-panel { animation: surface-in 170ms ease-out both; }

@@ -162,13 +162,13 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
       const newNick = oldNick;
 
       user.awardStyle = document.getElementById("awardStyle").value;
-      user.status = document.getElementById("setStatus").value.trim();
+      const statusInput = document.getElementById("setStatus");
+      user.status = statusInput ? statusInput.value.trim() : (user.status || "");
       user.nick = newNick;
       user.initials = getInitials(newNick);
       user.email = emailVal;
       user.phone = document.getElementById("setPhone").value.trim();
       user.birthday = document.getElementById("setBirthday").value;
-      user.bike = document.getElementById("setBike").value.trim();
       user.city = document.getElementById("setCity").value.trim();
       // Pickers assign current IDs explicitly; unrelated saves keep old stored IDs unchanged.
       user.avatarPreset = state.settingsDraftAvatarPreset || user.avatarPreset || "emblem:visor";
@@ -177,8 +177,6 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
       user.bannerUrl = state.settingsDraftBannerUrl;
       user.avatarCrop = user.avatarUrl ? EnduroProfileCrop.normalize(state.settingsDraftCrop.avatar) : null;
       user.bannerCrop = user.bannerUrl ? EnduroProfileCrop.normalize(state.settingsDraftCrop.banner) : null;
-      const numInput = document.getElementById("setRiderNumber");
-      user.riderNumber = numInput ? numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3) : state.settingsDraftRiderNumber;
       user.avatarRing = state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7";
       user.privacy = {
         ...privacy,

@@ -12,7 +12,7 @@
       refreshReports, banUser
     } = actions;
 
-    const DIRECT_ENTITY_TYPES = new Set(["rental", "news", "event", "product"]);
+    const DIRECT_ENTITY_TYPES = new Set(["rental", "news", "event", "product", "post", "forum_media"]);
 
     async function executeHideAndMaybeBan(ctx, { reportId, entryId, author, reason, ban, title, target, entityKind, entityId, typeCode, silentRender = false }) {
       const store = getStore();
@@ -177,16 +177,40 @@
       } else if (action === "dismiss") {
         const cleanReason = reasonText || "Нарушений правил не обнаружено";
         if (isServerReport && ctx?.request) {
-          try {
-            const res = await ctx.request("resolve", { target: reportId, decision: "dismiss", reason: cleanReason }, true);
-            serverMutated = Boolean(res?.ok);
-          } catch {}
+          try { serverMutated = Boolean((await ctx.request("resolve", { target: reportId, decision: "dismiss", reason: cleanReason }, true))?.ok); } catch {}
         }
         store.updateReportState(reportId, { status: "dismissed" }, {
-          decision: "dismiss", reason: cleanReason, moderator: nick,
-          entryId: report.entryId, title: report.title, target: report.raw?.target
+          decision: "dismiss", reason: cleanReason, moderator: nick, entryId: report.entryId, title: report.title, target: report.raw?.target
         });
         if (!silentRender) notify("Жалоба отклонена", ctx);
+      } else if (action === "delete-report") {
+        const cleanReason = reasonText || "Жалоба удалена модератором";
+        if (isServerReport && ctx?.request) {
+          try { serverMutated = Boolean((await ctx.request("resolve", { target: reportId, decision: "deleteReport", reason: cleanReason }, true))?.ok); } catch {}
+        }
+        rt.reportsState.reports = (rt.reportsState.reports || []).filter((r) => String(r?.id) !== String(reportId));
+        store.deleteReport?.(reportId, { moderator: nick, title: report.title, target: report.raw?.target, entryId: report.entryId });
+        uiState.filters.reports.selected.delete(reportId);
+        if (!silentRender) notify("Жалоба удалена", ctx);
+      } else if (action === "approve-media" || action === "hide-media") {
+        const approve = action === "approve-media";
+        const cleanReason = reasonText || (approve ? "Медиавложения одобрены" : "Медиавложения скрыты модератором");
+        const post = report.entityId ? store.resolveEntity("forumPosts", report.entityId, data).entity : null;
+        if (post) {
+          const nextAtts = Array.isArray(post.attachments)
+            ? post.attachments.map((a) => ({ ...a, status: approve ? "approved" : "hidden" }))
+            : post.attachments;
+          store.saveEntity("forumPosts", { ...post, mediaHidden: !approve, attachments: nextAtts }, data, nick);
+          store.applyToData(data, getActiveState(ctx?.state));
+        }
+        if (isServerReport && ctx?.request) {
+          try { serverMutated = Boolean((await ctx.request("resolve", { target: reportId, decision: "dismiss", reason: cleanReason }, true))?.ok); } catch {}
+        }
+        store.updateReportState(reportId, { status: "resolved", mediaApproved: approve, mediaHidden: !approve }, {
+          decision: approve ? "approveMedia" : "hideMedia", reason: cleanReason, moderator: nick,
+          entryId: report.entryId, title: report.title, target: report.raw?.target
+        });
+        if (!silentRender) notify(approve ? "Медиавложения одобрены" : "Медиавложения скрыты", ctx);
       }
 
       rebuildReportIndex(data);

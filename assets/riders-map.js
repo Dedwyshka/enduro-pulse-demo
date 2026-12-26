@@ -123,16 +123,10 @@ globalThis.EnduroRiders.createMap = function ({
 
   function mount() {
     const list = document.getElementById("clubModels");
-    if (list) {
-      const details = list.closest("details");
-      if (details) {
-        const fill = () => {
-          if (!details.open || list.childElementCount) return;
-          const models = [...new Set(Object.values(window.RIDER_PARTS || {}).flat().map(x => x[0]))].sort();
-          list.innerHTML = models.map(m => '<option value="' + esc(m) + '"></option>').join("");
-        };
-        details.ontoggle = fill;
-        fill();
+    if (list && !list.childElementCount) {
+      const models = Array.isArray(globalThis.EnduroRiders?.BIKE_CATALOG) ? globalThis.EnduroRiders.BIKE_CATALOG : [];
+      if (models.length) {
+        list.innerHTML = models.map(m => '<option value="' + esc(m) + '"></option>').join("");
       }
     }
     map?.remove();

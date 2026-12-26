@@ -47,7 +47,7 @@
       if (!COLLECTIONS.includes(kind)) return [];
       const snap = syncSnapshotExternalItems(DATA);
       const store = storeArg || loadStore();
-      const deletedSet = new Set(store.deleted[kind] || []);
+      const deletedSet = new Set([...(store.deleted[kind] || []), ...(store.deletedEntryIds || [])]);
       const overrides = store.overrides[kind] || {};
       const list = [];
       const seen = new Set();
@@ -274,6 +274,29 @@
           entityKind: "forumPosts",
           entityId: postId,
           entryId: row?.context?.id || replyId || target,
+          openHash: resolved.hash,
+          editSection: "forum",
+          editId: resolved.found ? postId : ""
+        };
+      }
+
+      // forum-media:<postId> (media attachments moderation for forum posts)
+      if (prefix === "forum-media" || ctxKind === "forum_media") {
+        const postId = prefix === "forum-media" ? parts.slice(1).join(":") : (row?.context?.target || row?.context?.id || "");
+        const resolved = resolveEntity("forumPosts", postId, DATA, storeArg);
+        const rawCtxText = row?.context?.text ? String(row.context.text).trim() : "";
+        const snippet = rawCtxText.slice(0, 64);
+        const title = resolved.found
+          ? `Медиа в посте «${resolved.title}»`
+          : (snippet ? `Медиа в посте «${snippet}${rawCtxText.length > 64 ? "…" : ""}»` : "Медиавложение на форуме");
+        return {
+          typeCode: "forum_media",
+          typeLabel: "Модерация медиа форума",
+          sectionLabel: "Форум",
+          title,
+          entityKind: "forumPosts",
+          entityId: postId,
+          entryId: postId || row?.context?.id || target,
           openHash: resolved.hash,
           editSection: "forum",
           editId: resolved.found ? postId : ""

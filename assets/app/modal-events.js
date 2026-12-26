@@ -30,18 +30,17 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
     const user = getCurrentUser();
     if (!user) return;
     const nickInput = document.getElementById("setNick");
-    const bikeInput = document.getElementById("setBike");
     const cityInput = document.getElementById("setCity");
-    const numInput = document.getElementById("setRiderNumber");
     const nickVal = (nickInput ? nickInput.value.trim() : "") || user.nick;
-    const bikeVal = (bikeInput ? bikeInput.value.trim() : "") || "Эндуро райдер";
+    const garageBike = Array.isArray(state.garage) && state.garage.length
+      ? `${state.garage[0].model} ${state.garage[0].year}`.trim()
+      : "";
+    const bikeVal = garageBike || user.bike || "Эндуро райдер";
     const cityVal = cityInput ? cityInput.value.trim() : user.city || "";
-    const numVal = numInput ? numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3) : state.settingsDraftRiderNumber;
     const ringVal = state.settingsDraftAvatarRing || "#F2F4F7";
     const previewUser = {
       nick: nickVal,
       initials: getInitials(nickVal),
-      riderNumber: numVal,
       avatarRing: ringVal,
       avatarPreset: normalizeAvatarPreset(state.settingsDraftAvatarPreset || "emblem:visor"),
       avatarUrl: state.settingsDraftAvatarUrl || null,
@@ -335,13 +334,7 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
       return;
     }
 
-    if (id === "setNick" || id === "setBike" || id === "setCity" || id === "setRiderNumber") {
-      const numInput = document.getElementById("setRiderNumber");
-      if (id === "setRiderNumber" && numInput) {
-        const cleanNum = numInput.value.replace(/[^0-9A-Za-z]/g, "").slice(0, 3);
-        if (cleanNum !== numInput.value) numInput.value = cleanNum;
-        state.settingsDraftRiderNumber = cleanNum;
-      }
+    if (id === "setNick" || id === "setCity") {
       updateSettingsLivePreview();
       return;
     }

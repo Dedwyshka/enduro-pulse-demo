@@ -20,6 +20,7 @@ const DECISION_NAMES = {
   restore: "Восстановлено",
   restoreDirect: "Восстановлено",
   dismiss: "Отклонено",
+  deleteReport: "Жалоба удалена",
   resolve: "Решено",
 };
 
@@ -53,6 +54,9 @@ function describeModerationTarget(target, context) {
   }
   if (prefix === "freply" || ctxKind === "reply") {
     return { typeLabel: "Жалоба на ответ в форуме", section: "Форум", title: shortQuote ? `Ответ в форуме: ${shortQuote}` : "Ответ в обсуждении форума" };
+  }
+  if (prefix === "forum-media" || ctxKind === "forum_media") {
+    return { typeLabel: "Модерация медиа форума", section: "Форум", title: shortQuote ? `Медиа в посте форума: ${shortQuote}` : "Медиавложения поста форума" };
   }
   if (prefix === "forum" || ctxKind === "post") {
     return { typeLabel: "Жалоба на пост форума", section: "Форум", title: shortQuote ? `Пост форума: ${shortQuote}` : "Пост на форуме" };
@@ -251,7 +255,7 @@ export async function handleRidersProxy(request, url, env, { adminReady, usernam
   if (contentType !== "application/json") {
     return new Response(null, { status: 415, headers: h });
   }
-  const maxBodyBytes = action === "prefsSave" ? 72 * 1024 : 20000;
+  const maxBodyBytes = action === "publish" ? 96 * 1024 : action === "prefsSave" ? 72 * 1024 : 20000;
   const rawBody = await readRequestText(request, maxBodyBytes);
   if (rawBody === null) return new Response(null, { status: 413, headers: h });
   let data;

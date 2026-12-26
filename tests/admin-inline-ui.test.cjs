@@ -353,7 +353,8 @@ test("Variant 3 Owner UI: mountOwner renders .ep-owner-bar, live report count, i
 
   const modBar = forumPost.children.find((c) => c.classList.contains("ep-inline-mod-bar"));
   assert.ok(modBar, "Forum post must have direct child .ep-inline-mod-bar");
-  assert.match(modBar.innerHTML, /🚩 Жалоба/);
+  assert.match(modBar.innerHTML, /class="ep-inline-flag"[\s\S]*Жалоба/);
+  assert.doesNotMatch(modBar.innerHTML, /[🚩👁🚫✏️⚙️]/);
   assert.match(modBar.innerHTML, /Скрыть \+ Бан Spammer/);
 
   const rentalBar = rentalInfo.children.find((c) => c.classList.contains("ep-inline-card-bar"));
@@ -580,8 +581,83 @@ test("Admin Studio renderAdminPage renders all 9 sections cleanly with human-fri
   assert.doesNotMatch(reportsHtml, /review:rentals:r1/);
   assert.doesNotMatch(reportsHtml, />r1</);
 
-  // Verify Settings uses human-readable rental selector (NOT raw r1)
+  // Verify Settings uses human-readable rental selector (NOT raw r1) and has NO defaultTheme setting (п. 19)
   editor.renderAdminPage({ container, section: "settings", DATA, state });
   assert.match(container.innerHTML, /Enduro Trail House \(Дмитровка\)/);
   assert.doesNotMatch(container.innerHTML, /<option[^>]*>r1<\/option>/);
+  assert.doesNotMatch(container.innerHTML, /Тема оформления по умолчанию|name="defaultTheme"/);
+});
+
+test("Admin fixes (п. 3, 11, 14, 15, 16, 17, 18, 19, 20): delete report, map link parser, media moderation, undo forum post, drawer footer, CSS guards", async () => {
+  const { dom, store, editor } = loadAdminEnv();
+  const DATA = makeSampleData();
+  const state = { session: { nick: "Dedwyshka", serverOwner: true }, featuredRentalId: "r1", theme: "dark" };
+  const css = readCombinedCss(root);
+
+  // п. 3: Drawer uses dedicated non-overlapping .ep-admin-drawer-footer (no negative-margin sticky hack)
+  assert.match(css, /\.ep-admin-drawer-footer\s*\{[^}]*flex-shrink:\s*0/);
+  assert.doesNotMatch(css, /\.ep-admin-drawer\s+\.ep-adm-drawer-foot\s*\{[^}]*margin:\s*4px\s+-16px\s+-24px/);
+
+  // п. 16 & 17: High-contrast SVG checkbox tick + repeater inputs exclude checkbox + bikes grid layout
+  assert.match(css, /input\[type="checkbox"\]:checked,\s*input\[type="checkbox"\]:indeterminate\s*\{[^}]*background-color:\s*var\(--accent\)/);
+  assert.match(css, /\.ep-adm-repeater-fields\s+input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\)/);
+  assert.match(css, /\.ep-adm-repeater\[data-repeater="bikes"\]\s+\.ep-adm-repeater-fields/);
+
+  // п. 15: Map link parser handles Yandex (ll/pt/rtext), Google (@ and !3d!4d), 2GIS, OSM, geo:
+  const plain = (v) => (v ? { lat: v.lat, lng: v.lng } : null);
+  assert.deepEqual(plain(editor.parseMapLink("https://yandex.ru/maps/?ll=37.617635%2C55.755814&z=14")), { lat: 55.755814, lng: 37.617635 });
+  assert.deepEqual(plain(editor.parseMapLink("https://yandex.ru/maps/?pt=37.557675,56.273296,pm2rdm")), { lat: 56.273296, lng: 37.557675 });
+  assert.deepEqual(plain(editor.parseMapLink("https://www.google.com/maps/@55.751244,37.618423,15z")), { lat: 55.751244, lng: 37.618423 });
+  assert.deepEqual(plain(editor.parseMapLink("https://www.google.com/maps/place/Test/data=!3d44.5612!4d38.0768")), { lat: 44.5612, lng: 38.0768 });
+  assert.deepEqual(plain(editor.parseMapLink("https://2gis.ru/moscow?m=37.620393%2C55.75396%2F16")), { lat: 55.75396, lng: 37.620393 });
+  assert.deepEqual(plain(editor.parseMapLink("https://www.openstreetmap.org/#map=14/56.2512/37.4821")), { lat: 56.2512, lng: 37.4821 });
+  assert.deepEqual(plain(editor.parseMapLink("geo:55.9339,37.1892")), { lat: 55.9339, lng: 37.1892 });
+
+  // п. 11: Delete report removes it from merged reports and persists exclusion
+  const rep = store.addReport({ target: "forum:fp1", reason: "Спам", author: "RiderA" }, DATA);
+  assert.equal(store.getMergedReports([], DATA).some((r) => r.id === rep.id), true);
+  store.deleteReport(rep.id, { moderator: "Dedwyshka", title: rep.title });
+  assert.equal(store.getMergedReports([{ id: rep.id, target: "forum:fp1", author: "RiderA", body: "Спам", created: Date.now() }], DATA).some((r) => r.id === rep.id), false);
+
+  // п. 18: Creating a forum post and undoing create (from Overview) removes it from BOTH DATA and Forum & Sources
+  const createdPost = store.saveEntity("forumPosts", { kind: "post", author: "Dedwyshka", tag: "#ремонт", text: "Тест отката из обзора", status: "published" }, DATA, "Dedwyshka");
+  store.applyToData(DATA, state);
+  assert.equal(store.getAllItems("forumPosts", DATA).some((p) => p.id === createdPost.id), true);
+  const createChange = store.loadStore().changeLog.find((c) => c.target === createdPost.id && c.field === "create");
+  assert.ok(createChange);
+  store.undoChange(createChange.id, DATA, state);
+  assert.equal(DATA.forumPosts.some((p) => p.id === createdPost.id), false);
+  assert.equal(store.getAllItems("forumPosts", DATA).some((p) => p.id === createdPost.id), false);
+
+  // п. 20: Media moderation card renders image/video preview and approve/hide/delete buttons
+  const mediaPost = store.saveEntity("forumPosts", {
+    kind: "post", author: "RiderMedia", tag: "#маршруты", text: "Фото с трассы", status: "published",
+    attachments: [
+      { id: "att-1", type: "image", url: "./assets/news/n1.jpg", name: "photo.jpg", status: "pending" },
+      { id: "att-2", type: "video", url: "https://example.test/clip.mp4", name: "clip.mp4", status: "pending" }
+    ]
+  }, DATA, "RiderMedia");
+  store.applyToData(DATA, state);
+  store.addReport({
+    target: `forum-media:${mediaPost.id}`,
+    reasonCode: "media",
+    reason: "Проверка медиавложений",
+    author: "RiderMedia",
+    context: { kind: "forum_media", id: mediaPost.id, target: mediaPost.id, author: "RiderMedia", text: "Фото с трассы", attachments: mediaPost.attachments }
+  }, DATA);
+  const container = dom.document.createElement("section");
+  dom.viewRoot.append(container);
+  editor.renderAdminPage({ container, section: "reports", DATA, state });
+  assert.match(container.innerHTML, /Модерация медиа форума/);
+  assert.match(container.innerHTML, /ep-mod-media-grid/);
+  assert.match(container.innerHTML, /<img[^>]+n1\.jpg/);
+  assert.match(container.innerHTML, /<video[^>]+clip\.mp4/);
+  assert.match(container.innerHTML, /data-report-action="approve-media"/);
+  assert.match(container.innerHTML, /data-report-action="hide-media"/);
+  assert.match(container.innerHTML, /data-report-action="delete-report"/);
+
+  // п. 14: News editor uses ep-adm-autogrow on fullText/summary
+  editor.renderAdminPage({ container, section: "news", itemId: "n1", DATA, state });
+  assert.match(container.innerHTML, /textarea class="ep-adm-autogrow" name="fullText"/);
+  assert.match(container.innerHTML, /textarea class="ep-adm-autogrow" name="summary"/);
 });

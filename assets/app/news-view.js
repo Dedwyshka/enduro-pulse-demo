@@ -10,11 +10,29 @@ globalThis.EnduroModules.newsView = function createNewsView({
     const history = adminSession.newsCoverHistory;
     const open = viewRoot.querySelector("[data-news-cover-log]")?.open;
     const dateFormat = new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeStyle: "short" });
+    const allBatches = [...new Map([...(history.pending || []), ...(history.batches || [])].filter(Boolean).map((b) => [b.id, b])).values()]
+      .sort((a, b) => (b.recordedAt || 0) - (a.recordedAt || 0) || (b.sequence || 0) - (a.sequence || 0));
+    const currentNews = typeof getSortedNews === "function" ? getSortedNews() : [];
+    const withCovers = typeof getEntityImages === "function"
+      ? currentNews.filter((item) => getEntityImages(item).length > 0).length
+      : 0;
+    const withoutCovers = Math.max(0, currentNews.length - withCovers);
+    const totalEntries = allBatches.reduce((sum, b) => sum + (Array.isArray(b.entries) ? b.entries.length : 0), 0);
+    const outcomeLabels = {
+      ok: "Все обложки прошли контроль",
+      "retry-ok": "Повтор успешен",
+      "fallback-ok": "Есть другая обложка",
+      failed: "Нет прошедшей проверку обложки"
+    };
     return `
       <details class="news-cover-log" data-news-cover-log${open ? " open" : ""}>
-        <summary>Журнал обложек</summary>
+        <summary>Журнал обложек${totalEntries ? ` (${totalEntries})` : currentNews.length ? ` · ${withCovers}/${currentNews.length}` : ""}</summary>
         <div class="news-cover-log-body">
-          ${history.batches.map(({ recordedAt, entries }) => {
+          ${currentNews.length ? `<div class="news-cover-log-summary" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; font-size:12.5px; color:var(--text-secondary);">
+            <span>В ленте: <strong>${currentNews.length}</strong> · с обложкой: <strong>${withCovers}</strong> · без обложки: <strong>${withoutCovers}</strong></span>
+            <button class="btn btn-sm" type="button" data-refresh-news="1">Проверить обложки</button>
+          </div>` : ""}
+          ${allBatches.map(({ recordedAt, entries }) => {
             const date = new Date(recordedAt);
             const validDate = Number.isFinite(date.getTime());
             return `<section class="news-cover-log-batch">
@@ -26,16 +44,16 @@ globalThis.EnduroModules.newsView = function createNewsView({
                     <span>${esc(source)}</span>
                   </div>
                   <span class="news-cover-log-reason">${esc(reason)}
-                    ${info.outcome ? `<br><strong>${esc(({"retry-ok":"Повтор успешен","fallback-ok":"Есть другая обложка",failed:"Нет прошедшей проверку обложки"})[info.outcome] || info.outcome)}</strong>
+                    ${info.outcome ? `<br><strong>${esc(outcomeLabels[info.outcome] || info.outcome)}</strong>
                     ${info.attempts===2 && info.finalReason ? esc(" · "+info.finalReason) : ""}
-                    <br>${esc([info.stage,info.http?"HTTP "+info.http:"HTTP недоступен",info.attempts+" попыт.",info.ms+" мс загрузки","очередь "+info.waitMs+" мс",info.width?info.width+"×"+info.height:""].filter(Boolean).join(" · "))}
-                    <br><span style="overflow-wrap:anywhere">${esc(info.url)}</span>` : ""}
+                    ${info.outcome !== "ok" ? `<br>${esc([info.stage,info.http?"HTTP "+info.http:"",info.attempts?info.attempts+" попыт.":"",info.ms?info.ms+" мс загрузки":"",info.waitMs?"очередь "+info.waitMs+" мс":"",info.width?info.width+"×"+info.height:""].filter(Boolean).join(" · "))}` : ""}
+                    ${info.url ? `<br><span style="overflow-wrap:anywhere">${esc(info.url)}</span>` : ""}` : ""}
                   </span>
                 </li>
               `).join("")}</ul>
             </section>`;
           }).join("")}
-          ${history.loaded && !history.batches.length && !history.pending.length ? '<p>В журнале пока нет записей.</p>' : ""}
+          ${!allBatches.length && !history.reading ? `<p>${currentNews.length ? "Отклонённых обложек нет — нажмите «Проверить обложки», чтобы записать свежий аудит." : "В журнале пока нет записей."}</p>` : ""}
           ${history.reading ? '<p role="status">Загружаем историю…</p>' : ""}
           ${history.readError ? '<p class="news-cover-log-error" role="status">Не удалось загрузить историю.</p>' : ""}
           ${!history.reading && (history.nextBefore || history.readError) ? `

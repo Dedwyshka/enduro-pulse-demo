@@ -5,6 +5,7 @@ globalThis.EnduroModules.state = function createState({ DATA }) {
   const USERDATA_STORAGE_KEY = "enduro_pulse_userdata";
   const ACCOUNTS_STORAGE_KEY = "enduro_accounts_v1";
   const READ_NEWS_STORAGE_KEY = "enduro_pulse_read_news_v1";
+  const FORUM_TAGS_STORAGE_KEY = "enduro_pulse_forum_tags_v1";
   const NEWS_NEW_TTL_MS = 24 * 60 * 60 * 1000;
   const READ_NEWS_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
   const READ_NEWS_MAX_ENTRIES = 1000;
@@ -97,6 +98,10 @@ globalThis.EnduroModules.state = function createState({ DATA }) {
     openEventReviewsIds: [],
     forumFilter: "all",
     forumStatus: "loading",
+    customForumTags: loadSavedForumTags(),
+    forumDraftAttachments: [],
+    forumPostDraftText: "",
+    forumUrlInputOpen: false,
     openForumThreadIds: [],
     replyingForumTo: { postId: null, author: null },
     viewingProfileNick: null,
@@ -131,6 +136,26 @@ globalThis.EnduroModules.state = function createState({ DATA }) {
     }
   }
 
+  function loadSavedForumTags() {
+    try {
+      const raw = window.localStorage.getItem(FORUM_TAGS_STORAGE_KEY);
+      const parsed = JSON.parse(raw || "[]");
+      if (!Array.isArray(parsed)) return [];
+      const seen = new Set(FORUM_TAGS.map((t) => t.toLowerCase()));
+      const out = [];
+      for (const item of parsed) {
+        const tag = String(item || "").trim().toLowerCase();
+        if (/^#[a-zа-яё0-9_]{1,32}$/i.test(tag) && !seen.has(tag)) {
+          seen.add(tag);
+          out.push(tag);
+        }
+      }
+      return out.slice(0, 60);
+    } catch (_) {
+      return [];
+    }
+  }
+
   function loadSavedTheme() {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -143,7 +168,7 @@ globalThis.EnduroModules.state = function createState({ DATA }) {
 
   return {
     OWNER_NICK, THEME_STORAGE_KEY, SESSION_STORAGE_KEY, USERDATA_STORAGE_KEY, ACCOUNTS_STORAGE_KEY,
-    READ_NEWS_STORAGE_KEY, NEWS_NEW_TTL_MS, READ_NEWS_RETENTION_MS, READ_NEWS_MAX_ENTRIES,
+    READ_NEWS_STORAGE_KEY, FORUM_TAGS_STORAGE_KEY, NEWS_NEW_TTL_MS, READ_NEWS_RETENTION_MS, READ_NEWS_MAX_ENTRIES,
     FORUM_TAGS, NEWS_PER_PAGE, state
   };
 };

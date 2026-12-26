@@ -9,10 +9,10 @@
   top: 44px;
   width: 340px;
   max-width: calc(100vw - 24px);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+  background: var(--ep-popover-bg, var(--bg-surface));
+  border: 1px solid var(--ep-popover-border, var(--border-strong));
+  border-radius: var(--ep-popover-radius, 10px);
+  box-shadow: var(--ep-popover-shadow, 0 14px 34px rgba(0, 0, 0, 0.48));
   z-index: 60;
   overflow: hidden;
 }
@@ -134,10 +134,10 @@
   max-width: calc(100vw - 24px);
   max-height: calc(100vh - 76px);
   overflow-y: auto;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+  background: var(--ep-popover-bg, var(--bg-surface));
+  border: 1px solid var(--ep-popover-border, var(--border-strong));
+  border-radius: var(--ep-popover-radius, 10px);
+  box-shadow: var(--ep-popover-shadow, 0 14px 34px rgba(0, 0, 0, 0.48));
   z-index: 70;
   padding: 10px;
   scrollbar-width: thin;

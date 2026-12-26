@@ -12,13 +12,15 @@ globalThis.EnduroModules.dialogsSettings = function createDialogsSettings({
     const activeSettingsTab = state.settingsTab || "profile";
     const draftAvPreset = normalizeAvatarPreset(state.settingsDraftAvatarPreset || user.avatarPreset || "emblem:visor");
     const draftBnPreset = normalizeBannerPreset(state.settingsDraftBannerPreset || user.bannerPreset || "blank");
-    const draftNum = state.settingsDraftRiderNumber;
     const rawRing = String(state.settingsDraftAvatarRing || user.avatarRing || "#F2F4F7").trim();
     const draftRing = /^#[0-9a-f]{3,8}$/i.test(rawRing) ? rawRing : "#F2F4F7";
+    const garageBike = Array.isArray(state.garage) && state.garage.length
+      ? `${state.garage[0].model} ${state.garage[0].year}`.trim()
+      : "";
+    const previewBike = garageBike || user.bike || "Эндуро райдер";
     const previewUser = {
       nick: user.nick,
       initials: getInitials(user.nick),
-      riderNumber: draftNum,
       avatarRing: draftRing,
       avatarPreset: draftAvPreset,
       avatarUrl: state.settingsDraftAvatarUrl || null,
@@ -61,10 +63,10 @@ globalThis.EnduroModules.dialogsSettings = function createDialogsSettings({
         <div class="settings-main">
           <div class="settings-body">
             <section id="settingsPanel-profile" class="settings-panel ${activeSettingsTab === "profile" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="profile">
-              <p class="form-hint">Контакты, дата рождения, фото, гараж, избранное и подписки хранятся локально в этом браузере для профиля владельца. Модель и год в поле «Мотоцикл» участвуют в подборе товаров.</p>
+              <p class="form-hint">Контакты, дата рождения, фото, гараж, избранное и подписки хранятся локально в этом браузере для профиля владельца. Техника управляется в разделе «Мой гараж».</p>
               <div class="settings-panel-head">
                 <h3 class="settings-panel-title">Профиль</h3>
-                <p class="settings-panel-desc">Основные данные райдера, контакты и техника</p>
+                <p class="settings-panel-desc">Основные данные райдера и контакты</p>
               </div>
 
               <div class="settings-fields-grid">
@@ -75,10 +77,6 @@ globalThis.EnduroModules.dialogsSettings = function createDialogsSettings({
                 <div class="field">
                   <label for="setCity">Город</label>
                   <input id="setCity" type="text" value="${esc(user.city || "")}" placeholder="Москва / МО">
-                </div>
-                <div class="field">
-                  <label for="setBike">Мотоцикл</label>
-                  <input id="setBike" type="text" value="${esc(user.bike || "")}" placeholder="Например, KTM 250 EXC-F 2010">
                 </div>
                 <div class="field">
                   <label for="setEmail">Почта</label>
@@ -92,28 +90,13 @@ globalThis.EnduroModules.dialogsSettings = function createDialogsSettings({
                   <label for="setBirthday">Дата рождения</label>
                   <input id="setBirthday" class="settings-date-input" type="date" value="${esc(user.birthday || "")}">
                 </div>
-                <div class="field">
-                  <label for="setStatus">Тег под ником</label>
-                  <input id="setStatus" type="text" value="${esc(user.status || "")}" placeholder="Например, Катаю хард-эндуро">
-                </div>
-                <div class="field">
-                  <label for="setRiderNumber">Личный номер</label>
-                  <div class="rider-tag-input"><span aria-hidden="true">#</span><input id="setRiderNumber" type="text" maxlength="3" value="${esc(draftNum)}" aria-describedby="riderTagHint" autocomplete="off"></div>
-                  <small id="riderTagHint">Не показывается рядом с ником</small>
-                </div>
               </div>
             </section>
 
             <section id="settingsPanel-appearance" class="settings-panel ${activeSettingsTab === "appearance" ? "is-active" : "hidden"}" role="tabpanel" data-settings-panel="appearance">
-              <div class="field award-choice">
-                <label for="awardStyle">Достижения в шапке профиля</label>
-                <select id="awardStyle">
-                  ${[["patch", "Нашивки"], ["compact", "Компактные значки"], ["progress", "Прогресс"]].map(([id, title]) => `<option value="${id}" ${club.awardStyle(user) === id ? "selected" : ""}>${title}</option>`).join("")}
-                </select>
-              </div>
               <div class="settings-panel-head">
                 <h3 class="settings-panel-title">Внешний вид</h3>
-                <p class="settings-panel-desc">Аватар и баннер в шапке твоего профиля</p>
+                <p class="settings-panel-desc">Аватар, баннер, тег под ником и стиль достижений в шапке профиля</p>
               </div>
 
               <div class="settings-preview-card" id="settingsPreviewCard">
@@ -131,8 +114,21 @@ globalThis.EnduroModules.dialogsSettings = function createDialogsSettings({
                       <strong class="settings-preview-nick" id="settingsPreviewNick">${esc(user.nick)}</strong>
                     </div>
                     <span class="settings-preview-status" id="settingsPreviewStatus">${esc(user.status || "")}</span>
-                    <span class="settings-preview-bike" id="settingsPreviewBike">${esc([user.bike || "Эндуро райдер", user.city].filter(Boolean).join(" · "))}</span>
+                    <span class="settings-preview-bike" id="settingsPreviewBike">${esc([previewBike, user.city].filter(Boolean).join(" · "))}</span>
                   </div>
+                </div>
+              </div>
+
+              <div class="settings-fields-grid settings-appearance-fields">
+                <div class="field">
+                  <label for="setStatus">Тег под ником</label>
+                  <input id="setStatus" type="text" maxlength="80" value="${esc(user.status || "")}" placeholder="Например, Катаю хард-эндуро">
+                </div>
+                <div class="field award-choice">
+                  <label for="awardStyle">Достижения в шапке профиля</label>
+                  <select id="awardStyle">
+                    ${[["patch", "Нашивки"], ["compact", "Компактные значки"], ["progress", "Прогресс"]].map(([id, title]) => `<option value="${id}" ${club.awardStyle(user) === id ? "selected" : ""}>${title}</option>`).join("")}
+                  </select>
                 </div>
               </div>
 
@@ -161,7 +157,7 @@ globalThis.EnduroModules.dialogsSettings = function createDialogsSettings({
                   </div>
                 </div>
                 <div class="settings-avatar-grid is-grouped" role="group" aria-labelledby="studioAvatarLabel">
-                  ${renderStudioAvatarTiles(draftAvPreset, Boolean(state.settingsDraftAvatarUrl), draftNum, previewUser.initials)}
+                  ${renderStudioAvatarTiles(draftAvPreset, Boolean(state.settingsDraftAvatarUrl), "", previewUser.initials)}
                 </div>
               </div>
             </section>

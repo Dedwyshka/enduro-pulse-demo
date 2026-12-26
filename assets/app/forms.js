@@ -2,8 +2,13 @@
 globalThis.EnduroModules.forms = function installForms({
     DATA, state, viewRoot, modalBody, saveChange, getCurrentUser, showToast, requireAuth,
     getProfileLikedVisibleKeys, acceptReview, restoreFilterFocus, showBikeTooltip, hideBikeTooltip,
-    getProductMinInStock, openWishlistPopover, renderActiveView, publishEntry
+    getProductMinInStock, openWishlistPopover, renderActiveView, publishEntry,
+    extractForumTags, rememberForumTags, submitForumMediaModeration, bindForumComposerControls
   }) {
+  const parseForumTags = (txt) => (typeof extractForumTags === "function"
+    ? extractForumTags(txt)
+    : [...new Set((String(txt || "").match(/#[A-Za-zА-Яа-яЁё0-9_]{1,32}/g) || []).map((t) => t.toLowerCase()))]);
+  bindForumComposerControls?.({ viewRoot, showToast, renderActiveView });
   // Bike hover preview in viewRoot & modalBody
   modalBody.addEventListener("pointermove", () => {
     state.modalWaitPointerMove = false;
@@ -214,9 +219,12 @@ globalThis.EnduroModules.forms = function installForms({
       if (!requireAuth("Войдите, чтобы публиковать посты на форуме.")) return;
       const textEl = document.getElementById("forumPostText");
       const text = textEl ? textEl.value.trim() : "";
-      const tag = document.getElementById("forumPostTag").value;
-      const motif = document.getElementById("forumPostMotif").value || null;
-      if (!text) return showToast("Напишите текст поста");
+      const attachments = Array.isArray(state.forumDraftAttachments)
+        ? state.forumDraftAttachments.map((a) => ({ ...a, status: "pending" }))
+        : [];
+      if (!text && !attachments.length) return showToast("Напишите текст поста или прикрепите фото/видео");
+      const tags = parseForumTags(text);
+      const tag = tags[0] || "";
 
       const user = getCurrentUser();
       const store = typeof window === "object" ? window.EnduroAdminStore : null;
@@ -225,16 +233,31 @@ globalThis.EnduroModules.forms = function installForms({
       ) && document.querySelector?.('meta[name="enduro-admin"]')?.content !== "1";
 
       let published = false;
+      let createdPostId = "";
       if (!isLocal) {
-        published = Boolean(await publishEntry(e.target, "post", "", text, { tag, motif }, Boolean(store?.saveEntity && state.session?.serverOwner)));
+        const res = await publishEntry(
+          e.target, "post", "", text || "Медиавложение",
+          { tag, tags, attachments },
+          Boolean(store?.saveEntity && state.session?.serverOwner)
+        );
+        if (res) {
+          published = true;
+          createdPostId = res.id || "";
+          if (attachments.length && createdPostId) {
+            const livePost = DATA.forumPosts.find((p) => p.id === createdPostId);
+            if (livePost) { livePost.tags = tags; livePost.attachments = attachments; }
+          }
+        }
       }
       if (!published && store?.saveEntity && (isLocal || state.session?.serverOwner)) {
-        store.saveEntity("forumPosts", {
+        const saved = store.saveEntity("forumPosts", {
           kind: "post",
           author: user.nick,
           handle: "@" + user.nick,
           tag,
-          motif,
+          tags,
+          attachments,
+          mediaHidden: false,
           text,
           time: new Date().toLocaleString("ru-RU"),
           created: Date.now(),
@@ -245,13 +268,19 @@ globalThis.EnduroModules.forms = function installForms({
           accent: "#ff493e",
           status: "published"
         }, DATA, user.nick);
+        createdPostId = saved?.id || "";
         store.applyToData?.(DATA, state);
         published = true;
       }
       if (!published) return;
+      rememberForumTags?.(tags);
+      submitForumMediaModeration?.({ store, createdPostId, user, text, attachments });
+      state.forumDraftAttachments = [];
+      state.forumPostDraftText = "";
+      state.forumUrlInputOpen = false;
       if (textEl) textEl.value = "";
       renderActiveView();
-      showToast("Пост опубликован на форуме");
+      showToast(attachments.length ? "Пост опубликован, медиа отправлены в модерацию" : "Пост опубликован на форуме");
       return;
     }
 

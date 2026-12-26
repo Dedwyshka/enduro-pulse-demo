@@ -15,6 +15,12 @@ function reportContext(q, row) {
   const parts = row.target.split(":");
   const type = parts.shift();
   const id = parts.pop();
+  if (type === "forum-media" && id) {
+    const source = q("SELECT * FROM entries WHERE id=? AND kind='post'", id)[0];
+    if (!source) return;
+    const hidden = q("SELECT report FROM hidden WHERE entry=?", id)[0];
+    return { ...safeJsonObject(source.body), id, author: source.author, kind: "forum_media", hiddenBy: hidden?.report };
+  }
   const kind = type === "review" ? parts.shift() : ({ forum: "post", freply: "reply", comment: "comment" })[type];
   if (!id || !MODERATABLE_KINDS.has(kind)) return;
   const source = q("SELECT * FROM entries WHERE id=? AND kind=?", id, kind)[0];
@@ -62,6 +68,20 @@ export function handleModeration({ action, data, moderator, now, q, storage, own
 
   const decision = data.decision;
   const reason = clean(data.reason, 500);
+
+  if (decision === "deleteReport") {
+    const reportId = clean(data.target || data.reportId, 200);
+    if (!reportId) return fail("Проверь жалобу.");
+    const existing = q("SELECT * FROM entries WHERE id=? AND kind IN ('report','closed')", reportId)[0];
+    if (!existing) return fail("Жалоба не найдена.", 404);
+    const source = reportContext(q, existing);
+    const finalReason = reason || "Жалоба удалена модератором";
+    storage.transactionSync(() => {
+      q("DELETE FROM entries WHERE id=? AND kind IN ('report','closed')", reportId);
+      q("INSERT INTO decisions VALUES(?,?,?,?,?,?)", reportId, source?.id || null, "deleteReport", finalReason, owner, now);
+    });
+    return Response.json({ ok: true, deleted: reportId });
+  }
 
   if (decision === "hideDirect" || decision === "restoreDirect") {
     const entryId = clean(data.entryId || data.target, 200);

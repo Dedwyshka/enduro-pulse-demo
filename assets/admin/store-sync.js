@@ -56,7 +56,13 @@
       }
       if (NUMBER_FIELDS.has(field)) {
         const num = Number(v);
-        if (Number.isFinite(num)) entity[field] = num;
+        if (Number.isFinite(num)) {
+          entity[field] = num;
+          if (kind === "events" && (field === "lat" || field === "lng")) {
+            const nextCoords = { ...(entity.coords || {}), [field]: num };
+            if (Number.isFinite(nextCoords.lat) && Number.isFinite(nextCoords.lng)) entity.coords = nextCoords;
+          }
+        }
         return;
       }
       if (BOOLEAN_FIELDS.has(field)) {
@@ -270,12 +276,6 @@
         if (store.settings.featuredRentalId && DATA.rentals?.some((r) => r.id === store.settings.featuredRentalId)) {
           state.featuredRentalId = store.settings.featuredRentalId;
         }
-        if (store.settings.defaultTheme) {
-          state.theme = store.settings.defaultTheme;
-        }
-      }
-      if (typeof document !== "undefined" && store.settings.defaultTheme) {
-        document.documentElement?.setAttribute?.("data-theme", store.settings.defaultTheme);
       }
       if (store.settings.ownerProfile && DATA.users) {
         const nick = store.settings.ownerProfile.nick || state?.session?.nick || "Dedwyshka";
@@ -324,9 +324,6 @@
         }
         if (partialSettings.featuredRentalId !== undefined) {
           s.settings.featuredRentalId = String(partialSettings.featuredRentalId || "").trim();
-        }
-        if (partialSettings.defaultTheme !== undefined) {
-          s.settings.defaultTheme = String(partialSettings.defaultTheme || "").trim();
         }
         if (partialSettings.ownerProfile && typeof partialSettings.ownerProfile === "object") {
           s.settings.ownerProfile = { ...s.settings.ownerProfile, ...clone(partialSettings.ownerProfile) };

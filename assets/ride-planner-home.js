@@ -40,7 +40,7 @@
         </div>
         <div class="ride-home-fields">
           <label class="ride-home-region">Направление
-            <select name="region" data-ride-native>
+            <select name="region">
               <option value="">Москва и МО</option>
               <option value="north">Север</option>
               <option value="south">Юг</option>
@@ -52,7 +52,7 @@
             <input type="date" name="day" aria-describedby="ride-home-hint">
           </label>
           <label>Бюджет на человека
-            <select name="budget" data-ride-native>
+            <select name="budget">
               <option value="">Любой</option>
               <option value="5000">До 5 000 ₽</option>
               <option value="7500">До 7 500 ₽</option>

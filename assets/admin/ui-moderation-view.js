@@ -61,6 +61,7 @@
           <div class="ep-adm-filters">
             <select class="ep-adm-select" data-mod-filter-type aria-label="Фильтр по типу объекта">
               <option value="all"${f.type === "all" ? " selected" : ""}>Все типы</option>
+              <option value="forum_media"${f.type === "forum_media" ? " selected" : ""}>Медиа форума</option>
               <option value="post"${f.type === "post" ? " selected" : ""}>Пост форума</option>
               <option value="reply"${f.type === "reply" ? " selected" : ""}>Ответ в форуме</option>
               <option value="comment"${f.type === "comment" ? " selected" : ""}>Комментарий</option>
@@ -95,6 +96,7 @@
             <button type="button" class="ep-adm-action-btn is-ok" data-mod-bulk="resolve" ${selectedVisible.length ? "" : "disabled"}>Отметить решёнными</button>
             <button type="button" class="ep-adm-action-btn" data-mod-bulk="dismiss" ${selectedVisible.length ? "" : "disabled"}>Отклонить</button>
             <button type="button" class="ep-adm-action-btn is-danger" data-mod-bulk="hide" ${selectedVisible.length ? "" : "disabled"}>Скрыть контент</button>
+            <button type="button" class="ep-adm-action-btn is-danger" data-mod-bulk="delete-report" ${selectedVisible.length ? "" : "disabled"}>Удалить жалобы</button>
           </div>
         </div>` : "";
 
@@ -125,9 +127,24 @@
                     ? '<span class="ep-mod-target-flag">Удалено модератором</span> '
                     : rep.isHidden
                       ? '<span class="ep-mod-target-flag">Скрыто модератором</span> '
-                      : ""}
+                      : rep.mediaHidden
+                        ? '<span class="ep-mod-target-flag">Медиа скрыто модератором</span> '
+                        : rep.mediaApproved
+                          ? '<span class="ep-mod-target-flag is-ok">Медиа одобрено</span> '
+                          : ""}
                   ${esc(rep.quote)}
                 </blockquote>
+
+                ${Array.isArray(rep.attachments) && rep.attachments.length ? `
+                <div class="ep-mod-media-grid" data-mod-media-grid>
+                  ${rep.attachments.map((att) => `
+                    <div class="ep-mod-media-item${att.status === "hidden" || rep.mediaHidden ? " is-media-hidden" : ""}">
+                      ${att.type === "video"
+                        ? `<video src="${esc(att.url)}"${att.poster ? ` poster="${esc(att.poster)}"` : ""} controls preload="metadata" playsinline></video>`
+                        : `<img src="${esc(att.url)}" alt="${esc(att.name || "Вложение поста")}" loading="lazy">`}
+                      <span class="ep-mod-media-badge">${att.type === "video" ? "Видео" : "Фото"}${att.status === "approved" && !rep.mediaHidden ? " · Одобрено" : (att.status === "hidden" || rep.mediaHidden ? " · Скрыто" : "")}</span>
+                    </div>`).join("")}
+                </div>` : ""}
 
                 <div class="ep-mod-reporter-note"><strong>Пояснение заявителя:</strong> «${esc(rep.complaintText)}»</div>
 
@@ -158,6 +175,9 @@
                 <div class="ep-mod-actions">
                   <button type="button" class="ep-adm-action-btn" data-mod-open-hash="${esc(rep.openHash)}" title="Открыть объект на сайте без смены профиля">Открыть объект</button>
                   ${canEditObj ? `<button type="button" class="ep-adm-action-btn" data-mod-edit-section="${esc(rep.editSection)}" data-mod-edit-id="${esc(rep.editId)}" title="Открыть карточку объекта в редакторе админки">Редактировать объект</button>` : ""}
+                  ${rep.isMediaModeration || (rep.attachments && rep.attachments.length) ? `
+                    <button type="button" class="ep-adm-action-btn is-ok" data-report-action="approve-media" data-report-id="${esc(rep.id)}" title="Одобрить прикреплённые фото и видео">Одобрить</button>
+                    ${!rep.mediaHidden ? `<button type="button" class="ep-adm-action-btn is-warn" data-report-action="hide-media" data-report-id="${esc(rep.id)}" title="Скрыть медиавложения, оставив текст поста">Скрыть медиа</button>` : ""}` : ""}
                   ${rep.status.code === "new" ? `<button type="button" class="ep-adm-action-btn is-warn" data-report-action="progress" data-report-id="${esc(rep.id)}" title="Перевести жалобу в статус «В работе»">В работу</button>` : ""}
                   ${rep.isHidden || rep.isDeleted
                     ? `<button type="button" class="ep-adm-action-btn is-ok" data-report-action="restore" data-report-id="${esc(rep.id)}" title="Вернуть скрытый контент на сайт">Восстановить</button>`
@@ -165,6 +185,7 @@
                   ${!rep.isDeleted ? `<button type="button" class="ep-adm-action-btn is-danger" data-report-action="delete" data-report-id="${esc(rep.id)}" title="Удалить контент с возможностью отмены">Удалить контент</button>` : ""}
                   ${rep.status.code !== "resolved" ? `<button type="button" class="ep-adm-action-btn is-ok" data-report-action="resolve" data-report-id="${esc(rep.id)}" title="Отметить жалобу как решённую">Отметить решённой</button>` : ""}
                   ${rep.status.code !== "dismissed" ? `<button type="button" class="ep-adm-action-btn" data-report-action="dismiss" data-report-id="${esc(rep.id)}" title="Отклонить жалобу без скрытия контента">Отклонить жалобу</button>` : ""}
+                  <button type="button" class="ep-adm-action-btn is-danger" data-report-action="delete-report" data-report-id="${esc(rep.id)}" title="Полностью удалить эту жалобу из очереди">Удалить жалобу</button>
                   <button type="button" class="ep-adm-action-btn" data-mod-note-toggle="${esc(rep.id)}" title="Добавить или изменить заметку модератора">Заметка модератора</button>
                 </div>
               </article>`;

@@ -4,229 +4,68 @@
   "sources": [
     "enduro-club",
     "marshalone",
-    "tg-raceenduro"
+    "tg-raceenduro",
+    "project18"
   ],
   "items": [
     {
-      "id": "mo-298bee18-00d4-407b-9d02-f9587ba59e2d",
+      "id": "mo-bcf6b899-688c-4e58-a808-862b79c300d0",
       "source": "marshalone",
       "sourceLabel": "MarshalOne",
-      "title": "ICEWATER",
-      "startDate": "2026-12-05",
-      "endDate": "2026-12-05",
+      "title": "\"Зимнее эндуро\"",
+      "startDate": "2026-12-26",
+      "endDate": "2026-12-26",
       "city": "УФА",
       "region": "Республика Башкортостан",
       "locationText": "УФА",
       "isMskMo": false,
-      "discipline": "Эндуро-спринт",
-      "classes": [
-        "Шипы",
-        "Без шипов",
-        "Перед шипы"
-      ],
-      "registrationStatus": "closed",
-      "registrationLabel": "Регистрация закрыта",
-      "competitorsCount": 18,
-      "maxCompetitors": null,
-      "feeText": "3 000 ₽",
-      "summary": "Описание: Трасса представляет собой круговую гонку или гонку в формате спринт из точки А в точку Б. Зависит от количества снега. Все классы едут по летней трассе ?бронзы? или ?железа? (тоже зависит от количества снега). Длина трека 10-30 км. Препятствия подъемы и спуски с разгоном, лес и холмы.…",
-      "url": "https://marshalone.ru/card/298bee18-00d4-407b-9d02-f9587ba59e2d",
-      "extraUrls": [
-        {
-          "label": "Telegram @raceenduro",
-          "url": "https://t.me/raceenduro/2967"
-        }
-      ],
-      "poster": "./assets/live-races/mo-298bee18-00d4-407b-9d02-f9587ba59e2d-50d9f82dc0.jpg",
-      "coords": null
-    },
-    {
-      "id": "tg-raceenduro-2968",
-      "source": "tg-raceenduro",
-      "sourceLabel": "Telegram @raceenduro",
-      "title": "Кубок Эндуро",
-      "startDate": "2026-12-05",
-      "endDate": "2026-12-05",
-      "city": "Гудермес",
-      "region": "Чеченская Республика",
-      "locationText": "Чеченская Республика, г. Гудермес",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [],
-      "registrationStatus": "closed",
-      "registrationLabel": "Регистрация закрыта",
-      "competitorsCount": null,
-      "maxCompetitors": null,
-      "feeText": "5 000 ₽",
-      "summary": "Трек около 8 км. Лес, ручей, карьер, коварные подъемы, неожиданные спуски и препятствия · Взнос – 5 000 р. · Требования – 🤷‍♂️ · Регистрация до 03.12.2026: +79640640009",
-      "url": "https://t.me/raceenduro/2968",
-      "extraUrls": [],
-      "poster": "./assets/live-races/tg-raceenduro-2968-f1a0f1ff22.jpg",
-      "coords": null
-    },
-    {
-      "id": "mo-bea24c14-225f-48fc-969a-8e7c636c0d39",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "СУПЕР ЭНДУРО",
-      "startDate": "2026-12-05",
-      "endDate": "2026-12-05",
-      "city": "Тольятти",
-      "region": "Самарская область",
-      "locationText": "Тольятти, Самарская обл.",
-      "isMskMo": false,
-      "discipline": "Суперэндуро",
-      "classes": [
-        "Квалификация"
-      ],
-      "registrationStatus": "closed",
-      "registrationLabel": "Регистрация закрыта",
-      "competitorsCount": 17,
-      "maxCompetitors": 40,
-      "feeText": "6 000 ₽",
-      "summary": "Гонка СУПЕР ЭНДУРО И открытие первого в области крытого ангара с эндуро-трассой Информация для участников и регламент: Взнос 6000 руб до 4.12 Количество участников всего 40 чел. Возраст 18+ обязательно наличие страховки Регистрация: Регистрация с 9:00 до 10:00 Брифинг в 10:00 Один класс, после…",
-      "url": "https://marshalone.ru/card/bea24c14-225f-48fc-969a-8e7c636c0d39",
-      "extraUrls": [
-        {
-          "label": "Telegram @raceenduro",
-          "url": "https://t.me/raceenduro/2976"
-        }
-      ],
-      "poster": "./assets/live-races/mo-bea24c14-225f-48fc-969a-8e7c636c0d39-a4a84594f6.jpg",
-      "coords": {
-        "lat": 53.508525,
-        "lng": 49.41822
-      }
-    },
-    {
-      "id": "mo-b0dbbe31-cfc1-4cf8-995f-6d464a91a3b8",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "«Замерзший творожок»",
-      "startDate": "2026-12-12",
-      "endDate": "2026-12-12",
-      "city": "УФА",
-      "region": "",
-      "locationText": "УФА",
-      "isMskMo": false,
       "discipline": "Эндуро",
       "classes": [
         "Шипы",
         "Без шипов",
         "Перед шипы"
       ],
-      "registrationStatus": "closed",
-      "registrationLabel": "Регистрация закрыта",
-      "competitorsCount": 4,
+      "registrationStatus": "open",
+      "registrationLabel": "Регистрация открыта",
+      "competitorsCount": 12,
       "maxCompetitors": null,
       "feeText": "",
-      "summary": "Круг будет одинаковый для всех и состоять из стадиона и треку по всем нашим карьерам . Количество кругов - 5 для каждого класса. Эндуро-стадион едут только классы \"Перед шипы\" и \"Без шипов\". Классы: Шипы Без Шипов Перед шипы Абсолют (лучшие гонщики независимо от резины) Стартовые взносы у всех…",
-      "url": "https://marshalone.ru/card/b0dbbe31-cfc1-4cf8-995f-6d464a91a3b8",
+      "summary": "4 этап Чемпионата РБ по зимнему эндуро. Круг будет одинаковый для всех и состоять из стадиона и треку по всем нашим карьерам . Количество кругов - 5 для каждого класса. Эндуро-стадион едут только классы \"Перед шипы\" и \"Без шипов\". Классы: Шипы Без Шипов Перед шипы Абсолют (лучшие гонщики на…",
+      "url": "https://marshalone.ru/card/bcf6b899-688c-4e58-a808-862b79c300d0",
       "extraUrls": [],
-      "poster": "./assets/live-races/mo-b0dbbe31-cfc1-4cf8-995f-6d464a91a3b8-50ba99de64.jpg",
+      "poster": "./assets/live-races/mo-bcf6b899-688c-4e58-a808-862b79c300d0-ee2780872d.jpg",
       "coords": null
     },
     {
-      "id": "ec-1283",
+      "id": "ec-1286",
       "source": "enduro-club",
       "sourceLabel": "Enduro Club",
-      "title": "Гонка снежный переполох в честь ДР клуба Эндуро ОпаНа",
-      "startDate": "2026-12-12",
-      "endDate": "2026-12-12",
-      "city": "Егорьевск",
-      "region": "Московская область",
-      "locationText": "г.Егорьевск д.Кукшево",
-      "isMskMo": true,
+      "title": "БОР Extreme Зимник",
+      "startDate": "2026-12-26",
+      "endDate": "2026-12-26",
+      "city": "Кетовский р.",
+      "region": "Курганская область",
+      "locationText": "Курганская обл, Кетовский р., с. Введенское.",
+      "isMskMo": false,
       "discipline": "Кантри-кросс / Эндуро",
       "classes": [
-        "Хобби",
-        "Лайт",
-        "ПитБайк"
+        "Треллеборг",
+        "Шип",
+        "Без шипа",
+        "Кроссовые 85см3",
+        "Питбайк старшая",
+        "Питбайк младшая"
       ],
       "registrationStatus": "closed",
       "registrationLabel": "Регистрация закрыта",
-      "competitorsCount": 8,
+      "competitorsCount": 47,
       "maxCompetitors": null,
-      "feeText": "3 000 ₽",
-      "summary": "Приглашаю на «Снежный переполох» 🎄🏍️ — вместе отмечаем день рождения клуба «Эндуро ОпаНа»!📅 12 декабря. Регистрация — в 9:30.🏁 Классы и формат:Хобби. Тайм-бар: 2 ч 30 мин. Максимум — 3 круга.Лайт. Тайм-бар: 1 ч 30 мин. Максимум — 2 круга. Питбайки. Максимум — 3 круга по 7 км.🛣 Трасса: кантрикросс…",
-      "url": "https://enduro-club.ru/1283",
-      "extraUrls": [
-        {
-          "label": "Telegram @raceenduro",
-          "url": "https://t.me/raceenduro/2979"
-        }
-      ],
-      "poster": "./assets/live-races/ec-1283-b017cde4a2.webp",
-      "coords": {
-        "lat": 55.361326,
-        "lng": 38.978233
-      }
-    },
-    {
-      "id": "ec-1282",
-      "source": "enduro-club",
-      "sourceLabel": "Enduro Club",
-      "title": "ПРОХВАТ В НОВОРОССИЙСКЕ",
-      "startDate": "2026-12-12",
-      "endDate": "2026-12-12",
-      "city": "Новороссийск",
-      "region": "",
-      "locationText": "Новороссийск",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [
-        "Хард",
-        "Лайт"
-      ],
-      "registrationStatus": "closed",
-      "registrationLabel": "Регистрация закрыта",
-      "competitorsCount": 73,
-      "maxCompetitors": null,
-      "feeText": "2 000 ₽",
-      "summary": "❗️перенос ❗️12 декабря 2026 года в Новороссийске на базе эндуро-парка «Новороссийск» пройдёт прохват. 📍 Место проведения: эндуро-парк «Новороссийск»🧭 Координаты: 44.774087, 37.680949📞 Телефон для связи: 8 918 994-24-26💰 Стоимость участия: 2000 ₽ Программа мероприятия: 09:00 — регистрация…",
-      "url": "https://enduro-club.ru/1282",
+      "feeText": "",
+      "summary": "Всем привет! Приглашаем к участию в соревнованиях!КАНТРИ-КРОСС в сосновом бору. Расчищенная трасса протяженностью 2 км, шириной 3-6 метров. Трек скоростной, по типу кроссовой трассы. С небольшими перепадами высоты, включая пару лёгких кроссовых элементов.Будет общий старт, 5 кругов по два заезда…",
+      "url": "https://enduro-club.ru/1286",
       "extraUrls": [],
-      "poster": "./assets/live-races/ec-1282-415b3a760d.webp",
-      "coords": {
-        "lat": 44.774087,
-        "lng": 37.680949
-      }
-    },
-    {
-      "id": "mo-21c0496b-5d50-4092-81a6-547e03623f6e",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "Sabitov_Race",
-      "startDate": "2026-12-19",
-      "endDate": "2026-12-19",
-      "city": "Верхнеяркеево",
-      "region": "Респ. Башкортостан",
-      "locationText": "Верхнеяркеево, Респ. Башкортостан",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [
-        "Шипы",
-        "Без Шипов",
-        "Перед шипы"
-      ],
-      "registrationStatus": "closed",
-      "registrationLabel": "Регистрация закрыта",
-      "competitorsCount": 9,
-      "maxCompetitors": 100,
-      "feeText": "3 000 ₽",
-      "summary": "Приглашаем тебя на дружескую и атмосферную зимнюю эндуро-гонку Sabitov Race!!! Мероприятие состоится 19 декабря 2026 года!!! Это будет не просто заезд, а настоящий взрыв эмоций и чистый поток адреналина, тот самый драйв, который хочется переживать снова и снова! Ты готов пролететь по заснеженным…",
-      "url": "https://marshalone.ru/card/21c0496b-5d50-4092-81a6-547e03623f6e",
-      "extraUrls": [
-        {
-          "label": "Telegram @raceenduro",
-          "url": "https://t.me/raceenduro/2980"
-        }
-      ],
-      "poster": "./assets/live-races/mo-21c0496b-5d50-4092-81a6-547e03623f6e-8ed29f16ea.jpg",
-      "coords": {
-        "lat": 55.450455,
-        "lng": 54.30748
-      }
+      "poster": "./assets/live-races/ec-1286-bd63aaf60d.webp",
+      "coords": null
     },
     {
       "id": "ec-1285",
@@ -236,7 +75,7 @@
       "startDate": "2026-12-27",
       "endDate": "2026-12-27",
       "city": "НОВОРОССИЙСК",
-      "region": "",
+      "region": "Краснодарский край",
       "locationText": "НОВОРОССИЙСК",
       "isMskMo": false,
       "discipline": "Суперэндуро",
@@ -247,13 +86,13 @@
       ],
       "registrationStatus": "open",
       "registrationLabel": "Регистрация открыта",
-      "competitorsCount": 21,
+      "competitorsCount": 37,
       "maxCompetitors": null,
       "feeText": "3 000 ₽",
       "summary": "💣 ГРАНДИОЗНОЕ ПРЕДНОВОГОДНЕЕ ЗАКРЫТИЕ СЕЗОНА! 💣Новороссийск, ВСТРЕЧАЙ! 27 декабря 2026 года город содрогнётся от рёва моторов. Мы готовим для вас не просто гонку, а настоящее шоу на грани возможного! 🔥Приглашаем всех — от новичков до профи — испытать себя на прочность! 😎🏁 ЧТО ВАС ЖДЕТ?🚀 Специально…",
       "url": "https://enduro-club.ru/1285",
       "extraUrls": [],
-      "poster": "./assets/live-races/ec-1285-2b2a62727a.webp",
+      "poster": "./assets/live-races/ec-1285-b16a76647e.webp",
       "coords": null
     },
     {
@@ -269,8 +108,8 @@
       "isMskMo": false,
       "discipline": "Суперэндуро",
       "classes": [],
-      "registrationStatus": "closed",
-      "registrationLabel": "Регистрация закрыта",
+      "registrationStatus": "announced",
+      "registrationLabel": "Уточните статус у организатора",
       "competitorsCount": null,
       "maxCompetitors": null,
       "feeText": "",
@@ -278,6 +117,112 @@
       "url": "https://enduro-club.ru/1274",
       "extraUrls": [],
       "poster": "./assets/live-races/ec-1274-ba4c749939.webp",
+      "coords": null,
+      "stale": true
+    },
+    {
+      "id": "ec-1291",
+      "source": "enduro-club",
+      "sourceLabel": "Enduro Club",
+      "title": "Безумный Новый Год.",
+      "startDate": "2027-01-03",
+      "endDate": "2027-01-03",
+      "city": "Кабардинка",
+      "region": "Краснодарский край",
+      "locationText": "Кабардинка",
+      "isMskMo": false,
+      "discipline": "Эндуро",
+      "classes": [
+        "Хард",
+        "Лайт"
+      ],
+      "registrationStatus": "open",
+      "registrationLabel": "Регистрация открыта",
+      "competitorsCount": 30,
+      "maxCompetitors": null,
+      "feeText": "2 500 ₽",
+      "summary": "🏁 Открытая эндуро-тренировка «Безумный Новый год»3 января 2027 года встречаемся в Кабардинке на «Безумке»! Начнём год с драйва, спортивного азарта и отличной компании.В программе — гонка в двух классахHARD и LIGHT 🏆 В каждом классе награждаются участники, занявшие 1–5 места 💰 Взнос за участие — 2…",
+      "url": "https://enduro-club.ru/1291",
+      "extraUrls": [],
+      "poster": "./assets/live-races/ec-1291-c4f97b4eea.webp",
+      "coords": null
+    },
+    {
+      "id": "ec-1289",
+      "source": "enduro-club",
+      "sourceLabel": "Enduro Club",
+      "title": "Всесезонка 2027 Зима кросс",
+      "startDate": "2027-01-04",
+      "endDate": "2027-01-04",
+      "city": "Электросталь",
+      "region": "Московская область",
+      "locationText": "Электросталь",
+      "isMskMo": true,
+      "discipline": "Эндуро",
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "",
+      "summary": "Первый из 4-х этапов на 2027 год.Собираемся на любительском мототреке в Электростали, делаем две серии заездов по 25мин +1 круг, кушаем горячий плов с чаем.Медали всем участникам + медали призерам в каждом классе + кубок за лучший командный зачет.Больше подробностей по ссылке в чате телеграмм…",
+      "url": "https://enduro-club.ru/1289",
+      "extraUrls": [],
+      "poster": "./assets/live-races/ec-1289-2d17674bd0.webp",
+      "coords": null
+    },
+    {
+      "id": "ec-1290",
+      "source": "enduro-club",
+      "sourceLabel": "Enduro Club",
+      "title": "Новогодний квест \"ХолодОк\"",
+      "startDate": "2027-01-04",
+      "endDate": "2027-01-04",
+      "city": "Экстрим Парк Геленджик",
+      "region": "",
+      "locationText": "Экстрим Парк Геленджик",
+      "isMskMo": false,
+      "discipline": "Эндуро",
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "3 000 ₽",
+      "summary": "❄️ НОВОГОДНИЙ КВЕСТ «ХолодОк — 2027» 4 января 2027 года | Экстрим Парк Геленджик Начнём новый год с настоящего мотоприключения! Приглашаем любителей эндуро на новогодний командный квест по GPS-ориентированию. Пять часов приключений, горные тропы, поиск контрольных точек, командная работа, азарт и…",
+      "url": "https://enduro-club.ru/1290",
+      "extraUrls": [],
+      "poster": "",
+      "coords": {
+        "lat": 44.548057,
+        "lng": 38.16433
+      }
+    },
+    {
+      "id": "ec-1288",
+      "source": "enduro-club",
+      "sourceLabel": "Enduro Club",
+      "title": "KABARDINKA RACE",
+      "startDate": "2027-01-06",
+      "endDate": "2027-01-06",
+      "city": "Кабардинка",
+      "region": "Краснодарский край",
+      "locationText": "Кабардинка",
+      "isMskMo": false,
+      "discipline": "Эндуро",
+      "classes": [
+        "Лайт",
+        "Хард"
+      ],
+      "registrationStatus": "open",
+      "registrationLabel": "Регистрация открыта",
+      "competitorsCount": 114,
+      "maxCompetitors": null,
+      "feeText": "3 000 ₽",
+      "summary": "2 класса участников LITE и HARD,вкусная еда,медали участников,трэк для LITE будет для новичков ,не сложный но динамичный 20км,трэк HARD для участников с опытом в гонках уровня уверенная бронза +,УЧАСТИЕ СТРОГО 18+,кубки и призы от спонсоров, ГЛАВНЫЕ ПРИЗЫ ДЕНЬГАМ 💰 Регистрация в приложении,оплата…",
+      "url": "https://enduro-club.ru/1288",
+      "extraUrls": [],
+      "poster": "./assets/live-races/ec-1288-7448c7d40c.webp",
       "coords": null
     },
     {
@@ -298,10 +243,155 @@
       "competitorsCount": null,
       "maxCompetitors": null,
       "feeText": "",
-      "summary": "<div class=\"page\"",
+      "summary": "Всем привет! Регистрация будет через приложение Enduro family https://apps.apple.com/us/app/enduro-family/id6784116120 для IOS https://www.rustore.ru/catalog/app/family.enduro.app android Телеграм https://t.me/enduroorlenok2026 MAX https://max.ru/join/i-4NsAWxIl_FYpNazIAnk_gfSdswJVo7IZJjNxcg-UU",
       "url": "https://enduro-club.ru/1281",
       "extraUrls": [],
       "poster": "./assets/live-races/ec-1281-a2f298aab8.webp",
+      "coords": null
+    },
+    {
+      "id": "p18-dag-trening-tur-2027-03-10",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Даг тренинг-тур",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-03-10",
+      "endDate": "2027-03-14",
+      "city": "",
+      "region": "Республика Дагестан",
+      "locationText": "Республика Дагестан",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "95 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/dag-trening-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-dag-trening-tur-2027-03-17",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Даг тренинг-тур",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-03-17",
+      "endDate": "2027-03-21",
+      "city": "",
+      "region": "Республика Дагестан",
+      "locationText": "Республика Дагестан",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "95 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/dag-trening-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-gelendzhik-trening-tur-2027-03-24",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Геленджик тренинг. Уровень ПРОДВИНУТЫЙ",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-03-24",
+      "endDate": "2027-03-28",
+      "city": "Геленджик",
+      "region": "Краснодарский край",
+      "locationText": "Геленджик, Краснодарский край",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "90 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/gelendzhik-trening-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-gelendzhik-trening-tur-2027-03-31",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Геленджик тренинг. Уровень ПРОДВИНУТЫЙ",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-03-31",
+      "endDate": "2027-04-04",
+      "city": "Геленджик",
+      "region": "Краснодарский край",
+      "locationText": "Геленджик, Краснодарский край",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "90 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/gelendzhik-trening-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-mini-dag-2027-04-07",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Мини Даг",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-04-07",
+      "endDate": "2027-04-11",
+      "city": "",
+      "region": "Республика Дагестан",
+      "locationText": "Республика Дагестан",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "105 000 ₽",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/mini-dag.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
       "coords": null
     },
     {
@@ -310,9 +400,9 @@
       "sourceLabel": "Enduro Club",
       "title": "NO FEAR 2.0",
       "startDate": "2027-04-10",
-      "endDate": "2027-04-10",
+      "endDate": "2027-04-11",
       "city": "Новороссийск",
-      "region": "",
+      "region": "Краснодарский край",
       "locationText": "Новороссийск",
       "isMskMo": false,
       "discipline": "Эндуро",
@@ -334,6 +424,64 @@
         "lat": 44.774087,
         "lng": 37.680949
       }
+    },
+    {
+      "id": "p18-dag-trening-tur-2027-04-14",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Даг тренинг-тур",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-04-14",
+      "endDate": "2027-04-18",
+      "city": "",
+      "region": "Республика Дагестан",
+      "locationText": "Республика Дагестан",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "95 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/dag-trening-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-gelendzhik-trening-tur-2027-04-21",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Геленджик тренинг. Уровень ПРОДВИНУТЫЙ",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-04-21",
+      "endDate": "2027-04-25",
+      "city": "Геленджик",
+      "region": "Краснодарский край",
+      "locationText": "Геленджик, Краснодарский край",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "90 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/gelendzhik-trening-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
     },
     {
       "id": "mo-6f4ff5bc-2e7a-41c2-a49e-b42766bfb3df",
@@ -370,6 +518,296 @@
       }
     },
     {
+      "id": "p18-dag-tur-2027-04-24",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Даг Тур",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-04-24",
+      "endDate": "2027-05-02",
+      "city": "",
+      "region": "Республика Дагестан",
+      "locationText": "Республика Дагестан",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/dag-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-tur-orlyonok-2027-04-28",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тренинг тур Орлёнок",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-04-28",
+      "endDate": "2027-05-02",
+      "city": "",
+      "region": "Краснодарский край",
+      "locationText": "Краснодарский край",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "100 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-tur-orlyonok.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-dag-trening-tur-2027-05-05",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Даг тренинг-тур",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-05-05",
+      "endDate": "2027-05-09",
+      "city": "",
+      "region": "Республика Дагестан",
+      "locationText": "Республика Дагестан",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "95 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/dag-trening-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-lesnoj-skit-2027-05-07",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тур-Эндуро тренинг в Тверской области",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-05-07",
+      "endDate": "2027-05-10",
+      "city": "",
+      "region": "Тверская область",
+      "locationText": "Тверская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "78 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-lesnoj-skit.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-tverskoj-xajvej-2027-05-09",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тверской хайвэй",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-05-09",
+      "endDate": "2027-05-10",
+      "city": "",
+      "region": "Тверская область",
+      "locationText": "Тверская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "50 000 ₽",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/tverskoj-xajvej.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-mini-dag-2027-05-12",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Мини Даг",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-05-12",
+      "endDate": "2027-05-16",
+      "city": "",
+      "region": "Республика Дагестан",
+      "locationText": "Республика Дагестан",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "105 000 ₽",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/mini-dag.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-gelendzhik-trening-tur-2027-05-19",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Геленджик тренинг. Уровень ПРОДВИНУТЫЙ",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-05-19",
+      "endDate": "2027-05-23",
+      "city": "Геленджик",
+      "region": "Краснодарский край",
+      "locationText": "Геленджик, Краснодарский край",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "90 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/gelendzhik-trening-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-lesnoj-skit-2027-05-20",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тур-Эндуро тренинг в Тверской области",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-05-20",
+      "endDate": "2027-05-23",
+      "city": "",
+      "region": "Тверская область",
+      "locationText": "Тверская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "78 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-lesnoj-skit.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-dikij-dag-tur-2027-05-21",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Дикий Даг Тур",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-05-21",
+      "endDate": "2027-05-30",
+      "city": "",
+      "region": "Республика Дагестан",
+      "locationText": "Республика Дагестан",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/dikij-dag-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-tur-orlyonok-2027-05-26",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тренинг тур Орлёнок",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-05-26",
+      "endDate": "2027-05-30",
+      "city": "",
+      "region": "Краснодарский край",
+      "locationText": "Краснодарский край",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "100 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-tur-orlyonok.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
       "id": "ec-1154",
       "source": "enduro-club",
       "sourceLabel": "Enduro Club",
@@ -387,10 +825,962 @@
       "competitorsCount": null,
       "maxCompetitors": null,
       "feeText": "",
-      "summary": "Соревнования по мотокроссу«Кубок РУС - Супер Эндуро» дисциплина эндуро Для регистрации: 89640640009 <div class=\"page\"",
+      "summary": "Соревнования по мотокроссу«Кубок РУС - Супер Эндуро» дисциплина эндуро Для регистрации: 89640640009",
       "url": "https://enduro-club.ru/1154",
       "extraUrls": [],
       "poster": "./assets/live-races/ec-1154-08f48184eb.webp",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-lesnoj-skit-2027-06-03",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тур-Эндуро тренинг в Тверской области",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-06-03",
+      "endDate": "2027-06-06",
+      "city": "",
+      "region": "Тверская область",
+      "locationText": "Тверская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "78 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-lesnoj-skit.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-lesnoj-skit-2027-06-17",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тур-Эндуро тренинг в Тверской области",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-06-17",
+      "endDate": "2027-06-20",
+      "city": "",
+      "region": "Тверская область",
+      "locationText": "Тверская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "78 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-lesnoj-skit.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-zolotoe-kolczo-2027-06-19",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "По золотому кольцу вне дорог",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-06-19",
+      "endDate": "2027-06-20",
+      "city": "",
+      "region": "Ярославская область",
+      "locationText": "Ярославская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "50 000 ₽",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/zolotoe-kolczo.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "mo-d7be3ba8-3be9-4c85-9dee-07cf9c83b5b2",
+      "source": "marshalone",
+      "sourceLabel": "MarshalOne",
+      "title": "No Place to Run 2027 \"APOCALYPTO\", 26-29 июня",
+      "startDate": "2027-06-26",
+      "endDate": "2027-06-29",
+      "city": "Южно-Сахалинск",
+      "region": "Сахалинская область",
+      "locationText": "Южно-Сахалинск, Сахалинская обл.",
+      "isMskMo": false,
+      "discipline": "Эндуро",
+      "classes": [
+        "GOLD",
+        "SILVER",
+        "BRONZE",
+        "IRON"
+      ],
+      "registrationStatus": "open",
+      "registrationLabel": "Регистрация открыта",
+      "competitorsCount": 37,
+      "maxCompetitors": null,
+      "feeText": "",
+      "summary": "Друзья! И снова мы с радостью приглашаем самых смелых и стойких принять участие в No Place to Run - крутейшей эндуро гонке для тех, кто готов к APOCALYPTO - готов открыть себя и свою истинную силу! До встречи! Классы: Gold, Silver, Bronze - Пролог, 3 внедорожных дня. Условия по участию в описании…",
+      "url": "https://marshalone.ru/card/d7be3ba8-3be9-4c85-9dee-07cf9c83b5b2",
+      "extraUrls": [],
+      "poster": "./assets/live-races/mo-d7be3ba8-3be9-4c85-9dee-07cf9c83b5b2-5c149a4fd0.jpg",
+      "coords": {
+        "lat": 46.964095,
+        "lng": 142.728472
+      }
+    },
+    {
+      "id": "p18-palatochnyij-tur-v-kolomnu-2027-06-26",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Палаточный тур в Коломну",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-06-26",
+      "endDate": "2027-06-27",
+      "city": "Коломна",
+      "region": "Московская область",
+      "locationText": "Коломна, Московская область",
+      "isMskMo": true,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "45 000 ₽",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/palatochnyij-tur-v-kolomnu.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-lesnoj-skit-2027-07-01",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тур-Эндуро тренинг в Тверской области",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-07-01",
+      "endDate": "2027-07-04",
+      "city": "",
+      "region": "Тверская область",
+      "locationText": "Тверская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "78 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-lesnoj-skit.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-tverskoj-xajvej-2027-07-10",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тверской хайвэй",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-07-10",
+      "endDate": "2027-07-11",
+      "city": "",
+      "region": "Тверская область",
+      "locationText": "Тверская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "50 000 ₽",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/tverskoj-xajvej.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-lesnoj-skit-2027-07-15",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тур-Эндуро тренинг в Тверской области",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-07-15",
+      "endDate": "2027-07-18",
+      "city": "",
+      "region": "Тверская область",
+      "locationText": "Тверская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "78 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-lesnoj-skit.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-drugaya-kareliya-2027-07-16",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Другая Карелия",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-07-16",
+      "endDate": "2027-07-23",
+      "city": "",
+      "region": "Республика Карелия",
+      "locationText": "Республика Карелия",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/drugaya-kareliya.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-mini-kareliya-2027-07-17",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Мини Карелия",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-07-17",
+      "endDate": "2027-07-18",
+      "city": "",
+      "region": "Республика Карелия",
+      "locationText": "Республика Карелия",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "45 000 ₽",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/mini-kareliya.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-kolskij-2027-07-24",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Кольский",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-07-24",
+      "endDate": "2027-08-01",
+      "city": "",
+      "region": "Мурманская область",
+      "locationText": "Мурманская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/kolskij.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-prielbruse-2027-07-24",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Приэльбрусье - Сердце Кавказа",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-07-24",
+      "endDate": "2027-08-01",
+      "city": "",
+      "region": "Кабардино-Балкарская Республика",
+      "locationText": "Кабардино-Балкарская Республика",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/prielbruse.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-mini-kareliya-2027-07-31",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Мини Карелия",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-07-31",
+      "endDate": "2027-08-01",
+      "city": "",
+      "region": "Республика Карелия",
+      "locationText": "Республика Карелия",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "45 000 ₽",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/mini-kareliya.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-lesnoj-skit-2027-08-05",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тур-Эндуро тренинг в Тверской области",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-08-05",
+      "endDate": "2027-08-08",
+      "city": "",
+      "region": "Тверская область",
+      "locationText": "Тверская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "78 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-lesnoj-skit.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-chetyire-gornyie-respubliki-2027-08-07",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Четыре горные республики",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-08-07",
+      "endDate": "2027-08-15",
+      "city": "",
+      "region": "Республика Дагестан",
+      "locationText": "Республика Дагестан",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/chetyire-gornyie-respubliki.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-lesnoj-skit-2027-08-19",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тур-Эндуро тренинг в Тверской области",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-08-19",
+      "endDate": "2027-08-22",
+      "city": "",
+      "region": "Тверская область",
+      "locationText": "Тверская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "78 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-lesnoj-skit.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-mini-kareliya-2027-08-21",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Мини Карелия",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-08-21",
+      "endDate": "2027-08-22",
+      "city": "",
+      "region": "Республика Карелия",
+      "locationText": "Республика Карелия",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "45 000 ₽",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/mini-kareliya.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-altajskaya-krugosvetka-2027-09-04",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Алтайская кругосветка",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-09-04",
+      "endDate": "2027-09-12",
+      "city": "",
+      "region": "Республика Алтай",
+      "locationText": "Республика Алтай",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/altajskaya-krugosvetka.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-lesnoj-skit-2027-09-09",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тур-Эндуро тренинг в Тверской области",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-09-09",
+      "endDate": "2027-09-12",
+      "city": "",
+      "region": "Тверская область",
+      "locationText": "Тверская область",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "78 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-lesnoj-skit.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-gelendzhik-trening-tur-2027-10-13",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Геленджик тренинг. Уровень ПРОДВИНУТЫЙ",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-10-13",
+      "endDate": "2027-10-17",
+      "city": "Геленджик",
+      "region": "Краснодарский край",
+      "locationText": "Геленджик, Краснодарский край",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "90 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/gelendzhik-trening-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-dag-trening-tur-2027-10-13",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Даг тренинг-тур",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-10-13",
+      "endDate": "2027-10-17",
+      "city": "",
+      "region": "Республика Дагестан",
+      "locationText": "Республика Дагестан",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "95 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/dag-trening-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-mini-dag-2027-10-20",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Мини Даг",
+      "discipline": "Эндуро-прохват",
+      "startDate": "2027-10-20",
+      "endDate": "2027-10-24",
+      "city": "",
+      "region": "Республика Дагестан",
+      "locationText": "Республика Дагестан",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "105 000 ₽",
+      "summary": "Маршрутный эндуро-прохват по бездорожью. Программу, маршрут и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/mini-dag.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-tur-orlyonok-2027-10-20",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тренинг тур Орлёнок",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-10-20",
+      "endDate": "2027-10-24",
+      "city": "",
+      "region": "Краснодарский край",
+      "locationText": "Краснодарский край",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "100 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-tur-orlyonok.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-gelendzhik-trening-tur-2027-11-03",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Геленджик тренинг. Уровень ПРОДВИНУТЫЙ",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-11-03",
+      "endDate": "2027-11-07",
+      "city": "Геленджик",
+      "region": "Краснодарский край",
+      "locationText": "Геленджик, Краснодарский край",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "90 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/gelendzhik-trening-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-dag-trening-tur-2027-11-03",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Даг тренинг-тур",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-11-03",
+      "endDate": "2027-11-07",
+      "city": "",
+      "region": "Республика Дагестан",
+      "locationText": "Республика Дагестан",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "95 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/dag-trening-tur.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "p18-trening-tur-orlyonok-2027-11-10",
+      "source": "project18",
+      "sourceLabel": "Проект 18",
+      "title": "Тренинг тур Орлёнок",
+      "discipline": "Тренировка на турэндуро",
+      "startDate": "2027-11-10",
+      "endDate": "2027-11-14",
+      "city": "",
+      "region": "Краснодарский край",
+      "locationText": "Краснодарский край",
+      "isMskMo": false,
+      "classes": [],
+      "registrationStatus": "announced",
+      "registrationLabel": "Анонс",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "100 000 ₽",
+      "summary": "Тренировочный тур на эндуро. Программу, условия и места уточняйте у организатора.",
+      "url": "https://motoproject18.ru/turyi/trening-tur-orlyonok.html",
+      "extraUrls": [
+        {
+          "label": "Календарь «Проект 18»",
+          "url": "https://motoproject18.ru/kalendar.html"
+        }
+      ],
+      "poster": "",
+      "coords": null
+    },
+    {
+      "id": "mo-21c0496b-5d50-4092-81a6-547e03623f6e",
+      "source": "marshalone",
+      "sourceLabel": "MarshalOne",
+      "title": "Sabitov_Race",
+      "startDate": "2026-12-19",
+      "endDate": "2026-12-19",
+      "city": "Верхнеяркеево",
+      "region": "Респ. Башкортостан",
+      "locationText": "Верхнеяркеево, Респ. Башкортостан",
+      "isMskMo": false,
+      "discipline": "Эндуро",
+      "classes": [
+        "Шипы",
+        "Без Шипов",
+        "Перед шипы"
+      ],
+      "registrationStatus": "finished",
+      "registrationLabel": "Завершена",
+      "competitorsCount": 19,
+      "maxCompetitors": 100,
+      "feeText": "",
+      "summary": "Приглашаем тебя на дружескую и атмосферную зимнюю эндуро-гонку Sabitov Race!!! Мероприятие состоится 19 декабря 2026 года!!! Это будет не просто заезд, а настоящий взрыв эмоций и чистый поток адреналина, тот самый драйв, который хочется переживать снова и снова! Ты готов пролететь по заснеженным…",
+      "url": "https://marshalone.ru/card/21c0496b-5d50-4092-81a6-547e03623f6e",
+      "extraUrls": [],
+      "poster": "./assets/live-races/mo-21c0496b-5d50-4092-81a6-547e03623f6e-2647bc895b.jpg",
+      "coords": {
+        "lat": 55.450455,
+        "lng": 54.30748
+      }
+    },
+    {
+      "id": "ec-1282",
+      "source": "enduro-club",
+      "sourceLabel": "Enduro Club",
+      "title": "ПРОХВАТ В НОВОРОССИЙСКЕ",
+      "startDate": "2026-12-12",
+      "endDate": "2026-12-12",
+      "city": "Новороссийск",
+      "region": "Краснодарский край",
+      "locationText": "Новороссийск",
+      "isMskMo": false,
+      "discipline": "Эндуро",
+      "classes": [],
+      "registrationStatus": "finished",
+      "registrationLabel": "Завершена",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "2 000 ₽",
+      "summary": "❗️перенос ❗️12 декабря 2026 года в Новороссийске на базе эндуро-парка «Новороссийск» пройдёт прохват. 📍 Место проведения: эндуро-парк «Новороссийск»🧭 Координаты: 44.774087, 37.680949📞 Телефон для связи: 8 918 994-24-26💰 Стоимость участия: 2000 ₽ Программа мероприятия: 09:00 — регистрация…",
+      "url": "https://enduro-club.ru/1282",
+      "extraUrls": [],
+      "poster": "./assets/live-races/ec-1282-415b3a760d.webp",
+      "coords": {
+        "lat": 44.774087,
+        "lng": 37.680949
+      }
+    },
+    {
+      "id": "ec-1283",
+      "source": "enduro-club",
+      "sourceLabel": "Enduro Club",
+      "title": "Гонка снежный переполох в честь ДР клуба Эндуро ОпаНа",
+      "startDate": "2026-12-12",
+      "endDate": "2026-12-12",
+      "city": "Егорьевск",
+      "region": "Московская область",
+      "locationText": "г.Егорьевск д.Кукшево",
+      "isMskMo": true,
+      "discipline": "Кантри-кросс / Эндуро",
+      "classes": [],
+      "registrationStatus": "finished",
+      "registrationLabel": "Завершена",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "3 000 ₽",
+      "summary": "Приглашаю на «Снежный переполох» 🎄🏍️ — вместе отмечаем день рождения клуба «Эндуро ОпаНа»!📅 12 декабря. Регистрация — в 9:30.🏁 Классы и формат:Хобби. Тайм-бар: 2 ч 30 мин. Максимум — 3 круга.Лайт. Тайм-бар: 1 ч 30 мин. Максимум — 2 круга.Питбайки. Максимум — 3 круга по 7 км.🛣 Трасса: кантрикросс…",
+      "url": "https://enduro-club.ru/1283",
+      "extraUrls": [],
+      "poster": "./assets/live-races/ec-1283-b017cde4a2.webp",
+      "coords": {
+        "lat": 55.361326,
+        "lng": 38.978233
+      }
+    },
+    {
+      "id": "mo-b0dbbe31-cfc1-4cf8-995f-6d464a91a3b8",
+      "source": "marshalone",
+      "sourceLabel": "MarshalOne",
+      "title": "\"Замерзший творожок\"",
+      "startDate": "2026-12-12",
+      "endDate": "2026-12-12",
+      "city": "УФА",
+      "region": "Республика Башкортостан",
+      "locationText": "УФА",
+      "isMskMo": false,
+      "discipline": "Эндуро",
+      "classes": [
+        "Шипы",
+        "Без шипов",
+        "Перед шипы"
+      ],
+      "registrationStatus": "finished",
+      "registrationLabel": "Завершена",
+      "competitorsCount": 15,
+      "maxCompetitors": null,
+      "feeText": "",
+      "summary": "Круг будет одинаковый для всех и состоять из стадиона и треку по всем нашим карьерам . Количество кругов - 5 для каждого класса. Эндуро-стадион едут только классы \"Перед шипы\" и \"Без шипов\". Классы: Шипы Без Шипов Перед шипы Абсолют (лучшие гонщики на зависимо от резины) Стартовые взносы у всех…",
+      "url": "https://marshalone.ru/card/b0dbbe31-cfc1-4cf8-995f-6d464a91a3b8",
+      "extraUrls": [],
+      "poster": "./assets/live-races/mo-b0dbbe31-cfc1-4cf8-995f-6d464a91a3b8-50ba99de64.jpg",
+      "coords": null
+    },
+    {
+      "id": "mo-bea24c14-225f-48fc-969a-8e7c636c0d39",
+      "source": "marshalone",
+      "sourceLabel": "MarshalOne",
+      "title": "СУПЕР ЭНДУРО",
+      "startDate": "2026-12-05",
+      "endDate": "2026-12-05",
+      "city": "Тольятти",
+      "region": "Самарская область",
+      "locationText": "Тольятти, Самарская обл.",
+      "isMskMo": false,
+      "discipline": "Суперэндуро",
+      "classes": [
+        "Квалификация"
+      ],
+      "registrationStatus": "finished",
+      "registrationLabel": "Завершена",
+      "competitorsCount": 17,
+      "maxCompetitors": 40,
+      "feeText": "6 000 ₽",
+      "summary": "Гонка СУПЕР ЭНДУРО И открытие первого в области крытого ангара с эндуро-трассой Информация для участников и регламент: Взнос 6000 руб до 4.12 Количество участников всего 40 чел. Возраст 18+ обязательно наличие страховки Регистрация: Регистрация с 9:00 до 10:00 Брифинг в 10:00 Один класс, после…",
+      "url": "https://marshalone.ru/card/bea24c14-225f-48fc-969a-8e7c636c0d39",
+      "extraUrls": [],
+      "poster": "./assets/live-races/mo-bea24c14-225f-48fc-969a-8e7c636c0d39-a4a84594f6.jpg",
+      "coords": {
+        "lat": 53.508525,
+        "lng": 49.41822
+      }
+    },
+    {
+      "id": "tg-raceenduro-2968",
+      "source": "tg-raceenduro",
+      "sourceLabel": "Telegram @raceenduro",
+      "title": "Кубок Эндуро",
+      "startDate": "2026-12-05",
+      "endDate": "2026-12-05",
+      "city": "Гудермес",
+      "region": "Чеченская Республика",
+      "locationText": "Чеченская Республика, г. Гудермес",
+      "isMskMo": false,
+      "discipline": "Эндуро",
+      "classes": [],
+      "registrationStatus": "finished",
+      "registrationLabel": "Завершена",
+      "competitorsCount": null,
+      "maxCompetitors": null,
+      "feeText": "5 000 ₽",
+      "summary": "Трек около 8 км. Лес, ручей, карьер, коварные подъемы, неожиданные спуски и препятствия · Взнос – 5 000 р. · Требования – 🤷‍♂️ · Регистрация до 03.12.2026: +79640640009",
+      "url": "https://t.me/raceenduro/2968",
+      "extraUrls": [],
+      "poster": "./assets/live-races/tg-raceenduro-2968-f1a0f1ff22.jpg",
+      "coords": null,
+      "stale": true
+    },
+    {
+      "id": "mo-298bee18-00d4-407b-9d02-f9587ba59e2d",
+      "source": "marshalone",
+      "sourceLabel": "MarshalOne",
+      "title": "ICEWATER",
+      "startDate": "2026-12-05",
+      "endDate": "2026-12-05",
+      "city": "УФА",
+      "region": "Республика Башкортостан",
+      "locationText": "УФА",
+      "isMskMo": false,
+      "discipline": "Эндуро-спринт",
+      "classes": [
+        "Шипы",
+        "Без шипов",
+        "Перед шипы"
+      ],
+      "registrationStatus": "finished",
+      "registrationLabel": "Завершена",
+      "competitorsCount": 18,
+      "maxCompetitors": null,
+      "feeText": "",
+      "summary": "Описание: Трасса представляет собой круговую гонку или гонку в формате спринт из точки А в точку Б. Зависит от количества снега. Все классы едут по летней трассе ?бронзы? или ?железа? (тоже зависит от количества снега). Длинна трека 10-30 км. Препятствия подъемы и спуски с разгоном, лес и холмы.…",
+      "url": "https://marshalone.ru/card/298bee18-00d4-407b-9d02-f9587ba59e2d",
+      "extraUrls": [],
+      "poster": "./assets/live-races/mo-298bee18-00d4-407b-9d02-f9587ba59e2d-50d9f82dc0.jpg",
       "coords": null
     },
     {
@@ -400,8 +1790,8 @@
       "title": "Эндуро Лабиринт",
       "startDate": "2026-11-29",
       "endDate": "2026-11-29",
-      "city": "Тумаково Ярославская обл.",
-      "region": "Тумаково Ярославская область",
+      "city": "Тумаково",
+      "region": "Ярославская область",
       "locationText": "Тумаково Ярославская обл.",
       "isMskMo": false,
       "discipline": "Хард-эндуро",
@@ -467,7 +1857,8 @@
       "url": "https://t.me/raceenduro/2969",
       "extraUrls": [],
       "poster": "./assets/live-races/tg-raceenduro-2969-45388f69c1.jpg",
-      "coords": null
+      "coords": null,
+      "stale": true
     },
     {
       "id": "ec-1275",
@@ -481,12 +1872,7 @@
       "locationText": "Павловский Посад",
       "isMskMo": true,
       "discipline": "Эндуро",
-      "classes": [
-        "Питбайк до 14",
-        "Питбайк 14+",
-        "Воздушка",
-        "Водянка"
-      ],
+      "classes": [],
       "registrationStatus": "finished",
       "registrationLabel": "Завершена",
       "competitorsCount": null,
@@ -494,12 +1880,7 @@
       "feeText": "",
       "summary": "🚨 Внимание!!! 21.11. В Павловском Посаде намечается самая последняя гонка этого сезона \"Карп, Лосось, Два Колеса\" Что вас ждет: Локация: Карпятник Классы: питбайк до 14, питбайк 14+, воздушка, водянка Круг: 5–8 километров Длительность заезда: 60-90 минут Взнос: 700-1000р, за эти деньги Вы легально…",
       "url": "https://enduro-club.ru/1275",
-      "extraUrls": [
-        {
-          "label": "Telegram @raceenduro",
-          "url": "https://t.me/raceenduro/2961"
-        }
-      ],
+      "extraUrls": [],
       "poster": "./assets/live-races/ec-1275-523b79ac72.webp",
       "coords": null
     },
@@ -556,16 +1937,7 @@
       "feeText": "10 000 ₽",
       "summary": "Терновские дебри 2026 Готов проверить себя на прочность? Тогда тебе на эндуро соревнования Терновские дебри 2026 ! Это не просто гонка это настоящая битва с рельефом, где важны и скорость, и хладнокровие, и умение читать трассу. Даты: 14 - 15 ноября 2026 года. Что ждёт на трассе: крутые подъёмы и…",
       "url": "https://marshalone.ru/card/e3714750-1670-4012-84b9-8ec3dff3097a",
-      "extraUrls": [
-        {
-          "label": "MarshalOne",
-          "url": "https://marshalone.ru/card/1f371d0b-1fef-4153-9c22-a34d810e6d90"
-        },
-        {
-          "label": "MarshalOne",
-          "url": "https://marshalone.ru/card/ba586fd2-5b93-4da0-b5d6-89723181d6d9"
-        }
-      ],
+      "extraUrls": [],
       "poster": "./assets/live-races/mo-e3714750-1670-4012-84b9-8ec3dff3097a-9c05712e52.jpg",
       "coords": {
         "lat": 44.578986,
@@ -600,7 +1972,41 @@
       "url": "https://t.me/raceenduro/2960",
       "extraUrls": [],
       "poster": "./assets/live-races/tg-raceenduro-2960-fa7fd1e1f4.jpg",
-      "coords": null
+      "coords": null,
+      "stale": true
+    },
+    {
+      "id": "mo-5437e344-044c-4f21-a2c0-b4fb6ab4026e",
+      "source": "marshalone",
+      "sourceLabel": "MarshalOne",
+      "title": "HECC2026",
+      "startDate": "2026-11-15",
+      "endDate": "2026-11-15",
+      "city": "Сиануквиль",
+      "region": "",
+      "locationText": "Сиануквиль",
+      "isMskMo": false,
+      "discipline": "Эндуро",
+      "classes": [
+        "Gold",
+        "Silver",
+        "Bronze",
+        "VIP",
+        "Iron"
+      ],
+      "registrationStatus": "finished",
+      "registrationLabel": "Завершена",
+      "competitorsCount": 10,
+      "maxCompetitors": 100,
+      "feeText": "",
+      "summary": "",
+      "url": "https://marshalone.ru/card/5437e344-044c-4f21-a2c0-b4fb6ab4026e",
+      "extraUrls": [],
+      "poster": "./assets/live-races/mo-5437e344-044c-4f21-a2c0-b4fb6ab4026e-460b5c0d8d.jpg",
+      "coords": {
+        "lat": 10.626891,
+        "lng": 103.511532
+      }
     },
     {
       "id": "mo-09b5d51b-bd33-4f73-91e4-7f0dbeeb950d",
@@ -635,6 +2041,72 @@
       }
     },
     {
+      "id": "mo-ba586fd2-5b93-4da0-b5d6-89723181d6d9",
+      "source": "marshalone",
+      "sourceLabel": "MarshalOne",
+      "title": "Терновские дебри 2026 (1й День)",
+      "startDate": "2026-11-14",
+      "endDate": "2026-11-14",
+      "city": "Терновка",
+      "region": "",
+      "locationText": "Терновка",
+      "isMskMo": false,
+      "discipline": "Эндуро",
+      "classes": [
+        "ЗОЛОТО",
+        "СЕРЕБРО",
+        "ЭЛЕКТРО",
+        "ЮНИОРЫ",
+        "БРОНЗА"
+      ],
+      "registrationStatus": "finished",
+      "registrationLabel": "Завершена",
+      "competitorsCount": 112,
+      "maxCompetitors": 150,
+      "feeText": "10 000 ₽",
+      "summary": "Терновские дебри 2026 Готов проверить себя на прочность? Тогда тебе на эндуро соревнования Терновские дебри 2026 ! Это не просто гонка это настоящая битва с рельефом, где важны и скорость, и хладнокровие, и умение читать трассу. Даты: 14 - 15 ноября 2026 года. Что ждёт на трассе: крутые подъёмы и…",
+      "url": "https://marshalone.ru/card/ba586fd2-5b93-4da0-b5d6-89723181d6d9",
+      "extraUrls": [],
+      "poster": "./assets/live-races/mo-ba586fd2-5b93-4da0-b5d6-89723181d6d9-9c05712e52.jpg",
+      "coords": {
+        "lat": 44.578986,
+        "lng": 33.752378
+      }
+    },
+    {
+      "id": "mo-1f371d0b-1fef-4153-9c22-a34d810e6d90",
+      "source": "marshalone",
+      "sourceLabel": "MarshalOne",
+      "title": "Терновские дебри 2026",
+      "startDate": "2026-11-14",
+      "endDate": "2026-11-14",
+      "city": "Терновка",
+      "region": "",
+      "locationText": "Терновка",
+      "isMskMo": false,
+      "discipline": "Эндуро",
+      "classes": [
+        "ЗОЛОТО",
+        "СЕРЕБРО",
+        "ЭЛЕКТРО",
+        "ЮНИОРЫ",
+        "БРОНЗА"
+      ],
+      "registrationStatus": "finished",
+      "registrationLabel": "Завершена",
+      "competitorsCount": 109,
+      "maxCompetitors": 150,
+      "feeText": "10 000 ₽",
+      "summary": "Терновские дебри 2026 Готов проверить себя на прочность? Тогда тебе на эндуро соревнования Терновские дебри 2026 ! Это не просто гонка это настоящая битва с рельефом, где важны и скорость, и хладнокровие, и умение читать трассу. Даты: 14 - 15 ноября 2026 года. Что ждёт на трассе: крутые подъёмы и…",
+      "url": "https://marshalone.ru/card/1f371d0b-1fef-4153-9c22-a34d810e6d90",
+      "extraUrls": [],
+      "poster": "./assets/live-races/mo-1f371d0b-1fef-4153-9c22-a34d810e6d90-9c05712e52.jpg",
+      "coords": {
+        "lat": 44.578986,
+        "lng": 33.752378
+      }
+    },
+    {
       "id": "ec-1273",
       "source": "enduro-club",
       "sourceLabel": "Enduro Club",
@@ -652,508 +2124,28 @@
       "competitorsCount": null,
       "maxCompetitors": null,
       "feeText": "",
-      "summary": "Лайт-для всех, экстрим для 2ТРегистрация на месте, оплата на месте. <div class=\"page\"",
+      "summary": "Лайт-для всех, экстрим для 2ТРегистрация на месте, оплата на месте.",
       "url": "https://enduro-club.ru/1273",
       "extraUrls": [],
       "poster": "./assets/live-races/ec-1273-6d16529d8a.webp",
       "coords": null
-    },
-    {
-      "id": "mo-33b1f141-cde6-4918-a21a-4b0163573787",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "Чемпионат и Первенство Республики Калмыкия по мотоциклетному спорту Эндуро на мотоциклах; Экстрим. Кубок Федерации мотоциклетного спорта Республики Калмыкия, Кубок Городовиковского района Эндуро на мотоциклах.",
-      "startDate": "2026-11-07",
-      "endDate": "2026-11-07",
-      "city": "Городовиковск",
-      "region": "Респ. Калмыкия",
-      "locationText": "Городовиковск, Респ. Калмыкия",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": 1,
-      "maxCompetitors": 100,
-      "feeText": "1 500 ₽",
-      "summary": "Второй этап. Республиканские соревнования Чемпионат и Первенство Республики Калмыкия по Эндуро на мотоциклах-экстрим, Кубок Федерации мотоциклетного спорта Республики Калмыкия (ФМСРК) по эндуро на мотоциклах и Кубок Городовиковского района по эндуро на мотоциклах. Посвящены Басану Бадьминовичу…",
-      "url": "https://marshalone.ru/card/33b1f141-cde6-4918-a21a-4b0163573787",
-      "extraUrls": [],
-      "poster": "./assets/live-races/mo-33b1f141-cde6-4918-a21a-4b0163573787-0e9f338a33.jpg",
-      "coords": {
-        "lat": 46.083488,
-        "lng": 41.929335
-      }
-    },
-    {
-      "id": "ec-1271",
-      "source": "enduro-club",
-      "sourceLabel": "Enduro Club",
-      "title": "Открытая эндуро тренировка 500 БРЕВЕН",
-      "startDate": "2026-11-07",
-      "endDate": "2026-11-07",
-      "city": "",
-      "region": "Республика Карелия п.Деревянное",
-      "locationText": "Республика Карелия п.Деревянное",
-      "isMskMo": false,
-      "discipline": "Хард-эндуро",
-      "classes": [],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": null,
-      "maxCompetitors": null,
-      "feeText": "",
-      "summary": "07.11.26г. п.Деревянное трек 500 БРЕВЕН Сбор/регистрация 9.30-10.45 ОПЛАТА ТОЛЬКО НАЛИЧКОЙ 2000 10.45 брифинг разминка 11.00 старт хард-лайт, все кто опоздали на старт стартуют в конце всех 15.00 окончание открытой тренировки 15.00 обед (сосиска гриль) 15.30 награждение Победителям 1-2-3 хард лайт…",
-      "url": "https://enduro-club.ru/1271",
-      "extraUrls": [],
-      "poster": "./assets/live-races/ec-1271-7e0fa14d33.webp",
-      "coords": null
-    },
-    {
-      "id": "mo-1f2d980c-ad01-43f2-9852-e7d9028bb92f",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "Лев Николаевич 2026: По родным ухабам: совершенно НЕ летний!",
-      "startDate": "2026-11-07",
-      "endDate": "2026-11-07",
-      "city": "Тула",
-      "region": "Тульская область",
-      "locationText": "Тула, Тульская обл.",
-      "isMskMo": false,
-      "discipline": "Эндуро-спринт",
-      "classes": [
-        "ATV",
-        "КОЛЯСКИ",
-        "ЭНДУРО"
-      ],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": 135,
-      "maxCompetitors": null,
-      "feeText": "5 999 ₽",
-      "summary": "МотоОбъединение САМОГОНЩИКИ и Клуб RC TulaEnduro рады приветствовать тебя на XVIII-ом, совершеннолетнем Мото-СлЁте \"Лев Николаевич 2026: По родным ухабам: совершенно НЕ летний\"!!! XVIII Левник будет проходить с 06 на 08 ноября 2026 года на базе отдыха ?Молодильные сады? по адресу: Тульская…",
-      "url": "https://marshalone.ru/card/1f2d980c-ad01-43f2-9852-e7d9028bb92f",
-      "extraUrls": [],
-      "poster": "./assets/live-races/mo-1f2d980c-ad01-43f2-9852-e7d9028bb92f-81bfababaa.jpg",
-      "coords": {
-        "lat": 54.204836,
-        "lng": 37.618491
-      }
-    },
-    {
-      "id": "ec-1268",
-      "source": "enduro-club",
-      "sourceLabel": "Enduro Club",
-      "title": "«Выживший»",
-      "startDate": "2026-11-07",
-      "endDate": "2026-11-07",
-      "city": "город Нижняя Салда",
-      "region": "Свердловская область",
-      "locationText": "Свердловская область, город Нижняя Салда, база отдыха «Дальний хутор»",
-      "isMskMo": false,
-      "discipline": "Кантри-кросс / Эндуро",
-      "classes": [],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": null,
-      "maxCompetitors": null,
-      "feeText": "",
-      "summary": "Открытая эндуро тренировка (кантри кросс). Единая трасса для классов Серебро и Бронза, с разным количеством кругов. Экологический сбор 2500 ( наличными на месте) Строго 18+ Расписание 08:00–10:00 — регистрация, получение стартовых пакетов 10:00–10:30 — открытие, брифинг 10:30–11:00 — проверка…",
-      "url": "https://enduro-club.ru/1268",
-      "extraUrls": [],
-      "poster": "./assets/live-races/ec-1268-09c26a2c7c.webp",
-      "coords": null
-    },
-    {
-      "id": "mo-3bdf435e-8c58-42bc-983e-48874e6cbef3",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "Bezoomka Hard Enduro 2026",
-      "startDate": "2026-11-07",
-      "endDate": "2026-11-07",
-      "city": "Кабардинка",
-      "region": "Краснодарский край",
-      "locationText": "Кабардинка, Краснодарский край",
-      "isMskMo": false,
-      "discipline": "Хард-эндуро",
-      "classes": [
-        "Золото",
-        "Серебро",
-        "Бронза",
-        "Железо"
-      ],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": 144,
-      "maxCompetitors": null,
-      "feeText": "3 000 ₽",
-      "summary": "Bezoomka Hard Enduro 2026 7 ноября 2026 года Геленджик, село Кабардинка В этом году без стадиона. Без шарма. Без всего лишнего. Только лесная трасса. Только технические участки, подъёмы, спуски и сложный рельеф. Только борьба от старта до финиша. Один день. Четыре класса. Ничего кроме гонки. Это…",
-      "url": "https://marshalone.ru/card/3bdf435e-8c58-42bc-983e-48874e6cbef3",
-      "extraUrls": [
-        {
-          "label": "MarshalOne",
-          "url": "https://marshalone.ru/card/44beae58-66d7-42b4-b2fc-7b21d7871019"
-        },
-        {
-          "label": "Enduro Club",
-          "url": "https://enduro-club.ru/1261"
-        },
-        {
-          "label": "Enduro Club",
-          "url": "https://enduro-club.ru/1253"
-        }
-      ],
-      "poster": "./assets/live-races/mo-3bdf435e-8c58-42bc-983e-48874e6cbef3-72f8c56689.jpg",
-      "coords": {
-        "lat": 44.648877,
-        "lng": 37.94011
-      }
-    },
-    {
-      "id": "ec-1246",
-      "source": "enduro-club",
-      "sourceLabel": "Enduro Club",
-      "title": "Детская Гонка за Кубок Федерации",
-      "startDate": "2026-11-01",
-      "endDate": "2026-11-01",
-      "city": "Экстрим Парк Геленджик",
-      "region": "",
-      "locationText": "Экстрим Парк Геленджик",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": null,
-      "maxCompetitors": null,
-      "feeText": "2 000 ₽",
-      "summary": "ДЕТСКИЙ ЭКСТРИМ НА МАКСИМУМ. ГОНКА В ГЕЛЕНДЖИКЕ Хватит играть в гонки на приставке. Пора почувствовать реальную трассу, скорость и азарт победы. Приглашаем детей и юниоров на мощный заезд в Экстрим Парке Геленджик. КАК ЭТО БУДЕТ Профессионально размеченная трасса с полным визуальным контролем.…",
-      "url": "https://enduro-club.ru/1246",
-      "extraUrls": [],
-      "poster": "./assets/live-races/ec-1246-a02fc273eb.webp",
-      "coords": null
-    },
-    {
-      "id": "ec-1228",
-      "source": "enduro-club",
-      "sourceLabel": "Enduro Club",
-      "title": "Эндуро нация , кантри-кросс",
-      "startDate": "2026-10-31",
-      "endDate": "2026-10-31",
-      "city": "Новороссийск",
-      "region": "",
-      "locationText": "Новороссийск, станица Натухаевская",
-      "isMskMo": false,
-      "discipline": "Кантри-кросс / Эндуро",
-      "classes": [],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": null,
-      "maxCompetitors": null,
-      "feeText": "4 000 ₽",
-      "summary": "31 октября Кантри-кросс гонка «Эндуро Нация» Краснодарский край, Новороссийск, станица Натухаевская. Координаты лагеря: 44.912485, 37.594308 Твоя первая гонка! Взнос 4000₽ предварительно , 5000₽ на месте оплата по номеру карты 2204320634179370 Озон Артём Игоревич М 3 класса: -Новички -Хобби -Спорт…",
-      "url": "https://enduro-club.ru/1228",
-      "extraUrls": [],
-      "poster": "./assets/live-races/ec-1228-8f9de54e38.webp",
-      "coords": {
-        "lat": 44.912485,
-        "lng": 37.594308
-      }
-    },
-    {
-      "id": "ec-1266",
-      "source": "enduro-club",
-      "sourceLabel": "Enduro Club",
-      "title": "Эндуро Кросс",
-      "startDate": "2026-10-31",
-      "endDate": "2026-10-31",
-      "city": "Тимашёвск ул Колхозная 1",
-      "region": "",
-      "locationText": "Тимашёвск ул Колхозная 1",
-      "isMskMo": false,
-      "discipline": "Мотокросс / Эндуро",
-      "classes": [],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": null,
-      "maxCompetitors": null,
-      "feeText": "",
-      "summary": "31 октября Г. Тимашёвск ул Колхозная 1(мототрек) Пройдет открытая трениррвка по эндуро-кроссуКлассы✅Золото✅Серебро✅БронзаТрасса для бронзы очень простая, отлично подойдет для новичков и тех кто хочет первый раз себя попробовать на соревнованиях Зачеты по мотокросс дисциплинеКлассы✅открытый ✅…",
-      "url": "https://enduro-club.ru/1266",
-      "extraUrls": [],
-      "poster": "./assets/live-races/ec-1266-780ccddf24.webp",
-      "coords": null
-    },
-    {
-      "id": "ec-1229",
-      "source": "enduro-club",
-      "sourceLabel": "Enduro Club",
-      "title": "Тропа горцев 2.0",
-      "startDate": "2026-10-31",
-      "endDate": "2026-10-31",
-      "city": "КБР. Село Кенделен",
-      "region": "",
-      "locationText": "КБР. Село Кенделен",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": null,
-      "maxCompetitors": null,
-      "feeText": "3 000 ₽",
-      "summary": "Приглашаем всех на двухдневную Эндуро гонку у самого подножья Эльбруса ! Пролога нет, будет 2 полноценных гоночных дня, второй день старты по результатам 1 дня, время обоих дней суммируется при вычислении результатов. Взнос: Предварительный 3000₽ по номеру телефона Сбербанк Алим +7 938 915-60-56…",
-      "url": "https://enduro-club.ru/1229",
-      "extraUrls": [],
-      "poster": "./assets/live-races/ec-1229-5b7a54d88a.webp",
-      "coords": null
-    },
-    {
-      "id": "mo-523587d0-d6be-4013-b3bf-a875834bd9ff",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "Black Sabbath",
-      "startDate": "2026-10-31",
-      "endDate": "2026-10-31",
-      "city": "УФА",
-      "region": "",
-      "locationText": "УФА",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [
-        "Золото",
-        "Серебро",
-        "Бронза",
-        "Первый сезон",
-        "Леди"
-      ],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": 50,
-      "maxCompetitors": null,
-      "feeText": "",
-      "summary": "Домашняя гонка в карьере. Круг будет одинаковый для всех и состоять из стадиона и треку по всем нашим карьерам и лесу. Классы \"Первый сезон\" и \"Леди\" эндуро-стадион не едут. Длина ориентировочно 6-7 километров. Круг едется где то 20-25 минут максимум. Гонка скоростная и динамичная, без заточных…",
-      "url": "https://marshalone.ru/card/523587d0-d6be-4013-b3bf-a875834bd9ff",
-      "extraUrls": [],
-      "poster": "./assets/live-races/mo-523587d0-d6be-4013-b3bf-a875834bd9ff-975c8db4d8.jpg",
-      "coords": null
-    },
-    {
-      "id": "mo-4e037fee-9731-4277-b096-1049cae977c2",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "Кантри-Кросс Солянка",
-      "startDate": "2026-10-25",
-      "endDate": "2026-10-25",
-      "city": "Солянка",
-      "region": "Волгоградская область",
-      "locationText": "Солянка, Волгоградская обл.",
-      "isMskMo": false,
-      "discipline": "Кантри-кросс / Эндуро",
-      "classes": [
-        "ATV Любители",
-        "ATV Новички",
-        "ATV Про",
-        "Кантри Кросс Лайт",
-        "Кантри Кросс Хобби",
-        "Кантри- Кросс Хард",
-        "Мотокросс Любители А, Б, С"
-      ],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": 79,
-      "maxCompetitors": null,
-      "feeText": "",
-      "summary": "Ежегодный Кантри-Кросс на мотоциклах и квадроциклах",
-      "url": "https://marshalone.ru/card/4e037fee-9731-4277-b096-1049cae977c2",
-      "extraUrls": [],
-      "poster": "./assets/live-races/mo-4e037fee-9731-4277-b096-1049cae977c2-465564ab22.jpg",
-      "coords": {
-        "lat": 48.423053,
-        "lng": 44.429012
-      }
-    },
-    {
-      "id": "ec-1265",
-      "source": "enduro-club",
-      "sourceLabel": "Enduro Club",
-      "title": "ПРОХВАТ # ШАКША # Ярославль",
-      "startDate": "2026-10-24",
-      "endDate": "2026-10-24",
-      "city": "",
-      "region": "территория горнолыжный парк Шакша Ярославский муниципальный округ",
-      "locationText": "территория горнолыжный парк Шакша Ярославский муниципальный округ",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": null,
-      "maxCompetitors": null,
-      "feeText": "",
-      "summary": "Сбор в 10 на стоянке территории горнолыжного комплекса Шакша. Трек увереная бронза, грязь только в ручьях. Вход БЕСПЛАТНО | ЕСТЬ ПЛАТНОЕ КАФЕ 🚀 <div class=\"page\"",
-      "url": "https://enduro-club.ru/1265",
-      "extraUrls": [],
-      "poster": "./assets/live-races/ec-1265-854c15d699.webp",
-      "coords": null
-    },
-    {
-      "id": "ec-1263",
-      "source": "enduro-club",
-      "sourceLabel": "Enduro Club",
-      "title": "Открытая эндуро тренировка Гирвас",
-      "startDate": "2026-10-24",
-      "endDate": "2026-10-24",
-      "city": "Гирвас",
-      "region": "",
-      "locationText": "Гирвас",
-      "isMskMo": false,
-      "discipline": "Хард-эндуро",
-      "classes": [],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": null,
-      "maxCompetitors": null,
-      "feeText": "",
-      "summary": "Приглашаем в одно из красивейшее мест в Карелии на Открытую эндуро тренировку в Гирвасе 24 октября 2026г. Регистрация 09.30-10.45 Брифинг 10.45-11.00 Старт 11.00 Финиш 15.00 Сосиска Гриль обед 15.00 Награждение 15.30 Классы Хард и Лайт (Кубки, медали, дипломы) Стоимость участия 2000 наличными на…",
-      "url": "https://enduro-club.ru/1263",
-      "extraUrls": [],
-      "poster": "./assets/live-races/ec-1263-8c32df332e.webp",
-      "coords": null
-    },
-    {
-      "id": "mo-5f3313f6-7658-4b15-a803-8a78657481c6",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "Открытая тренировка BEACH RACE",
-      "startDate": "2026-10-24",
-      "endDate": "2026-10-24",
-      "city": "Зеленогорье",
-      "region": "",
-      "locationText": "Зеленогорье",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [
-        "СЕРЕБРО"
-      ],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": 77,
-      "maxCompetitors": 100,
-      "feeText": "5 000 ₽",
-      "summary": "Гонка BEACH RACE 24 октября 9.00-10.00 Регистрация 10.00 Брифинг 11.00 Старт (По 2 участника каждые 30 сек) Гонка круговая: 2 круга Тип гонки :классик эндуро Тайм бар 15.00 Награждение 16.00-16.30 Награждение 5 мест. Стартовый взнос 5000 р. Оплата на месте Чат участников…",
-      "url": "https://marshalone.ru/card/5f3313f6-7658-4b15-a803-8a78657481c6",
-      "extraUrls": [],
-      "poster": "./assets/live-races/mo-5f3313f6-7658-4b15-a803-8a78657481c6-c4418c18d7.jpg",
-      "coords": {
-        "lat": 44.872318,
-        "lng": 34.719025
-      }
-    },
-    {
-      "id": "ec-1247",
-      "source": "enduro-club",
-      "sourceLabel": "Enduro Club",
-      "title": "Митино Классическое-Эндуро.",
-      "startDate": "2026-10-24",
-      "endDate": "2026-10-24",
-      "city": "Кетовский район",
-      "region": "Курганская область",
-      "locationText": "Курганская область, Кетовский район, село Митино",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": null,
-      "maxCompetitors": null,
-      "feeText": "2 500 ₽",
-      "summary": "24 октября 2026 года состоится открытая тренировка в с. Митино. «Митино. Классическое - Эндуро». Тебя ждет интересный пролог, дистанция более 12 км со множеством подъемов, спусков и др. Грунт - чернозем и глина. Чат гонки ⬇️ https://max.ru/join/JR1C9w53WWJNQWZ86xdHfQOEi1TiHAnBmv6sFnBAkCg 8:00…",
-      "url": "https://enduro-club.ru/1247",
-      "extraUrls": [],
-      "poster": "./assets/live-races/ec-1247-02ac06843b.webp",
-      "coords": null
-    },
-    {
-      "id": "mo-e9432d00-1e03-4acb-8d09-d104a913cc88",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "Кубок Приморского края по Эндуро Кроссу 1 заезд",
-      "startDate": "2026-10-24",
-      "endDate": "2026-10-24",
-      "city": "Владивосток",
-      "region": "Приморский край",
-      "locationText": "Владивосток, Приморский край",
-      "isMskMo": false,
-      "discipline": "Эндуро",
-      "classes": [
-        "Группа PRO",
-        "Группа Б"
-      ],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": 21,
-      "maxCompetitors": null,
-      "feeText": "",
-      "summary": "",
-      "url": "https://marshalone.ru/card/e9432d00-1e03-4acb-8d09-d104a913cc88",
-      "extraUrls": [
-        {
-          "label": "MarshalOne",
-          "url": "https://marshalone.ru/card/080cb55c-d700-4fe3-bce8-c3eb19bf2110"
-        },
-        {
-          "label": "MarshalOne",
-          "url": "https://marshalone.ru/card/ca7e649d-44c5-471a-833d-a631a025557f"
-        },
-        {
-          "label": "MarshalOne",
-          "url": "https://marshalone.ru/card/b2c466af-ef19-4fbd-9737-bc004a65db0c"
-        }
-      ],
-      "poster": "./assets/live-races/mo-e9432d00-1e03-4acb-8d09-d104a913cc88-e7f087b37e.jpg",
-      "coords": {
-        "lat": 43.133248,
-        "lng": 131.911297
-      }
-    },
-    {
-      "id": "mo-0c69116a-85ef-462d-9e49-b9a4bbe238cc",
-      "source": "marshalone",
-      "sourceLabel": "MarshalOne",
-      "title": "Кантри кросс Башаринский замес - Взятие 2026",
-      "startDate": "2026-10-24",
-      "endDate": "2026-10-24",
-      "city": "Богданович",
-      "region": "Свердловская область",
-      "locationText": "Богданович, Свердловская обл.",
-      "isMskMo": false,
-      "discipline": "Кантри-кросс / Эндуро",
-      "classes": [
-        "Золото",
-        "Серебро",
-        "Бронза",
-        "Мастер",
-        "Леди"
-      ],
-      "registrationStatus": "finished",
-      "registrationLabel": "Завершена",
-      "competitorsCount": 186,
-      "maxCompetitors": 200,
-      "feeText": "3 000 ₽",
-      "summary": "Салют всем любителям активного отдыха! Достаточно давно мы с вами не общались, но спишем на то, что наверное не было повода?но уж точно не в этот раз! Вновь вас приглашаем к нам в гости, на уже всем известную и полюбившуюся локацию! https://max.ru/channel_EnduroBGD https://t.me/EnduroBGD…",
-      "url": "https://marshalone.ru/card/0c69116a-85ef-462d-9e49-b9a4bbe238cc",
-      "extraUrls": [
-        {
-          "label": "Enduro Club",
-          "url": "https://enduro-club.ru/1259"
-        }
-      ],
-      "poster": "./assets/live-races/mo-0c69116a-85ef-462d-9e49-b9a4bbe238cc-49a89fc213.jpg",
-      "coords": {
-        "lat": 56.774336,
-        "lng": 62.052292
-      }
     }
-  ]
+  ],
+  "attemptedAt": "2026-12-26T17:59:02Z",
+  "lastSuccessAt": "2026-12-05T20:12:07Z",
+  "collectionFailed": false,
+  "partial": true,
+  "collectionStatus": "partial",
+  "sourceStatus": {
+    "enduro-club": "ok",
+    "marshalone": "ok",
+    "tg-raceenduro": "failed",
+    "project18": "ok"
+  },
+  "sourceSuccess": {
+    "enduro-club": "2026-12-26T17:59:02Z",
+    "marshalone": "2026-12-26T17:59:02Z",
+    "tg-raceenduro": null,
+    "project18": "2026-12-26T17:59:02Z"
+  }
 }

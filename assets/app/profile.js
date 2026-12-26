@@ -70,8 +70,8 @@ globalThis.EnduroModules.profile = function createProfile({
               (fp) => `
             <div class="garage-row" style="align-items:flex-start;">
               <div style="min-width:0;">
-                <div style="display:flex; gap:6px; align-items:center; margin-bottom:4px;">
-                  <span class="pill pill-accent">${esc(fp.tag)}</span>
+                <div style="display:flex; gap:6px; align-items:center; margin-bottom:4px; flex-wrap:wrap;">
+                  ${[...new Set([...(Array.isArray(fp.tags) ? fp.tags : []), ...(fp.tag ? [fp.tag] : [])].filter(Boolean))].map((t) => `<span class="pill pill-accent">${esc(t)}</span>`).join("")}
                   <span class="mono" style="font-size:11px; color:var(--text-muted);">${esc(fp.time)}</span>
                 </div>
                 <div style="font-size:13.5px;">${esc(fp.text)}</div>
@@ -167,6 +167,10 @@ globalThis.EnduroModules.profile = function createProfile({
 
     const safeRing = /^#[0-9a-f]{3,8}$/i.test(String(profile.avatarRing || "").trim()) ? String(profile.avatarRing).trim() : "";
     const membership = profileMembershipLabel(profile);
+    const garageSummary = isOwn && Array.isArray(state.garage) && state.garage.length
+      ? state.garage.map((b) => `${b.model} ${b.year}`).join(", ")
+      : "";
+    const bikeLabel = garageSummary || profile.bike || "Эндуро";
     return `
       <div class="rider-page">
         <div><button class="btn btn-sm" type="button" data-history-back="1">← Назад</button></div>
@@ -185,7 +189,7 @@ globalThis.EnduroModules.profile = function createProfile({
               ${profile.status ? `<p class="rider-status">${esc(profile.status)}</p>` : ""}
               <div class="rider-facts">
                 ${profile.city?`<div>${uiIcon("pin")} ${esc(profile.city)}</div>`:""}
-                <div>${uiIcon("mountain")} ${esc(profile.bike || "Эндуро")}</div>
+                <div>${uiIcon("mountain")} ${esc(bikeLabel)}</div>
                 ${membership.startsWith("С нами") ? `<div>${esc(membership)}</div>` : ""}
                 ${priv.showEmail && profile.email ? `<div>${esc(profile.email)}</div>` : ""}
                 ${priv.showPhone && profile.phone ? `<div>${esc(profile.phone)}</div>` : ""}

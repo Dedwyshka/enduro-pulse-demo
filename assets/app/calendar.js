@@ -53,8 +53,13 @@ globalThis.EnduroModules.calendar = function createCalendar({
     const extraInfo = Array.isArray(race.extraUrls) && race.extraUrls.length > 0
       ? ` Также в: ${race.extraUrls.map((u) => u.label).filter(Boolean).join(", ")}.`
       : "";
-    const isTraining = /тренир|сборы|мастер-класс/i.test(`${race.title || ""} ${race.discipline || ""}`);
-    const isRide=/прохват|покатушк|выезд/i.test(`${race.title || ""} ${race.discipline || ""}`);
+    const headText = `${race.title || ""} ${race.discipline || ""}`;
+    const summaryText = String(race.summary || "");
+    const isRaceHead = /чемпионат|кубок|первенство|суперэндуро|super\s*enduro|кантри[\s-]?кросс|мотокросс/i.test(headText);
+    const isTraining = /тренир|сборы|мастер-класс/i.test(headText)
+      || (!isRaceHead && /открыт\w+\s+(?:эндуро[\s-]?)?тренировк/i.test(summaryText));
+    const isRide = /прохват|покатушк|выезд|квест|ориентирован|мотоприключ|вне\s+дорог|рейд|пробег/i.test(headText)
+      || (!isRaceHead && /прохват|покатушк|совместн\w+\s+выезд|клубн\w+\s+выезд|командн\w+\s+квест|gps[\s-]?ориентирован|маршрутн\w+\s+эндуро/i.test(summaryText));
     const area=race.isMskMo || /^(Москва|Московская область|МО)$/i.test(race.region?.trim() || "") ? "МО" : "РФ";
     const type=isTraining?"Тренировка "+area:isRide?"Прохват "+area:"Турнир РФ";
     const levels=new Map([lvl,...classes.filter(c=>/бронза|нович|питбайк|дети|юниор|начинающ|профи|золото|gold|pro|хард|hard|лайт|light|серебро|хобби/i.test(c)).map(c=>detectLiveEventLevel([c],"",""))].map(x=>[x.level,x.label]));

@@ -46,12 +46,17 @@ globalThis.EnduroRiders.createGarage = function ({
     return result;
   }
 
+  function getGarageBikeOptions() {
+    const list = Array.isArray(globalThis.EnduroRiders?.BIKE_CATALOG) ? globalThis.EnduroRiders.BIKE_CATALOG : [];
+    return list.map((m) => '<option value="' + esc(m) + '"></option>').join("");
+  }
+
   function garage() {
     const bikes = state.garage.map((b, i) => '<div class="club-line"><strong>' + esc(b.model) + ' · ' + esc(b.year) + '</strong><button class="btn btn-sm" type="button" data-bike-remove="' + i + '">Убрать</button></div>').join("");
     const count = selectedBikes().length ? DATA.products.filter(p => !p.archived && fit(p).confirmed).length : 0;
     const fromProfile = selectedBikes().length > state.garage.length ? '<p>Из профиля · ' + esc(getUserProfile(state.session.nick).bike) + '</p>' : "";
     return panel("Мой гараж" + (state.garage.length ? " · " + state.garage.length : ""), bikes + fromProfile +
-      '<form class="club-line" id="clubBike"><input required name="model" list="clubModels" aria-label="Марка и модель" maxlength="120" placeholder="Например, KTM 250 EXC-F"><datalist id="clubModels"></datalist><input name="year" type="number" aria-label="Год выпуска" required min="1960" max="' + (new Date().getFullYear() + 1) + '" placeholder="Год"><button class="btn btn-primary" type="submit">Добавить</button></form><p>Выбери модель из подсказок и укажи год. Для восьми фильтров есть данные Hiflofiltro. У остальных товаров можно искать упоминания модели.</p>' +
+      '<form class="club-line" id="clubBike"><input required name="model" list="clubModels" autocomplete="off" aria-label="Марка и модель" maxlength="120" placeholder="Выбери эндуро/питбайк или введи свой вариант"><datalist id="clubModels">' + getGarageBikeOptions() + '</datalist><input name="year" type="number" aria-label="Год выпуска" required min="1960" max="' + (new Date().getFullYear() + 1) + '" placeholder="Год"><button class="btn btn-primary" type="submit">Добавить</button></form><p>Выбери модель из каталога эндуро, мотокросса, питбайков и электро-эндуро или введи свой вариант и укажи год.</p>' +
       (selectedBikes().length ? '<div class="club-line"><button type="button" class="chip ' + (onlyBike && !candidates ? 'is-active' : '') + '" data-fit="verified">По каталогу · ' + count + '</button><button type="button" class="chip ' + (onlyBike && candidates ? 'is-active' : '') + '" data-fit="possible">По упоминанию</button><button type="button" class="chip ' + (!onlyBike ? 'is-active' : '') + '" data-fit="all">Все товары</button></div>' : ''), onlyBike);
   }
 

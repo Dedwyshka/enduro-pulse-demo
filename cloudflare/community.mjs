@@ -57,7 +57,7 @@ export class Riders {
       return handleNewsLikes({ action, data, actor, ip, q, limited });
     }
     if (action === "prefsGet" || action === "prefsSave") {
-      return handleProfileSync({ action, data, actor, me, now, q, limited });
+      return handleProfileSync({ action, data, actor, me, admin: Boolean(admin), now, q, limited });
     }
     if (action === "telegramBegin" || action === "telegramFinish") {
       return handleTelegramAuth({
@@ -107,7 +107,12 @@ export class Riders {
       });
     }
 
-    if (!me || data.as !== me.nick) return fail("Сессия изменилась. Обнови страницу и войди снова.", 401);
+    const asMatches = Boolean(
+      me && (admin
+        ? (!data.as || String(data.as).trim().toLowerCase() === String(me.nick || "").trim().toLowerCase())
+        : data.as === me.nick),
+    );
+    if (!asMatches) return fail("Сессия изменилась. Обнови страницу и войди снова.", 401);
     if (limited("write:" + me.nick, 70)) return fail("Слишком много действий, попробуй позже.", 429);
 
     const securityResult = await handleAccountSecurity({

@@ -258,8 +258,12 @@ globalThis.EnduroModules.community = function createCommunity({
       const rating=Number(form.elements.rating.value),text=form.elements.body.value.trim();
       if(!Number.isInteger(rating)||rating<1||rating>5)return;
       form.querySelector("button").disabled=true;
-      const saved=await riderRequest("editReview",{target,rating,text});
+      let saved=await riderRequest("editReview",{target,rating,text},Boolean(session?.serverOwner));
       form.querySelector("button").disabled=false;
+      if(!saved&&session?.serverOwner){
+        club.updateLocalEntry?.(target,{rating,text});
+        saved={id:target,local:true};
+      }
       if(!saved||session!==state.session)return;
       Object.assign(review,{rating,text});
       if(reviewParent?.reviews?.length){

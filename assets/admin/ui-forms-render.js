@@ -4,6 +4,36 @@
   root.EnduroAdminModules.uiFormsRender = function createUiFormsRender({ shared }) {
     const { FORUM_TAGS, getStore, esc, getActiveNick } = shared;
 
+    function validCoords(lat, lng) {
+      return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+    }
+
+    function renderMapLinkField(item = {}) {
+      const lat = item.coords?.lat ?? item.lat ?? "";
+      const lng = item.coords?.lng ?? item.lng ?? "";
+      const hasCoords = lat !== "" && lng !== "" && validCoords(Number(lat), Number(lng));
+      return `
+        <div class="ep-adm-map-picker" data-map-picker>
+          <div class="ep-adm-field">
+            <label>Точка на карте — вставьте ссылку с карт (Яндекс.Карты, Google Maps, 2GIS, OSM)
+              <input type="text" name="mapUrl" maxlength="1000" value="${esc(item.mapUrl || "")}" placeholder="https://yandex.ru/maps/?ll=37.6176,55.7558&z=14 или ссылка Google / 2GIS / OSM">
+            </label>
+          </div>
+          <div class="ep-adm-map-bar">
+            <span class="ep-adm-map-status" data-map-status>${hasCoords ? `Точка на карте: ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}` : "Вставьте ссылку с карт — точка появится на превью автоматически."}</span>
+            <button type="button" class="link-btn" data-map-clear ${hasCoords ? "" : "hidden"}>Очистить точку</button>
+          </div>
+          <div class="ep-adm-map-canvas" data-map-preview ${hasCoords ? "" : "hidden"}></div>
+          <details class="ep-adm-coords-details">
+            <summary>Координаты вручную (необязательно)</summary>
+            <div class="ep-adm-grid-2" style="margin-top:8px;">
+              <div class="ep-adm-field"><label>Широта (lat)<input type="text" name="lat" value="${esc(lat)}" placeholder="56.25"></label></div>
+              <div class="ep-adm-field"><label>Долгота (lng)<input type="text" name="lng" value="${esc(lng)}" placeholder="37.48"></label></div>
+            </div>
+          </details>
+        </div>`;
+    }
+
     function renderStatusSegmented(currentStatus = "published") {
       const store = getStore();
       return `
@@ -53,9 +83,9 @@
           </div>
           <div class="ep-adm-field"><label>Дата публикации<input type="text" name="published" maxlength="80" value="${esc(item.published || new Date().toLocaleDateString("ru-RU", { day: "2-digit", month: "short", year: "numeric" }))}"></label></div>
           ${renderImagePreviewField(item.image || "", "URL обложки")}
-          ${!compact ? `<div class="ep-adm-field"><label>Галерея (по одному URL в строке)<textarea name="images" rows="2" placeholder="./assets/news/n1.jpg">${esc(galleryVal)}</textarea></label></div>` : ""}
-          <div class="ep-adm-field"><label>Тезисы (каждый пункт с новой строки)<textarea name="summary" rows="3" placeholder="Ключевой факт 1&#10;Ключевой факт 2">${esc(summaryText)}</textarea></label></div>
-          <div class="ep-adm-field"><label>Полный текст новости (абзацы через пустую строку)<textarea name="fullText" rows="5" placeholder="Подробный текст статьи…">${esc(fullTextVal)}</textarea></label></div>
+          ${!compact ? `<div class="ep-adm-field"><label>Галерея (по одному URL в строке)<textarea class="ep-adm-autogrow" name="images" rows="2" placeholder="./assets/news/n1.jpg">${esc(galleryVal)}</textarea></label></div>` : ""}
+          <div class="ep-adm-field"><label>Тезисы (каждый пункт с новой строки)<textarea class="ep-adm-autogrow" name="summary" rows="3" placeholder="Ключевой факт 1&#10;Ключевой факт 2">${esc(summaryText)}</textarea></label></div>
+          <div class="ep-adm-field"><label>Полный текст новости (абзацы через пустую строку)<textarea class="ep-adm-autogrow" name="fullText" rows="6" placeholder="Подробный текст статьи…">${esc(fullTextVal)}</textarea></label></div>
           ${!compact ? `
           <div class="ep-adm-repeater" data-repeater="sources">
             <div class="ep-adm-repeater-head"><strong>Источники</strong><button type="button" class="btn btn-sm" data-repeater-add="sources">+ Источник</button></div>
@@ -92,6 +122,7 @@
             <div class="ep-adm-field"><label>Месяц (на плашке)<input type="text" name="month" maxlength="16" value="${esc(item.month || "")}" placeholder="МАЯ"></label></div>
           </div>
           <div class="ep-adm-field"><label>Локация *<input type="text" name="location" required maxlength="240" value="${esc(item.location || "")}" placeholder="Город, полигон, трасса"></label></div>
+          ${renderMapLinkField(item)}
           <div class="ep-adm-grid-2">
             <div class="ep-adm-field"><label>Источник<input type="text" name="sourceName" maxlength="120" value="${esc(item.sourceName || "")}" placeholder="100enduro.ru"></label></div>
             <div class="ep-adm-field"><label>HTTPS-ссылка<input type="url" name="url" maxlength="500" value="${esc(item.url || "")}" placeholder="https://..."></label></div>
@@ -125,10 +156,7 @@
           </div>
           <div class="ep-adm-field"><label>Адрес<input type="text" name="address" maxlength="300" value="${esc(item.address || "")}"></label></div>
           <div class="ep-adm-field"><label>Примечание к тарифу<input type="text" name="priceNote" maxlength="300" value="${esc(item.priceNote || "")}" placeholder="от 7 500 ₽ / 2 часа с полным экипом"></label></div>
-          <div class="ep-adm-grid-2">
-            <div class="ep-adm-field"><label>Широта (lat)<input type="text" name="lat" value="${esc(item.lat ?? "")}" placeholder="56.25"></label></div>
-            <div class="ep-adm-field"><label>Долгота (lng)<input type="text" name="lng" value="${esc(item.lng ?? "")}" placeholder="37.48"></label></div>
-          </div>
+          ${renderMapLinkField(item)}
           <div class="ep-adm-field">
             <span class="ep-adm-field-label">Классы техники</span>
             <div class="ep-adm-status-chips">

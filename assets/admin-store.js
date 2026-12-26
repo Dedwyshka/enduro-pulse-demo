@@ -62,6 +62,7 @@
     getMergedDecisions: reports.getMergedDecisions,
     updateReportState: reports.updateReportState,
     undoDeleteEntry: reports.undoDeleteEntry,
+    deleteReport: reports.deleteReport,
     recordChange: crud.recordChange,
     saveEntity: crud.saveEntity,
     duplicateEntity: crud.duplicateEntity,

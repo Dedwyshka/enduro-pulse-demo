@@ -71,12 +71,18 @@ export function validatePrefsPayload(payload) {
   return { serialized, bytes };
 }
 
-export function handleProfileSync({ action, data, actor, me, now, q, limited }) {
+export function handleProfileSync({ action, data, actor, me, admin = false, now, q, limited }) {
   if (!actor || !me) {
     return fail("Сессия изменилась. Обнови страницу и войди снова.", 401);
   }
-  if (data.as !== undefined && data.as !== me.nick) {
-    return fail("Сессия изменилась. Обнови страницу и войди снова.", 401);
+  const ownerMatch = admin || actor.uid === 0;
+  if (data.as !== undefined) {
+    const matched = ownerMatch
+      ? (!data.as || String(data.as).trim().toLowerCase() === String(me.nick || "").trim().toLowerCase())
+      : data.as === me.nick;
+    if (!matched) {
+      return fail("Сессия изменилась. Обнови страницу и войди снова.", 401);
+    }
   }
 
   if (action === "prefsGet") {

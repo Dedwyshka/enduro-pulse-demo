@@ -172,52 +172,56 @@ globalThis.EnduroModules.home = function createHome({
     return `
       ${window.EnduroRideHome ? "" : locationBook}
       <div class="home-editorial-grid">
-        <section aria-labelledby="homeEventsTitle">
+        <section class="home-editorial-col home-events-col" aria-labelledby="homeEventsTitle">
           <div class="home-section-head">
             <h2 id="homeEventsTitle" class="home-section-title">Ближайшие выезды</h2>
             <button class="link-btn" type="button" data-nav-jump="events">Календарь</button>
           </div>
-          <div class="home-list-panel home-events-list">
-            <button type="button" class="link-btn area-choice" data-area-picker>${uiIcon("pin")} ${esc(selectedArea)} · Изменить</button>
-            ${local.length?"":'<p class="section-sub">В выбранном регионе пока нет ближайших выездов. <button class="link-btn" type="button" data-nav-jump="events">Вся афиша</button></p>'}
-            ${events
-              .map((ev,i) =>
-                (i===local.length?'<h3 class="area-heading">По России</h3>':"")+
-                renderHomeRow({
-                  title: ev.title,
-                  detail: ev.location,
-                  action: "data-lk-open-event",
-                  id: ev.id,
-                  aside: `<span class="home-date"><strong>${esc(ev.day)}</strong><small>${esc(ev.month)}</small></span>`
-                })
-              )
-              .join("")}
+          <div class="home-events-slot">
+            <div class="home-list-panel home-events-list">
+              <button type="button" class="link-btn area-choice" data-area-picker>${uiIcon("pin")} ${esc(selectedArea)} · Изменить</button>
+              ${local.length?"":'<p class="section-sub">В выбранном регионе пока нет ближайших выездов. <button class="link-btn" type="button" data-nav-jump="events">Вся афиша</button></p>'}
+              ${events
+                .map((ev,i) =>
+                  (i===local.length?'<h3 class="area-heading">По России</h3>':"")+
+                  renderHomeRow({
+                    title: ev.title,
+                    detail: ev.location,
+                    action: "data-lk-open-event",
+                    id: ev.id,
+                    aside: `<span class="home-date"><strong>${esc(ev.day)}</strong><small>${esc(ev.month)}</small></span>`
+                  })
+                )
+                .join("")}
+            </div>
           </div>
         </section>
 
-        <section aria-labelledby="homeNewsTitle">
+        <section class="home-editorial-col home-news-col" aria-labelledby="homeNewsTitle">
           <div class="home-section-head">
             <h2 id="homeNewsTitle" class="home-section-title">Новости</h2>
             <button class="link-btn" type="button" data-nav-jump="news">Все новости</button>
           </div>
-          ${
-            newsSource.initialPublishedNewsPending
-              ? '<p class="section-sub" role="status">Загружаем свежие новости…</p>'
-              : leadNews
-              ? `<button class="home-news-feature ${leadNewsImage ? "" : "is-no-media"}" type="button" data-jump-news="${esc(leadNews.id)}">
-            ${leadNewsImage ? `<img ${renderImageSource(leadNewsImage==="./assets/news/n1.jpg"?"./assets/thumbs/n1.webp":leadNewsImage)} alt="" loading="lazy" decoding="async" data-fallback-news="${esc(leadNews.id)}">` : ""}
-            <span class="home-news-copy">
-              <small>${esc(leadNews.categoryLabel)} · ${esc(leadNews.published)}</small>
-              <strong>${esc(leadNews.title)}</strong>
-            </span>
-          </button>`
-              : ""
-          }
-          <div class="home-list-panel home-news-list">
-            ${otherNews
-              .slice(0, 3)
-              .map((n) => renderHomeRow({ title: n.title, detail: `${n.categoryLabel} · ${n.published}`, action: "data-jump-news", id: n.id }))
-              .join("")}
+          <div class="home-news-body">
+            ${
+              newsSource.initialPublishedNewsPending
+                ? '<p class="section-sub" role="status">Загружаем свежие новости…</p>'
+                : leadNews
+                ? `<button class="home-news-feature ${leadNewsImage ? "" : "is-no-media"}" type="button" data-jump-news="${esc(leadNews.id)}">
+              ${leadNewsImage ? `<img ${renderImageSource(leadNewsImage==="./assets/news/n1.jpg"?"./assets/thumbs/n1.webp":leadNewsImage)} alt="" loading="lazy" decoding="async" data-fallback-news="${esc(leadNews.id)}">` : ""}
+              <span class="home-news-copy">
+                <small>${esc(leadNews.categoryLabel)} · ${esc(leadNews.published)}</small>
+                <strong>${esc(leadNews.title)}</strong>
+              </span>
+            </button>`
+                : ""
+            }
+            <div class="home-list-panel home-news-list">
+              ${otherNews
+                .slice(0, 3)
+                .map((n) => renderHomeRow({ title: n.title, detail: `${n.categoryLabel} · ${n.published}`, action: "data-jump-news", id: n.id }))
+                .join("")}
+            </div>
           </div>
         </section>
       </div>
