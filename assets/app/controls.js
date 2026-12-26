@@ -117,6 +117,16 @@ globalThis.EnduroModules.controls = function createControls({
     if (!root || typeof root.querySelectorAll !== "function") return;
     root.querySelectorAll("select:not(.cselect-native):not([data-ride-native])").forEach((sel) => {
       if (sel.closest(".cselect-wrap")) return;
+      if (typeof document !== "undefined" && document.activeElement === sel) {
+        if (!sel.dataset.cselectDeferBlur) {
+          sel.dataset.cselectDeferBlur = "1";
+          sel.addEventListener("blur", () => {
+            delete sel.dataset.cselectDeferBlur;
+            if (sel.isConnected) enhanceCustomSelects(sel.parentElement || document);
+          }, { once: true });
+        }
+        return;
+      }
       const wrap = document.createElement("div");
       const mods = ["cselect-wrap"];
       if (sel.classList.contains("ep-adm-status-select")) mods.push("cselect-status");
