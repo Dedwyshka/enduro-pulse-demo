@@ -6,7 +6,7 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
     normalizeAvatarPreset, normalizeBannerPreset, renderAvatarPresetVisual, renderAvatarInner,
     renderBannerArtwork, scrollMotion, navigateTo, syncNavActiveState, requireAuth,
     getFilteredRentals, showBikeTooltip, cancelAuth, openModal, closeModal, renderModalContent,
-    openLightbox, renderActiveView, toggleFavorite, readImageFile, riderRequest, showRecovery,
+    openLightbox, renderActiveView, toggleFavorite, shareEntity, readImageFile, riderRequest, showRecovery,
     handleModalSubmit
   }) {
   function switchSettingsTab(tabId) {
@@ -234,6 +234,12 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
       e.stopPropagation();
       showBikeTooltip(bikeChip);
       return;
+    }
+
+    const shareBtn = e.target.closest("[data-share-kind]");
+    if (shareBtn) {
+      e.stopPropagation();
+      return shareEntity?.(shareBtn.dataset.shareKind, shareBtn.dataset.shareId);
     }
 
     const favRental = e.target.closest("[data-fav-rental]");

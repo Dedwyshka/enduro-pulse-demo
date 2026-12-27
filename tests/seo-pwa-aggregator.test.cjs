@@ -32,32 +32,71 @@ test("PWA: manifest.webmanifest валиден и все PNG-иконки сущ
   }
 });
 
-test("PWA: sw.js синтаксически валиден, <= 250 строк и пропускает /api/* и POST-запросы", () => {
+test("PWA: sw.js синтаксически валиден, <= 250 строк, чистит старые кэши, отдаёт HTML network-first и пропускает /api/*", async () => {
   const code = read("sw.js");
   const lines = code.replace(/\r\n/g, "\n").split("\n").length - (code.endsWith("\n") ? 1 : 0);
   assert.ok(lines <= 250, `sw.js имеет ${lines} строк (лимит 250)`);
   assert.doesNotThrow(() => new vm.Script(code, { filename: "sw.js" }));
 
   const handlers = {};
+  const deletedCaches = [];
+  let claimed = false;
+  let online = true;
+  const shellStore = new Map([["https://enduropulse.ru/index.html", { ok: true, type: "basic", body: "cached-shell", clone() { return this; } }]]);
   const ctx = vm.createContext({
     URL,
     self: {
       location: { origin: "https://enduropulse.ru", href: "https://enduropulse.ru/sw.js" },
+      registration: { scope: "https://enduropulse.ru/" },
       addEventListener(type, fn) { handlers[type] = fn; },
       skipWaiting() {},
-      clients: { claim() {} },
+      clients: { claim() { claimed = true; return Promise.resolve(); } },
     },
     caches: {
-      open: async () => ({ addAll: async () => {}, match: async () => null, put: async () => {} }),
-      keys: async () => [],
-      delete: async () => true,
-      match: async () => null,
+      open: async () => ({
+        addAll: async () => {},
+        match: async (req) => shellStore.get(typeof req === "string" ? req : req.url) || null,
+        put: async (req, res) => { shellStore.set(typeof req === "string" ? req : req.url, res); },
+      }),
+      keys: async () => [
+        "enduro-pulse-shell-v-old123",
+        "enduro-pulse-static-v0",
+        "enduro-pulse-shell-v1",
+        "other-app-cache",
+      ],
+      delete: async (k) => { deletedCaches.push(k); return true; },
+      match: async (k) => shellStore.get(typeof k === "string" ? k : k.url) || null,
     },
-    fetch: async () => ({ ok: true, clone() { return this; } }),
+    fetch: async () => {
+      if (!online) throw new Error("offline");
+      return { ok: true, type: "basic", body: "fresh-network", clone() { return this; } };
+    },
   });
   ctx.globalThis = ctx;
   vm.runInContext(code, ctx, { filename: "sw.js" });
   assert.equal(typeof handlers.fetch, "function");
+  assert.equal(typeof handlers.activate, "function");
+
+  let activateDone;
+  handlers.activate({ waitUntil(p) { activateDone = p; } });
+  await activateDone;
+  assert.deepEqual(deletedCaches.sort(), ["enduro-pulse-shell-v-old123", "enduro-pulse-static-v0"]);
+  assert.equal(claimed, true);
+
+  let navPromise;
+  handlers.fetch({
+    request: { method: "GET", mode: "navigate", url: "https://enduropulse.ru/", headers: { get: () => null, has: () => false } },
+    respondWith(p) { navPromise = p; },
+  });
+  assert.equal((await navPromise).body, "fresh-network", "HTML навигация должна быть network-first");
+
+  online = false;
+  let offlinePromise;
+  handlers.fetch({
+    request: { method: "GET", mode: "navigate", url: "https://enduropulse.ru/unknown/", headers: { get: () => null, has: () => false } },
+    respondWith(p) { offlinePromise = p; },
+  });
+  assert.equal((await offlinePromise).body, "cached-shell", "В офлайне HTML должен откатываться в SHELL_CACHE");
 
   for (const req of [
     { method: "POST", url: "https://enduropulse.ru/api/riders/load", headers: { get: () => null, has: () => false } },

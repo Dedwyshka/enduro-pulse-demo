@@ -7,6 +7,7 @@ globalThis.EnduroRentalView=({esc,uiIcon,getInitials})=>{
         <h1>Прокаты эндуро</h1>
         <span>${uiIcon("pin")} Москва и область</span>
         <span class="rentals-total" role="status">${uiIcon("layers")} ${total} ${countForms[new Intl.PluralRules("ru").select(total)] || "баз"}</span>
+        <button class="btn btn-sm" type="button" data-open-suggest="rental">Предложить базу / неточность</button>
       </div>
 
       <p class="catalog-check" role="status">${esc(caption)}</p>

@@ -146,14 +146,13 @@ globalThis.EnduroModules.actions = function createActions({
     } finally { newsLikePending.delete(newsId); }
   }
 
-  async function shareNews(article) {
-    if (!DATA.news.some(n=>n.id===article)) return;
+  async function shareUrl(hash, ariaLabel, shareTitle) {
     const url = new URL(window.location.href);
     url.search = "";
-    url.hash = "#/news/"+encodeURIComponent(article);
+    url.hash = hash;
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({url:url.href});
+        await navigator.share(shareTitle ? { title: shareTitle, url: url.href } : { url: url.href });
         return;
       } catch (error) {
         if (error?.name === "AbortError") return;
@@ -163,24 +162,49 @@ globalThis.EnduroModules.actions = function createActions({
       await navigator.clipboard.writeText(url.href);
       showToast("Ссылка скопирована");
     } catch {
-      const dialog=document.createElement("dialog");
-      dialog.className="club-dialog";
-      const title=document.createElement("h2");
-      title.textContent="Скопируй ссылку";
-      const field=document.createElement("input");
-      field.value=url.href;
-      field.readOnly=true;
-      field.setAttribute("aria-label","Ссылка на новость");
-      const close=document.createElement("button");
-      close.className="btn btn-primary";
-      close.textContent="Закрыть";
-      close.onclick=()=>dialog.close();
-      dialog.onclose=()=>dialog.remove();
-      dialog.append(title,field,close);
+      const dialog = document.createElement("dialog");
+      dialog.className = "club-dialog";
+      const title = document.createElement("h2");
+      title.textContent = "Скопируй ссылку";
+      const field = document.createElement("input");
+      field.value = url.href;
+      field.readOnly = true;
+      field.setAttribute("aria-label", ariaLabel || "Ссылка");
+      const close = document.createElement("button");
+      close.className = "btn btn-primary";
+      close.textContent = "Закрыть";
+      close.onclick = () => dialog.close();
+      dialog.onclose = () => dialog.remove();
+      dialog.append(title, field, close);
       document.body.append(dialog);
       dialog.showModal();
       field.focus();
       field.select();
+    }
+  }
+
+  async function shareNews(article) {
+    if (!DATA.news.some(n => n.id === article)) return;
+    return shareUrl("#/news/" + encodeURIComponent(article), "Ссылка на новость");
+  }
+
+  async function shareEntity(kind, id) {
+    if (!id) return;
+    if (kind === "news") return shareNews(id);
+    if (kind === "rental") {
+      const item = DATA.rentals?.find((r) => r.id === id);
+      if (!item) return;
+      return shareUrl("#/rentals/" + encodeURIComponent(id), "Ссылка на прокат", item.name);
+    }
+    if (kind === "event") {
+      const item = DATA.events?.find((ev) => ev.id === id);
+      if (!item) return;
+      return shareUrl("#/events/" + encodeURIComponent(id), "Ссылка на событие", item.title);
+    }
+    if (kind === "shop") {
+      const item = DATA.products?.find((p) => p.id === id);
+      if (!item) return;
+      return shareUrl("#/shops/item/" + encodeURIComponent(id), "Ссылка на товар", item.name);
     }
   }
 
@@ -340,7 +364,7 @@ globalThis.EnduroModules.actions = function createActions({
   }
 
   return {
-    queueNewsMetrics, toggleNewsLike, shareNews, toggleCommentLike, toggleForumLike,
+    queueNewsMetrics, toggleNewsLike, shareNews, shareEntity, toggleCommentLike, toggleForumLike,
     toggleForumReplyLike, toggleReviewLike, toggleFavorite, jumpToLikedTarget, completeLogin,
     readImageFile
   };
