@@ -147,8 +147,6 @@ def _parse_telegram_channel(
             or re.search(r"link_preview_image[^>]*background-image:url\('([^']+)'\)", wrap)
         )
         img_url = _normalize_image_url(img_match.group(1)) if img_match else None
-        if not img_url:
-            continue
 
         extracted = _extract_telegram_parts(text_match.group(1), min_chars)
         if not extracted:
@@ -172,7 +170,7 @@ def _parse_telegram_channel(
             "pub_raw": dt_match.group(1).strip(),
             "desc_text": body,
             "paragraphs": paragraphs,
-            "img_candidates": [img_url],
+            "img_candidates": [img_url] if img_url else [],
         })
         if len(items) >= limit:
             break

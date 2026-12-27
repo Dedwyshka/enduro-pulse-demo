@@ -569,7 +569,10 @@ class NewsSourcesTest(unittest.TestCase):
             </div>
           </div>'''
         results = server._parse_telegram_channel(markup, "mfr_ru_official", "МФР", "ru_scene", "РФ-сцена", min_chars=150)
-        self.assertEqual([item["link"] for item in results], ["https://t.me/mfr_ru_official/3700"])
+        by_link = {item["link"]: item for item in results}
+        self.assertEqual(set(by_link.keys()), {"https://t.me/mfr_ru_official/3700", "https://t.me/sukko_enduro/886"})
+        self.assertEqual(by_link["https://t.me/sukko_enduro/886"]["img_candidates"], [])
+        self.assertEqual(by_link["https://t.me/mfr_ru_official/3700"]["img_candidates"], ["https://cdn4.telesco.pe/file/clean.jpg"])
 
     def test_promo_filters_reject_enduro_de_guides_tours_and_gift_guides(self):
         feed = next(feed for feed in server.LIVE_NEWS_FEEDS if feed[0] == "Enduro.de")
