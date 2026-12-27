@@ -6,7 +6,7 @@ globalThis.EnduroModules.topbar = function createTopbar({
     toggleNotifDropdown, closeAllCustomSelects, toggleLkPanel, closeGlobalSearchDropdown,
     renderGlobalSearchDropdown, getFilteredRentals, hideBikeTooltip, closeWishlistPopover,
     defaultVariantIndex, openModal, closeModal, closeLightbox, syncYandexLeafletMap,
-    jumpToLikedTarget
+    jumpToLikedTarget, shareEntity
   }) {
   const menuButton = document.getElementById("menuButton");
   const topbarEl = document.querySelector(".topbar");
@@ -212,14 +212,92 @@ globalThis.EnduroModules.topbar = function createTopbar({
     });
   }
 
+  let activeCardPop = null;
+  function closeAllCardMenus() {
+    if (activeCardPop) {
+      const home = activeCardPop._menuHome;
+      activeCardPop.classList.add("hidden");
+      activeCardPop.style.left = "";
+      activeCardPop.style.top = "";
+      if (home && activeCardPop.parentNode !== home) home.appendChild(activeCardPop);
+      activeCardPop = null;
+    }
+    document.querySelectorAll?.(".ep-card-menu.is-open")?.forEach?.((menu) => {
+      menu.classList.remove("is-open");
+      menu.querySelector?.("[data-card-menu-toggle]")?.setAttribute?.("aria-expanded", "false");
+      const pop = menu.querySelector?.(".ep-card-menu-pop");
+      if (pop) {
+        pop.classList.add("hidden");
+        pop.style.left = "";
+        pop.style.top = "";
+      }
+    });
+  }
+
+  function positionCardMenuPop(btn, pop) {
+    if (!btn?.getBoundingClientRect || !pop?.getBoundingClientRect) return;
+    const margin = 10;
+    const br = btn.getBoundingClientRect();
+    const pr = pop.getBoundingClientRect();
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
+    let left = br.left + pr.width <= vw - margin ? br.left : br.right - pr.width;
+    if (left < margin) left = margin;
+    if (left + pr.width > vw - margin) left = Math.max(margin, vw - pr.width - margin);
+    let top = br.bottom + 6;
+    if (top + pr.height > vh - margin && br.top - pr.height - 6 >= margin) {
+      top = br.top - pr.height - 6;
+    }
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(top)}px`;
+  }
+
   document.addEventListener("click", (e) => {
-    const suggestBtn = e.target.closest("[data-open-suggest]");
-    if (suggestBtn && typeof openModal === "function") {
-      const raw = String(suggestBtn.dataset.openSuggest || "").trim();
-      const kind = ["inaccuracy", "rental", "event"].includes(raw) ? raw : "inaccuracy";
-      openModal("suggest", null, { kind }, suggestBtn);
+    const menuToggle = e.target.closest("[data-card-menu-toggle]");
+    if (menuToggle) {
+      e.stopPropagation();
+      const menu = menuToggle.closest("[data-card-menu]");
+      const wasOpen = Boolean(menu?.classList?.contains("is-open"));
+      closeAllCardMenus();
+      if (!wasOpen && menu) {
+        menu.classList.add("is-open");
+        menuToggle.setAttribute("aria-expanded", "true");
+        const pop = menu.querySelector(".ep-card-menu-pop");
+        if (pop) {
+          pop._menuHome = menu;
+          if (document.body?.appendChild) document.body.appendChild(pop);
+          activeCardPop = pop;
+          pop.classList.remove("hidden");
+          positionCardMenuPop(menuToggle, pop);
+        }
+      }
       return;
     }
+    const shareItem = e.target.closest(".ep-card-menu-pop [data-share-kind]");
+    if (shareItem) {
+      e.stopPropagation();
+      const kind = shareItem.dataset.shareKind;
+      const id = shareItem.dataset.shareId;
+      closeAllCardMenus();
+      shareEntity?.(kind, id);
+      return;
+    }
+    const inaccBtn = e.target.closest("[data-open-inaccuracy]");
+    if (inaccBtn && typeof openModal === "function") {
+      e.stopPropagation();
+      closeAllCardMenus();
+      const kind = String(inaccBtn.dataset.inaccuracyKind || "site").trim() || "site";
+      const id = String(inaccBtn.dataset.inaccuracyId || "").trim();
+      const title = String(inaccBtn.dataset.inaccuracyTitle || "").trim();
+      openModal("inaccuracy", id || null, { kind, id, title }, inaccBtn);
+      return;
+    }
+    if (!e.target.closest("[data-card-menu]") && !e.target.closest(".ep-card-menu-pop")) {
+      closeAllCardMenus();
+    }
+  }, true);
+
+  document.addEventListener("click", (e) => {
     if (!notifDropdown.classList.contains("hidden") && !e.target.closest(".notif-wrap")) {
       toggleNotifDropdown(false);
     }
@@ -262,6 +340,13 @@ globalThis.EnduroModules.topbar = function createTopbar({
     }
     if (e.key === "Escape") {
       if (e.defaultPrevented || document.querySelector("dialog[open]")) return;
+      const openCardMenu = document.querySelector?.(".ep-card-menu.is-open");
+      if (openCardMenu) {
+        const trigger = openCardMenu.querySelector?.("[data-card-menu-toggle]");
+        closeAllCardMenus();
+        trigger?.focus?.({ preventScroll: true });
+        return;
+      }
       const openSelect = document.querySelector(".cselect-wrap.is-open");
       if (openSelect) {
         closeAllCustomSelects();
@@ -281,7 +366,10 @@ globalThis.EnduroModules.topbar = function createTopbar({
     }
   });
 
+  window.addEventListener("scroll", closeAllCardMenus, true);
+
   window.addEventListener("resize", () => {
+    closeAllCardMenus();
     if (state.openShopAlertKey) closeWishlistPopover();
     if (state.activeTab === "rentals" && viewRoot.querySelector("#yandexLeafletSlot")) syncYandexLeafletMap(getFilteredRentals(), { fitAll: true });
     else if (mapView.yandexLeafletMap) mapView.yandexLeafletMap.invalidateSize();

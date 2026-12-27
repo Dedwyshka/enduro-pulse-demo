@@ -206,6 +206,11 @@ globalThis.EnduroModules.actions = function createActions({
       if (!item) return;
       return shareUrl("#/shops/item/" + encodeURIComponent(id), "Ссылка на товар", item.name);
     }
+    if (kind === "forum") {
+      const item = DATA.forumPosts?.find((fp) => fp.id === id);
+      if (!item) return;
+      return shareUrl("#/forum/" + encodeURIComponent(id), "Ссылка на пост форума", String(item.text || "").slice(0, 72));
+    }
   }
 
   function toggleCommentLike(commentKey) {

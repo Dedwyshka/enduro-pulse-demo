@@ -3,7 +3,7 @@ globalThis.EnduroModules.newsView = function createNewsView({
     NEWS_PER_PAGE, state, viewRoot, esc, renderEmptyState, iconHeart, iconComment, iconRepost,
     renderAuthorInline, renderReportBtn, getEntityImages, renderEntityCarousel, isNewsItemNew,
     getNewsDateGroupLabel, getSortedNews, newsSource, adminSession,
-    canViewNewsCoverLog, buildNewsExpandedViewModel, club
+    canViewNewsCoverLog, buildNewsExpandedViewModel, club, renderCardMenuBtn
   }) {
   // View 2: News (Editorial 2-column + Accordion + Multi-photo Carousel + Pagination)
   function renderNewsCoverLog() {
@@ -177,6 +177,7 @@ globalThis.EnduroModules.newsView = function createNewsView({
                 <div class="news-kicker">${esc(n.categoryLabel)} <span>· ${esc(n.region)}</span>${isNewsItemNew(n, newsRenderNow) ? ` <span class="pill pill-ok" data-news-new-badge="${esc(n.id)}" style="margin-left:6px;">Новое</span>` : ""}</div>
                 <div class="news-meta">
                   <span>${esc(n.published)}</span>
+                  ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "news", id: n.id, title: n.title }) : ""}
                 </div>
               </div>
 

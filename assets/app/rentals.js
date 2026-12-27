@@ -3,7 +3,7 @@ globalThis.EnduroModules.rentals = function createRentals({
     DATA, state, viewRoot, bikeTooltip, getInitials, esc, renderEmptyState, ratingLabel,
     renderStars, renderBikePreviewSvg, uiIcon, syncYandexLeafletMap, getRentalLinks,
     rentalFeedCaption, rentalInclusions, renderRentalTariffs, formatRentalMinPrice,
-    getRentalReviewsCount, getFilteredRentals, getRentalNum
+    getRentalReviewsCount, getFilteredRentals, getRentalNum, renderCardMenuBtn
   }) {
   const { renderRentalHeader, renderRentalAvatarHtml } = globalThis.EnduroRentalView({ esc, uiIcon, getInitials });
 
@@ -184,7 +184,10 @@ globalThis.EnduroModules.rentals = function createRentals({
           <div class="rental-meta">
             <div class="rental-loc">${uiIcon("pin")} ${esc(locText)}</div>
             ${ratingLabel(r.rating, getRentalReviewsCount(r))}
-            <button class="rental-heart" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" aria-pressed="${isFav}" type="button" data-fav-rental="${esc(r.id)}">${uiIcon("heart")}</button>
+            <div class="ep-card-tools">
+              <button class="rental-heart" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" aria-pressed="${isFav}" type="button" data-fav-rental="${esc(r.id)}">${uiIcon("heart")}</button>
+              ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "rental", id: r.id, title: r.name }) : ""}
+            </div>
           </div>
           <div class="rental-spec">
             ${bikes.length ? `

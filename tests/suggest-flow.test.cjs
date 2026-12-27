@@ -47,23 +47,50 @@ function makeAdminEnv(storage = makeMemoryStorage()) {
   return { env, store: env.window.EnduroAdminStore, editor: env.window.EnduroEditor };
 }
 
-test("Точки входа: кнопка в футере index.html, кнопка в шапке прокатов rental-view.js и делегирование в topbar.js", () => {
+test("Отдельные кнопки «неточность / предложить» убраны из футера, прокатов и модалки; на карточках — меню «три точки»", () => {
   const html = read("index.html");
-  const footerMatch = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/);
-  assert.ok(footerMatch, "В index.html должен быть <footer class=\"site-footer\">");
-  assert.match(footerMatch[0], /data-open-suggest="1"[^>]*>Сообщить неточность \/ предложить<\/button>/);
+  assert.doesNotMatch(html, /data-open-suggest/);
+  assert.doesNotMatch(html, /Сообщить неточность \/ предложить/);
 
   const rvEnv = vm.createContext({});
   vm.runInContext(read("assets/rental-view.js"), rvEnv);
-  const rv = rvEnv.EnduroRentalView({
-    esc: (s) => String(s ?? ""),
-    uiIcon: () => "",
-    getInitials: () => "EP",
-  });
+  const rv = rvEnv.EnduroRentalView({ esc: (s) => String(s ?? ""), uiIcon: () => "", getInitials: () => "EP" });
   const headerHtml = rv.renderRentalHeader(12, "Каталог прокатов");
-  assert.match(headerHtml, /data-open-suggest="rental"[^>]*>Предложить базу \/ неточность<\/button>/);
+  assert.doesNotMatch(headerHtml, /data-open-suggest|Предложить базу/);
 
-  // Делегированный клик по [data-open-suggest] в topbar.js
+  // Проверка хелпера renderCardMenuBtn в ui.js
+  const uiEnv = vm.createContext({ EnduroModules: {}, document: {}, window: {} });
+  vm.runInContext(read("assets/app/ui.js"), uiEnv);
+  const ui = uiEnv.EnduroModules.ui({
+    THEME_STORAGE_KEY: "t",
+    state: { theme: "dark", reportedKeys: [] },
+    themeIconSun: { classList: { remove() {}, add() {} } },
+    themeIconMoon: { classList: { remove() {}, add() {} } },
+    modalOverlay: null,
+    toastEl: { textContent: "", classList: { remove() {}, add() {} } },
+    getUserProfile: () => ({ nick: "u" }),
+    renderAvatarInner: () => "",
+  });
+  const menuHtml = ui.renderCardMenuBtn({ kind: "rental", id: "r5", title: "KrossMoto — Пушкино" });
+  assert.match(menuHtml, /data-card-menu-toggle="1"/);
+  assert.match(menuHtml, /data-share-kind="rental"[^>]*data-share-id="r5"[^>]*>[\s\S]*Поделиться ссылкой/);
+  assert.match(menuHtml, /data-open-inaccuracy="1"[^>]*data-inaccuracy-kind="rental"[^>]*data-inaccuracy-id="r5"[^>]*data-inaccuracy-title="KrossMoto — Пушкино"[^>]*>[\s\S]*Сообщить неточность/);
+  assert.doesNotMatch(menuHtml, /Предложить/);
+
+  // Все ключевые модули карточек подключают renderCardMenuBtn
+  for (const file of [
+    "assets/app/rentals.js",
+    "assets/app/dialogs-rental.js",
+    "assets/app/events.js",
+    "assets/app/shop.js",
+    "assets/app/shop-detail.js",
+    "assets/app/news-view.js",
+    "assets/app/forum.js",
+  ]) {
+    assert.match(read(file), /renderCardMenuBtn/, `${file} должен рендерить меню три точки`);
+  }
+
+  // Делегированный клик по [data-open-inaccuracy] в topbar.js
   const docListeners = new Map();
   const opened = [];
   const noopEl = {
@@ -79,7 +106,11 @@ test("Точки входа: кнопка в футере index.html, кнопк
       getElementById: () => null,
       querySelector: () => null,
       querySelectorAll: () => [],
-      addEventListener(type, fn) { docListeners.set(type, fn); },
+      addEventListener(type, fn) {
+        const list = docListeners.get(type) || [];
+        list.push(fn);
+        docListeners.set(type, list);
+      },
     },
     window: { addEventListener() {} },
   });
@@ -119,25 +150,22 @@ test("Точки входа: кнопка в футере index.html, кнопк
     jumpToLikedTarget() {},
   });
 
-  const clickHandler = docListeners.get("click");
-  assert.equal(typeof clickHandler, "function");
+  const clickHandlers = docListeners.get("click") || [];
+  assert.ok(clickHandlers.length >= 1);
 
-  const footerBtn = { dataset: { openSuggest: "1" }, closest: (s) => (s === "[data-open-suggest]" ? footerBtn : null) };
-  clickHandler({ target: footerBtn });
-  assert.equal(opened[0].type, "suggest");
-  assert.equal(opened[0].id, null);
-  assert.equal(opened[0].meta?.kind, "inaccuracy");
-  assert.equal(opened[0].trigger, footerBtn);
-
-  const rentalBtn = { dataset: { openSuggest: "rental" }, closest: (s) => (s === "[data-open-suggest]" ? rentalBtn : null) };
-  clickHandler({ target: rentalBtn });
-  assert.equal(opened[1].type, "suggest");
-  assert.equal(opened[1].id, null);
-  assert.equal(opened[1].meta?.kind, "rental");
-  assert.equal(opened[1].trigger, rentalBtn);
+  const inaccBtn = {
+    dataset: { openInaccuracy: "1", inaccuracyKind: "rental", inaccuracyId: "r5", inaccuracyTitle: "KrossMoto — Пушкино" },
+    closest: (s) => (s === "[data-open-inaccuracy]" ? inaccBtn : null),
+  };
+  for (const fn of clickHandlers) fn({ target: inaccBtn, stopPropagation() {} });
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].type, "inaccuracy");
+  assert.equal(opened[0].id, "r5");
+  assert.equal(opened[0].meta?.kind, "rental");
+  assert.equal(opened[0].meta?.title, "KrossMoto — Пушкино");
 });
 
-test("dialogs.js рендерит модалку suggest для гостя и для авторизованного пользователя с предвыбором типа", () => {
+test("dialogs.js рендерит модалку только для неточности (без предложений) с автозаполнением карточки", () => {
   const env = vm.createContext({
     EnduroModules: {},
     HTMLElement: class {},
@@ -147,7 +175,7 @@ test("dialogs.js рендерит модалку suggest для гостя и д
   vm.runInContext(read("assets/app/dialogs.js"), env);
 
   const state = {
-    modal: { type: "suggest", id: null, meta: { kind: "rental" } },
+    modal: { type: "inaccuracy", id: "r5", meta: { kind: "rental", id: "r5", title: "KrossMoto — Пушкино" } },
     session: null,
   };
   let currentUser = null;
@@ -177,32 +205,31 @@ test("dialogs.js рендерит модалку suggest для гостя и д
     renderSettingsModalHtml: () => "",
   });
 
-  // 1. Гость, предвыбор "rental"
   assert.equal(dialogs.renderModalContent(), true);
-  const guestHtml = modalBody.innerHTML;
-  assert.match(guestHtml, /id="suggestForm"/);
-  assert.match(guestHtml, /<select id="suggestKind"[^>]*>/);
-  assert.match(guestHtml, /<option value="inaccuracy"[^>]*>Сообщить о неточности \(цена \/ адрес \/ график\)<\/option>/);
-  assert.match(guestHtml, /<option value="rental" selected>Предложить прокат \/ базу<\/option>/);
-  assert.match(guestHtml, /<option value="event"[^>]*>Предложить прохват \/ турнир<\/option>/);
-  assert.match(guestHtml, /id="suggestTitle"[^>]*maxlength="120"[^>]*required/);
-  assert.match(guestHtml, /id="suggestUrl"[^>]*maxlength="240"/);
-  assert.match(guestHtml, /id="suggestDetails"[^>]*maxlength="1000"[^>]*required/);
-  assert.match(guestHtml, /id="suggestContact"[^>]*value=""/);
+  const html = modalBody.innerHTML;
+  assert.match(html, /id="inaccuracyForm"/);
+  assert.match(html, /Сообщить неточность/);
+  assert.match(html, /id="inaccuracyTitle"[^>]*value="KrossMoto — Пушкино"/);
+  assert.match(html, /id="inaccuracyDetails"[^>]*required/);
+  assert.doesNotMatch(html, /Предложить прокат|Предложить прохват|suggestKind/i);
 
-  // 2. Авторизованный пользователь, предвыбор "event"
   state.session = { nick: "MotoNick" };
-  state.modal.meta = { kind: "event" };
   currentUser = { nick: "MotoNick" };
   assert.equal(dialogs.renderModalContent(), true);
-  const authHtml = modalBody.innerHTML;
-  assert.match(authHtml, /<option value="event" selected>Предложить прохват \/ турнир<\/option>/);
-  assert.match(authHtml, /id="suggestContact"[^>]*value="MotoNick"/);
+  assert.match(modalBody.innerHTML, /id="inaccuracyContact"[^>]*value="MotoNick"/);
 });
 
-test("modal-submit.js валидирует #suggestForm, отправляет заявку гостя и авторизованного юзера в EnduroAdminStore", async () => {
-  const { store } = makeAdminEnv();
-  const DATA = { rentals: [], events: [], news: [], products: [], forumPosts: [], channels: [], users: {} };
+test("modal-submit.js валидирует #inaccuracyForm и сохраняет заявку с привязкой к карточке в EnduroAdminStore", async () => {
+  const { store, editor } = makeAdminEnv();
+  const DATA = {
+    rentals: [{ id: "r5", name: "KrossMoto — Пушкино", district: "Северо-Восток" }],
+    events: [{ id: "e1", title: "Весенний прохват", location: "Истра" }],
+    news: [],
+    products: [],
+    forumPosts: [],
+    channels: [],
+    users: {},
+  };
   const toasts = [];
   const published = [];
   let badgeUpdates = 0;
@@ -222,14 +249,12 @@ test("modal-submit.js валидирует #suggestForm, отправляет з
   };
 
   const fields = {
-    suggestKind: makeField("rental"),
-    suggestTitle: makeField(""),
-    suggestUrl: makeField(""),
-    suggestDetails: makeField(""),
-    suggestContact: makeField(""),
+    inaccuracyTitle: makeField(""),
+    inaccuracyDetails: makeField(""),
+    inaccuracyContact: makeField(""),
   };
   const errHidden = new Set(["hidden"]);
-  const suggestError = {
+  const inaccuracyError = {
     textContent: "",
     classList: {
       add: (c) => errHidden.add(c),
@@ -239,13 +264,13 @@ test("modal-submit.js валидирует #suggestForm, отправляет з
   };
 
   const form = {
-    id: "suggestForm",
+    id: "inaccuracyForm",
+    dataset: { inaccuracyKind: "rental", inaccuracyId: "r5" },
     hasAttribute: () => false,
     querySelector(sel) {
       if (sel === "[data-photo-pending]") return null;
-      if (sel === "#suggestError") return suggestError;
-      const id = sel.replace(/^#/, "");
-      return fields[id] || null;
+      if (sel === "#inaccuracyError") return inaccuracyError;
+      return fields[sel.replace(/^#/, "")] || null;
     },
   };
 
@@ -258,11 +283,11 @@ test("modal-submit.js валидирует #suggestForm, отправляет з
       EnduroAdminStore: store,
       EnduroAppBridge: { updateAdminBadge() { badgeUpdates += 1; } },
     },
-    document: { getElementById: (id) => (id === "suggestError" ? suggestError : fields[id] || null) },
+    document: { getElementById: (id) => (id === "inaccuracyError" ? inaccuracyError : fields[id] || null) },
   });
   vm.runInContext(read("assets/app/modal-submit.js"), env);
 
-  const state = { modal: { type: "suggest" }, session: null, reportedKeys: [] };
+  const state = { modal: { type: "inaccuracy", id: "r5", meta: { kind: "rental", id: "r5", title: "KrossMoto — Пушкино" } }, session: null, reportedKeys: [] };
   const { handleModalSubmit } = env.EnduroModules.modalSubmit({
     DATA,
     catalogStore: {},
@@ -305,135 +330,39 @@ test("modal-submit.js валидирует #suggestForm, отправляет з
     refreshCommunity: async () => {},
   });
 
-  // 1. Пустое название -> ошибка валидации
+  // 1. Пустой заголовок -> ошибка валидации
   await handleModalSubmit({ target: form, preventDefault() {} });
   assert.equal(store.getMergedReports([], DATA).length, 0);
-  assert.equal(fields.suggestTitle.getAttribute("aria-invalid"), "true");
-  assert.equal(fields.suggestTitle.focused, true);
-  assert.equal(suggestError.classList.contains("hidden"), false);
-  assert.match(toasts.at(-1), /название/i);
+  assert.equal(fields.inaccuracyTitle.getAttribute("aria-invalid"), "true");
 
-  // 2. Название есть, подробности пустые -> ошибка валидации
-  fields.suggestTitle.value = "Enduro Park Зеленоград";
+  // 2. Пустое описание -> ошибка валидации
+  fields.inaccuracyTitle.value = "KrossMoto — Пушкино";
   await handleModalSubmit({ target: form, preventDefault() {} });
   assert.equal(store.getMergedReports([], DATA).length, 0);
-  assert.equal(fields.suggestDetails.getAttribute("aria-invalid"), "true");
-  assert.equal(fields.suggestDetails.focused, true);
-  assert.match(toasts.at(-1), /подробности/i);
+  assert.equal(fields.inaccuracyDetails.getAttribute("aria-invalid"), "true");
 
-  // 3. Опасная схема в ссылке -> блокировка
-  fields.suggestDetails.value = "Новая база в Зеленограде, 10 байков KTM и BSE, от 5500 ₽ за 2 часа.";
-  fields.suggestUrl.value = "javascript:alert(1)";
+  // 3. Успешная отправка гостем
+  fields.inaccuracyDetails.value = "Цена питбайка выросла до 4500 ₽ за час.";
+  fields.inaccuracyContact.value = "@guest_rider";
   await handleModalSubmit({ target: form, preventDefault() {} });
-  assert.equal(store.getMergedReports([], DATA).length, 0);
-  assert.equal(fields.suggestUrl.getAttribute("aria-invalid"), "true");
-
-  // 4. Успешная отправка гостем (без requireAuth и без серверного publishEntry для гостя)
-  fields.suggestUrl.value = "https://t.me/enduro_zelenograd";
-  fields.suggestContact.value = "@guest_rider";
-  await handleModalSubmit({ target: form, preventDefault() {} });
-  assert.equal(requireAuthCalls, 0, "Форма не должна требовать авторизации");
+  assert.equal(requireAuthCalls, 0);
   assert.equal(closedModal, 1);
   assert.equal(badgeUpdates, 1);
-  assert.equal(published.length, 0, "Для гостя publishEntry не вызывается");
-  assert.equal(toasts.at(-1), "Заявка отправлена в модерацию");
+  assert.equal(published.length, 0);
+  assert.equal(toasts.at(-1), "Сообщение о неточности отправлено");
 
-  const guestReports = store.getMergedReports([], DATA);
-  assert.equal(guestReports.length, 1);
-  assert.equal(guestReports[0].typeCode, "suggest_rental");
-  assert.equal(guestReports[0].typeLabel, "Предложение проката");
-  assert.equal(guestReports[0].title, "Предложение проката: «Enduro Park Зеленоград»");
-  assert.equal(guestReports[0].reporter, "@guest_rider");
-  assert.equal(guestReports[0].reason.code, "suggest");
-  assert.equal(guestReports[0].reason.label, "Предложение / правка");
-  assert.doesNotMatch(guestReports[0].title, /suggest:/);
+  const reports = store.getMergedReports([], DATA);
+  assert.equal(reports.length, 1);
+  assert.equal(reports[0].typeCode, "inaccuracy");
+  assert.equal(reports[0].typeLabel, "Неточность");
+  assert.equal(reports[0].sectionLabel, "Прокаты МО");
+  assert.equal(reports[0].title, "Неточность: «KrossMoto — Пушкино»");
+  assert.equal(reports[0].openHash, "#/rentals/r5");
+  assert.equal(reports[0].editSection, "rentals");
+  assert.equal(reports[0].editId, "r5");
+  assert.doesNotMatch(reports[0].title, /inaccuracy:|r5/);
 
-  // 5. Успешная отправка авторизованным пользователем на не-localhost -> вызывает publishEntry
-  state.session = { nick: "TrailPro" };
-  fields.suggestKind.value = "event";
-  fields.suggestTitle.value = "Весенний прохват Калуга";
-  fields.suggestUrl.value = "https://vk.com/kaluga_enduro";
-  fields.suggestDetails.value = "18 мая, классы Лайт и Хард, трек 45 км.";
-  fields.suggestContact.value = "";
-  await handleModalSubmit({ target: form, preventDefault() {} });
-  assert.equal(published.length, 1);
-  assert.equal(published[0].kind, "report");
-  assert.match(published[0].target, /^suggest:event:/);
-  assert.equal(badgeUpdates, 2);
-
-  const allReports = store.getMergedReports([], DATA);
-  assert.equal(allReports.length, 2);
-  const eventRep = allReports.find((r) => r.typeCode === "suggest_event");
-  assert.ok(eventRep);
-  assert.equal(eventRep.typeLabel, "Предложение гонки");
-  assert.equal(eventRep.title, "Предложение гонки: «Весенний прохват Калуга»");
-  assert.equal(eventRep.reporter, "TrailPro");
-});
-
-test("store-resolver.js и ui-moderation-view.js показывают заявки suggest: по-человечески без сырых тех-ID", () => {
-  const { store, editor } = makeAdminEnv();
-  const DATA = { rentals: [], events: [], news: [], products: [], forumPosts: [], channels: [], users: {} };
-
-  const repRental = store.formatReport({
-    id: "srv-1",
-    target: "suggest:rental:enduro-istra-base",
-    author: "Гость",
-    reasonCode: "suggest",
-    body: JSON.stringify({ text: "Предложение проката: Enduro Истра · 12 мотоциклов, от 6000 ₽" }),
-    created: Date.now(),
-  }, DATA, 0);
-  assert.equal(repRental.typeCode, "suggest_rental");
-  assert.equal(repRental.typeLabel, "Предложение проката");
-  assert.equal(repRental.sectionLabel, "Прокаты МО");
-  assert.equal(repRental.title, "Предложение проката: «Enduro Истра»");
-  assert.doesNotMatch(repRental.title, /suggest:|enduro-istra-base/);
-
-  const repEvent = store.formatReport({
-    id: "srv-2",
-    target: "suggest:event:tula-hard-2027",
-    author: "RiderTula",
-    reasonCode: "suggest",
-    body: JSON.stringify({ text: "Тула Хард 2027 · Старт 12 июня" }),
-    created: Date.now(),
-  }, DATA, 1);
-  assert.equal(repEvent.typeCode, "suggest_event");
-  assert.equal(repEvent.typeLabel, "Предложение гонки");
-  assert.equal(repEvent.sectionLabel, "Прохваты и турниры");
-  assert.equal(repEvent.title, "Предложение гонки: «Тула Хард 2027»");
-  assert.doesNotMatch(repEvent.title, /suggest:|tula-hard-2027/);
-
-  const repInacc = store.formatReport({
-    id: "srv-3",
-    target: "suggest:inaccuracy:r1-price-change",
-    author: "CheckRider",
-    reasonCode: "suggest",
-    context: { kind: "suggest", suggestKind: "inaccuracy", title: "Enduro Trail House", url: "https://example.test/prices", text: "Цена выросла до 8500 ₽" },
-    body: JSON.stringify({ text: "Enduro Trail House · Цена выросла до 8500 ₽" }),
-    created: Date.now(),
-  }, DATA, 2);
-  assert.equal(repInacc.typeCode, "suggest_inaccuracy");
-  assert.equal(repInacc.typeLabel, "Неточность на сайте");
-  assert.equal(repInacc.sectionLabel, "Каталог и сайт");
-  assert.equal(repInacc.title, "Неточность на сайте: «Enduro Trail House»");
-  assert.doesNotMatch(repInacc.title, /suggest:|r1-price-change/);
-
-  // Проверка рендера карточки в админке
-  store.addReport({
-    target: "suggest:inaccuracy:enduro-trail-price",
-    reason: "Неточность на сайте",
-    details: "Цена в выходные стала 8500 ₽",
-    text: "Enduro Trail House · Цена в выходные стала 8500 ₽",
-    author: "GuestRider",
-    reasonCode: "suggest",
-    context: {
-      kind: "suggest",
-      suggestKind: "inaccuracy",
-      title: "Enduro Trail House",
-      url: "https://example.test/tariffs",
-      text: "Цена в выходные стала 8500 ₽"
-    }
-  }, DATA);
-
+  // 4. Рендер в админке без предложений и сырых ID
   const container = { innerHTML: "", querySelector: () => null, querySelectorAll: () => [] };
   editor.renderAdminPage({
     container,
@@ -441,17 +370,11 @@ test("store-resolver.js и ui-moderation-view.js показывают заявк
     DATA,
     state: { session: { nick: "Dedwyshka", serverOwner: true }, theme: "dark" },
   });
-  const html = container.innerHTML;
-  assert.match(html, /value="suggest_inaccuracy"/);
-  assert.match(html, /value="suggest_rental"/);
-  assert.match(html, /value="suggest_event"/);
-  assert.match(html, /Неточность на сайте: «Enduro Trail House»/);
-  assert.match(html, /Предложение \/ правка/);
-  assert.match(html, /Суть заявки:/);
-  assert.match(html, /Отправитель:/);
-  assert.match(html, /GuestRider/);
-  assert.match(html, /Отклонить заявку/);
-  assert.doesNotMatch(html, /suggest:inaccuracy|enduro-trail-price/);
-  assert.doesNotMatch(html, /data-report-action="hide"/);
-  assert.doesNotMatch(html, /data-report-action="delete"/);
+  const adminHtml = container.innerHTML;
+  assert.match(adminHtml, /value="inaccuracy"/);
+  assert.doesNotMatch(adminHtml, /value="suggest_rental"|value="suggest_event"/);
+  assert.match(adminHtml, /Неточность: «KrossMoto — Пушкино»/);
+  assert.match(adminHtml, /Суть неточности:/);
+  assert.match(adminHtml, /Редактировать объект/);
+  assert.doesNotMatch(adminHtml, /inaccuracy:rental:r5/);
 });

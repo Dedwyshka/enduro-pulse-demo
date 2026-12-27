@@ -217,10 +217,33 @@ globalThis.EnduroModules.ui = function createUi({
     return `<svg class="ui-icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   }
 
+  function renderCardMenuBtn({ kind, id, title = "", glass = false } = {}) {
+    if (!kind || !id) return "";
+    const k = esc(kind);
+    const itemId = esc(id);
+    const label = esc(title);
+    return `
+      <div class="ep-card-menu" data-card-menu="1">
+        <button class="ep-card-menu-btn${glass ? " is-glass" : ""}" type="button" data-card-menu-toggle="1" aria-haspopup="menu" aria-expanded="false" aria-label="Действия с карточкой" title="Ещё">
+          <svg class="ep-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+        </button>
+        <div class="ep-card-menu-pop hidden" role="menu">
+          <button class="ep-card-menu-item" type="button" role="menuitem" data-share-kind="${k}" data-share-id="${itemId}">
+            <svg class="ep-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            <span>Поделиться ссылкой</span>
+          </button>
+          <button class="ep-card-menu-item" type="button" role="menuitem" data-open-inaccuracy="1" data-inaccuracy-kind="${k}" data-inaccuracy-id="${itemId}" data-inaccuracy-title="${label}">
+            <svg class="ep-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.2" r=".8" fill="currentColor" stroke="none"/></svg>
+            <span>Сообщить неточность</span>
+          </button>
+        </div>
+      </div>`;
+  }
+
   return {
     applyTheme, esc, showToast, renderEmptyState, ratingLabel,
     partialReviews, renderStars, renderAuthorInline, reviewKey, renderReportBtn,
     getStickyHeaderOffset, scrollMotion, scrollElementIntoTopView, flashElement,
-    renderStarRatingField, updateStarPickerVisual, acceptReview, uiIcon
+    renderStarRatingField, updateStarPickerVisual, acceptReview, uiIcon, renderCardMenuBtn
   };
 };

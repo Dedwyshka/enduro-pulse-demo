@@ -2,7 +2,7 @@
 globalThis.EnduroModules.events = function createEvents({
     moscowDay, DATA, state, viewRoot, esc, matchesQuery, partialReviews, renderStars, iconHeart,
     renderAuthorInline, reviewKey, renderReportBtn, renderStarRatingField, uiIcon, getEntityImages,
-    renderEntityCarousel, club
+    renderEntityCarousel, club, renderCardMenuBtn
   }) {
   // View 5: Events & Channels (Inline Event Details Expansion)
   function eventCalendar(events, today, month, day, expandedId) {
@@ -175,10 +175,7 @@ globalThis.EnduroModules.events = function createEvents({
                   ${ev.stale ? "<small>Прошлая выгрузка. Сверьте дату у организатора.</small>" : ""}
                   <div class="race-source-line">
                     <span><time datetime="${esc(ev.startDate)}">${esc(ev.dateLabel || dateText(ev.startDate,{day:"numeric",month:"long"}))}</time>${!ev.dateLabel && ev.endDate && ev.endDate !== ev.startDate ? ` – <time datetime="${esc(ev.endDate)}">${esc(dateText(ev.endDate,{day:"numeric",month:"long"}))}</time>` : ""}${ev.sourceName ? ` · ${esc(ev.sourceName)}` : ""}</span>
-                    <button type="button" class="race-share-btn" data-share-kind="event" data-share-id="${esc(ev.id)}" aria-label="Поделиться событием">
-                      <svg class="ep-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-                      <span>Поделиться</span>
-                    </button>
+                    ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "event", id: ev.id, title: ev.title }) : ""}
                   </div>
                   <button type="button" class="race-arrow" data-toggle-event-expand="${esc(ev.id)}" aria-label="${isExpanded ? "Свернуть" : "Подробнее"}" aria-expanded="${isExpanded}">${uiIcon("arrow")}</button>
                 </div>

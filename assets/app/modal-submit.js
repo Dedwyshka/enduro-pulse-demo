@@ -258,23 +258,21 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
       return;
     }
 
-    if (e.target.id === "suggestForm") {
+    if (e.target.id === "inaccuracyForm") {
       e.preventDefault();
       const getField = (id) => e.target.querySelector?.(`#${id}`) || (typeof document === "object" ? document.getElementById(id) : null);
-      const kindEl = getField("suggestKind");
-      const titleEl = getField("suggestTitle");
-      const urlEl = getField("suggestUrl");
-      const detailsEl = getField("suggestDetails");
-      const contactEl = getField("suggestContact");
-      const errEl = getField("suggestError");
-      const rawKind = String(kindEl?.value || "inaccuracy").trim();
-      const kind = ["inaccuracy", "rental", "event"].includes(rawKind) ? rawKind : "inaccuracy";
+      const titleEl = getField("inaccuracyTitle");
+      const detailsEl = getField("inaccuracyDetails");
+      const contactEl = getField("inaccuracyContact");
+      const errEl = getField("inaccuracyError");
+      const rawKind = String(e.target.dataset?.inaccuracyKind || state.modal?.meta?.kind || "site").trim();
+      const entityKind = ["rental", "event", "shop", "news", "forum", "site"].includes(rawKind) ? rawKind : "site";
+      const entityId = String(e.target.dataset?.inaccuracyId || state.modal?.meta?.id || "").trim();
       const title = String(titleEl?.value || "").trim().slice(0, 120);
-      const url = String(urlEl?.value || "").trim().slice(0, 240);
       const details = String(detailsEl?.value || "").trim().slice(0, 1000);
       const contact = String(contactEl?.value || "").trim().slice(0, 80);
 
-      const failSuggest = (msg, targetEl) => {
+      const failInacc = (msg, targetEl) => {
         if (errEl) {
           errEl.textContent = msg;
           errEl.classList?.remove("hidden");
@@ -283,44 +281,35 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
         targetEl?.focus?.();
         showToast(msg);
       };
-      [titleEl, urlEl, detailsEl].forEach((el) => el?.removeAttribute?.("aria-invalid"));
+      [titleEl, detailsEl].forEach((el) => el?.removeAttribute?.("aria-invalid"));
       if (errEl) {
         errEl.textContent = "";
         errEl.classList?.add("hidden");
       }
-      if (!title) return failSuggest("Укажите название объекта, проката или гонки", titleEl);
-      if (!details) return failSuggest("Опишите подробности обращения", detailsEl);
-      if (url && /^(?:javascript|data|vbscript):/i.test(url)) {
-        return failSuggest("Недопустимый формат ссылки", urlEl);
-      }
+      if (!title) return failInacc("Укажите название карточки или объекта", titleEl);
+      if (!details) return failInacc("Опишите, что именно указано неточно", detailsEl);
 
-      const kindLabels = {
-        inaccuracy: "Неточность на сайте",
-        rental: "Предложение проката",
-        event: "Предложение гонки"
-      };
-      const reason = kindLabels[kind];
       const slug = title.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, "-").replace(/^-+|-+$/g, "").slice(0, 48) || Date.now().toString(36);
-      const target = `suggest:${kind}:${slug}`;
+      const target = `inaccuracy:${entityKind}:${entityId || slug}`;
       const author = state.session?.nick || contact || "Гость";
-      const text = [title, details, url ? `Ссылка: ${url}` : ""].filter(Boolean).join(" · ");
+      const text = [title, details].filter(Boolean).join(" · ");
 
       if (typeof window === "object") {
         window.EnduroAdminStore?.addReport?.({
           target,
-          reason,
+          reason: "Неточность на сайте",
           details,
           text,
           author,
-          reasonCode: "suggest",
+          reasonCode: "inaccuracy",
           context: {
-            kind: "suggest",
-            suggestKind: kind,
+            kind: "inaccuracy",
+            entityKind,
+            entityId,
             title,
-            url,
             contact,
             author,
-            text: [details, url ? `Ссылка: ${url}` : ""].filter(Boolean).join("\n")
+            text: details
           }
         }, DATA);
         window.EnduroAppBridge?.updateAdminBadge?.();
@@ -330,11 +319,11 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
       );
       if (!isLocal && state.session?.nick && typeof publishEntry === "function") {
         try {
-          await publishEntry(e.target, "report", target, `${reason}: ${text}`);
+          await publishEntry(e.target, "report", target, `Неточность: ${text}`);
         } catch {}
       }
       closeModal(true);
-      showToast("Заявка отправлена в модерацию");
+      showToast("Сообщение о неточности отправлено");
     }
   }
 

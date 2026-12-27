@@ -15,8 +15,8 @@
       parseBodyText
     } = constants;
     const { loadStore, ensureBaseSnapshot, getBaseSnapshot, syncSnapshotExternalItems } = persistence;
-    if (constants.REASON_META && !constants.REASON_META.suggest) {
-      constants.REASON_META.suggest = { code: "suggest", label: "Предложение / правка", pillClass: "pill-neutral" };
+    if (constants.REASON_META && !constants.REASON_META.inaccuracy) {
+      constants.REASON_META.inaccuracy = { code: "inaccuracy", label: "Неточность", pillClass: "pill-warn" };
     }
 
     function mergeEntity(baseItem, patch, kind) {
@@ -190,21 +190,27 @@
       const prefix = parts[0] || "";
       const ctxKind = row?.context?.kind || "";
 
-      // suggest:<inaccuracy|rental|event>:<slug>
-      if (prefix === "suggest" || ctxKind === "suggest") {
-        const subKind = prefix === "suggest" ? (parts[1] || "inaccuracy") : (row?.context?.suggestKind || "inaccuracy");
-        const cfg = {
-          rental: { typeCode: "suggest_rental", typeLabel: "Предложение проката", sectionLabel: "Прокаты МО", openHash: "#/rentals", editSection: "rentals", fallback: "Новая база проката" },
-          event: { typeCode: "suggest_event", typeLabel: "Предложение гонки", sectionLabel: "Прохваты и турниры", openHash: "#/events", editSection: "events", fallback: "Новый прохват / турнир" },
-          inaccuracy: { typeCode: "suggest_inaccuracy", typeLabel: "Неточность на сайте", sectionLabel: "Каталог и сайт", openHash: "#/home", editSection: "overview", fallback: "Сообщение о неточности" }
-        }[subKind] || { typeCode: "suggest_inaccuracy", typeLabel: "Неточность на сайте", sectionLabel: "Каталог и сайт", openHash: "#/home", editSection: "overview", fallback: "Сообщение о неточности" };
+      // inaccuracy:<rental|event|shop|news|forum|site>:<id|slug> (also handles legacy suggest:*)
+      if (prefix === "inaccuracy" || ctxKind === "inaccuracy" || prefix === "suggest" || ctxKind === "suggest") {
+        const rawKind = prefix === "inaccuracy" || prefix === "suggest" ? (parts[1] || "site") : (row?.context?.entityKind || row?.context?.suggestKind || "site");
+        const entityId = String(row?.context?.entityId || (prefix === "inaccuracy" ? parts.slice(2).join(":") : "") || "").trim();
+        const kindMap = {
+          rental: "rentals", rentals: "rentals", event: "events", events: "events",
+          shop: "products", product: "products", products: "products",
+          news: "news", forum: "forumPosts", forumPosts: "forumPosts"
+        };
+        const resolvedKind = kindMap[rawKind] || null;
+        const resolved = resolvedKind && entityId ? resolveEntity(resolvedKind, entityId, DATA, storeArg) : null;
+        const sectionMap = { rentals: "Прокаты МО", events: "Прохваты и турниры", products: "Магазины", news: "Новости", forumPosts: "Форум" };
         const rawBody = parseBodyText(row?.body || row?.complaintText || "");
-        const fromBody = rawBody.split(/\s+[·—]\s+/)[0].replace(/^(?:Предложение проката|Предложение гонки|Неточность на сайте)\s*:\s*/i, "").trim().slice(0, 90);
-        const rawTitle = String(row?.context?.title || (row?.title && !String(row.title).startsWith("suggest:") ? row.title : "") || fromBody || "").trim();
-        const title = rawTitle ? `${cfg.typeLabel}: «${rawTitle}»` : cfg.fallback;
+        const fromBody = rawBody.split(/\s+[·—]\s+/)[0].replace(/^(?:Неточность(?: на сайте)?|Предложение проката|Предложение гонки)\s*:\s*/i, "").trim().slice(0, 90);
+        const rawTitle = String((resolved?.found ? resolved.title : "") || row?.context?.title || (row?.title && !/^(?:inaccuracy|suggest):/.test(String(row.title)) ? row.title : "") || fromBody || "").trim();
+        const title = rawTitle ? `Неточность: «${rawTitle}»` : "Сообщение о неточности";
         return {
-          typeCode: cfg.typeCode, typeLabel: cfg.typeLabel, sectionLabel: cfg.sectionLabel, title,
-          entityKind: null, entityId: "", entryId: row?.id || "", openHash: cfg.openHash, editSection: cfg.editSection, editId: ""
+          typeCode: "inaccuracy", typeLabel: "Неточность", sectionLabel: sectionMap[resolvedKind] || "Каталог и сайт", title,
+          entityKind: resolved?.found ? resolvedKind : null, entityId: resolved?.found ? entityId : "",
+          entryId: row?.id || "", openHash: resolved?.found ? resolved.hash : "#/home",
+          editSection: resolved?.found ? resolved.adminSection : "overview", editId: resolved?.found ? entityId : ""
         };
       }
 

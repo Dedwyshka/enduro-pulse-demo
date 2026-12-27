@@ -2,7 +2,7 @@
 globalThis.EnduroModules.shop = function createShop({
     DATA, catalogStore, SHOP_PAGE_SIZE, state, viewRoot, esc, formatPrice, matchesQuery, renderEmptyState,
     renderStars, iconHeart, iconBell, renderProductPhotoHtml, renderActiveView, club,
-    getProductMinInStock, renderShopsWishlistSubView, renderShopDetailView
+    getProductMinInStock, renderShopsWishlistSubView, renderShopDetailView, renderCardMenuBtn
   }) {
   const { isGroupedShopVariant, shopStockLabel, summarizeShopProduct } = globalThis.EnduroMarket;
   const pluralStores = (n) => `${n} ${({ one: "магазин", few: "магазина", many: "магазинов" })[new Intl.PluralRules("ru").select(n)] || "магазинов"}`;
@@ -184,6 +184,7 @@ globalThis.EnduroModules.shop = function createShop({
           <div class="shop-card-shortcuts">
             <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" data-fav-shop="${id}" aria-pressed="${isFav}" aria-label="${favLabel}" title="${favLabel}">${iconHeart(isFav)}</button>
             ${variant?.offers?.length && !isGroupedShopVariant(variant) ? `<button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" type="button" data-open-alert-menu="card:${id}" data-alert-product="${id}" data-alert-variant="${esc(variant.label)}" data-alert-best="${price ?? ""}" aria-label="${wishLabel}" title="${wishLabel}">${iconBell()}</button>` : ""}
+            ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "shop", id: product.id, title: product.name }) : ""}
           </div>
         </div>
       </article>`;

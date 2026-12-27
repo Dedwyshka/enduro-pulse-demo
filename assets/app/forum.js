@@ -2,7 +2,7 @@
 globalThis.EnduroModules.forum = function createForum({
     DATA, FORUM_TAGS, state, getCurrentUser, getUserProfile, esc, matchesQuery, renderEmptyState,
     iconHeart, iconComment, iconRepost, iconEye, renderAvatarInner, renderAuthorInline,
-    renderReportBtn, renderMotifSvg, club,
+    renderReportBtn, renderMotifSvg, club, renderCardMenuBtn,
     FORUM_MAX_MEDIA, forumSvgIcon, extractForumTags, collectAllForumTags,
     renderForumDraftMedia, renderForumPostMedia
   }) {
@@ -164,7 +164,10 @@ globalThis.EnduroModules.forum = function createForum({
                         <span class="mono" style="font-size:11.5px; color:var(--text-muted);">${esc(fp.handle || (fp.author ? "@" + fp.author : ""))} · ${esc(fp.time || "только что")}</span>
                         ${postTags.map((t) => `<button type="button" class="pill pill-accent forum-head-tag" data-forum-filter="${esc(t)}">${esc(t)}</button>`).join("")}
                       </div>
-                      ${renderReportBtn(`forum:${fp.id}`, fp.author)}
+                      <div class="ep-card-tools">
+                        ${renderReportBtn(`forum:${fp.id}`, fp.author)}
+                        ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "forum", id: fp.id, title: String(fp.text || "").trim().slice(0, 80) }) : ""}
+                      </div>
                     </div>
 
                     <div class="forum-post-text">${formatForumText(fp.text)}${fp.edited ? " · изменено" : ""}</div>
