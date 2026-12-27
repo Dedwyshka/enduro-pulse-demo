@@ -22,9 +22,9 @@ from .text_utils import (
 
 _ALL_MOTO_CARD_RE = re.compile(r'<article\b[^>]*class="[^"]*news-card[^"]*"[^>]*>([\s\S]*?)</article>', re.I)
 _MOTOGONKI_CARD_RE = re.compile(
-    r'<a\s+href="(/(?:mx|offroad)/(\d{2})-(\d{2})-(\d{4})_[^"]+\.html)"[^>]*title="([^"]*)"[^>]*>'
-    r"(?:(?!<a\s+href=\"/(?:mx|offroad)/\d{2}-\d{2}-\d{4}_)[\s\S]){0,600}?background-image:url\('([^']+)'\)"
-    r'(?:(?!<a\s+href="/(?:mx|offroad)/\d{2}-\d{2}-\d{4}_)[\s\S]){0,1200}?<p\s+class="titlenewstext23">([\s\S]*?)</p>',
+    r'<a\s+href="(/(?:mx|offroad)/(\d{1,2})-(\d{1,2})-(\d{4})_[^"]+\.html)"[^>]*title="([^"]*)"[^>]*>'
+    r"(?:(?!</a>)[\s\S]){0,600}?background-image:url\('([^']+)'\)"
+    r'(?:(?!<p\s+class="titlenewstext23"|background-image:url)[\s\S]){0,1200}?<p\s+class="titlenewstext23">([\s\S]*?)</p>',
     re.I,
 )
 

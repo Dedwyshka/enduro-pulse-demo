@@ -379,11 +379,19 @@ class NewsSourcesTest(unittest.TestCase):
           <a href="/offroad/25-10-2026_ralli_dakar_2027.html" title="Ралли Дакар 2027: подробности">
             <div style="background-image:url('//motogonki.ru/images/news/thumbs/25-10-2026_dakar.jpg');"></div>
           </a>
-          <p class="titlenewstext23">Подробности маршрута главного ралли-рейда планеты.</p>'''
+          <div style="padding:20px;">
+            <div><a href="/offroad/25-10-2026_ralli_dakar_2027.html" class="titlenews22">Ралли Дакар 2027: подробности</a></div>
+            <p class="titlenewstext23">Подробности маршрута главного ралли-рейда планеты.</p>
+          </div>
+          <a href="/mx/9-12-2026_zavodskaja_komanda_mxgp.html" title="Заводская команда MXGP">
+            <div style="background-image:url('//motogonki.ru/images/news/thumbs/9-12-2026_mxgp.jpg');"></div>
+          </a>
+          <div><a href="/mx/9-12-2026_zavodskaja_komanda_mxgp.html" class="titlenews22">Заводская команда MXGP</a><p class="titlenewstext23">Китайская команда выходит в чемпионат мира.</p></div>'''
         results = server._parse_motogonki_section(page, "https://motogonki.ru/offroad/", "Мотогонки.РУ", "ru_scene", "РФ-сцена")
-        self.assertEqual(len(results), 1)
+        self.assertEqual(len(results), 2)
         self.assertRegex(results[0]["id"], r"^live_motogonkiru_[a-f0-9]{20}$")
         self.assertEqual(results[0]["pub_raw"], "2026-10-25T09:00:00+00:00")
+        self.assertEqual(results[1]["pub_raw"], "2026-12-09T09:00:00+00:00")
         self.assertEqual(results[0]["img_candidates"], [
             "https://motogonki.ru/images/news/25-10-2026_dakar.jpg",
             "https://motogonki.ru/images/news/thumbs/25-10-2026_dakar.jpg",
