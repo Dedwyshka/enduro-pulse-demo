@@ -41,6 +41,10 @@ globalThis.EnduroModules.art = function createArt({ catalogStore, esc }) {
     return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2L5 6.2V11.8C5 16.2 8 19.8 12 21C16 19.8 19 16.2 19 11.8V6.2L12 3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 12.2L11.3 14L14.8 10.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
 
+  function iconLogout() {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
   function renderProfilePhotoPencil(kind, direct = false) {
     const label = kind === "banner" ? "Редактировать фон" : "Редактировать аватар";
     const action = direct ? "data-open-photo-settings" : "data-photo-pencil";
@@ -273,7 +277,7 @@ globalThis.EnduroModules.art = function createArt({ catalogStore, esc }) {
 
   return {
     iconHeart, iconComment, iconRepost, iconEye, iconBell, iconGear, iconSettingsProfile,
-    iconSettingsAppearance, iconSettingsPrivacy, renderProfilePhotoPencil,
+    iconSettingsAppearance, iconSettingsPrivacy, iconLogout, renderProfilePhotoPencil,
     renderMotifSvg, renderBikePreviewSvg, renderProductPhotoFallback, variantPhotos,
     renderProductPhotoHtml
   };

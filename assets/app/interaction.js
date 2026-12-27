@@ -5,7 +5,7 @@ globalThis.EnduroModules.interaction = function installInteraction({
     stepEntitySlide, markNewsAsRead, loadNewsCoverHistory, saveNewsCoverHistory, refreshNewsFeed,
     getFilteredRentals, showBikeTooltip, openModal, openLightbox, renderActiveView, toggleNewsLike,
     shareNews, toggleCommentLike, toggleFavorite, jumpToLikedTarget, jumpToSearchSection,
-    handleShopClick, handleClubClick
+    handleShopClick, handleClubClick, logoutProfile
   }) {
   // Delegated interactions inside viewRoot
   viewRoot.addEventListener("input",e=>{
@@ -91,6 +91,11 @@ globalThis.EnduroModules.interaction = function installInteraction({
 
     if (e.target.closest("[data-open-settings]")) {
       openModal("settings");
+      return;
+    }
+
+    if (e.target.closest("[data-logout]")) {
+      await logoutProfile?.();
       return;
     }
 

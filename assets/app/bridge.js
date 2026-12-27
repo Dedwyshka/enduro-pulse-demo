@@ -74,9 +74,9 @@ globalThis.EnduroModules.bridge = function installBridge({
 
   const siteEditorBtn = document.getElementById("siteEditor");
   if (siteEditorBtn) {
-    siteEditorBtn.hidden = false;
+    siteEditorBtn.hidden = !state.session?.serverOwner;
     siteEditorBtn.onclick = async () => {
-      if (siteEditorBtn.disabled) return;
+      if (!state.session?.serverOwner || siteEditorBtn.disabled) return;
       siteEditorBtn.disabled = true;
       siteEditorBtn.setAttribute("aria-busy", "true");
       try {
@@ -174,7 +174,7 @@ globalThis.EnduroModules.bridge = function installBridge({
             if (state.activeTab === "admin") void window.EnduroEditor?.refreshReports?.();
           }
         } catch {}
-        openNewsCoverHistory();
+        if (state.session?.serverOwner) openNewsCoverHistory();
         void refreshCommunity(true);
         return refreshNewsFeed(false);
       })

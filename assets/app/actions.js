@@ -309,7 +309,7 @@ globalThis.EnduroModules.actions = function createActions({
   function completeLogin(userProfile, toastMsg, serverOwner = false) {
     if (!serverOwner) {
       if (typeof dedicatedNewsAdmin === "undefined" || !dedicatedNewsAdmin) disconnectSiteAdminBrowser();
-      if (adminSession.newsAdminToken || adminSession.newsAdminExpiry) clearSiteAdminSession(false);
+      clearSiteAdminSession(false);
     }
     if(state.session&&state.session.nick!==userProfile.nick)clearPrivateView();
     DATA.users[userProfile.nick] = userProfile;
@@ -318,9 +318,11 @@ globalThis.EnduroModules.actions = function createActions({
     if(typeof switchPrefs==="function") switchPrefs();
     if(serverOwner && userProfile.email && DATA.users[userProfile.nick]) DATA.users[userProfile.nick].email = userProfile.email;
     const persisted = saveUserData();
+    adminSession?.syncOwnerUi?.();
     updateAuthTopbar();
     closeModal(true);
-    renderActiveView();
+    if (!serverOwner && state.activeTab === "admin") navigateTo("#/home");
+    else renderActiveView();
     if (persisted === false && userProfile.avatarUrl) return showToast("Вход выполнен, но фото не сохранилось. Освободи место в браузере и повтори загрузку в настройках.");
     if (toastMsg !== null) showToast(toastMsg || `Добро пожаловать, ${userProfile.nick}`);
   }

@@ -83,7 +83,17 @@ globalThis.EnduroModules.admin = function createAdmin({
   }
 
   function syncOwnerUi() {
+    const isOwner = Boolean(state.session?.serverOwner);
+    if (typeof document !== "undefined") {
+      document.querySelector?.('#sectionNav [data-nav="admin"]')?.classList?.toggle?.("hidden", !isOwner);
+      const siteEditorBtn = document.getElementById?.("siteEditor");
+      if (siteEditorBtn) siteEditorBtn.hidden = !isOwner;
+    }
     if (typeof window !== "object" || !window.EnduroEditor) return;
+    if (!isOwner) {
+      window.EnduroEditor.unmountOwner?.();
+      return;
+    }
     ensureOwnerSession();
     window.EnduroEditor.mountOwner?.({
       data: DATA,
@@ -105,17 +115,28 @@ globalThis.EnduroModules.admin = function createAdmin({
   const publishedNewsCacheKey = "enduro-pulse-published-news-v3";
 
   function canViewNewsCoverLog() {
-    return true;
+    return Boolean(state.session?.serverOwner);
   }
 
-  function clearSiteAdminSession() {
+  function clearSiteAdminSession(dropSession = true) {
     clearTimeout(newsAdminExpiryTimer);
     newsAdminToken = "";
     newsAdminLogoutProof = "";
     newsAdminEmail = "";
-    newsAdminExpiry = Number.MAX_SAFE_INTEGER;
+    newsAdminExpiry = 0;
     try { sessionStorage.removeItem(NEWS_ADMIN_SESSION_KEY); } catch (_) {}
-    ensureOwnerSession();
+    try { localStorage.removeItem(NEWS_ADMIN_BROWSER_KEY); } catch (_) {}
+    if (dropSession && state.session?.serverOwner) {
+      clearPrivateView();
+      state.session = null;
+      switchPrefs();
+      saveSession();
+      updateAuthTopbar();
+      syncOwnerUi();
+      if (state.activeTab === "admin") navigateTo("#/home");
+      else renderActiveView();
+      return;
+    }
     syncOwnerUi();
   }
 
@@ -140,12 +161,24 @@ globalThis.EnduroModules.admin = function createAdmin({
     return true;
   }
 
-  async function disconnectSiteAdminBrowser() {
-    return true;
+  function disconnectSiteAdminBrowser(token = "", logoutProof = "") {
+    try { localStorage.removeItem(NEWS_ADMIN_BROWSER_KEY); } catch (_) {}
+    if (isLocalOrigin()) return Promise.resolve(true);
+    const headers = {};
+    let body;
+    if (logoutProof) {
+      headers["Content-Type"] = "application/x-www-form-urlencoded";
+      body = new URLSearchParams({ logoutProof });
+    } else if (token) {
+      headers.Authorization = "Bearer " + token;
+    }
+    return fetch(new URL("/api/admin/browser-session/logout", NEWS_ADMIN_SESSION_URL), {
+      method: "POST", headers, credentials: "include", signal: timeoutSignal(8000), body
+    }).then((r) => r.ok || r.status === 204 || r.status === 401).catch(() => false);
   }
 
   async function restoreBrowserAdminSession({ background = false } = {}) {
-    if (isLocalOrigin()) return false;
+    if (isLocalOrigin() || ownerLogoutPending?.()) return false;
     try {
       if (localStorage.getItem(NEWS_ADMIN_BROWSER_KEY) !== "linked") return false;
       const url = new URL(NEWS_ADMIN_BROWSER_URL);
@@ -156,27 +189,24 @@ globalThis.EnduroModules.admin = function createAdmin({
       if (!response.ok) return false;
       const { token, expiresAt, account, logoutProof } = await response.json();
       if (account?.nick !== OWNER_NICK) return false;
+      const profile = getLinkedOwnerProfile(loadAccounts(), account);
       setSiteAdminSession(token, expiresAt, account, true, logoutProof);
-      if (account?.email) getLinkedOwnerProfile(loadAccounts(), account);
+      if (!state.session?.serverOwner) completeLogin?.(profile, null, true);
       return true;
     } catch (_) {
       return false;
     }
   }
 
-  function deviceVerified() {
-    return dedicatedNewsAdmin || (Boolean(newsAdminToken) && newsAdminExpiry > Date.now());
-  }
-
+  const deviceVerified = () => dedicatedNewsAdmin || (Boolean(newsAdminToken) && newsAdminExpiry > Date.now());
   async function acceptDevice(response) {
     if (!response.ok) return false;
     const { token, account, expiresAt, logoutProof } = await response.json();
     if (account?.nick !== OWNER_NICK || !token || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) return false;
     setSiteAdminSession(token, expiresAt, account, true, logoutProof);
-    try { localStorage.setItem(NEWS_ADMIN_BROWSER_KEY, "linked"); } catch {}
+    try { localStorage.setItem(NEWS_ADMIN_BROWSER_KEY, "linked"); } catch (_) {}
     return true;
   }
-
   async function verifyOwnerDevice(password, otp) {
     if (!password || isLocalOrigin() || dedicatedNewsAdmin || !EnduroDeployment.matches(location.href)) return false;
     const url = new URL(NEWS_ADMIN_SESSION_URL);
@@ -188,13 +218,12 @@ globalThis.EnduroModules.admin = function createAdmin({
   }
 
   async function connectAdminBrowser() {
-    if (isLocalOrigin()) return false;
-    if (!EnduroDeployment.matches(location.href)) return false;
+    if (isLocalOrigin() || !EnduroDeployment.matches(location.href)) return false;
     const currentUrl = new URL(location.href);
     if (currentUrl.searchParams.get("connect-admin") === "1") {
       currentUrl.searchParams.delete("connect-admin");
       history.replaceState(history.state, "", currentUrl);
-      const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+      const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
       const verifier = hex(crypto.getRandomValues(new Uint8Array(32)));
       const challenge = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
       sessionStorage.setItem(NEWS_ADMIN_CONNECT_KEY, JSON.stringify({ verifier, hash: currentUrl.hash }));
@@ -203,77 +232,69 @@ globalThis.EnduroModules.admin = function createAdmin({
       location.replace(connect.href);
       return true;
     }
-    if (currentUrl.hash.startsWith("#admin-connect=")) {
-      const code = currentUrl.hash.slice("#admin-connect=".length);
-      let connection = null;
+    if (!currentUrl.hash.startsWith("#admin-connect=")) return false;
+    const code = currentUrl.hash.slice("#admin-connect=".length);
+    let connection = null;
+    try { connection = JSON.parse(sessionStorage.getItem(NEWS_ADMIN_CONNECT_KEY) || "null"); } catch (_) {}
+    try { sessionStorage.removeItem(NEWS_ADMIN_CONNECT_KEY); } catch (_) {}
+    currentUrl.hash = connection?.hash?.startsWith("#/") ? connection.hash : "#/news";
+    history.replaceState(history.state, "", currentUrl);
+    if (connection?.verifier && code && code !== "unavailable") {
       try {
-        connection = JSON.parse(sessionStorage.getItem(NEWS_ADMIN_CONNECT_KEY) || "null");
-      } catch (_) {
-        connection = null;
-      }
-      try {
-        sessionStorage.removeItem(NEWS_ADMIN_CONNECT_KEY);
-      } catch (_) {
-        // Storage may be unavailable in restricted/private contexts.
-      }
-      currentUrl.hash = connection?.hash?.startsWith("#/") ? connection.hash : "#/news";
-      history.replaceState(history.state, "", currentUrl);
-      if (connection?.verifier && code && code !== "unavailable") {
-        try {
-          await acceptDevice(await fetch(NEWS_ADMIN_BROWSER_URL, {
-            method: "POST", credentials: "include", redirect: "error", signal: timeoutSignal(10000),
-            body: new URLSearchParams({ code, verifier: connection.verifier })
-          }));
-        } catch { showToast("Не удалось связать устройство с профилем."); }
-      }
-      syncFromHash();
-      return false;
+        await acceptDevice(await fetch(NEWS_ADMIN_BROWSER_URL, {
+          method: "POST", credentials: "include", redirect: "error", signal: timeoutSignal(10000),
+          body: new URLSearchParams({ code, verifier: connection.verifier })
+        }));
+      } catch (_) { showToast("Не удалось связать устройство с профилем."); }
     }
+    syncFromHash();
     return false;
   }
 
   async function restoreSiteAdminSession() {
-    ensureOwnerSession();
-    syncOwnerUi();
-    if (isLocalOrigin()) return;
+    if (isLocalOrigin()) {
+      if (state.session?.serverOwner) ensureOwnerSession();
+      syncOwnerUi();
+      return;
+    }
+    if (ownerLogoutPending?.()) { syncOwnerUi(); return; }
     if (dedicatedNewsAdmin) {
       try {
-        const response = await fetch(NEWS_ADMIN_SESSION_URL, {
-          credentials: "same-origin", cache: "no-store", signal: timeoutSignal(6000),
-        });
-        if (response.ok) {
-          const { expiresAt, account, logoutProof } = await response.json();
+        const res = await fetch(NEWS_ADMIN_SESSION_URL, { credentials: "same-origin", cache: "no-store", signal: timeoutSignal(6000) });
+        if (res.ok) {
+          const { expiresAt, account, logoutProof } = await res.json();
+          const profile = getLinkedOwnerProfile(loadAccounts(), account);
           setSiteAdminSession("", expiresAt, account, false, logoutProof || "");
-          if (account?.email) getLinkedOwnerProfile(loadAccounts(), account);
-        }
-      } catch (_) {
-        // Работаем локально без сброса сессии владельца.
-      }
+          if (!state.session?.serverOwner) completeLogin?.(profile, null, true);
+        } else if (res.status === 401 && state.session?.serverOwner) clearSiteAdminSession(true);
+      } catch (_) {}
+      syncOwnerUi();
       return;
     }
     if (deviceVerified() || await restoreBrowserAdminSession()) return;
     try {
       const token = sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY);
-      if (!token) return;
-      const response = await fetch(NEWS_ADMIN_SESSION_URL, {
-        headers: { Authorization: "Bearer " + token }, credentials: "omit", signal: timeoutSignal(6000),
-      });
-      if (response.ok) {
-        const { expiresAt, account, logoutProof } = await response.json();
+      if (!token) { syncOwnerUi(); return; }
+      const res = await fetch(NEWS_ADMIN_SESSION_URL, { headers: { Authorization: "Bearer " + token }, credentials: "omit", signal: timeoutSignal(6000) });
+      if (res.ok) {
+        const { expiresAt, account, logoutProof } = await res.json();
+        const profile = getLinkedOwnerProfile(loadAccounts(), account);
         setSiteAdminSession(token, expiresAt, account, false, logoutProof);
-        if (account?.email) getLinkedOwnerProfile(loadAccounts(), account);
-      } else if (response.status === 401) {
+        if (!state.session?.serverOwner) completeLogin?.(profile, null, true);
+      } else if (res.status === 401) {
         try { sessionStorage.removeItem(NEWS_ADMIN_SESSION_KEY); } catch (_) {}
+        if (state.session?.serverOwner) clearSiteAdminSession(true);
       }
-    } catch (_) {
-      // Работаем локально без сброса сессии владельца.
-    }
+    } catch (_) {}
+    syncOwnerUi();
   }
 
   async function isLinkedOwnerEmail(value) {
-    const email = String(value || "").trim().toLowerCase();
-    if (!isValidEmail(email) || !crypto.subtle) return false;
-    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email));
+    const raw = String(value || "").trim().toLowerCase();
+    if (!raw) return false;
+    if (raw === OWNER_NICK.toLowerCase()) return true;
+    if (!isValidEmail(raw) || !crypto.subtle) return false;
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
     const digest = Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
     return digest === NEWS_OWNER_EMAIL_DIGEST;
   }
@@ -302,29 +323,52 @@ globalThis.EnduroModules.admin = function createAdmin({
   }
 
   async function openAdminReports() {
-    ensureOwnerSession();
-    if (typeof navigateTo === "function") {
-      navigateTo("#/admin/reports");
-      return;
-    }
+    if (!state.session?.serverOwner) return;
+    if (typeof navigateTo === "function") return navigateTo("#/admin/reports");
     if (typeof window === "object") {
-      window.EnduroEditor?.open?.({
-        tab: "reports",
-        data: DATA,
-        state,
-        request: ownerApi,
-        refresh: renderActiveView,
-        showToast,
-        navigateTo
-      });
+      window.EnduroEditor?.open?.({ tab: "reports", data: DATA, state, request: ownerApi, refresh: renderActiveView, showToast, navigateTo });
     }
   }
 
-  async function signInAsLinkedOwner() {
-    ensureOwnerSession();
-    syncOwnerUi();
-    updateAuthTopbar?.();
-    navigateTo?.("#/admin");
+  async function signInAsLinkedOwner(form, accounts, identifier, password) {
+    const remember = Boolean(form?.querySelector?.("#loginRemember")?.checked);
+    const setErr = (msg) => { state.authError = msg; renderModalContent(); return false; };
+    if (isLocalOrigin()) {
+      state.rememberMe = remember;
+      state.authError = "";
+      const profile = getLinkedOwnerProfile(accounts, isValidEmail(identifier) ? { email: identifier } : {});
+      completeLogin(profile, `Добро пожаловать, ${profile.nick}`, true);
+      syncOwnerUi();
+      return true;
+    }
+    const otp = String(form?.querySelector?.("#ownerCode")?.value || "").trim();
+    const url = new URL(NEWS_ADMIN_SESSION_URL);
+    if (remember) url.searchParams.set("remember", "1");
+    const body = new URLSearchParams({ username: String(identifier || "").trim(), password: String(password || "") });
+    if (otp) body.set("otp", otp);
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        credentials: remember || dedicatedNewsAdmin ? "include" : "omit",
+        signal: timeoutSignal(14000),
+        body
+      });
+      if (response.status === 429) return setErr("Слишком много попыток. Повтори через 10 минут.");
+      if (response.status === 401) return setErr("Неверный логин, пароль или код подтверждения.");
+      if (!response.ok) return setErr("Не удалось войти. Попробуй ещё раз.");
+      const { token, expiresAt, account, logoutProof } = await response.json();
+      if (remember && !dedicatedNewsAdmin) try { localStorage.setItem(NEWS_ADMIN_BROWSER_KEY, "linked"); } catch (_) {}
+      state.rememberMe = remember;
+      state.authError = "";
+      const profile = getLinkedOwnerProfile(accounts, { ...account, ...(isValidEmail(identifier) ? { email: identifier } : {}) });
+      setSiteAdminSession(token || "", expiresAt, account || {}, remember, logoutProof || "");
+      completeLogin(profile, `Добро пожаловать, ${profile.nick}`, true);
+      syncOwnerUi();
+      return true;
+    } catch (_) {
+      return setErr("Сервер авторизации недоступен. Проверь соединение.");
+    }
   }
 
   return {

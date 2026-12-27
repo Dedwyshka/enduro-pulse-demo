@@ -1,8 +1,8 @@
 "use strict";
 globalThis.EnduroModules.accountLk = function createAccountLk({
     DATA, ensureCatalog, state, profileDropdown, getValidFavorites, getCurrentUser, esc,
-    iconHeart, iconGear, iconSettingsProfile, renderAvatarInner, renderBannerArtwork, uiIcon,
-    canViewNewsCoverLog, formatRentalMinPrice, getLkVisibleKeys, renderBulkBar,
+    iconHeart, iconGear, iconSettingsProfile, iconLogout, renderAvatarInner, renderBannerArtwork,
+    uiIcon, canViewNewsCoverLog, formatRentalMinPrice, getLkVisibleKeys, renderBulkBar,
     syncBulkIndeterminate, profileMembershipLabel
   }) {
   function getTotalLikesCount() {
@@ -30,15 +30,19 @@ globalThis.EnduroModules.accountLk = function createAccountLk({
     if (!user) return;
 
     if (!state.lkPanelList) {
+      const isOwner = Boolean(state.session?.serverOwner);
       const membershipText = profileMembershipLabel(user);
-      const lkMembership = membershipText === "Дата регистрации неизвестна" ? "Владелец клуба" : membershipText;
+      const lkMembership = membershipText === "Дата регистрации неизвестна"
+        ? (isOwner ? "Владелец клуба" : "Участник клуба")
+        : membershipText;
+      const logoutIconHtml = typeof iconLogout === "function" ? iconLogout() : "";
       profileDropdown.innerHTML = `
         <div class="lk-cover">
           <div class="lk-cover-art" aria-hidden="true">${renderBannerArtwork(user)}</div>
           <div class="lk-identity">
             <div class="profile-avatar-lg">${renderAvatarInner(user)}</div>
             <div class="lk-cover-info">
-              <div class="lk-nick">${esc(user.nick)} <span class="ep-lk-role-pill">Админ</span></div>
+              <div class="lk-nick">${esc(user.nick)}${isOwner ? ' <span class="ep-lk-role-pill">Админ</span>' : ""}</div>
               <div class="lk-membership">${esc(lkMembership)}</div>
             </div>
           </div>
@@ -46,8 +50,9 @@ globalThis.EnduroModules.accountLk = function createAccountLk({
         <button class="lk-menu-row" type="button" data-open-profile="${esc(user.nick)}">${iconSettingsProfile()} <span>Мой профиль</span>${uiIcon("chevron")}</button>
         <button class="lk-menu-row" type="button" data-lk-tab="favorites">${uiIcon("bookmark")} <span>Избранное</span><small>${getTotalFavoritesCount()}</small>${uiIcon("chevron")}</button>
         <button class="lk-menu-row" type="button" data-lk-tab="likes">${iconHeart(false)} <span>Понравилось</span><small>${getTotalLikesCount()}</small>${uiIcon("chevron")}</button>
-        <button class="lk-menu-row" type="button" data-nav="admin">${uiIcon("layers")} <span>Панель управления</span>${uiIcon("chevron")}</button>
+        ${isOwner ? `<button class="lk-menu-row" type="button" data-nav="admin">${uiIcon("layers")} <span>Панель управления</span>${uiIcon("chevron")}</button>` : ""}
         <button class="lk-menu-row" type="button" data-open-settings="1">${iconGear()} <span>Настройки</span>${uiIcon("chevron")}</button>
+        <button class="lk-menu-row is-danger" type="button" data-logout="1">${logoutIconHtml} <span>Выйти</span></button>
       `;
       return;
     }

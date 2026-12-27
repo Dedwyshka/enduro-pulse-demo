@@ -57,7 +57,7 @@ globalThis.EnduroModules.routing = function createRouting({
       state.searchQuery = "";
       if (route === "profile") {
         state.activeTab = "profile";
-        state.viewingProfileNick = sub || state.session?.nick || "Dedwyshka";
+        state.viewingProfileNick = sub || state.session?.nick || "";
         state.profileTab = "posts";
       } else if (route === "news") {
         state.activeTab = "news";
@@ -132,9 +132,14 @@ globalThis.EnduroModules.routing = function createRouting({
           }
         }
       } else if (route === "admin") {
-        state.activeTab = "admin";
-        state.adminSection = sub && ADMIN_SECTIONS.has(sub) ? sub : "overview";
-        state.adminItemId = sub2 || null;
+        if (!state.session?.serverOwner) {
+          state.activeTab = "home";
+          if (window.location.hash !== "#/home") window.history.replaceState(null, "", "#/home");
+        } else {
+          state.activeTab = "admin";
+          state.adminSection = sub && ADMIN_SECTIONS.has(sub) ? sub : "overview";
+          state.adminItemId = sub2 || null;
+        }
       } else {
         state.activeTab = "home";
       }
@@ -352,28 +357,32 @@ globalThis.EnduroModules.routing = function createRouting({
       viewRoot.innerHTML = renderProfileView();
       syncBulkIndeterminate(viewRoot);
     } else if (state.activeTab === "admin") {
-      viewRoot.innerHTML = '<section id="adminStudioRoot" class="ep-adm-root"></section>';
-      const container = viewRoot.querySelector("#adminStudioRoot");
-      const onDataChange = () => {
-        window.EnduroAdminStore?.applyToData?.(DATA, state);
-        updateAdminBadge?.();
-        renderActiveView();
-      };
-      window.EnduroEditor?.renderAdminPage?.({
-        container,
-        section: state.adminSection || "overview",
-        itemId: state.adminItemId || null,
-        DATA,
-        state,
-        onDataChange,
-        navigateTo,
-        showToast,
-        openUndo,
-        openCoverLog: () => { if (!adminSession?.isLocalOrigin?.()) openNewsCoverHistory?.(); },
-        renderCoverLogHtml: renderNewsCoverLog,
-        openProfileSettings: () => openModal("settings"),
-        request: adminSession?.ownerApi
-      });
+      if (!state.session?.serverOwner) {
+        viewRoot.innerHTML = renderHomeView();
+      } else {
+        viewRoot.innerHTML = '<section id="adminStudioRoot" class="ep-adm-root"></section>';
+        const container = viewRoot.querySelector("#adminStudioRoot");
+        const onDataChange = () => {
+          window.EnduroAdminStore?.applyToData?.(DATA, state);
+          updateAdminBadge?.();
+          renderActiveView();
+        };
+        window.EnduroEditor?.renderAdminPage?.({
+          container,
+          section: state.adminSection || "overview",
+          itemId: state.adminItemId || null,
+          DATA,
+          state,
+          onDataChange,
+          navigateTo,
+          showToast,
+          openUndo,
+          openCoverLog: () => { if (!adminSession?.isLocalOrigin?.()) openNewsCoverHistory?.(); },
+          renderCoverLogHtml: renderNewsCoverLog,
+          openProfileSettings: () => openModal("settings"),
+          request: adminSession?.ownerApi
+        });
+      }
     }
     club.mount();
     enhanceCustomSelects(viewRoot);

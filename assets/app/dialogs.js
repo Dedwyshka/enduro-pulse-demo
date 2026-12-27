@@ -38,7 +38,6 @@ globalThis.EnduroModules.dialogs = function createDialogs({
   }
 
   function openModal(type, id, meta, trigger = document.activeElement) {
-    if (type === "auth") return;
     hideBikeTooltip();
     state.modalWaitPointerMove = true;
     if (state.modal.type === "auth") cancelAuth();

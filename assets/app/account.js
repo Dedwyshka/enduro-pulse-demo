@@ -7,21 +7,34 @@ globalThis.EnduroModules.account = function createAccount({
   }) {
   function updateAuthTopbar() {
     const user = getCurrentUser();
-    if (authOpenBtn) authOpenBtn.classList.add("hidden");
-    if (profileBtn) {
-      profileBtn.classList.remove("hidden");
-      topbarAvatar.innerHTML = renderAvatarInner(user);
-      topbarAvatar.style.borderColor = user.avatarRing || "";
-      topbarNick.textContent = user.nick;
-      profileBtn.title = user.nick;
-      profileBtn.setAttribute("aria-label", "Профиль " + user.nick);
+    const isOwner = Boolean(state.session?.serverOwner);
+    const adminNavBtn = typeof document !== "undefined" ? document.querySelector?.('#sectionNav [data-nav="admin"]') : null;
+    if (adminNavBtn) adminNavBtn.classList.toggle("hidden", !isOwner);
+    const siteEditorBtn = typeof document !== "undefined" ? document.getElementById?.("siteEditor") : null;
+    if (siteEditorBtn) siteEditorBtn.hidden = !isOwner;
+    if (!user) {
+      if (authOpenBtn) authOpenBtn.classList.remove("hidden");
+      if (profileBtn) profileBtn.classList.add("hidden");
+      toggleLkPanel(false);
+    } else {
+      if (authOpenBtn) authOpenBtn.classList.add("hidden");
+      if (profileBtn) {
+        profileBtn.classList.remove("hidden");
+        topbarAvatar.innerHTML = renderAvatarInner(user);
+        topbarAvatar.style.borderColor = user.avatarRing || "";
+        topbarNick.textContent = user.nick;
+        profileBtn.title = user.nick;
+        profileBtn.setAttribute("aria-label", "Профиль " + user.nick);
+      }
     }
     renderNotifications();
   }
 
-  function requireAuth() {
-    if (!state.session) state.session = { nick: "Dedwyshka", serverOwner: true };
-    return true;
+  function requireAuth(hintText) {
+    if (state.session) return true;
+    state.authModalTab = "login";
+    openModal("auth", null, hintText || "Войдите или зарегистрируйтесь, чтобы сохранять, лайкать и писать сообщения.");
+    return false;
   }
 
   function resetActiveFilters() {
@@ -60,7 +73,12 @@ globalThis.EnduroModules.account = function createAccount({
   }
 
   function renderNotifications() {
-    if (!state.session) state.session = { nick: "Dedwyshka", serverOwner: true };
+    if (!state.session) {
+      notifBadge.textContent = "0";
+      notifBadge.classList.add("hidden");
+      notifList.innerHTML = `<div style="padding:20px 16px; text-align:center; color:var(--text-muted); font-size:13px;">Войдите в аккаунт, чтобы видеть уведомления</div>`;
+      return;
+    }
     const visibleNotifications = (state.notifications || []).filter(n => !/^nf[1-6]$/.test(n.id));
     const unreadCount = visibleNotifications.filter((n) => n.unread).length;
     notifBadge.textContent = String(unreadCount);
@@ -97,7 +115,7 @@ globalThis.EnduroModules.account = function createAccount({
   function toggleLkPanel(forceOpen) {
     const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !state.lkOpen;
     if (shouldOpen) {
-      if (!state.session) state.session = { nick: "Dedwyshka", serverOwner: true };
+      if (!state.session) return;
       toggleNotifDropdown(false);
     } else {
       state.lkSelectedKeys.clear();

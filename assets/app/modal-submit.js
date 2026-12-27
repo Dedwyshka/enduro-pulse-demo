@@ -232,7 +232,7 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
             reason,
             details,
             text,
-            author: state.session?.nick || "Dedwyshka"
+            author: state.session?.nick || ""
           }, DATA)
         : null;
       const isLocal = typeof location === "object" && (

@@ -1,10 +1,10 @@
 "use strict";
 globalThis.EnduroModules.community = function createCommunity({
-    DATA, state, expireRider, logoutPending, finishLogout, logoutProfile, switchPrefs, viewRoot,
-    getUserProfile, esc, showToast, syncFromHash, updateAuthTopbar, updateStarPickerVisual,
-    closeAllCustomSelects, populateSelectMenu, setActiveSearchPreview, dedicatedNewsAdmin,
-    refreshOpenRide, forumNotice, authDialog, renderModalContent, renderActiveView, queueNewsMetrics,
-    riderRequest, applyCommunity, showRecovery
+    DATA, state, expireRider, logoutPending, finishLogout, logoutProfile, switchPrefs, saveSession,
+    viewRoot, getUserProfile, esc, showToast, syncFromHash, updateAuthTopbar,
+    updateStarPickerVisual, closeAllCustomSelects, populateSelectMenu, setActiveSearchPreview,
+    dedicatedNewsAdmin, refreshOpenRide, forumNotice, authDialog, renderModalContent,
+    renderActiveView, queueNewsMetrics, riderRequest, applyCommunity, showRecovery
   }) {
   // Delegated handlers for Star Rating Picker, Price Stepper, Search Spotlight & Custom Monochrome Selects
   document.addEventListener("click", (e) => {
@@ -203,6 +203,18 @@ globalThis.EnduroModules.community = function createCommunity({
       return;
     }
     if(session!==state.session)return;
+    if (state.session && !state.session.serverOwner && (!result.me || result.me.nick !== state.session.nick)) {
+      expireRider();
+      saveSession?.();
+      return;
+    }
+    if (!state.session && !logoutPending() && result.me?.nick) {
+      state.session = { nick: result.me.nick };
+      DATA.users[result.me.nick] = { ...getUserProfile(result.me.nick), registeredAt: result.me.created };
+      switchPrefs();
+      saveSession?.();
+      updateAuthTopbar();
+    }
     queueNewsMetrics();
     state.telegramEnabled=false;
     const statusChanged=state.forumStatus!=="ready";

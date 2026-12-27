@@ -195,7 +195,7 @@ globalThis.EnduroModules.profile = function createProfile({
                 ${priv.showPhone && profile.phone ? `<div>${esc(profile.phone)}</div>` : ""}
                 ${priv.showBirthday && profile.birthday ? `<div>День рождения · ${esc(profile.birthday)}</div>` : ""}
               </div>
-              ${isOwn && adminSession && !adminSession.isLocalOrigin() && !adminSession.deviceVerified() ? `
+              ${isOwn && state.session?.serverOwner && adminSession && !adminSession.isLocalOrigin() && !adminSession.deviceVerified() ? `
                 <details class="owner-device">
                   <summary>Подтвердить устройство</summary>
                   <form data-owner-device method="post" autocomplete="on">
@@ -207,7 +207,7 @@ globalThis.EnduroModules.profile = function createProfile({
                     <span role="status"></span>
                   </form>
                 </details>` : ""}
-              ${isOwn ? `<button class="btn btn-primary rider-edit" type="button" data-open-settings="1">Редактировать профиль</button>` : club.respectButton(profile.nick)}
+              ${isOwn ? `<button class="btn btn-primary rider-edit" type="button" data-open-settings="1">Редактировать профиль</button><button class="btn rider-edit" type="button" data-logout="1" style="margin-top:8px;">Выйти из аккаунта</button>` : club.respectButton(profile.nick)}
             </div>
           </section>
           <section class="rider-activity">

@@ -1,8 +1,8 @@
 "use strict";
 globalThis.EnduroModules.session = function createSession({
     DATA, state, notifList, topbarAvatar, topbarNick, profileDropdown, saveSession, loadUserData,
-    showToast, updateAuthTopbar, toggleNotifDropdown, clearBulkUndo, toggleLkPanel, loadReadNews,
-    dedicatedNewsAdmin, adminSession, clearSiteAdminSession, disconnectSiteAdminBrowser,
+    showToast, navigateTo, updateAuthTopbar, toggleNotifDropdown, clearBulkUndo, toggleLkPanel,
+    loadReadNews, dedicatedNewsAdmin, adminSession, clearSiteAdminSession, disconnectSiteAdminBrowser,
     closeWishlistPopover, closeModal, renderActiveView, club, riderRequest
   }) {
   const cleanPrefs=structuredClone(Object.fromEntries(["favorites","wishlist","notifications","channelsConfig","seen","garage","interests","likedNewsIds","likedCommentKeys","likedForumPostIds","likedForumReplyKeys","likedReviewKeys","repostedNewsIds","repostedForumIds","reportedKeys"].map(k=>[k,state[k]])));
@@ -32,8 +32,10 @@ globalThis.EnduroModules.session = function createSession({
     clearPrivateView();
     state.session=null;
     switchPrefs();
+    if(typeof adminSession!=="undefined")adminSession?.syncOwnerUi?.();
     updateAuthTopbar();
-    renderActiveView();
+    if(state.activeTab==="admin"&&typeof navigateTo==="function")navigateTo("#/home");
+    else renderActiveView();
   }
 
   const logoutKey="ep-rider-logout-pending";
@@ -75,14 +77,23 @@ globalThis.EnduroModules.session = function createSession({
   async function logoutProfile(){
     const session=state.session;
     if(!session)return;
+    try{localStorage.setItem("ep-logged-out","1");}catch{}
     if(typeof dedicatedNewsAdmin!=="undefined"&&dedicatedNewsAdmin&&session.serverOwner){
-      clearSiteAdminSession(false);
+      clearSiteAdminSession(true);
       saveSession();
       const form=document.createElement("form");
       form.method="post";
       form.action="/logout";
       document.body.append(form);
       try{form.submit();}finally{form.remove();}
+      return;
+    }
+    if(typeof adminSession!=="undefined"&&adminSession?.isLocalOrigin?.()){
+      if(session.serverOwner)clearSiteAdminSession(true);
+      else expireRider();
+      saveSession();
+      try { localStorage.setItem("ep-logout",JSON.stringify({nick:session.nick,time:Date.now()})); } catch {}
+      showToast("Вы вышли из аккаунта");
       return;
     }
     if(session.serverOwner){
@@ -98,7 +109,7 @@ globalThis.EnduroModules.session = function createSession({
       ? (pendingOwnerProof ? finishLogout(adminSession.newsAdminToken) : disconnectSiteAdminBrowser(adminSession.newsAdminToken))
       : finishLogout();
     if(!session.serverOwner)void disconnectSiteAdminBrowser();
-    if(session.serverOwner)clearSiteAdminSession();
+    if(session.serverOwner)clearSiteAdminSession(true);
     else expireRider();
     saveSession();
     try { localStorage.setItem("ep-logout",JSON.stringify({nick:session.nick,time:Date.now()})); } catch {}

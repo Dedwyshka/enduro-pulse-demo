@@ -92,6 +92,7 @@
 
   mount(modules.session({
     ...deps,
+    navigateTo: lazy("navigateTo"),
     updateAuthTopbar: lazy("updateAuthTopbar"),
     toggleNotifDropdown: lazy("toggleNotifDropdown"),
     clearBulkUndo: lazy("clearBulkUndo"),
@@ -102,7 +103,8 @@
   }));
 
   deps.cleanStoredProfiles();
-  deps.adminSession.ensureOwnerSession();
+  deps.state.session = deps.loadSession();
+  if (deps.state.session?.serverOwner) deps.adminSession.ensureOwnerSession();
   deps.loadUserData();
   deps.state.readNewsMap = deps.loadReadNews();
 

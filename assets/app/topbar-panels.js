@@ -1,10 +1,11 @@
 "use strict";
 globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
     state, globalSearchInput, notifToggle, notifList, markAllReadBtn,
-    clearAllNotifsBtn, profileBtn, profileDropdown, showToast, navigateTo, requireAuth,
+    clearAllNotifsBtn, authOpenBtn, profileBtn, profileDropdown, showToast, navigateTo, requireAuth,
     renderNotifications, toggleNotifDropdown, getLkVisibleKeys, deleteBulkKeys, toggleLkPanel,
     renderLkPanel, openAdminReports, defaultVariantIndex, shopProductHash, openModal, closeModal,
-    toggleNewsLike, toggleCommentLike, toggleForumLike, toggleFavorite, jumpToLikedTarget
+    toggleNewsLike, toggleCommentLike, toggleForumLike, toggleFavorite, jumpToLikedTarget,
+    logoutProfile
   }) {
   notifToggle.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -93,6 +94,11 @@ globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
     }
   });
 
+  authOpenBtn?.addEventListener("click", () => {
+    state.authModalTab = "login";
+    openModal("auth", null, null, authOpenBtn);
+  });
+
   profileBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     toggleLkPanel();
@@ -100,6 +106,12 @@ globalThis.EnduroModules.topbarPanels = function installTopbarPanels({
 
   profileDropdown.addEventListener("click", async (e) => {
     e.stopPropagation();
+    if (e.target.closest("[data-logout]")) {
+      toggleLkPanel(false);
+      await logoutProfile?.();
+      return;
+    }
+
     const navBtn = e.target.closest("[data-nav]");
     if (navBtn) {
       toggleLkPanel(false);

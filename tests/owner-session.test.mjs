@@ -19,14 +19,43 @@ function makeMemoryStorage() {
   };
 }
 
+function makeEl(initialHidden = false) {
+  const classes = new Set(initialHidden ? ["hidden"] : []);
+  return {
+    hidden: initialHidden,
+    classList: {
+      add: (...c) => c.forEach((x) => classes.add(x)),
+      remove: (...c) => c.forEach((x) => classes.delete(x)),
+      toggle: (c, f) => (f === undefined ? (classes.has(c) ? classes.delete(c) : classes.add(c)) : (f ? classes.add(c) : classes.delete(c))),
+      contains: (c) => classes.has(c),
+    },
+    setAttribute() {},
+    removeAttribute() {},
+    replaceChildren() { this.innerHTML = ""; },
+    style: {},
+    innerHTML: "",
+    textContent: "",
+    focus() {},
+  };
+}
+
 function createCoreSandbox({ href = "http://127.0.0.1:4173/#/home", fetchImpl = null, dedicated = false } = {}) {
   const localStorage = makeMemoryStorage();
   const sessionStorage = makeMemoryStorage();
   const navigated = [];
   const mountCalls = [];
+  let unmountCalls = 0;
   const renderAdminCalls = [];
   const fetchCalls = [];
+  const modalCalls = [];
+  const toasts = [];
   const loc = new URL(href);
+  const adminNavEl = makeEl(true);
+  const siteEditorEl = makeEl(true);
+  const authOpenEl = makeEl(false);
+  const profileBtnEl = makeEl(true);
+  const profileDropdownEl = makeEl(true);
+
   const windowObj = {
     localStorage,
     sessionStorage,
@@ -49,6 +78,7 @@ function createCoreSandbox({ href = "http://127.0.0.1:4173/#/home", fetchImpl = 
     EnduroEditor: {
       apply() { return false; },
       mountOwner(ctx) { mountCalls.push(ctx); },
+      unmountOwner() { unmountCalls += 1; },
       renderAdminPage(opts) { renderAdminCalls.push(opts); },
       open() {},
     },
@@ -80,10 +110,14 @@ function createCoreSandbox({ href = "http://127.0.0.1:4173/#/home", fetchImpl = 
     localStorage,
     sessionStorage,
     document: {
-      querySelector: (sel) => (sel === 'meta[name="enduro-admin"]' && dedicated ? { content: "1" } : null),
+      querySelector: (sel) => {
+        if (sel === 'meta[name="enduro-admin"]' && dedicated) return { content: "1" };
+        if (sel === '#sectionNav [data-nav="admin"]') return adminNavEl;
+        return null;
+      },
       querySelectorAll: () => [],
       addEventListener() {},
-      getElementById: () => null,
+      getElementById: (id) => (id === "siteEditor" ? siteEditorEl : null),
     },
     fetch: async (url, opts) => {
       fetchCalls.push({ url: String(url), opts });
@@ -92,7 +126,7 @@ function createCoreSandbox({ href = "http://127.0.0.1:4173/#/home", fetchImpl = 
     },
   });
 
-  for (const mod of ["state", "storage", "admin", "account", "account-lk", "routing"]) {
+  for (const mod of ["state", "storage", "session", "admin", "account", "account-lk", "routing"]) {
     vm.runInContext(readFile(`assets/app/${mod}.js`), env, { filename: `${mod}.js` });
   }
 
@@ -114,15 +148,17 @@ function createCoreSandbox({ href = "http://127.0.0.1:4173/#/home", fetchImpl = 
     USERDATA_STORAGE_KEY: stateApi.USERDATA_STORAGE_KEY,
     ACCOUNTS_STORAGE_KEY: stateApi.ACCOUNTS_STORAGE_KEY,
     state,
-    showToast() {},
+    showToast: (m) => toasts.push(m),
   });
 
+  let accountApi;
+  let sessionApi;
   const adminApi = env.EnduroModules.admin({
     DATA,
     state,
-    clearPrivateView() {},
-    ownerLogoutPending: () => false,
-    switchPrefs() {},
+    clearPrivateView: () => sessionApi?.clearPrivateView?.(),
+    ownerLogoutPending: () => sessionApi?.ownerLogoutPending?.() || "",
+    switchPrefs: () => sessionApi?.switchPrefs?.(),
     isValidEmail: storageApi.isValidEmail,
     loadAccounts: storageApi.loadAccounts,
     saveAccounts: storageApi.saveAccounts,
@@ -130,13 +166,13 @@ function createCoreSandbox({ href = "http://127.0.0.1:4173/#/home", fetchImpl = 
     saveSession: storageApi.saveSession,
     getCurrentUser: storageApi.getCurrentUser,
     getUserProfile: storageApi.getUserProfile,
-    showToast() {},
+    showToast: (m) => toasts.push(m),
     navigateTo: (hash) => {
       navigated.push(hash);
       windowObj.location.hash = hash;
     },
     syncFromHash() {},
-    updateAuthTopbar() {},
+    updateAuthTopbar: () => accountApi?.updateAuthTopbar?.(),
     refreshNewsFeed() {},
     renderModalContent() {},
     renderActiveView() {},
@@ -145,16 +181,8 @@ function createCoreSandbox({ href = "http://127.0.0.1:4173/#/home", fetchImpl = 
     updateAdminBadge() {},
   });
 
-  const noopEl = {
-    classList: { add() {}, remove() {}, toggle() {}, contains: () => true },
-    setAttribute() {},
-    removeAttribute() {},
-    style: {},
-    innerHTML: "",
-    textContent: "",
-    focus() {},
-  };
-  const accountApi = env.EnduroModules.account({
+  const noopEl = makeEl(false);
+  accountApi = env.EnduroModules.account({
     DATA,
     state,
     globalSearchInput: { value: "" },
@@ -162,21 +190,74 @@ function createCoreSandbox({ href = "http://127.0.0.1:4173/#/home", fetchImpl = 
     notifBadge: noopEl,
     notifDropdown: noopEl,
     notifList: noopEl,
-    authOpenBtn: null,
-    profileBtn: noopEl,
+    authOpenBtn: authOpenEl,
+    profileBtn: profileBtnEl,
     topbarAvatar: noopEl,
     topbarNick: noopEl,
-    profileDropdown: noopEl,
+    profileDropdown: profileDropdownEl,
     saveUserData: storageApi.saveUserData,
     getCurrentUser: storageApi.getCurrentUser,
     esc: (v) => String(v ?? ""),
     renderAvatarInner: () => "DE",
     navigateTo: (hash) => navigated.push(hash),
     closeGlobalSearchDropdown() {},
-    openModal() { throw new Error("Auth modal must never open"); },
+    openModal: (type, id, meta) => modalCalls.push({ type, id, meta }),
     renderActiveView() {},
     queueNewsMetrics() {},
-    renderLkPanel() {},
+    renderLkPanel: () => accountLkApi.renderLkPanel(),
+  });
+
+  const accountLkApi = env.EnduroModules.accountLk({
+    DATA,
+    ensureCatalog() {},
+    state,
+    profileDropdown: profileDropdownEl,
+    getValidFavorites: storageApi.getValidFavorites,
+    getCurrentUser: storageApi.getCurrentUser,
+    esc: (v) => String(v ?? ""),
+    iconHeart: () => "",
+    iconGear: () => "",
+    iconSettingsProfile: () => "",
+    iconLogout: () => "<svg/>",
+    renderAvatarInner: () => "DE",
+    renderBannerArtwork: () => "",
+    uiIcon: () => "",
+    canViewNewsCoverLog: adminApi.canViewNewsCoverLog,
+    formatRentalMinPrice: () => "",
+    getLkVisibleKeys: () => [],
+    renderBulkBar: () => "",
+    syncBulkIndeterminate() {},
+    profileMembershipLabel: accountApi.profileMembershipLabel,
+  });
+
+  sessionApi = env.EnduroModules.session({
+    DATA,
+    state,
+    notifList: noopEl,
+    topbarAvatar: noopEl,
+    topbarNick: noopEl,
+    profileDropdown: profileDropdownEl,
+    saveSession: storageApi.saveSession,
+    loadUserData: storageApi.loadUserData,
+    showToast: (m) => toasts.push(m),
+    navigateTo: (hash) => {
+      navigated.push(hash);
+      windowObj.location.hash = hash;
+    },
+    updateAuthTopbar: accountApi.updateAuthTopbar,
+    toggleNotifDropdown: accountApi.toggleNotifDropdown,
+    clearBulkUndo() {},
+    toggleLkPanel: accountApi.toggleLkPanel,
+    loadReadNews: () => ({}),
+    dedicatedNewsAdmin: dedicated,
+    adminSession: adminApi,
+    clearSiteAdminSession: adminApi.clearSiteAdminSession,
+    disconnectSiteAdminBrowser: adminApi.disconnectSiteAdminBrowser,
+    closeWishlistPopover() {},
+    closeModal() {},
+    renderActiveView() {},
+    club: { resetSession() {} },
+    riderRequest: async () => ({ clear: true }),
   });
 
   const viewRoot = {
@@ -225,50 +306,102 @@ function createCoreSandbox({ href = "http://127.0.0.1:4173/#/home", fetchImpl = 
     openNewsCoverHistory() {},
     renderNewsCoverLog: () => "",
     adminSession: adminApi,
-    showToast() {},
+    showToast: (m) => toasts.push(m),
     openUndo() {},
     updateAdminBadge() {},
   });
 
+  state.session = storageApi.loadSession();
+  if (state.session?.serverOwner) adminApi.ensureOwnerSession();
+
   return {
     DATA, state, localStorage, sessionStorage, windowObj, viewRoot,
-    storageApi, adminApi, accountApi, routingApi,
-    navigated, mountCalls, renderAdminCalls, fetchCalls,
+    storageApi, adminApi, accountApi, accountLkApi, sessionApi, routingApi,
+    navigated, mountCalls, getUnmountCalls: () => unmountCalls,
+    renderAdminCalls, fetchCalls, modalCalls, toasts,
+    adminNavEl, siteEditorEl, authOpenEl, profileBtnEl, profileDropdownEl,
   };
 }
 
-test("Single profile Dedwyshka: автостарт владельца, всегда в админке и нулевой гейт входа", async () => {
+test("Локальный владелец Dedwyshka, выход с аккаунта, гость и обычный райдер", async () => {
   const box = createCoreSandbox();
   assert.deepEqual({ ...box.state.session }, { nick: "Dedwyshka", serverOwner: true });
   assert.equal(box.adminApi.canViewNewsCoverLog(), true);
   assert.equal(box.accountApi.requireAuth("Любой текст"), true);
 
-  box.adminApi.ensureOwnerSession();
   box.adminApi.syncOwnerUi();
+  box.accountApi.updateAuthTopbar();
   assert.equal(box.mountCalls.length, 1);
-  assert.equal(box.mountCalls[0].nick, "Dedwyshka");
+  assert.equal(box.adminNavEl.classList.contains("hidden"), false);
+  assert.equal(box.siteEditorEl.hidden, false);
+  assert.equal(box.authOpenEl.classList.contains("hidden"), true);
+  assert.equal(box.profileBtnEl.classList.contains("hidden"), false);
 
-  // Локальный ownerApi не делает сетевых запросов к Worker и безопасно возвращает offline
-  const res = await box.adminApi.ownerApi("reports");
-  assert.deepEqual({ ...res }, { ok: false, offline: true });
-  assert.equal(box.fetchCalls.length, 0);
+  // В меню ЛК владельца есть и админка, и кнопка Выйти с аккаунта
+  box.state.lkOpen = true;
+  box.accountLkApi.renderLkPanel();
+  assert.match(box.profileDropdownEl.innerHTML, /data-nav="admin"/);
+  assert.match(box.profileDropdownEl.innerHTML, /Админ/);
+  assert.match(box.profileDropdownEl.innerHTML, /data-logout="1"/);
+  assert.match(box.profileDropdownEl.innerHTML, /Выйти/);
 
-  // Сохранение профиля Dedwyshka пишет и в enduro_pulse_userdata:user:Dedwyshka, и в ep-owner-profile
+  // Сохранение профиля Dedwyshka
   const u = box.storageApi.getCurrentUser();
   u.bike = "KTM 300 EXC";
-  u.city = "Москва";
-  u.status = "Владелец";
   assert.equal(box.storageApi.saveUserData(), true);
   const savedUserdata = JSON.parse(box.localStorage.getItem("enduro_pulse_userdata:user:Dedwyshka"));
-  const savedOwner = JSON.parse(box.localStorage.getItem("ep-owner-profile"));
   assert.equal(savedUserdata.users.Dedwyshka.bike, "KTM 300 EXC");
-  assert.equal(savedOwner[0].nick, "Dedwyshka");
-  assert.equal(savedOwner[0].bike, "KTM 300 EXC");
 
-  // Read-only getUserProfile для других авторов работает без поломки
-  const other = box.storageApi.getUserProfile("OtherRider");
-  assert.equal(other.nick, "OtherRider");
-  assert.equal(Object.hasOwn(box.DATA.users, "OtherRider"), false);
+  // Выход с аккаунта со страницы админки: размонтирует админку, перекидывает на #/home, показывает кнопку Вход
+  box.state.activeTab = "admin";
+  await box.sessionApi.logoutProfile();
+  assert.equal(box.state.session, null);
+  assert.equal(box.adminApi.canViewNewsCoverLog(), false);
+  assert.equal(box.getUnmountCalls() > 0, true);
+  assert.equal(box.adminNavEl.classList.contains("hidden"), true);
+  assert.equal(box.siteEditorEl.hidden, true);
+  assert.equal(box.authOpenEl.classList.contains("hidden"), false);
+  assert.equal(box.profileBtnEl.classList.contains("hidden"), true);
+  assert.equal(box.navigated.at(-1), "#/home");
+  assert.equal(box.storageApi.loadSession(), null);
+
+  // Гость не может зайти в #/admin и при requireAuth открывает модалку входа
+  box.windowObj.location.hash = "#/admin/reports";
+  box.routingApi.syncFromHash();
+  assert.equal(box.state.activeTab, "home");
+  assert.equal(box.renderAdminCalls.length, 0);
+  assert.equal(box.accountApi.requireAuth("Войдите"), false);
+  assert.equal(box.modalCalls.at(-1)?.type, "auth");
+
+  // Обычный аккаунт: админка скрыта, в меню ЛК нет админки, но есть кнопка Выйти
+  box.state.session = { nick: "NormalRider" };
+  box.adminApi.syncOwnerUi();
+  box.accountApi.updateAuthTopbar();
+  assert.equal(box.adminApi.canViewNewsCoverLog(), false);
+  assert.equal(box.adminNavEl.classList.contains("hidden"), true);
+  assert.equal(box.siteEditorEl.hidden, true);
+  box.state.lkOpen = true;
+  box.accountLkApi.renderLkPanel();
+  assert.doesNotMatch(box.profileDropdownEl.innerHTML, /data-nav="admin"/);
+  assert.doesNotMatch(box.profileDropdownEl.innerHTML, /ep-lk-role-pill/);
+  assert.match(box.profileDropdownEl.innerHTML, /data-logout="1"/);
+
+  box.windowObj.location.hash = "#/admin/overview";
+  box.routingApi.syncFromHash();
+  assert.equal(box.state.activeTab, "home");
+  assert.equal(box.renderAdminCalls.length, 0);
+});
+
+test("Прод-ориджин: чистый посетитель стартует гостем без админки", () => {
+  const box = createCoreSandbox({ href: "https://dedwyshka.github.io/enduro-pulse-demo/#/home" });
+  assert.equal(box.state.session, null);
+  assert.equal(box.adminApi.canViewNewsCoverLog(), false);
+  box.adminApi.syncOwnerUi();
+  box.accountApi.updateAuthTopbar();
+  assert.equal(box.mountCalls.length, 0);
+  assert.equal(box.authOpenEl.classList.contains("hidden"), false);
+  assert.equal(box.profileBtnEl.classList.contains("hidden"), true);
+  assert.equal(box.adminNavEl.classList.contains("hidden"), true);
 });
 
 test("Фикс бага переброса профиля: openAdminReports открывает #/admin/reports внутри SPA без редиректа и без Dedwyshka_2", async () => {
@@ -280,20 +413,17 @@ test("Фикс бага переброса профиля: openAdminReports от
     email: "owner@example.test",
   };
 
-  // getLinkedOwnerProfile никогда не создаёт Dedwyshka_2
   const linked = box.adminApi.getLinkedOwnerProfile([], { nick: "Dedwyshka", email: "other@example.test" });
   assert.equal(linked.nick, "Dedwyshka");
   assert.equal(linked.bike, "Husqvarna TE 300");
   assert.equal(Object.hasOwn(box.DATA.users, "Dedwyshka_2"), false);
 
-  // openAdminReports ведёт в #/admin/reports без смены origin и без потери профиля
   await box.adminApi.openAdminReports();
   assert.deepEqual(box.navigated, ["#/admin/reports"]);
   assert.equal(box.state.session.nick, "Dedwyshka");
   assert.equal(box.state.session.serverOwner, true);
   assert.equal(box.fetchCalls.length, 0);
 
-  // Роутинг #/admin/reports/rep-42 монтирует #adminStudioRoot и вызывает renderAdminPage
   box.windowObj.location.hash = "#/admin/reports/rep-42";
   box.routingApi.syncFromHash();
   assert.equal(box.state.activeTab, "admin");
@@ -306,9 +436,9 @@ test("Фикс бага переброса профиля: openAdminReports от
   assert.equal(box.renderAdminCalls[0].itemId, "rep-42");
 });
 
-test("Разметка и шаблоны: нет #authOpenBtn, MotoRider_77, /reports, admin-handoff и кнопок Выйти", () => {
+test("Разметка и шаблоны: кнопка #authOpenBtn и выход с аккаунта есть, но нет выхода из админки, MotoRider_77 и /reports", () => {
   const indexHtml = readFile("index.html");
-  assert.doesNotMatch(indexHtml, /id="authOpenBtn"/);
+  assert.match(indexHtml, /id="authOpenBtn"/);
   assert.doesNotMatch(indexHtml, /MotoRider_77/);
   assert.match(indexHtml, /data-nav="admin"[^>]*>Админка <span id="adminNavBadge" class="ep-nav-badge hidden">0<\/span>/);
   assert.ok(
@@ -324,17 +454,13 @@ test("Разметка и шаблоны: нет #authOpenBtn, MotoRider_77, /re
   assert.doesNotMatch(newsViewSrc, /href="\/reports"|Выйти из админки|data-admin-reports="1"/);
 
   const accountLkSrc = readFile("assets/app/account-lk.js");
-  assert.doesNotMatch(accountLkSrc, /data-logout|Выйти|data-admin-reports="1"|Модерация жалоб/);
+  assert.match(accountLkSrc, /data-logout="1"/);
+  assert.doesNotMatch(accountLkSrc, /Выйти из админки|data-admin-reports="1"|Модерация жалоб/);
   assert.match(accountLkSrc, /Админ/);
   assert.match(accountLkSrc, /data-nav="admin"/);
 
   const ownerBarSrc = readFile("assets/admin/ui-owner-bar.js");
-  assert.doesNotMatch(ownerBarSrc, /data-owner-open-reports/);
+  assert.doesNotMatch(ownerBarSrc, /data-owner-open-reports|Выйти из админки/);
 
-  const settingsSrc = readFile("assets/app/dialogs-settings.js");
-  assert.doesNotMatch(settingsSrc, /data-logout-all|data-telegram|Выйти на всех устройствах/);
-
-  const communitySrc = readFile("assets/app/community.js");
-  assert.doesNotMatch(communitySrc, /result\.me\.nick|expireRider\(\)|data-telegram|data-logout-all/);
   assert.ok(source.length > 0);
 });

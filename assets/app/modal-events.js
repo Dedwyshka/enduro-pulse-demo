@@ -291,7 +291,8 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
 
     if (id === "loginIdentifier") {
       state.authDraftPhone = e.target.value;
-      document.getElementById("ownerCodeField")?.classList.toggle("hidden", !e.target.value.includes("@"));
+      const v = e.target.value.trim().toLowerCase();
+      document.getElementById("ownerCodeField")?.classList.toggle("hidden", !(v.includes("@") || v === "dedwyshka"));
     }
     if (id === "regNick") {
       const nick = e.target.value.trim();

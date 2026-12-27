@@ -85,17 +85,52 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
     return false;
   }
 
-  function prefKey() { return USERDATA_STORAGE_KEY + ":user:" + (state.session?.nick || "Dedwyshka"); }
+  function isLocalDevOrigin() {
+    try {
+      if (typeof document === "object" && document.querySelector?.('meta[name="enduro-admin"]')?.content === "1") return false;
+      const loc = typeof location === "object" ? location : null;
+      if (!loc) return false;
+      const host = String(loc.hostname || "").toLowerCase();
+      return loc.protocol === "file:" || host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+    } catch {
+      return false;
+    }
+  }
+
+  function prefKey() { return USERDATA_STORAGE_KEY + (state.session?.nick ? ":user:" + state.session.nick : ":guest"); }
 
   function loadSession() {
-    return { nick: "Dedwyshka", serverOwner: true };
+    try {
+      const raw = window.localStorage?.getItem?.(SESSION_STORAGE_KEY)
+        || window.sessionStorage?.getItem?.(SESSION_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.nick === "string" && parsed.nick.trim()) {
+          const nick = parsed.nick.trim();
+          return parsed.serverOwner ? { nick, serverOwner: true } : { nick };
+        }
+      }
+      if (isLocalDevOrigin() && !window.localStorage?.getItem?.("ep-logged-out")) {
+        return { nick: OWNER_NICK, serverOwner: true };
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
   }
 
   function saveSession() {
     try {
-      const active = { nick: state.session?.nick || "Dedwyshka", serverOwner: true };
       window.sessionStorage?.removeItem?.(SESSION_STORAGE_KEY);
-      window.localStorage?.setItem?.(SESSION_STORAGE_KEY, JSON.stringify(active));
+      window.localStorage?.removeItem?.(SESSION_STORAGE_KEY);
+      if (state.session && state.session.nick) {
+        window.localStorage?.removeItem?.("ep-logged-out");
+        const active = state.session.serverOwner
+          ? { nick: state.session.nick, serverOwner: true }
+          : { nick: state.session.nick };
+        const target = state.rememberMe === false ? window.sessionStorage : window.localStorage;
+        target?.setItem?.(SESSION_STORAGE_KEY, JSON.stringify(active));
+      }
     } catch (_) {
       // ignore
     }
@@ -128,7 +163,7 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
       if (saved.seen && typeof saved.seen === "object" && !Array.isArray(saved.seen)) state.seen = saved.seen;
       if (Array.isArray(saved.garage)) state.garage = saved.garage;
       if (typeof saved.interests === "string") state.interests = saved.interests;
-      const nick=state.session?.nick || "Dedwyshka";
+      const nick = state.session?.nick || "";
       if(nick && Object.hasOwn(saved.users||{},nick)){
         const base = typeof getUserProfile === "function" && !Object.hasOwn(DATA.users, nick) ? getUserProfile(nick) : {};
         DATA.users[nick]={...base,...DATA.users[nick],...storedProfile(saved.users[nick])};
@@ -217,6 +252,7 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
 
   function settingsVersion(){
     try{
+      if(!state.session?.nick)return null;
       const data=JSON.parse(localStorage.getItem(prefKey())||"{}");
       return JSON.stringify([data.users?.[state.session.nick],data.channelsConfig,data.interests]);
     }catch{return null;}
@@ -267,11 +303,13 @@ globalThis.EnduroModules.storage = function createStorage({ DATA, SESSION_STORAG
   }
 
   function getCurrentUser() {
-    if (!state.session) state.session = { nick: OWNER_NICK, serverOwner: true };
-    const nick = state.session.nick || OWNER_NICK;
+    if (!state.session?.nick) return null;
+    const nick = state.session.nick;
     if (!Object.hasOwn(DATA.users, nick)) {
-      const ownerAccounts = loadAccounts();
-      const savedOwner = ownerAccounts.find((a) => a?.nick === nick) || (nick === OWNER_NICK ? ownerAccounts[0] : null);
+      const ownerAccounts = state.session.serverOwner ? loadAccounts() : [];
+      const savedOwner = state.session.serverOwner
+        ? (ownerAccounts.find((a) => a?.nick === nick) || (nick === OWNER_NICK ? ownerAccounts[0] : null))
+        : null;
       DATA.users[nick] = { ...getUserProfile(nick), ...(savedOwner ? storedProfile(savedOwner) : {}), nick };
     }
     return DATA.users[nick];

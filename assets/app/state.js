@@ -25,7 +25,7 @@ globalThis.EnduroModules.state = function createState({ DATA }) {
     searchQuery: "",
     globalSearchDraft: "",
     theme: loadSavedTheme(),
-    session: { nick: OWNER_NICK, serverOwner: true },
+    session: null,
     readNewsMap: {},
     rememberMe: true,
     likedNewsIds: [], likedCommentKeys: [], likedForumPostIds: [],
