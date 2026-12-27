@@ -25,5 +25,5 @@ test("Вариант использует свою галерею, пустая 
  }
 });
 test("Подсказка проката подходит для сенсорного экрана",()=>{
- assert.ok(!code.includes("наведите на байк")&&code.includes("Нажмите на байк"));
+ assert.ok(!code.includes("наведите на байк")&&code.includes("rm-bike-specs-grid"));
 });

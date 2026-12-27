@@ -69,11 +69,14 @@ globalThis.EnduroModules.dialogs = function createDialogs({
         state.settingsDraftAvatarRing = u.avatarRing || "#F2F4F7";
       }
     }
-    if (modalShell) modalShell.classList.toggle("is-settings-modal", type === "settings");
+    if (modalShell) {
+      modalShell.classList.toggle("is-settings-modal", type === "settings");
+      modalShell.classList.toggle("is-rental-modal", type === "rental");
+    }
     if (!renderModalContent()) {
       state.modal = { type: null, id: null, meta: null };
       state.modalWaitPointerMove = false;
-      if (modalShell) modalShell.classList.remove("is-settings-modal");
+      if (modalShell) modalShell.classList.remove("is-settings-modal", "is-rental-modal");
       return;
     }
     modalOverlay.classList.remove("hidden");
@@ -102,7 +105,7 @@ globalThis.EnduroModules.dialogs = function createDialogs({
     const wasRental = state.modal.type === "rental";
     const wasAuth = state.modal.type === "auth";
     state.modal = { type: null, id: null, meta: null };
-    if (modalShell) modalShell.classList.remove("is-settings-modal");
+    if (modalShell) modalShell.classList.remove("is-settings-modal", "is-rental-modal");
     modalOverlay.classList.add("hidden");
     modalBody.innerHTML = "";
     if (wasAuth) { cancelAuth(); endAuthFocus(); }
