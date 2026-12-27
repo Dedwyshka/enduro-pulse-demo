@@ -173,7 +173,9 @@ test("Единый вход владельца, одноразовый пере�
     const pending=await issue();
     assert.equal((await call("/api/admin/browser-session/logout",{authorization},{})).status,204);
     assert.equal((await redeem(pending)).status,401);
-    assert.match(await reports(opened),/Вход администратора/);
+    const closed = await call("/reports",{cookie:reportsCookie});
+    assert.equal(closed.status,303);
+    assert.equal(closed.headers.get("location"),origin+"/enduro-pulse-demo/#/admin/reports");
     assert.equal((await handleAdminRequest(new Request("https://unit.test/api/admin/session",{headers:{cookie:reportsCookie}}),env)).status,401);
     assert.equal((await call(path,{authorization})).status,401);
   } finally {db.close();}

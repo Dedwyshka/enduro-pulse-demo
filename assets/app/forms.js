@@ -1,6 +1,6 @@
 "use strict";
 globalThis.EnduroModules.forms = function installForms({
-    DATA, state, viewRoot, modalBody, saveChange, getCurrentUser, showToast, requireAuth,
+    DATA, state, adminSession, viewRoot, modalBody, saveChange, getCurrentUser, showToast, requireAuth,
     getProfileLikedVisibleKeys, acceptReview, restoreFilterFocus, showBikeTooltip, hideBikeTooltip,
     getProductMinInStock, openWishlistPopover, renderActiveView, publishEntry,
     extractForumTags, rememberForumTags, submitForumMediaModeration, bindForumComposerControls
@@ -137,6 +137,25 @@ globalThis.EnduroModules.forms = function installForms({
 
   // viewRoot submit events (News comment, Wishlist save, Shop review, Event review, Forum post, Forum reply)
   viewRoot.addEventListener("submit", async (e) => {
+    if (e.target.matches("[data-owner-device]")) {
+      e.preventDefault();
+      const f = e.target, button = f.querySelector("button"), status = f.querySelector("[role=status]");
+      if (button.disabled) return;
+      button.disabled = true;
+      status.textContent = "Проверяем…";
+      try {
+        const ok = await adminSession.verifyOwnerDevice(
+          f.querySelector("[type=password]").value, f.querySelector("[autocomplete=one-time-code]").value
+        );
+        if (!ok) { status.textContent = "Не удалось подтвердить устройство. Проверь пароль и код."; return; }
+        f.reset();
+        showToast("Устройство подтверждено");
+        renderActiveView();
+        void window.EnduroEditor?.refreshReports?.();
+      } catch { status.textContent = "Сервер недоступен. Попробуй позже."; }
+      finally { button.disabled = false; }
+      return;
+    }
     if (e.target.matches("[data-shop-search-form], [data-shop-filter-form]")) {
       e.preventDefault();
       const form = new FormData(e.target);

@@ -155,12 +155,36 @@ globalThis.EnduroModules.admin = function createAdmin({
       });
       if (!response.ok) return false;
       const { token, expiresAt, account, logoutProof } = await response.json();
+      if (account?.nick !== OWNER_NICK) return false;
       setSiteAdminSession(token, expiresAt, account, true, logoutProof);
       if (account?.email) getLinkedOwnerProfile(loadAccounts(), account);
       return true;
     } catch (_) {
       return false;
     }
+  }
+
+  function deviceVerified() {
+    return dedicatedNewsAdmin || (Boolean(newsAdminToken) && newsAdminExpiry > Date.now());
+  }
+
+  async function acceptDevice(response) {
+    if (!response.ok) return false;
+    const { token, account, expiresAt, logoutProof } = await response.json();
+    if (account?.nick !== OWNER_NICK || !token || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) return false;
+    setSiteAdminSession(token, expiresAt, account, true, logoutProof);
+    try { localStorage.setItem(NEWS_ADMIN_BROWSER_KEY, "linked"); } catch {}
+    return true;
+  }
+
+  async function verifyOwnerDevice(password, otp) {
+    if (!password || isLocalOrigin() || dedicatedNewsAdmin || !EnduroDeployment.matches(location.href)) return false;
+    const url = new URL(NEWS_ADMIN_SESSION_URL);
+    url.searchParams.set("remember", "1");
+    return acceptDevice(await fetch(url, {
+      method: "POST", credentials: "include", redirect: "error", signal: timeoutSignal(12000),
+      body: new URLSearchParams({ username: OWNER_NICK, password, otp: otp || "" })
+    }));
   }
 
   async function connectAdminBrowser() {
@@ -170,8 +194,17 @@ globalThis.EnduroModules.admin = function createAdmin({
     if (currentUrl.searchParams.get("connect-admin") === "1") {
       currentUrl.searchParams.delete("connect-admin");
       history.replaceState(history.state, "", currentUrl);
+      const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+      const verifier = hex(crypto.getRandomValues(new Uint8Array(32)));
+      const challenge = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
+      sessionStorage.setItem(NEWS_ADMIN_CONNECT_KEY, JSON.stringify({ verifier, hash: currentUrl.hash }));
+      const connect = new URL("/connect-site", NEWS_ADMIN_SESSION_URL);
+      connect.searchParams.set("challenge", challenge);
+      location.replace(connect.href);
+      return true;
     }
     if (currentUrl.hash.startsWith("#admin-connect=")) {
+      const code = currentUrl.hash.slice("#admin-connect=".length);
       let connection = null;
       try {
         connection = JSON.parse(sessionStorage.getItem(NEWS_ADMIN_CONNECT_KEY) || "null");
@@ -185,6 +218,14 @@ globalThis.EnduroModules.admin = function createAdmin({
       }
       currentUrl.hash = connection?.hash?.startsWith("#/") ? connection.hash : "#/news";
       history.replaceState(history.state, "", currentUrl);
+      if (connection?.verifier && code && code !== "unavailable") {
+        try {
+          await acceptDevice(await fetch(NEWS_ADMIN_BROWSER_URL, {
+            method: "POST", credentials: "include", redirect: "error", signal: timeoutSignal(10000),
+            body: new URLSearchParams({ code, verifier: connection.verifier })
+          }));
+        } catch { showToast("Не удалось связать устройство с профилем."); }
+      }
       syncFromHash();
       return false;
     }
@@ -210,7 +251,7 @@ globalThis.EnduroModules.admin = function createAdmin({
       }
       return;
     }
-    if (await restoreBrowserAdminSession()) return;
+    if (deviceVerified() || await restoreBrowserAdminSession()) return;
     try {
       const token = sessionStorage.getItem(NEWS_ADMIN_SESSION_KEY);
       if (!token) return;
@@ -294,7 +335,7 @@ globalThis.EnduroModules.admin = function createAdmin({
     get adminRefreshPending() { return adminRefreshPending; },
     set adminRefreshPending(value) { adminRefreshPending = value; },
     get newsCoverHistory() { return newsCoverHistory; }, publishedNewsCacheKey,
-    ownerApi, isLocalOrigin, ensureOwnerSession, syncOwnerUi, canViewNewsCoverLog,
+    ownerApi, isLocalOrigin, deviceVerified, verifyOwnerDevice, ensureOwnerSession, syncOwnerUi, canViewNewsCoverLog,
     clearSiteAdminSession, disconnectSiteAdminBrowser, connectAdminBrowser, restoreSiteAdminSession,
     isLinkedOwnerEmail, getLinkedOwnerProfile, openAdminReports, signInAsLinkedOwner
   };

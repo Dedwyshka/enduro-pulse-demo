@@ -169,6 +169,10 @@ globalThis.EnduroModules.bridge = function installBridge({
         if (redirecting) return;
         try {
           await restoreSiteAdminSession();
+          if (adminSession.deviceVerified?.()) {
+            if (state.activeTab === "profile") renderActiveView();
+            if (state.activeTab === "admin") void window.EnduroEditor?.refreshReports?.();
+          }
         } catch {}
         openNewsCoverHistory();
         void refreshCommunity(true);

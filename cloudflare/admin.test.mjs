@@ -30,7 +30,11 @@ test("owner gets a protected session and only authenticated HTML enables the jou
     return new Response("<html><head></head><body>News</body></html>");
   };
   const guest = await handleAdminRequest(request("/"), env, upstream);
-  assert.match(await guest.text(), /Вход администратора/);
+  assert.equal(guest.status, 303);
+  assert.equal(guest.headers.get("location"), "https://dedwyshka.github.io/enduro-pulse-demo/#/admin");
+  assert.doesNotMatch(await guest.text(), /<form|Вход администратора/);
+  const oldLogin = await handleAdminRequest(request("/login"), env, upstream);
+  assert.equal(oldLogin.headers.get("location"), guest.headers.get("location"));
   assert.equal((await handleAdminRequest(request("/app.js"), env, upstream)).status, 401);
   assert.equal((await handleAdminRequest(login("wrong"), env, upstream)).status, 401);
   assert.equal((await handleAdminRequest(login("test-password", "https://elsewhere.example"), env, upstream)).status, 403);

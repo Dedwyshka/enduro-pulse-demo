@@ -21,7 +21,7 @@ import {
   handleSiteSession,
 } from "./lib/admin-sessions.mjs";
 import { serveCoverHistory } from "./lib/cover-history.mjs";
-import { handleRidersProxy, loginPage, reportsPage } from "./lib/admin-pages.mjs";
+import { handleRidersProxy, ownerPanel, reportsPage } from "./lib/admin-pages.mjs";
 
 export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   const { site, siteOrigin } = resolveDeployment(env);
@@ -76,6 +76,7 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
     return serveCoverHistory(request, url, env, secret, siteOrigin);
   }
 
+  if (request.method === "GET" && url.pathname === "/login") return ownerPanel(site);
   const isPage = url.pathname === "/" || url.pathname === "/index.html";
   if (request.method === "POST") {
     if (request.headers.get("origin") !== url.origin) return new Response(null, { status: 403, headers: securityHeaders() });
@@ -93,15 +94,14 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
         });
       }
       if (status === 429) return new Response("Слишком много попыток. Повтори через 10 минут.", { status, headers: securityHeaders() });
-      if (status === 401) return loginPage(true, status, env.ADMIN_TOTP_BASE32 != null);
       if (status !== 200) return new Response(null, { status, headers: securityHeaders() });
-      return redirect("/#/news", await createAdminCookie(secret));
+      return redirect("/#/admin", await createAdminCookie(secret));
     }
   }
   if (request.method !== "GET") return new Response(null, { status: 405, headers: securityHeaders() });
   const expiresAt = await getSessionExpiry(cookieToken(request, cookieName), secret);
   if (!expiresAt) {
-    return isPage ? loginPage(false, 200, env.ADMIN_TOTP_BASE32 != null) : new Response(null, { status: 401, headers: securityHeaders() });
+    return isPage ? ownerPanel(site) : new Response(null, { status: 401, headers: securityHeaders() });
   }
   if (isPage) {
     const upstream = await upstreamFetch(site + "/");

@@ -146,7 +146,9 @@ test("EP-06 & EP-17: независимые роли (гость/участни�
   assert.equal((await proxy("reports", { moderator: true })).status, 403);
   assert.equal((await proxy("resolve", { moderator: true, target: "x", decision: "dismiss", reason: "r" })).status, 403);
   const guestReports = await handleAdminRequest(new Request(`${ADMIN_ORIGIN}/reports`), env);
-  assert.match(await guestReports.text(), /Вход администратора/);
+  assert.equal(guestReports.status, 303);
+  assert.ok(guestReports.headers.get("location").endsWith("/#/admin/reports"));
+  assert.equal((await handleAdminRequest(new Request(ADMIN_ORIGIN + "/reports", {method:"POST"}), env)).status,401);
 
   // 2. Участник: не может повысить привилегии полями admin/moderator в JSON.
   const member = await proxy("register", { nick: "MemberOne", password: crypto.randomUUID() });

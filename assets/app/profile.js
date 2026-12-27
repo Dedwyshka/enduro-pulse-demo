@@ -2,7 +2,7 @@
 globalThis.EnduroModules.profile = function createProfile({
     DATA, state, getValidFavorites, getUserProfile, esc, renderEmptyState, renderStars, iconComment,
     renderProfilePhotoPencil, renderAvatarInner, renderBannerArtwork, getProfileLikedVisibleKeys,
-    renderBulkBar, profileMembershipLabel, uiIcon, club
+    renderBulkBar, profileMembershipLabel, uiIcon, club, adminSession
   }) {
   // View 7: Full User Profile Page (#/profile/<nick>)
   function collectUserReviews(nick) {
@@ -195,6 +195,18 @@ globalThis.EnduroModules.profile = function createProfile({
                 ${priv.showPhone && profile.phone ? `<div>${esc(profile.phone)}</div>` : ""}
                 ${priv.showBirthday && profile.birthday ? `<div>День рождения · ${esc(profile.birthday)}</div>` : ""}
               </div>
+              ${isOwn && adminSession && !adminSession.isLocalOrigin() && !adminSession.deviceVerified() ? `
+                <details class="owner-device">
+                  <summary>Подтвердить устройство</summary>
+                  <form data-owner-device method="post" autocomplete="on">
+                    <p>Для доступа к серверным данным подтверди профиль Dedwyshka в этом браузере.</p>
+                    <input type="hidden" autocomplete="username" value="Dedwyshka">
+                    <label>Пароль профиля<input type="password" autocomplete="current-password" maxlength="128" required></label>
+                    <label>Код, если включена 2FA<input type="text" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"></label>
+                    <button class="btn" type="submit">Подтвердить</button>
+                    <span role="status"></span>
+                  </form>
+                </details>` : ""}
               ${isOwn ? `<button class="btn btn-primary rider-edit" type="button" data-open-settings="1">Редактировать профиль</button>` : club.respectButton(profile.nick)}
             </div>
           </section>

@@ -76,30 +76,11 @@ function formatMskTime(ts) {
   }
 }
 
-export function loginPage(error = false, status = 200, otp = false) {
-  return new Response(`<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Вход администратора · Enduro Pulse</title>
-<style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#171614;color:#eee9e4;font:1rem system-ui,sans-serif}
-main{width:min(24rem,calc(100% - 3rem))}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:.4rem 0 1.8rem}
-form,label{display:grid;gap:.45rem}form{gap:1rem}input,button{box-sizing:border-box;font:inherit;border:1px solid #736d67;border-radius:.35rem;padding:.7rem;background:#252321;color:inherit}
-button{background:#ff655a;color:#191311;font-weight:700;cursor:pointer;border-color:transparent;margin-top:.3rem}
-:focus-visible{outline:2px solid #ff948c;outline-offset:3px}[role=alert]{color:#ff948c}
-</style></head>
-<body><main><span>Enduro Pulse</span><h1>Вход администратора</h1>
-${error ? '<p role="alert">Проверь данные для входа.</p>' : ""}
-<form action="/login" method="post">
-<label>Почта или логин<input name="username" autocomplete="username" required maxlength="128"></label>
-<label>Пароль<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
-${otp ? '<label>Код из приложения<input name="otp" autocomplete="one-time-code" inputmode="numeric" required maxlength="6"></label>' : ""}
-<button type="submit">Войти</button>
-</form></main></body></html>`, {
-    status,
-    headers: securityHeaders({
-      "Content-Type": "text/html; charset=utf-8",
-      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
-    }),
+// Старые закладки ведут в единую панель. Перенаправление не выдаёт прав.
+export function ownerPanel(site, reports = false) {
+  return new Response(null, {
+    status: 303,
+    headers: securityHeaders({ Location: site + "/#/admin" + (reports ? "/reports" : "") }),
   });
 }
 
@@ -110,7 +91,7 @@ export async function reportsPage(request, url, env, secret, site) {
     "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
   });
   if (!(await getSessionExpiry(cookieToken(request, cookieName), secret))) {
-    return loginPage(false, 200, env.ADMIN_TOTP_BASE32 != null);
+    return request.method === "GET" ? ownerPanel(site, true) : new Response(null, { status: 401, headers: h });
   }
   const post = request.method === "POST";
   if (post && request.headers.get("origin") !== url.origin) return new Response(null, { status: 403, headers: h });

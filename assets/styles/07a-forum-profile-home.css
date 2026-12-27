@@ -404,3 +404,20 @@
   background: var(--bg-elevated);
 }
 
+
+.owner-device {
+  margin-block: 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.owner-device summary { cursor: pointer; padding-block: 9px; }
+.owner-device form, .owner-device label { display: grid; gap: 8px; }
+.owner-device input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
