@@ -124,8 +124,6 @@ globalThis.EnduroModules.newsView = function createNewsView({
         <button class="btn btn-sm" type="button" data-refresh-news="1">↻ Обновить ленту</button>
       </div>
 
-      ${canViewNewsCoverLog() ? renderNewsCoverLog() : ""}
-
       <div class="chips-row news-filter-chips" role="group" aria-label="Категории новостей">
         ${chips
           .map(

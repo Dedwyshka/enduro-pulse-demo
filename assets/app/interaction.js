@@ -4,7 +4,7 @@ globalThis.EnduroModules.interaction = function installInteraction({
     resetActiveFilters, getProfileLikedVisibleKeys, deleteBulkKeys, renderCoverCaption,
     stepEntitySlide, markNewsAsRead, loadNewsCoverHistory, saveNewsCoverHistory, refreshNewsFeed,
     getFilteredRentals, showBikeTooltip, openModal, openLightbox, renderActiveView, toggleNewsLike,
-    shareNews, toggleCommentLike, toggleFavorite, jumpToLikedTarget, jumpToSearchSection,
+    shareNews, shareEntity, toggleCommentLike, toggleFavorite, jumpToLikedTarget, jumpToSearchSection,
     handleShopClick, handleClubClick, logoutProfile
   }) {
   // Delegated interactions inside viewRoot
@@ -231,6 +231,12 @@ globalThis.EnduroModules.interaction = function installInteraction({
 
     const repostBtn = e.target.closest("[data-repost-news]");
     if (repostBtn) return shareNews(repostBtn.dataset.repostNews);
+
+    const shareBtn = e.target.closest("[data-share-kind]");
+    if (shareBtn) {
+      e.stopPropagation();
+      return shareEntity?.(shareBtn.dataset.shareKind, shareBtn.dataset.shareId);
+    }
 
     const likeCommentBtn = e.target.closest("[data-like-comment]");
     if (likeCommentBtn) return toggleCommentLike(likeCommentBtn.dataset.likeComment);
