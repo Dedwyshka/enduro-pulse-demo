@@ -241,7 +241,7 @@ globalThis.EnduroModules.topbar = function createTopbar({
     const pr = pop.getBoundingClientRect();
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
-    let left = br.left + pr.width <= vw - margin ? br.left : br.right - pr.width;
+    let left = br.right - pr.width >= margin ? br.right - pr.width : br.left;
     if (left < margin) left = margin;
     if (left + pr.width > vw - margin) left = Math.max(margin, vw - pr.width - margin);
     let top = br.bottom + 6;

@@ -170,12 +170,14 @@ globalThis.EnduroModules.events = function createEvents({
                 </div>` : ""}
                 <div class="race-summary">
                   <h3><button type="button" data-toggle-event-expand="${esc(ev.id)}" aria-expanded="${isExpanded}">${esc(ev.title)}</button></h3>
-                  <button class="race-fav" type="button" aria-pressed="${isFav}" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" data-fav-event="${esc(ev.id)}">${uiIcon("heart")}</button>
+                  <div class="ep-card-tools">
+                    <button class="race-fav" type="button" aria-pressed="${isFav}" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" data-fav-event="${esc(ev.id)}">${uiIcon("heart")}</button>
+                    ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "event", id: ev.id, title: ev.title }) : ""}
+                  </div>
                   <div class="race-meta">${uiIcon("pin")} ${esc(calendarPlace(ev))} <span>${esc(ev.levelLabel)}</span></div>
                   ${ev.stale ? "<small>Прошлая выгрузка. Сверьте дату у организатора.</small>" : ""}
                   <div class="race-source-line">
                     <span><time datetime="${esc(ev.startDate)}">${esc(ev.dateLabel || dateText(ev.startDate,{day:"numeric",month:"long"}))}</time>${!ev.dateLabel && ev.endDate && ev.endDate !== ev.startDate ? ` – <time datetime="${esc(ev.endDate)}">${esc(dateText(ev.endDate,{day:"numeric",month:"long"}))}</time>` : ""}${ev.sourceName ? ` · ${esc(ev.sourceName)}` : ""}</span>
-                    ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "event", id: ev.id, title: ev.title }) : ""}
                   </div>
                   <button type="button" class="race-arrow" data-toggle-event-expand="${esc(ev.id)}" aria-label="${isExpanded ? "Свернуть" : "Подробнее"}" aria-expanded="${isExpanded}">${uiIcon("arrow")}</button>
                 </div>

@@ -164,6 +164,7 @@ globalThis.EnduroModules.shop = function createShop({
       : shopSummaryLabel(summary);
     return `
       <article class="shop-item-card" data-shop-card="${id}" data-variant-idx="${variantIndex}" data-price="${price ?? ""}">
+        ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "shop", id: product.id, title: product.name }) : ""}
         <div class="shop-photo-frame">${renderShopCardPhoto(product, variant)}</div>
         <div class="shop-card-name">
           <span>${esc(getSubcategoryLabel(product.category, product.subcategory) || product.brand)}</span>
@@ -184,7 +185,6 @@ globalThis.EnduroModules.shop = function createShop({
           <div class="shop-card-shortcuts">
             <button class="fav-btn ${isFav ? "is-fav" : ""}" type="button" data-fav-shop="${id}" aria-pressed="${isFav}" aria-label="${favLabel}" title="${favLabel}">${iconHeart(isFav)}</button>
             ${variant?.offers?.length && !isGroupedShopVariant(variant) ? `<button class="fav-btn bell-btn ${inWishlist ? "has-alert" : ""}" type="button" data-open-alert-menu="card:${id}" data-alert-product="${id}" data-alert-variant="${esc(variant.label)}" data-alert-best="${price ?? ""}" aria-label="${wishLabel}" title="${wishLabel}">${iconBell()}</button>` : ""}
-            ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "shop", id: product.id, title: product.name }) : ""}
           </div>
         </div>
       </article>`;

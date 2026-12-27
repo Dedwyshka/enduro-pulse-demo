@@ -179,15 +179,15 @@ globalThis.EnduroModules.rentals = function createRentals({
         <div class="rental-info">
           <div class="rental-title">
             <h2>${esc(r.name)}</h2>
-            <div class="rental-price price-num">${esc(formatRentalMinPrice(r))}</div>
+            <div class="ep-card-tools">
+              <div class="rental-price price-num">${esc(formatRentalMinPrice(r))}</div>
+              ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "rental", id: r.id, title: r.name }) : ""}
+            </div>
           </div>
           <div class="rental-meta">
             <div class="rental-loc">${uiIcon("pin")} ${esc(locText)}</div>
             ${ratingLabel(r.rating, getRentalReviewsCount(r))}
-            <div class="ep-card-tools">
-              <button class="rental-heart" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" aria-pressed="${isFav}" type="button" data-fav-rental="${esc(r.id)}">${uiIcon("heart")}</button>
-              ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "rental", id: r.id, title: r.name }) : ""}
-            </div>
+            <button class="rental-heart" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" aria-pressed="${isFav}" type="button" data-fav-rental="${esc(r.id)}">${uiIcon("heart")}</button>
           </div>
           <div class="rental-spec">
             ${bikes.length ? `

@@ -201,9 +201,12 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
           </div>
 
           <div class="shop-info-col">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="pill pill-neutral">${esc(activeProduct.categoryLabel)}${activeProduct.brand ? " · " + esc(activeProduct.brand) : ""}</span>
-              ${renderStars(activeProduct.rating, activeProduct.reviewsCount)}
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="pill pill-neutral">${esc(activeProduct.categoryLabel)}${activeProduct.brand ? " · " + esc(activeProduct.brand) : ""}</span>
+                ${renderStars(activeProduct.rating, activeProduct.reviewsCount)}
+              </div>
+              ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "shop", id: activeProduct.id, title: activeProduct.name }) : ""}
             </div>
 
             <h2 class="shop-info-title">${esc(activeProduct.name)}</h2>
@@ -267,7 +270,6 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
                     <span>${inWishlist ? "Настроить уведомление" : quote.stock === false ? "Сообщить о наличии" : "В желаемое"}</span>
                   </button>
                 </div>` : ""}
-              ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "shop", id: activeProduct.id, title: activeProduct.name }) : ""}
             </div>
 
             ${similarProducts.length > 0 ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-top:4px; border-top:1px solid var(--border-subtle);">
