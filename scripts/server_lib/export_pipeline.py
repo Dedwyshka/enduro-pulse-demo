@@ -74,7 +74,8 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             if img not in verified_prev_covers:
                 continue
         elif "image" in item:
-            continue
+            item["image"] = ""
+            item["images"] = []
         previous.append(item)
 
     thin_prev_ids = {item["id"] for item in previous if _is_thin_news_item(item)}
@@ -147,15 +148,16 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
                 card = make_zona_card(item)
             except (ImportError, OSError) as exc:
                 print(f"Zona Enduro — ошибка генерации обложки {exc}", flush=True)
-                continue
-            if _is_acceptable_image(card):
+                card = b""
+            if card and _is_acceptable_image(card):
                 name = f"{item['id']}-{hashlib.sha256(card).hexdigest()[:12]}.jpg"
                 pending_files[name] = card
                 item["coverKind"] = "editorial"
                 item["image"] = "./assets/live-news/" + name
                 item["images"] = [item["image"]]
         if not item.get("image"):
-            continue
+            item["image"] = ""
+            item["images"] = []
         if old:
             item = dict(old, image=item["image"], images=item["images"])
             item.pop("coverKind", None)

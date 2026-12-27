@@ -110,8 +110,6 @@ def _build_localized_news_item(raw: dict, *, reuse_image: bool = False) -> dict 
         images_list: list[str] = []
     else:
         verified_img = resolve_image(raw["img_candidates"], link)
-        if not verified_img and raw["feed_name"] != "Zona Enduro":
-            return None
         proxied_img = "./api/img?url=" + quote(verified_img, safe="") if verified_img else ""
         images_list = [proxied_img] if proxied_img else []
 

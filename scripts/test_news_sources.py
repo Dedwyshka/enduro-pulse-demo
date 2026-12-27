@@ -1260,7 +1260,7 @@ class EP12NewsAndEdgeCasesTests(unittest.TestCase):
         }
         with patch.object(server, "_fetch_article_paragraphs", return_value=[]), \
                 patch.object(server, "_resolve_verified_image_url", return_value=None):
-            self.assertIsNone(server._build_localized_news_item(base_raw))
+            no_cover_item = server._build_localized_news_item(base_raw)
             zona_raw = {
                 **base_raw,
                 "id": "live_zonaenduro_00000000000000000077",
@@ -1268,8 +1268,24 @@ class EP12NewsAndEdgeCasesTests(unittest.TestCase):
                 "link": "https://zonaenduro.ro/no-cover/",
             }
             zona_item = server._build_localized_news_item(zona_raw)
+        self.assertIsNotNone(no_cover_item)
+        self.assertEqual(no_cover_item["image"], "")
+        self.assertEqual(no_cover_item["images"], [])
         self.assertIsNotNone(zona_item)
         self.assertEqual(zona_item["image"], "")
+
+        with TemporaryDirectory() as folder:
+            output = Path(folder) / "live-news.json"
+            with patch.object(server, "fetch_live_news", return_value=[no_cover_item]):
+                server.export_news(output)
+            snap1 = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual([item["id"] for item in snap1["items"]], [no_cover_item["id"]])
+            self.assertEqual(snap1["items"][0]["image"], "")
+            with patch.object(server, "fetch_live_news", return_value=[]):
+                server.export_news(output, output.as_uri())
+            snap2 = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual([item["id"] for item in snap2["items"]], [no_cover_item["id"]])
+            self.assertEqual(snap2["items"][0]["image"], "")
 
 
 if __name__ == "__main__":
