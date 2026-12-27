@@ -251,52 +251,6 @@ globalThis.EnduroModules.dialogs = function createDialogs({
     `;
   }
 
-  function renderSuggestModalHtml() {
-    const rawKind = String(state.modal.meta?.kind || "inaccuracy");
-    const kind = ["inaccuracy", "rental", "event"].includes(rawKind) ? rawKind : "inaccuracy";
-    const user = typeof getCurrentUser === "function" ? getCurrentUser() : null;
-    const contactVal = state.session?.nick || user?.nick || "";
-    const options = [
-      ["inaccuracy", "Сообщить о неточности (цена / адрес / график)"],
-      ["rental", "Предложить прокат / базу"],
-      ["event", "Предложить прохват / турнир"]
-    ];
-    return `
-      <div class="modal-meta-row"><span class="pill pill-accent">Обратная связь</span></div>
-      <h2 id="modalTitle" class="modal-title">Сообщить неточность или предложить</h2>
-      <p style="margin:0 0 12px; font-size:13px; color:var(--text-secondary);">Заявка сразу попадёт в очередь модерации. Регистрация не требуется.</p>
-      <form id="suggestForm" class="form-stack" novalidate>
-        <div class="field">
-          <label for="suggestKind">Тип обращения *</label>
-          <select id="suggestKind" name="suggestKind">
-            ${options.map(([val, label]) => `<option value="${val}"${kind === val ? " selected" : ""}>${esc(label)}</option>`).join("")}
-          </select>
-        </div>
-        <div class="field">
-          <label for="suggestTitle">Название объекта / проката / гонки *</label>
-          <input id="suggestTitle" name="title" type="text" maxlength="120" required placeholder="Например, Enduro Park Истра или Гонка в Туле">
-        </div>
-        <div class="field">
-          <label for="suggestUrl">Ссылка на сайт / Telegram / VK (необязательно)</label>
-          <input id="suggestUrl" name="url" type="url" maxlength="240" placeholder="https://... или t.me/...">
-        </div>
-        <div class="field">
-          <label for="suggestDetails">Подробности *</label>
-          <textarea id="suggestDetails" name="details" rows="4" maxlength="1000" required placeholder="Что именно нужно поправить или добавить: цены, адрес, график, даты..." style="min-height:92px; resize:vertical;"></textarea>
-        </div>
-        <div class="field">
-          <label for="suggestContact">Контакт или ник для обратной связи (необязательно)</label>
-          <input id="suggestContact" name="contact" type="text" maxlength="80" value="${esc(contactVal)}" placeholder="@telegram, телефон или ник">
-        </div>
-        <div id="suggestError" class="field-error hidden" role="alert" aria-live="polite"></div>
-        <div style="display:flex; justify-content:flex-end; gap:8px;">
-          <button class="btn" type="button" data-close-modal="1">Отмена</button>
-          <button class="btn btn-primary" type="submit">Отправить в модерацию</button>
-        </div>
-      </form>
-    `;
-  }
-
   function renderModalContent() {
     if (state.modal.type === "rental") {
       const html = renderRentalModalHtml();
@@ -311,8 +265,6 @@ globalThis.EnduroModules.dialogs = function createDialogs({
       modalBody.innerHTML = html;
     } else if (state.modal.type === "report") {
       modalBody.innerHTML = renderReportModalHtml();
-    } else if (state.modal.type === "suggest") {
-      modalBody.innerHTML = renderSuggestModalHtml();
     } else {
       return false;
     }

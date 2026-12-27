@@ -178,8 +178,8 @@
           const id = card.dataset[dataProp];
           if (!id || card.querySelector(":scope > .ep-inline-card-bar")) return;
           const bar = document.createElement("div");
-          bar.className = "ep-inline-card-bar is-compact";
-          bar.innerHTML = `<button type="button" class="ep-inline-btn" data-inline-open-kind="${kind}" data-inline-open-id="${esc(id)}">${renderIcon("edit", 12)} Править</button>`;
+          bar.className = "ep-inline-card-bar";
+          bar.innerHTML = `<button type="button" class="ep-inline-btn" data-inline-open-kind="${kind}" data-inline-open-id="${esc(id)}">${renderIcon("edit", 13)} Править</button>`;
           bar.addEventListener("click", (e) => {
             e.stopPropagation();
             const btn = e.target.closest("[data-inline-open-kind]");

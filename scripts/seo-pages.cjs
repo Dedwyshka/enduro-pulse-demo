@@ -47,7 +47,6 @@ function toAbsoluteImage(base, rawImage) {
   if (!rawImage || typeof rawImage !== "string") return fallback;
   const trimmed = rawImage.trim();
   if (/^https:\/\//i.test(trimmed)) return safeHttpsUrl(trimmed) || fallback;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith("//")) return fallback;
   return base + trimmed.replace(/^\.?\//, "");
 }
 
@@ -80,8 +79,7 @@ function buildSeoHead({
       + '<meta property="og:site_name" content="ENDURO.PULSE"><meta property="og:locale" content="ru_RU">'
       + `<meta property="og:url" content="${escHtml(canonicalUrl)}"><meta property="og:type" content="${escHtml(ogType)}">`
       + `<meta property="og:title" content="${escHtml(fullTitle)}"><meta property="og:description" content="${escHtml(desc)}">`
-      + `<meta property="og:image" content="${escHtml(ogImage)}"><meta property="og:image:alt" content="${escHtml(title)}">`
-      + '<meta name="twitter:card" content="summary_large_image">'
+      + `<meta property="og:image" content="${escHtml(ogImage)}"><meta name="twitter:card" content="summary_large_image">`
       + `<meta name="twitter:title" content="${escHtml(fullTitle)}"><meta name="twitter:description" content="${escHtml(desc)}">`
       + `<meta name="twitter:image" content="${escHtml(ogImage)}">`;
   const ldBlock = !noindex && jsonLd ? `<script type="application/ld+json">${safeJsonLd(jsonLd)}</script>` : "";
@@ -110,18 +108,10 @@ function renderBreadcrumbsHtml(base, crumbs) {
   return `<nav class="seo-breadcrumbs" aria-label="Хлебные крошки">${items}</nav>`;
 }
 
-function resolveMediaImage(out, candidates) {
-  for (const raw of candidates) {
-    if (!raw || typeof raw !== "string") continue;
-    const trimmed = raw.trim();
-    if (!trimmed) continue;
-    if (/^https:\/\//i.test(trimmed)) {
-      const url = safeHttpsUrl(trimmed);
-      if (url) return url;
-      continue;
-    }
-    if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith("//")) continue;
-    const clean = trimmed.replace(/^\.?\//, "");
+function pickLocalAsset(out, candidates) {
+  for (const rel of candidates) {
+    if (!rel || typeof rel !== "string") continue;
+    const clean = rel.replace(/^\.?\//, "");
     if (fs.existsSync(path.join(out, clean))) return clean;
   }
   return null;
@@ -146,7 +136,7 @@ function renderRentalSeo(rental, liveEntry, { base, out }) {
     ? (maxPrice && maxPrice > minPrice ? `${formatRub(minPrice)} – ${formatRub(maxPrice)}` : `от ${formatRub(minPrice)}`)
     : "";
 
-  const image = resolveMediaImage(out, [rental.photo, `assets/thumbs/${rental.id}.webp`]);
+  const image = pickLocalAsset(out, [`assets/thumbs/${rental.id}.webp`, rental.photo]);
   const desc = [
     rental.address || rental.district,
     ...(Array.isArray(rental.classLabels) ? rental.classLabels : []),
@@ -202,7 +192,7 @@ function renderRentalSeo(rental, liveEntry, { base, out }) {
 
   const body = renderBreadcrumbsHtml(base, crumbs)
     + `<p><a class="btn btn-primary" data-interactive href="${escHtml(spaHref)}">Открыть карточку на сайте</a></p>`
-    + (image ? `<p><img alt="${escHtml(rental.name)}" src="${escHtml(toAbsoluteImage(base, image))}" loading="lazy"></p>` : "")
+    + (image ? `<p><img alt="${escHtml(rental.name)}" src="${escHtml(base + image)}" loading="lazy"></p>` : "")
     + `<section><h2>О прокате</h2><ul>${facts}</ul>${liveEntry?.note ? `<p>${escHtml(liveEntry.note)}</p>` : ""}</section>`
     + (tariffRows ? `<section><h2>Актуальные тарифы</h2><table><thead><tr><th>Тариф</th><th>Длительность</th><th>Будни</th><th>Выходные</th></tr></thead><tbody>${tariffRows}</tbody></table></section>` : "")
     + bikesHtml + contactsHtml + `<p><a href="${escHtml(base)}rentals/">Все прокаты МО</a></p>`;
@@ -215,8 +205,8 @@ function renderEventSeo(ev, { base, out }) {
   const spaHref = `../../#/events/${encodeURIComponent(ev.id)}`;
   const title = ev.title || ev.name || "Эндуро-событие";
   const locationName = ev.locationText || ev.location || [ev.city, ev.region].filter(Boolean).join(", ") || "Россия";
-  const image = resolveMediaImage(out, [ev.poster, ev.image]);
-  const desc = [ev.startDate, locationName, ev.discipline || ev.type, ev.levelLabel, ev.feeText, ev.registrationLabel]
+  const image = pickLocalAsset(out, [ev.poster, ev.image]) || safeHttpsUrl(ev.poster || ev.image) || null;
+  const desc = [ev.startDate, locationName, ev.discipline || ev.type, ev.levelLabel, ev.registrationLabel]
     .filter(Boolean).join(" · ") || "Календарь эндуро-гонок и прохватов ENDURO.PULSE.";
 
   const statusMap = { cancelled: "https://schema.org/EventCancelled", postponed: "https://schema.org/EventPostponed" };
@@ -304,14 +294,12 @@ function renderShopSeo(product, { base, out }) {
   const lowPrice = priced.length ? Math.min(...priced.map((o) => o.price)) : null;
   const highPrice = priced.length ? Math.max(...priced.map((o) => o.price)) : null;
   const availability = allOffers.some((o) => o.inStock === true) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
-  const variantImgs = (product.variants || []).flatMap((v) => [v?.image, ...(Array.isArray(v?.images) ? v.images : [])]);
-  const image = resolveMediaImage(out, [...(Array.isArray(product.images) ? product.images : []), ...variantImgs]);
-  const stockHint = allOffers.some((o) => o.inStock === true) ? "в наличии" : "";
+  const rawImg = (product.images || []).find((src) => typeof src === "string" && src.trim()) || null;
+  const image = rawImg && rawImg.startsWith("./") ? pickLocalAsset(out, [rawImg]) : safeHttpsUrl(rawImg) || null;
   const desc = [
     product.brand, product.categoryLabel,
-    lowPrice ? `от ${formatRub(lowPrice)}` : "",
-    priced.length > 1 ? `сравнение ${priced.length} предложений` : (allOffers[0]?.store || ""),
-    stockHint,
+    lowPrice ? `цены от ${formatRub(lowPrice)}` : "",
+    priced.length > 1 ? `сравнение ${priced.length} предложений` : "",
   ].filter(Boolean).join(" · ") || "Сравнение цен на мотоэкипировку и запчасти в магазинах РФ.";
 
   const offerLds = priced.slice(0, 20).map((o) => ({
@@ -363,12 +351,8 @@ function renderNewsSeo(item, { base, out }) {
   const slug = `news/${item.id}/`;
   const spaHref = `../../#/news/${encodeURIComponent(item.id)}`;
   const title = item.title || "Новость эндуро";
-  const image = resolveMediaImage(out, [item.image, ...(Array.isArray(item.images) ? item.images : [])]);
-  const leadRaw = (Array.isArray(item.summary) && item.summary.find((s) => typeof s === "string" && s.trim()))
-    || (Array.isArray(item.fullText) && item.fullText.find((s) => typeof s === "string" && s.trim())) || "";
-  const lead = leadRaw.trim().length > 160 ? leadRaw.trim().slice(0, 157).trimEnd() + "…" : leadRaw.trim();
-  const desc = [lead, item.categoryLabel, item.publishedIso?.slice(0, 10), item.sources?.[0]?.name]
-    .filter(Boolean).join(" · ") || "Новости эндуро и турэндуро.";
+  const image = pickLocalAsset(out, [item.image]) || safeHttpsUrl(item.image) || null;
+  const desc = [item.categoryLabel, item.publishedIso?.slice(0, 10), item.sources?.[0]?.name].filter(Boolean).join(" · ") || "Новости эндуро и турэндуро.";
   const sourceUrl = safeHttpsUrl(item.sources?.[0]?.url);
   const crumbs = [["Главная", ""], ["Новости", "news/"], [title, slug]];
   const entityLd = {

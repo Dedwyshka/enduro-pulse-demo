@@ -5,7 +5,7 @@ globalThis.EnduroModules.topbar = function createTopbar({
     lightboxOverlay, lightboxCloseBtn, mapView, applyTheme, showToast, navigateTo, syncFromHash,
     toggleNotifDropdown, closeAllCustomSelects, toggleLkPanel, closeGlobalSearchDropdown,
     renderGlobalSearchDropdown, getFilteredRentals, hideBikeTooltip, closeWishlistPopover,
-    defaultVariantIndex, openModal, closeModal, closeLightbox, syncYandexLeafletMap,
+    defaultVariantIndex, closeModal, closeLightbox, syncYandexLeafletMap,
     jumpToLikedTarget
   }) {
   const menuButton = document.getElementById("menuButton");
@@ -213,13 +213,6 @@ globalThis.EnduroModules.topbar = function createTopbar({
   }
 
   document.addEventListener("click", (e) => {
-    const suggestBtn = e.target.closest("[data-open-suggest]");
-    if (suggestBtn && typeof openModal === "function") {
-      const raw = String(suggestBtn.dataset.openSuggest || "").trim();
-      const kind = ["inaccuracy", "rental", "event"].includes(raw) ? raw : "inaccuracy";
-      openModal("suggest", null, { kind }, suggestBtn);
-      return;
-    }
     if (!notifDropdown.classList.contains("hidden") && !e.target.closest(".notif-wrap")) {
       toggleNotifDropdown(false);
     }

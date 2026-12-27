@@ -16,14 +16,13 @@
   text-align: left;
   width: 100%;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .product-pick.is-active,
@@ -35,7 +34,7 @@
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--border-subtle);
-  border-radius: 8px;
+  border-radius: 9px;
 }
 
 table {
@@ -301,92 +300,5 @@ tr:last-child td {
 
 .bike-tooltip-svg.is-cover .bike-tooltip-photo {
   object-fit: cover;
-}
-
-/* Roadbook unification for events cards, calendar & share buttons */
-.race-layout .race-month,
-.race-layout .race-agenda,
-.race-layout .race-channels {
-  border-radius: 10px;
-  background: var(--bg-surface);
-  border-color: var(--border-subtle);
-}
-
-.race-agenda > .event-card {
-  border-radius: 8px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
-  transition: border-color 150ms ease;
-}
-
-.race-agenda > .event-card:hover {
-  border-color: var(--border-strong);
-}
-
-.race-agenda > .event-card.is-expanded {
-  border-color: var(--accent);
-}
-
-.event-card .race-summary h3 {
-  font-family: "Open Sans Condensed", sans-serif;
-  letter-spacing: -0.015em;
-}
-
-.event-card .race-fav,
-.event-card .race-arrow {
-  border-radius: 6px;
-  background: var(--bg-surface);
-  border-color: var(--border-subtle);
-  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
-}
-
-.event-card .race-fav:hover,
-.event-card .race-arrow:hover {
-  background: var(--bg-elevated);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.event-card .race-source-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-}
-
-.race-share-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 28px;
-  padding: 3px 9px;
-  border-radius: 5px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
-  cursor: pointer;
-  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
-}
-
-.race-share-btn:hover {
-  border-color: var(--accent);
-  background: var(--bg-elevated);
-  color: var(--accent);
-}
-
-.ep-share-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 6px;
-}
-
-.ep-share-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 

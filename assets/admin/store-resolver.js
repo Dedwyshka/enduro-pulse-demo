@@ -11,13 +11,9 @@
       SHOP_CATEGORIES,
       COLLECTIONS,
       clone,
-      normalizeKind,
-      parseBodyText
+      normalizeKind
     } = constants;
     const { loadStore, ensureBaseSnapshot, getBaseSnapshot, syncSnapshotExternalItems } = persistence;
-    if (constants.REASON_META && !constants.REASON_META.suggest) {
-      constants.REASON_META.suggest = { code: "suggest", label: "Предложение / правка", pillClass: "pill-neutral" };
-    }
 
     function mergeEntity(baseItem, patch, kind) {
       const merged = clone(baseItem);
@@ -147,25 +143,48 @@
       const meta = KIND_META[cleanKind] || { plural: "Раздел", singular: "Запись", route: "home", adminSection: "overview" };
       if (cleanKind === "support") {
         return {
-          found: true, kind: "support", kindLabel: "Поддержка проекта", id: id || "footer",
-          title: "Блок поддержки проекта (футер)", subtitle: "Ссылка в подвале сайта",
-          hash: "#/admin/settings", adminSection: "settings", image: "", status: "published", entity: null
+          found: true,
+          kind: "support",
+          kindLabel: "Поддержка проекта",
+          id: id || "footer",
+          title: "Блок поддержки проекта (футер)",
+          subtitle: "Ссылка в подвале сайта",
+          hash: "#/admin/settings",
+          adminSection: "settings",
+          image: "",
+          status: "published",
+          entity: null
         };
       }
       if (cleanKind === "users") {
         return {
-          found: true, kind: "users", kindLabel: "Пользователь", id: String(id || ""),
-          title: id ? `Профиль «${id}»` : "Пользователь", subtitle: "Участник сообщества",
+          found: true,
+          kind: "users",
+          kindLabel: "Пользователь",
+          id: String(id || ""),
+          title: id ? `Профиль «${id}»` : "Пользователь",
+          subtitle: "Участник сообщества",
           hash: id ? `#/profile/${encodeURIComponent(id)}` : "#/admin/settings",
-          adminSection: "settings", image: "", status: "published", entity: null
+          adminSection: "settings",
+          image: "",
+          status: "published",
+          entity: null
         };
       }
       const entity = findItemInAnySource(cleanKind, id, DATA, storeArg);
       if (!entity) {
         return {
-          found: false, kind: cleanKind, kindLabel: meta.singular, id: String(id || ""),
-          title: "Материал удалён (архивная запись)", subtitle: meta.plural,
-          hash: `#/${meta.route}`, adminSection: meta.adminSection, image: "", status: "hidden", entity: null
+          found: false,
+          kind: cleanKind,
+          kindLabel: meta.singular,
+          id: String(id || ""),
+          title: "Материал удалён (архивная запись)",
+          subtitle: meta.plural,
+          hash: `#/${meta.route}`,
+          adminSection: meta.adminSection,
+          image: "",
+          status: "hidden",
+          entity: null
         };
       }
       const title = getItemTitle(cleanKind, entity) || `${meta.singular} без названия`;
@@ -189,24 +208,6 @@
       const parts = target.split(":");
       const prefix = parts[0] || "";
       const ctxKind = row?.context?.kind || "";
-
-      // suggest:<inaccuracy|rental|event>:<slug>
-      if (prefix === "suggest" || ctxKind === "suggest") {
-        const subKind = prefix === "suggest" ? (parts[1] || "inaccuracy") : (row?.context?.suggestKind || "inaccuracy");
-        const cfg = {
-          rental: { typeCode: "suggest_rental", typeLabel: "Предложение проката", sectionLabel: "Прокаты МО", openHash: "#/rentals", editSection: "rentals", fallback: "Новая база проката" },
-          event: { typeCode: "suggest_event", typeLabel: "Предложение гонки", sectionLabel: "Прохваты и турниры", openHash: "#/events", editSection: "events", fallback: "Новый прохват / турнир" },
-          inaccuracy: { typeCode: "suggest_inaccuracy", typeLabel: "Неточность на сайте", sectionLabel: "Каталог и сайт", openHash: "#/home", editSection: "overview", fallback: "Сообщение о неточности" }
-        }[subKind] || { typeCode: "suggest_inaccuracy", typeLabel: "Неточность на сайте", sectionLabel: "Каталог и сайт", openHash: "#/home", editSection: "overview", fallback: "Сообщение о неточности" };
-        const rawBody = parseBodyText(row?.body || row?.complaintText || "");
-        const fromBody = rawBody.split(/\s+[·—]\s+/)[0].replace(/^(?:Предложение проката|Предложение гонки|Неточность на сайте)\s*:\s*/i, "").trim().slice(0, 90);
-        const rawTitle = String(row?.context?.title || (row?.title && !String(row.title).startsWith("suggest:") ? row.title : "") || fromBody || "").trim();
-        const title = rawTitle ? `${cfg.typeLabel}: «${rawTitle}»` : cfg.fallback;
-        return {
-          typeCode: cfg.typeCode, typeLabel: cfg.typeLabel, sectionLabel: cfg.sectionLabel, title,
-          entityKind: null, entityId: "", entryId: row?.id || "", openHash: cfg.openHash, editSection: cfg.editSection, editId: ""
-        };
-      }
 
       // review:<rentals|products|events>:<entityId>:<revId>
       if (prefix === "review" || ["rentals", "products", "events", "rental", "product", "event", "shops"].includes(ctxKind)) {

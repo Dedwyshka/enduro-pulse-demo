@@ -61,9 +61,6 @@
           <div class="ep-adm-filters">
             <select class="ep-adm-select" data-mod-filter-type aria-label="Фильтр по типу объекта">
               <option value="all"${f.type === "all" ? " selected" : ""}>Все типы</option>
-              <option value="suggest_inaccuracy"${f.type === "suggest_inaccuracy" ? " selected" : ""}>Неточность на сайте</option>
-              <option value="suggest_rental"${f.type === "suggest_rental" ? " selected" : ""}>Предложение проката</option>
-              <option value="suggest_event"${f.type === "suggest_event" ? " selected" : ""}>Предложение гонки</option>
               <option value="forum_media"${f.type === "forum_media" ? " selected" : ""}>Медиа форума</option>
               <option value="post"${f.type === "post" ? " selected" : ""}>Пост форума</option>
               <option value="reply"${f.type === "reply" ? " selected" : ""}>Ответ в форуме</option>
@@ -107,8 +104,6 @@
         ? `<div class="ep-mod-list">${filtered.map((rep) => {
             const isNoteOpen = f.editingNoteId === rep.id;
             const isChecked = f.selected.has(rep.id);
-            const isSuggest = String(rep.typeCode || "").startsWith("suggest_");
-            const suggestUrl = isSuggest ? String(rep.raw?.context?.url || "").trim() : "";
             const canEditObj = Boolean(rep.editId && rep.editSection && rep.editSection !== "overview");
             return `
               <article class="ep-report-card ${esc(rep.status.className)}${rep.isHidden ? " is-hidden-entry" : ""}" data-report-card="${esc(rep.id)}">
@@ -151,13 +146,11 @@
                     </div>`).join("")}
                 </div>` : ""}
 
-                <div class="ep-mod-reporter-note"><strong>${isSuggest ? "Суть заявки:" : "Пояснение заявителя:"}</strong> «${esc(rep.complaintText)}»</div>
+                <div class="ep-mod-reporter-note"><strong>Пояснение заявителя:</strong> «${esc(rep.complaintText)}»</div>
 
                 <div class="ep-mod-meta">
-                  ${isSuggest
-                    ? `<span class="ep-mod-meta-item">Отправитель: <strong>${esc(rep.reporter)}</strong></span>${suggestUrl ? `<span class="ep-mod-meta-item">Ссылка: <strong>${esc(suggestUrl)}</strong></span>` : ""}`
-                    : `<span class="ep-mod-meta-item">Автор: <strong>${esc(rep.author)}</strong></span>
-                  <span class="ep-mod-meta-item">Пожаловался: <strong>${esc(rep.reporter)}</strong></span>`}
+                  <span class="ep-mod-meta-item">Автор: <strong>${esc(rep.author)}</strong></span>
+                  <span class="ep-mod-meta-item">Пожаловался: <strong>${esc(rep.reporter)}</strong></span>
                   <span class="ep-mod-meta-item">Раздел: <strong>${esc(rep.sectionLabel)}</strong></span>
                 </div>
 
@@ -180,19 +173,19 @@
                 <input class="ep-report-reason-input" type="text" maxlength="500" aria-label="Комментарий к решению" placeholder="Комментарий к решению (необязательно)…" value="">
 
                 <div class="ep-mod-actions">
-                  <button type="button" class="ep-adm-action-btn" data-mod-open-hash="${esc(rep.openHash)}" title="${isSuggest ? "Открыть раздел на сайте" : "Открыть объект на сайте без смены профиля"}">${isSuggest ? "Открыть раздел" : "Открыть объект"}</button>
+                  <button type="button" class="ep-adm-action-btn" data-mod-open-hash="${esc(rep.openHash)}" title="Открыть объект на сайте без смены профиля">Открыть объект</button>
                   ${canEditObj ? `<button type="button" class="ep-adm-action-btn" data-mod-edit-section="${esc(rep.editSection)}" data-mod-edit-id="${esc(rep.editId)}" title="Открыть карточку объекта в редакторе админки">Редактировать объект</button>` : ""}
                   ${rep.isMediaModeration || (rep.attachments && rep.attachments.length) ? `
                     <button type="button" class="ep-adm-action-btn is-ok" data-report-action="approve-media" data-report-id="${esc(rep.id)}" title="Одобрить прикреплённые фото и видео">Одобрить</button>
                     ${!rep.mediaHidden ? `<button type="button" class="ep-adm-action-btn is-warn" data-report-action="hide-media" data-report-id="${esc(rep.id)}" title="Скрыть медиавложения, оставив текст поста">Скрыть медиа</button>` : ""}` : ""}
-                  ${rep.status.code === "new" ? `<button type="button" class="ep-adm-action-btn is-warn" data-report-action="progress" data-report-id="${esc(rep.id)}" title="Перевести в статус «В работе»">В работу</button>` : ""}
-                  ${isSuggest ? "" : (rep.isHidden || rep.isDeleted
+                  ${rep.status.code === "new" ? `<button type="button" class="ep-adm-action-btn is-warn" data-report-action="progress" data-report-id="${esc(rep.id)}" title="Перевести жалобу в статус «В работе»">В работу</button>` : ""}
+                  ${rep.isHidden || rep.isDeleted
                     ? `<button type="button" class="ep-adm-action-btn is-ok" data-report-action="restore" data-report-id="${esc(rep.id)}" title="Вернуть скрытый контент на сайт">Восстановить</button>`
-                    : `<button type="button" class="ep-adm-action-btn is-danger" data-report-action="hide" data-report-id="${esc(rep.id)}" title="Скрыть контент с публичных страниц">Скрыть контент</button>`)}
-                  ${!isSuggest && !rep.isDeleted ? `<button type="button" class="ep-adm-action-btn is-danger" data-report-action="delete" data-report-id="${esc(rep.id)}" title="Удалить контент с возможностью отмены">Удалить контент</button>` : ""}
-                  ${rep.status.code !== "resolved" ? `<button type="button" class="ep-adm-action-btn is-ok" data-report-action="resolve" data-report-id="${esc(rep.id)}" title="Отметить решённой">Отметить решённой</button>` : ""}
-                  ${rep.status.code !== "dismissed" ? `<button type="button" class="ep-adm-action-btn" data-report-action="dismiss" data-report-id="${esc(rep.id)}" title="${isSuggest ? "Отклонить заявку" : "Отклонить жалобу без скрытия контента"}">${isSuggest ? "Отклонить заявку" : "Отклонить жалобу"}</button>` : ""}
-                  <button type="button" class="ep-adm-action-btn is-danger" data-report-action="delete-report" data-report-id="${esc(rep.id)}" title="${isSuggest ? "Удалить заявку из очереди" : "Полностью удалить эту жалобу из очереди"}">${isSuggest ? "Удалить заявку" : "Удалить жалобу"}</button>
+                    : `<button type="button" class="ep-adm-action-btn is-danger" data-report-action="hide" data-report-id="${esc(rep.id)}" title="Скрыть контент с публичных страниц">Скрыть контент</button>`}
+                  ${!rep.isDeleted ? `<button type="button" class="ep-adm-action-btn is-danger" data-report-action="delete" data-report-id="${esc(rep.id)}" title="Удалить контент с возможностью отмены">Удалить контент</button>` : ""}
+                  ${rep.status.code !== "resolved" ? `<button type="button" class="ep-adm-action-btn is-ok" data-report-action="resolve" data-report-id="${esc(rep.id)}" title="Отметить жалобу как решённую">Отметить решённой</button>` : ""}
+                  ${rep.status.code !== "dismissed" ? `<button type="button" class="ep-adm-action-btn" data-report-action="dismiss" data-report-id="${esc(rep.id)}" title="Отклонить жалобу без скрытия контента">Отклонить жалобу</button>` : ""}
+                  <button type="button" class="ep-adm-action-btn is-danger" data-report-action="delete-report" data-report-id="${esc(rep.id)}" title="Полностью удалить эту жалобу из очереди">Удалить жалобу</button>
                   <button type="button" class="ep-adm-action-btn" data-mod-note-toggle="${esc(rep.id)}" title="Добавить или изменить заметку модератора">Заметка модератора</button>
                 </div>
               </article>`;

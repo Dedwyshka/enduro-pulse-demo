@@ -267,10 +267,6 @@ globalThis.EnduroModules.shopDetail = function createShopDetail({
                     <span>${inWishlist ? "Настроить уведомление" : quote.stock === false ? "Сообщить о наличии" : "В желаемое"}</span>
                   </button>
                 </div>` : ""}
-              <button class="fav-btn ep-share-btn" type="button" data-share-kind="shop" data-share-id="${esc(activeProduct.id)}">
-                <svg class="ep-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-                <span>Поделиться</span>
-              </button>
             </div>
 
             ${similarProducts.length > 0 ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-top:4px; border-top:1px solid var(--border-subtle);">

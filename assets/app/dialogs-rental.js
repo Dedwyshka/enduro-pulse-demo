@@ -250,10 +250,6 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
             ? `<a class="btn rm-action-btn" href="https://yandex.ru/maps/?rtext=~${encodeURIComponent(rental.lat)},${encodeURIComponent(rental.lng)}" target="_blank" rel="noopener noreferrer">Маршрут в Яндекс.Картах ↗</a>`
             : ""}
           <button class="btn rm-action-btn" type="button" data-focus-rental-map="${esc(rental.id)}">На карте</button>
-          <button class="btn rm-action-btn rm-share-btn" type="button" data-share-kind="rental" data-share-id="${esc(rental.id)}">
-            <svg class="ep-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-            <span>Поделиться</span>
-          </button>
           ${extraLinks.map((s) => `<a class="btn rm-action-btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join("")}
         </div>
       </div>

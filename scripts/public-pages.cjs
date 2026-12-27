@@ -234,10 +234,9 @@ const withRiders = styled.replace(/<script defer src="\.\/(assets\/riders-[\w-]+
   return "";
 });
 let ridersStyled = withRiders;
-let ridersHash = "";
 if (riderParts.length) {
   const ridersBundle = [...riderParts, read("assets/riders.js")].join("\n;\n");
-  ridersHash = crypto.createHash("sha256").update(ridersBundle).digest("hex").slice(0, 16);
+  const ridersHash = crypto.createHash("sha256").update(ridersBundle).digest("hex").slice(0, 16);
   write("assets/riders.js", ridersBundle);
   ridersStyled = withRiders.replace(/src="\.\/assets\/riders\.js(?:\?[^"]*)?"/, `src="./assets/riders.js?v=${ridersHash}"`);
   for (const file of riderFiles) fs.rmSync(path.join(out, file), { force: true });
@@ -249,10 +248,9 @@ const withAdmin = ridersStyled.replace(/<script defer src="\.\/(assets\/admin\/[
   return "";
 });
 let adminStyled = withAdmin;
-let adminHash = "";
 if (adminParts.length) {
   const adminBundle = [...adminParts, read("assets/editor.js")].join("\n;\n");
-  adminHash = crypto.createHash("sha256").update(adminBundle).digest("hex").slice(0, 16);
+  const adminHash = crypto.createHash("sha256").update(adminBundle).digest("hex").slice(0, 16);
   write("assets/editor.js", adminBundle);
   adminStyled = withAdmin.replace(/src="\.\/assets\/editor\.js(?:\?[^"]*)?"/, `src="./assets/editor.js?v=${adminHash}"`);
   fs.rmSync(path.join(out, "assets", "admin"), { recursive: true, force: true });
@@ -265,18 +263,15 @@ const template = adminStyled.replace(/<script defer src="\.\/(assets\/app\/[\w-]
   return "";
 });
 let entry = template;
-let appHash = "";
 if (scripts.length) {
   const bundle = [...scripts, read("app.js")].join("\n;\n");
-  appHash = crypto.createHash("sha256").update(bundle).digest("hex").slice(0, 16);
+  const hash = crypto.createHash("sha256").update(bundle).digest("hex").slice(0, 16);
   write("app.js", bundle);
-  entry = template.replace(/src="\.\/app\.js(?:\?[^"]*)?"/, `src="./app.js?v=${appHash}"`);
+  entry = template.replace(/src="\.\/app\.js(?:\?[^"]*)?"/, `src="./app.js?v=${hash}"`);
   fs.rmSync(path.join(out, "assets", "app"), { recursive: true, force: true });
 }
 
-const homeOgImage = base + "assets/profile/banner-forest.webp";
-const homeDesc = "Прокаты, экипировка и события эндуро";
-const homeMeta = `<link rel="canonical" href="${e(base)}"><meta property="og:site_name" content="ENDURO.PULSE"><meta property="og:locale" content="ru_RU"><meta property="og:url" content="${e(base)}"><meta property="og:type" content="website"><meta property="og:title" content="ENDURO.PULSE"><meta property="og:description" content="${e(homeDesc)}"><meta property="og:image" content="${e(homeOgImage)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ENDURO.PULSE"><meta name="twitter:description" content="${e(homeDesc)}"><meta name="twitter:image" content="${e(homeOgImage)}">`;
+const homeMeta = `<link rel="canonical" href="${e(base)}"><meta property="og:url" content="${e(base)}"><meta property="og:type" content="website"><meta property="og:title" content="ENDURO.PULSE"><meta property="og:description" content="Прокаты, экипировка и события эндуро"><meta property="og:image" content="${e(base + "assets/profile/banner-forest.webp")}"><meta name="twitter:card" content="summary_large_image">`;
 const home = entry
   .replace(/<script defer src="\.\/assets\/market\.js(?:\?[^"]*)?"><\/script>/, "")
   .replace("</main>", () => `</main><script>${market}</script>${rentalIntro(data.rentals || [])}`)
@@ -286,31 +281,6 @@ const home = entry
   .replace("</footer>", `<nav aria-label="Каталог страниц">${menu}</nav>${info}</footer>`);
 write("index.html", home);
 fs.rmSync(path.join(out, "assets", "market.js"), { force: true });
-
-// Подставляем хэш текущей сборки в public/sw.js для авто-сброса кэша при деплое.
-const swOutPath = path.join(out, "sw.js");
-if (fs.existsSync(swOutPath)) {
-  const buildHash = crypto.createHash("sha256")
-    .update(home, "utf8")
-    .update("\0")
-    .update(cssHash || read("styles.css"), "utf8")
-    .update("\0")
-    .update(appHash || read("app.js"), "utf8")
-    .update("\0")
-    .update(ridersHash, "utf8")
-    .update("\0")
-    .update(adminHash, "utf8")
-    .update("\0")
-    .update(read("data.js"), "utf8")
-    .digest("hex")
-    .slice(0, 12);
-  const rawSw = read("sw.js");
-  const swVersionRe = /\bconst\s+CACHE_VERSION\s*=\s*["'][^"']+["'];/;
-  if (!swVersionRe.test(rawSw)) {
-    throw Error("Не найден CACHE_VERSION в sw.js для подстановки хэша сборки");
-  }
-  write("sw.js", rawSw.replace(swVersionRe, `const CACHE_VERSION = "v-${buildHash}";`));
-}
 
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${base}sitemap.xml\n`);
 write(

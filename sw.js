@@ -122,7 +122,7 @@ async function networkFirst(request, cacheName, fallbackKeys = []) {
       || await cache.match(request, { ignoreSearch: true });
     if (cached) return cached;
     for (const key of fallbackKeys) {
-      const fb = await cache.match(key) || await caches.match(key);
+      const fb = await caches.match(key);
       if (fb) return fb;
     }
     throw err;
