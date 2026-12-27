@@ -14,6 +14,19 @@ test("Отдельная админка обслуживает локальны�
  const headers={cookie:login.headers.get("set-cookie").split(";")[0]};
  const html=await (await request("/",{headers})).text();
  assert.match(html,/name="enduro-admin"/);
+ const catalog=html.match(/data-catalog="([^"]+)"/)?.[1];
+ assert.equal(catalog,"./assets/shop-catalog.json","При прямом входе нужен тот же JSON, что и при переходе из меню");
+ assert.equal((await request(catalog.slice(1))).status,401);
+ const originalFetch=globalThis.fetch;
+ try {
+   globalThis.fetch=async url=>{
+     assert.equal(String(url),"https://dedwyshka.github.io/enduro-pulse-demo/assets/shop-catalog.json");
+     return Response.json({products:[{id:"current"}]});
+   };
+   const response=await request(catalog.slice(1),{headers});
+   assert.equal(response.status,200);
+   assert.deepEqual(await response.json(),{products:[{id:"current"}]});
+ } finally { globalThis.fetch=originalFetch; }
  for(const path of ["app.js","assets/riders.js","assets/profile-crop.js","assets/ride-planner-home.js","assets/ride-planner-home.css","assets/ride-planner.js","assets/ride-planner.css","assets/shop-catalog.js","assets/shop-verified-details.js","assets/bike-parts.js","styles.css"]){
    const res=await request("/"+path,{headers});
    assert.equal(res.status,200,path);

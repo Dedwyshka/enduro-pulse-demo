@@ -7,6 +7,8 @@ for(const [,file] of index.matchAll(/src="\.\/(assets\/app\/[\w-]+\.js)(?:\?[^"]
 for(const [,file] of index.matchAll(/src="\.\/(assets\/riders-[\w-]+\.js)(?:\?[^"]*)?"/g)) paths.push(file);
 for(const [,file] of index.matchAll(/src="\.\/(assets\/admin\/[\w-]+\.js)(?:\?[^"]*)?"/g)) paths.push(file);
 const files=Object.fromEntries([...new Set(paths)].map(path=>["/"+path,readFileSync(new URL("../"+path,import.meta.url),"utf8")]));
+// При прямом входе в магазин берём тот же обновляемый JSON с Pages, что и при переходе из меню.
+files["/index.html"]=index.replace(/data-catalog="[^"]+"/, 'data-catalog="./assets/shop-catalog.json"');
 for(const [,path] of files["/index.html"].matchAll(/(?:src|href)="\.\/([^"?]+\.(?:css|js))/g)){
   if(!files["/"+path])throw Error("В сборке нет "+path);
 }
