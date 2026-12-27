@@ -152,6 +152,7 @@ test("only the signed-in owner can bind the main site browser, without extending
     const callback = new URL(redirect.headers.get("location"));
     assert.equal(callback.origin, main);
     assert.equal(callback.pathname, "/enduro-pulse-demo/");
+    assert.equal(callback.search, "?v=owner-link-1", "Возврат должен обходить кэш старого index.html");
     const code = new URLSearchParams(callback.hash.slice(1)).get("admin-connect");
     const exchange = (attempt, allowedOrigin = main) => browser("", {
       method: "POST", headers: { Origin: allowedOrigin }, body: new URLSearchParams({ code, verifier: attempt }),

@@ -38,7 +38,9 @@ export async function connectSite(request, url, secret, site) {
   return new Response(null, {
     status: 303,
     headers: securityHeaders({
-      Location: `${site}/#admin-connect=${code}`,
+      // В старом index.html клиент удалял код, не обменяв его на сессию.
+      // Версия относится только к странице. Одноразовый код остаётся во фрагменте.
+      Location: `${site}/?v=owner-link-1#admin-connect=${code}`,
       "Referrer-Policy": "no-referrer",
     }),
   });
