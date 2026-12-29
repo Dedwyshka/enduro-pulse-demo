@@ -90,6 +90,10 @@ test("Отдельные кнопки «неточность / предложи�
     assert.match(read(file), /renderCardMenuBtn/, `${file} должен рендерить меню три точки`);
   }
 
+  // В карточке каталога меню «три точки» живёт в .shop-card-kicker на фоне карточки, а не поверх белого фото
+  assert.match(read("assets/app/shop.js"), /<div class="shop-card-kicker">[\s\S]*?renderCardMenuBtn/);
+  assert.doesNotMatch(read("assets/styles/04b-shops-events-bikes.css"), /\.shop-item-card\s*>\s*\.ep-card-menu/);
+
   // Делегированный клик по [data-open-inaccuracy] в topbar.js
   const docListeners = new Map();
   const opened = [];
@@ -277,7 +281,7 @@ test("modal-submit.js валидирует #inaccuracyForm и сохраняет
   const env = vm.createContext({
     EnduroModules: {},
     AbortController,
-    location: { protocol: "https:", hostname: "enduro.example.test" },
+    location: { protocol: "file:", hostname: "" },
     window: {
       location: { hash: "#/rentals" },
       EnduroAdminStore: store,
@@ -341,7 +345,7 @@ test("modal-submit.js валидирует #inaccuracyForm и сохраняет
   assert.equal(store.getMergedReports([], DATA).length, 0);
   assert.equal(fields.inaccuracyDetails.getAttribute("aria-invalid"), "true");
 
-  // 3. Успешная отправка гостем
+  // 3. Локальный режим без сервера
   fields.inaccuracyDetails.value = "Цена питбайка выросла до 4500 ₽ за час.";
   fields.inaccuracyContact.value = "@guest_rider";
   await handleModalSubmit({ target: form, preventDefault() {} });
@@ -377,4 +381,13 @@ test("modal-submit.js валидирует #inaccuracyForm и сохраняет
   assert.match(adminHtml, /Суть неточности:/);
   assert.match(adminHtml, /Редактировать объект/);
   assert.doesNotMatch(adminHtml, /inaccuracy:rental:r5/);
+});
+
+test("Серверная неточность получает верную причину и цитату даже без контекста",()=>{
+  const {store}=makeAdminEnv();
+  const data={rentals:[{id:"r5",name:"Клуб",summary:"Цена"}]};
+  const row={id:"server1",target:"inaccuracy:rental:r5",body:JSON.stringify({text:"Неточность: Клуб · Поправить адрес"})};
+  const [report]=store.getMergedReports([row],data);
+  assert.equal(report.reason.code,"inaccuracy");
+  assert.equal(report.quote,"Поправить адрес");
 });

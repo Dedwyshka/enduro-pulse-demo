@@ -63,13 +63,22 @@
 .shop-view-switch { display: flex; gap: 4px; }
 .shop-view-switch .chip { min-height: 42px; }
 .shop-cat-head { justify-content: flex-start; align-items: baseline; flex-wrap: wrap; }
-.shop-cat-head > span, .shop-card-name > span, .shop-card-store {
+.shop-cat-head > span, .shop-card-name > span, .shop-card-kicker > span, .shop-card-store {
   color: var(--text-secondary);
   font-size: .82rem;
 }
 .shop-catalog-main .shop-item-card { gap: 9px; }
 .shop-catalog-main .shop-photo-frame { aspect-ratio: 1.55; height: auto; }
 .shop-card-name { min-width: 0; }
+.shop-card-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.shop-card-kicker > span { min-width: 0; }
+.shop-card-kicker > .ep-card-menu { margin: -5px -6px -5px 0; flex-shrink: 0; }
 .shop-card-name h3 {
   margin: 4px 0 0;
   font-size: 1rem;

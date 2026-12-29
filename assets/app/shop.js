@@ -164,10 +164,12 @@ globalThis.EnduroModules.shop = function createShop({
       : shopSummaryLabel(summary);
     return `
       <article class="shop-item-card" data-shop-card="${id}" data-variant-idx="${variantIndex}" data-price="${price ?? ""}">
-        ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "shop", id: product.id, title: product.name }) : ""}
         <div class="shop-photo-frame">${renderShopCardPhoto(product, variant)}</div>
         <div class="shop-card-name">
-          <span>${esc(getSubcategoryLabel(product.category, product.subcategory) || product.brand)}</span>
+          <div class="shop-card-kicker">
+            <span>${esc(getSubcategoryLabel(product.category, product.subcategory) || product.brand)}</span>
+            ${typeof renderCardMenuBtn === "function" ? renderCardMenuBtn({ kind: "shop", id: product.id, title: product.name }) : ""}
+          </div>
           <h3>${esc(product.name)}</h3>
           ${product.colorUnconfirmed ? '<small>Цвет на фото не подтверждён</small>' : ""}
           ${club.fitLabel(product)}
