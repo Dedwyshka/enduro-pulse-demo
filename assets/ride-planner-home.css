@@ -1,145 +1,46 @@
-/* Compact, guest-accessible entry to «Мой выезд». */
-.ride-home {
-  --ride-inset: clamp(16px, 2.5vw, 36px);
-  min-width: 0;
-  color: var(--text-primary);
+.ride-home {display:grid;grid-template-columns:1.08fr 1fr;background:var(--bg-surface);color:var(--text-primary);border-radius:15px;margin:8px 0 30px}
+.ride-home [hidden]{display:none!important}
+.ride-home-picker {padding:clamp(22px,3vw,44px);display:flex;flex-direction:column;min-height:460px;min-width:0}
+.ride-home figure {position:relative;margin:0;border-radius:0 15px 15px 0;overflow:hidden}
+.ride-home figure img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.68) brightness(.87)}
+.ride-home figcaption {position:absolute;inset:auto 0 0;padding:68px 26px 24px;color:white;background:linear-gradient(transparent,#000b);font-size:14px}
+.rh-track,.rh-actions,.rh-caption,.rh-counter {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rh-track i {height:3px;flex:1;background:var(--border-subtle)}
+.rh-track .filled {background:var(--accent)}
+.rh-caption {margin:12px 0;color:var(--text-muted);font-size:14px}
+.ride-home-picker button:where(:not(.cselect-trigger)) {display:inline-flex;align-items:center;justify-content:center;gap:15px;background:none;border:none;color:inherit;cursor:pointer;min-height:42px;padding:0;font:inherit}
+.ride-home-picker button:where(:not(.cselect-trigger)):hover {color:var(--accent)}
+.ride-home-picker h1 {font:700 clamp(32px,3.4vw,50px)/1.1 "Open Sans Condensed",sans-serif;margin:4px 0 26px;letter-spacing:-.02em}
+.ride-home-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ride-home-fields label,.rh-field {display:grid;align-content:start;gap:8px;min-width:0;color:var(--text-secondary);font-size:14px}
+.rh-counter,.ride-home-fields input,.ride-home-fields select {min-width:0;width:100%;height:48px;padding:0 12px;border:1px solid var(--border-subtle);border-radius:7px;background:var(--bg-canvas);color:var(--text-primary);font:400 16px "Open Sans",sans-serif}
+.ride-home-fields .cselect-wrap.cselect-ride-home .cselect-trigger {min-height:48px;background:var(--bg-canvas);border:1px solid color-mix(in srgb,var(--border-strong) 35%,var(--border-subtle));color:var(--text-primary)}
+.ride-home-fields .cselect-wrap.cselect-ride-home .cselect-trigger:hover {border-color:var(--border-strong);background:var(--bg-elevated)}
+.ride-home-fields .cselect-wrap.cselect-ride-home:is(.is-open,:focus-within) .cselect-trigger {border-color:var(--cb-checked-border)}
+.rh-counter {padding:0;gap:0}
+.rh-counter input {border:0;height:42px;padding:0;text-align:center;appearance:textfield;font-weight:700}
+.rh-counter input::-webkit-inner-spin-button,.rh-counter input::-webkit-outer-spin-button {-webkit-appearance:none}
+.rh-counter button {font:400 23px/1 "Open Sans",sans-serif;width:44px;flex:none}
+.rh-counter button:disabled {opacity:.4;cursor:default;color:inherit}
+.ride-home-picker p {font-size:14px;color:var(--text-muted);margin:16px 0 26px}
+.rh-actions {margin-top:auto}
+.rh-actions button[type=submit] {padding:0 22px;background:var(--text-primary);color:var(--bg-canvas);font-size:15px;font-weight:700;border-radius:7px;min-height:46px}
+.rh-actions button[type=submit]:hover {background:var(--text-secondary)}
+.rh-actions svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:850px){
+.ride-home{grid-template-columns:100%}
+.ride-home figure {grid-row:1;height:180px;border-radius:15px 15px 0 0}
+.ride-home figcaption{padding:44px 18px 12px}
+.ride-home-picker{min-height:350px;padding:20px}
+.ride-home-fields{gap:12px}
+.rh-counter button{width:36px}
+.rh-actions button[type=submit]{padding:0 14px}
 }
-
-.ride-home-banner {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #17191a;
-  color: #fff;
-}
-.ride-home-banner img,
-.ride-home-banner::before {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-}
-.ride-home-banner img { object-fit: cover; object-position: 70% 42%; }
-.ride-home-banner::before {
-  content: "";
-  z-index: 0;
-  background: linear-gradient(90deg, #121313 3%, #121313ed 28%, #12131380 53%, transparent 85%);
-}
-.ride-home-copy {
-  position: relative;
-  padding: clamp(24px, 3.2vw, 44px) var(--ride-inset) clamp(56px, 5vw, 76px);
-  text-shadow: 0 1px 5px #0008;
-}
-.ride-home-copy p { margin: 0; max-width: 38ch; font-size: clamp(1rem, 1.4vw, 1.25rem); }
-.ride-home-copy p:first-child {
-  font-size: .875rem;
-  font-weight: 700;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  color: #ffa08f;
-}
-.ride-home-copy h1 {
-  margin: 8px 0 12px;
-  font: 700 clamp(3rem, 6vw, 5.25rem)/1.04 "Open Sans Condensed", sans-serif;
-  letter-spacing: -.025em;
-}
-
-.ride-home-picker {
-  position: relative;
-  margin: -32px calc(var(--ride-inset) / 2) 0;
-  padding: 16px 20px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  background: var(--bg-surface);
-}
-.ride-home-top, .ride-home-level { display: flex; align-items: center; gap: 8px; }
-.ride-home-top { flex-wrap: wrap; gap: 8px 20px; margin-bottom: 12px; }
-.ride-home-top strong { font: 700 1.65rem/1.1 "Open Sans Condensed", sans-serif; }
-.ride-home-level { min-height: 44px; cursor: pointer; font-size: .9375rem; }
-.ride-home-bike { display: flex; gap: 6px; min-width: 0; }
-.ride-home-bike label { position: relative; display: flex; flex: 1 1 auto; }
-.ride-home-bike input[type="radio"] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-}
-.ride-home-bike span {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 7px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
-  font-size: .9375rem;
-  font-weight: 700;
-  text-align: center;
-  line-height: 1.25;
-}
-.ride-home-bike input:checked + span {
-  color: var(--accent-ink);
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.ride-home-bike label:hover span { border-color: var(--border-strong); }
-.ride-home-bike input:focus-visible + span,
-.ride-home-fields :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
-
-.ride-home-fields {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.15fr);
-  align-items: end;
-  gap: 12px;
-}
-.ride-home-fields label {
-  display: grid;
-  min-width: 0;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-size: .875rem;
-  font-weight: 700;
-}
-.ride-home-fields select, .ride-home-fields input, .ride-home-fields .btn {
-  min-width: 0;
-  width: 100%;
-  min-height: 46px;
-  font: 700 1rem/1.3 "Open Sans", sans-serif;
-  border-radius: 7px;
-}
-.ride-home-fields select, .ride-home-fields input {
-  padding: 8px 10px;
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-  background: var(--bg-canvas);
-  cursor: pointer;
-}
-.ride-home-fields select:hover, .ride-home-fields input:hover { border-color: var(--border-strong); }
-.ride-home-picker p { margin: 12px 0 0; color: var(--text-muted); font-size: .875rem; }
-
-@media (max-width: 900px) {
-  .ride-home-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ride-home-banner::before { background: linear-gradient(90deg, #101111f5 5%, #10111195 55%, #10111133); }
-  .ride-home-copy p { max-width: 28ch; }
-}
-@media (max-width: 640px) {
-  .ride-home-copy { padding: 20px 16px 36px; }
-  .ride-home-copy h1 { margin: 6px 0; font-size: clamp(2.4rem, 9.5vw, 3rem); }
-  .ride-home-banner img { object-position: 77% center; }
-  .ride-home-picker { margin: -18px 0 0; padding: 14px; }
-  .ride-home-top { justify-content: space-between; gap: 6px 12px; }
-  .ride-home-bike { order: 1; width: 100%; }
-  .ride-home-bike span { padding-inline: 5px; }
-  .ride-home-fields { gap: 10px; }
-  .ride-home-fields .ride-home-region, .ride-home-fields .btn { grid-column: 1 / -1; }
-  .ride-home-fields select, .ride-home-fields input { padding-inline: 6px; }
-}
-@media (max-width: 400px) {
-  .ride-home-fields { grid-template-columns: minmax(0, 1fr); }
+@media(max-width:480px){
+.ride-home-fields:not(:first-of-type){grid-template-columns:100%}
+.ride-home-fields .rh-field {grid-template-columns:1fr 124px;align-items:center}
+.ride-home-picker h1{margin:0 0 20px}
+.rh-actions button[type=submit]{font-size:14px;gap:6px;padding:0 10px}
 }
 
 .area-choice {display:inline-flex;align-items:center;gap:6px;min-height:40px}

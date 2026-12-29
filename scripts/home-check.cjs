@@ -13,9 +13,10 @@ async function run(){
    const navigating=page.goto(origin+"/#/home",{waitUntil:"load"});
    const form=page.locator(".ride-home-picker"),budget=form.locator("[name=budget]");
    await form.waitFor();
-   await form.locator("[name=level]").check();
+   await form.locator("[type=submit]").click();
+   await form.locator("[name=level]").selectOption("beginner");
    await form.locator("[name=region]").selectOption("north");
-   await budget.selectOption("7500");
+   await budget.fill("7500");
    await budget.focus();
    await form.evaluate(el=>window.testInitialForm=el);
    release();
@@ -23,8 +24,13 @@ async function run(){
    await page.locator("[data-area-picker]").waitFor();
    await page.waitForLoadState("networkidle");
    assert.deepEqual(await form.evaluate(el=>[window.testInitialForm===el,document.activeElement===el.elements.budget,
-     el.elements.budget.value,el.elements.region.value,el.elements.level.checked]),[true,true,"7500","north",true]);
+     el.elements.budget.value,el.elements.region.value,el.elements.level.value]),[true,true,"7500","north","beginner"]);
    await page.screenshot({path:"output/playwright/"+(process.env.EP_SHOT_PREFIX||"")+"home-"+width+"-ready.png"});
+   await form.locator("[type=submit]").click();
+   await form.locator("[name=duration]").waitFor({state:"attached"});
+   await form.locator("[data-back]").click();
+   assert.equal(await budget.inputValue(),"7500");
+   await form.locator("[type=submit]").click();
    await form.locator("[type=submit]").click();
    await page.waitForURL("**/ride?*");
    const q=new URLSearchParams(new URL(page.url()).hash.split("?")[1]);
