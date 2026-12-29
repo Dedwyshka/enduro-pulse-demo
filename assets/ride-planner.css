@@ -127,3 +127,106 @@
 @media(max-width:380px) {
   .ep-r-filters {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Мой выезд */
+.ep-ride .ep-r-pair {display:flex;flex-direction:column;gap:20px}
+.ep-ride .ep-trip {display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto;gap:0;border:none;padding:0;border-radius:14px}
+.ep-trip>img {width:100%;height:100%;min-height:0;max-height:450px;object-fit:cover;border-radius:14px 0 0 14px;filter:saturate(.67) brightness(.85)}
+.ep-trip-body {display:grid;gap:20px;align-content:center;min-width:0;padding:30px}
+.ep-trip:not(:has(>img)) .ep-trip-body,.ep-trip-info {grid-column:1/-1}
+.ep-trip-info {padding:22px}
+.ep-trip-info:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ep-trip-info[hidden],.ep-ride [data-plans]:empty,.ep-ride [data-feedback]:empty,.ep-ride .ep-r-foot>div:first-child {display:none}
+.ep-trip-body>.ep-r-top,.ep-name p,.ep-price small,.ep-ride .ep-r-context,.ep-ride .ep-r-top p {color:var(--text-muted);font-size:14px}
+.ep-trip .ep-name h2 {font:700 34px/1.12 "Open Sans Condensed",sans-serif;margin-bottom:8px}
+.ep-trip a,.ep-ride .source-link {color:var(--text-primary)}
+.ep-trip .ep-name a {text-decoration:none}
+.ep-trip a:hover,.ep-ride summary:hover {color:var(--accent)}
+.ep-price {border-top:1px solid var(--border-subtle);padding-top:16px}
+.ep-price strong {display:block;font:700 34px/1.2 "Open Sans Condensed",sans-serif;margin:3px 0}
+.ep-ride .btn {background:var(--bg-elevated);color:var(--text-primary);border:0;border-radius:7px;box-shadow:none}
+.ep-ride .btn-primary,.ep-r-picked [data-toggle-trip] {background:var(--text-primary);color:var(--bg-canvas)}
+.ep-ride .btn:hover {background:var(--text-secondary);color:var(--bg-canvas)}
+.ep-ride summary {cursor:pointer}
+.ep-settings>summary {display:grid;align-items:center;gap:12px;grid-template-columns:repeat(3,1fr) auto;padding:16px;border-block:1px solid var(--border-subtle);font-weight:700}
+.ep-settings small {display:block;font-size:13px;font-weight:400;color:var(--text-muted)}
+.ep-settings b {background:var(--bg-elevated);padding:12px 16px;border-radius:7px;font-size:14px}
+.ep-settings[open] b:after,.ep-change[open] summary:after {content:" −"}
+.ep-settings:not([open]) b:after,.ep-change:not([open]) summary:after {content:" +"}
+.ep-settings .ep-r-filters,.ep-ride .ep-r-foot {padding:12px 0;border:none;background:none}
+.ep-ride .ep-r-foot {justify-content:flex-end}
+.ep-change {min-width:0;max-width:70%}
+.ep-change summary {list-style:none;text-align:right;padding:8px 0}
+.ep-change[open] {width:70%}
+.ep-ride .ep-r-pair:has(> :nth-child(2)) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.ep-r-pair:has(> :nth-child(2)) .ep-trip {grid-template-columns:minmax(0,1fr);width:100%}
+.ep-r-pair:has(> :nth-child(2)) .ep-trip>img {height:clamp(160px,15vw,235px);border-radius:14px 14px 0 0;object-position:50% 35%}
+.ep-r-pair:has(> :nth-child(2)) .ep-trip-body {padding:16px 26px 24px;gap:12px}
+.ep-trip .ep-name h2 {font-size:clamp(26px,2.15vw,34px)}
+.ep-trip .ep-price {padding-top:12px}
+.ep-trip-info:not([hidden]) {grid-template-columns:1fr}
+.ep-ride .ep-r-top {flex-wrap:wrap}
+.ep-trip .ep-r-top>span {display:flex;align-items:center;gap:8px}
+.ep-ride .ep-trip.ep-r-picked {outline:2px solid color-mix(in srgb,var(--accent) 78%,var(--bg-surface));outline-offset:1px}
+.ep-trip .ep-r-top :is(.ep-choose,span) {min-height:38px;display:inline-flex;align-items:center;font-weight:700}
+.ep-trip .ep-r-top .ep-choose {padding:0 12px;background:var(--bg-elevated);border-radius:7px;text-decoration:none}
+.ep-trip .ep-r-top .ep-choose:hover {background:var(--bg-hover)}
+.ep-trip.ep-r-picked .ep-r-top>span {color:var(--text-primary)}
+@media(max-width:760px){
+.ep-trip .ep-r-top :is(.ep-choose,span) {min-height:44px;justify-content:center;text-align:center;padding:0 4px}
+.ep-trip .ep-r-top .ep-choose {padding:0 4px}
+}
+.ep-r-picked .ep-r-top>span:before {content:"";width:7px;height:7px;background:var(--accent);border-radius:50%}
+.ep-trip .ep-r-actions {flex-wrap:wrap}
+.ep-r-pair:has(> :nth-child(2)) .ep-trip:not(:has(>img)) .ep-trip-body {padding-top:24px}
+@media(max-width:1000px){
+.ep-r-pair:has(> :nth-child(2)) .ep-trip-body,.ep-trip-body {padding:16px}
+.ep-trip .ep-r-actions .btn {white-space:normal}
+}
+@media(max-width:760px){
+.ep-ride .ep-r-pair:has(> :nth-child(2)),.ep-ride .ep-trip {grid-template-columns:minmax(0,1fr)}
+.ep-trip>img {height:180px;border-radius:14px 14px 0 0}
+.ep-settings>summary {grid-template-columns:1fr 1fr;font-size:14px;padding:12px 0}
+.ep-trip .ep-name h2 {font-size:26px}
+.ep-trip-info {padding:14px}
+.ep-ride .ep-r-top>.ep-r-actions {flex-wrap:wrap}
+.ep-ride .ep-r-top>.ep-r-actions .btn {font-size:13px;padding:8px}
+}
+.ep-ride .ep-r-context:has(>summary) {order:1}
+.ep-ride .ep-r-caption {order:2}
+.ep-ride .ep-r-context>summary {width:fit-content}
+.ep-r-pair:has(> :nth-child(2)) .ep-trip {grid-template-rows:auto 1fr auto;align-self:stretch}
+.ep-r-pair:has(> :nth-child(2)) .ep-trip-body {grid-template-rows:auto 1fr auto auto}
+.ep-r-pair:has(> :nth-child(2)) .ep-trip:has(.ep-trip-info:not([hidden])) {align-self:start}
+.ep-r-pair:has(.ep-trip-info:not([hidden])) .ep-trip {align-self:start}
+@media(min-width:761px) and (max-height:865px){
+.ep-ride {gap:11px}
+.ep-ride .ep-r-top h1 {font-size:38px;margin-bottom:2px}
+.ep-ride .ep-settings>summary {padding:8px 14px}
+.ep-r-pair:has(> :nth-child(2)) .ep-trip>img {height:clamp(112px,18vh,156px)}
+.ep-r-pair:has(> :nth-child(2)) .ep-trip-body {padding:8px 20px 16px;gap:8px}
+.ep-trip .ep-name h2 {font-size:26px;margin-bottom:4px}
+.ep-trip .ep-price {padding-top:6px}
+.ep-trip .ep-price strong {font-size:29px;margin:0}
+.ep-trip .ep-price span {font-size:14px}
+}
+@media(max-width:760px){
+.ep-ride .ep-r-pair:has(> :nth-child(2)) {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ep-r-pair:has(> :nth-child(2)) .ep-trip>img {height:clamp(84px,26vw,148px)}
+.ep-r-pair:has(> :nth-child(2)) .ep-trip-body {padding:10px;gap:9px}
+.ep-r-pair:has(> :nth-child(2)) .ep-trip .ep-name h2 {font-size:clamp(18px,4.9vw,24px)}
+.ep-r-pair:has(> :nth-child(2)) :is(.ep-name p,.ep-price span,.ep-price small,.ep-r-top) {font-size:12px}
+.ep-r-pair:has(> :nth-child(2)) .ep-price strong {font-size:clamp(21px,5.5vw,27px)}
+.ep-trip .ep-r-top {display:grid;grid-template-columns:100%;gap:0}
+.ep-trip .ep-change,.ep-trip .ep-change[open] {width:100%;max-width:none}
+.ep-trip .ep-change summary {text-align:left;min-height:36px}
+.ep-trip .ep-r-actions {display:grid;grid-template-columns:100%;gap:6px}
+.ep-trip .ep-r-actions :is(.btn,.source-link) {white-space:normal;text-align:center;font-size:12px;padding:6px;min-width:0;width:100%;justify-content:center}
+.ep-trip .ep-r-actions [data-toggle-trip] {order:-1}
+.ep-r-pair:has(.ep-trip-info:not([hidden])),.ep-ride .ep-r-pair:has(> :nth-child(2)):has(.ep-trip-info:not([hidden])) {grid-template-columns:100%}
+.ep-r-pair .ep-trip:has(.ep-trip-info:not([hidden])) {order:-1}
+.ep-ride .ep-settings>summary {padding:8px 0;gap:8px}
+.ep-ride .ep-r-top h1 {font-size:32px}
+.ep-ride .ep-r-top>div>p {font-size:12px}
+.ep-ride {gap:10px}
+}

@@ -76,6 +76,7 @@
   }
   function shareHash(plan) {
     const params = new URLSearchParams(path(plan.filters, plan.main, plan.backup).split('?')[1]);
+    if (plan.mainRight && plan.backup) params.set('mainRight', '1');
     params.set('view', '1');
     for (const slot of ['main', 'backup']) {
       if (!plan[slot]) continue;
@@ -203,6 +204,7 @@
     if (backup === main) backup = undefined;
     const missing = (search.has('main') && !main) || (search.has('backup') && !backup);
     const plan = { filters, listings, main, backup, missing, today, readonly };
+    if (main && backup && search.get('mainRight') === '1') plan.mainRight = true;
     if (readonly) for (const slot of ['main', 'backup']) {
       if (!plan[slot]) continue;
       for (const key of ['own', 'rent']) plan[slot][key] = amount(search.get(slot + key));

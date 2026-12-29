@@ -152,3 +152,21 @@ test("Прокат выходного дня, летний сезон, сутк�
   assert.equal(build("duration=1440&type=enduro",[daily]).listings.length,0);
   assert.match(plan.main.note,/сутки/i);
 });
+
+test('Выбор правой базы сохраняет расположение обеих карточек и их контакты в ссылке', () => {
+  const plan = build('people=3&main=r2&backup=r5&mainRight=1');
+  const shared = build(planner.shareUrl('https://example.test/', plan).split('?')[1]);
+  for (const current of [plan, shared]) {
+    assert.equal(current.main.id, 'r2');
+    const cards = planner.content(current).split('<article ').slice(1);
+    assert.equal(cards.length, 2);
+    assert.match(cards[0], /ep-spare/);
+    assert.match(cards[1], /ep-r-picked/);
+    for (const [index, item] of [current.backup, current.main].entries()) {
+      const visible = cards[index].split('class="ep-trip-info"')[0];
+      assert.ok(visible.includes(item.title));
+      assert.ok(visible.includes('Контакты организатора'));
+      assert.ok(visible.includes(planner.contact(item).url));
+    }
+  }
+});

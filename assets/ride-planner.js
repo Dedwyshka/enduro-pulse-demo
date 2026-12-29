@@ -27,6 +27,7 @@
       ${field('gear', 'Экипировка', { '': 'Неважно', '1': 'Нужна' }, String(f.gear || ''))}
       ${field('guide', 'Инструктор', { '': 'Неважно', '1': 'Нужен' }, String(f.guide || ''))}
       <button class="btn btn-primary" type="submit">Подобрать</button>
+      <a class="btn" href="#/ride">Сбросить</a>
     </form>`;
   }
   function choice(plan, slot) {
@@ -43,12 +44,26 @@
     const cost = breakdown(f, item.rent, item.own, item.guideExtra || 0);
     const photo = /^\.\/assets\/rentals\/[\w-]+\.(jpg|png|webp)$/i.test(item.photo || '')
       ? `<img alt="" src="${html(item.photo)}" width="100" height="82">` : '';
-    return `<article class="ep-r-option ${first ? 'ep-r-picked' : ''}">
-      ${plan.readonly ? (first ? 'Основной вариант' : 'План Б') : select}
-      <div class="ep-r-summary">${photo}<div>
-        <h2><a href="${html(local)}">${html(item.title)}</a></h2>
-        <div>${html(item.where)}</div>
-      </div></div>
+    const rate = cost.average === null ? 'Цена на человека по запросу' : money(Math.round(cost.average * 100) / 100) + ' на человека';
+    const switcher = !first && !plan.readonly
+      ? `<a class="ep-choose" href="${html(path(f, item, main) + (plan.mainRight || !main ? '' : '&mainRight=1'))}">Сделать основным</a>`
+      : '';
+    return `<article class="ep-r-option ep-trip ${first ? 'ep-r-picked' : 'ep-spare'}">
+      ${photo}
+      <div class="ep-trip-body">
+        <div class="ep-r-top">${switcher || `<span>${first ? 'Основной вариант' : 'План Б'}</span>`}
+          ${plan.readonly ? '' : `<details class="ep-change"><summary>Заменить</summary>${select}</details>`}</div>
+        <div class="ep-name"><h2><a href="${html(local)}">${html(item.title)}</a></h2>
+          <p>${html(item.where)}${item.event ? ' · ' + html(item.when) : ''}</p></div>
+        <div class="ep-price"><small>За компанию · ${f.people} чел.</small>
+          <strong data-price>${cost.total === null ? 'Уточнить' : money(cost.total)}</strong>
+          <span data-average>${html(rate)}</span></div>
+        <div class="ep-r-actions">
+          <button type="button" class="btn" data-toggle-trip aria-expanded="false" aria-controls="ep-details-${slot}">Условия и расчёт</button>
+          <a class="source-link" href="${html(url)}" ${external ? 'target="_blank" rel="noopener noreferrer"' : ''}>${item.event ? 'Источник события' : 'Контакты организатора'}</a>
+        </div>
+      </div>
+      <div id="ep-details-${slot}" class="ep-trip-info" hidden>
       <dl>
         <div><dt>Дата</dt><dd>${html(item.when)}</dd></div>
         <div><dt>${item.event ? 'Формат' : 'На базе'}</dt><dd>${html(item.format)}</dd></div>
@@ -68,19 +83,14 @@
         </details>`}
       </div>
       <div class="ep-r-actions">
-        <a class="source-link" href="${html(url)}" ${external ? 'target="_blank" rel="noopener noreferrer"' : ''}>Контакты организатора</a>
         ${route ? `<a class="source-link" target="_blank" rel="noopener noreferrer" href="${html(route)}">Построить маршрут</a>` : 'Точку старта уточни у организатора'}
       </div>
-      <div class="ep-r-actions">
-        <a href="${html(local)}" class="btn">${item.event ? 'Программа' : 'Карточка базы'}</a>
-        ${plan.readonly ? '' : first ? '<span class="ep-r-mark">Основной</span>'
-          : `<a class="btn" href="${html(path(f, item, main))}">Сделать основным</a>`}
       </div>
     </article>`;
   }
   function content(plan) {
     const { listings, filters: f, main, backup, missing, today } = plan;
-    const own = f.bike === 'own', ref = main && contact(main);
+    const own = f.bike === 'own';
     let note = own ? 'События Москвы и МО из календаря. Допуск со своим байком и места уточните у организатора.'
       : 'Прокаты из каталога, не подтверждённые слоты. Уточните места, доплаты и стоимость на вашу дату.';
     if (!own && f.level === 'beginner') note += ' Отобраны базы с гидом. Готовность принять новичка нужно проверить.';
@@ -94,13 +104,26 @@
     }
     const intro = `<section class="ep-ride" aria-labelledby="ep-r-title">
       <div class="ep-r-top"><div><h1 id="ep-r-title">Мой выезд</h1>
-        <p>${plan.readonly ? 'План для просмотра. Суммы указал автор ссылки.' : 'Можно сохранить один вариант или два на выбор.'}</p></div>
-        ${plan.readonly ? '' : '<a class="btn" href="#/ride">Сбросить</a>'}</div>
-      ${plan.readonly ? `<p>Райдеров · ${f.people}, со своей техникой · ${f.own}. ${f.budget ? 'Лимит на человека ' + money(f.budget) : ''}</p>` : controls(f, today) + '<div data-plans></div>'}
+        <p>${plan.readonly ? 'План для просмотра. Суммы указал автор ссылки.' : 'Цены ориентировочные. Места уточни у организатора.'}</p></div>
+        ${main && !plan.readonly ? `<div class="ep-r-actions">
+          <button type="button" class="btn" data-save-plan ${missing ? 'disabled' : ''}>Сохранить выезд</button>
+          <button type="button" class="btn" data-share ${missing ? 'disabled' : ''}>Скопировать ссылку</button>
+        </div>` : ''}</div>
+      ${plan.readonly ? '' : '<div role="status" data-feedback></div>'}
+      ${plan.readonly ? `<p>Райдеров · ${f.people}, со своей техникой · ${f.own}. ${f.budget ? 'Лимит на человека ' + money(f.budget) : ''}</p>` : `<details class="ep-settings"><summary>
+        <span><small>Когда</small>${f.day ? html(dayLabel(f.day)) : 'Любая дата'}</span>
+        <span><small>Направление</small>${html(regions[f.region] || 'Москва и МО')}</span>
+        <span><small>Компания</small>${f.people} чел. · прокат для ${f.people - f.own}</span>
+        <b>Все условия</b></summary>${controls(f, today)}</details><div data-plans></div>`}
       ${missing ? '<p class="ep-r-warning" role="status">Не все варианты из ссылки доступны с этими условиями. Проверьте выбор.</p>' : ''}
     `;
+    function cards() {
+      const slots = plan.mainRight ? ['backup', 'main'] : ['main', 'backup'];
+      return slots.filter(slot => plan.readonly ? plan[slot] : slot === 'main' || backup || listings.length > 1)
+        .map(slot => choice(plan, slot)).join('');
+    }
     if (plan.readonly) {
-      const available = [main && choice(plan, 'main'), backup && choice(plan, 'backup')].filter(Boolean).join('');
+      const available = cards();
       return intro + '<p class="ep-r-context">' + html(note) + '</p>' + (available ? '<div class="ep-r-pair">' + available + '</div>' : '<p>Варианты недоступны. Уточни план у автора.</p>') + '</section>';
     }
     const hasFilters = Boolean(f.day || f.region || f.budget || f.level || f.duration || f.type || f.gear || f.guide);
@@ -111,31 +134,48 @@
           ? `<a class="btn btn-primary" href="${html(path({ bike: f.bike, people: f.people, own: f.own }))}">Снять фильтры</a>` : ''}
           <a class="btn" href="${own ? '#/events' : '#/rentals'}">${own ? 'Весь календарь' : 'Все прокаты'}</a>
         </div></div></section>`;
-    return intro + `<p class="ep-r-context"><b>${own ? 'Событий' : 'Баз'}: ${listings.length}.</b> ${note}</p>
-      <div class="ep-r-pair">${choice(plan, 'main')}${backup || (!plan.readonly && listings.length > 1) ? choice(plan, 'backup') : ''}</div>
-      ${main && !plan.readonly ? `<div class="ep-r-foot">
-        <div><small>Основной вариант</small><strong>${html(main.title)}</strong></div>
-        <div class="ep-r-actions">
-          <button type="button" class="btn" data-save-plan ${missing ? 'disabled' : ''}>Сохранить выезд</button>
-          <button type="button" class="btn" data-share ${missing ? 'disabled' : ''}>${backup ? 'Скопировать оба варианта' : 'Скопировать ссылку'}</button>
-          <a class="btn btn-primary" href="${html(ref.url)}" ${ref.external ? 'target="_blank" rel="noopener noreferrer"' : ''}>
-            ${!ref.external ? 'Смотреть контакты' : own ? 'Источник события' : 'Уточнить у клуба'}</a>
-        </div>
-      </div><div role="status" data-feedback></div>` : ''}
+    return intro + `<details class="ep-r-context"><summary>Как подобраны варианты · ${listings.length}</summary><b>${own ? 'Событий' : 'Баз'}: ${listings.length}.</b> ${note}</details>
+      <div class="ep-r-pair">${cards()}</div>
       <p class="ep-r-caption">Ссылка содержит условия, варианты и суммы. Места не подтверждены. Отправка ссылки не бронирует выезд.</p>
     </section>`;
   }
 
   let nextFocus = '';
   const accounts = new WeakMap();
+  const pendingSelection = new WeakMap();
   function setAccount(planner, nick) {
     accounts.get(planner)?.(nick);
   }
   function render(container, input) {
     const plan = buildPlan(input);
+    // При смене основного варианта ручные цены остаются у своей базы.
+    const transfer = pendingSelection.get(container);
+    pendingSelection.delete(container);
+    if (transfer && transfer.hash === window.location.hash && !plan.readonly) {
+      for (const item of [plan.main, plan.backup]) {
+        const previous = transfer.items.find(entry => entry?.id === item?.id);
+        if (item && previous) {
+          item.rent = previous.rent;
+          item.own = previous.own;
+          item.guideExtra = previous.guideExtra;
+        }
+      }
+    }
     container.innerHTML = content(plan);
     const root = container.querySelector('.ep-ride');
+    root.querySelectorAll('[data-toggle-trip]').forEach(button => {
+      button.addEventListener('click', () => {
+        const panel = root.querySelector('#' + button.getAttribute('aria-controls'));
+        panel.hidden = !panel.hidden;
+        button.setAttribute('aria-expanded', String(!panel.hidden));
+        button.textContent = panel.hidden ? 'Условия и расчёт' : 'Свернуть';
+      });
+    });
     if (plan.readonly) return;
+    root.querySelector('.ep-choose')?.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      pendingSelection.set(container, { hash: event.currentTarget.hash, items: [plan.main, plan.backup] });
+    });
     const form = root.querySelector('form');
     root.addEventListener('input', event => {
       if (form.contains(event.target) || event.target.matches('[data-quote]')) root.dataset.edited = 'true';
@@ -149,6 +189,7 @@
     count();
     if (nextFocus) {
       const nextEl = root.querySelector('#ep-r-' + nextFocus);
+      if (nextEl?.closest('details')) nextEl.closest('details').open = true;
       (nextEl?.matches('.cselect-native') ? nextEl.nextElementSibling : nextEl)?.focus({ preventScroll: true });
       nextFocus = '';
     }
@@ -165,7 +206,7 @@
         if (!picked && select.name !== 'backup') return;
         const { main, backup } = { ...plan, [select.name]: picked };
         nextFocus = select.name;
-        window.location.hash = path(plan.filters, main, backup);
+        window.location.hash = path(plan.filters, main, backup) + (plan.mainRight && backup ? '&mainRight=1' : '');
       });
     });
     root.querySelectorAll('.ep-r-estimate').forEach(box => {
@@ -176,6 +217,9 @@
         const q = breakdown(plan.filters, item.rent, item.own, item.guideExtra);
         box.querySelector('[data-quote-total]').textContent = q.total === null ? 'Уточнить' : money(q.total);
         box.querySelector('[data-breakdown]').textContent = quoteText(q);
+        const trip = box.closest('.ep-trip');
+        trip.querySelector('[data-price]').textContent = box.querySelector('[data-quote-total]').textContent;
+        trip.querySelector('[data-average]').textContent = q.average === null ? 'Цена на человека по запросу' : money(Math.round(q.average * 100) / 100) + ' на человека';
       });
     });
     let account = input.account;
