@@ -19,7 +19,8 @@
       const metaOverride = (row?.id && store.reportMeta[row.id]) || {};
       const desc = parseTargetDescriptor(row, DATA, store);
       const complaintText = parseBodyText(row?.body || row?.complaintText || "");
-      const reason = classifyReason(complaintText, metaOverride.reasonCode || row?.reasonCode);
+      const inaccuracy = desc.typeCode === "inaccuracy";
+      const reason = classifyReason(complaintText, inaccuracy ? "inaccuracy" : metaOverride.reasonCode || row?.reasonCode);
 
       const hiddenBy = metaOverride.hiddenBy !== undefined ? metaOverride.hiddenBy : row?.context?.hiddenBy;
       const isHidden = Boolean(hiddenBy) || (desc.entryId && store.hiddenEntryIds.includes(desc.entryId));
@@ -32,6 +33,7 @@
       const status = getStatusMeta(statusCode);
 
       let quote = row?.context?.text ? String(row.context.text).trim() : "";
+      if (!quote && inaccuracy) quote = complaintText.replace(/^Неточность: /i, "").split(" · ").slice(1).join(" · ") || complaintText;
       let resolvedAuthor = "";
       let postEntity = null;
       if (desc.typeCode === "comment" && desc.entityId) {
