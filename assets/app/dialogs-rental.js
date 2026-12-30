@@ -44,59 +44,55 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
     return m % 60 ? `${m} мин` : `${m / 60} ч`;
   }
 
-  function renderTariffCardsBlock(rental) {
-    const row = rental.liveTariffs;
-    if (row && Array.isArray(row.tariffs) && row.tariffs.length > 0) {
-      const age = Date.now() - Date.parse(row.checkedAt);
-      const fresh = row.status === "ok" && age >= 0 && age <= 86400000;
-      const stamp = typeof formatMoscowTime === "function" ? formatMoscowTime(new Date(row.checkedAt)) : "";
-      const cardsHtml = row.tariffs.map((t) => {
-        const dur = formatDurationBadge(t.durationMinutes);
-        const samePrice = !t.weekendOnly && t.weekdayPrice === t.weekendPrice;
-        const primaryPrice = t.weekendOnly
-          ? `${t.fromPrice ? "от " : ""}${fmtMoney(t.weekendPrice)}`
-          : samePrice
-          ? `${t.fromPrice ? "от " : ""}${fmtMoney(t.weekdayPrice)}`
-          : `${t.fromPrice ? "от " : ""}${fmtMoney(Math.min(t.weekdayPrice, t.weekendPrice))}`;
-        const subParts = [];
-        if (t.weekendOnly) subParts.push("только выходные");
-        else if (!samePrice) {
-          subParts.push(`${t.fridayWeekend ? "пн–чт" : "будни"} ${fmtMoney(t.weekdayPrice)} · ${t.fridayWeekend ? "пт–вс" : "выходные"} ${fmtMoney(t.weekendPrice)}`);
-        }
-        if (t.deposit) subParts.push(`залог ${fmtMoney(t.deposit)}`);
-        if (t.instructorHourlyPrice) subParts.push(`гид ${fmtMoney(t.instructorHourlyPrice)}/ч`);
-        return `
-          <div class="rm-tariff-card${fresh ? "" : " is-stale"}">
-            <div class="rm-tariff-head">
-              <span class="rm-tariff-name">${esc(t.label)}</span>
-              ${dur ? `<span class="rm-tariff-dur">${esc(dur)}</span>` : ""}
-            </div>
-            <div class="rm-tariff-price price-num">${esc(primaryPrice)}</div>
-            ${subParts.length ? `<div class="rm-tariff-sub">${esc(subParts.join(" · "))}</div>` : ""}
-          </div>`;
-      }).join("");
-      const metaParts = [];
-      if (stamp) metaParts.push(`${fresh ? "Проверено" : "Архив цен"} ${stamp} МСК`);
-      if (row.note) metaParts.push(row.note);
-      metaParts.push("Свободные места, залог и доплаты уточняйте у клуба");
-      return `
-        <div class="rm-tariffs-grid">${cardsHtml}</div>
-        <p class="rm-tariffs-meta">${esc(metaParts.join(" · "))}</p>`;
+  function renderPriceRows(tariffs) {
+    // Only combine matching tours when no individual terms would be lost.
+    const pair = ["pit", "full"].map((kind) => [180, 300].map((minutes) =>
+      tariffs.find((t) => t.id === `${kind}-${minutes}` && t.durationMinutes === minutes)));
+    if (tariffs.length === 4 && pair.flat().every((t) => t && !t.weekendOnly &&
+        t.weekdayPrice === t.weekendPrice && !t.deposit && !t.instructorHourlyPrice && !t.fromPrice) &&
+        pair.flat().map((t) => t.label).join("|") ===
+          "Тур на питбайке 125 см³|Тур «Экстрим» на питбайке 125 см³|Тур на полноразмерном мотоцикле|Тур «Экстрим» на полноразмерном мотоцикле") {
+      return `<thead><tr><th>Техника</th><th>Тур · 3&nbsp;ч</th><th>Экстрим · 5&nbsp;ч</th></tr></thead>
+        <tbody>${pair.map((tours, i) => `<tr><th scope="row">${i ? "Полно&shy;размерный мотоцикл" : "Питбайк 125 см³"}</th>
+          ${tours.map((t) => `<td>${esc(fmtMoney(t.weekdayPrice))}</td>`).join("")}</tr>`).join("")}</tbody>`;
     }
+    return `<thead><tr><th>Тариф</th><th>Цена</th></tr></thead><tbody>${tariffs.map((t) => {
+      const terms = [formatDurationBadge(t.durationMinutes)];
+      if (t.weekendOnly) terms.push("только выходные");
+      if (t.deposit) terms.push(`залог ${fmtMoney(t.deposit)}`);
+      if (t.instructorHourlyPrice) terms.push(`гид ${fmtMoney(t.instructorHourlyPrice)}/ч`);
+      const price = (n) => esc((t.fromPrice ? "от " : "") + fmtMoney(n));
+      const amount = t.weekendOnly ? price(t.weekendPrice) : t.weekdayPrice === t.weekendPrice
+        ? price(t.weekdayPrice)
+        : `<span><small>${t.fridayWeekend ? "пн–чт" : "будни"}</small>${price(t.weekdayPrice)}</span>
+           <span><small>${t.fridayWeekend ? "пт–вс" : "выходные"}</small>${price(t.weekendPrice)}</span>`;
+      return `<tr><th scope="row">${esc(t.label)}<small>${esc(terms.filter(Boolean).join(" · "))}</small></th><td>${amount}</td></tr>`;
+    }).join("")}</tbody>`;
+  }
 
-    const fallbackPrice = formatRentalMinPrice(rental);
-    const fallbackNote = rental.seasonNote || rental.priceNote || "Ориентир из каталога. Актуальные цены и места уточняйте у клуба.";
-    return `
-      <div class="rm-tariffs-grid is-single">
-        <div class="rm-tariff-card">
-          <div class="rm-tariff-head">
-            <span class="rm-tariff-name">Прокат и выезд</span>
-            <span class="rm-tariff-dur">Ориентир</span>
-          </div>
-          <div class="rm-tariff-price price-num">${esc(fallbackPrice)}</div>
-          <div class="rm-tariff-sub">${esc(fallbackNote)}</div>
+  function renderPrices(rental) {
+    const row = rental.liveTariffs;
+    const live = Array.isArray(row?.tariffs) && row.tariffs.length;
+    const included = live && row.note === "Туры с экипировкой и гидом-инструктором.";
+    const age = Date.now() - Date.parse(row?.checkedAt);
+    const fresh = row?.status === "ok" && age >= 0 && age <= 86400000;
+    const stamp = live && Number.isFinite(age) && typeof formatMoscowTime === "function"
+      ? formatMoscowTime(new Date(row.checkedAt)) : "";
+    const info = live ? [included ? "Цены за одного райдера." : row.note,
+      "Места, залог и доплаты уточни у клуба.", stamp && `${fresh ? "Проверено" : "Архив цен"} ${stamp} МСК`]
+      : [rental.seasonNote || rental.priceNote || "Ориентир из каталога. Уточни цены и наличие мест у клуба."];
+    return `<section>
+      <div class="rm-section-head">
+        <h3 class="rm-section-title">${included ? "Стоимость тура" : "Стоимость проката"}</h3>
+        <div class="rm-benefits">
+          ${included || rental.hasGear ? `<span>${icon("check", { size: 16 })}${included ? "Экипировка включена" : "Есть экипировка"}</span>` : ""}
+          ${included || rental.hasGuide ? `<span>${icon("check", { size: 16 })}Гид-инструктор</span>` : "Без гида"}
         </div>
-      </div>`;
+      </div>
+      <table class="rm-prices">${live ? renderPriceRows(row.tariffs) :
+        `<tbody><tr><th scope="row">Прокат и выезд</th><td>${esc(formatRentalMinPrice(rental))}</td></tr></tbody>`}</table>
+      <p class="rm-tariffs-meta">${esc(info.filter(Boolean).join(" "))}</p>
+    </section>`;
   }
 
   function renderRentalModalHtml() {
@@ -108,7 +104,7 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
     const bikes = Array.isArray(rental.bikes) ? rental.bikes : [];
     const fleet = Array.isArray(rental.fleet) ? rental.fleet : [];
     const reviews = Array.isArray(rental.reviews) ? rental.reviews : [];
-    const reviewsCount = getRentalReviewsCount(rental);
+    const reviewsCount = getRentalReviewsCount(rental) || reviews.length;
     const hasCoords = Number.isFinite(Number(rental.lat)) && Number.isFinite(Number(rental.lng));
     const primaryLink = links[0] || null;
     const extraLinks = links.slice(1);
@@ -124,10 +120,6 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
             : `<div class="rm-hero-fallback" aria-hidden="true">${esc(initials)}</div>`}
           <div class="rm-hero-scrim" aria-hidden="true"></div>
           <div class="rm-hero-top">
-            <div class="rm-hero-badges">
-              <span class="rm-num-pill">#${getRentalNum(rental)}</span>
-              ${rental.district ? `<span class="rm-glass-pill">${esc(rental.district)}</span>` : ""}
-            </div>
             <div class="rm-hero-actions">
               <button class="rm-hero-fav${isFav ? " is-fav" : ""}" type="button" data-fav-rental="${esc(rental.id)}" aria-label="${isFav ? "Убрать из избранного" : "В избранное"}" title="${isFav ? "В избранном" : "В избранное"}">
                 ${icon(isFav ? "star-filled" : "star", { size: 16 })}
@@ -137,30 +129,17 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
           </div>
           <div class="rm-hero-copy">
             <h2 id="modalTitle" class="rm-title">${esc(rental.name)}</h2>
-            ${heroSubtitle ? `<p class="rm-address">${esc(heroSubtitle)}</p>` : ""}
-            <div class="rm-rating-pill">${renderStars(rental.rating, reviewsCount)}</div>
+            ${heroSubtitle ? `<p class="rm-address">${icon("pin", { size: 16 })}${esc(heroSubtitle)}</p>` : ""}
           </div>
         </div>
 
         <div class="rm-body">
-          ${renderTariffCardsBlock(rental)}
-
-          <div class="rm-pills">
-            ${rental.hasGear ? `<span class="rm-pill is-ok">${icon("check", { size: 13 })} Экип включён</span>` : ""}
-            ${rental.hasGuide ? `<span class="rm-pill">Выезд с гидом</span>` : `<span class="rm-pill is-warn">Без гида / стадион</span>`}
-            ${classLabels.map((lbl) => `<span class="rm-pill">${esc(lbl)}</span>`).join("")}
-          </div>
-
-          ${rental.freshUpdate && rental.freshUpdate.text ? `
-            <div class="rm-note${freshRental(rental) ? " is-fresh" : ""}">
-              <span class="rm-note-dot" aria-hidden="true"></span>
-              <span><strong>${freshRental(rental) ? "Свежий завоз" : "О базе"}:</strong> ${esc(rental.freshUpdate.text)}</span>
-            </div>` : ""}
+          ${renderPrices(rental)}
 
           ${bikes.length > 0 ? `
             <section class="rm-section">
               <div class="rm-section-head">
-                <h3 class="rm-section-title">Парк техники (${bikes.length})</h3>
+                <h3 class="rm-section-title">Парк техники</h3>
               </div>
               <ul class="rm-fleet-grid">
                 ${bikes.map((b, bIdx) => {
@@ -170,26 +149,27 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
                   const mediaCls = photoUrl ? (isCover ? "rm-bike-media is-cover" : "rm-bike-media is-photo") : "rm-bike-media";
                   const powerWeight = [sp.power, sp.weight].filter(Boolean).join(" · ") || "—";
                   return `
-                    <li class="rm-bike-card">
+                    <li class="rm-bike-card"><details><summary>
                       <div class="${mediaCls}">
                         ${photoUrl
                           ? `<img class="rm-bike-photo" src="${esc(photoUrl)}" alt="${esc(b.name)}" loading="lazy" decoding="async" data-lightbox-src="${esc(photoUrl)}" data-lightbox-caption="${esc(b.name)}" data-fallback-bike-rental="${esc(rental.id)}" data-fallback-bike-idx="${bIdx}">`
                           : (typeof renderBikePreviewSvg === "function" ? renderBikePreviewSvg(b) : "")}
-                        ${sp.cls ? `<span class="rm-bike-cls">${esc(sp.cls)}</span>` : ""}
-                        ${b.isNew ? `<span class="rm-new-pill">NEW</span>` : ""}
                       </div>
+                      <span class="rm-model">
+                        <strong>${esc(b.name)}</strong>
+                        <small>${esc([sp.cls, b.isNew && "Новинка"].filter(Boolean).join(" · "))}</small>
+                      </span>
+                      ${icon("chevron-right", { size: 18 })}
+                      </summary>
                       <div class="rm-bike-body">
-                        <div class="rm-bike-head">
-                          <strong class="rm-bike-name">${esc(b.name)}</strong>
-                          ${!rental.liveTariffs && b.price ? `<span class="rm-bike-price price-num">${esc(b.price)}</span>` : ""}
-                        </div>
+                        ${!rental.liveTariffs && b.price ? `<span>${esc(b.price)}</span>` : ""}
                         <div class="rm-bike-specs-grid">
                           <div class="rm-bike-spec"><span>Двигатель</span><strong>${esc(sp.engine || "—")}</strong></div>
                           <div class="rm-bike-spec"><span>Мощность / Вес</span><strong>${esc(powerWeight)}</strong></div>
                           <div class="rm-bike-spec is-wide"><span>Подвеска</span><strong>${esc(sp.suspension || "—")}</strong></div>
                         </div>
                       </div>
-                    </li>`;
+                    </details></li>`;
                 }).join("")}
               </ul>
             </section>` : fleet.length > 0 ? `
@@ -200,8 +180,26 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
               </ul>
             </section>` : ""}
 
-          <section id="rentalReviewsSection" class="rm-section rm-reviews">
-            <h3 class="rm-section-title">Отзывы райдеров (${reviews.length})</h3>
+          <div class="rm-more">
+          <details name="rental-info"><summary>О базе</summary>
+          <div class="rm-about">
+          <span>#${getRentalNum(rental)} · ${esc(rental.district || rental.name)}</span>
+          <div class="rm-pills">${classLabels.map((lbl) => `<span class="rm-pill">${esc(lbl)}</span>`).join("")}
+          </div>
+
+          ${rental.freshUpdate && rental.freshUpdate.text ? `
+            <div class="rm-note${freshRental(rental) ? " is-fresh" : ""}">
+              <span class="rm-note-dot" aria-hidden="true"></span>
+              <span><strong>${freshRental(rental) ? "Свежий завоз" : "О базе"}:</strong> ${esc(rental.freshUpdate.text)}</span>
+            </div>` : ""}
+
+          <div class="rm-pills">
+          <button class="btn rm-action-btn" type="button" data-focus-rental-map="${esc(rental.id)}">На карте</button>
+          ${extraLinks.map((s) => `<a class="btn rm-action-btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join("")}
+          </div></div></details>
+          <details name="rental-info" id="rentalReviewsSection" class="rm-reviews"${state.pendingScrollSelector === "#rentalReviewsSection" ? " open" : ""}>
+            <summary>Отзывы · ${reviewsCount}</summary>
+            ${renderStars(rental.rating, reviewsCount)}
             ${partialReviews(rental)}
             ${reviews.length === 0
               ? `<p class="rm-empty-reviews">${rental.reviewsCount ? "" : "Текстовых отзывов пока нет — оставьте первый."}</p>`
@@ -241,19 +239,17 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
                 <button class="btn btn-primary" type="submit">Опубликовать отзыв</button>
               </div>
             </form>
-          </section>
+          </details></div>
         </div>
         </div>
 
         <div class="rm-footer">
+          ${hasCoords
+            ? `<a class="btn rm-action-btn" href="https://yandex.ru/maps/?rtext=~${encodeURIComponent(rental.lat)},${encodeURIComponent(rental.lng)}" target="_blank" rel="noopener noreferrer">${icon("pin", { size: 16 })} Маршрут</a>`
+            : ""}
           ${primaryLink
             ? `<a class="btn btn-primary rm-cta" href="${esc(primaryLink.url)}" target="_blank" rel="noopener noreferrer">${esc(primaryLink.label)} ↗</a>`
             : ""}
-          ${hasCoords
-            ? `<a class="btn rm-action-btn" href="https://yandex.ru/maps/?rtext=~${encodeURIComponent(rental.lat)},${encodeURIComponent(rental.lng)}" target="_blank" rel="noopener noreferrer">Маршрут в Яндекс.Картах ↗</a>`
-            : ""}
-          <button class="btn rm-action-btn" type="button" data-focus-rental-map="${esc(rental.id)}">На карте</button>
-          ${extraLinks.map((s) => `<a class="btn rm-action-btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join("")}
         </div>
       </div>
     `;
