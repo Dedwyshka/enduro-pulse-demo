@@ -247,8 +247,8 @@ html.wish-locked, html.wish-locked body {overflow:hidden;overscroll-behavior:non
 
 /* Rental detail modal — Concept 1 in ENDURO.PULSE Roadbook style */
 .modal-shell.is-rental-modal {
-  display:flex; flex-direction:column; padding:0; max-width:780px; overflow:hidden;
-  border-radius:10px; background:var(--bg-surface); border-color:var(--border-strong);
+  display:flex; flex-direction:column; padding:0; width:min(920px,96vw); max-width:920px; overflow:hidden;
+  border-radius:16px; background:var(--bg-surface); border-color:var(--border-strong);
 }
 .modal-shell.is-rental-modal #modalBody { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; overflow:hidden; }
 .modal-shell.is-rental-modal .modal-close {
@@ -269,26 +269,15 @@ html.wish-locked, html.wish-locked body {overflow:hidden;overscroll-behavior:non
   .rm-scroll { scrollbar-width:thin; scrollbar-color:var(--border-subtle) transparent; }
 }
 .rm-hero {
-  position:relative; min-height:236px; display:flex; flex-direction:column; justify-content:space-between;
-  padding:14px 20px 18px; overflow:hidden; background:#151515; border-bottom:1px solid var(--border-subtle);
+  position:relative; min-height:195px; display:flex; flex-direction:column; justify-content:space-between;
+  padding:14px 14px 24px 32px; overflow:hidden; background:#151515; border-bottom:1px solid var(--border-subtle);
 }
-.rm-hero-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 42%; cursor:zoom-in; transition:transform 260ms ease; }
+.rm-hero-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 34%; cursor:zoom-in; transition:transform 260ms ease; }
 .rm-hero:hover .rm-hero-img { transform:scale(1.015); }
 .rm-hero-fallback { position:absolute; inset:0; display:grid; place-items:center; font:700 74px/1 "Open Sans Condensed",sans-serif; letter-spacing:.04em; color:rgba(255,255,255,.08); user-select:none; }
 .rm-hero-scrim { position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(16,16,16,.58) 0%, rgba(16,16,16,.2) 38%, rgba(16,16,16,.88) 84%, rgba(16,16,16,.96) 100%); }
 .rm-hero-top, .rm-hero-copy { position:relative; z-index:2; }
-.rm-hero-top { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-right:44px; }
-.rm-hero-badges { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
-.rm-num-pill {
-  display:inline-flex; align-items:center; padding:3px 9px; border-radius:5px;
-  background:var(--accent); color:var(--accent-ink); font:700 13px/1.2 "Open Sans Condensed",sans-serif; letter-spacing:.02em;
-}
-.rm-glass-pill {
-  display:inline-flex; align-items:center; padding:4px 10px; border-radius:6px;
-  background:linear-gradient(115deg, rgba(255,255,255,.1), transparent 65%), rgba(16,16,18,.74);
-  border:1px solid rgba(255,255,255,.28); color:#fafafa; font-size:12px; font-weight:600;
-  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
-}
+.rm-hero-top { display:flex; align-items:center; justify-content:flex-end; gap:8px; padding-right:44px; }
 .rm-hero-fav {
   display:grid; place-items:center; width:36px; height:36px; border-radius:6px;
   background:linear-gradient(115deg, rgba(255,255,255,.1), transparent 65%), rgba(16,16,18,.76);
@@ -297,28 +286,26 @@ html.wish-locked, html.wish-locked body {overflow:hidden;overscroll-behavior:non
 }
 .rm-hero-fav:hover { border-color:var(--accent); background:rgba(16,16,18,.94); }
 .rm-hero-fav.is-fav { color:var(--warn); border-color:var(--warn); }
-.rm-hero-copy { margin-top:68px; display:flex; flex-direction:column; gap:5px; }
-.rm-title { margin:0; font:700 clamp(1.65rem,3.2vw,2.15rem)/1.05 "Open Sans Condensed",sans-serif; letter-spacing:-.015em; color:#fafafa; text-shadow:0 2px 12px rgba(0,0,0,.55); }
+.rm-hero-actions button, .modal-shell.is-rental-modal .modal-close { width:36px; height:36px; border-radius:50%; background:rgba(15,16,17,.9); border:0; }
+.rm-hero-copy { margin-top:24px; display:flex; flex-direction:column; gap:5px; }
+.rm-title { margin:0; padding-left:12px; border-left:4px solid #ff5449; font:700 clamp(30px,3.2vw,40px)/1.05 "Open Sans Condensed",sans-serif; letter-spacing:-.015em; color:#fafafa; text-shadow:0 2px 12px rgba(0,0,0,.55); }
 .rm-address { margin:0; font-size:13px; color:#ece8e7; text-shadow:0 1px 8px rgba(0,0,0,.55); }
-.rm-rating-pill {
-  align-self:flex-start; margin-top:4px; display:inline-flex; align-items:center; gap:6px; padding:3px 9px;
-  border-radius:5px; background:rgba(16,16,18,.74); border:1px solid rgba(255,255,255,.24); color:#ece8e7; font-size:12px;
-}
-.rm-rating-pill small { color:#dcdcdc; }
-.rm-body { padding:18px 20px 20px; display:flex; flex-direction:column; gap:16px; }
-.rm-tariffs-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.rm-tariffs-grid.is-single { grid-template-columns:minmax(0,1fr); }
-.rm-tariff-card {
-  display:flex; flex-direction:column; gap:6px; padding:12px 14px; border-radius:7px;
-  background:var(--bg-canvas); border:1px solid var(--border-subtle); border-left:3px solid var(--accent);
-}
-.rm-tariff-card.is-stale { border-left-color:var(--border-strong); opacity:.82; }
-.rm-tariff-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
-.rm-tariff-name { font-size:13px; font-weight:700; color:var(--text-primary); line-height:1.3; }
-.rm-tariff-dur { flex-shrink:0; padding:2px 7px; border-radius:4px; background:var(--bg-elevated); border:1px solid var(--border-subtle); color:var(--text-secondary); font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; }
-.rm-tariff-price { font:700 1.45rem/1.1 "Open Sans Condensed",sans-serif; color:var(--accent); font-variant-numeric:tabular-nums; }
-.rm-tariff-sub { font-size:12px; color:var(--text-secondary); line-height:1.4; }
-.rm-tariffs-meta { margin:-6px 0 0; font-size:12px; color:var(--text-muted); line-height:1.45; }
+.rm-body { padding:22px 32px 28px; display:flex; flex-direction:column; gap:20px; overflow-wrap:anywhere; }
+.rm-benefits, .rm-benefits span, .rm-address { display:flex; align-items:center; gap:6px; }
+.rm-benefits { flex-wrap:wrap; gap:6px 18px; font-size:14px; color:var(--text-secondary); }
+.rm-benefits svg { color:var(--accent); }
+.rm-address svg { flex:none; }
+.rm-prices { width:100%; border-collapse:collapse; margin-top:6px; color:var(--text-primary); font-size:14px; }
+.rm-prices tr { border-bottom:1px solid var(--border-subtle); }
+.rm-prices tbody tr:last-child { border:0; }
+.rm-prices td, .rm-prices th { border:0; padding-right:0; }
+.rm-prices th { background:transparent; color:inherit; text-transform:none; letter-spacing:normal; font-size:inherit; text-align:left; padding:7px 0; font-weight:700; }
+.rm-prices thead th { font-weight:400; color:var(--text-secondary); }
+.rm-prices th + th, .rm-prices td { text-align:right; padding-left:8px; }
+.rm-prices td { font:700 24px/1.2 "Open Sans Condensed",sans-serif; padding-block:12px; font-variant-numeric:tabular-nums; }
+.rm-prices small, .rm-tariffs-meta, .rm-model small { display:block; font:400 13px/1.45 "Open Sans",sans-serif; color:var(--text-secondary); margin:4px 0 0; }
+.rm-prices td span { white-space:nowrap; display:block; }
+.rm-prices td small { display:inline; margin-right:8px; }
 .rm-pills { display:flex; flex-wrap:wrap; gap:6px; }
 .rm-pill { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:5px; background:var(--bg-elevated); border:1px solid var(--border-subtle); color:var(--text-secondary); font-size:12px; font-weight:600; }
 .rm-pill.is-ok { background:var(--ok-soft); border-color:color-mix(in srgb, var(--ok) 45%, transparent); color:var(--ok); }
@@ -328,35 +315,35 @@ html.wish-locked, html.wish-locked body {overflow:hidden;overscroll-behavior:non
 .rm-note-dot { flex-shrink:0; width:6px; height:6px; border-radius:50%; margin-top:7px; background:var(--border-strong); }
 .rm-note.is-fresh { border-color:color-mix(in srgb, var(--accent) 45%, var(--border-subtle)); }
 .rm-note.is-fresh .rm-note-dot { background:var(--accent); }
-.rm-section { display:flex; flex-direction:column; gap:10px; padding-top:14px; border-top:1px solid var(--border-subtle); }
+.rm-section { display:grid; gap:12px; }
 .rm-section-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-.rm-section-title { margin:0; font:700 .95rem/1.15 "Open Sans Condensed",sans-serif; letter-spacing:.04em; text-transform:uppercase; color:var(--text-secondary); }
+.rm-section-title { margin:0; font:700 24px/1.15 "Open Sans Condensed",sans-serif; color:var(--text-primary); }
 .rm-fleet-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .rm-bike-card {
   display:flex; flex-direction:column; border-radius:8px; background:var(--bg-canvas);
   border:1px solid var(--border-subtle); overflow:hidden; transition:border-color 150ms ease;
 }
+[data-theme="light"] .rm-bike-photo { mix-blend-mode:multiply; }
 .rm-bike-card:hover { border-color:var(--border-strong); }
-.rm-bike-media { position:relative; height:142px; background:var(--bg-elevated); border-bottom:1px solid var(--border-subtle); overflow:hidden; }
+.rm-bike-media { position:relative; width:36%; height:100px; background:var(--bg-elevated); overflow:hidden; }
 .rm-bike-media.is-photo { background:#f5f4f2; padding:8px; }
 .rm-bike-media.is-cover { background:var(--bg-elevated); padding:0; }
 .rm-bike-media svg, .rm-bike-photo { width:100%; height:100%; display:block; }
 .rm-bike-photo { object-fit:contain; object-position:center; cursor:zoom-in; transition:transform 220ms ease; }
 .rm-bike-media.is-cover .rm-bike-photo { object-fit:cover; }
 .rm-bike-card:hover .rm-bike-photo { transform:scale(1.03); }
-.rm-bike-cls {
-  position:absolute; top:8px; left:8px; padding:2px 7px; border-radius:4px;
-  background:rgba(16,16,18,.78); border:1px solid rgba(255,255,255,.18); color:#fafafa;
-  font-size:10.5px; font-weight:700; letter-spacing:.02em; pointer-events:none;
-}
-.rm-bike-media .rm-new-pill {
-  position:absolute; top:8px; right:8px; padding:2px 7px; border-radius:4px;
-  background:var(--accent); color:var(--accent-ink); font-size:10px; font-weight:800; letter-spacing:.04em; pointer-events:none;
-}
+.rm-modal summary { display:flex; align-items:center; cursor:pointer; list-style:none; }
+.rm-modal summary::-webkit-details-marker { display:none; }
+.rm-bike-card summary { gap:12px; padding-right:12px; }
+.rm-model { flex:1; font-size:15px; }
+.rm-bike-card summary > svg { flex:none; color:var(--text-secondary); }
+.rm-bike-card details[open] summary > svg { transform:rotate(90deg); }
+.rm-more { border-top:1px solid var(--border-subtle); display:flex; flex-wrap:wrap; gap:0 26px; padding-top:6px; }
+.rm-more summary { min-height:42px; font-size:14px; color:var(--text-secondary); }
+.rm-more details[open] { width:100%; }
+.rm-more summary:hover, .rm-more details[open] summary { color:var(--accent); }
+.rm-about { display:grid; gap:12px; font-size:14px; }
 .rm-bike-body { display:flex; flex-direction:column; gap:8px; padding:11px 12px 12px; }
-.rm-bike-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
-.rm-bike-name { font:700 1.05rem/1.15 "Open Sans Condensed",sans-serif; letter-spacing:-.01em; color:var(--text-primary); }
-.rm-bike-price { flex-shrink:0; font-size:12px; font-weight:700; color:var(--accent); }
 .rm-bike-specs-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
 .rm-bike-spec { padding:5px 7px; border-radius:5px; background:var(--bg-surface); border:1px solid var(--border-subtle); min-width:0; }
 .rm-bike-spec.is-wide { grid-column:1 / -1; }
@@ -364,17 +351,30 @@ html.wish-locked, html.wish-locked body {overflow:hidden;overscroll-behavior:non
 .rm-bike-spec strong { display:block; margin-top:1px; font-size:11.5px; font-weight:700; color:var(--text-primary); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .rm-empty-reviews { margin:0 0 8px; font-size:13px; color:var(--text-muted); }
 .rm-footer {
-  flex-shrink:0; z-index:6; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px 20px;
+  flex-shrink:0; z-index:6; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:12px; padding:14px 32px;
   background:var(--bg-surface); border-top:1px solid var(--border-subtle);
 }
-.rm-cta { min-height:38px; padding-inline:16px; border-radius:5px; font-weight:700; }
-.rm-action-btn { min-height:38px; border-radius:5px; background:var(--bg-elevated); border-color:var(--border-subtle); }
+.rm-footer .rm-cta { min-height:44px; background:var(--accent); color:var(--accent-ink); padding-inline:16px; border-radius:5px; font-weight:700; }
+.rm-footer .rm-cta:hover { background:var(--accent-hover); }
+.rm-action-btn { min-height:42px; border-radius:5px; background:var(--bg-elevated); border-color:var(--border-subtle); }
 .rm-action-btn:hover { border-color:var(--accent); }
 @media (max-width:640px) {
-  .rm-hero { min-height:200px; padding:12px 16px 14px; }
-  .rm-hero-copy { margin-top:46px; }
+  .rm-hero { min-height:170px; padding:14px 14px 16px; }
+  .rm-hero-copy { margin-top:22px; }
   .rm-body { padding:14px 16px 16px; }
-  .rm-tariffs-grid, .rm-fleet-grid { grid-template-columns:minmax(0,1fr); }
+  .rm-section-title { font-size:22px; }
+  .rm-benefits, .rm-prices, .rm-model { font-size:13px; }
+  .rm-prices td { font-size:19px; }
+  .rm-prices td small { display:block; margin:0; }
+  .rm-prices th + th { width:29%; }
+  .rm-prices th:nth-last-child(3) ~ td { white-space:nowrap; }
+  .rm-prices th:first-child:nth-last-child(2) { width:54%; }
+  .rm-prices thead th { font-size:12px; }
+  .rm-bike-card summary { flex-direction:column; padding:0; gap:0; align-items:stretch; }
+  .rm-bike-card summary > svg { display:none; }
+  .rm-bike-media { width:100%; height:90px; }
+  .rm-model { padding:10px; }
+  .rm-bike-specs-grid { grid-template-columns:1fr; }
+  .rm-footer .btn { padding-inline:8px; font-size:13px; flex:1; white-space:normal; }
   .rm-footer { padding:10px 16px; }
-  .rm-cta { flex:1 1 auto; justify-content:center; }
 }
