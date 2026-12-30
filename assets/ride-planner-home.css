@@ -3,7 +3,7 @@
 .ride-home-picker {padding:clamp(22px,3vw,44px);display:flex;flex-direction:column;min-height:460px;min-width:0}
 .ride-home figure {position:relative;margin:0;border-radius:0 15px 15px 0;overflow:hidden}
 .ride-home figure img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.68) brightness(.87)}
-.ride-home figcaption {position:absolute;inset:auto 0 0;padding:68px 26px 24px;color:white;background:linear-gradient(transparent,#000b);font-size:14px}
+.ride-home figcaption {position:absolute;inset:auto 0 0;font-size:14px}
 .rh-track,.rh-actions,.rh-caption,.rh-counter {display:flex;align-items:center;justify-content:space-between;gap:6px}
 .rh-track i {height:3px;flex:1;background:var(--border-subtle)}
 .rh-track .filled {background:var(--accent)}
@@ -29,8 +29,8 @@
 .rh-actions svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:850px){
 .ride-home{grid-template-columns:100%}
-.ride-home figure {grid-row:1;height:180px;border-radius:15px 15px 0 0}
-.ride-home figcaption{padding:44px 18px 12px}
+.ride-home figure {grid-row:1;border-radius:15px 15px 0 0}
+
 .ride-home-picker{min-height:350px;padding:20px}
 .ride-home-fields{gap:12px}
 .rh-counter button{width:36px}
@@ -50,3 +50,30 @@
 .area-options button {white-space:normal;justify-content:start;text-align:left}
 .area-options [aria-pressed=true] {border-color:var(--accent)}
 .area-picker form {margin-top:12px}
+.ride-home figure figcaption {
+  padding:110px 34px 22px;
+  background:linear-gradient(transparent,rgba(0,0,0,.68) 36%,rgba(0,0,0,.91) 80%);
+  color:#bbb;
+}
+.ride-home .rh-intro h2 {
+  margin:0;
+  font:700 clamp(36px,3.3vw,50px)/1.08 "Open Sans Condensed",sans-serif;
+  letter-spacing:-.02em;
+  color:#fff;
+}
+.ride-home .rh-intro p {
+  max-width:40ch;
+  margin:10px 0 20px;
+  font:400 16px/1.5 "Open Sans",sans-serif;
+  color:#eee;
+}
+@media(max-width:850px){
+  .ride-home figure {min-height:260px;display:flex;align-items:end}
+  .ride-home figure figcaption {position:relative;width:100%;padding:70px 18px 14px}
+  .ride-home .rh-intro h2 {font-size:34px}
+  .ride-home .rh-intro p {font-size:14px;margin-bottom:14px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ride-home figure img {animation:ride-photo-enter .35s ease-out}
+  @keyframes ride-photo-enter {from {opacity:.65} to {opacity:1}}
+}

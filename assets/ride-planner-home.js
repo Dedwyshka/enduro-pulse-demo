@@ -54,10 +54,65 @@
           <button type="submit"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button>
         </div>
       </form>
-      <figure><img alt="" fetchpriority="high"><figcaption></figcaption></figure>`;
+      <figure><img alt="" fetchpriority="high"><figcaption>
+        <div class="rh-intro">
+          <h2>Куда катнуть?</h2>
+          <p>За три шага подберём прокат в Москве и области или найдём выезд на своём байке.</p>
+        </div>
+        <span data-photo-label></span>
+      </figcaption></figure>`;
     const form = section.querySelector('form'), fields = form.elements;
     const steps = [...form.querySelectorAll('.ride-home-fields')];
-    const photos = [['r2','ПИТБАЙК 24 · Истра'],['r12','KrossMoto · Звенигород'],['r5','KrossMoto · Пушкино']];
+    const photos = [
+      ['r2.jpg', 'ПИТБАЙК 24 · Истра'],
+      ['r21.jpg', 'ЭндуроЛидер · Балашиха'],
+      ['r23.jpg', 'Ерино Родео · Новая Москва'],
+      ['r12.jpg', 'KrossMoto · Звенигород'],
+      ['r1.jpg', 'Enduro Trail House · Дмитровка'],
+      ['r4.webp', 'ПИТБАЙК 24 · Домодедово'],
+      ['r5.jpg', 'KrossMoto · Пушкино'],
+      ['r17.jpg', 'Эндуропрокат.Москва · Петрово-Дальнее'],
+      ['r25.jpg', 'Pro_kat.enduro · Домодедово'],
+      ['r24.webp', 'ENDUROQUADRO50 · Балашиха']
+    ];
+    const intro = section.querySelector('.rh-intro');
+    const opening = [intro.querySelector('h2').textContent, intro.querySelector('p').textContent];
+    const interval = 10 * 60 * 1000;
+    let start = Date.now();
+    try {
+      const key = 'ep-ride-photo-start';
+      const saved = Number(sessionStorage.getItem(key));
+      if (saved > 0 && saved <= start) start = saved;
+      else sessionStorage.setItem(key, String(start));
+    } catch { /* В приватном режиме достаточно таймера страницы. */ }
+    let timer, request = 0, current = '';
+    function refreshPhoto() {
+      clearTimeout(timer);
+      const token = ++request;
+      if (document.hidden || !section.isConnected) return;
+      const elapsed = Math.max(0, Date.now() - start);
+      const index = (Math.floor(elapsed / interval) + step * 3) % photos.length;
+      timer = setTimeout(refreshPhoto, interval - elapsed % interval);
+      function load(offset) {
+        if (token !== request || offset >= photos.length) return;
+        const [file, caption] = photos[(index + offset) % photos.length];
+        if (file === current) return;
+        const next = new Image();
+        next.alt = '';
+        next.fetchPriority = current ? 'auto' : 'high';
+        next.onerror = () => load(offset + 1);
+        next.onload = () => {
+          if (token !== request || !section.isConnected) return;
+          section.querySelector('figure img').replaceWith(next);
+          section.querySelector('[data-photo-label]').textContent = caption;
+          current = file;
+        };
+        next.src = './assets/rentals/' + file;
+      }
+      load(0);
+    }
+    document.addEventListener('visibilitychange', refreshPhoto);
+    section.refreshPhoto = refreshPhoto;
     const hint = form.querySelector('[data-hint]');
     let step = 0;
     const allOwn = () => +fields.own.value === +fields.people.value;
@@ -81,8 +136,16 @@
       const title = form.querySelector('h1');
       title.textContent = ['Кто едет?', 'Когда и куда?', own ? 'Едем на своих' : 'Что взять в прокате?'][step];
       form.querySelector('[type=submit] span').textContent = step < 2 ? 'Дальше' : own ? 'Показать события' : 'Показать варианты';
-      section.querySelector('img').src = './assets/rentals/' + photos[step][0] + '.jpg';
-      section.querySelector('figcaption').textContent = photos[step][1];
+      const copy = [
+        opening,
+        ['Куда держим курс?', 'Выбери направление и уровень катания. Если с датой ещё не решили, оставь её открытой.'],
+        own
+          ? ['Свои байки, новые трассы', 'Загляни в календарь. Посмотри, где собираются райдеры и как присоединиться к выезду.']
+          : ['Собираемся в путь', 'Выбери байк и время в седле. Если нужны экипировка или инструктор, отметь их в списке.']
+      ][step];
+      intro.querySelector('h2').textContent = copy[0];
+      intro.querySelector('p').textContent = copy[1];
+      refreshPhoto();
       if (!step) count();
       else if (step === 1) hint.textContent = 'Если дата пока под вопросом, оставь поле пустым.';
       else hint.textContent = own ? [fields.people.value + ' чел.', fields.region.selectedOptions[0].text, fields.day.value || 'Любая дата', fields.level.selectedOptions[0].text + ' уровень'].join(' · ') :
@@ -129,7 +192,10 @@
     if (!container) return;
     if (!picker) picker = buildPicker();
     picker.querySelector('input[name="day"]').min = today();
-    if (picker.parentNode !== container) container.replaceChildren(picker);
+    if (picker.parentNode !== container) {
+      container.replaceChildren(picker);
+      picker.refreshPhoto();
+    }
   }
 
   function chooseArea(regions,current,points,select){
