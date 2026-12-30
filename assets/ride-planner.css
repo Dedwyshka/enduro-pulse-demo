@@ -168,13 +168,10 @@
 .ep-ride .ep-r-top {flex-wrap:wrap}
 .ep-trip .ep-r-top>span {display:flex;align-items:center;gap:8px}
 .ep-ride .ep-trip.ep-r-picked {outline:2px solid color-mix(in srgb,var(--accent) 78%,var(--bg-surface));outline-offset:1px}
-.ep-trip .ep-r-top :is(.ep-choose,span) {min-height:38px;display:inline-flex;align-items:center;font-weight:700}
-.ep-trip .ep-r-top .ep-choose {padding:0 12px;background:var(--bg-elevated);border-radius:7px;text-decoration:none}
-.ep-trip .ep-r-top .ep-choose:hover {background:var(--bg-hover)}
+.ep-trip .ep-r-top>span {min-height:38px;display:inline-flex;align-items:center;font-weight:700}
 .ep-trip.ep-r-picked .ep-r-top>span {color:var(--text-primary)}
 @media(max-width:760px){
-.ep-trip .ep-r-top :is(.ep-choose,span) {min-height:44px;justify-content:center;text-align:center;padding:0 4px}
-.ep-trip .ep-r-top .ep-choose {padding:0 4px}
+.ep-trip .ep-r-top>span {min-height:44px;justify-content:center;text-align:center;padding:0 4px}
 }
 .ep-r-picked .ep-r-top>span:before {content:"";width:7px;height:7px;background:var(--accent);border-radius:50%}
 .ep-trip .ep-r-actions {flex-wrap:wrap}

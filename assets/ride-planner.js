@@ -45,13 +45,10 @@
     const photo = /^\.\/assets\/rentals\/[\w-]+\.(jpg|png|webp)$/i.test(item.photo || '')
       ? `<img alt="" src="${html(item.photo)}" width="100" height="82">` : '';
     const rate = cost.average === null ? 'Цена на человека по запросу' : money(Math.round(cost.average * 100) / 100) + ' на человека';
-    const switcher = !first && !plan.readonly
-      ? `<a class="ep-choose" href="${html(path(f, item, main) + (plan.mainRight || !main ? '' : '&mainRight=1'))}">Сделать основным</a>`
-      : '';
     return `<article class="ep-r-option ep-trip ${first ? 'ep-r-picked' : 'ep-spare'}">
       ${photo}
       <div class="ep-trip-body">
-        <div class="ep-r-top">${switcher || `<span>${first ? 'Основной вариант' : 'План Б'}</span>`}
+        <div class="ep-r-top"><span>${first ? 'Основной вариант' : 'План Б'}</span>
           ${plan.readonly ? '' : `<details class="ep-change"><summary>Заменить</summary>${select}</details>`}</div>
         <div class="ep-name"><h2><a href="${html(local)}">${html(item.title)}</a></h2>
           <p>${html(item.where)}${item.event ? ' · ' + html(item.when) : ''}</p></div>
@@ -142,25 +139,11 @@
 
   let nextFocus = '';
   const accounts = new WeakMap();
-  const pendingSelection = new WeakMap();
   function setAccount(planner, nick) {
     accounts.get(planner)?.(nick);
   }
   function render(container, input) {
     const plan = buildPlan(input);
-    // При смене основного варианта ручные цены остаются у своей базы.
-    const transfer = pendingSelection.get(container);
-    pendingSelection.delete(container);
-    if (transfer && transfer.hash === window.location.hash && !plan.readonly) {
-      for (const item of [plan.main, plan.backup]) {
-        const previous = transfer.items.find(entry => entry?.id === item?.id);
-        if (item && previous) {
-          item.rent = previous.rent;
-          item.own = previous.own;
-          item.guideExtra = previous.guideExtra;
-        }
-      }
-    }
     container.innerHTML = content(plan);
     const root = container.querySelector('.ep-ride');
     root.querySelectorAll('[data-toggle-trip]').forEach(button => {
@@ -172,10 +155,6 @@
       });
     });
     if (plan.readonly) return;
-    root.querySelector('.ep-choose')?.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      pendingSelection.set(container, { hash: event.currentTarget.hash, items: [plan.main, plan.backup] });
-    });
     const form = root.querySelector('form');
     root.addEventListener('input', event => {
       if (form.contains(event.target) || event.target.matches('[data-quote]')) root.dataset.edited = 'true';

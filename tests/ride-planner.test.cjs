@@ -153,11 +153,12 @@ test("Прокат выходного дня, летний сезон, сутк�
   assert.match(plan.main.note,/сутки/i);
 });
 
-test('Выбор правой базы сохраняет расположение обеих карточек и их контакты в ссылке', () => {
+test('Старая ссылка с основной базой справа сохраняет порядок и контакты без переключателя', () => {
   const plan = build('people=3&main=r2&backup=r5&mainRight=1');
   const shared = build(planner.shareUrl('https://example.test/', plan).split('?')[1]);
   for (const current of [plan, shared]) {
     assert.equal(current.main.id, 'r2');
+    assert.doesNotMatch(planner.content(current), /ep-choose|Сделать основным/);
     const cards = planner.content(current).split('<article ').slice(1);
     assert.equal(cards.length, 2);
     assert.match(cards[0], /ep-spare/);
