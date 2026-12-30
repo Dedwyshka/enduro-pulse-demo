@@ -251,3 +251,63 @@
   .profile-avatar-xl { width: 64px; height: 64px; font-size: 20px; margin-top: -30px; }
 }
 
+
+/* Формы входа и подтверждения почты */
+.modal-shell.is-auth-modal {
+  max-width: 446px;
+  max-height: min(94dvh, calc(100dvh - 20px));
+  padding: clamp(20px, 5vw, 34px);
+  background: var(--bg-surface);
+  border: 0;
+  border-radius: 22px;
+  color: var(--text-primary);
+  font: 400 14px/1.45 "Open Sans", sans-serif;
+  box-shadow: 0 22px 75px #0005;
+}
+.is-auth-modal #modalClose {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  margin: 0;
+  width: 42px;
+  height: 42px;
+  color: var(--text-secondary);
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+}
+.is-auth-modal #modalClose:hover { background: var(--bg-hover); }
+.auth-brand { display:flex; align-items:center; gap:7px; font-size:14px; font-weight:700; letter-spacing:-.04em }
+.auth-brand svg { color:var(--accent) }
+.is-auth-modal .modal-title { margin:20px 0; font:700 29px/1.2 "Open Sans",sans-serif; letter-spacing:-.045em; text-transform:none }
+.is-auth-modal .form-stack { display:flex; flex-direction:column; gap:17px; margin:0 }
+.is-auth-modal .form-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:16px }
+.is-auth-modal [role="note"] { margin:0 }
+.is-auth-modal .field { display:grid; grid-template-columns:minmax(0,1fr); gap:7px; min-width:0 }
+.is-auth-modal label, .is-auth-modal .check-pill { color:var(--text-secondary); font:400 14px/1.4 "Open Sans",sans-serif; margin:0 }
+.is-auth-modal .field input:not([type=checkbox]) {
+  width:100%; min-width:0; height:48px; padding:0 14px;
+  border-radius:11px; border:1px solid transparent;
+  background:var(--bg-elevated); color:var(--text-primary); font:400 16px "Open Sans",sans-serif;
+}
+.is-auth-modal .field input:not([type=checkbox]):focus { border-color:var(--text-muted); outline:0; box-shadow:none }
+.is-auth-modal input::placeholder { color:var(--text-muted); font-size:14px; opacity:.85 }
+.is-auth-modal .pass-toggle-btn { width:42px; height:42px; right:1px }
+.is-auth-modal .link-btn, .is-auth-modal a { color:var(--text-primary); font-size:inherit; font-weight:400; text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--text-muted); padding:0 }
+.is-auth-modal .link-btn:hover, .is-auth-modal a:hover { text-decoration-color:currentColor }
+.is-auth-modal .btn-primary { width:100%; min-height:48px; font:700 15px "Open Sans",sans-serif; border:0; border-radius:12px; color:var(--accent-ink); background:var(--auth-action); box-shadow:none }
+.is-auth-modal .btn-primary:hover { background:var(--auth-action-hover) }
+.is-auth-modal .btn-primary:disabled { opacity:.65; cursor:wait }
+.is-auth-modal .field-hint, .is-auth-modal #regLegalConsent + label { color:var(--text-muted); font-weight:400; font-size:12.5px; line-height:1.5 }
+.auth-switch { margin-top:23px; text-align:center; color:var(--text-muted) }
+.auth-switch .link-btn { font-weight:700 }
+.is-auth-modal .hidden { display:none !important }
+@media(max-width:480px) {
+  #modalOverlay:has(.is-auth-modal) { padding:10px }
+  .is-auth-modal .modal-title { margin:16px 0; font-size:26px }
+  .is-auth-modal .form-stack { gap:14px }
+}
+.is-auth-modal .link-btn { min-height:28px; text-decoration:none; font-size:14px }
+.is-auth-modal .link-btn:hover { text-decoration:underline }
+.is-auth-modal .field .link-btn { font-size:13px }
+.is-auth-modal .field-hint a,.is-auth-modal #regLegalConsent + label a { font-weight:400 }
+.is-auth-modal .field:has(#loginPassword) { gap:4px }

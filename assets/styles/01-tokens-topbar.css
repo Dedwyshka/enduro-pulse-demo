@@ -45,6 +45,8 @@
   --text-secondary: #dcdcdc;
   --text-muted: #b8b8b8;
   --accent: #ff5449;
+  --auth-action: #ff7465;
+  --auth-action-hover: #ff887b;
   --accent-hover: #ff8277;
   --accent-ink: #100d0d;
   --accent-soft: rgba(255, 84, 73, 0.12);
@@ -83,6 +85,8 @@
   --text-secondary: #444140;
   --text-muted: #5b5655;
   --accent: #b62021;
+  --auth-action: #222326;
+  --auth-action-hover: #36373a;
   --accent-hover: #8a1315;
   --accent-ink: #ffffff;
   --accent-soft: rgba(182, 32, 33, 0.10);

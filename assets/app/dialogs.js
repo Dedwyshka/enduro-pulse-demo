@@ -70,13 +70,14 @@ globalThis.EnduroModules.dialogs = function createDialogs({
       }
     }
     if (modalShell) {
+      modalShell.classList.toggle("is-auth-modal", type === "auth");
       modalShell.classList.toggle("is-settings-modal", type === "settings");
       modalShell.classList.toggle("is-rental-modal", type === "rental");
     }
     if (!renderModalContent()) {
       state.modal = { type: null, id: null, meta: null };
       state.modalWaitPointerMove = false;
-      if (modalShell) modalShell.classList.remove("is-settings-modal", "is-rental-modal");
+      if (modalShell) modalShell.classList.remove("is-settings-modal", "is-rental-modal", "is-auth-modal");
       return;
     }
     modalOverlay.classList.remove("hidden");
@@ -105,7 +106,7 @@ globalThis.EnduroModules.dialogs = function createDialogs({
     const wasRental = state.modal.type === "rental";
     const wasAuth = state.modal.type === "auth";
     state.modal = { type: null, id: null, meta: null };
-    if (modalShell) modalShell.classList.remove("is-settings-modal", "is-rental-modal");
+    if (modalShell) modalShell.classList.remove("is-settings-modal", "is-rental-modal", "is-auth-modal");
     modalOverlay.classList.add("hidden");
     modalBody.innerHTML = "";
     if (wasAuth) { cancelAuth(); endAuthFocus(); }
@@ -131,15 +132,15 @@ globalThis.EnduroModules.dialogs = function createDialogs({
     const isReg = tab === "register";
     const isForgot = tab === "forgot";
     const titleMap = {
-      login: "Вход в ENDURO.PULSE",
-      register: "Регистрация райдера",
-      forgot: "Восстановление пароля"
+      login: "Вход",
+      register: "Регистрация",
+      forgot: "Сброс пароля"
     };
     const renderPassField = (inputId, passKey, placeholder, minLen, isRequired, valueAttr) => {
       const visible = Boolean(state.showPass[passKey]);
       return `
         <div class="pass-wrap">
-          <input id="${esc(inputId)}" type="${visible ? "text" : "password"}" placeholder="${esc(placeholder)}" ${minLen ? `minlength="${minLen}" maxlength="128"` : ""} ${isRequired ? "required" : ""} ${valueAttr ? `value="${esc(valueAttr)}"` : ""}>
+          <input id="${esc(inputId)}" autocomplete="${minLen ? "new-password" : "current-password"}" type="${visible ? "text" : "password"}" placeholder="${esc(placeholder)}" ${minLen ? `minlength="${minLen}" maxlength="128"` : ""} ${isRequired ? "required" : ""} ${valueAttr ? `value="${esc(valueAttr)}"` : ""}>
           <button class="pass-toggle-btn" type="button" data-toggle-pass="${esc(passKey)}" aria-label="${visible ? "Скрыть пароль" : "Показать пароль"}" title="${visible ? "Скрыть пароль" : "Показать пароль"}">
             ${iconEye(visible)}
           </button>
@@ -157,9 +158,9 @@ globalThis.EnduroModules.dialogs = function createDialogs({
           <div class="field">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <label for="loginPassword">Пароль</label>
-              <button class="link-btn" type="button" data-auth-tab="forgot">Забыли пароль?</button>
+              <button class="link-btn" type="button" data-auth-tab="forgot">Забыл пароль?</button>
             </div>
-            ${renderPassField("loginPassword", "login", "Введите пароль", 0, true)}
+            ${renderPassField("loginPassword", "login", "Введи пароль", 0, true)}
             <label id="ownerCodeField" class="${state.authDraftPhone?.includes("@") ? "" : "hidden"}">Код из приложения, если включён второй фактор
               <input id="ownerCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
             </label>
@@ -172,7 +173,7 @@ globalThis.EnduroModules.dialogs = function createDialogs({
           </div>
           <button class="btn btn-primary" type="submit">Войти</button>
           <p class="field-hint" style="margin:2px 0 0; line-height:1.45;">
-            Входя в аккаунт, ты подтверждаешь ознакомление с <a href="./info/privacy/" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a> и <a href="./info/terms/" target="_blank" rel="noopener noreferrer">Условиями использования</a>.
+            При входе ты подтверждаешь ознакомление с <a href="./info/privacy/" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a> и <a href="./info/terms/" target="_blank" rel="noopener noreferrer">Условиями использования</a>.
           </p>
           ${legacyProfile() ? '<button class="link-btn" type="button" data-auth-tab="register">Перейти из демоверсии с новым паролем</button>' : ""}
         </form>`;
@@ -182,14 +183,14 @@ globalThis.EnduroModules.dialogs = function createDialogs({
           ${legacyProfile() ? '<label class="field"><span><input type="checkbox" id="importDemo"> Перенести данные демоверсии</span><small>Укажи прежний ник и задай новый пароль. На этом устройстве скопируются модель байка, лайки, избранное и желаемое. В демоверсии списки были общими для этого браузера.</small></label>' : ""}
           <div class="form-grid">
             <div class="field">
-              <label for="regNick">Никнейм *</label>
-              <input id="regNick" type="text" value="${esc(state.authDraftNick || "")}" placeholder="Например, EnduroPro_99" maxlength="32" required>
+              <label for="regNick">Никнейм</label>
+              <input id="regNick" autocomplete="username" type="text" value="${esc(state.authDraftNick || "")}" placeholder="Например, TrailRider" maxlength="32" required>
               <div id="regNickError" class="field-error hidden"></div>
             </div>
           </div>
           <div class="form-grid">
             <div class="field">
-              <label for="regPassword">Пароль *</label>
+              <label for="regPassword">Пароль</label>
               ${renderPassField("regPassword", "reg", "Минимум 12 символов", 12, true)}
               <div id="regStrengthMeter" class="strength-meter hidden">
                 <div class="strength-track"><div id="regStrengthFill" class="strength-fill"></div></div>
@@ -198,26 +199,22 @@ globalThis.EnduroModules.dialogs = function createDialogs({
               <div id="regPassError" class="field-error hidden"></div>
             </div>
             <div class="field">
-              <label for="regPasswordConfirm">Повторите пароль *</label>
+              <label for="regPasswordConfirm">Повтори пароль</label>
               ${renderPassField("regPasswordConfirm", "regConfirm", "Повтор пароля", 12, true)}
               <div id="regConfirmError" class="field-error hidden"></div>
             </div>
           </div>
-          <div class="field-hint" role="note" style="padding:9px 11px; border-radius:8px; background:var(--warn-soft); border:1px solid var(--warn); color:var(--text-primary); line-height:1.45;">
-            <strong>Важно:</strong> после регистрации покажем одноразовый резервный код восстановления. Обязательно сохрани его — без привязанной почты восстановить доступ к аккаунту иначе не получится.
-          </div>
+          <p class="field-hint" role="note">После регистрации сохрани резервный код. Он понадобится, если забудешь пароль.</p>
           <div class="field">
             <div style="display:flex; align-items:flex-start; gap:8px;">
               <input id="regLegalConsent" name="legalConsent" type="checkbox" required aria-required="true" aria-describedby="regConsentError" style="margin-top:3px; flex-shrink:0;">
               <label for="regLegalConsent" style="font-size:12.5px; line-height:1.45; color:var(--text-secondary); cursor:pointer;">
-                Даю согласие на обработку персональных данных в соответствии с <a href="./info/privacy/" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a> (152-ФЗ) и принимаю <a href="./info/terms/" target="_blank" rel="noopener noreferrer">Условия использования</a> и <a href="./info/forum-rules/" target="_blank" rel="noopener noreferrer">Правила форума</a> *
+                Соглашаюсь на обработку данных в соответствии с <a href="./info/privacy/" target="_blank" rel="noopener noreferrer">Политикой конфиденциальности</a> и принимаю <a href="./info/terms/" target="_blank" rel="noopener noreferrer">Условия использования</a> и <a href="./info/forum-rules/" target="_blank" rel="noopener noreferrer">Правила форума</a>
               </label>
             </div>
             <div id="regConsentError" class="field-error hidden" role="alert" aria-live="polite"></div>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px;">
-            <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
-          </div>
+          <button class="btn btn-primary" type="submit">Создать аккаунт</button>
         </form>`;
     } else if (isForgot) {
       bodyAuthHtml = `
@@ -231,23 +228,17 @@ globalThis.EnduroModules.dialogs = function createDialogs({
               ${renderPassField("forgotNewPass", "forgot", "Минимум 12 символов", 12, true)}
             </div>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <button class="btn" type="button" data-auth-tab="login">← Ко входу</button>
-            <button class="btn btn-primary" type="submit">Сохранить новый пароль</button>
-          </div>
+          <button class="btn btn-primary" type="submit">Сохранить пароль</button>
         </form>`;
     }
 
     return `
-      <div class="modal-meta-row"><span class="pill pill-accent">ENDURO.PULSE ID</span></div>
-      <h2 id="modalTitle" class="modal-title">${esc(titleMap[tab] || "Вход в ENDURO.PULSE")}</h2>
+      <div class="auth-brand"><svg width="28" height="18" viewBox="0 0 28 18" aria-hidden="true"><path fill="currentColor" d="M0 16 9 2h6L6 16zm9 0L18 2h9l-3 5h-4l-2 3h5l-4 6z"/></svg>ENDURO.PULSE</div>
+      <h2 id="modalTitle" class="modal-title">${esc(titleMap[tab] || "Вход")}</h2>
       ${hint ? `<p style="margin:0 0 12px; padding:9px 12px; border-radius:8px; background:var(--accent-soft); border:1px solid rgba(255,90,31,0.3); font-size:13px;">${esc(hint)}</p>` : ""}
-      ${isLogin || isReg ? `<div class="auth-tabs">
-          <button class="lk-tab-btn ${isLogin ? "is-active" : ""}" type="button" data-auth-tab="login">Вход</button>
-          <button class="lk-tab-btn ${isReg ? "is-active" : ""}" type="button" data-auth-tab="register">Регистрация</button>
-        </div>` : ""}
       ${state.authError ? `<div id="authErrorBox" class="auth-error-box" style="margin-bottom:12px;">${esc(state.authError)}</div>` : `<div id="authErrorBox" class="auth-error-box hidden" style="margin-bottom:12px;"></div>`}
       ${bodyAuthHtml}
+      <div class="auth-switch">${isLogin ? 'Впервые здесь? <button type="button" class="link-btn" data-auth-tab="register">Создать аккаунт</button>' : (isReg ? 'Уже есть аккаунт? ' : '') + '<button type="button" class="link-btn" data-auth-tab="login">Войти</button>'}</div>
     `;
   }
 
