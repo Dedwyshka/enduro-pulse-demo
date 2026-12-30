@@ -14,27 +14,26 @@
 
     const DIRECT_ENTITY_TYPES = new Set(["rental", "news", "event", "product", "post", "forum_media"]);
 
+    async function confirmDecision(ctx, payload, silent = false) {
+      try {
+        if ((await ctx?.request?.("resolve", payload, true))?.ok === true) return true;
+      } catch {}
+      if (!silent) notify("Сервер не подтвердил решение. Обновите очередь перед повтором.", ctx);
+      return false;
+    }
+
     async function executeHideAndMaybeBan(ctx, { reportId, entryId, author, reason, ban, title, target, entityKind, entityId, typeCode, silentRender = false }) {
       const store = getStore();
       const data = getActiveData(ctx?.data);
       const nick = getActiveNick(ctx);
       const cleanReason = String(reason || "").trim() || REPORT_PRESETS[0];
       let serverOk = false;
-      if (ctx?.request && reportId && !String(reportId).startsWith("local-")) {
-        try {
-          const payload = { target: reportId, decision: "hide", reason: cleanReason };
-          const resolved = await ctx.request("resolve", payload, true);
-          serverOk = Boolean(resolved?.ok);
-        } catch {
-          serverOk = false;
-        }
-      } else if (ctx?.request && !reportId && entryId) {
-        try {
-          const resolved = await ctx.request("resolve", { entryId, decision: "hideDirect", reason: cleanReason }, true);
-          serverOk = Boolean(resolved?.ok);
-        } catch {
-          serverOk = false;
-        }
+      if (reportId && !String(reportId).startsWith("local-")) {
+        serverOk = await confirmDecision(ctx, { target: reportId, decision: "hide", reason: cleanReason }, silentRender);
+        if (!serverOk) return false;
+      } else if (!reportId && entryId && !String(entryId).includes("-local-")) {
+        serverOk = await confirmDecision(ctx, { entryId, decision: "hideDirect", reason: cleanReason }, silentRender);
+        if (!serverOk) return false;
       }
 
       if (reportId) {
@@ -105,11 +104,9 @@
         });
       } else if (action === "restore") {
         const cleanReason = reasonText || "Материал восстановлен модератором";
-        if (isServerReport && ctx?.request) {
-          try {
-            const res = await ctx.request("resolve", { target: reportId, decision: "restore", reason: cleanReason }, true);
-            serverMutated = Boolean(res?.ok);
-          } catch {}
+        if (isServerReport) {
+          serverMutated = await confirmDecision(ctx, { target: reportId, decision: "restore", reason: cleanReason }, silentRender);
+          if (!serverMutated) return false;
         }
         store.updateReportState(reportId, { status: "progress", hiddenBy: null, deleted: false }, {
           decision: "restore", reason: cleanReason, moderator: nick,
@@ -123,11 +120,9 @@
         if (!silentRender) notify("Материал восстановлен", ctx);
       } else if (action === "delete") {
         const cleanReason = reasonText || "Контент удалён модератором";
-        if (isServerReport && ctx?.request) {
-          try {
-            const res = await ctx.request("resolve", { target: reportId, decision: "hide", reason: cleanReason }, true);
-            serverMutated = Boolean(res?.ok);
-          } catch {}
+        if (isServerReport) {
+          serverMutated = await confirmDecision(ctx, { target: reportId, decision: "hide", reason: cleanReason }, silentRender);
+          if (!serverMutated) return false;
         }
         store.updateReportState(reportId, { status: "resolved", hiddenBy: reportId, deleted: true }, {
           decision: "delete", reason: cleanReason, moderator: nick,
@@ -141,9 +136,9 @@
         store.applyToData(data, getActiveState(ctx?.state));
         if (!silentRender) {
           showUndoBar("Контент удалён", async () => {
-            if (isServerReport && ctx?.request) {
-              try { await ctx.request("resolve", { target: reportId, decision: "restore", reason: "Удаление отменено модератором" }, true); } catch {}
-            }
+            if (isServerReport && !await confirmDecision(ctx, {
+              target: reportId, decision: "restore", reason: "Удаление отменено модератором"
+            })) return;
             store.undoDeleteEntry(report.entryId, reportId);
             if (isDirectEntity) {
               store.restoreDeletedEntity(report.entityKind, report.entityId);
@@ -163,11 +158,9 @@
         }
       } else if (action === "resolve") {
         const cleanReason = reasonText || "Жалоба рассмотрена и решена";
-        if (isServerReport && ctx?.request) {
-          try {
-            const res = await ctx.request("resolve", { target: reportId, decision: "dismiss", reason: cleanReason }, true);
-            serverMutated = Boolean(res?.ok);
-          } catch {}
+        if (isServerReport) {
+          serverMutated = await confirmDecision(ctx, { target: reportId, decision: "dismiss", reason: cleanReason }, silentRender);
+          if (!serverMutated) return false;
         }
         store.updateReportState(reportId, { status: "resolved" }, {
           decision: "resolve", reason: cleanReason, moderator: nick,
@@ -176,8 +169,9 @@
         if (!silentRender) notify("Жалоба отмечена решённой", ctx);
       } else if (action === "dismiss") {
         const cleanReason = reasonText || "Нарушений правил не обнаружено";
-        if (isServerReport && ctx?.request) {
-          try { serverMutated = Boolean((await ctx.request("resolve", { target: reportId, decision: "dismiss", reason: cleanReason }, true))?.ok); } catch {}
+        if (isServerReport) {
+          serverMutated = await confirmDecision(ctx, { target: reportId, decision: "dismiss", reason: cleanReason }, silentRender);
+          if (!serverMutated) return false;
         }
         store.updateReportState(reportId, { status: "dismissed" }, {
           decision: "dismiss", reason: cleanReason, moderator: nick, entryId: report.entryId, title: report.title, target: report.raw?.target
@@ -185,8 +179,9 @@
         if (!silentRender) notify("Жалоба отклонена", ctx);
       } else if (action === "delete-report") {
         const cleanReason = reasonText || "Жалоба удалена модератором";
-        if (isServerReport && ctx?.request) {
-          try { serverMutated = Boolean((await ctx.request("resolve", { target: reportId, decision: "deleteReport", reason: cleanReason }, true))?.ok); } catch {}
+        if (isServerReport) {
+          serverMutated = await confirmDecision(ctx, { target: reportId, decision: "deleteReport", reason: cleanReason }, silentRender);
+          if (!serverMutated) return false;
         }
         rt.reportsState.reports = (rt.reportsState.reports || []).filter((r) => String(r?.id) !== String(reportId));
         store.deleteReport?.(reportId, { moderator: nick, title: report.title, target: report.raw?.target, entryId: report.entryId });
@@ -195,6 +190,10 @@
       } else if (action === "approve-media" || action === "hide-media") {
         const approve = action === "approve-media";
         const cleanReason = reasonText || (approve ? "Медиавложения одобрены" : "Медиавложения скрыты модератором");
+        if (isServerReport) {
+          serverMutated = await confirmDecision(ctx, { target: reportId, decision: "dismiss", reason: cleanReason }, silentRender);
+          if (!serverMutated) return false;
+        }
         const post = report.entityId ? store.resolveEntity("forumPosts", report.entityId, data).entity : null;
         if (post) {
           const nextAtts = Array.isArray(post.attachments)
@@ -202,9 +201,6 @@
             : post.attachments;
           store.saveEntity("forumPosts", { ...post, mediaHidden: !approve, attachments: nextAtts }, data, nick);
           store.applyToData(data, getActiveState(ctx?.state));
-        }
-        if (isServerReport && ctx?.request) {
-          try { serverMutated = Boolean((await ctx.request("resolve", { target: reportId, decision: "dismiss", reason: cleanReason }, true))?.ok); } catch {}
         }
         store.updateReportState(reportId, { status: "resolved", mediaApproved: approve, mediaHidden: !approve }, {
           decision: approve ? "approveMedia" : "hideMedia", reason: cleanReason, moderator: nick,
@@ -329,15 +325,18 @@
           if (!targets.length) return;
           const bulkBtns = [...queue.querySelectorAll("[data-mod-bulk]")];
           bulkBtns.forEach((b) => { b.disabled = true; });
+          let processed = 0;
           try {
             for (const rep of targets) {
-              await performModerationAction(ctx, rep, action, "", { silentRender: true });
+              if (!await performModerationAction(ctx, rep, action, "", { silentRender: true })) continue;
+              processed++;
               f.selected.delete(rep.id);
             }
           } finally {
             bulkBtns.forEach((b) => { if (b.isConnected) b.disabled = false; });
           }
-          notify(`Обработано жалоб: ${targets.length}`, ctx);
+          if (targets.some(rep => rep.source === "server")) await refreshReports(ctx);
+          notify(`Обработано жалоб: ${processed} из ${targets.length}`, ctx);
           ctx?.refresh?.();
           rerender();
           return;

@@ -105,11 +105,11 @@
       }
       if (reqId !== rt.reportsReqId) return false;
       rt.reportsState = {
-        reports: serverOk ? nextReports : [],
-        decisions: serverOk ? nextDecisions : [],
+        reports: serverOk ? nextReports : rt.reportsState.reports,
+        decisions: serverOk ? nextDecisions : rt.reportsState.decisions,
         loaded: true,
         pending: false,
-        error: false,
+        error: !serverOk && Boolean(ctx?.request),
         serverOnline: serverOk
       };
       rebuildReportIndex(data);

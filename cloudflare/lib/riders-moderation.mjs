@@ -1,4 +1,4 @@
-import { clean, fail, randomHex } from "./http.mjs";
+import { clean, fail, randomHex, sha256Hex } from "./http.mjs";
 
 const MODERATABLE_KINDS = new Set(["post", "reply", "comment", "products", "events", "rentals"]);
 
@@ -11,7 +11,41 @@ function safeJsonObject(raw) {
   }
 }
 
-function reportContext(q, row) {
+// Принимаем только сообщения о неточности. Автор определяется сессией.
+export async function submitInaccuracy({ data, me, ip, now, limited, q, notify }) {
+  if (data.as && data.as !== me?.nick) return fail("Сессия изменилась. Войдите снова.", 401);
+  if (limited(me ? "inaccuracy:user:" + me.nick : "inaccuracy:guest:" + ip, me ? 30 : 6)) return fail("Слишком много сообщений. Повторите позже.", 429);
+  const title = clean(data.title, 120), details = clean(data.details, 1000), contact = clean(data.contact, 80);
+  const target = clean(data.target, 200), op = clean(data.operation, 37);
+  if (!title || !details || !/^inaccuracy:(rental|event|shop|news|forum|site):[^\s]+$/.test(target)
+    || target !== data.target || !/^[a-f0-9-]{36}$/i.test(op)) return fail("Проверьте данные сообщения.");
+  const author = me?.nick || "Гость";
+  const id = await sha256Hex(JSON.stringify(["inaccuracy", me?.nick || null, op]));
+  const body = JSON.stringify({ text: title + " · " + details, title, details, contact });
+  const previous = q("SELECT target,body FROM entries WHERE id=?", id)[0];
+  if (previous) {
+    if (previous.target !== target || previous.body !== body) return fail("Данные операции изменились.", 409);
+    return Response.json({ id, repeated: true });
+  }
+  q("INSERT INTO entries VALUES(?,?,?,?,?,?)", id, "report", target, author, body, now);
+  const rowid = q("SELECT rowid FROM entries WHERE id=?", id)[0]?.rowid ?? null;
+  if (typeof notify === "function") {
+    notify({
+      type: "inaccuracy",
+      id,
+      rowid,
+      target,
+      author,
+      title,
+      details,
+      contact,
+      created: now,
+    });
+  }
+  return Response.json({ id });
+}
+
+export function reportContext(q, row) {
   const parts = row.target.split(":");
   const type = parts.shift();
   const id = parts.pop();
@@ -61,7 +95,13 @@ export function handleModeration({ action, data, moderator, now, q, storage, own
     );
     const nextCursor = reports.length > 200 ? reports[199].id : null;
     reports.length = Math.min(200, reports.length);
-    for (const row of reports) row.context = reportContext(q, row);
+    for (const row of reports) {
+      if (row.target.startsWith("inaccuracy:")) {
+        const {title,details,contact} = safeJsonObject(row.body);
+        row.reasonCode = "inaccuracy";
+        row.context = { kind: "inaccuracy", title, text: details, contact };
+      } else row.context = reportContext(q, row);
+    }
     const decisions = q("SELECT * FROM decisions ORDER BY rowid DESC LIMIT 50").map((d) => enrichDecision(q, d));
     return Response.json({ reports, nextCursor, decisions });
   }
@@ -135,4 +175,84 @@ export function handleModeration({ action, data, moderator, now, q, storage, own
     q("INSERT INTO decisions VALUES(?,?,?,?,?,?)", report, source?.id || null, decision, reason, owner, now);
   });
   return Response.json({ ok: true });
+}
+
+const ROUTE_KEYS = new Set(["chat_id", "topic_reports", "topic_inaccuracy", "topic_media", "topic_log"]);
+
+export function readTelegramRoutes(q) {
+  const rows = q("SELECT key,value FROM telegram_routes");
+  const out = {};
+  for (const row of rows) {
+    if (ROUTE_KEYS.has(row.key) && row.value) out[row.key] = String(row.value);
+  }
+  return out;
+}
+
+export function handleTelegramRoutes({ action, data, moderator, now, q }) {
+  if (!moderator) return fail("Нет доступа", 403);
+  if (action === "telegramRoutesGet") {
+    return Response.json({ routes: readTelegramRoutes(q) });
+  }
+  const incoming = data.routes && typeof data.routes === "object" ? data.routes : {};
+  for (const [key, rawVal] of Object.entries(incoming)) {
+    if (!ROUTE_KEYS.has(key)) continue;
+    const val = clean(String(rawVal ?? ""), 64);
+    if (!val) q("DELETE FROM telegram_routes WHERE key=?", key);
+    else q("INSERT INTO telegram_routes VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated", key, val, now);
+  }
+  return Response.json({ ok: true, routes: readTelegramRoutes(q) });
+}
+
+const TG_OP_META = {
+  h: { decision: "hide", label: "Скрыто", defaultReason: "Скрыто модератором из Telegram" },
+  r: { decision: "restore", label: "Восстановлено", defaultReason: "Восстановлено модератором из Telegram" },
+  d: { decision: "dismiss", label: "Отклонено", defaultReason: "Отклонено модератором из Telegram" },
+  f: { decision: "dismiss", label: "Исправлено", defaultReason: "Неточность исправлена (Telegram)" },
+  a: { decision: "dismiss", label: "Одобрено", defaultReason: "Медиа одобрено модератором (Telegram)" },
+  x: { decision: "deleteReport", label: "Удалено", defaultReason: "Жалоба удалена из Telegram" },
+};
+
+export async function handleTelegramModerationAction({ data, moderator, now, q, storage, owner }) {
+  if (!moderator) return fail("Нет доступа", 403);
+  const op = clean(String(data.op || ""), 4);
+  const meta = TG_OP_META[op];
+  const rowid = Number(data.rowid);
+  if (!meta || !Number.isInteger(rowid) || rowid <= 0) return fail("Некорректное действие.", 400);
+
+  const row = q("SELECT rowid,* FROM entries WHERE rowid=? AND kind IN ('report','closed')", rowid)[0];
+  if (!row) return fail("Обращение уже удалено или не найдено.", 404);
+  const source = row.target.startsWith("inaccuracy:")
+    ? { kind: "inaccuracy", ...safeJsonObject(row.body) }
+    : reportContext(q, row);
+  const actorTag = clean(String(data.actor || owner || "Админ"), 64);
+  const reason = `${meta.defaultReason} (${actorTag})`;
+
+  const result = handleModeration({
+    action: "resolve",
+    data: { target: row.id, decision: meta.decision, reason },
+    moderator: true,
+    now,
+    q,
+    storage,
+    owner,
+  });
+  if (!result.ok) {
+    const errBody = await result.json().catch(() => ({}));
+    return fail(errBody.error || "Решение уже изменилось.", result.status);
+  }
+  return Response.json({
+    ok: true,
+    op,
+    rowid,
+    reportId: row.id,
+    target: row.target,
+    author: row.author,
+    body: safeJsonObject(row.body),
+    context: source || null,
+    decision: meta.decision,
+    statusLabel: meta.label,
+    actor: actorTag,
+    created: row.created,
+    resolvedAt: now,
+  });
 }

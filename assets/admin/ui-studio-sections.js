@@ -60,6 +60,7 @@
               <h2 class="ep-adm-title" style="font-size:17px;">Срочные жалобы</h2>
               <button type="button" class="link-btn" data-studio-nav="reports">Все жалобы →</button>
             </div>
+            ${shared.rt?.reportsState?.error ? '<p role="alert">Очередь жалоб не обновлена. Проверьте раздел модерации.</p>' : ""}
             ${openReports.length ? openReports.map((rep) => `
               <div class="ep-adm-history-row">
                 <div>
@@ -69,7 +70,7 @@
                   <small>Автор: ${esc(rep.author)} · Пожаловался: ${esc(rep.reporter)}</small>
                 </div>
                 <button type="button" class="btn btn-sm" data-studio-nav="reports">Разобрать</button>
-              </div>`).join("") : '<div class="ep-adm-empty">Открытых жалоб нет.</div>'}
+              </div>`).join("") : shared.rt?.reportsState?.error ? "" : '<div class="ep-adm-empty">Открытых жалоб нет.</div>'}
           </div>
 
           <div class="ep-adm-editor-panel">

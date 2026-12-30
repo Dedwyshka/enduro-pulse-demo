@@ -7,6 +7,9 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
     signInAsLinkedOwner, authDialog, closeModal, renderModalContent, renderActiveView,
     completeLogin, club, riderRequest, applyCommunity, publishEntry, showRecovery, refreshCommunity
   }) {
+  const offline = () => typeof location === "object" && (location.protocol === "file:" ||
+    ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname));
+  const attempts = new WeakMap();
   async function handleModalSubmit(e) {
     if (e.target.querySelector("[data-photo-pending]")) {
       e.preventDefault();
@@ -226,22 +229,14 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
       const detailsEl = e.target.querySelector("#reportDetails");
       const details = detailsEl ? detailsEl.value.trim() : "";
       const text = [reason, details].filter(Boolean).join(" — ");
-      const localReport = typeof window === "object"
-        ? window.EnduroAdminStore?.addReport?.({
-            target: key,
-            reason,
-            details,
-            text,
-            author: state.session?.nick || ""
-          }, DATA)
-        : null;
-      const isLocal = typeof location === "object" && (
-        location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(String(location.hostname || "").toLowerCase())
-      );
-      if (!isLocal) {
-        const sent = await publishEntry(e.target, "report", key, [reason, details].filter(Boolean).join(" "));
-        if (!sent && !localReport) return;
-      }
+      if (e.target.dataset.sending) return;
+      let sent;
+      try {
+        sent = offline()
+          ? window.EnduroAdminStore?.addReport?.({ target: key, reason, details, text, author: state.session?.nick || "" }, DATA)
+          : await publishEntry(e.target, "report", key, text);
+      } catch { sent = null; }
+      if (!sent?.id) return showToast("Отправка жалобы не подтверждена. Попробуйте ещё раз.");
       if (key && !state.reportedKeys.includes(key)) {
         const prevReported = state.reportedKeys.slice();
         state.reportedKeys.push(key);
@@ -289,39 +284,39 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
       if (!title) return failInacc("Укажите название карточки или объекта", titleEl);
       if (!details) return failInacc("Опишите, что именно указано неточно", detailsEl);
 
-      const slug = title.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, "-").replace(/^-+|-+$/g, "").slice(0, 48) || Date.now().toString(36);
+      const slug = title.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "other";
       const target = `inaccuracy:${entityKind}:${entityId || slug}`;
       const author = state.session?.nick || contact || "Гость";
       const text = [title, details].filter(Boolean).join(" · ");
 
-      if (typeof window === "object") {
-        window.EnduroAdminStore?.addReport?.({
-          target,
-          reason: "Неточность на сайте",
-          details,
-          text,
-          author,
-          reasonCode: "inaccuracy",
-          context: {
-            kind: "inaccuracy",
-            entityKind,
-            entityId,
-            title,
-            contact,
-            author,
-            text: details
-          }
-        }, DATA);
-        window.EnduroAppBridge?.updateAdminBadge?.();
+      const form = e.target;
+      if (form.dataset.sending) return;
+      form.dataset.sending = "1";
+      const submit = form.querySelector?.('[type="submit"]');
+      if (submit) submit.disabled = true;
+      let sent;
+      try {
+        if (offline()) {
+          sent = window.EnduroAdminStore?.addReport?.({
+            target, reason: "Неточность на сайте", details, text, author, reasonCode: "inaccuracy",
+            context: { kind: "inaccuracy", entityKind, entityId, title, contact, author, text: details }
+          }, DATA);
+          if (sent) window.EnduroAppBridge?.updateAdminBadge?.();
+        } else {
+          const key = JSON.stringify([author, target, title, details, contact]);
+          if (attempts.get(form)?.key !== key) attempts.set(form, { key, operation: crypto.randomUUID() });
+          sent = await riderRequest("inaccuracy", {
+            target, title, details, contact, operation: attempts.get(form).operation
+          }, true);
+        }
+      } catch { sent = null; }
+      finally {
+        delete form.dataset.sending;
+        if (submit) submit.disabled = false;
       }
-      const isLocal = typeof location === "object" && (
-        location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(String(location.hostname || "").toLowerCase())
-      );
-      if (!isLocal && state.session?.nick && typeof publishEntry === "function") {
-        try {
-          await publishEntry(e.target, "report", target, `Неточность: ${text}`);
-        } catch {}
-      }
+      if (form.isConnected === false) return;
+      if (!sent?.id) return failInacc("Отправка не подтверждена. Текст сохранён в форме. Повторите попытку.");
+      attempts.delete(form);
       closeModal(true);
       showToast("Сообщение о неточности отправлено");
     }

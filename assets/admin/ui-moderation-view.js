@@ -149,6 +149,7 @@
                 </div>` : ""}
 
                 <div class="ep-mod-reporter-note"><strong>${isInaccuracy ? "Суть неточности:" : "Пояснение заявителя:"}</strong> «${esc(rep.complaintText)}»</div>
+                ${isInaccuracy && rep.raw?.context?.contact && rep.raw.context.contact !== rep.reporter ? `<div>Контакт для ответа: ${esc(rep.raw.context.contact)}</div>` : ""}
 
                 <div class="ep-mod-meta">
                   ${isInaccuracy
@@ -194,7 +195,7 @@
                 </div>
               </article>`;
           }).join("")}</div>`
-        : `<div class="ep-adm-empty">${allReports.length === 0 ? "Жалоб нет — на сайте чисто." : "По выбранным фильтрам жалоб нет — на сайте чисто."}</div>`;
+        : rt.reportsState.error ? "" : `<div class="ep-adm-empty">${allReports.length === 0 ? "Жалоб нет — на сайте чисто." : "По выбранным фильтрам жалоб нет — на сайте чисто."}</div>`;
 
       const decisionsHtml = `
         <div class="ep-mod-decisions">
@@ -206,7 +207,9 @@
           </div>
         </div>`;
 
-      return `<div class="ep-mod-queue" data-mod-queue>${kpiHtml}${toolbarHtml}${bulkBarHtml}${listHtml}${decisionsHtml}</div>`;
+      const warning = rt.reportsState.error
+        ? '<p role="alert">Не удалось обновить очередь. Данные могут быть устаревшими. Нажмите «Обновить».</p>' : "";
+      return `<div class="ep-mod-queue" data-mod-queue>${warning}${kpiHtml}${toolbarHtml}${bulkBarHtml}${listHtml}${decisionsHtml}</div>`;
     }
 
     return { renderModerationQueueHtml };

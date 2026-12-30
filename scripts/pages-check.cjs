@@ -35,12 +35,15 @@ async function run(){
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
    if(kind==="rentals")await page.screenshot({path:"output/playwright/"+(process.env.EP_SHOT_PREFIX||"")+"stage6-"+width+"-rental.png"});
    const href=await page.locator("[data-interactive]").getAttribute("href");
-   await page.click("[data-interactive]");await page.waitForURL(href);
+   assert.ok(href);
+   const destination=new URL(href,page.url());
+   assert.equal(destination.origin,new URL(base).origin);
+   await page.click("[data-interactive]");await page.waitForURL(destination.href);
    await page.waitForLoadState("networkidle");
    await page.reload();
    await page.waitForLoadState("networkidle");
    const id=url.split("/").at(-2);
-   const selector={rentals:"#modalBody .modal-title",events:'[data-event-id="'+id+'"]',shops:".shop-product-hero",news:'[data-news-id="'+id+'"]'}[kind];
+   const selector={rentals:"#modalBody #modalTitle",events:'[data-event-id="'+id+'"]',shops:".shop-product-hero",news:'[data-news-id="'+id+'"]'}[kind];
    await page.locator(selector).first().waitFor({state:"attached"});
    if(kind==="rentals")assert.match(await page.locator(selector).innerText(),/Дмитровка/);
  }

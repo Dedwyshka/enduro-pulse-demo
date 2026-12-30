@@ -22,6 +22,7 @@ import {
 } from "./lib/admin-sessions.mjs";
 import { serveCoverHistory } from "./lib/cover-history.mjs";
 import { handleRidersProxy, ownerPanel, reportsPage } from "./lib/admin-pages.mjs";
+import { handleAdminTelegramTest, handleTelegramWebhook } from "./lib/telegram-bot.mjs";
 
 export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   const { site, siteOrigin } = resolveDeployment(env);
@@ -34,6 +35,9 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
     && secret
     && (env.ADMIN_PASSWORD_PBKDF2 != null ? saltedPassword : /^[a-f0-9]{64}$/).test(passwordDigest || ""),
   );
+  if (url.pathname === "/api/telegram/webhook") {
+    return handleTelegramWebhook(request, env);
+  }
   if (!adminReady && !url.pathname.startsWith("/api/riders/")) {
     return new Response("Вход администратора пока не настроен.", { status: 503, headers: securityHeaders() });
   }
@@ -74,6 +78,9 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   }
   if (url.pathname === "/api/admin/cover-history") {
     return serveCoverHistory(request, url, env, secret, siteOrigin);
+  }
+  if (url.pathname === "/api/admin/telegram-test") {
+    return handleAdminTelegramTest(request, url, env, secret, siteOrigin);
   }
 
   if (request.method === "GET" && url.pathname === "/login") return ownerPanel(site);

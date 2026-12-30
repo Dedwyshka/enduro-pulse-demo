@@ -8,17 +8,25 @@ import {
   handleAdminControl,
   handleTelegramAuth,
 } from "./lib/riders-auth.mjs";
-import { handleModeration } from "./lib/riders-moderation.mjs";
+import {
+  handleModeration,
+  handleTelegramModerationAction,
+  handleTelegramRoutes,
+  readTelegramRoutes,
+  submitInaccuracy,
+} from "./lib/riders-moderation.mjs";
 import {
   handleCommunityRead,
   handleForumWrite,
   handleNewsLikes,
 } from "./lib/riders-forum.mjs";
 import { handleProfileSync } from "./lib/riders-profile-sync.mjs";
+import { createTelegramNotifier } from "./lib/telegram-notify.mjs";
 
 export class Riders {
   constructor(state, env) {
     this.state = state;
+    this.env = env;
     this.secret = env.RIDER_PEPPER || env.ADMIN_SESSION_SECRET;
     this.owner = env.ADMIN_USERNAME;
     const pause = Number(env.FORUM_POST_PAUSE_SECONDS ?? 60);
@@ -33,6 +41,18 @@ export class Riders {
     const sql = state.storage.sql;
     this.query = (q, ...args) => Array.from(sql.exec(q, ...args));
     initRidersSchema(sql);
+  }
+
+  notifyModeration(event) {
+    const routes = readTelegramRoutes(this.query);
+    const notifier = createTelegramNotifier(this.env, null, routes);
+    if (!notifier.enabled) return;
+    const task = notifier.notify(event).catch((err) => {
+      console.error("Telegram moderation notify failed:", err?.message || "unknown");
+    });
+    if (typeof this.state?.waitUntil === "function") {
+      this.state.waitUntil(task);
+    }
   }
 
   async fetch(request) {
@@ -95,6 +115,20 @@ export class Riders {
     if (action === "revision" || action === "load") {
       return handleCommunityRead({ action, data, me, ip, q, telegram: this.telegram, limited });
     }
+    if (action === "inaccuracy") return submitInaccuracy({ data, me, ip, now, limited, q, notify: (ev) => this.notifyModeration(ev) });
+    if (action === "telegramRoutesGet" || action === "telegramRoutesSet") {
+      return handleTelegramRoutes({ action, data, moderator, now, q });
+    }
+    if (action === "telegramAction") {
+      return handleTelegramModerationAction({
+        data,
+        moderator,
+        now,
+        q,
+        storage: this.state.storage,
+        owner: this.owner,
+      });
+    }
     if (action === "reports" || action === "resolve") {
       return handleModeration({
         action,
@@ -136,6 +170,7 @@ export class Riders {
       q,
       storage: this.state.storage,
       postPause: this.postPause,
+      notify: (ev) => this.notifyModeration(ev),
     });
   }
 }
