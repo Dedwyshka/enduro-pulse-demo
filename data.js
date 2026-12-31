@@ -794,46 +794,53 @@ window.ENDURO_DATA = {
           "spec": {
             "cls": "Питбайк",
             "wheels": "10/10"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r2-9ff29d19d618fca2.webp"
         },
         {
           "name": "BSE EVO 110",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r2-3e627432af4cad2c.webp"
         },
         {
           "name": "KAYO Basic TT140EM",
           "spec": {
             "cls": "Питбайк",
             "wheels": "17/14"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r2-a0194942edf31f16.webp"
         },
         {
           "name": "BRZ H6 PR250",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r2-e291aacce64faf26.webp"
         },
         {
           "name": "REGULMOTO Athlete 250",
           "spec": {
             "cls": "Эндуро",
             "wheels": "21/18"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r2-b04b7e7e50894c7b.webp"
         },
         {
           "name": "Эндуро 300 см³",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r2-68640f3328efbf46.webp"
         },
         {
           "name": "KEWS K16 NB300",
           "spec": {
             "cls": "Эндуро",
             "wheels": "21/18"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r2-ea26f17bd99cc2ef.webp"
         }
       ],
       "fleet": [
@@ -905,43 +912,50 @@ window.ENDURO_DATA = {
           "name": "KEWS 250",
           "spec": {
             "cls": "Модель клуба"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r3-fc2de5d366cf89c7.webp"
         },
         {
           "name": "KAYO K1 150",
           "spec": {
             "cls": "Модель клуба"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r3-0dc118b929b9037f.webp"
         },
         {
           "name": "Kugoo JL 300",
           "spec": {
             "cls": "Модель клуба"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r3-3a427c630689c82c.webp"
         },
         {
           "name": "Husky F5",
           "spec": {
             "cls": "Модель клуба"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r3-167491d856392b76.webp"
         },
         {
           "name": "BRZ MX5",
           "spec": {
             "cls": "Модель клуба"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r3-c0dfc34dc919cc7f.webp"
         },
         {
           "name": "BRZ X7",
           "spec": {
             "cls": "Модель клуба"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r3-2d10452f0c50f635.webp"
         },
         {
           "name": "KEWS K23 YB250",
           "spec": {
             "cls": "Модель клуба"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r3-9e6165af48ba757c.webp"
         }
       ],
       "fleet": [
@@ -1004,19 +1018,22 @@ window.ENDURO_DATA = {
           "name": "BSE Z1 Enduro",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r4-e65254efaae4f51d.webp"
         },
         {
           "name": "BSE Z3 Enduro",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r4-fda28400ff2b1ffc.webp"
         },
         {
           "name": "BSE Z5 Enduro",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r4-c1475f7237231f88.webp"
         }
       ],
       "fleet": [
@@ -1070,13 +1087,15 @@ window.ENDURO_DATA = {
           "name": "KAYO KRZ125",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r5-b70895566b472fa8.webp"
         },
         {
           "name": "WELS RT140E",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r5-310379f10e16afb6.webp"
         }
       ],
       "fleet": [
@@ -1129,13 +1148,15 @@ window.ENDURO_DATA = {
           "name": "KAYO KRZ125",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r6-66453f0b29e6d0ce.webp"
         },
         {
           "name": "WELS RT140E",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r6-041e8c5d606f94b6.webp"
         }
       ],
       "fleet": [
@@ -1308,21 +1329,24 @@ window.ENDURO_DATA = {
           "spec": {
             "cls": "Эндуро",
             "height": "от 175 см"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r8-fe58a2c9362cc8a4.webp"
         },
         {
           "name": "Среднеразмерный эндуро",
           "spec": {
             "cls": "Эндуро",
             "height": "от 160 см"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r8-4bb0e43682deba22.webp"
         },
         {
           "name": "Питбайк",
           "spec": {
             "cls": "Питбайк",
             "height": "от 145 см"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r8-b220f76bd0661357.webp"
         }
       ],
       "fleet": [
@@ -1623,13 +1647,15 @@ window.ENDURO_DATA = {
           "name": "KAYO K1",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r12-95c88c7b2ac017da.webp"
         },
         {
           "name": "Питбайк SSSR (автомат)",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r12-e6a60dc4e22a1157.webp"
         }
       ],
       "fleet": [
@@ -1686,101 +1712,116 @@ window.ENDURO_DATA = {
           "name": "BRZ X8 PR300",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r13-ff8bb3faad10e2c7.webp"
         },
         {
           "name": "KAYO K1",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r13-13bf48dddc402061.webp"
         },
         {
           "name": "KAYO K1-L 19/16",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r13-13bf48dddc402061.webp"
         },
         {
           "name": "BRZ X8 BE 23",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r13-77d5b643912119d6.webp"
         },
         {
           "name": "KAYO T2 Enduro",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r13-03ff130b695c37cf.webp"
         },
         {
           "name": "KAYO K125EA",
           "spec": {
             "cls": "Питбайк"
           },
-          "separatePage": true
+          "separatePage": true,
+          "photo": "./assets/rentals/fleet/r13-5c70526d01767709.webp"
         },
         {
           "name": "KAYO Mini TD125",
           "spec": {
             "cls": "Питбайк"
           },
-          "separatePage": true
+          "separatePage": true,
+          "photo": "./assets/rentals/fleet/r13-2b2172c70ec544cf.webp"
         },
         {
           "name": "KAYO Mini TS70",
           "spec": {
             "cls": "Питбайк"
           },
-          "separatePage": true
+          "separatePage": true,
+          "photo": "./assets/rentals/fleet/r13-ff83663ad52d2e61.webp"
         },
         {
           "name": "Zuumav FX S3 110",
           "spec": {
             "cls": "Питбайк"
           },
-          "separatePage": true
+          "separatePage": true,
+          "photo": "./assets/rentals/fleet/r13-d7b86ea7d569ce91.webp"
         },
         {
           "name": "KAYO Mini K125EM",
           "spec": {
             "cls": "Питбайк"
           },
-          "separatePage": true
+          "separatePage": true,
+          "photo": "./assets/rentals/fleet/r13-52c8a506e5e70a1c.webp"
         },
         {
           "name": "KAYO Mini TS90",
           "spec": {
             "cls": "Питбайк"
           },
-          "separatePage": true
+          "separatePage": true,
+          "photo": "./assets/rentals/fleet/r13-2f61f8f7e936add0.webp"
         },
         {
           "name": "KAYO K125EM",
           "spec": {
             "cls": "Питбайк"
           },
-          "separatePage": true
+          "separatePage": true,
+          "photo": "./assets/rentals/fleet/r13-82e2540cfbd09af8.webp"
         },
         {
           "name": "KOOGOO Wish 02 Pro",
           "spec": {
             "cls": "Питбайк"
           },
-          "separatePage": true
+          "separatePage": true,
+          "photo": "./assets/rentals/fleet/r13-ddbd53b09e83fee6.webp"
         },
         {
           "name": "Sur-Ron Light Bee",
           "spec": {
             "cls": "Электроэндуро"
           },
-          "separatePage": true
+          "separatePage": true,
+          "photo": "./assets/rentals/fleet/r13-1e8af03cdde7d37c.webp"
         },
         {
           "name": "Sur-Ron Ultra Bee",
           "spec": {
             "cls": "Электроэндуро"
           },
-          "separatePage": true
+          "separatePage": true,
+          "photo": "./assets/rentals/fleet/r13-0d32450c42fb92ec.webp"
         }
       ],
       "fleet": [
@@ -1857,25 +1898,29 @@ window.ENDURO_DATA = {
           "name": "Falcon A8 300",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r14-693c7aa9bb8617b1.webp"
         },
         {
           "name": "Falcon 125",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r14-c8ac88e076d48c41.webp"
         },
         {
           "name": "Ajerra S8",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r14-a5e7cfb9928c005a.webp"
         },
         {
           "name": "YPS Life F110cc",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r14-e40befddc57b776b.webp"
         }
       ],
       "fleet": [
@@ -1940,7 +1985,8 @@ window.ENDURO_DATA = {
             "suspension": "KYB 43 мм USD, 210 мм",
             "color": "#1D4ED8",
             "livery": "Icon Blue"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r15-7d69d9928973ad7a.webp"
         },
         {
           "name": "KTM 890 Adventure R",
@@ -1952,13 +1998,15 @@ window.ENDURO_DATA = {
             "suspension": "WP XPLOR Pro 240 мм",
             "color": "#F97316",
             "livery": "KTM Rally"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r15-fddc2b02024cbc48.webp"
         },
         {
           "name": "Husqvarna 701 Enduro",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r15-38a4246c3bb04549.webp"
         },
         {
           "name": "CFMOTO 450MT",
@@ -1970,7 +2018,8 @@ window.ENDURO_DATA = {
             "suspension": "KYB 200 мм, колёса 21/18",
             "color": "#38BDF8",
             "livery": "Zephyr Grey"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r15-122e225ea4f615c1.webp"
         }
       ],
       "fleet": [
@@ -2036,7 +2085,8 @@ window.ENDURO_DATA = {
           "name": "BMW R1200GS Adventure LC",
           "spec": {
             "cls": "Турэндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r16-44228cef5d6d6143.webp"
         },
         {
           "name": "BMW R1250GS Adventure",
@@ -2048,7 +2098,8 @@ window.ENDURO_DATA = {
             "suspension": "Dynamic ESA Telelever/Paralever",
             "color": "#374151",
             "livery": "Triple Black"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r16-e9cbf67d7dedc62d.webp"
         },
         {
           "name": "BMW K1600GT",
@@ -2136,35 +2187,40 @@ window.ENDURO_DATA = {
             "color": "#FF5A1F",
             "livery": "Kayo Orange",
             "wheels": "21/18"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r17-fb2c22676ee2d89f.webp"
         },
         {
           "name": "KAYO K5 300 Enduro",
           "spec": {
             "cls": "Эндуро",
             "wheels": "21/18"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r17-0440721b1bdc0b01.webp"
         },
         {
           "name": "KAYO K6 300 (182MN) FCR",
           "spec": {
             "cls": "Эндуро",
             "wheels": "21/18"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r17-ec45cd35f8ac1ac7.webp"
         },
         {
           "name": "KAYO K2 Pro",
           "spec": {
             "cls": "Эндуро",
             "wheels": "21/18"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r17-8b96b5719d334dce.webp"
         },
         {
           "name": "KAYO Basic K125EM KRZ",
           "spec": {
             "cls": "Питбайк",
             "wheels": "17/14"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r17-82e2540cfbd09af8.webp"
         }
       ],
       "fleet": [
@@ -2300,70 +2356,80 @@ window.ENDURO_DATA = {
           "spec": {
             "cls": "Эндуро",
             "size": "Среднеразмерный"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r19-37250cc438a198fb.webp"
         },
         {
           "name": "KEWS K16 NB300",
           "spec": {
             "cls": "Эндуро",
             "size": "Полноразмерный"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r19-8690b7ffa84d3bbc.webp"
         },
         {
           "name": "Arctic Leopard Cheetah 880 EXE",
           "spec": {
             "cls": "Электроэндуро",
             "size": "Среднеразмерный"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r19-c788ff0c6f9d931c.webp"
         },
         {
           "name": "Ajerra Samurai NC300 EFI",
           "spec": {
             "cls": "Эндуро",
             "size": "Полноразмерный"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r19-88983a9682db8951.webp"
         },
         {
           "name": "Ajerra Falcon K6",
           "spec": {
             "cls": "Эндуро",
             "size": "Среднеразмерный"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r19-b16e9dc1337d3f56.webp"
         },
         {
           "name": "Arctic Leopard Clouded EX S Pro",
           "spec": {
             "cls": "Электроэндуро",
             "size": "Среднеразмерный"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r19-b58cd823694edf4b.webp"
         },
         {
           "name": "Arctic Leopard Snow EX 800",
           "spec": {
             "cls": "Электроэндуро",
             "size": "Полноразмерный"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r19-aac1b522a021e1e0.webp"
         },
         {
           "name": "BSE Z2L",
           "spec": {
             "cls": "Эндуро",
             "size": "Среднеразмерный"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r19-05d773194e9da5ee.webp"
         },
         {
           "name": "Hasky F5 Pro",
           "spec": {
             "cls": "Эндуро",
             "size": "Среднеразмерный"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r19-099401d66c709d65.webp"
         },
         {
           "name": "Ajerra Joker C10",
           "spec": {
             "cls": "Эндуро",
             "size": "Полноразмерный"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r19-561e1060802dfbf6.webp"
         }
       ],
       "fleet": [
@@ -2427,55 +2493,64 @@ window.ENDURO_DATA = {
           "name": "ZUUM Hopper 250",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r20-d412dd3e4f1b4d85.webp"
         },
         {
           "name": "ZUUM Rocker 250",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r20-7321fe5ad8b2057f.webp"
         },
         {
           "name": "ZUUM Hopper 250S",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r20-d412dd3e4f1b4d85.webp"
         },
         {
           "name": "BSE EX125E",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r20-566fb2f3b2a81b5e.webp"
         },
         {
           "name": "BSE EVO 110",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r20-94e2a1ccaaaef3a2.webp"
         },
         {
           "name": "KTM 350 EXC-F",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r20-8acfa7c122f42651.webp"
         },
         {
           "name": "Husqvarna FE 350",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r20-a5e579f6da88638a.webp"
         },
         {
           "name": "Progasi Ibiza 300",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r20-1997ccc27a7774d9.webp"
         },
         {
           "name": "Tiger Sport 250",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r20-a2062a71fd5fa7b4.webp"
         }
       ],
       "fleet": [
@@ -2549,37 +2624,43 @@ window.ENDURO_DATA = {
           "name": "JHL LX3 PR300",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r21-ad95f4b39d7276cd.webp"
         },
         {
           "name": "JHL Z1",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r21-d1cef593e0a1f07d.webp"
         },
         {
           "name": "JHL Z125E",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r21-d430e6e6f1d9bd1c.webp"
         },
         {
           "name": "JHL Z125E Pro",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r21-5d14e38027f1d6d6.webp"
         },
         {
           "name": "JHL OFR MX PR300",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r21-ce9884ee74d03bf4.webp"
         },
         {
           "name": "KAYO K1 250 MX",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r21-505692b2f67e4d6c.webp"
         }
       ],
       "fleet": [
