@@ -302,3 +302,28 @@ test("Стили событий: у постера нет чёрного letterb
   assert.match(css, /\.race-agenda\s+\.event-cover-photo\s*\{[\s\S]*?width:\s*auto;[\s\S]*?max-width:\s*100%;/);
   assert.match(css, /\.race-channels\.is-highlighted\s*\{[\s\S]*?border-color:\s*var\(--accent\)/);
 });
+
+test("События: .race-channels вынесен в .race-layout под календарь, а .race-sources выровнен с симметричными отступами", () => {
+  const { events } = createEnv();
+  const html = events.renderEventsView();
+
+  // 1) .race-channels должен быть прямым потомком .race-layout ПОСЛЕ </aside>, а НЕ внутри <aside class="race-side">
+  const asideMatch = html.match(/<aside class="race-side">([\s\S]*?)<\/aside>/);
+  assert.ok(asideMatch, "В разметке должен быть <aside class=\"race-side\">");
+  assert.doesNotMatch(asideMatch[1], /class="race-channels"/, ".race-channels не должен находиться внутри .race-side");
+  assert.match(html, /<\/aside>\s*<details class="race-channels"/, ".race-channels должен идти непосредственно в .race-layout после </aside>");
+
+  // 2) В .race-sources ссылки обёрнуты в .race-sources-list
+  assert.match(html, /<nav class="race-sources"[^>]*><strong>Источники событий<\/strong><div class="race-sources-list">/);
+
+  // 3) CSS: 2-колоночный grid с .race-month и .race-channels в колонке 1, .race-side в колонке 2 (span 2) и сетка .channel-list
+  const css15a = read("assets/styles/15a-events-club-variants.css");
+  const css15b = read("assets/styles/15b-tariffs-crop-overrides.css");
+  assert.match(css15a, /\.race-layout\s*\{[^}]*grid-template-rows:\s*auto\s+1fr;/);
+  assert.match(css15a, /\.race-month\s*\{[^}]*grid-column:\s*1;\s*grid-row:\s*1;/);
+  assert.match(css15a, /\.race-side\s*\{[^}]*grid-column:\s*2;\s*grid-row:\s*1\s*\/\s*span\s+2;/);
+  assert.match(css15a, /\.race-channels\s*\{[^}]*grid-column:\s*1;\s*grid-row:\s*2;\s*margin-top:\s*0;/);
+  assert.match(css15a, /\.race-channels\s+\.channel-list\s*\{[^}]*display:\s*grid;[^}]*repeat\(auto-fill,\s*minmax\(260px,\s*1fr\)\)/);
+  assert.match(css15a, /\.race-sources\s*\{[^}]*padding:\s*14px\s+20px\s+18px;[^}]*border-top:\s*1px\s+solid\s+var\(--border-subtle\);/);
+  assert.doesNotMatch(css15b, /\.race-sources\s*\{/, "Старое правило .race-sources с padding: 14px 0 должно быть удалено из 15b");
+});

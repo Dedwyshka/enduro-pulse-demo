@@ -157,10 +157,6 @@ label:has(> .profile-file:focus-visible) { outline: 2px solid var(--accent); out
 html.wish-locked, html.wish-locked body {overflow:hidden;overscroll-behavior:none}
 .wishlist-popover-root {max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 
-.race-sources {display:flex;flex-wrap:wrap;gap:8px 14px;padding:14px 0;font-size:13px;border-top:1px solid var(--border-subtle)}
-.race-sources strong {flex-basis:100%}
-.race-sources a {overflow-wrap:anywhere}
-
 .forum-chat {max-height:52dvh;overflow:auto;overscroll-behavior:contain}
 .forum-chat .comment-box,.forum-post-text {overflow-wrap:anywhere;white-space:normal}
 .forum-actions,.sticker-row {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:6px}

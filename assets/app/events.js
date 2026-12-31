@@ -172,8 +172,7 @@ globalThis.EnduroModules.events = function createEvents({
             <span class="race">Турнир</span><span class="ride">Прохват</span><span class="training">Тренировка</span>
             <button type="button" class="link-btn" data-day="${today}">Сегодня</button>
           </div>
-          ${sources.size?`<nav class="race-sources" aria-label="Источники календаря"><strong>Источники событий</strong>
-            ${[...sources].map(([url,name])=>`<a class="source-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`).join("")}</nav>`:""}
+          ${sources.size?`<nav class="race-sources" aria-label="Источники календаря"><strong>Источники событий</strong><div class="race-sources-list">${[...sources].map(([url,name])=>`<a class="source-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`).join("")}</div></nav>`:""}
         </section>
         <aside class="race-side">
           <section class="race-agenda" tabindex="-1">
@@ -303,34 +302,34 @@ globalThis.EnduroModules.events = function createEvents({
               })
               .join("")}
           </section>
-          <details class="race-channels" ${state.directoryOpen ? "open" : ""}>
-            <summary>Группы, каналы и чаты (${filteredChannels.length}) ${uiIcon("arrow")}</summary>
-            <div class="directory-filters" role="group" aria-label="Тип сообщества">
-              ${Object.entries(kinds).map(([id, label]) => {
-                const amount = id === "all" ? filteredChannels.length : filteredChannels.filter(ch => ch.kind === id).length;
-                return !amount && id !== "all" ? "" : `<button type="button" class="btn btn-sm" aria-pressed="${activeKind === id}" data-directory-kind="${id}">${label} · ${amount}</button>`;
-              }).join("")}
-            </div>
-            <input id="directorySearch" type="search" value="${esc(state.directoryQuery || "")}" autocomplete="off" placeholder="Город, тема или название" aria-label="Поиск по сообществам">
-            <div class="channel-list">
-              ${filteredChannels.map(ch => `
-                <div class="channel-card" data-search="${esc(fields(ch).filter(Boolean).join(" "))}" data-kind="${esc(ch.kind)}" ${showChannel(ch) ? "" : "hidden"}>
-                  <div class="directory-line">
-                    <span class="pill ${ch.platform === "Telegram" ? "pill-accent" : "pill-neutral"}">${esc(ch.platform)}${kindLabel[ch.kind] ? " · " + kindLabel[ch.kind] : ""}</span>
-                    <small>${esc(ch.region)}</small>
-                  </div>
-                  <strong>${esc(ch.title)}</strong>
-                  ${ch.description ? `<small>${esc(ch.description)}</small>` : ""}
-                  ${ch.verifiedAt ? `<small>Ссылка сверена: ${esc(ch.verifiedAt)}</small>` : ""}
-                  <div class="directory-line">
-                    <div>${(ch.tags || []).filter(t => t !== kindLabel[ch.kind]).map(t => `<span class="pill pill-neutral">${esc(t)}</span>`).join("")}</div>
-                    <a class="link-btn" href="${esc(ch.url)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть ${esc(ch.title)}">Открыть ↗</a>
-                  </div>
-                </div>`).join("")}
-            </div>
-            <p data-directory-empty role="status" ${filteredChannels.some(showChannel) ? "hidden" : ""}>Ничего не найдено. Измените запрос или выберите «Все».</p>
-          </details>
         </aside>
+        <details class="race-channels" ${state.directoryOpen ? "open" : ""}>
+          <summary>Группы, каналы и чаты (${filteredChannels.length}) ${uiIcon("arrow")}</summary>
+          <div class="directory-filters" role="group" aria-label="Тип сообщества">
+            ${Object.entries(kinds).map(([id, label]) => {
+              const amount = id === "all" ? filteredChannels.length : filteredChannels.filter(ch => ch.kind === id).length;
+              return !amount && id !== "all" ? "" : `<button type="button" class="btn btn-sm" aria-pressed="${activeKind === id}" data-directory-kind="${id}">${label} · ${amount}</button>`;
+            }).join("")}
+          </div>
+          <input id="directorySearch" type="search" value="${esc(state.directoryQuery || "")}" autocomplete="off" placeholder="Город, тема или название" aria-label="Поиск по сообществам">
+          <div class="channel-list">
+            ${filteredChannels.map(ch => `
+              <div class="channel-card" data-search="${esc(fields(ch).filter(Boolean).join(" "))}" data-kind="${esc(ch.kind)}" ${showChannel(ch) ? "" : "hidden"}>
+                <div class="directory-line">
+                  <span class="pill ${ch.platform === "Telegram" ? "pill-accent" : "pill-neutral"}">${esc(ch.platform)}${kindLabel[ch.kind] ? " · " + kindLabel[ch.kind] : ""}</span>
+                  <small>${esc(ch.region)}</small>
+                </div>
+                <strong>${esc(ch.title)}</strong>
+                ${ch.description ? `<small>${esc(ch.description)}</small>` : ""}
+                ${ch.verifiedAt ? `<small>Ссылка сверена: ${esc(ch.verifiedAt)}</small>` : ""}
+                <div class="directory-line">
+                  <div>${(ch.tags || []).filter(t => t !== kindLabel[ch.kind]).map(t => `<span class="pill pill-neutral">${esc(t)}</span>`).join("")}</div>
+                  <a class="link-btn" href="${esc(ch.url)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть ${esc(ch.title)}">Открыть ↗</a>
+                </div>
+              </div>`).join("")}
+          </div>
+          <p data-directory-empty role="status" ${filteredChannels.some(showChannel) ? "hidden" : ""}>Ничего не найдено. Измените запрос или выберите «Все».</p>
+        </details>
       </div>
     `;
   }

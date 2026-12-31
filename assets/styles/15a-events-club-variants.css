@@ -9,7 +9,8 @@
 .calendar-heading h1 { font-size: clamp(2.2rem,4vw,4rem); text-transform: uppercase; margin-left: .1em; }
 .calendar-heading h1::after { content: ""; display: inline-block; height: .75em; width: .15em; margin: 0 .2em 0 .35em; background: var(--accent); transform: skewX(-14deg); }
 .calendar-heading span { font-size: 1.15rem; padding-left: 26px; border-left: 1px solid var(--border-strong); }
-.race-layout { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(340px, 1fr); align-items: start; gap: 20px; }
+.race-layout { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(340px, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 16px 20px; }
+.race-month { grid-column: 1; grid-row: 1; }
 .race-month, .race-agenda, .race-channels { border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-surface); min-width: 0; }
 .race-toolbar, .race-switch, .race-key, .race-meta, .race-channels summary { display: flex; align-items: center; }
 .race-toolbar { gap: 20px; padding: 18px; justify-content: space-between; }
@@ -54,7 +55,18 @@
 .race-marks small { font-size: .77rem; }
 .race-key { padding: 14px 20px; gap: 10px 24px; flex-wrap: wrap; font-size: .9rem; }
 .race-key button { margin-left: auto; min-height: 34px; }
-.race-side { min-width: 0; }
+.race-sources { display: flex; flex-direction: column; gap: 10px; padding: 14px 20px 18px; border-top: 1px solid var(--border-subtle); font-size: 13px; }
+.race-sources strong { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-secondary); }
+.race-sources-list { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.race-sources .source-link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 6px 11px;
+  border-radius: 7px; border: 1px solid var(--border-subtle); background: var(--bg-canvas); color: var(--text-primary);
+  font-size: 12.5px; font-weight: 600; line-height: 1.25; text-decoration: none; overflow-wrap: anywhere;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.race-sources .source-link:hover { border-color: var(--accent); background: var(--bg-elevated); color: var(--accent); text-decoration: none; }
+.race-sources .source-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.race-side { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
 .race-agenda { padding: 16px; scroll-margin-top: 125px; overflow-wrap: anywhere; }
 .race-agenda h2 { font-size: 2.45rem; margin-left: 4px; }
 .race-agenda > p { margin: 6px 0 16px; color: var(--text-secondary); }
@@ -84,22 +96,37 @@
 .race-agenda .field input { min-width: 0; width: 100%; }
 .race-empty { display: grid; justify-items: start; gap: 16px; padding: 14px 0; }
 .race-empty button { display: flex; gap: 6px; align-items: center; }
-.race-channels { margin-top: 14px; padding: 14px 16px; scroll-margin-top: 125px; transition: border-color .25s ease, box-shadow .25s ease; }
+.race-channels { grid-column: 1; grid-row: 2; margin-top: 0; padding: 16px 20px; scroll-margin-top: 125px; transition: border-color .25s ease, box-shadow .25s ease; }
 .race-channels.is-highlighted { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent); }
-.race-channels summary { justify-content: space-between; font: 700 1.38rem "Open Sans Condensed", sans-serif; cursor: pointer; }
-.race-channels summary svg { transform: rotate(-45deg); }
+.race-channels summary { justify-content: space-between; gap: 12px; font: 700 1.38rem "Open Sans Condensed", sans-serif; cursor: pointer; list-style: none; }
+.race-channels summary::-webkit-details-marker { display: none; }
+.race-channels summary svg { flex-shrink: 0; transform: rotate(-45deg); transition: transform 160ms ease; }
 .race-channels[open] summary svg { transform: rotate(90deg); }
-.race-channels .channel-list { margin-top: 14px; }
+.race-channels .directory-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 12px; }
+.race-channels #directorySearch {
+  width: 100%; min-width: 0; min-height: 42px; padding: 9px 12px; border: 1px solid var(--border-subtle);
+  border-radius: 8px; background: var(--bg-canvas); color: var(--text-primary);
+}
+.race-channels #directorySearch:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.race-channels .channel-list { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.race-channels .channel-card { height: 100%; padding: 14px; border-radius: 9px; display: flex; flex-direction: column; gap: 8px; transition: border-color 140ms ease; }
+.race-channels .channel-card:hover { border-color: var(--border-strong); }
+.race-channels .channel-card > .directory-line:last-child { margin-top: auto; padding-top: 4px; }
+.race-channels [data-directory-empty] { margin: 14px 0 2px; color: var(--text-secondary); font-size: .9rem; }
 @media (max-width: 1230px) {
   .race-toolbar { flex-direction: column; gap: 12px; padding: 12px; }
   .race-filters, .race-switch { width: 100%; }
   .race-day { padding: 6px; }
-  .race-layout { gap: 12px; }
+  .race-layout { gap: 14px 12px; }
   .race-tag { font-size: .73rem; padding: 2px 3px; }
   .race-tag::before { display: none; }
 }
 @media (max-width: 860px) {
-  .race-layout { grid-template-columns: minmax(0,1fr); }
+  .race-layout { grid-template-columns: minmax(0,1fr); grid-template-rows: auto; gap: 14px; }
+  .race-month, .race-side, .race-channels { grid-column: 1; grid-row: auto; }
+  .race-month { order: 1; }
+  .race-side { order: 2; }
+  .race-channels { order: 3; }
   .race-day { min-height: 80px; }
   .race-agenda .event-cover { aspect-ratio: 3; }
 }
@@ -120,8 +147,13 @@
   .race-day[aria-current] b::after { margin-left: 2px; width: 4px; height: 4px; }
   .race-marks { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; align-items: center; }
   .race-tag { width: 7px; height: 7px; background: var(--mark); padding: 0; font-size: 0; border: 0; }
-  .race-key { font-size: .76rem; gap: 5px 10px; padding: 8px; }
+  .race-key { font-size: .76rem; gap: 5px 10px; padding: 10px 12px; }
   .race-key button { margin: 0; }
+  .race-sources { padding: 10px 12px 12px; gap: 8px; }
+  .race-sources-list { gap: 6px; }
+  .race-sources .source-link { min-height: 32px; padding: 5px 9px; font-size: 12px; }
+  .race-channels { padding: 12px; }
+  .race-channels .channel-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .race-agenda { padding: 12px; }
   .race-agenda .event-cover { aspect-ratio: 2.1; }
 }
