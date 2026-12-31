@@ -28,6 +28,9 @@ globalThis.EnduroModules.newsText = function createNewsText() {
 
   function isPromoNormalizedNews(item) {
     if (!item || typeof item !== "object") return false;
+    if (String(item.id || "").startsWith("live_tgvseenduro_") ||
+        (item.sources || []).some(src => /^[#@]?vsev?enduro$/i.test(src?.name || "") ||
+          /t\.me\/(?:s\/)?vsev?enduro(?:[/?#]|$)/i.test(src?.url || ""))) return true;
     const urls = (item.sources || []).map((source) => source?.url || "").filter(Boolean);
     const summaryText = Array.isArray(item.summary) ? item.summary.join(" ") : String(item.summary || "");
     const fullText = Array.isArray(item.fullText) ? item.fullText.join(" ") : String(item.fullText || "");
