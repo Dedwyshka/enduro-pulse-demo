@@ -378,3 +378,10 @@ html.wish-locked, html.wish-locked body {overflow:hidden;overscroll-behavior:non
   .rm-footer .btn { padding-inline:8px; font-size:13px; flex:1; white-space:normal; }
   .rm-footer { padding:10px 16px; }
 }
+.rm-fleet-note, .rental-fleet-status { color:var(--text-secondary); font-size:13px; line-height:1.45 }
+.rm-fleet-note { margin:0 0 14px }
+.rm-fleet-note a { color:inherit; text-decoration:underline; text-underline-offset:3px }
+.rm-bike-number { flex:none; font:700 20px/1 "Open Sans Condensed",sans-serif; color:var(--text-muted); padding:0 2px 0 16px }
+.rm-bike-card summary:has(.rm-bike-number) { min-height:78px; padding-block:12px }
+.rm-bike-card .rm-model { overflow-wrap:anywhere; min-width:0 }
+.rm-bike-specs-grid:empty { display:none }

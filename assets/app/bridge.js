@@ -199,6 +199,7 @@ globalThis.EnduroModules.bridge = function installBridge({
     }, 10 * 60 * 1000);
 
     document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) void refreshRentalFeed(true);
       if (!document.hidden && newsSource.initialPublishedNewsPending) void refreshNewsFeed(false);
       if (!document.hidden && (state.session || state.activeTab === "forum" || state.activeTab === "profile" || logoutPending())) {
         void refreshCommunity();

@@ -158,7 +158,7 @@ globalThis.EnduroModules.rentals = function createRentals({
         <div class="check-group">
           <label class="check-label"><input id="rentalOnlyGear" type="checkbox" ${f.onlyGear ? "checked" : ""}><span>С экипом</span></label>
           <label class="check-label"><input id="rentalOnlyGuide" type="checkbox" ${f.onlyGuide ? "checked" : ""}><span>С гидом</span></label>
-          <label class="check-label"><input id="rentalOnlyFresh" type="checkbox" ${f.onlyFresh ? "checked" : ""}><span>Завоз за 7 дней</span></label>
+          <label class="check-label"><input id="rentalOnlyFresh" type="checkbox" ${f.onlyFresh ? "checked" : ""}><span>Проверенный тариф за сутки</span></label>
         </div>
       </div>
 
@@ -195,6 +195,7 @@ globalThis.EnduroModules.rentals = function createRentals({
               ${uiIcon("moto")}
               ${bikes.map((b, bIdx) => `<span class="bike-chip" data-bike-hover="1" data-rental-id="${esc(r.id)}" data-bike-idx="${bIdx}" tabindex="0">${esc(b.name)}${b.isNew ? "<sup>нов.</sup>" : ""}</span>`).join("")}
             </div>` : ""}
+            ${["archive","community","types","brands"].includes(r.fleetStatus) ? `<small class="rental-fleet-status">${esc(r.fleetNote)}</small>` : ""}
             <div class="rental-included">${esc(rentalInclusions(r))}</div>
           </div>
           ${!isSelected ? renderRentalTariffs(r, true) : ""}
@@ -316,13 +317,12 @@ globalThis.EnduroModules.rentals = function createRentals({
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <strong style="font-size:13.5px;">${esc(bike.name)}</strong>
-        <span class="price-num" style="font-size:12px; color:var(--accent); font-weight:700;">${rental.liveTariffs ? "Цена модели по запросу" : esc(bike.price)}</span>
+        <span class="price-num" style="font-size:12px; color:var(--accent); font-weight:700;">${rental.liveTariffs || !bike.price ? "Цена по запросу" : esc(bike.price)}</span>
       </div>
       <div class="bike-specs-grid">
-        <div class="bike-spec-cell"><span>Класс</span><strong>${esc(sp.cls || "Эндуро")}</strong></div>
-        <div class="bike-spec-cell"><span>Двигатель</span><strong>${esc(sp.engine || "—")}</strong></div>
-        <div class="bike-spec-cell"><span>Мощность / Вес</span><strong>${esc(sp.power || "—")} · ${esc(sp.weight || "—")}</strong></div>
-        <div class="bike-spec-cell"><span>Подвеска</span><strong>${esc(sp.suspension || "—")}</strong></div>
+        ${[["Класс", sp.cls], ["Размер",sp.size], ["Рост",sp.height], ["Колёса",sp.wheels],
+          ["Двигатель",sp.engine], ["Мощность / вес",[sp.power,sp.weight].filter(Boolean).join(" · ")], ["Подвеска",sp.suspension]]
+          .filter(([,value])=>value).map(([label,value])=>`<div class="bike-spec-cell"><span>${label}</span><strong>${esc(value)}</strong></div>`).join("")}
       </div>
     `;
 

@@ -181,3 +181,26 @@ test("Прокаты не превращают отсутствующий буд
   assert.equal(c.rentalPrice(c.find("r24")),null);
   assert.match(c.formatRentalMinPrice(c.find("r24")),/летн/i);
 });
+
+test("Прокаты: старый ответ не откатывает цены, фильтр учитывает дату, парк привязан к филиалу",()=>{
+ const c=setup(),r=c.find("r4");
+ const models=["BSE Z1 Enduro","BSE Z3 Enduro","BSE Z5 Enduro","BSE Z7 Enduro"];
+ c.applyRentalFeed(feed({...row,models}));
+ assert.equal(r.bikes.length,4);
+ c.applyRentalFeed(feed({...row,checkedAt:new Date(now-7200000).toISOString()}));
+ assert.equal(c.rentalPrice(r),6500);
+ c.state.rentalsFilter.onlyFresh=true;
+ assert.deepEqual(Array.from(c.getFilteredRentals(),r=>r.id),["r4"]);
+ c.applyRentalFeed(feed({...row,status:"stale",models:["Bogus"]}));
+ assert.equal(c.getFilteredRentals().length,0);
+ assert.ok(!r.bikes.some(b=>b.name==="Bogus"));
+});
+
+test("Основной прайс не удаляет питбайки и электротехнику с других страниц",()=>{
+  const c=setup(),r=c.find("r13");
+  const models=r.bikes.filter(b=>!b.separatePage).map(b=>b.name);
+  c.applyRentalFeed(feed({...row,id:"r13",sourceUrl:"https://prokatenduro.ru/",models}));
+  assert.equal(r.bikes.length,15);
+  assert.ok(r.bikes.some(b=>b.name==="Sur-Ron Ultra Bee"));
+  assert.ok(r.bikes.some(b=>b.name==="KAYO Mini TS70"));
+});

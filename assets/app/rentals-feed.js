@@ -88,6 +88,27 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
   const publishedRentalsFeed = document.querySelector('meta[name="enduro-rentals-feed"]')?.content;
   const rentalRatesKey = "enduro-pulse-rental-tariffs-v1";
   let rentalFeedBusy = false;
+  let lastRequested = 0;
+  let fleetChanged = false;
+  const modelMin = new Map([["r2",7],["r4",3],["r5",2],["r6",2],["r13",5],["r17",5],["r19",10],["r20",9]]);
+
+  function applyFleet(rental, row, now) {
+    const names = row.models;
+    if (!modelMin.has(rental.id) || !currentRentalRate(row, now) || !Array.isArray(names) ||
+        names.length < modelMin.get(rental.id) || names.length > 40 ||
+        !names.every(n => typeof n === "string" && /^[\p{L}\d][\p{L}\d³ .()/-]{1,74}$/u.test(n)) ||
+        new Set(names.map(n => n.toLowerCase())).size !== names.length) return;
+    const existing = new Map((rental.bikes || []).map(b => [b.name.toLowerCase(), b]));
+    const bikes = names.map(name => existing.get(name.toLowerCase()) || {name, spec:{cls:"Мотоцикл"}});
+    for (const bike of existing.values()) {
+      if (bike.separatePage && !bikes.some(b => b.name.toLowerCase() === bike.name.toLowerCase())) bikes.push(bike);
+    }
+    const fleet = bikes.map(b => b.name);
+    if (JSON.stringify(rental.fleet) !== JSON.stringify(fleet)) fleetChanged = true;
+    rental.fleet = fleet;
+    rental.bikes = bikes;
+    rental.fleetNote = (rental.id === "r13" ? "Эндуро сверены на " : "Список клуба на ") + formatMoscowTime(new Date(row.checkedAt)) + " МСК. Наличие уточни при записи.";
+  }
   let rentalFeedSignature = "";
 
   function currentRentalRate(row, now = Date.now()) {
@@ -108,10 +129,12 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
       const row = items.find(item => item?.id === r.id);
       const old = r.liveTariffs;
       const timestamp = Date.parse(row?.checkedAt);
+      if (row && old && row.sourceUrl === rentalRateSources.get(r.id) && timestamp < Date.parse(old.checkedAt)) continue;
       if (row && row.sourceUrl === rentalRateSources.get(r.id) && ["ok", "stale"].includes(row.status)
           && timestamp <= now && (!old || timestamp >= Date.parse(old.checkedAt))
           && Array.isArray(row.tariffs) && row.tariffs.length && row.tariffs.every(valid)) {
         r.liveTariffs = { ...row, status: payload.collectionFailed && !payload.partial ? "stale" : row.status };
+        applyFleet(r, r.liveTariffs, now);
       } else if (old) {
         r.liveTariffs = { ...old, status: "stale" };
       }
@@ -134,11 +157,14 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
   }
 
   function rentalFeedCaption() {
-    const checked = DATA.rentals.filter(r => currentRentalRate(r.liveTariffs)).length;
-    return `Тарифы проверены за сутки: ${checked} из ${DATA.rentals.length} баз. Остальные цены ориентировочные. Свободные места уточните у клуба.`;
+    const bases = DATA.rentals.filter(r => r.fleetStatus !== "community");
+    const rows = bases.map(r => r.liveTariffs).filter(r => currentRentalRate(r));
+    const last = rows.length ? " Последняя сверка " + formatMoscowTime(new Date(Math.max(...rows.map(r => Date.parse(r.checkedAt))))) + " МСК." : "";
+    return `Тарифы проверены за сутки: ${rows.length} из ${bases.length} баз.${last} Остальные цены уточняй в клубах.`;
   }
 
   function rentalInclusions(r) {
+    if (r.fleetStatus === "community") return "Сообщество райдеров";
     return [...rentalClassLabels(r), r.hasGear && "Экип включён", r.hasGuide ? "Гид" : "Без гида / стадион"].filter(Boolean).join(" · ");
   }
 
@@ -160,14 +186,17 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
     renderActiveView();
   }
 
-  async function refreshRentalFeed() {
+  async function refreshRentalFeed(onReturn = false) {
     if (!publishedRentalsFeed || rentalFeedBusy) return;
+    if (onReturn && Date.now() - lastRequested < 60000) return;
+    lastRequested = Date.now();
     rentalFeedBusy = true;
     try {
       const feed = await getNewsJson(publishedRentalsFeed, 7500).catch(() => null);
+      fleetChanged = false;
       if (!applyRentalFeed(feed)) return;
       if (state.lkOpen) renderLkPanel();
-      if (state.activeTab === "rentals" && !updateRentalListRates()) {
+      if (state.activeTab === "rentals" && (fleetChanged || !updateRentalListRates())) {
         const input = document.activeElement?.id === "rentalSearch" ? document.activeElement : null;
         const cursor = input?.selectionStart;
         renderActiveView();
@@ -181,6 +210,11 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
       } else if (state.activeTab === "ride") {
         refreshOpenRide();
       } else if (state.activeTab === "home") {
+        viewRoot.querySelectorAll(".home-row[data-open-rental]").forEach(button => {
+          const rental = DATA.rentals.find(item => item.id === button.dataset.openRental);
+          const label = button.querySelector("small");
+          if (label && rental) label.textContent = [rental.district, formatRentalMinPrice(rental, "all")].filter(Boolean).join(" · ");
+        });
         const caption = viewRoot.querySelector(".cover-caption .cover-price");
         const r = DATA.rentals.find(item => item.id === state.featuredRentalId);
         if (caption?.firstChild && r) caption.firstChild.textContent = formatRentalMinPrice(r, "all");
@@ -226,6 +260,7 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
 
   function renderRentalTariffs(r, compact = false) {
     const row = r.liveTariffs;
+    if (r.fleetStatus === "community") return "";
     if (!row && r.seasonNote) return '<p class="form-hint">' + esc(r.seasonNote) + '</p>';
     if (!row) return compact ? "" : '<p class="form-hint">Ориентир из каталога. Тариф и места уточните у клуба.</p>';
     const fresh = currentRentalRate(row);
@@ -256,6 +291,7 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
   }
 
   function formatRentalMinPrice(rental, type = state.rentalsFilter.bikeClass) {
+    if (rental?.fleetStatus === "community") return "Сообщество";
     if (rental?.season === "summer" && !rental.liveTariffs) return "Летний сезон";
     const val = rental ? Number(rentalPrice(rental, type)) : NaN;
     if (!Number.isFinite(val) || val <= 0) return "По запросу";
@@ -286,7 +322,7 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
       }
       if (f.onlyGear && !r.hasGear) return false;
       if (f.onlyGuide && !r.hasGuide) return false;
-      if (f.onlyFresh && !freshRental(r)) return false;
+      if (f.onlyFresh && !currentRentalRate(r.liveTariffs)) return false;
       if (!words.length && !state.searchQuery) return true;
       const fields = [
         r.name, r.district, r.address, r.description,

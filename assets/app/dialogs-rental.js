@@ -71,6 +71,7 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
   }
 
   function renderPrices(rental) {
+    if (rental.fleetStatus === "community") return "";
     const row = rental.liveTariffs;
     const live = Array.isArray(row?.tariffs) && row.tariffs.length;
     const included = live && row.note === "Туры с экипировкой и гидом-инструктором.";
@@ -103,6 +104,8 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
     const classLabels = dedupeClassLabels(rentalClassLabels(rental));
     const bikes = Array.isArray(rental.bikes) ? rental.bikes : [];
     const fleet = Array.isArray(rental.fleet) ? rental.fleet : [];
+    const fleetInfo = rental.fleetNote ? `<p class="rm-fleet-note">${esc(rental.fleetNote)}
+      ${/^https:\/\//i.test(rental.fleetSource) ? `<a href="${esc(rental.fleetSource)}" target="_blank" rel="noopener noreferrer">Источник</a>` : ""}</p>` : "";
     const reviews = Array.isArray(rental.reviews) ? rental.reviews : [];
     const reviewsCount = getRentalReviewsCount(rental) || reviews.length;
     const hasCoords = Number.isFinite(Number(rental.lat)) && Number.isFinite(Number(rental.lng));
@@ -139,35 +142,36 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
           ${bikes.length > 0 ? `
             <section class="rm-section">
               <div class="rm-section-head">
-                <h3 class="rm-section-title">Парк техники</h3>
+                <h3 class="rm-section-title">Парк техники · ${bikes.length}</h3>
               </div>
+              ${fleetInfo}
               <ul class="rm-fleet-grid">
                 ${bikes.map((b, bIdx) => {
                   const sp = b.spec || {};
                   const photoUrl = b.photo || resolveBikePhoto(b.name);
                   const isCover = Boolean(photoUrl && /(hengjian-z300|voge-300-rally)/i.test(photoUrl));
-                  const mediaCls = photoUrl ? (isCover ? "rm-bike-media is-cover" : "rm-bike-media is-photo") : "rm-bike-media";
+                  const mediaCls = photoUrl ? (isCover ? "rm-bike-media is-cover" : "rm-bike-media is-photo") : "rm-bike-number";
                   const powerWeight = [sp.power, sp.weight].filter(Boolean).join(" · ") || "—";
                   return `
                     <li class="rm-bike-card"><details><summary>
                       <div class="${mediaCls}">
                         ${photoUrl
                           ? `<img class="rm-bike-photo" src="${esc(photoUrl)}" alt="${esc(b.name)}" loading="lazy" decoding="async" data-lightbox-src="${esc(photoUrl)}" data-lightbox-caption="${esc(b.name)}" data-fallback-bike-rental="${esc(rental.id)}" data-fallback-bike-idx="${bIdx}">`
-                          : (typeof renderBikePreviewSvg === "function" ? renderBikePreviewSvg(b) : "")}
+                          : `<span aria-hidden="true">${String(bIdx+1).padStart(2,"0")}</span>`}
                       </div>
                       <span class="rm-model">
                         <strong>${esc(b.name)}</strong>
-                        <small>${esc([sp.cls, b.isNew && "Новинка"].filter(Boolean).join(" · "))}</small>
+                        <small>${esc([sp.cls, sp.size, b.isNew && "Новинка"].filter(Boolean).join(" · "))}</small>
                       </span>
                       ${icon("chevron-right", { size: 18 })}
                       </summary>
                       <div class="rm-bike-body">
                         ${!rental.liveTariffs && b.price ? `<span>${esc(b.price)}</span>` : ""}
                         <div class="rm-bike-specs-grid">
-                          <div class="rm-bike-spec"><span>Двигатель</span><strong>${esc(sp.engine || "—")}</strong></div>
-                          <div class="rm-bike-spec"><span>Мощность / Вес</span><strong>${esc(powerWeight)}</strong></div>
-                          <div class="rm-bike-spec is-wide"><span>Подвеска</span><strong>${esc(sp.suspension || "—")}</strong></div>
+                          ${[["Двигатель", sp.engine], ["Мощность / вес", powerWeight === "—" ? "" : powerWeight], ["Подвеска", sp.suspension], ["Колёса", sp.wheels], ["Рост", sp.height], ["Размер", sp.size]]
+                            .filter(([,value]) => value).map(([label,value]) => `<div class="rm-bike-spec"><span>${label}</span><strong>${esc(value)}</strong></div>`).join("")}
                         </div>
+                        <small>Наличие и цену на выбранную дату уточни у клуба.</small>
                       </div>
                     </details></li>`;
                 }).join("")}
@@ -175,9 +179,9 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
             </section>` : fleet.length > 0 ? `
             <section class="rm-section">
               <h3 class="rm-section-title">Парк техники и условия</h3>
-              <ul class="fleet-list">
+              ${fleetInfo || `<ul class="fleet-list">
                 ${fleet.map((item) => `<li class="fleet-item">${esc(item)}</li>`).join("")}
-              </ul>
+              </ul>`}
             </section>` : ""}
 
           <div class="rm-more">
