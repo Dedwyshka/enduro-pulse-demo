@@ -13,11 +13,27 @@ globalThis.EnduroModules.home = function createHome({
       </button>`;
   }
 
-  const coverLocations = [
-    { id: "r2", city: "Истра" },
-    { id: "r4", city: "Домодедово" },
-    { id: "r12", city: "Звенигород" }
-  ];
+  const coverLabels = {
+    r2: "Истра", r4: "Домодедово", r12: "Звенигород", r1: "Яхрома",
+    r3: "Дзержинский · Гараж", r5: "Пушкино", r6: "Одинцово", r7: "Дзержинский · Crossmania",
+    r8: "Щёлково", r9: "Брёхово", r10: "Ногинск", r11: "Поярково", r13: "Купавна",
+    r14: "Серпухов", r15: "Москва · Project 18", r16: "Москва · BMW",
+    r17: "Петрово-Дальнее", r18: "Дзержинский · Федерация", r19: "Дедовск",
+    r20: "Орлово", r21: "Салтыковка", r22: "Дзержинский · Prokatpit",
+    r23: "Ерино", r24: "Богородский", r25: "Домодедово · Pro_kat",
+    r26: "Крылатское · Клуб", r27: "Тучково"
+  };
+
+  function coverLocations() {
+    const order = Object.keys(coverLabels);
+    const items = DATA.rentals.map(r => ({
+      id: r.id, city: coverLabels[r.id] || r.name,
+      image: r.photo || "./assets/profile/banner-forest.webp"
+    }));
+    if (!items.some(r => r.id === state.featuredRentalId)) state.featuredRentalId = items[0]?.id;
+    const rank = item => order.includes(item.id) ? order.indexOf(item.id) : order.length;
+    return items.sort((a,b) => rank(a) - rank(b));
+  }
 
   function renderCoverCaption() {
     const rental = DATA.rentals.find((item) => item.id === state.featuredRentalId) || DATA.rentals[0];
@@ -25,7 +41,7 @@ globalThis.EnduroModules.home = function createHome({
     return `
       <button class="cover-caption" type="button" data-open-rental="${esc(rental.id)}">
         <span><strong>${esc(rental.name)}</strong><small>${esc(rental.district)}</small></span>
-        <span class="cover-price">${esc(formatRentalMinPrice(rental, "all"))}<u>Цены и отзывы</u></span>
+        <span class="cover-price">${esc(formatRentalMinPrice(rental, "all"))}<u>${rental.fleetStatus === "community" ? "О сообществе" : "Цены и отзывы"}</u></span>
       </button>`;
   }
 
@@ -129,11 +145,12 @@ globalThis.EnduroModules.home = function createHome({
     const local=upcoming.filter(ev=>eventRegion(ev)===selectedArea).slice(0,6);
     const national=upcoming.filter(ev=>eventRegion(ev)!==selectedArea).slice(0,6);
     const events=[...local,...national];
-    const rentals = DATA.rentals.filter((r) => r.freshUpdate).slice(0, 6);
+    const locations = coverLocations();
+    const rentals = DATA.rentals;
     const products = catalogStore.shopCatalogProducts.slice(0, 6);
     const discussions = DATA.forumPosts.slice(0, 6);
 
-    const locationBook = `
+    const locationBook = !locations.length ? "" : `
       <section class="roadbook home-location-book" aria-labelledby="homeLocationTitle">
         <div class="cover-intro">
           <p class="cover-region">${uiIcon("pin")} Московская область</p>
@@ -148,23 +165,25 @@ globalThis.EnduroModules.home = function createHome({
         </div>
         <div class="cover-locations">
           <div class="cover-photo" id="coverLocation">
-            ${coverLocations
-              .map(({ id }) => {
-                const rental = DATA.rentals.find((item) => item.id === id);
-                if (!rental) return "";
+            ${locations
+              .map(({ id, image }) => {
                 const selected = id === state.featuredRentalId;
-                return `<img class="location-image${selected ? " is-current" : ""}" data-location-image="${esc(id)}" ${selected?'src':'hidden data-src'}="./assets/thumbs/${esc(id)}-cover.webp" alt="" width="900" height="600" ${window.EnduroRideHome ? 'loading="lazy" decoding="async"' : `fetchpriority="${selected ? "high" : "low"}"`}>`;
+                return `<img class="location-image${selected ? " is-current" : ""}" data-location-image="${esc(id)}" ${selected?'src':'hidden data-src'}="${esc(image)}" alt="" width="900" height="600" ${window.EnduroRideHome ? 'loading="lazy" decoding="async"' : `fetchpriority="${selected ? "high" : "low"}"`}>`;
               })
               .join("")}
             <div class="location-details" aria-live="polite">${renderCoverCaption()}</div>
           </div>
           <div class="location-picker" role="group" aria-label="Выберите направление">
-            ${coverLocations
+            <button class="location-step" type="button" data-location-step="-1" aria-label="Предыдущий прокат">${uiIcon("chevron")}</button>
+            <div class="location-track">
+            ${locations
               .map(
                 ({ id, city }) =>
                   `<button type="button" aria-controls="coverLocation" aria-pressed="${state.featuredRentalId === id}" data-cover-location="${esc(id)}">${esc(city)}</button>`
               )
               .join("")}
+            </div>
+            <button class="location-step" type="button" data-location-step="1" aria-label="Следующий прокат">${uiIcon("chevron")}</button>
           </div>
         </div>
       </section>`;
@@ -235,7 +254,7 @@ globalThis.EnduroModules.home = function createHome({
           </div>
           <div class="home-secondary-scroll">
             ${rentals
-              .map((r) => renderHomeRow({ title: r.name, detail: r.freshUpdate.text, action: "data-open-rental", id: r.id }))
+              .map((r) => renderHomeRow({ title: r.name, detail: [r.district, formatRentalMinPrice(r, "all")].filter(Boolean).join(" · "), action: "data-open-rental", id: r.id }))
               .join("")}
           </div>
         </section>

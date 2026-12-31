@@ -7,6 +7,37 @@ globalThis.EnduroModules.interaction = function installInteraction({
     shareNews, shareEntity, toggleCommentLike, toggleFavorite, jumpToLikedTarget, jumpToSearchSection,
     handleShopClick, handleClubClick, logoutProfile
   }) {
+  let rentalRotation, locationTimer;
+  function scheduleRentalRotation() {
+    clearTimeout(rentalRotation);
+    if (document.hidden) return;
+    rentalRotation = setTimeout(() => {
+      if (!document.hidden && state.activeTab === "home" && !state.modal?.type &&
+          !document.body.classList.contains("overlay-open")) {
+        viewRoot.querySelector('[data-location-step="1"]')?.click();
+      }
+      scheduleRentalRotation();
+    }, 15 * 60 * 1000);
+  }
+  document.addEventListener("visibilitychange", scheduleRentalRotation);
+  window.addEventListener("hashchange", scheduleRentalRotation);
+  scheduleRentalRotation();
+  // Свайп на телефоне меняет базу вместе с заголовком и фотографией.
+  viewRoot.addEventListener("scroll", event => {
+    const track = event.target;
+    if (!track.matches?.(".location-track") || !track.clientWidth) return;
+    clearTimeout(locationTimer);
+    locationTimer = setTimeout(() => {
+      if (!track.isConnected) return;
+      const active = track.querySelector('[aria-pressed="true"]');
+      if (!active) return;
+      const x = active.offsetLeft + active.offsetWidth / 2 - track.scrollLeft;
+      if (x > 0 && x < track.clientWidth) return;
+      const center = track.scrollLeft + track.clientWidth / 2;
+      const next = [...track.children].find(el => el.offsetLeft <= center && el.offsetLeft + el.offsetWidth > center);
+      next?.click();
+    }, 120);
+  }, true);
   // Delegated interactions inside viewRoot
   viewRoot.addEventListener("input",e=>{
     if (e.target.form?.id === "shopReviewForm") {
@@ -23,8 +54,15 @@ globalThis.EnduroModules.interaction = function installInteraction({
     else state.commentDrafts.delete(id);
   });
   viewRoot.addEventListener("click", async (e) => {
-    const coverLocBtn = e.target.closest("[data-cover-location]");
+    const step = e.target.closest("[data-location-step]");
+    let coverLocBtn = e.target.closest("[data-cover-location]");
+    if (step) {
+      const tabs = [...viewRoot.querySelectorAll("[data-cover-location]")];
+      const index = tabs.findIndex(tab => tab.getAttribute("aria-pressed") === "true");
+      coverLocBtn = tabs[(index + Number(step.dataset.locationStep) + tabs.length) % tabs.length];
+    }
     if (coverLocBtn) {
+      scheduleRentalRotation();
       if (state.featuredRentalId === coverLocBtn.dataset.coverLocation) return;
       state.featuredRentalId = coverLocBtn.dataset.coverLocation;
       viewRoot.querySelectorAll("[data-location-image]").forEach((photo) => {
@@ -32,10 +70,13 @@ globalThis.EnduroModules.interaction = function installInteraction({
         if (isCurrent && photo.dataset.src) {
           photo.src = photo.dataset.src;
           delete photo.dataset.src;
-          photo.hidden = false;
         }
+        if (isCurrent) photo.hidden = false;
+        else photo.hidden = true;
         photo.classList.toggle("is-current", isCurrent);
       });
+      const track = coverLocBtn.parentElement;
+      track.scrollLeft = coverLocBtn.offsetLeft - (track.clientWidth - coverLocBtn.offsetWidth) / 2;
       const detailsBox = viewRoot.querySelector(".location-details");
       if (detailsBox) detailsBox.innerHTML = renderCoverCaption();
       viewRoot.querySelectorAll("[data-cover-location]").forEach((button) => {
@@ -73,7 +114,6 @@ globalThis.EnduroModules.interaction = function installInteraction({
       if (requireAuth("Войди, чтобы отправить жалобу.")) openModal("report", reportBtn.dataset.reportKey, reportBtn.dataset.reportLabel);
       return;
     }
-
     if (e.target.closest("[data-history-back]")) {
       if (window.history.length > 1) window.history.back();
       else navigateTo("#/home");
@@ -88,17 +128,14 @@ globalThis.EnduroModules.interaction = function installInteraction({
       }
       return;
     }
-
     if (e.target.closest("[data-open-settings]")) {
       openModal("settings");
       return;
     }
-
     if (e.target.closest("[data-logout]")) {
       await logoutProfile?.();
       return;
     }
-
     if (e.target.closest("[data-admin-reports]")) {
       navigateTo("#/admin/reports");
       return;
@@ -119,7 +156,6 @@ globalThis.EnduroModules.interaction = function installInteraction({
       if (toDelete.length > 0) deleteBulkKeys(toDelete, "profile", e.detail === 0);
       return;
     }
-
     if (e.target.closest("[data-action='reset-filters']")) {
       resetActiveFilters();
       return;
@@ -258,7 +294,6 @@ globalThis.EnduroModules.interaction = function installInteraction({
       }
       return;
     }
-
     if (e.target.closest("[data-cancel-reply]")) {
       state.replyingTo = { newsId: null, commentId: null, author: null };
       renderActiveView();
@@ -357,7 +392,6 @@ globalThis.EnduroModules.interaction = function installInteraction({
       renderActiveView({ flyToId: rId, openPopupId: rId });
       return;
     }
-
     if (handleShopClick(e)) return;
     await handleClubClick(e);
   });

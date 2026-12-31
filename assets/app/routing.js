@@ -299,6 +299,11 @@ globalThis.EnduroModules.routing = function createRouting({
       } else {
         viewRoot.innerHTML = renderHomeView();
       }
+      const selectedLocation = viewRoot.querySelector('[data-cover-location][aria-pressed="true"]');
+      if (selectedLocation?.parentElement) {
+        const track = selectedLocation.parentElement;
+        track.scrollLeft = selectedLocation.offsetLeft - (track.clientWidth - selectedLocation.offsetWidth) / 2;
+      }
       const preview=viewRoot.querySelector("[data-home-catalog]");
       if(preview)preview.onclick=()=>{
         catalogStore.catalogFailed=false;
