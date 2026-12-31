@@ -1,6 +1,6 @@
 "use strict";
 globalThis.EnduroModules.galleryEvents = function installGalleryEvents({
-    DATA, catalogStore, state, viewRoot, getInitials, esc, renderBikePreviewSvg,
+    DATA, catalogStore, state, viewRoot, getInitials, esc,
     renderProductPhotoFallback, getEntityImages, getImageRequest, hasNewsCoverDimensions,
     createNewsCoverValidator, stepEntitySlide, markNewsAsRead, publishedNewsCacheKey
   }) {
@@ -80,10 +80,15 @@ globalThis.EnduroModules.galleryEvents = function installGalleryEvents({
         img.closest(".event-cover")?.remove();
       } else if (img.dataset.fallbackBikeRental) {
         const r = DATA.rentals.find((x) => x.id === img.dataset.fallbackBikeRental);
-        const bike = r && r.bikes ? r.bikes[Number(img.dataset.fallbackBikeIdx)] : null;
         const parent = img.parentElement;
-        if (bike && parent) {
-          parent.innerHTML = renderBikePreviewSvg(bike);
+        if (parent?.classList.contains("bike-tooltip-media") && r?.photo && img.getAttribute("src") !== r.photo) {
+          parent.classList.replace("is-photo", "is-cover");
+          const label = document.createElement("span");
+          label.textContent = img.alt = "Фото проката";
+          parent.append(label);
+          img.src = r.photo;
+        } else {
+          parent?.remove();
         }
       } else if (img.dataset.fallbackRentalAvatar) {
         const r = DATA.rentals.find((x) => x.id === img.dataset.fallbackRentalAvatar);

@@ -120,36 +120,6 @@ globalThis.EnduroModules.art = function createArt({ catalogStore, esc }) {
     return `<svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="color: var(--text-primary);">${grid}${artwork}</svg>`;
   }
 
-  function renderBikePreviewSvg(bike) {
-    const color = (bike.spec && bike.spec.color) || "#FF5A1F";
-    const patternId = `bgrid-${++svgCounter}`;
-    const isAdv = Boolean(bike?.spec?.cls?.includes("Турэндуро"));
-    return `
-      <svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="color:var(--text-primary);">
-        <defs>
-          <pattern id="${patternId}" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" stroke-opacity="0.08" stroke-width="1"/>
-          </pattern>
-        </defs>
-        <rect width="300" height="130" fill="url(#${patternId})"/>
-        <line x1="20" y1="108" x2="280" y2="108" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.5"/>
-        <circle cx="80" cy="86" r="24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-dasharray="6 3"/>
-        <circle cx="80" cy="86" r="15" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
-        <circle cx="80" cy="86" r="4" fill="${esc(color)}"/>
-        <circle cx="222" cy="86" r="24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-dasharray="6 3"/>
-        <circle cx="222" cy="86" r="15" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
-        <circle cx="222" cy="86" r="4" fill="${esc(color)}"/>
-        <path d="M80 86 L138 78 L175 48 L196 34 L222 86" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M138 78 L126 52 L175 48" fill="none" stroke="currentColor" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M98 52 L148 52 L176 42 L192 48 L162 64 L118 58 Z" fill="${esc(color)}" fill-opacity="0.85"/>
-        <path d="M150 76 L112 64 L88 58" fill="none" stroke="currentColor" stroke-opacity="0.7" stroke-width="3.5" stroke-linecap="round"/>
-        ${isAdv
-          ? `<path d="M192 36 L212 24 L218 46 Z" fill="${esc(color)}" fill-opacity="0.4" stroke="${esc(color)}" stroke-width="2"/>`
-          : `<path d="M194 40 Q218 36 236 44" fill="none" stroke="${esc(color)}" stroke-width="4" stroke-linecap="round"/>`}
-        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="${esc(color)}">${esc((bike.spec && bike.spec.livery) || "ENDURO")}</text>
-      </svg>`;
-  }
-
   function renderProductGallerySvg(product, view) {
     const pid = `pg-${++svgCounter}`;
     const cat = (product && (product.svgKind || product.category)) || "protection";
@@ -278,7 +248,7 @@ globalThis.EnduroModules.art = function createArt({ catalogStore, esc }) {
   return {
     iconHeart, iconComment, iconRepost, iconEye, iconBell, iconGear, iconSettingsProfile,
     iconSettingsAppearance, iconSettingsPrivacy, iconLogout, renderProfilePhotoPencil,
-    renderMotifSvg, renderBikePreviewSvg, renderProductPhotoFallback, variantPhotos,
+    renderMotifSvg, renderProductPhotoFallback, variantPhotos,
     renderProductPhotoHtml
   };
 };

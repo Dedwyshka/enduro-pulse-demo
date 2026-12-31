@@ -139,15 +139,29 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
         r.liveTariffs = { ...old, status: "stale" };
       }
     }
+    let photosChanged = false;
+    for (const rental of DATA.rentals) {
+      const photos = payload?.fleetPhotos?.[rental.id];
+      if (!photos || !/^r\d+$/.test(rental.id)) continue;
+      for (const bike of rental.bikes || []) {
+        const path = photos[bike.name.toLowerCase()];
+        if (typeof path === "string" && path.startsWith("./assets/rentals/fleet/" + rental.id + "-") &&
+            /^\.\/assets\/rentals\/fleet\/r\d+-[a-f0-9]{16}\.webp$/.test(path) && bike.photo !== path) {
+          photosChanged = true;
+          bike.photo = path;
+          fleetChanged = true;
+        }
+      }
+    }
     const rows = DATA.rentals.map(r => r.liveTariffs).filter(Boolean);
     const signature = JSON.stringify(rows.map(row => [row, currentRentalRate(row, now)]));
-    if (signature === rentalFeedSignature) return false;
+    if (signature === rentalFeedSignature) return photosChanged;
     rentalFeedSignature = signature;
     if (rows.length) {
       try { window.localStorage.setItem(rentalRatesKey, JSON.stringify({ schemaVersion: 1, items: rows })); }
       catch (_) { /* A full cache must not prevent the live display. */ }
     }
-    return rows.length > 0;
+    return photosChanged || rows.length > 0;
   }
 
   function hydrateRentalFeed() {

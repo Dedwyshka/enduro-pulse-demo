@@ -1,7 +1,7 @@
 "use strict";
 globalThis.EnduroModules.rentals = function createRentals({
     DATA, state, viewRoot, bikeTooltip, getInitials, esc, renderEmptyState, ratingLabel,
-    renderStars, renderBikePreviewSvg, uiIcon, syncYandexLeafletMap, getRentalLinks,
+    renderStars, uiIcon, syncYandexLeafletMap, getRentalLinks,
     rentalFeedCaption, rentalInclusions, renderRentalTariffs, formatRentalMinPrice,
     getRentalReviewsCount, getFilteredRentals, getRentalNum, renderCardMenuBtn
   }) {
@@ -283,21 +283,6 @@ globalThis.EnduroModules.rentals = function createRentals({
     syncYandexLeafletMap(filtered, { fitAll: true });
   });
 
-  function resolveBikePhoto(bikeName) {
-    const map = DATA.bikePhotos || {};
-    const lower = String(bikeName || "").toLowerCase();
-    if (!lower) return null;
-    for (const key of Object.keys(map)) {
-      const entry = map[key];
-      if (typeof entry === "string") {
-        if (key.toLowerCase() === lower) return entry;
-      } else if (entry && entry.photo && Array.isArray(entry.keywords)) {
-        if (entry.keywords.some((kw) => lower.includes(String(kw).toLowerCase()))) return entry.photo;
-      }
-    }
-    return null;
-  }
-
   function showBikeTooltip(targetEl) {
     const rId = targetEl.dataset.rentalId;
     const bIdx = Number(targetEl.dataset.bikeIdx);
@@ -306,15 +291,13 @@ globalThis.EnduroModules.rentals = function createRentals({
     if (!bike) return;
 
     const sp = bike.spec || {};
-    const photoUrl = bike.photo || resolveBikePhoto(bike.name);
-    const isFullBleedPhoto = Boolean(photoUrl && /(hengjian-z300|voge-300-rally)/i.test(photoUrl));
-    const previewClass = photoUrl ? (isFullBleedPhoto ? "bike-tooltip-svg is-cover" : "bike-tooltip-svg is-photo") : "bike-tooltip-svg";
+    const photoUrl = bike.photo || rental.photo;
+    const caption = bike.photo ? bike.name : "Фото проката";
     bikeTooltip.innerHTML = `
-      <div class="${previewClass}">
-        ${photoUrl
-          ? `<img class="bike-tooltip-photo" src="${esc(photoUrl)}" alt="${esc(bike.name)}" data-fallback-bike-rental="${esc(rId)}" data-fallback-bike-idx="${bIdx}">`
-          : renderBikePreviewSvg(bike)}
-      </div>
+      ${photoUrl ? `<div class="bike-tooltip-media ${bike.photo ? "is-photo" : "is-cover"}">
+        <img class="bike-tooltip-photo" src="${esc(photoUrl)}" alt="${esc(caption)}" data-fallback-bike-rental="${esc(rId)}">
+        ${bike.photo ? "" : "<span>Фото проката</span>"}
+      </div>` : ""}
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <strong style="font-size:13.5px;">${esc(bike.name)}</strong>
         <span class="price-num" style="font-size:12px; color:var(--accent); font-weight:700;">${rental.liveTariffs || !bike.price ? "Цена по запросу" : esc(bike.price)}</span>

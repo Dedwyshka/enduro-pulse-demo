@@ -268,7 +268,7 @@ tr:last-child td {
   pointer-events: none;
 }
 
-.bike-tooltip-svg {
+.bike-tooltip-media {
   height: 156px;
   border-radius: 8px;
   background: var(--bg-elevated);
@@ -277,17 +277,16 @@ tr:last-child td {
   margin-bottom: 8px;
 }
 
-.bike-tooltip-svg.is-photo {
+.bike-tooltip-media.is-photo {
   background: #FFFFFF;
   padding: 6px;
 }
 
-.bike-tooltip-svg.is-cover {
+.bike-tooltip-media.is-cover {
   background: var(--bg-elevated);
   padding: 0;
 }
 
-.bike-tooltip-svg svg,
 .bike-tooltip-photo {
   width: 100%;
   height: 100%;
@@ -299,9 +298,12 @@ tr:last-child td {
   object-position: center;
 }
 
-.bike-tooltip-svg.is-cover .bike-tooltip-photo {
+.bike-tooltip-media.is-cover .bike-tooltip-photo {
   object-fit: cover;
 }
+
+.bike-tooltip-media { position:relative }
+.bike-tooltip-media span { position:absolute; bottom:7px; left:7px; background:#151515d9; color:white; padding:3px 7px; font-size:11px; border-radius:4px }
 
 /* Roadbook unification for events cards, calendar & share buttons */
 .race-layout .race-month,

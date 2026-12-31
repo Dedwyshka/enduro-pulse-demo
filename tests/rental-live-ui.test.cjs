@@ -204,3 +204,31 @@ test("Основной прайс не удаляет питбайки и эле
   assert.ok(r.bikes.some(b=>b.name==="Sur-Ron Ultra Bee"));
   assert.ok(r.bikes.some(b=>b.name==="KAYO Mini TS70"));
 });
+
+test("Фото техники привязано к филиалу и названию, включая новые модели",()=>{
+ const c=setup(), r=c.find("r4"), name="BRZ New 300";
+ const photo="./assets/rentals/fleet/r4-0123456789abcdef.webp";
+ const models=[...r.bikes.map(b=>b.name),name];
+ const snapshot=feed({...row,models});
+ snapshot.fleetPhotos={r4:{[name.toLowerCase()]:photo}};
+ c.applyRentalFeed(snapshot);
+ assert.equal(r.bikes.at(-1).photo,photo);
+ for(const path of [photo.replace("r4-","r3-"),"https://invalid.example/1.png","../photo.jpg"]){
+   snapshot.fleetPhotos.r4[name.toLowerCase()]=path;
+   c.applyRentalFeed(snapshot);
+   assert.equal(r.bikes.at(-1).photo,photo);
+ }
+});
+
+test("Фото парка доступны локально без рисованных заглушек",()=>{
+ const c=setup();
+ for(const r of c.data.rentals){
+   assert.ok(fs.existsSync(path.join(__dirname,"..",r.photo)));
+   for(const b of r.bikes.filter(b=>b.photo)){
+     assert.ok(b.photo.startsWith("./assets/rentals/fleet/"+r.id+"-"));
+     assert.ok(fs.existsSync(path.join(__dirname,"..",b.photo)));
+   }
+ }
+ assert.ok(c.find("r3").bikes.find(b=>b.name==="BRZ X7").photo);
+ for (const f of ["art","rentals","dialogs-rental","gallery-events"]) assert.ok(!read("assets/app/"+f+".js").includes("renderBikePreviewSvg"));
+});

@@ -2,26 +2,11 @@
 globalThis.EnduroModules.dialogsRental = function createDialogsRental({
     DATA, state, esc, partialReviews, renderStars, renderAuthorInline, reviewKey,
     renderReportBtn, renderStarRatingField, getRentalLinks, rentalClassLabels,
-    freshRental, formatRentalMinPrice, getRentalReviewsCount, renderBikePreviewSvg,
+    freshRental, formatRentalMinPrice, getRentalReviewsCount,
     getRentalNum, getInitials, formatPrice, formatMoscowTime, epIcon, renderCardMenuBtn
   }) {
   const icon = epIcon || ((name, opts) => globalThis.EP_ICONS?.render(name, opts) || "");
   const fmtMoney = (n) => (typeof formatPrice === "function" ? formatPrice(n) : `${Number(n).toLocaleString("ru-RU")} ₽`);
-
-  function resolveBikePhoto(bikeName) {
-    const map = DATA.bikePhotos || {};
-    const lower = String(bikeName || "").toLowerCase();
-    if (!lower) return null;
-    for (const key of Object.keys(map)) {
-      const entry = map[key];
-      if (typeof entry === "string") {
-        if (key.toLowerCase() === lower) return entry;
-      } else if (entry && entry.photo && Array.isArray(entry.keywords)) {
-        if (entry.keywords.some((kw) => lower.includes(String(kw).toLowerCase()))) return entry.photo;
-      }
-    }
-    return null;
-  }
 
   function dedupeClassLabels(labels) {
     const out = [];
@@ -146,19 +131,15 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
               </div>
               ${fleetInfo}
               <ul class="rm-fleet-grid">
-                ${bikes.map((b, bIdx) => {
+                ${bikes.map(b => {
                   const sp = b.spec || {};
-                  const photoUrl = b.photo || resolveBikePhoto(b.name);
-                  const isCover = Boolean(photoUrl && /(hengjian-z300|voge-300-rally)/i.test(photoUrl));
-                  const mediaCls = photoUrl ? (isCover ? "rm-bike-media is-cover" : "rm-bike-media is-photo") : "rm-bike-number";
+                  const photoUrl = b.photo;
                   const powerWeight = [sp.power, sp.weight].filter(Boolean).join(" · ") || "—";
                   return `
                     <li class="rm-bike-card"><details><summary>
-                      <div class="${mediaCls}">
-                        ${photoUrl
-                          ? `<img class="rm-bike-photo" src="${esc(photoUrl)}" alt="${esc(b.name)}" loading="lazy" decoding="async" data-lightbox-src="${esc(photoUrl)}" data-lightbox-caption="${esc(b.name)}" data-fallback-bike-rental="${esc(rental.id)}" data-fallback-bike-idx="${bIdx}">`
-                          : `<span aria-hidden="true">${String(bIdx+1).padStart(2,"0")}</span>`}
-                      </div>
+                      ${photoUrl ? `<div class="rm-bike-media is-photo">
+                        <img class="rm-bike-photo" src="${esc(photoUrl)}" alt="${esc(b.name)}" loading="lazy" decoding="async" data-lightbox-src="${esc(photoUrl)}" data-lightbox-caption="${esc(b.name)}" data-fallback-bike-rental="${esc(rental.id)}">
+                      </div>` : ""}
                       <span class="rm-model">
                         <strong>${esc(b.name)}</strong>
                         <small>${esc([sp.cls, sp.size, b.isNew && "Новинка"].filter(Boolean).join(" · "))}</small>
