@@ -60,6 +60,16 @@ def _is_promo_or_ad(url: str = "", title: str = "", text: str = "") -> bool:
 
 
 def _is_item_promo_or_ad(item: dict) -> bool:
+    # Старые снимки могут вернуть отключённый канал даже после удаления из настроек.
+    if str(item.get("id", "")).startswith("live_tgvseenduro_"):
+        return True
+    for source in item.get("sources") or []:
+        if not isinstance(source, dict):
+            continue
+        if str(source.get("name", "")).lower().lstrip("#@") in {"vsevenduro", "vseenduro"}:
+            return True
+        if re.search(r"t\.me/(?:s/)?vsev?enduro(?:[/?#]|$)", source.get("url") or "", re.I):
+            return True
     urls = [
         src.get("url") or ""
         for src in (item.get("sources") or [])

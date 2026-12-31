@@ -416,6 +416,16 @@ class NewsSourcesTest(unittest.TestCase):
             "https://admin.rgpmx.ru/assets/abc-123?width=1200&quality=82&format=jpg",
         ])
 
+    def test_disabled_telegram_source_in_saved_feed(self):
+        from server_lib.config import LIVE_NEWS_FEEDS, TELEGRAM_NEWS_CHANNELS
+        from server_lib.filters import _is_item_promo_or_ad
+        self.assertNotIn("#vsevenduro", TELEGRAM_NEWS_CHANNELS)
+        self.assertFalse(any("vseenduro" in row[1] for row in LIVE_NEWS_FEEDS))
+        self.assertTrue(_is_item_promo_or_ad({"id": "live_tgvseenduro_old"}))
+        self.assertTrue(_is_item_promo_or_ad({"sources": [{"name": "#vsevenduro"}]}))
+        self.assertTrue(_is_item_promo_or_ad({"sources": [{"url": "https://t.me/vseenduro/4731"}]}))
+        self.assertFalse(_is_item_promo_or_ad({"sources": [{"url": "https://t.me/vseenduro_other/1"}]}))
+
     def test_telegram_channel_filters_ads_fluff_and_extracts_clean_title(self):
         markup = '''
           <div class="tgme_widget_message_wrap">

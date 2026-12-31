@@ -47,7 +47,6 @@ LIVE_NEWS_FEEDS = (
     ("Мотогонки.РУ", "https://motogonki.ru/mx/", "ru_scene", "РФ-сцена"),
     ("RGP MX", "https://admin.rgpmx.ru/items/news", "ru_scene", "РФ-сцена"),
     ("МФР", "https://t.me/s/mfr_ru_official", "ru_scene", "РФ-сцена"),
-    ("#vsevenduro", "https://t.me/s/vseenduro", "ru_scene", "РФ-сцена"),
     ("Sukko-Enduro", "https://t.me/s/sukko_enduro", "ru_scene", "РФ-сцена"),
 )
 
@@ -69,7 +68,6 @@ PUBLISHER_POSTS = {
 
 TELEGRAM_NEWS_CHANNELS = {
     "МФР": {"channel": "mfr_ru_official", "min_chars": 180, "limit": 4},
-    "#vsevenduro": {"channel": "vseenduro", "min_chars": 200, "limit": 4},
     "Sukko-Enduro": {"channel": "sukko_enduro", "min_chars": 220, "limit": 4},
 }
 
