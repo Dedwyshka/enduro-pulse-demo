@@ -160,6 +160,42 @@ def previous_items(previous, now):
     return result
 
 
+# Названия только из отдельных подписей техники. Не переносим марки из отзывов и рекламных абзацев.
+FLEET_LABELS = {
+    "r2": (7, r"(?:Детский питбайк 110|BSE EVO \d+|KAYO Basic [\w-]+|BRZ H\d PR\d+|REGULMOTO Athlete \d+|Эндуро 300|KEWS K\d+ NB\d+)"),
+    "r4": (3, r"BSE Z\d+[A-Z]? Enduro"),
+    "r5": (2, r"(?:Питбайк )?(?:KAYO KRZ\d+|WELS RT\d+E)"),
+    "r6": (2, r"(?:Питбайк )?(?:KAYO KRZ\d+|WELS RT\d+E)"),
+    "r13": (5, r"(?:Мотоцикл )?(?:BRZ X\d [A-Z\d ]{2,12}|Kayo (?:K\d(?:-L 19/16)?|T\d Enduro))"),
+    "r17": (5, r"(?:Мотоцикл кроссовый|Питбайк) KAYO [A-Z\d ()-]+ \d{2}/\d{2}(?: KRZ)? \(\d{4} г\.\)"),
+    "r19": (10, r"(?:Средне|Полно)размерный (?:эндуро(?: ДВС)?|электро эндуро) [A-Za-z\d][A-Za-z\d -]{2,54}"),
+    "r20": (9, r"(?:ZUUM (?:Hopper|Rocker) \d+s?|BSE (?:EX\d+e|Evo \d+)|KTM exc\d+f|Husqvarna FE \d+|Progasi Ibiza \d+|Tiger Sport \d+)"),
+}
+
+
+def fleet_models(rid, document):
+    if rid not in FLEET_LABELS:
+        return []
+    parser = VisibleText()
+    parser.feed(document)
+    minimum, pattern = FLEET_LABELS[rid]
+    names = {}
+    for part in parser.parts:
+        label = " ".join(part.split())
+        if not re.fullmatch(pattern, label, re.I):
+            continue
+        label = re.sub(r"^(?:(?:Средне|Полно)размерный (?:эндуро(?: ДВС)?|электро эндуро)|Мотоцикл(?: кроссовый)?|Питбайк) ", "", label, flags=re.I)
+        label = re.sub(r" \d{2}/\d{2}( KRZ)? \(\d{4} г\.\)$", r"\1", label)
+        if label in ("Детский питбайк 110", "Эндуро 300"):
+            label += " см³"
+        label = re.sub(r"^KTM exc(\d+)f$", r"KTM \1 EXC-F", label, flags=re.I)
+        names.setdefault(label.casefold(), label)
+    if len(names) < minimum or len(names) > 40:
+        return []
+    return list(names.values())
+
+
+
 def export(out_path, previous=None):
     """Write a staged snapshot, retaining original checkedAt per stale branch."""
     out_path = Path(out_path)
@@ -169,8 +205,13 @@ def export(out_path, previous=None):
 
     def collect(rid):
         try:
-            pairs, fee = parse(rid, fetch(SOURCES[rid]))
-            return item(rid, stamp, pairs, fee, "ok"), None
+            document = fetch(SOURCES[rid])
+            pairs, fee = parse(rid, document)
+            entry = item(rid, stamp, pairs, fee, "ok")
+            models = fleet_models(rid, document)
+            if models:
+                entry["models"] = models
+            return entry, None
         except (OSError, HTTPException):
             return old.get(rid), "fetch_failed"
         except (ValueError, AssertionError, RecursionError):

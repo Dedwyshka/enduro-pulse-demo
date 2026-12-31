@@ -712,11 +712,13 @@ window.ENDURO_DATA = {
       "mapY": 18,
       "classes": [
         "soft_enduro",
-        "hard_enduro"
+        "hard_enduro",
+        "pitbike"
       ],
       "classLabels": [
         "Софт-эндуро",
-        "Хард-эндуро"
+        "Хард-эндуро",
+        "Питбайк"
       ],
       "hasGear": true,
       "hasGuide": true,
@@ -724,44 +726,24 @@ window.ENDURO_DATA = {
       "priceNote": "от 7 000 ₽ / тур с полным экипом и гидом",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Обновили зимнюю шипованную резину Mitas и завезли комплекты утеплённых перчаток"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "KTM 300 EXC TBI",
-          "price": "10 500 ₽ / 2 ч",
-          "isNew": true,
+          "name": "Питбайк 125 см³",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "293 см³, 2T TBI",
-            "power": "51 л.с.",
-            "weight": "104 кг",
-            "suspension": "WP XPLOR 48 мм",
-            "color": "#FF5A1F",
-            "livery": "KTM Orange"
+            "cls": "Питбайк"
           }
         },
         {
-          "name": "GR8 300 2T Pro",
-          "price": "7 500 ₽ / 2 ч",
-          "isNew": false,
+          "name": "Полноразмерный эндуро",
           "spec": {
-            "cls": "Софт / Хард",
-            "engine": "298 см³, 2T",
-            "power": "46 л.с.",
-            "weight": "109 кг",
-            "suspension": "SZC Pro 48 мм",
-            "color": "#22C55E",
-            "livery": "GR Factory"
+            "cls": "Эндуро"
           }
         }
       ],
       "fleet": [
-        "KTM 300 EXC TBI (NEW) — 10 500 ₽ / 2 ч",
-        "GR8 300 2T Pro — 7 500 ₽ / 2 ч",
-        "Полный экип (боты, черепаха, шлем, очки) и гостевой дом на базе"
+        "Питбайк 125 см³",
+        "Полноразмерный эндуро"
       ],
       "sources": [
         {
@@ -777,7 +759,10 @@ window.ENDURO_DATA = {
       "mapNum": 1,
       "website": "https://endurotrailhouse.ru/",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "fleetSource": "https://endurotrailhouse.ru/",
+      "fleetStatus": "types",
+      "fleetNote": "Клуб указывает типы техники без полного списка моделей."
     },
     {
       "id": "r2",
@@ -802,44 +787,63 @@ window.ENDURO_DATA = {
       "priceNote": "от 6 500 ₽ / заезд (права и залог не требуются)",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Завезли свежую партию полноразмерных эндуро 250–300сс и новые шлемы"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "BSE Z10 300",
-          "price": "8 000 ₽ / 2 ч",
-          "isNew": true,
+          "name": "Детский питбайк 110 см³",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "279 см³, 4T",
-            "power": "28 л.с.",
-            "weight": "118 кг",
-            "suspension": "Mojo 43 мм",
-            "color": "#38BDF8",
-            "livery": "BSE Pro"
+            "cls": "Питбайк",
+            "wheels": "10/10"
           }
         },
         {
-          "name": "Kayo K1 250",
-          "price": "7 500 ₽ / 2 ч",
-          "isNew": false,
+          "name": "BSE EVO 110",
           "spec": {
-            "cls": "Лайт-эндуро",
-            "engine": "223 см³, 4T",
-            "power": "18 л.с.",
-            "weight": "105 кг",
-            "suspension": "KKE 850 мм",
-            "color": "#FF5A1F",
-            "livery": "Kayo Classic"
+            "cls": "Питбайк"
+          }
+        },
+        {
+          "name": "KAYO Basic TT140EM",
+          "spec": {
+            "cls": "Питбайк",
+            "wheels": "17/14"
+          }
+        },
+        {
+          "name": "BRZ H6 PR250",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "REGULMOTO Athlete 250",
+          "spec": {
+            "cls": "Эндуро",
+            "wheels": "21/18"
+          }
+        },
+        {
+          "name": "Эндуро 300 см³",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "KEWS K16 NB300",
+          "spec": {
+            "cls": "Эндуро",
+            "wheels": "21/18"
           }
         }
       ],
       "fleet": [
-        "BSE Z10 300 (NEW) — 8 000 ₽ / 2 ч",
-        "Kayo K1 250 / питбайки 140сс — 7 500 ₽ / 2 ч",
-        "Полный комплект защиты и инструктаж перед стартом"
+        "Детский питбайк 110 см³",
+        "BSE EVO 110",
+        "KAYO Basic TT140EM",
+        "BRZ H6 PR250",
+        "REGULMOTO Athlete 250",
+        "Эндуро 300 см³",
+        "KEWS K16 NB300"
       ],
       "sources": [
         {
@@ -855,7 +859,10 @@ window.ENDURO_DATA = {
       "mapNum": 2,
       "website": "https://pitbike24.ru",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "fleetSource": "https://pitbike24.ru/prokat-pitbaykov-enduro-istra",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r3",
@@ -880,44 +887,73 @@ window.ENDURO_DATA = {
       "priceNote": "Эндуро Лайт от 7 000 ₽ за 2 часа по выходным, с экипировкой и инструкторами",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Подготовили песчаные подъёмы и свежие маршруты по оврагам Лыткаринского леса"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "Hengjian Z300 2T",
-          "price": "8 500 ₽ / 2 ч",
-          "isNew": true,
+          "name": "Питбайк 125 см³",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "297 см³, 2T",
-            "power": "45 л.с.",
-            "weight": "108 кг",
-            "suspension": "SZC Pro",
-            "color": "#FF5A1F",
-            "livery": "HJ Orange"
+            "cls": "Питбайк"
           }
         },
         {
-          "name": "Kayo 140 / T2 250",
-          "price": "7 490 ₽ / 2 ч",
-          "isNew": false,
+          "name": "Эндуро 250 см³",
           "spec": {
-            "cls": "Питбайк / Лайт",
-            "engine": "140–250 см³, 4T",
-            "power": "14–21 л.с.",
-            "weight": "85–106 кг",
-            "suspension": "KKE",
-            "color": "#22C55E",
-            "livery": "Garage Team"
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "KEWS 250",
+          "spec": {
+            "cls": "Модель клуба"
+          }
+        },
+        {
+          "name": "KAYO K1 150",
+          "spec": {
+            "cls": "Модель клуба"
+          }
+        },
+        {
+          "name": "Kugoo JL 300",
+          "spec": {
+            "cls": "Модель клуба"
+          }
+        },
+        {
+          "name": "Husky F5",
+          "spec": {
+            "cls": "Модель клуба"
+          }
+        },
+        {
+          "name": "BRZ MX5",
+          "spec": {
+            "cls": "Модель клуба"
+          }
+        },
+        {
+          "name": "BRZ X7",
+          "spec": {
+            "cls": "Модель клуба"
+          }
+        },
+        {
+          "name": "KEWS K23 YB250",
+          "spec": {
+            "cls": "Модель клуба"
           }
         }
       ],
       "fleet": [
-        "Hengjian Z300 2T (NEW) — 8 500 ₽ / 2 ч",
-        "Kayo T2 / питбайки — 7 490 ₽ / 2 ч",
-        "Тёплая раздевалка, полный комплект защиты"
+        "Питбайк 125 см³",
+        "Эндуро 250 см³",
+        "KEWS 250",
+        "KAYO K1 150",
+        "Kugoo JL 300",
+        "Husky F5",
+        "BRZ MX5",
+        "BRZ X7",
+        "KEWS K23 YB250"
       ],
       "sources": [
         {
@@ -934,7 +970,10 @@ window.ENDURO_DATA = {
       "phone": "+7 (995) 115-21-31",
       "website": "https://pitbikegarage.ru",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "fleetSource": "https://pitbikegarage.ru/",
+      "fleetStatus": "archive",
+      "fleetNote": "В публикациях клуба упомянуты эти модели. Уточни, какие из них доступны именно в Дзержинском."
     },
     {
       "id": "r4",
@@ -959,44 +998,31 @@ window.ENDURO_DATA = {
       "priceNote": "от 6 500 ₽ / заезд (будни от 6 500 ₽, вых. 7 500 ₽)",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Обновили мотоботы 41–45 размеров и поставили свежую мягкую резину на эндуро-парк"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "Avantis Enduro 300 Pro",
-          "price": "8 500 ₽ / 2 ч",
-          "isNew": true,
+          "name": "BSE Z1 Enduro",
           "spec": {
-            "cls": "Софт / Хард",
-            "engine": "298 см³, 4T NC300S",
-            "power": "32 л.с.",
-            "weight": "115 кг",
-            "suspension": "ARS 48 мм",
-            "color": "#F59E0B",
-            "livery": "Avantis Pro"
+            "cls": "Эндуро"
           }
         },
         {
-          "name": "BSE PH10 / Z5",
-          "price": "7 500 ₽ / 2 ч",
-          "isNew": false,
+          "name": "BSE Z3 Enduro",
           "spec": {
-            "cls": "Лайт-эндуро",
-            "engine": "250 см³, 4T",
-            "power": "21 л.с.",
-            "weight": "112 кг",
-            "suspension": "Mojo 41 мм",
-            "color": "#22C55E",
-            "livery": "Pitbike24"
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "BSE Z5 Enduro",
+          "spec": {
+            "cls": "Эндуро"
           }
         }
       ],
       "fleet": [
-        "Avantis Enduro 300 Pro (NEW) — 8 500 ₽ / 2 ч",
-        "BSE Z5 / питбайки — 7 500 ₽ / 2 ч",
-        "Подготовленные овраги и скоростные лесные просеки"
+        "BSE Z1 Enduro",
+        "BSE Z3 Enduro",
+        "BSE Z5 Enduro"
       ],
       "sources": [
         {
@@ -1012,7 +1038,10 @@ window.ENDURO_DATA = {
       "mapNum": 4,
       "website": "https://pitbike24.ru",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "fleetSource": "https://pitbike24.ru/prokat-pitbaykov-domodedovo",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r5",
@@ -1035,44 +1064,24 @@ window.ENDURO_DATA = {
       "priceNote": "от 4 000 ₽ / тренировка или прохват с гидом",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Открыта запись на субботние и воскресные группы для новичков и среднего уровня"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "Kayo K2 / T4 Enduro",
-          "price": "7 000 ₽ / 2 ч",
-          "isNew": true,
+          "name": "KAYO KRZ125",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "249 см³, 4T",
-            "power": "21 л.с.",
-            "weight": "109 кг",
-            "suspension": "Fastace 41 мм",
-            "color": "#FF5A1F",
-            "livery": "Kayo Red"
+            "cls": "Питбайк"
           }
         },
         {
-          "name": "Wels RT 140 Питбайк",
-          "price": "6 500 ₽ / 2 ч",
-          "isNew": false,
+          "name": "WELS RT140E",
           "spec": {
-            "cls": "Питбайк",
-            "engine": "140 см³, 4T",
-            "power": "11 л.с.",
-            "weight": "74 кг",
-            "suspension": "Телескоп 770 мм",
-            "color": "#38BDF8",
-            "livery": "Wels Blue"
+            "cls": "Питбайк"
           }
         }
       ],
       "fleet": [
-        "Kayo T4 Enduro (NEW) — 7 000 ₽ / 2 ч",
-        "Wels / Kayo 140 питбайк — 6 500 ₽ / 2 ч",
-        "Экипировка, обучение базе управления и сопровождение инструктора"
+        "KAYO KRZ125",
+        "WELS RT140E"
       ],
       "sources": [
         {
@@ -1088,7 +1097,10 @@ window.ENDURO_DATA = {
       "mapNum": 5,
       "website": "https://pushkino.krossmoto.ru/",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "fleetSource": "https://pushkino.krossmoto.ru/",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r6",
@@ -1111,44 +1123,24 @@ window.ENDURO_DATA = {
       "priceNote": "от 4 000 ₽ / час (питбайк, кросс от 7 000 ₽)",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Добавили новые лесные петли в направлении Звенигорода и обновили защиту тела"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "BSE Z5 250",
-          "price": "6 500 ₽ / час",
-          "isNew": true,
+          "name": "KAYO KRZ125",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "250 см³, 4T 172FMM",
-            "power": "21 л.с.",
-            "weight": "114 кг",
-            "suspension": "Mojo 41 мм",
-            "color": "#22C55E",
-            "livery": "Aktiv Green"
+            "cls": "Питбайк"
           }
         },
         {
-          "name": "Kayo Evolution 125",
-          "price": "6 000 ₽ / час",
-          "isNew": false,
+          "name": "WELS RT140E",
           "spec": {
-            "cls": "Питбайк",
-            "engine": "125 см³, 4T",
-            "power": "9 л.с.",
-            "weight": "71 кг",
-            "suspension": "Классика 735 мм",
-            "color": "#EF4444",
-            "livery": "Kayo Evo"
+            "cls": "Питбайк"
           }
         }
       ],
       "fleet": [
-        "BSE Z5 250 (NEW) — 6 500 ₽ / час",
-        "Kayo 125/140 питбайки — 6 000 ₽ / час",
-        "Индивидуальные и групповые маршруты"
+        "KAYO KRZ125",
+        "WELS RT140E"
       ],
       "sources": [
         {
@@ -1164,7 +1156,10 @@ window.ENDURO_DATA = {
       "mapNum": 6,
       "website": "https://aktivmoto.ru/",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "fleetSource": "https://aktivmoto.ru/",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r7",
@@ -1189,44 +1184,80 @@ window.ENDURO_DATA = {
       "priceNote": "от 5 000 ₽ / заезд (кросс, эндуро)",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Подготовлены зимние маршруты и проведено полное ТО передней вилки на парке 300cc"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "KTM 250 EXC-F",
-          "price": "9 500 ₽ / 2 ч",
-          "isNew": true,
+          "name": "Питбайк 110 см³",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "249 см³, 4T",
-            "power": "43 л.с.",
-            "weight": "106 кг",
-            "suspension": "WP XPLOR",
-            "color": "#FF5A1F",
-            "livery": "KTM Factory"
+            "cls": "Питбайк"
           }
         },
         {
-          "name": "GR7 F250A Enduro",
-          "price": "6 500 ₽ / 2 ч",
-          "isNew": false,
+          "name": "Питбайк 125 см³",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "249 см³, 4T 172FMM",
-            "power": "21 л.с.",
-            "weight": "116 кг",
-            "suspension": "SZC 47 мм",
-            "color": "#F59E0B",
-            "livery": "GR Gold"
+            "cls": "Питбайк"
+          }
+        },
+        {
+          "name": "Avantis A7",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "Hasky F5",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "Full Crew",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "STN G9",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "BSE Z1",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "Hengjian",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "Hasky F6 Pro Racing 174NB",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "Эндуро 320 см³ 2Т",
+          "spec": {
+            "cls": "Эндуро"
           }
         }
       ],
       "fleet": [
-        "KTM 250 EXC-F (NEW) — 9 500 ₽ / 2 ч",
-        "GR7 / Kayo K6 Enduro — 6 500 ₽ / 2 ч",
-        "Инструктаж, полный экип, раздевалка"
+        "Питбайк 110 см³",
+        "Питбайк 125 см³",
+        "Avantis A7",
+        "Hasky F5",
+        "Full Crew",
+        "STN G9",
+        "BSE Z1",
+        "Hengjian",
+        "Hasky F6 Pro Racing 174NB",
+        "Эндуро 320 см³ 2Т"
       ],
       "sources": [
         {
@@ -1242,7 +1273,10 @@ window.ENDURO_DATA = {
       "mapNum": 7,
       "website": "https://crossmania.club",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "fleetSource": "https://crossmania.club/",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r8",
@@ -1267,44 +1301,34 @@ window.ENDURO_DATA = {
       "priceNote": "от 3 500 ₽ / час (2 ч от 6 000 ₽, с экипом и инструктором)",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Завезли новые комплекты наколенников и обновили цепи DID на основном парке"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "Rieju MR 300 / GR8",
-          "price": "8 200 ₽ / 2 ч",
-          "isNew": true,
+          "name": "Полноразмерный эндуро",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "299 см³, 2T",
-            "power": "49 л.с.",
-            "weight": "105 кг",
-            "suspension": "KYB 48 мм",
-            "color": "#22C55E",
-            "livery": "Epic Green"
+            "cls": "Эндуро",
+            "height": "от 175 см"
           }
         },
         {
-          "name": "Kayo T2 250 MX",
-          "price": "6 500 ₽ / 2 ч",
-          "isNew": false,
+          "name": "Среднеразмерный эндуро",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "249 см³, 4T",
-            "power": "21 л.с.",
-            "weight": "108 кг",
-            "suspension": "KKE",
-            "color": "#EF4444",
-            "livery": "Kayo Red"
+            "cls": "Эндуро",
+            "height": "от 160 см"
+          }
+        },
+        {
+          "name": "Питбайк",
+          "spec": {
+            "cls": "Питбайк",
+            "height": "от 145 см"
           }
         }
       ],
       "fleet": [
-        "Rieju MR 300 / GR8 (NEW) — 8 200 ₽ / 2 ч",
-        "Kayo T2 250 — 6 500 ₽ / 2 ч",
-        "Лесные просеки, овраги, экипировка включена"
+        "Полноразмерный эндуро",
+        "Среднеразмерный эндуро",
+        "Питбайк"
       ],
       "sources": [
         {
@@ -1320,11 +1344,17 @@ window.ENDURO_DATA = {
       "mapNum": 8,
       "website": "https://epicmoto.ru/",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "fleetSource": "https://epicmoto.ru/",
+      "fleetStatus": "types",
+      "fleetNote": "Клуб указывает типы техники без полного списка моделей."
     },
     {
       "id": "r9",
-      "classPrices": {"soft_enduro": 9000, "hard_enduro": 12500},
+      "classPrices": {
+        "soft_enduro": 9000,
+        "hard_enduro": 12500
+      },
       "name": "MotoAcademy — Брёхово",
       "district": "Северо-Запад / Пятницкое и Ленинградское ш.",
       "address": "д. Брёхово, Пятницкое шоссе, 139",
@@ -1346,44 +1376,52 @@ window.ENDURO_DATA = {
       "priceNote": "от 7 000 ₽ / 1.5 часа (эндуро-выезд 9 000 ₽, хард 12 500 ₽)",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Открыты зимние тренировки по технике баланса на стадионе и лесные хард-выезды"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "Husqvarna TE 300",
-          "price": "12 500 ₽ / хард-тур",
-          "isNew": true,
+          "name": "Suzuki",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "293 см³, 2T",
-            "power": "51 л.с.",
-            "weight": "105 кг",
-            "suspension": "WP XACT",
-            "color": "#38BDF8",
-            "livery": "Husky Blue"
+            "cls": "Марка"
           }
         },
         {
-          "name": "BSE Z6 / Avantis 250",
-          "price": "7 000 ₽ / 1.5 ч",
-          "isNew": false,
+          "name": "Kawasaki",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "250 см³, 4T",
-            "power": "24 л.с.",
-            "weight": "114 кг",
-            "suspension": "ARS 47 мм",
-            "color": "#FF5A1F",
-            "livery": "Academy Pro"
+            "cls": "Марка"
+          }
+        },
+        {
+          "name": "Honda",
+          "spec": {
+            "cls": "Марка"
+          }
+        },
+        {
+          "name": "Yamaha",
+          "spec": {
+            "cls": "Марка"
+          }
+        },
+        {
+          "name": "KTM",
+          "spec": {
+            "cls": "Марка"
+          }
+        },
+        {
+          "name": "Husqvarna",
+          "spec": {
+            "cls": "Марка"
           }
         }
       ],
       "fleet": [
-        "Husqvarna TE 300 (NEW) — 12 500 ₽ / хард-тур",
-        "BSE Z6 / Avantis 250 — 7 000 ₽ / 1.5 ч",
-        "Методическое обучение, экипировка, тренировочный полигон"
+        "Suzuki",
+        "Kawasaki",
+        "Honda",
+        "Yamaha",
+        "KTM",
+        "Husqvarna"
       ],
       "sources": [
         {
@@ -1400,7 +1438,10 @@ window.ENDURO_DATA = {
       "website": "https://motoacademy.ru/",
       "vk": null,
       "telegram": null,
-      "phone": "+7 (999) 111-89-99"
+      "phone": "+7 (999) 111-89-99",
+      "fleetSource": "https://motoacademy.ru/about/",
+      "fleetStatus": "brands",
+      "fleetNote": "Клуб перечисляет марки. Конкретные модели уточни при записи."
     },
     {
       "id": "r10",
@@ -1423,15 +1464,10 @@ window.ENDURO_DATA = {
       "priceNote": "от 6 000 ₽ / маршруты «Лайт» и «Фрирайд»",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Обновили маршруты «Фрирайд» по сосновым просекам Богородского округа"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
           "name": "Regulmoto Sport-003 300",
-          "price": "7 200 ₽ / 2 ч",
-          "isNew": true,
           "spec": {
             "cls": "Софт-эндуро",
             "engine": "271 см³, 4T",
@@ -1443,9 +1479,7 @@ window.ENDURO_DATA = {
           }
         },
         {
-          "name": "Kayo Basic 140",
-          "price": "6 000 ₽ / 2 ч",
-          "isNew": false,
+          "name": "KAYO Basic 140",
           "spec": {
             "cls": "Питбайк",
             "engine": "140 см³, 4T",
@@ -1458,9 +1492,8 @@ window.ENDURO_DATA = {
         }
       ],
       "fleet": [
-        "Regulmoto 300 (NEW) — 7 200 ₽ / 2 ч",
-        "Kayo 140 питбайки — 6 000 ₽ / 2 ч",
-        "Инструктаж, полный экип, подарочные сертификаты"
+        "Regulmoto Sport-003 300",
+        "KAYO Basic 140"
       ],
       "sources": [
         {
@@ -1476,7 +1509,10 @@ window.ENDURO_DATA = {
       "mapNum": 10,
       "website": null,
       "vk": "https://vk.com/tochka_enduro",
-      "telegram": null
+      "telegram": null,
+      "fleetSource": "https://vk.com/tochka_enduro",
+      "fleetStatus": "archive",
+      "fleetNote": "Архивные сведения. Уточни состав парка напрямую перед поездкой."
     },
     {
       "id": "r11",
@@ -1502,44 +1538,38 @@ window.ENDURO_DATA = {
       "priceNote": "от 3 500 ₽ / час (1.5 ч обучение + трасса — 5 500 ₽)",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Открыта запись на выходные заезды в Поярково, доступны форматы для новичков и тренировок"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "Progasi Super Max 250",
-          "price": "3 500 ₽ / ч",
-          "isNew": true,
+          "name": "KAYO TT125",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "250 см³, 4T воздушный",
-            "power": "21 л.с.",
-            "weight": "107 кг",
-            "suspension": "KYB-тип 41 мм",
-            "color": "#EF4444",
-            "livery": "Progasi Red"
+            "cls": "Питбайк"
           }
         },
         {
-          "name": "Kayo T2 250 Enduro",
-          "price": "5 500 ₽ / 1.5 ч",
-          "isNew": false,
+          "name": "KAYO K1",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "249 см³, 4T",
-            "power": "21 л.с.",
-            "weight": "114 кг",
-            "suspension": "FastAce 41 мм",
-            "color": "#F97316",
-            "livery": "Kayo Orange"
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "KAYO T2",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "BSE Z9",
+          "spec": {
+            "cls": "Эндуро"
           }
         }
       ],
       "fleet": [
-        "Progasi Super Max 250 (NEW) — 3 500 ₽ / ч",
-        "Kayo T2 250 Enduro — 5 500 ₽ / 1.5 ч",
-        "Полная экипировка (шлем, черепаха, боты, перчатки) и сопровождение инструктора"
+        "KAYO TT125",
+        "KAYO K1",
+        "KAYO T2",
+        "BSE Z9"
       ],
       "sources": [
         {
@@ -1558,7 +1588,10 @@ window.ENDURO_DATA = {
       "phone": "+7 (977) 803-96-61",
       "website": "https://moto-mitino.ru/",
       "vk": "https://vk.com/motomitino",
-      "telegram": null
+      "telegram": null,
+      "fleetSource": "https://xn----7sbnsvhdl0an6g.xn--p1ai/o-nas.html",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r12",
@@ -1584,44 +1617,24 @@ window.ENDURO_DATA = {
       "priceNote": "от 4 000 ₽ / час (2 часа прогулка — 7 000 ₽)",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Обновлены маршруты вдоль долины Москва-реки, в прокате питбайки с автоматом для первого раза"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "Kayo K1 250 MX",
-          "price": "7 000 ₽ / 2 ч",
-          "isNew": true,
+          "name": "KAYO K1",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "223 см³, 4T",
-            "power": "19 л.с.",
-            "weight": "108 кг",
-            "suspension": "Телескоп 41 мм",
-            "color": "#2563EB",
-            "livery": "Kayo Blue"
+            "cls": "Эндуро"
           }
         },
         {
-          "name": "SSSR Atom 125 (автомат)",
-          "price": "4 000 ₽ / ч",
-          "isNew": false,
+          "name": "Питбайк SSSR (автомат)",
           "spec": {
-            "cls": "Питбайк",
-            "engine": "125 см³, 4T автомат",
-            "power": "9 л.с.",
-            "weight": "72 кг",
-            "suspension": "Перевёрнутая вилка 17/14",
-            "color": "#10B981",
-            "livery": "SSSR Lime"
+            "cls": "Питбайк"
           }
         }
       ],
       "fleet": [
-        "Kayo K1 250 MX (NEW) — 7 000 ₽ / 2 ч",
-        "SSSR Atom 125 (автомат) — 4 000 ₽ / ч",
-        "Экипировка и вводное занятие с тренером включены в цену"
+        "KAYO K1",
+        "Питбайк SSSR (автомат)"
       ],
       "sources": [
         {
@@ -1634,7 +1647,10 @@ window.ENDURO_DATA = {
       "mapNum": 12,
       "website": "https://zvenigorod.krossmoto.ru/",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "fleetSource": "https://zvenigorod.krossmoto.ru/",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r13",
@@ -1649,12 +1665,14 @@ window.ENDURO_DATA = {
       "classes": [
         "soft_enduro",
         "hard_enduro",
-        "adv_tour"
+        "adv_tour",
+        "pitbike"
       ],
       "classLabels": [
         "Софт-эндуро",
         "Хард-эндуро",
-        "Турэндуро"
+        "Турэндуро",
+        "Питбайк"
       ],
       "hasGear": true,
       "hasGuide": true,
@@ -1662,61 +1680,155 @@ window.ENDURO_DATA = {
       "priceNote": "от 7 500 ₽ / 2 часа (будни), персональная — от 12 000 ₽",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "В парке доступны GR8 300 Lite и турэндуро Voge 300 Rally для смешанных лесных выездов"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "GR8 300 Lite",
-          "price": "9 000 ₽ / 2 ч",
-          "isNew": true,
+          "name": "BRZ X8 PR300",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "298 см³, 4T",
-            "power": "29 л.с.",
-            "weight": "116 кг",
-            "suspension": "SZC Pro 48 мм",
-            "color": "#EF4444",
-            "livery": "GR Factory"
+            "cls": "Эндуро"
           }
         },
         {
-          "name": "Voge 300 Rally",
-          "price": "12 000 ₽ / инд.",
-          "isNew": true,
+          "name": "KAYO K1",
           "spec": {
-            "cls": "Турэндуро / Софт",
-            "engine": "292 см³, 4T DOHC",
-            "power": "29 л.с.",
-            "weight": "158 кг",
-            "suspension": "Длинноходная USD 21/18",
-            "color": "#EAB308",
-            "livery": "Voge Rally"
+            "cls": "Эндуро"
           }
+        },
+        {
+          "name": "KAYO K1-L 19/16",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "BRZ X8 BE 23",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "KAYO T2 Enduro",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "KAYO K125EA",
+          "spec": {
+            "cls": "Питбайк"
+          },
+          "separatePage": true
+        },
+        {
+          "name": "KAYO Mini TD125",
+          "spec": {
+            "cls": "Питбайк"
+          },
+          "separatePage": true
+        },
+        {
+          "name": "KAYO Mini TS70",
+          "spec": {
+            "cls": "Питбайк"
+          },
+          "separatePage": true
+        },
+        {
+          "name": "Zuumav FX S3 110",
+          "spec": {
+            "cls": "Питбайк"
+          },
+          "separatePage": true
+        },
+        {
+          "name": "KAYO Mini K125EM",
+          "spec": {
+            "cls": "Питбайк"
+          },
+          "separatePage": true
+        },
+        {
+          "name": "KAYO Mini TS90",
+          "spec": {
+            "cls": "Питбайк"
+          },
+          "separatePage": true
+        },
+        {
+          "name": "KAYO K125EM",
+          "spec": {
+            "cls": "Питбайк"
+          },
+          "separatePage": true
+        },
+        {
+          "name": "KOOGOO Wish 02 Pro",
+          "spec": {
+            "cls": "Питбайк"
+          },
+          "separatePage": true
+        },
+        {
+          "name": "Sur-Ron Light Bee",
+          "spec": {
+            "cls": "Электроэндуро"
+          },
+          "separatePage": true
+        },
+        {
+          "name": "Sur-Ron Ultra Bee",
+          "spec": {
+            "cls": "Электроэндуро"
+          },
+          "separatePage": true
         }
       ],
       "fleet": [
-        "GR8 300 Lite (NEW) — 9 000 ₽ / 2 ч",
-        "Voge 300 Rally — 12 000 ₽ / инд. заезд",
-        "Подбор техники по росту, полный комплект защиты, душ и зона отдыха"
+        "BRZ X8 PR300",
+        "KAYO K1",
+        "KAYO K1-L 19/16",
+        "BRZ X8 BE 23",
+        "KAYO T2 Enduro",
+        "KAYO K125EA",
+        "KAYO Mini TD125",
+        "KAYO Mini TS70",
+        "Zuumav FX S3 110",
+        "KAYO Mini K125EM",
+        "KAYO Mini TS90",
+        "KAYO K125EM",
+        "KOOGOO Wish 02 Pro",
+        "Sur-Ron Light Bee",
+        "Sur-Ron Ultra Bee"
       ],
       "sources": [
         {
           "label": "Сайт Мото Культура",
           "url": "https://prokatenduro.ru",
           "type": "website"
+        },
+        {
+          "url": "https://prokatenduro.ru/prokat-pitbajkov",
+          "label": "Питбайки"
+        },
+        {
+          "url": "https://prokatenduro.ru/elektrobayk",
+          "label": "Электробайки"
         }
       ],
       "reviews": [],
       "mapNum": 13,
       "website": "https://prokatenduro.ru",
       "vk": null,
-      "telegram": null
+      "telegram": null,
+      "fleetSource": "https://prokatenduro.ru/",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r14",
-      "classPrices": {"pitbike": 5000},
+      "classPrices": {
+        "pitbike": 5000
+      },
       "name": "МотоБайкЛэнд — Серпухов",
       "district": "Юг / Симферопольское ш. (М-2)",
       "address": "г.о. Серпухов, пос. Мирный, ул. Механизаторов",
@@ -1739,44 +1851,38 @@ window.ENDURO_DATA = {
       "priceNote": "Питбайк Falcon 125 от 5 000 ₽ за час, эндуро Falcon A8 300 от 7 000 ₽ за час",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Открыты 2- и 3-часовые лесные маршруты вдоль Оки и Приокско-террасного направления"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "Avantis Enduro 300 (Falcon A8)",
-          "price": "10 000 ₽ / 2 ч",
-          "isNew": true,
+          "name": "Falcon A8 300",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "279 см³, 4T 174MN",
-            "power": "26 л.с.",
-            "weight": "118 кг",
-            "suspension": "ARS Pro 48 мм",
-            "color": "#0EA5E9",
-            "livery": "Avantis Blue"
+            "cls": "Эндуро"
           }
         },
         {
-          "name": "Kayo Basic 140 Питбайк",
-          "price": "Уточните у клуба",
-          "isNew": false,
+          "name": "Falcon 125",
           "spec": {
-            "cls": "Питбайк",
-            "engine": "140 см³, YX140",
-            "power": "11 л.с.",
-            "weight": "73 кг",
-            "suspension": "17/14 классика",
-            "color": "#EA580C",
-            "livery": "Kayo KRZ"
+            "cls": "Питбайк"
+          }
+        },
+        {
+          "name": "Ajerra S8",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "YPS Life F110cc",
+          "spec": {
+            "cls": "Питбайк"
           }
         }
       ],
       "fleet": [
-        "Avantis Enduro 300 (Falcon A8) (NEW) — 10 000 ₽ / 2 ч",
-        "Питбайк Falcon 125 — 5 000 ₽ / ч",
-        "Экипировка и инструктаж включены. Условия допуска уточните при записи"
+        "Falcon A8 300",
+        "Falcon 125",
+        "Ajerra S8",
+        "YPS Life F110cc"
       ],
       "sources": [
         {
@@ -1790,11 +1896,16 @@ window.ENDURO_DATA = {
       "website": "https://motorbikeland.ru/",
       "vk": null,
       "telegram": null,
-      "phone": "+7 (916) 454-00-70"
+      "phone": "+7 (916) 454-00-70",
+      "fleetSource": "https://motorbikeland.ru/",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r15",
-      "classPrices": {"adv_tour":11000},
+      "classPrices": {
+        "adv_tour": 11000
+      },
       "name": "Project 18 — Турэндуро (Москва)",
       "district": "Москва / Юго-Запад (Калужская)",
       "address": "г. Москва, ул. Профсоюзная, 84/32, стр. 14",
@@ -1817,29 +1928,10 @@ window.ENDURO_DATA = {
       "priceNote": "Турэндуро от 11 000 ₽ за сутки для туров. Залог зависит от модели",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "В парке свежие CFMOTO 450MT и подготовленные Yamaha Tenere 700 под грейдер-туры"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "CFMOTO 450MT",
-          "price": "11 000 ₽ / сутки",
-          "isNew": true,
-          "spec": {
-            "cls": "Турэндуро",
-            "engine": "449 см³, 2-цил. Twin",
-            "power": "44 л.с.",
-            "weight": "175 кг",
-            "suspension": "KYB 200 мм, колёса 21/18",
-            "color": "#38BDF8",
-            "livery": "Zephyr Grey"
-          }
-        },
-        {
           "name": "Yamaha Tenere 700",
-          "price": "16 000 ₽ / сутки",
-          "isNew": false,
           "spec": {
             "cls": "Турэндуро",
             "engine": "689 см³, CP2 Twin",
@@ -1852,8 +1944,6 @@ window.ENDURO_DATA = {
         },
         {
           "name": "KTM 890 Adventure R",
-          "price": "17 000 ₽ / сутки",
-          "isNew": false,
           "spec": {
             "cls": "Турэндуро / Ралли",
             "engine": "889 см³, LC8c Twin",
@@ -1863,12 +1953,31 @@ window.ENDURO_DATA = {
             "color": "#F97316",
             "livery": "KTM Rally"
           }
+        },
+        {
+          "name": "Husqvarna 701 Enduro",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "CFMOTO 450MT",
+          "spec": {
+            "cls": "Турэндуро",
+            "engine": "449 см³, 2-цил. Twin",
+            "power": "44 л.с.",
+            "weight": "175 кг",
+            "suspension": "KYB 200 мм, колёса 21/18",
+            "color": "#38BDF8",
+            "livery": "Zephyr Grey"
+          }
         }
       ],
       "fleet": [
-        "CFMOTO 450MT (NEW) — 11 000 ₽ / сутки",
-        "Yamaha Tenere 700 — 16 000 ₽ / сутки",
-        "KTM 890 Adventure R — 17 000 ₽ / сутки"
+        "Yamaha Tenere 700",
+        "KTM 890 Adventure R",
+        "Husqvarna 701 Enduro",
+        "CFMOTO 450MT"
       ],
       "sources": [
         {
@@ -1882,7 +1991,10 @@ window.ENDURO_DATA = {
       "website": "https://motoproject18.ru/",
       "vk": null,
       "telegram": null,
-      "phone": "+7 (926) 515-18-18"
+      "phone": "+7 (926) 515-18-18",
+      "fleetSource": "https://motoproject18.ru/arenda.html",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r16",
@@ -1906,15 +2018,28 @@ window.ENDURO_DATA = {
       "priceNote": "BMW F800GS Adventure от 9 000 ₽ за первые сутки, требуется категория А",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Выдача BMW R1250GS Adventure и F800GS с алюминиевыми кофрами под дальняки и МО"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
+          "name": "BMW F800GS Adventure",
+          "spec": {
+            "cls": "Турэндуро",
+            "engine": "798 см³, Parallel Twin",
+            "power": "85 л.с.",
+            "weight": "229 кг",
+            "suspension": "WP / Sachs 230 мм, 21/17",
+            "color": "#1D4ED8",
+            "livery": "Racing Blue"
+          }
+        },
+        {
+          "name": "BMW R1200GS Adventure LC",
+          "spec": {
+            "cls": "Турэндуро"
+          }
+        },
+        {
           "name": "BMW R1250GS Adventure",
-          "price": "16 000 ₽ / сутки",
-          "isNew": true,
           "spec": {
             "cls": "Большой турэндуро",
             "engine": "1254 см³, Boxer ShiftCam",
@@ -1926,24 +2051,24 @@ window.ENDURO_DATA = {
           }
         },
         {
-          "name": "BMW F800GS Adventure",
-          "price": "9 000 ₽ / сутки",
-          "isNew": false,
+          "name": "BMW K1600GT",
           "spec": {
-            "cls": "Турэндуро",
-            "engine": "798 см³, Parallel Twin",
-            "power": "85 л.с.",
-            "weight": "229 кг",
-            "suspension": "WP / Sachs 230 мм, 21/17",
-            "color": "#1D4ED8",
-            "livery": "Racing Blue"
+            "cls": "Туристический"
+          }
+        },
+        {
+          "name": "BMW K1600GTL",
+          "spec": {
+            "cls": "Туристический"
           }
         }
       ],
       "fleet": [
-        "BMW R1250GS Adventure — 16 000 ₽ / сутки",
-        "BMW F800GS Adventure — 9 000 ₽ / сутки",
-        "Боковые кофры и навигатор по запросу"
+        "BMW F800GS Adventure",
+        "BMW R1200GS Adventure LC",
+        "BMW R1250GS Adventure",
+        "BMW K1600GT",
+        "BMW K1600GTL"
       ],
       "sources": [
         {
@@ -1962,7 +2087,10 @@ window.ENDURO_DATA = {
       "website": "https://www.adventurerent.ru/",
       "vk": null,
       "telegram": null,
-      "phone": "+7 (977) 513-20-18"
+      "phone": "+7 (977) 513-20-18",
+      "fleetSource": "https://www.adventurerent.ru/payment/",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r17",
@@ -1995,15 +2123,10 @@ window.ENDURO_DATA = {
       "priceNote": "7 000 ₽ за одну групповую тренировку, два часа с запуска двигателя. Мотоцикл, экипировка и инструктор включены.",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Клуб работает по предварительной записи. Время работы с 09:00 до 21:00."
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "Kayo K1 250 MX",
-          "price": "Модель уточните у клуба",
-          "isNew": false,
+          "name": "KAYO K1 250 MX",
           "spec": {
             "cls": "Софт-эндуро",
             "engine": "223 см³, 4T",
@@ -2011,42 +2134,45 @@ window.ENDURO_DATA = {
             "weight": "105 кг",
             "suspension": "KKE 41 мм",
             "color": "#FF5A1F",
-            "livery": "Kayo Orange"
+            "livery": "Kayo Orange",
+            "wheels": "21/18"
           }
         },
         {
-          "name": "Kayo T4 Enduro 300 · уточнить наличие",
-          "price": "Модель уточните у клуба",
-          "isNew": true,
+          "name": "KAYO K5 300 Enduro",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "279 см³, 4T",
-            "power": "26 л.с.",
-            "weight": "114 кг",
-            "suspension": "FastAce 48 мм",
-            "color": "#EF4444",
-            "livery": "Kayo Racing"
+            "cls": "Эндуро",
+            "wheels": "21/18"
           }
         },
         {
-          "name": "Kayo 125 Basic",
-          "price": "Модель уточните у клуба",
-          "isNew": false,
+          "name": "KAYO K6 300 (182MN) FCR",
+          "spec": {
+            "cls": "Эндуро",
+            "wheels": "21/18"
+          }
+        },
+        {
+          "name": "KAYO K2 Pro",
+          "spec": {
+            "cls": "Эндуро",
+            "wheels": "21/18"
+          }
+        },
+        {
+          "name": "KAYO Basic K125EM KRZ",
           "spec": {
             "cls": "Питбайк",
-            "engine": "125 см³, 4T",
-            "power": "9 л.с.",
-            "weight": "71 кг",
-            "suspension": "17/14 классика",
-            "color": "#F59E0B",
-            "livery": "Kayo Classic"
+            "wheels": "17/14"
           }
         }
       ],
       "fleet": [
-        "Kayo K5 и K6 300, K2 PRO, K1 250 MX, питбайк Kayo Basic K125EM",
-        "Нужна предварительная запись. Модель мотоцикла уточните у клуба.",
-        "Полный экип, раздевалка, душ, 2 часа чистого времени с запуска двигателя"
+        "KAYO K1 250 MX",
+        "KAYO K5 300 Enduro",
+        "KAYO K6 300 (182MN) FCR",
+        "KAYO K2 Pro",
+        "KAYO Basic K125EM KRZ"
       ],
       "sources": [
         {
@@ -2055,11 +2181,16 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "fleetSource": "https://xn--80ahskgaggcxd1j.xn--80adxhks/",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r18",
-      "classPrices": {"hard_enduro": 6000},
+      "classPrices": {
+        "hard_enduro": 6000
+      },
       "mapNum": 18,
       "name": "Эндуро Федерация — Дзержинский",
       "district": "Юго-Восток / Новорязанское ш.",
@@ -2089,67 +2220,47 @@ window.ENDURO_DATA = {
       "priceNote": "от 5 000 ₽ / час (2 ч — 8 000 ₽, эндуро 300 водянка — от 6 000 ₽ / ч)",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Более 40 байков GR7/GR8, BSE и Kayo в строю, зимой вся техника на шипах Mitas"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "GR8 300 4T (водянка)",
-          "price": "6 000 ₽ / ч (10 000 ₽ / 2 ч)",
-          "isNew": true,
+          "name": "Эндуро 300 см³ с жидкостным охлаждением",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "298 см³, 4T жидкостный",
-            "power": "30 л.с.",
-            "weight": "116 кг",
-            "suspension": "SZC Pro 48 мм",
-            "color": "#EF4444",
-            "livery": "GR Factory"
+            "cls": "Эндуро"
           }
         },
         {
-          "name": "GR7 250 / BSE Z5",
-          "price": "5 000 ₽ / ч (8 000 ₽ / 2 ч)",
-          "isNew": false,
+          "name": "Питбайк",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "249 см³, 4T",
-            "power": "21 л.с.",
-            "weight": "114 кг",
-            "suspension": "SZC 41 мм",
-            "color": "#F59E0B",
-            "livery": "Enduro Club"
+            "cls": "Питбайк"
           }
         },
         {
-          "name": "Kayo 140 Питбайк",
-          "price": "5 000 ₽ / ч",
-          "isNew": false,
+          "name": "Эндуро 150–250 см³",
           "spec": {
-            "cls": "Питбайк",
-            "engine": "140 см³, 4T",
-            "power": "11 л.с.",
-            "weight": "73 кг",
-            "suspension": "17/14 классика",
-            "color": "#22C55E",
-            "livery": "Kayo Green"
+            "cls": "Эндуро"
           }
         }
       ],
       "fleet": [
-        "GR8 300 с водяным охлаждением (NEW) — 6 000 ₽ / ч",
-        "GR7 250, BSE Z5, Avantis и питбайки 125–150сс — от 5 000 ₽ / ч",
-        "Более 40 единиц техники, полная защита, учебная площадка и лесные карьеры"
+        "Эндуро 300 см³ с жидкостным охлаждением",
+        "Питбайк",
+        "Эндуро 150–250 см³"
       ],
       "sources": [
         {
           "label": "Сайт Эндуро Федерация",
           "url": "https://enduro.club",
           "type": "website"
+        },
+        {
+          "url": "https://enduro.club/pitbike",
+          "label": "Питбайки"
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "fleetSource": "https://enduro.club/enduro",
+      "fleetStatus": "types",
+      "fleetNote": "Клуб указывает типы техники без полного списка моделей."
     },
     {
       "id": "r19",
@@ -2182,44 +2293,90 @@ window.ENDURO_DATA = {
       "priceNote": "от 3 700 ₽ / ч · от 7 400 ₽ / 2 часа (бензин, без штрафов с гидом)",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Свежий парк эндуро 2025 года, абонементы от 20 000 ₽ и аренда техники под гонки «под ключ»"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "Avantis Enduro 300",
-          "price": "7 400 ₽ / 2 ч",
-          "isNew": true,
+          "name": "BRZ Z7 250",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "279 см³, 4T",
-            "power": "27 л.с.",
-            "weight": "116 кг",
-            "suspension": "ARS Pro 48 мм",
-            "color": "#0EA5E9",
-            "livery": "EnduRent Pro"
+            "cls": "Эндуро",
+            "size": "Среднеразмерный"
           }
         },
         {
-          "name": "BSE Z6 250",
-          "price": "7 400 ₽ / 2 ч",
-          "isNew": false,
+          "name": "KEWS K16 NB300",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "250 см³, 4T",
-            "power": "24 л.с.",
-            "weight": "113 кг",
-            "suspension": "Mojo 43 мм",
-            "color": "#FF5A1F",
-            "livery": "BSE Orange"
+            "cls": "Эндуро",
+            "size": "Полноразмерный"
+          }
+        },
+        {
+          "name": "Arctic Leopard Cheetah 880 EXE",
+          "spec": {
+            "cls": "Электроэндуро",
+            "size": "Среднеразмерный"
+          }
+        },
+        {
+          "name": "Ajerra Samurai NC300 EFI",
+          "spec": {
+            "cls": "Эндуро",
+            "size": "Полноразмерный"
+          }
+        },
+        {
+          "name": "Ajerra Falcon K6",
+          "spec": {
+            "cls": "Эндуро",
+            "size": "Среднеразмерный"
+          }
+        },
+        {
+          "name": "Arctic Leopard Clouded EX S Pro",
+          "spec": {
+            "cls": "Электроэндуро",
+            "size": "Среднеразмерный"
+          }
+        },
+        {
+          "name": "Arctic Leopard Snow EX 800",
+          "spec": {
+            "cls": "Электроэндуро",
+            "size": "Полноразмерный"
+          }
+        },
+        {
+          "name": "BSE Z2L",
+          "spec": {
+            "cls": "Эндуро",
+            "size": "Среднеразмерный"
+          }
+        },
+        {
+          "name": "Hasky F5 Pro",
+          "spec": {
+            "cls": "Эндуро",
+            "size": "Среднеразмерный"
+          }
+        },
+        {
+          "name": "Ajerra Joker C10",
+          "spec": {
+            "cls": "Эндуро",
+            "size": "Полноразмерный"
           }
         }
       ],
       "fleet": [
-        "Avantis Enduro 300 / свежие 250–300сс (NEW) — от 7 400 ₽ / 2 ч",
-        "Электроэндуро (без сцепления и КПП) — 4 000 ₽ / час",
-        "Экипировка бесплатно, маршруты «Сказочный лес» и карьеры, GoPro по запросу"
+        "BRZ Z7 250",
+        "KEWS K16 NB300",
+        "Arctic Leopard Cheetah 880 EXE",
+        "Ajerra Samurai NC300 EFI",
+        "Ajerra Falcon K6",
+        "Arctic Leopard Clouded EX S Pro",
+        "Arctic Leopard Snow EX 800",
+        "BSE Z2L",
+        "Hasky F5 Pro",
+        "Ajerra Joker C10"
       ],
       "sources": [
         {
@@ -2228,7 +2385,10 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "fleetSource": "https://endurent.ru/",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r20",
@@ -2261,58 +2421,73 @@ window.ENDURO_DATA = {
       "priceNote": "от 5 500 ₽ / час · 2 ч маршруты — от 7 000 ₽",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Открыта запись на обучение с нуля и маршруты «Практичный Лис» / «Суровый Лис» в парке «Русь»"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "BSE Z10 300",
-          "price": "8 500 ₽ / 2 ч",
-          "isNew": true,
+          "name": "ZUUM Hopper 250",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "279 см³, 4T",
-            "power": "28 л.с.",
-            "weight": "116 кг",
-            "suspension": "Mojo Pro 48 мм",
-            "color": "#FF5A1F",
-            "livery": "Fox Orange"
+            "cls": "Эндуро"
           }
         },
         {
-          "name": "Kayo T2 250 Enduro",
-          "price": "7 000 ₽ / 1.5–2 ч",
-          "isNew": false,
+          "name": "ZUUM Rocker 250",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "249 см³, 4T",
-            "power": "21 л.с.",
-            "weight": "112 кг",
-            "suspension": "FastAce 41 мм",
-            "color": "#F97316",
-            "livery": "Kayo Enduro"
+            "cls": "Эндуро"
           }
         },
         {
-          "name": "Kayo Basic 140",
-          "price": "4 500 ₽ / ч",
-          "isNew": false,
+          "name": "ZUUM Hopper 250S",
           "spec": {
-            "cls": "Питбайк",
-            "engine": "140 см³, 4T",
-            "power": "11 л.с.",
-            "weight": "73 кг",
-            "suspension": "17/14 классика",
-            "color": "#EA580C",
-            "livery": "Fox Pit"
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "BSE EX125E",
+          "spec": {
+            "cls": "Питбайк"
+          }
+        },
+        {
+          "name": "BSE EVO 110",
+          "spec": {
+            "cls": "Питбайк"
+          }
+        },
+        {
+          "name": "KTM 350 EXC-F",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "Husqvarna FE 350",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "Progasi Ibiza 300",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "Tiger Sport 250",
+          "spec": {
+            "cls": "Эндуро"
           }
         }
       ],
       "fleet": [
-        "BSE Z10 300 (NEW) — 8 500 ₽ / 2 ч",
-        "Kayo T2 250 и питбайки 125–140сс — от 4 500 ₽ / ч",
-        "Обучение с нуля, полная защита, тёплая раздевалка, душ и парковка на территории парка «Русь»"
+        "ZUUM Hopper 250",
+        "ZUUM Rocker 250",
+        "ZUUM Hopper 250S",
+        "BSE EX125E",
+        "BSE EVO 110",
+        "KTM 350 EXC-F",
+        "Husqvarna FE 350",
+        "Progasi Ibiza 300",
+        "Tiger Sport 250"
       ],
       "sources": [
         {
@@ -2331,7 +2506,10 @@ window.ENDURO_DATA = {
           "type": "telegram"
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "fleetSource": "https://foxdrive.ru/",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r21",
@@ -2365,58 +2543,52 @@ window.ENDURO_DATA = {
       "priceNote": "Маршрут «Начинающий» от 6 000 ₽ за два часа с экипировкой. Первый час 3 500 ₽, второй 2 500 ₽. Сопровождение включено.",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "В парке новые эндуро 2025–2026 года (JHL LX3 PR300 / Z1), работаем ежедневно 09:00–23:00"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "GR8 / JHL LX3 PR300",
-          "price": "Уточните у клуба",
-          "isNew": true,
+          "name": "JHL LX3 PR300",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "298 см³, 4T PR300",
-            "power": "26 л.с.",
-            "weight": "116 кг",
-            "suspension": "KKE 48 мм",
-            "color": "#EF4444",
-            "livery": "Lider Pro"
+            "cls": "Эндуро"
           }
         },
         {
-          "name": "Kayo K1 / JHL Z1 250",
-          "price": "Уточните у клуба",
-          "isNew": false,
+          "name": "JHL Z1",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "250 см³, 4T",
-            "power": "21 л.с.",
-            "weight": "109 кг",
-            "suspension": "Телескоп 41 мм",
-            "color": "#2563EB",
-            "livery": "Lider Blue"
+            "cls": "Эндуро"
           }
         },
         {
-          "name": "Kayo 125 Питбайк",
-          "price": "Уточните у клуба",
-          "isNew": false,
+          "name": "JHL Z125E",
           "spec": {
-            "cls": "Питбайк",
-            "engine": "125 см³, 4T",
-            "power": "9 л.с.",
-            "weight": "72 кг",
-            "suspension": "17/14 классика",
-            "color": "#22C55E",
-            "livery": "Pit Junior"
+            "cls": "Питбайк"
+          }
+        },
+        {
+          "name": "JHL Z125E Pro",
+          "spec": {
+            "cls": "Питбайк"
+          }
+        },
+        {
+          "name": "JHL OFR MX PR300",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "KAYO K1 250 MX",
+          "spec": {
+            "cls": "Эндуро"
           }
         }
       ],
       "fleet": [
-        "JHL LX3 PR300 / GR8 300 (NEW)",
-        "JHL Z1 250 и питбайки для новичков и детей",
-        "3 км от МКАД, маршруты «Начинающий», «Прогулочный», «Вызов», полная экипировка включена"
+        "JHL LX3 PR300",
+        "JHL Z1",
+        "JHL Z125E",
+        "JHL Z125E Pro",
+        "JHL OFR MX PR300",
+        "KAYO K1 250 MX"
       ],
       "sources": [
         {
@@ -2430,11 +2602,18 @@ window.ENDURO_DATA = {
           "type": "telegram"
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "fleetSource": "https://prokatenduromsk.ru/",
+      "fleetStatus": "models",
+      "fleetNote": "По данным клуба на 30.12.2026. Свободную технику уточни при записи."
     },
     {
       "id": "r22",
-      "classPrices": {"pitbike":4000,"soft_enduro":4000,"hard_enduro":4000},
+      "classPrices": {
+        "pitbike": 4000,
+        "soft_enduro": 4000,
+        "hard_enduro": 4000
+      },
       "mapNum": 22,
       "name": "Prokatpit — Дзержинский (Карьер)",
       "district": "Юго-Восток / Новорязанское ш.",
@@ -2464,44 +2643,38 @@ window.ENDURO_DATA = {
       "priceNote": "от 5 000 ₽ / 2 ч (питбайки и эндуро с экипом, инструктор отдельно)",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Открыты песчаные маршруты по Дзержинскому карьеру, есть автоматы и полуавтоматы для новичков"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "Regulmoto Sport-003 300",
-          "price": "5 500 ₽ / ч",
-          "isNew": true,
+          "name": "Питбайк 50–190 см³ (автомат)",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "271 см³, 4T",
-            "power": "25 л.с.",
-            "weight": "115 кг",
-            "suspension": "Телескоп 41 мм",
-            "color": "#F59E0B",
-            "livery": "Prokatpit Enduro"
+            "cls": "Питбайк"
           }
         },
         {
-          "name": "Kayo 140 / полуавтомат 125",
-          "price": "4 000 ₽ / ч",
-          "isNew": false,
+          "name": "Питбайк 50–190 см³ (полуавтомат)",
           "spec": {
-            "cls": "Питбайк",
-            "engine": "125–140 см³, 4T",
-            "power": "11 л.с.",
-            "weight": "73 кг",
-            "suspension": "17/14 классика",
-            "color": "#EF4444",
-            "livery": "Kayo Pit"
+            "cls": "Питбайк"
+          }
+        },
+        {
+          "name": "Питбайк 50–190 см³ (механика)",
+          "spec": {
+            "cls": "Питбайк"
+          }
+        },
+        {
+          "name": "Эндуро 190–300 см³",
+          "spec": {
+            "cls": "Эндуро"
           }
         }
       ],
       "fleet": [
-        "Эндуро 190–300сс Regulmoto / Kayo (NEW) — от 5 500 ₽ / ч",
-        "Питбайки 50–190сс (механика, полуавтомат, автомат) — от 4 000 ₽ / ч",
-        "Базовый комплект экипировки, инструктаж, топливо и более 50 км трасс у карьера"
+        "Питбайк 50–190 см³ (автомат)",
+        "Питбайк 50–190 см³ (полуавтомат)",
+        "Питбайк 50–190 см³ (механика)",
+        "Эндуро 190–300 см³"
       ],
       "sources": [
         {
@@ -2510,11 +2683,17 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "fleetSource": "https://prokatpit.ru/",
+      "fleetStatus": "types",
+      "fleetNote": "Клуб указывает типы техники без полного списка моделей."
     },
     {
       "id": "r23",
-      "classPrices": {"soft_enduro":8000,"hard_enduro":8000},
+      "classPrices": {
+        "soft_enduro": 8000,
+        "hard_enduro": 8000
+      },
       "mapNum": 23,
       "name": "Ерино Родео — Новая Москва",
       "district": "Юг / Симферопольское ш.",
@@ -2544,44 +2723,59 @@ window.ENDURO_DATA = {
       "priceNote": "Эндуро в группе от 8 000 ₽ за 2 часа. Стоимость зависит от выбранной модели",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "В прокате австрийские KTM / Husqvarna / GasGas, тёплые раздевалки, душ и зона отдыха"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "KTM 300 EXC / Husqvarna TE 300",
-          "price": "12 000 ₽ / 2 ч",
-          "isNew": true,
+          "name": "KTM",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "293 см³, 2T",
-            "power": "51 л.с.",
-            "weight": "104 кг",
-            "suspension": "WP XPLOR / XACT 48 мм",
-            "color": "#FF5A1F",
-            "livery": "Rodeo Factory"
+            "cls": "Марка"
           }
         },
         {
-          "name": "BSE Z5 / Kayo T2 250",
-          "price": "8 000 ₽ / 2 ч",
-          "isNew": false,
+          "name": "GasGas",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "250 см³, 4T",
-            "power": "21 л.с.",
-            "weight": "114 кг",
-            "suspension": "Mojo 41 мм",
-            "color": "#22C55E",
-            "livery": "Erino Trail"
+            "cls": "Марка"
+          }
+        },
+        {
+          "name": "Hasky",
+          "spec": {
+            "cls": "Марка"
+          }
+        },
+        {
+          "name": "Honda",
+          "spec": {
+            "cls": "Марка"
+          }
+        },
+        {
+          "name": "Husqvarna",
+          "spec": {
+            "cls": "Марка"
+          }
+        },
+        {
+          "name": "Kawasaki",
+          "spec": {
+            "cls": "Марка"
+          }
+        },
+        {
+          "name": "Питбайк",
+          "spec": {
+            "cls": "Питбайк"
           }
         }
       ],
       "fleet": [
-        "KTM 300 EXC / Husqvarna TE 300 / GasGas (NEW) — от 12 000 ₽ / 2 ч",
-        "Стандартные эндуро 250сс и питбайки — от 8 000 ₽ / 2 ч",
-        "Тёплые раздевалки, душ, эндуро-стадион, трассы Новой Москвы и обучение"
+        "KTM",
+        "GasGas",
+        "Hasky",
+        "Honda",
+        "Husqvarna",
+        "Kawasaki",
+        "Питбайк"
       ],
       "sources": [
         {
@@ -2595,7 +2789,10 @@ window.ENDURO_DATA = {
           "type": "website"
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "fleetSource": "https://erinorodeo.ru/motoprokat",
+      "fleetStatus": "brands",
+      "fleetNote": "Клуб перечисляет марки. Конкретные модели уточни при записи."
     },
     {
       "id": "r24",
@@ -2628,44 +2825,17 @@ window.ENDURO_DATA = {
       "priceNote": "Летний сезон, тариф уточните у клуба",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Прокат эндуро работает в летний сезон. Даты открытия и стоимость уточните у клуба."
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "Progasi Super Max 250",
-          "price": "Цена по запросу",
-          "isNew": true,
+          "name": "Эндуро на летний сезон",
           "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "250 см³, 4T",
-            "power": "21 л.с.",
-            "weight": "108 кг",
-            "suspension": "KYB-тип 41 мм",
-            "color": "#EF4444",
-            "livery": "EQ50 Red"
-          }
-        },
-        {
-          "name": "GR8 300 Enduro",
-          "price": "Цена по запросу",
-          "isNew": false,
-          "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "298 см³, 4T",
-            "power": "28 л.с.",
-            "weight": "116 кг",
-            "suspension": "SZC 48 мм",
-            "color": "#22C55E",
-            "livery": "EQ50 Forest"
+            "cls": "Эндуро"
           }
         }
       ],
       "fleet": [
-        "Эндуро 250–300 см³, сезонные тарифы по запросу",
-        "Маршруты «Лайт», «Хард» и квадро/багги для смешанных компаний",
-        "Полная защита (шлем, черепаха, боты, перчатки) и сопровождение инструктора"
+        "Эндуро на летний сезон"
       ],
       "sources": [
         {
@@ -2686,7 +2856,10 @@ window.ENDURO_DATA = {
       ],
       "reviews": [],
       "season": "summer",
-      "seasonNote": "Прокат эндуро работает в летний сезон. Даты открытия и стоимость уточните у клуба."
+      "seasonNote": "Прокат эндуро работает в летний сезон. Даты открытия и стоимость уточните у клуба.",
+      "fleetSource": "https://enduroquadro50.ru/enduro/",
+      "fleetStatus": "types",
+      "fleetNote": "Клуб указывает типы техники без полного списка моделей."
     },
     {
       "id": "r25",
@@ -2719,29 +2892,22 @@ window.ENDURO_DATA = {
       "priceNote": "от 8 000 ₽ / длительный индивидуальный выезд (стадион + карьеры + лес)",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Открыта запись на индивидуальные тренировки на эндуро-стадионе и 5-часовые выезды по карьерам"
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "BSE Z6 / Avantis Enduro 300",
-          "price": "8 000 ₽ / выезд",
-          "isNew": true,
+          "name": "BSE Z6",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "279 см³, 4T",
-            "power": "27 л.с.",
-            "weight": "115 кг",
-            "suspension": "ARS / Mojo 48 мм",
-            "color": "#F59E0B",
-            "livery": "DMD Trail"
+            "cls": "Эндуро"
           }
         },
         {
-          "name": "Kayo T2 250 Enduro",
-          "price": "8 000 ₽ / обучение",
-          "isNew": false,
+          "name": "Avantis Enduro 300",
+          "spec": {
+            "cls": "Эндуро"
+          }
+        },
+        {
+          "name": "KAYO T2 250 Enduro",
           "spec": {
             "cls": "Софт-эндуро",
             "engine": "249 см³, 4T",
@@ -2754,9 +2920,9 @@ window.ENDURO_DATA = {
         }
       ],
       "fleet": [
-        "Эндуро 250–300сс под уровень райдера — от 8 000 ₽ за выезд",
-        "Собственный эндуро-стадион, кроссовая трасса, карьеры и лесные овраги",
-        "Индивидуальные форматы на 1–2 человека и повышение техники езды"
+        "BSE Z6",
+        "Avantis Enduro 300",
+        "KAYO T2 250 Enduro"
       ],
       "sources": [
         {
@@ -2765,7 +2931,10 @@ window.ENDURO_DATA = {
           "type": "vk"
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "fleetSource": "https://vk.com/pro_kat.enduro",
+      "fleetStatus": "archive",
+      "fleetNote": "Архивные сведения. Уточни состав парка напрямую перед поездкой."
     },
     {
       "id": "r26",
@@ -2782,62 +2951,18 @@ window.ENDURO_DATA = {
       "vk": "https://vk.com/enduromoscow",
       "telegram": null,
       "photo": "./assets/rentals/r26.jpg",
-      "classes": [
-        "pitbike",
-        "soft_enduro",
-        "hard_enduro",
-        "adv_tour"
-      ],
-      "classLabels": [
-        "Питбайк",
-        "Софт-эндуро",
-        "Хард-эндуро",
-        "Турэндуро"
-      ],
-      "hasGear": true,
-      "hasGuide": true,
-      "minPrice": 4000,
-      "priceNote": "от 4 000 ₽ / совместные выезды, поиск попутчиков и проверенные прокаты МСК/МО",
+      "classes": [],
+      "classLabels": [],
+      "hasGear": false,
+      "hasGuide": false,
+      "minPrice": null,
+      "priceNote": "Совместные выезды",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Еженедельные сборы на прохваты по Подмосковью, обмен треками и подборка активных прокатов"
-      },
-      "bikes": [
-        {
-          "name": "Husqvarna TE 300 / KTM 300 EXC",
-          "price": "по тарифам партнёров",
-          "isNew": true,
-          "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "293 см³, 2T",
-            "power": "51 л.с.",
-            "weight": "105 кг",
-            "suspension": "WP XACT / XPLOR",
-            "color": "#38BDF8",
-            "livery": "MSK Community"
-          }
-        },
-        {
-          "name": "Kayo K1 / BSE Z5 250",
-          "price": "от 4 000 ₽ / выезд",
-          "isNew": false,
-          "spec": {
-            "cls": "Софт-эндуро",
-            "engine": "250 см³, 4T",
-            "power": "21 л.с.",
-            "weight": "112 кг",
-            "suspension": "KKE / Mojo",
-            "color": "#22C55E",
-            "livery": "Trail Pack"
-          }
-        }
-      ],
+      "freshUpdate": null,
+      "bikes": [],
       "fleet": [
-        "Крупнейшее VK-сообщество райдеров Москвы и МО: покатушки, попутчики, маршруты",
-        "Сборные выезды от новичков на питбайках до хард-эндуро и турэндуро",
-        "Актуальные анонсы прокатов, треков и выходных прохватов по всем направлениям МО"
+        "Сообщество для совместных выездов. Собственный прокат не подтверждён."
       ],
       "sources": [
         {
@@ -2846,11 +2971,18 @@ window.ENDURO_DATA = {
           "type": "vk"
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "fleetSource": "https://vk.com/enduromoscow",
+      "fleetStatus": "community",
+      "fleetNote": "Сообщество для совместных выездов. Собственный прокат не подтверждён."
     },
     {
       "id": "r27",
-      "classPrices": {"pitbike": 4500, "soft_enduro": 6000, "hard_enduro": 6000},
+      "classPrices": {
+        "pitbike": 4500,
+        "soft_enduro": 6000,
+        "hard_enduro": 6000
+      },
       "mapNum": 27,
       "name": "Ride Tour Enduro / СТК «СТАРТ» — Тучково",
       "district": "Запад / Минское ш.",
@@ -2880,44 +3012,31 @@ window.ENDURO_DATA = {
       "priceNote": "Апрель 2025 года, 2 часа. Питбайк от 4 500 ₽, полноразмерный мотоцикл от 6 000 ₽. Текущую цену уточни у клуба.",
       "rating": 0,
       "reviewsCount": 0,
-      "freshUpdate": {
-        "updatedAt": null,
-        "text": "Трасса СТК «СТАРТ» в Тучково. Спроси у клуба о доступных мотоциклах, экипировке и датах заездов."
-      },
+      "freshUpdate": null,
       "bikes": [
         {
-          "name": "GR8 / KEWS PR300 Enduro",
-          "price": "6 000 ₽ / 2 ч (апрель 2025)",
-          "isNew": false,
+          "name": "KEWS PR 300",
           "spec": {
-            "cls": "Хард-эндуро",
-            "engine": "298 см³, 4T PR300 (6 передач)",
-            "power": "26 л.с.",
-            "weight": "116 кг",
-            "suspension": "ARS 48 мм",
-            "color": "#EF4444",
-            "livery": "Ride Tour Red"
+            "cls": "Эндуро"
           }
         },
         {
-          "name": "Kayo Basic 140 (17/14 и 14/12)",
-          "price": "4 500 ₽ / 2 ч (апрель 2025)",
-          "isNew": false,
+          "name": "KAYO TTR 125",
           "spec": {
-            "cls": "Питбайк",
-            "engine": "140 см³, 4T",
-            "power": "11 л.с.",
-            "weight": "73 кг",
-            "suspension": "Телескоп 17/14",
-            "color": "#F97316",
-            "livery": "Start Pit"
+            "cls": "Питбайк"
+          }
+        },
+        {
+          "name": "KAYO Mini 75",
+          "spec": {
+            "cls": "Питбайк"
           }
         }
       ],
       "fleet": [
-        "KEWS PR300 / GR8 300 — 6 000 ₽ / 2 ч (апрель 2025)",
-        "Питбайки 17/14 и 14/12 — 4 500 ₽ / 2 ч (апрель 2025)",
-        "Мотодром СТК «СТАРТ»: эндуро-трасса, песок, препятствия, лес и туры в районе Тучково"
+        "KEWS PR 300",
+        "KAYO TTR 125",
+        "KAYO Mini 75"
       ],
       "sources": [
         {
@@ -2936,7 +3055,10 @@ window.ENDURO_DATA = {
           "type": "telegram"
         }
       ],
-      "reviews": []
+      "reviews": [],
+      "fleetSource": "https://t.me/s/ridetourenduro?before=24",
+      "fleetStatus": "archive",
+      "fleetNote": "Архивные сведения. Уточни состав парка напрямую перед поездкой."
     }
   ],
 

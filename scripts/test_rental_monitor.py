@@ -205,5 +205,13 @@ class RentalMonitorTest(unittest.TestCase):
         self.assertIsNone(rm.NoRedirect().redirect_request(None))
 
 
+class FleetTests(unittest.TestCase):
+    def test_exact_model_names(self):
+        html = "<div>BSE Z1 Enduro</div><p>BSE Z3 Enduro</p><p>BSE Z5 Enduro</p><script>BSE Z7 Enduro</script>"
+        self.assertEqual(rm.fleet_models("r4",html),["BSE Z1 Enduro","BSE Z3 Enduro","BSE Z5 Enduro"])
+        self.assertEqual(rm.fleet_models("r2",html),[])
+        self.assertEqual(rm.fleet_models("r4","<div>BSE Z1 Enduro</div>"),[])
+
+
 if __name__ == "__main__":
     unittest.main()

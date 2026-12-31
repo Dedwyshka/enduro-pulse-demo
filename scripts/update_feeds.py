@@ -32,7 +32,7 @@ import shop_monitor as shop
 SITE = "https://dedwyshka.github.io/enduro-pulse-demo/assets/"
 
 
-def update_rentals(out, now=None):
+def update_rentals(out, now=None, force=False):
     now = now or datetime.now(timezone.utc)
     path = out / RENTALS_FILE
     try:
@@ -47,8 +47,8 @@ def update_rentals(out, now=None):
         try:
             attempted = datetime.fromisoformat(previous["attemptedAt"].replace("Z", "+00:00"))
             seconds = (now - attempted).total_seconds()
-            interval = 3600 if previous.get("collectionFailed") or previous.get("partial") else 4 * 3600
-            if 0 <= seconds < interval:
+            interval = 1800 if previous.get("collectionFailed") or previous.get("partial") else 3600
+            if not force and 0 <= seconds <= interval:
                 return previous
         except (KeyError, ValueError, TypeError, AttributeError):
             pass
@@ -132,7 +132,7 @@ def update(out, cache, force=False, with_rentals=False):
 
     jobs = [("Новости", news), ("Календарь", calendar), ("Магазины", catalog)]
     if with_rentals:
-        jobs.append(("Прокаты", lambda: update_rentals(out)))
+        jobs.append(("Прокаты", lambda: update_rentals(out, force=force)))
     outputs = {"Новости": FILES[:1], "Календарь": FILES[1:3], "Магазины": FILES[3:], "Прокаты": (RENTALS_FILE,)}
     for label, job in jobs:
         before = {name: (out / name).read_bytes() for name in outputs[label] if (out / name).is_file()}
