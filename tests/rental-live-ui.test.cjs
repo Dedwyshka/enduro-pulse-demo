@@ -232,3 +232,25 @@ test("Фото парка доступны локально без рисова�
  assert.ok(c.find("r3").bikes.find(b=>b.name==="BRZ X7").photo);
  for (const f of ["art","rentals","dialogs-rental","gallery-events"]) assert.ok(!read("assets/app/"+f+".js").includes("renderBikePreviewSvg"));
 });
+
+test("Галерея клуба не выдаётся за фотографию конкретной модели",()=>{
+ const c=setup();
+ for(const [id,count] of Object.entries({r7:8,r9:10,r18:3,r22:6})){
+   assert.equal(c.find(id).bikes.filter(b=>b.photo).length,count);
+ }
+ for(const id of ["r1","r11","r27"]){
+   const r=c.find(id);
+   assert.ok(r.bikes.every(b=>!b.photo && b.exampleKey && fs.existsSync(path.join(__dirname,"..",b.examplePhoto))));
+ }
+});
+
+test("У каждой позиции есть фото проката или подписанный каталожный снимок",()=>{
+ const c=setup();
+ for(const r of c.data.rentals)for(const b of r.bikes){
+   if(b.photo)continue;
+   assert.match(b.catalogPhoto,/^\.\/assets\/bikes\//);
+   assert.ok(fs.existsSync(path.join(__dirname,"..",b.catalogPhoto)),b.name);
+   assert.match(b.catalogLabel,/^(Фото из каталога|Пример · .+)/);
+ }
+ assert.ok(c.find("r7").bikes.find(b=>b.name==="Avantis A7").photo);
+});

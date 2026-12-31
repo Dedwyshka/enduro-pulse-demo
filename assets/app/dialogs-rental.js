@@ -89,6 +89,7 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
     const classLabels = dedupeClassLabels(rentalClassLabels(rental));
     const bikes = Array.isArray(rental.bikes) ? rental.bikes : [];
     const fleet = Array.isArray(rental.fleet) ? rental.fleet : [];
+    const examples = [...new Set(bikes.map(b => b.examplePhoto).filter(Boolean))];
     const fleetInfo = rental.fleetNote ? `<p class="rm-fleet-note">${esc(rental.fleetNote)}
       ${/^https:\/\//i.test(rental.fleetSource) ? `<a href="${esc(rental.fleetSource)}" target="_blank" rel="noopener noreferrer">Источник</a>` : ""}</p>` : "";
     const reviews = Array.isArray(rental.reviews) ? rental.reviews : [];
@@ -130,18 +131,24 @@ globalThis.EnduroModules.dialogsRental = function createDialogsRental({
                 <h3 class="rm-section-title">Парк техники · ${bikes.length}</h3>
               </div>
               ${fleetInfo}
+              ${examples.length ? `<div class="rm-park-examples">${examples.map(src => `<figure>
+                <img src="${esc(src)}" alt="Фото парка" data-lightbox-src="${esc(src)}" data-lightbox-caption="Фото парка" data-fallback-bike-rental="${esc(rental.id)}">
+                <figcaption>Фото парка</figcaption></figure>`).join("")}</div>` : ""}
               <ul class="rm-fleet-grid">
                 ${bikes.map(b => {
                   const sp = b.spec || {};
-                  const photoUrl = b.photo;
+                  const photoUrl = b.photo || b.catalogPhoto;
+                  const label = b.photo ? "" : b.catalogLabel;
+                  const caption = label ? b.name + " · " + label : b.name;
                   const powerWeight = [sp.power, sp.weight].filter(Boolean).join(" · ") || "—";
                   return `
                     <li class="rm-bike-card"><details><summary>
                       ${photoUrl ? `<div class="rm-bike-media is-photo">
-                        <img class="rm-bike-photo" src="${esc(photoUrl)}" alt="${esc(b.name)}" loading="lazy" decoding="async" data-lightbox-src="${esc(photoUrl)}" data-lightbox-caption="${esc(b.name)}" data-fallback-bike-rental="${esc(rental.id)}">
+                        <img class="rm-bike-photo" src="${esc(photoUrl)}" alt="${esc(caption)}" loading="lazy" decoding="async" data-lightbox-src="${esc(photoUrl)}" data-lightbox-caption="${esc(caption)}" data-fallback-bike-rental="${esc(rental.id)}">
                       </div>` : ""}
                       <span class="rm-model">
                         <strong>${esc(b.name)}</strong>
+                        ${label ? `<small class="rm-photo-credit">${esc(label)}</small>` : ""}
                         <small>${esc([sp.cls, sp.size, b.isNew && "Новинка"].filter(Boolean).join(" · "))}</small>
                       </span>
                       ${icon("chevron-right", { size: 18 })}

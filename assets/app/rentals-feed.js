@@ -144,11 +144,12 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
       const photos = payload?.fleetPhotos?.[rental.id];
       if (!photos || !/^r\d+$/.test(rental.id)) continue;
       for (const bike of rental.bikes || []) {
-        const path = photos[bike.name.toLowerCase()];
+        const path = photos[(bike.exampleKey || bike.name).toLowerCase()];
+        const field = bike.exampleKey ? "examplePhoto" : "photo";
         if (typeof path === "string" && path.startsWith("./assets/rentals/fleet/" + rental.id + "-") &&
-            /^\.\/assets\/rentals\/fleet\/r\d+-[a-f0-9]{16}\.webp$/.test(path) && bike.photo !== path) {
+            /^\.\/assets\/rentals\/fleet\/r\d+-[a-f0-9]{16}\.webp$/.test(path) && bike[field] !== path) {
           photosChanged = true;
-          bike.photo = path;
+          bike[field] = path;
           fleetChanged = true;
         }
       }

@@ -81,10 +81,11 @@ globalThis.EnduroModules.galleryEvents = function installGalleryEvents({
       } else if (img.dataset.fallbackBikeRental) {
         const r = DATA.rentals.find((x) => x.id === img.dataset.fallbackBikeRental);
         const parent = img.parentElement;
-        if (parent?.classList.contains("bike-tooltip-media") && r?.photo && img.getAttribute("src") !== r.photo) {
+        if (parent?.classList.contains("bike-tooltip-media") && r?.photo && !r.coverIsLogo && img.getAttribute("src") !== r.photo) {
           parent.classList.replace("is-photo", "is-cover");
           const label = document.createElement("span");
           label.textContent = img.alt = "Фото проката";
+          parent.querySelector("span")?.remove();
           parent.append(label);
           img.src = r.photo;
         } else {

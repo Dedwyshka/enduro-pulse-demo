@@ -291,12 +291,12 @@ globalThis.EnduroModules.rentals = function createRentals({
     if (!bike) return;
 
     const sp = bike.spec || {};
-    const photoUrl = bike.photo || rental.photo;
-    const caption = bike.photo ? bike.name : "Фото проката";
+    const photoUrl = bike.photo || bike.catalogPhoto || bike.examplePhoto || (rental.coverIsLogo ? "" : rental.photo);
+    const caption = bike.catalogLabel || (bike.examplePhoto ? "Фото парка" : "Фото проката");
     bikeTooltip.innerHTML = `
-      ${photoUrl ? `<div class="bike-tooltip-media ${bike.photo ? "is-photo" : "is-cover"}">
-        <img class="bike-tooltip-photo" src="${esc(photoUrl)}" alt="${esc(caption)}" data-fallback-bike-rental="${esc(rId)}">
-        ${bike.photo ? "" : "<span>Фото проката</span>"}
+      ${photoUrl ? `<div class="bike-tooltip-media ${bike.photo || bike.catalogPhoto ? "is-photo" : "is-cover"}">
+        <img class="bike-tooltip-photo" src="${esc(photoUrl)}" alt="${esc(bike.photo ? bike.name : bike.name + " · " + caption)}" data-fallback-bike-rental="${esc(rId)}">
+        ${bike.photo ? "" : `<span>${esc(caption)}</span>`}
       </div>` : ""}
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <strong style="font-size:13.5px;">${esc(bike.name)}</strong>

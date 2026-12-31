@@ -382,9 +382,17 @@ html.wish-locked, html.wish-locked body {overflow:hidden;overscroll-behavior:non
 .rm-bike-specs-grid:empty { display:none }
 
 /* Уличные фотографии прокатов заполняют рамку, каталожные показываем целиком. */
-:is(.rm-bike-media, .bike-tooltip-media):has(img:is([data-fallback-bike-rental="r3"], [data-fallback-bike-rental="r14"], [data-fallback-bike-rental="r15"])) {
+:is(.rm-bike-media, .bike-tooltip-media):has(img:not([src*="/assets/bikes/"]):is([data-fallback-bike-rental="r3"], [data-fallback-bike-rental="r14"], [data-fallback-bike-rental="r15"])) {
   padding:0; background:var(--bg-elevated);
 }
-:is(.rm-bike-media, .bike-tooltip-media) img:is([data-fallback-bike-rental="r3"], [data-fallback-bike-rental="r14"], [data-fallback-bike-rental="r15"]) {
+:is(.rm-bike-media, .bike-tooltip-media) img:not([src*="/assets/bikes/"]):is([data-fallback-bike-rental="r3"], [data-fallback-bike-rental="r14"], [data-fallback-bike-rental="r15"]) {
   object-fit:cover;
 }
+
+.rm-park-examples { display:flex; gap:10px; margin-bottom:14px }
+.rm-park-examples figure { margin:0; position:relative; flex:1; min-width:0 }
+.rm-park-examples img { display:block; width:100%; height:170px; object-fit:cover; border-radius:8px; cursor:zoom-in }
+.rm-park-examples figcaption { position:absolute; bottom:8px; left:8px; padding:3px 8px; border-radius:4px; font-size:12px; background:#151515d9; color:white; pointer-events:none }
+
+.rm-model .rm-photo-credit { display:block; font-size:12px; line-height:1.35; color:var(--text-secondary) }
+.bike-tooltip-media span { max-width:calc(100% - 14px); overflow-wrap:anywhere }
