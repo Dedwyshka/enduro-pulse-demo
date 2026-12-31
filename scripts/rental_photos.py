@@ -18,7 +18,10 @@ CARDS = {
     "r14": ".t923__wrapper", "r15": ".arenda__item__content",
     "r17": ".t-card__col", "r19": ".elements-list", "r20": ".elementor-image-box-wrapper",
 }
-EXTRA = {"r16": ["https://www.adventurerent.ru/moto_arenda_bmw/"], "r13": ["https://prokatenduro.ru/prokat-pitbajkov", "https://prokatenduro.ru/elektrobayk"]}
+EXTRA = {
+    "r7": ["https://crossmania.club/enduro", "https://crossmania.club/pitbike"],
+    "r18": ["https://enduro.club/pitbike"],
+    "r16": ["https://www.adventurerent.ru/moto_arenda_bmw/"], "r13": ["https://prokatenduro.ru/prokat-pitbajkov", "https://prokatenduro.ru/elektrobayk"]}
 CDN = {"static.tildacdn.com", "static.tildacdn.net", "static.tildacdn.info"}
 
 
@@ -46,6 +49,32 @@ def key(label):
     return re.sub("[^a-zа-яё0-9]", "", label)
 
 
+def federation_cards(soup):
+    # В Zero Block заголовки и фото соседствуют по координатам, а не по порядку HTML.
+    labels = {
+        "Прокат эндуро 150-250": "Эндуро 150–250 см³",
+        "Прокат эндуро 300 куб.см водянка": "Эндуро 300 см³ с жидкостным охлаждением",
+        "Аренда Питбайков": "Питбайк",
+    }
+    for block in soup.select('.r[data-record-type="396"]'):
+        headings, photos = [], []
+        for element in block.select(".tn-elem"):
+            try:
+                x, y, width = (int(element[f"data-field-{field}-value"]) for field in ("left", "top", "width"))
+            except (KeyError, ValueError):
+                continue
+            label = labels.get(element.get_text(" ", strip=True))
+            if label:
+                headings.append((x, y, label))
+            img = element.select_one("[data-original]")
+            if img and width >= 300 and re.search(r"\.jpe?g$", img["data-original"], re.I):
+                photos.append((x, y, width, img["data-original"]))
+        for left, top, label in headings:
+            urls = [src for x, y, w, src in photos if x <= left < x + w and 0 < top - y < 550]
+            if len(urls) == 1:
+                yield label, urls[0]
+
+
 def cards(rid, html, page):
     from bs4 import BeautifulSoup
     if rid == "r21":
@@ -56,6 +85,43 @@ def cards(rid, html, page):
                 yield label, "images/" + path
         return
     soup = BeautifulSoup(html, "html.parser")
+    if rid == "r1":
+        for card in soup.select(".t853__content"):
+            photo = card.select_one("[data-original]")
+            if photo and card.get_text(" ", strip=True).startswith("Аренда мотоциклов"):
+                yield "Парк клуба", photo["data-original"]
+        return
+    if rid == "r11":
+        images = soup.select("img[alt][src]")
+        for image in sorted(images, key=lambda img: "на площадке" not in img["alt"]):
+            for kind in ("Питбайк", "Эндуро"):
+                if image["alt"].startswith(kind + " из нашего парка"):
+                    yield "Парк " + kind, image["src"]
+        return
+    if rid == "r27":
+        post = soup.select_one('[data-post="ridetourenduro/16"] .tgme_widget_message_photo_wrap')
+        if post:
+            url = re.search(r"url\('([^']+)'\)", post.get("style", ""))
+            if url:
+                yield "Парк клуба", url[1]
+        return
+    if rid in ("r9", "r22"):
+        selector = ".swiper-slide" if rid == "r9" else ".equipment-card"
+        for card in soup.select(selector):
+            if card.h3 and len(card.select("img[src]")) == 1:
+                label = card.h3.get_text(" ", strip=True)
+                if rid == "r9" or card.img.get("alt") == label:
+                    yield label, card.img["src"]
+        return
+    if rid == "r7":
+        for image in soup.select(".t730__bgimg[data-original]"):
+            slide = image.find_parent(class_="t-slds__item")
+            if slide and len(slide.select(".t730__bgimg")) == 1:
+                yield next(slide.stripped_strings, ""), image["data-original"]
+        return
+    if rid == "r18":
+        yield from federation_cards(soup)
+        return
     if rid == "r16":
         for row in soup.select("tr"):
             title = row.get_text(" ", strip=True).split("Стоимость:")[0].strip()
@@ -119,7 +185,10 @@ def match_cards(rid, page, names, html):
         name = match(names, title)
         url = urljoin(page, src)
         parsed = urlsplit(url)
-        if name and parsed.scheme == "https" and parsed.netloc in CDN | {urlsplit(page).netloc}:
+        allowed = parsed.netloc in CDN | {urlsplit(page).netloc}
+        if rid == "r27":
+            allowed = re.fullmatch(r"cdn[0-9]+\.telesco\.pe", parsed.netloc) and parsed.path.startswith("/file/")
+        if name and parsed.scheme == "https" and allowed:
             found.setdefault(name, url)
     print(rid, len(found), page, flush=True)
     return found
@@ -143,7 +212,7 @@ def save_photo(job):
             target.write_bytes(data)
         return rid, name, "./assets/rentals/fleet/" + file
     except Exception as exc:
-        print(rid, name, type(exc).__name__, url, flush=True)
+        print(rid, name, type(exc).__name__, urlsplit(url).hostname, flush=True)
         return rid, name, None
 
 
@@ -159,7 +228,7 @@ def refresh(out, snapshot):
     jobs = []
     for rental in rentals:
         rid = rental["id"]
-        names = [b["name"] for b in rental["bikes"]]
+        names = [b.get("exampleKey", b["name"]) for b in rental["bikes"]]
         for row in snapshot["items"]:
             if row["id"] == rid:
                 names.extend(n for n in row.get("models", []) if n not in names)

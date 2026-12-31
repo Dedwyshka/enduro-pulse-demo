@@ -46,3 +46,15 @@ class RentalPhotoTests(unittest.TestCase):
             with self.assertRaises(HTTPError):
                 photos.download(url, 100)
         sleep.assert_not_called()
+
+    def test_photo_titles_are_scoped_to_club_cards(self):
+        for rid, selector in [("r9", "swiper-slide"), ("r22", "equipment-card")]:
+            markup = f'<div class="{selector}"><h3>BSE 250</h3><img alt="BSE 250" src="/bike.jpg"></div><img src="/other.jpg">'
+            self.assertEqual(list(photos.cards(rid, markup, "")), [("BSE 250", "/bike.jpg")])
+
+    def test_federation_skips_ambiguous_images(self):
+        block = '<div class="r" data-record-type="396">'
+        title = '<div class="tn-elem" data-field-width-value="269" data-field-left-value="65" data-field-top-value="408">Прокат эндуро 150-250</div>'
+        image = '<div class="tn-elem" data-field-width-value="400" data-field-left-value="33" data-field-top-value="26"><img data-original="bike.jpg"></div>'
+        self.assertEqual(list(photos.cards("r18",block+title+image+"</div>","")), [("Эндуро 150–250 см³","bike.jpg")])
+        self.assertFalse(list(photos.cards("r18",block+title+image+image+"</div>","")))
