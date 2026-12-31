@@ -36,7 +36,7 @@ def copy_snapshots(source, target):
                 snapshot = json.loads(raw)
                 if not isinstance(snapshot.get("feed" if name == "locals-data.json" else "items"), list):
                     raise ValueError(name)
-                for rel in set(re.findall(r'\./assets/(live-(?:news|races)/[\w-]+\.(?:png|webp|gif|jpg))', raw)):
+                for rel in set(re.findall(r'\./assets/((?:live-(?:news|races)|rentals/fleet)/[\w-]+\.(?:png|webp|gif|jpg))', raw)):
                     if (source / rel).is_file():
                         atomic_copy_file(source / rel, target / rel)
             atomic_write_text(target / name, raw, encoding="utf-8")

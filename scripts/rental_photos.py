@@ -1,0 +1,174 @@
+"""Привязка фотографий только внутри карточки техники одного проката."""
+import hashlib
+import io
+import json
+import re
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import quote, urljoin, urlsplit
+from urllib.request import Request, build_opener
+
+from rental_monitor import NoRedirect
+
+CARDS = {
+    "r2": ".tech", "r3": ".image_short", "r4": ".tech",
+    "r5": ".b06_card", "r6": ".fe11_feature_wrap", "r8": ".elementor-widget-wrap",
+    "r12": ".b06_card", "r13": ".t853__content,.t923__wrapper",
+    "r14": ".t923__wrapper", "r15": ".arenda__item__content",
+    "r17": ".t-card__col", "r19": ".elements-list", "r20": ".elementor-image-box-wrapper",
+}
+EXTRA = {"r16": ["https://www.adventurerent.ru/moto_arenda_bmw/"], "r13": ["https://prokatenduro.ru/prokat-pitbajkov", "https://prokatenduro.ru/elektrobayk"]}
+CDN = {"static.tildacdn.com", "static.tildacdn.net", "static.tildacdn.info"}
+
+
+def download(url, limit):
+    url = quote(url, safe=":/?&=%+._-~")
+    req = Request(url, headers={"User-Agent": "EnduroPulse/1.0"})
+    with build_opener(NoRedirect()).open(req, timeout=14) as response:
+        data = response.read(limit + 1)
+        if response.status != 200 or len(data) > limit:
+            raise ValueError("size/status")
+        return data
+
+
+def key(label):
+    label = label.lower().replace("к125", "k125").replace("см³", "").replace("ktm adventure 890 r", "ktm 890 adventure r")
+    label = re.sub(r"ktm exc(\d+)f", r"ktm \1 exc-f", label)
+    return re.sub("[^a-zа-яё0-9]", "", label)
+
+
+def cards(rid, html, page):
+    from bs4 import BeautifulSoup
+    if rid == "r21":
+        src = re.search(r'src="(data\.jsx\?v=\d{1,8})"', html)
+        if src:
+            text = download(urljoin(page, src[1]), 500000).decode()
+            for path, label in re.findall(r"img:\s*IMG\+'(bikes/[\w.-]+)',\s*name:\s*'([^']+)'", text):
+                yield label, "images/" + path
+        return
+    soup = BeautifulSoup(html, "html.parser")
+    if rid == "r16":
+        for row in soup.select("tr"):
+            title = row.get_text(" ", strip=True).split("Стоимость:")[0].strip()
+            details = row.find_next_sibling("tr")
+            if title.startswith("BMW ") and "/" not in title and details and details.img:
+                yield title.replace("GS 1200", "R1200GS"), details.img.get("src", "")
+        return
+    if rid == "r20":
+        for block in soup.select(".elementor-container"):
+            if len(block.select("img")) == 1 and block.get_text(" ", strip=True).lower().startswith('тренировка "husqvarna fe 350'):
+                yield "Husqvarna FE 350", block.img.get("src", "")
+    for card in soup.select(CARDS.get(rid, "article,figure")):
+        images = card.select("img,[data-original]")
+        if len(images) != 1:
+            continue
+        img = images[0]
+        url = img.get("data-original") or img.get("data-src") or img.get("src")
+        if not url:
+            continue
+        title = card.get_text(" ", strip=True)
+        if rid == "r20":
+            heading = card.select_one(".elementor-image-box-title")
+            if not heading:
+                continue
+            title = heading.get_text(strip=True)
+        if rid in ("r2", "r4") and len(list(card.stripped_strings)) > 1:
+            title = list(card.stripped_strings)[1]
+        if rid == "r12" and title.startswith("Питбайк SSSR") and "автоматическую" in title:
+            title = "Питбайк SSSR (автомат)"
+        if rid == "r17":
+            title = re.sub(r"\d{2}/\d{2}", "", title)
+        if rid in CARDS:
+            yield title[:100], url
+        elif img.get("alt"):
+            yield img["alt"], url
+
+
+def match(names, title):
+    text = key(title)
+    matches = [n for n in dict.fromkeys(names) if len(key(n)) >= 4 and key(n) in text]
+    matches = list({key(n): n for n in reversed(matches)}.values())
+    best = [n for n in matches if not any(key(n) != key(o) and key(n) in key(o) for o in matches)]
+    if len(best) == 1:
+        return best[0]
+
+
+def collect(job):
+    rid, page, names = job
+    found = {}
+    try:
+        html = download(page, 4000000).decode("utf8", "replace")
+        for title, src in cards(rid, html, page):
+            name = match(names, title)
+            url = urljoin(page, src)
+            parsed = urlsplit(url)
+            if name and parsed.scheme == "https" and parsed.netloc in CDN | {urlsplit(page).netloc}:
+                found.setdefault(name, url)
+        print(rid, len(found), page, flush=True)
+    except Exception as exc:
+        print(rid, page, type(exc).__name__, flush=True)
+    return rid, found
+
+
+def save_photo(job):
+    from PIL import Image, ImageOps
+    rid, name, url, directory = job
+    try:
+        raw = download(url, 10000000)
+        with Image.open(io.BytesIO(raw), formats=["JPEG", "PNG", "WEBP"]) as im:
+            if min(im.size) < 100 or im.width * im.height > 24000000 or im.width > 3 * im.height:
+                raise ValueError("dimensions")
+            im.thumbnail((960, 800))
+            buf = io.BytesIO()
+            ImageOps.exif_transpose(im).save(buf, "WEBP", quality=84)
+        data = buf.getvalue()
+        file = rid + "-" + hashlib.sha256(data).hexdigest()[:16] + ".webp"
+        target = directory / file
+        if not target.exists():
+            target.write_bytes(data)
+        return rid, name, "./assets/rentals/fleet/" + file
+    except Exception as exc:
+        print(rid, name, type(exc).__name__, url, flush=True)
+        return rid, name, None
+
+
+def refresh(out, snapshot):
+    source = (Path(__file__).resolve().parents[1] / "data.js").read_text("utf8")
+    rentals = json.JSONDecoder().raw_decode(source.split("\n  rentals: ", 1)[1])[0]
+    directory = out / "rentals" / "fleet"
+    directory.mkdir(exist_ok=True, parents=True)
+    jobs = []
+    for rental in rentals:
+        rid = rental["id"]
+        names = [b["name"] for b in rental["bikes"]]
+        for row in snapshot["items"]:
+            if row["id"] == rid:
+                names.extend(n for n in row.get("models", []) if n not in names)
+        for page in [rental["fleetSource"], *EXTRA.get(rid, [])]:
+            jobs.append((rid, page, names))
+    photos = {}
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        queue = [(rid, name, url, directory) for rid, found in pool.map(collect, jobs)
+                 for name, url in found.items()]
+        for rid, name, path in pool.map(save_photo, queue):
+            if path:
+                photos.setdefault(rid, {})[name] = path
+    return photos
+
+
+def update_photos(out, result, previous):
+    photos = {}
+    saved = previous.get("fleetPhotos")
+    for rid, entries in (saved if isinstance(saved, dict) else {}).items():
+        if not re.fullmatch(r"r[0-9]+", rid) or not isinstance(entries, dict):
+            continue
+        for name, path in entries.items():
+            if not isinstance(path, str) or not re.fullmatch(
+                rf"\./assets/rentals/fleet/{rid}-[a-f0-9]{{16}}\.webp", path
+            ):
+                continue
+            if (out / path.removeprefix("./assets/")).is_file():
+                photos.setdefault(rid, {})[name] = path
+    for rid, entries in refresh(out, result).items():
+        photos.setdefault(rid, {}).update({name.lower(): path for name, path in entries.items()})
+    result["fleetPhotos"] = photos

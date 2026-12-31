@@ -37,7 +37,7 @@ jobs:
           node-version: "24"
       - name: Проверка интерфейса и серверных обработчиков
         run: |
-          python -m pip install Pillow==12.2.0
+          python -m pip install Pillow==12.2.0 beautifulsoup4==4.14.3
           node scripts/css-manifest.cjs
           node cloudflare/build-admin.mjs
           node cloudflare/build-admin.mjs --check

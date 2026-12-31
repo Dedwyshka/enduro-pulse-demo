@@ -62,6 +62,9 @@ def update_rentals(out, now=None, force=False):
                 result["items"].append({**row, "status": "stale"})
                 if not result.get("collectionFailed"):
                     result["partial"] = True
+        if (out / "rentals").is_dir():
+            from rental_photos import update_photos
+            update_photos(out, result, previous or {})
         # Verify the serialized contract before replacing the public artifact.
         staged.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         staged.replace(path)
