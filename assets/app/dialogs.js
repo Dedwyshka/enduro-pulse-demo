@@ -233,7 +233,7 @@ globalThis.EnduroModules.dialogs = function createDialogs({
     }
 
     return `
-      <div class="auth-brand"><svg width="28" height="18" viewBox="0 0 28 18" aria-hidden="true"><path fill="currentColor" d="M0 16 9 2h6L6 16zm9 0L18 2h9l-3 5h-4l-2 3h5l-4 6z"/></svg>ENDURO.PULSE</div>
+
       <h2 id="modalTitle" class="modal-title">${esc(titleMap[tab] || "Вход")}</h2>
       ${hint ? `<p style="margin:0 0 12px; padding:9px 12px; border-radius:8px; background:var(--accent-soft); border:1px solid rgba(255,90,31,0.3); font-size:13px;">${esc(hint)}</p>` : ""}
       ${state.authError ? `<div id="authErrorBox" class="auth-error-box" style="margin-bottom:12px;">${esc(state.authError)}</div>` : `<div id="authErrorBox" class="auth-error-box hidden" style="margin-bottom:12px;"></div>`}

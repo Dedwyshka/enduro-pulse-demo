@@ -276,9 +276,9 @@
   background: transparent;
 }
 .is-auth-modal #modalClose:hover { background: var(--bg-hover); }
-.auth-brand { display:flex; align-items:center; gap:7px; font-size:14px; font-weight:700; letter-spacing:-.04em }
-.auth-brand svg { color:var(--accent) }
-.is-auth-modal .modal-title { margin:20px 0; font:700 29px/1.2 "Open Sans",sans-serif; letter-spacing:-.045em; text-transform:none }
+
+
+.is-auth-modal .modal-title { margin:0 0 20px; padding-right:34px; font:700 29px/1.2 "Open Sans",sans-serif; letter-spacing:-.045em; text-transform:none }
 .is-auth-modal .form-stack { display:flex; flex-direction:column; gap:17px; margin:0 }
 .is-auth-modal .form-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:16px }
 .is-auth-modal [role="note"] { margin:0 }
@@ -303,7 +303,7 @@
 .is-auth-modal .hidden { display:none !important }
 @media(max-width:480px) {
   #modalOverlay:has(.is-auth-modal) { padding:10px }
-  .is-auth-modal .modal-title { margin:16px 0; font-size:26px }
+  .is-auth-modal .modal-title { margin:0 0 16px; font-size:26px }
   .is-auth-modal .form-stack { gap:14px }
 }
 .is-auth-modal .link-btn { min-height:28px; text-decoration:none; font-size:14px }
