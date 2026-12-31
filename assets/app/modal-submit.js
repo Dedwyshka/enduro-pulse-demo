@@ -5,7 +5,7 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
     saveChange, getCurrentUser, getInitials, getUserProfile, showToast, navigateTo,
     syncFromHash, updateAuthTopbar, requireAuth, acceptReview, isLinkedOwnerEmail,
     signInAsLinkedOwner, authDialog, closeModal, renderModalContent, renderActiveView,
-    completeLogin, club, riderRequest, applyCommunity, publishEntry, showRecovery, refreshCommunity
+    completeLogin, club, riderRequest, applyCommunity, publishEntry, refreshCommunity
   }) {
   const offline = () => typeof location === "object" && (location.protocol === "file:" ||
     ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname));
@@ -44,16 +44,22 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
       return;
     }
 
-    const method = {authLoginForm:"login",authRegisterForm:"register",forgotPasswordForm:"recover"}[e.target.id];
+    const method = {authLoginForm:"login",authRegisterForm:"register",forgotPasswordForm:"resetPassword",bindEmailForm:"bindEmail"}[e.target.id];
     if (method) {
       e.preventDefault();
       const f = e.target, submit = f.querySelector("button[type=submit]");
       if (submit.disabled) return;
       const val = id => document.getElementById(id)?.value || "";
-      const nick = (val("loginIdentifier") || val("regNick") || val("recoveryNick")).trim();
-      const password = val("loginPassword") || val("regPassword") || val("forgotNewPass");
-      if (method === "register" && password !== val("regPasswordConfirm")) return showToast("Пароли не совпадают");
-      if (method !== "login" && (password.length < 12 || password.length > 128)) return showToast("Пароль должен содержать от 12 до 128 символов.");
+      const nick = (val("loginIdentifier") || val("regNick") || val("bindNick")).trim();
+      const password = val("loginPassword") || val("regPassword") || val("forgotNewPass") || val("bindPass");
+      const verifying = f.classList.contains("is-verifying");
+      const email = val("authEmail").trim();
+      const needsEmail = method !== "login" && (method !== "register" || email !== "");
+      if (needsEmail && !isValidEmail(email)) return showToast("Проверь адрес электронной почты.");
+      if (method === "register" && !/^[\p{L}][\p{L}0-9_-]{2,31}$/u.test(nick)) return showToast("Начни ник с буквы. Используй от 3 до 32 букв, цифр, дефисов или подчёркиваний.");
+      if (method !== "resetPassword" && !nick) return showToast("Заполни поле входа.");
+      if (verifying && !/^\d{6}$/.test(val("mailCode"))) return showToast("Введи шесть цифр из письма.");
+      if (method !== "login" && (method !== "resetPassword" || verifying) && (password.length < 12 || password.length > 128)) return showToast("Пароль должен содержать от 12 до 128 символов.");
       if (method === "register") {
         const consentEl = document.getElementById("regLegalConsent");
         const consentErr = document.getElementById("regConsentError");
@@ -79,9 +85,22 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
       const controller = authDialog.pendingAuth = new AbortController();
       const active = () => f.isConnected && authDialog.pendingAuth === controller && state.modal.type === "auth";
       submit.disabled = true;
+      const originalLabel = submit.textContent;
+      submit.textContent = needsEmail && !verifying ? "Отправляем письмо…" : "Проверяем…";
       try {
         if (logoutPending() && !await finishLogout()) return showToast("Не удалось завершить предыдущий выход. Проверь связь и доступ к хранилищу.");
         if (!active()) return;
+        if (needsEmail && !verifying) {
+          const sent = await riderRequest("sendCode", { email, purpose: method }, false, controller.signal);
+          if (!active() || !sent?.sent) return;
+          if (email !== val("authEmail").trim()) return showToast("Адрес изменился. Запроси письмо ещё раз.");
+          f.classList.add("is-verifying");
+          f.querySelectorAll(".auth-verify,.auth-reset").forEach(el => el.classList.remove("hidden"));
+          f.querySelector(".auth-verify p").textContent = "Отправили письмо на " + email + ". Код действует 10 минут.";
+          submit.textContent = method === "register" ? "Создать аккаунт" : method === "bindEmail" ? "Привязать почту" : "Сменить пароль";
+          document.getElementById("mailCode").focus();
+          return;
+        }
         const owner = method === "login" && await isLinkedOwnerEmail(nick);
         if (!active()) return;
         if (owner) {
@@ -98,11 +117,16 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
           if (!catalogStore.verifiedCatalog) return showToast("Для переноса нужен каталог. Обнови страницу или перенеси данные позже в настройках.");
         }
         const remember = method === "login" && document.getElementById("loginRemember").checked;
-        const result = await riderRequest(method, { nick, password, remember, code: val("forgotCode") }, false, controller.signal);
+        const result = await riderRequest(method, { nick, password, remember, email, code: val("mailCode") }, false, controller.signal);
         if (!active() || !result) return;
+        if (result.changed || result.linked) {
+          state.authModalTab = "login";
+          state.authDraftPhone = email;
+          renderModalContent();
+          return showToast(result.changed ? "Пароль изменён. Войди с новым паролем." : "Почта привязана. Теперь можно войти.");
+        }
         const verify = await riderRequest("load", {}, false, controller.signal);
         if (!active()) return;
-        if (result.recovery) showRecovery(result.recovery);
         state.rememberMe = remember;
         if (!verify?.me || verify.me.nick !== result.nick) return showToast("Разреши cookie сайта и войди снова");
         state.authError = "";
@@ -111,7 +135,11 @@ globalThis.EnduroModules.modalSubmit = function createModalSubmit({
         if (migrate) showToast(importDemo() ? "Данные демоверсии перенесены" : "Не удалось сохранить перенос. Проверь место в браузере.");
         applyCommunity(verify);
         renderActiveView();
-      } finally {if(authDialog.pendingAuth===controller)authDialog.pendingAuth=null;submit.disabled=false;}
+      } finally {
+        if (authDialog.pendingAuth === controller) authDialog.pendingAuth = null;
+        if (verifying === f.classList.contains("is-verifying")) submit.textContent = originalLabel;
+        submit.disabled = false;
+      }
       return;
     }
 

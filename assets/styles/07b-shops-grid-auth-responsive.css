@@ -276,12 +276,9 @@
   background: transparent;
 }
 .is-auth-modal #modalClose:hover { background: var(--bg-hover); }
-
-
 .is-auth-modal .modal-title { margin:0 0 20px; padding-right:34px; font:700 29px/1.2 "Open Sans",sans-serif; letter-spacing:-.045em; text-transform:none }
 .is-auth-modal .form-stack { display:flex; flex-direction:column; gap:17px; margin:0 }
-.is-auth-modal .form-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:16px }
-.is-auth-modal [role="note"] { margin:0 }
+.is-auth-modal .form-grid { display:block }
 .is-auth-modal .field { display:grid; grid-template-columns:minmax(0,1fr); gap:7px; min-width:0 }
 .is-auth-modal label, .is-auth-modal .check-pill { color:var(--text-secondary); font:400 14px/1.4 "Open Sans",sans-serif; margin:0 }
 .is-auth-modal .field input:not([type=checkbox]) {
@@ -300,6 +297,11 @@
 .is-auth-modal .field-hint, .is-auth-modal #regLegalConsent + label { color:var(--text-muted); font-weight:400; font-size:12.5px; line-height:1.5 }
 .auth-switch { margin-top:23px; text-align:center; color:var(--text-muted) }
 .auth-switch .link-btn { font-weight:700 }
+.is-auth-modal .is-verifying > :not(.auth-verify,.auth-reset,[type=submit]) { display:none }
+.is-auth-modal .auth-verify p { overflow-wrap:anywhere; margin:0 0 10px }
+.is-auth-modal .auth-verify .link-btn { justify-self:start; margin-top:6px; text-align:left }
+.is-auth-modal #mailCode { letter-spacing:.3em; font-size:20px }
+.is-auth-modal #mailCode::placeholder { letter-spacing:normal }
 .is-auth-modal .hidden { display:none !important }
 @media(max-width:480px) {
   #modalOverlay:has(.is-auth-modal) { padding:10px }

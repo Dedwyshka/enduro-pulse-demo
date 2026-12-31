@@ -980,6 +980,24 @@ class Ep13DeduplicationAndCalendarTest(unittest.TestCase):
             self.assertEqual(by_id["ec-prev"]["registrationStatus"], "announced")
             self.assertEqual(by_id["mo-fresh"]["registrationStatus"], "open")
 
+    def test_normalize_punctuation_fixes_glued_sentences_without_breaking_urls_or_numbers(self):
+        raw = (
+            "Приглашаем!КАНТРИ-КРОСС на 2027 год.Собираемся в 10.00 на трассе 3.5 км "
+            "«Безумный Новый год»3 января (координаты 44.827973,37.512265 и т.д.)."
+            "Формат:Хобби.Лайт. Сайт https://enduro-club.ru/1289 и t.me/EnduroChat, А.С. Пушкин."
+        )
+        got = rm._normalize_punctuation(raw)
+        self.assertIn("Приглашаем! КАНТРИ-КРОСС", got)
+        self.assertIn("2027 год. Собираемся", got)
+        self.assertIn("в 10.00 на трассе 3.5 км", got)
+        self.assertIn("«Безумный Новый год» 3 января", got)
+        self.assertIn("44.827973,37.512265", got)
+        self.assertIn("и т.д.", got)
+        self.assertIn("Формат: Хобби. Лайт.", got)
+        self.assertIn("https://enduro-club.ru/1289", got)
+        self.assertIn("t.me/EnduroChat", got)
+        self.assertIn("А.С. Пушкин", got)
+
 
 if __name__ == "__main__":
     unittest.main()

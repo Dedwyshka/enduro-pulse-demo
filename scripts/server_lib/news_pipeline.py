@@ -22,6 +22,11 @@ from .config import (
 )
 from .html_sources import _load_all_moto_mx, _load_enduro21, _load_motogonki, _load_rgpmx
 from .images import _resolve_verified_image_url
+from .news_dedupe import (
+    _classify_news_region_and_category,
+    _dedupe_news_stories,
+)
+from .news_quality import _sanitize_news_ru_text
 from .rss_parsers import _parse_publisher_posts, _parse_rss_bridge, _parse_rss_raw_entries
 from .telegram_sources import _load_telegram_channel
 from .text_utils import (
@@ -78,7 +83,11 @@ def _build_localized_news_item(raw: dict, *, reuse_image: bool = False) -> dict 
     if not desc_text and raw_paragraphs:
         context = f"{context} {' '.join(raw_paragraphs[:2])}".strip()
 
-    title_ru = title_overrides.get(raw["id"]) or translate_moto(headline, context, language)
+    title_ru = title_overrides.get(raw["id"]) or _sanitize_news_ru_text(
+        translate_moto(headline, context, language),
+        context=context,
+        is_title=True,
+    )
     if not _CYRILLIC_RE.search(title_ru):
         return None
 
@@ -93,7 +102,10 @@ def _build_localized_news_item(raw: dict, *, reuse_image: bool = False) -> dict 
         if cleaned_desc and not _is_junk_paragraph(cleaned_desc):
             source_paragraphs = [cleaned_desc]
 
-    ru_paragraphs = translate_paragraphs(source_paragraphs, context, language)
+    ru_paragraphs = [
+        _sanitize_news_ru_text(p, context=f"{context} {title_ru}")
+        for p in translate_paragraphs(source_paragraphs, context, language)
+    ]
     summary_list, full_text_list = _build_summary_and_full_text(ru_paragraphs, title_ru, raw["feed_name"])
     body_override = summary_overrides.get(raw["id"])
     if body_override:
@@ -113,7 +125,7 @@ def _build_localized_news_item(raw: dict, *, reuse_image: bool = False) -> dict 
         proxied_img = "./api/img?url=" + quote(verified_img, safe="") if verified_img else ""
         images_list = [proxied_img] if proxied_img else []
 
-    return {
+    item = {
         "id": raw["id"],
         "title": title_ru,
         "category": raw["category"],
@@ -127,6 +139,8 @@ def _build_localized_news_item(raw: dict, *, reuse_image: bool = False) -> dict 
         "fullText": full_text_list,
         "sources": [{"name": raw["feed_name"], "url": link}],
     }
+    _classify_news_region_and_category(item)
+    return item
 
 
 def fetch_live_news(
@@ -244,6 +258,7 @@ def fetch_live_news(
                     seen_titles.add(key)
                     collected.append(item)
 
+    collected = _dedupe_news_stories(collected)
     collected.sort(key=lambda x: x.get("publishedIso", ""), reverse=True)
 
     with _LIVE_NEWS_LOCK:
@@ -257,18 +272,4 @@ def fetch_live_news(
 
 
 def classify_news(item: dict) -> None:
-    if item.get("manualCategory") or item.get("editorial"):
-        return
-    title = item.get("title", "")
-    if re.search(
-        r"мотобот|мотошлем|экипиров|мотоперчат|очки |очков |джерси|мотокуртк|"
-        r"fxr.*(?:helium|podium)|топливн\w* бак|\bбак(?:а|и)?\b.*(?:rtech|tenere|ténéré)|"
-        r"rtech.*\bбак|fuel tank",
-        title,
-        re.I,
-    ):
-        item.update(category="gear_parts", categoryLabel="Экип и запчасти")
-    elif re.search(r"анонс гонки|этап чемпионата|стартует гонка", title, re.I):
-        item.update(category="tournaments", categoryLabel="Турниры")
-    elif re.search(r"тест-драйв|обзор (?:нового |мотоцикла |эндуро |ktm|yamaha|honda)", title, re.I):
-        item.update(category="new_bikes", categoryLabel="Новые байки")
+    _classify_news_region_and_category(item)

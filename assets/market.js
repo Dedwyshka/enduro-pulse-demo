@@ -171,9 +171,8 @@ globalThis.EnduroMarket=(()=>{
     const time=new Intl.DateTimeFormat("ru-RU", {
       dateStyle:"short", timeStyle:"short", timeZone:"Europe/Moscow"
     }).format(new Date(m.checkedAt));
-    return coverage+". Последняя попытка "+time+" МСК · Из "+m.total+
-      " проверенных предложений цены подтверждены у "+m.prices+", наличие у "+m.stocks+
-      (Number.isSafeInteger(m.skipped)&&m.skipped>0?". Пропущено "+m.skipped+" из "+(m.total+m.skipped)+" в очереди":"");
+    return coverage+". Последняя проверка "+time+" МСК · Проверено "+m.total+
+      " предложений: цены подтверждены у "+m.prices+", наличие у "+m.stocks;
   }
 
   return Object.freeze({parseCatalog, shopHealth, withMonitor, catalogCaption, shopCoverage, shopSummary, summaryCaption, shopStockLabel, summarizeShopProduct, isGroupedShopVariant, shopFieldAttempt, shopFieldIsConfirmed, shopVariantAvailability, shopHttpsUrl, shopSellerLinkLabel});

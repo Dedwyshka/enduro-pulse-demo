@@ -18,6 +18,10 @@ export function createRateLimiter(q, now) {
 
 export function initRidersSchema(sql) {
   sql.exec(`CREATE TABLE IF NOT EXISTS riders(id INTEGER PRIMARY KEY,nick TEXT,key TEXT UNIQUE,salt TEXT,pw TEXT,recovery TEXT,created INTEGER);
+      CREATE TABLE IF NOT EXISTS rider_emails(uid INTEGER PRIMARY KEY,address TEXT NOT NULL UNIQUE);
+      CREATE TRIGGER IF NOT EXISTS delete_rider_email AFTER DELETE ON riders BEGIN DELETE FROM rider_emails WHERE uid=OLD.id; END;
+      CREATE TABLE IF NOT EXISTS mail_codes(address TEXT,purpose TEXT,hash TEXT,expires INTEGER,attempts INTEGER,PRIMARY KEY(address,purpose));
+      UPDATE riders SET recovery=NULL WHERE recovery IS NOT NULL;
       CREATE TABLE IF NOT EXISTS corrections(kind TEXT,target TEXT,field TEXT,value TEXT,version INTEGER,PRIMARY KEY(kind,target,field));
       CREATE TABLE IF NOT EXISTS correction_log(id INTEGER PRIMARY KEY,kind TEXT,target TEXT,field TEXT,before_value TEXT,value TEXT,author TEXT,created INTEGER);
       CREATE TABLE IF NOT EXISTS forum_changes(seq INTEGER PRIMARY KEY,entry TEXT,action TEXT,created INTEGER);

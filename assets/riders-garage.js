@@ -149,17 +149,6 @@ globalThis.EnduroRiders.createGarage = function ({
     return '<button class="btn btn-sm" data-join="' + esc(ev.id) + '">' + (row?.mine && state.session ? "Снять отметку" : "Участвую") + ' · ' + (row?.count || 0) + '</button>';
   }
 
-  function recovery(code) {
-    const dialog = document.createElement("dialog");
-    dialog.className = "club-dialog";
-    dialog.innerHTML = '<h2>Сохрани резервный код</h2><p>Он понадобится при потере пароля. Код работает один раз и больше не будет показан.</p><code></code><button class="btn btn-primary">Код сохранён</button>';
-    dialog.querySelector("code").textContent = code;
-    dialog.querySelector("button").onclick = () => dialog.close();
-    dialog.oncancel = e => e.preventDefault();
-    dialog.onclose = () => dialog.remove();
-    document.body.append(dialog);
-    dialog.showModal();
-  }
 
   function bindEvents({ requireAuth, showToast, saveUserData, renderActiveView, request, apply, getNextCursor }) {
     document.addEventListener("submit", e => {
@@ -233,7 +222,7 @@ globalThis.EnduroRiders.createGarage = function ({
 
   return {
     normalized, fit, fitLabel, garage, bikeMatch, history, matches, respectButton,
-    awardStyle, achievements, joinButton, recovery, bindEvents,
+    awardStyle, achievements, joinButton, bindEvents,
     setFilter(nextOnlyBike, nextCandidates) { onlyBike = nextOnlyBike; candidates = nextCandidates; },
     resetBikeFilter() { onlyBike = false; candidates = false; }
   };

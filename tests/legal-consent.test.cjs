@@ -49,7 +49,7 @@ test("index.html содержит referrer meta-тег и ссылки на пр
   }
 });
 
-test("dialogs.js рендерит неотмеченный чекбокс ПДн, предупреждение о резервном коде и уведомление на входе", () => {
+test("dialogs.js рендерит неотмеченный чекбокс ПДн, поле почты и уведомление на входе", () => {
   const env = vm.createContext({
     EnduroModules: {},
     HTMLElement: class {},
@@ -106,7 +106,9 @@ test("dialogs.js рендерит неотмеченный чекбокс ПДн
   assert.doesNotMatch(checkboxTag[0], /\bchecked\b/, "Чекбокс ПДн не должен быть отмечен по умолчанию");
   assert.match(regHtml, /<label\b[^>]*for="regLegalConsent"[\s\S]*?href="\.\/info\/privacy\/"[\s\S]*?href="\.\/info\/terms\/"[\s\S]*?href="\.\/info\/forum-rules\/"/);
   assert.match(regHtml, /id="regConsentError"/);
-  assert.match(regHtml, /резервный код/i);
+  assert.doesNotMatch(regHtml, /резервный код/i);
+  assert.match(regHtml, /Почта \(необязательно\)/);
+  assert.doesNotMatch(regHtml.match(/<input[^>]*id="authEmail"[^>]*>/)[0], /required/);
 
   state.authModalTab = "login";
   dialogs.renderModalContent();
@@ -148,7 +150,8 @@ test("modal-submit.js блокирует регистрацию без гало�
   const elements = new Map([
     ["regNick", { value: "TrailRider99" }],
     ["regPassword", { value: "StrongPass123!" }],
-    ["regPasswordConfirm", { value: "StrongPass123!" }],
+    ["authEmail", { value: "user@example.test" }],
+    ["mailCode", { value: "123456", focus() {} }],
     ["regLegalConsent", consentEl],
     ["regConsentError", consentErr],
   ]);
@@ -225,6 +228,7 @@ test("modal-submit.js блокирует регистрацию без гало�
     club: { visibility: new Map() },
     riderRequest: async (action, payload) => {
       requests.push({ action, payload });
+      if (action === "sendCode") return { sent:true };
       if (action === "register") return { nick: payload.nick, created: Date.now() };
       if (action === "load") return { me: { nick: "TrailRider99" } };
       return null;
@@ -238,8 +242,8 @@ test("modal-submit.js блокирует регистрацию без гало�
   const submitBtn = { disabled: false };
   const form = {
     id: "authRegisterForm",
-    isConnected: true,
-    querySelector: (sel) => (sel === "button[type=submit]" ? submitBtn : null),
+    isConnected: true, classList: makeClassList(), querySelectorAll: () => [],
+    querySelector: (sel) => (sel === "button[type=submit]" ? submitBtn : sel === ".auth-verify p" ? {} : null),
     hasAttribute: () => false,
   };
 
@@ -262,8 +266,17 @@ test("modal-submit.js блокирует регистрацию без гало�
 
   // 3. С галочкой регистрация проходит
   await handleModalSubmit({ target: form, preventDefault() {} });
-  assert.equal(requests[0]?.action, "register");
+  assert.equal(requests[0]?.action, "sendCode");
+  assert.equal(requests[0].payload.password, undefined);
+  await handleModalSubmit({ target: form, preventDefault() {} });
+  assert.equal(requests[1]?.action, "register");
   assert.equal(completedNick, "TrailRider99");
+  form.classList.remove("is-verifying");
+  elements.get("authEmail").value = "";
+  elements.get("mailCode").value = "";
+  requests.length = 0;
+  await handleModalSubmit({ target: form, preventDefault() {} });
+  assert.deepEqual(requests.map(r=>r.action), ["register", "load"]);
 });
 
 test("public-pages.cjs собирает все 7 info-страниц по умолчанию, добавляет их в футер и sitemap, а EP_DOCS_PREVIEW=0 отключает их", () => {

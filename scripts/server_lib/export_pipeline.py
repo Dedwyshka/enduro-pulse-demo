@@ -28,6 +28,12 @@ from .images import (
     fetch_proxied_image,
 )
 from .news_pipeline import classify_news, fetch_live_news
+from .news_dedupe import (
+    _dedupe_news_stories,
+    _is_duplicate_story,
+    _prune_missing_local_covers,
+)
+from .news_quality import _sanitize_news_ru_text
 from .text_utils import _VC_SHORTCODE_RE, _WS_RE, _is_item_promo_or_ad
 
 
@@ -167,11 +173,12 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
         for u in item_urls:
             by_url[u] = item["id"]
 
-    items = select_balanced(list(by_id.values()))
+    deduped_all = _dedupe_news_stories(list(by_id.values()))
+    items = select_balanced(deduped_all)
     zona = sorted(
         (
             item
-            for item in by_id.values()
+            for item in deduped_all
             if item["id"].startswith("live_zonaenduro_")
             and (item.get("image") or "").startswith("./assets/live-news/")
         ),
@@ -179,7 +186,10 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
         reverse=True,
     )[:12]
     main_ids = {item["id"] for item in items}
-    extra = [item for item in zona if item["id"] not in main_ids]
+    extra = [
+        item for item in zona
+        if item["id"] not in main_ids and not any(_is_duplicate_story(item, m) for m in items)
+    ]
     cards = sum(i.get("coverKind") == "editorial" for i in zona)
     print(
         f"Zona Enduro — фото {len(zona) - cards}, редакционных {cards}, "
@@ -196,8 +206,9 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
     for item in items + extra:
         if item["id"] in title_overrides:
             item["title"] = title_overrides[item["id"]]
-        if item.get("category") == "ru_scene":
-            item["region"] = "РФ"
+        elif isinstance(item.get("title"), str) and not item.get("editorial"):
+            ctx_blob = " ".join(str(p) for p in (item.get("summary") or []) if p)
+            item["title"] = _sanitize_news_ru_text(item["title"], context=ctx_blob, is_title=True)
         body_override = summary_overrides.get(item["id"])
         for field in ("summary", "fullText"):
             if body_override and (
@@ -206,7 +217,13 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
             ):
                 item[field] = [body_override]
             elif isinstance(item.get(field), list):
-                cleaned_parts = [_WS_RE.sub(" ", _VC_SHORTCODE_RE.sub(" ", str(p))).strip() for p in item[field]]
+                cleaned_parts = [
+                    _sanitize_news_ru_text(
+                        _WS_RE.sub(" ", _VC_SHORTCODE_RE.sub(" ", str(p))).strip(),
+                        context=str(item.get("title") or ""),
+                    )
+                    for p in item[field]
+                ]
                 item[field] = [p for p in cleaned_parts if p] or [item["title"]]
         img = item.get("image") or ""
         if img.startswith("./assets/live-news/"):
@@ -219,6 +236,9 @@ def export_news(output: Path, previous_feed: str | None = None) -> None:
 
     for item in items + extra:
         classify(item)
+    items = _dedupe_news_stories(items)
+    extra = [item for item in extra if not any(_is_duplicate_story(item, m) for m in items)]
+    _prune_missing_local_covers(items + extra, image_dir)
     prior = {}
     prev_last_success = None
     if output.is_file():

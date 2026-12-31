@@ -4,7 +4,7 @@ globalThis.EnduroModules.community = function createCommunity({
     viewRoot, getUserProfile, esc, showToast, syncFromHash, updateAuthTopbar,
     updateStarPickerVisual, closeAllCustomSelects, populateSelectMenu, setActiveSearchPreview,
     dedicatedNewsAdmin, refreshOpenRide, forumNotice, authDialog, renderModalContent,
-    renderActiveView, queueNewsMetrics, riderRequest, applyCommunity, showRecovery
+    renderActiveView, queueNewsMetrics, riderRequest, applyCommunity
   }) {
   // Delegated handlers for Star Rating Picker, Price Stepper, Search Spotlight & Custom Monochrome Selects
   document.addEventListener("click", (e) => {

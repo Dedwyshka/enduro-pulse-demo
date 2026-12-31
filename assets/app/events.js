@@ -45,19 +45,13 @@ globalThis.EnduroModules.events = function createEvents({
 
   function renderEventsView() {
     const levels = [
-      { id: "all", label: "Все уровни" },
-      { id: "beginner", label: "Новичок" },
-      { id: "light", label: "Лайт" },
-      { id: "hard", label: "Хард" },
-      { id: "pro", label: "Профи" }
+      { id: "all", label: "Все уровни" }, { id: "beginner", label: "Новичок" },
+      { id: "light", label: "Лайт" }, { id: "hard", label: "Хард" }, { id: "pro", label: "Профи" }
     ];
     const types = [
-      { id: "all", label: "Все форматы" },
-      { id: "Прохват МО", label: "Прохват МО" },
-      { id: "Тренировка МО", label: "Тренировка МО" },
-      { id:"Прохват РФ",label:"Прохват РФ" },
-      { id:"Тренировка РФ",label:"Тренировка РФ" },
-      { id: "Турнир РФ", label: "Турнир РФ" },
+      { id: "all", label: "Все форматы" }, { id: "Прохват МО", label: "Прохват МО" },
+      { id: "Тренировка МО", label: "Тренировка МО" }, { id: "Прохват РФ", label: "Прохват РФ" },
+      { id: "Тренировка РФ", label: "Тренировка РФ" }, { id: "Турнир РФ", label: "Турнир РФ" },
       { id: "Турнир Мир", label: "Турнир Мир" }
     ];
 
@@ -94,6 +88,44 @@ globalThis.EnduroModules.events = function createEvents({
       const url=host==="t.me"?String(e.url).match(/^https:\/\/t\.me\/[a-z0-9_]+/i)?.[0]:"https://"+host+"/";
       if(url&&!sources.has(url))sources.set(url,e.sourceName||host);
     }
+    const RU_GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+    const fmtIso = (iso) => {
+      const m = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(String(iso || "").trim());
+      if (!m) return "";
+      const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+      return dt.toISOString().slice(0, 10) === m[0] ? `${Number(m[3])} ${RU_GEN[Number(m[2]) - 1]} ${m[1]}` : "";
+    };
+    const fmtIsoRange = (a, b) => {
+      const s = fmtIso(a), e = b && b !== a ? fmtIso(b) : "";
+      if (!s || !e) return s;
+      const p1 = a.split("-"), p2 = b.split("-");
+      if (p1[0] === p2[0] && p1[1] === p2[1]) return `${Number(p1[2])}–${Number(p2[2])} ${RU_GEN[Number(p1[1]) - 1]} ${p1[0]}`;
+      if (p1[0] === p2[0]) return `${Number(p1[2])} ${RU_GEN[Number(p1[1]) - 1]} – ${Number(p2[2])} ${RU_GEN[Number(p2[1]) - 1]} ${p1[0]}`;
+      return `${s} – ${e}`;
+    };
+    const humanizeText = (raw) => {
+      const src = String(raw ?? "");
+      if (!src) return "";
+      const tokens = [];
+      return src.replace(
+        /https?:\/\/[^\s<>"']+|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|(?:www\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.(?:ru|su|рф|com|org|net|me|io|pro|club|info|tv|app|dev)(?:\/[^\s<>"']*)?/gi,
+        (m) => `\u0000L${tokens.push(m) - 1}\u0000`
+      )
+        .replace(/\b(\d{4}-\d{2}-\d{2})\s*[—–-]\s*(\d{4}-\d{2}-\d{2})\b/g, (m, a, b) => fmtIsoRange(a, b) || m)
+        .replace(/(?<![\w/-])(\d{4}-\d{2}-\d{2})(?![\w/-])/g, (m, d) => fmtIso(d) || m)
+        .replace(/\s+([.!?:])([А-ЯЁA-Z«(])/g, "$1 $2")
+        .replace(/([а-яёa-z0-9»)"])([.!?])([А-ЯЁA-Z«"(])/g, "$1$2 $3")
+        .replace(/([А-ЯЁA-Z]{2,})([.!?])([А-ЯЁA-Z«"(])/g, "$1$2 $3")
+        .replace(/([а-яёА-ЯЁa-zA-Z»)])(:)([А-ЯЁA-Z«(])/g, "$1$2 $3")
+        .replace(/(»)([А-ЯЁA-Z0-9])/g, "$1 $2")
+        .replace(/\u0000L(\d+)\u0000/g, (_, i) => tokens[Number(i)]);
+    };
+    const tagLabel = (ev) => calendarPlace(ev).replace(/^Кабардино-Балкарская\s+Республика$/i, "КБР")
+      .replace(/^Республика\s+/i, "Респ. ").replace(/\s+область$/i, " обл.");
+    const tagTitle = (ev) => {
+      const place = ev.location || calendarPlace(ev);
+      return place && !String(ev.title || "").includes(place) ? `${ev.title} — ${place}` : (ev.title || place);
+    };
     const dateText = (date, options) => new Date(date).toLocaleDateString("ru-RU", { timeZone: "UTC", ...options });
     const cap = text => text ? text[0].toUpperCase() + text.slice(1) : "";
     const count = n => n + " " + (({one:"событие", few:"события", many:"событий"})[new Intl.PluralRules("ru").select(n)] || "событий");
@@ -131,7 +163,7 @@ globalThis.EnduroModules.events = function createEvents({
                 >
                 <b>${Number(date.slice(-2))}</b>
                 <span class="sr-only">${dateText(date,{month:"long",year:"numeric"})}, ${count(events.length)}</span>
-                <span class="race-marks">${events.slice(0,3).map(ev => `<span class="race-tag ${kind(ev)}" title="${esc(ev.title)}">${esc(calendarPlace(ev))}</span>`).join("")}
+                <span class="race-marks">${events.slice(0,3).map(ev => `<span class="race-tag ${kind(ev)}" title="${esc(tagTitle(ev))}">${esc(tagLabel(ev))}</span>`).join("")}
                 ${events.length > 3 ? `<small>+${events.length - 3}</small>` : ""}</span>
               </button>`;
             }).join("")}
@@ -176,7 +208,7 @@ globalThis.EnduroModules.events = function createEvents({
                   <div class="race-meta">${uiIcon("pin")} ${esc(calendarPlace(ev))} <span>${esc(ev.levelLabel)}</span></div>
                   ${ev.stale ? "<small>Прошлая выгрузка. Сверьте дату у организатора.</small>" : ""}
                   <div class="race-source-line">
-                    <span><time datetime="${esc(ev.startDate)}">${esc(ev.dateLabel || dateText(ev.startDate,{day:"numeric",month:"long"}))}</time>${!ev.dateLabel && ev.endDate && ev.endDate !== ev.startDate ? ` – <time datetime="${esc(ev.endDate)}">${esc(dateText(ev.endDate,{day:"numeric",month:"long"}))}</time>` : ""}${ev.sourceName ? ` · ${esc(ev.sourceName)}` : ""}</span>
+                    <span><time datetime="${esc(ev.startDate)}">${esc(ev.dateLabel ? humanizeText(ev.dateLabel) : dateText(ev.startDate,{day:"numeric",month:"long"}))}</time>${!ev.dateLabel && ev.endDate && ev.endDate !== ev.startDate ? ` – <time datetime="${esc(ev.endDate)}">${esc(dateText(ev.endDate,{day:"numeric",month:"long"}))}</time>` : ""}${ev.sourceName ? ` · ${esc(ev.sourceName)}` : ""}</span>
                   </div>
                   <button type="button" class="race-arrow" data-toggle-event-expand="${esc(ev.id)}" aria-label="${isExpanded ? "Свернуть" : "Подробнее"}" aria-expanded="${isExpanded}">${uiIcon("arrow")}</button>
                 </div>
@@ -188,15 +220,15 @@ globalThis.EnduroModules.events = function createEvents({
                     <strong>${esc(ev.type)} · ${esc(ev.location)}</strong>
                     ${ev.reviewsCount ? renderStars(ev.rating, ev.reviewsCount) : "Пока нет оценок"}
                     <button class="link-btn" type="button" data-toggle-event-reviews="${esc(ev.id)}" aria-expanded="${reviewsOpen}">Отзывы (${evReviews.length})</button>
-                    <p style="margin:0; font-size:13.5px; line-height:1.5;">${esc(d.description || "")}</p>
+                    <p style="margin:0; font-size:13.5px; line-height:1.5;">${esc(humanizeText(d.description || ""))}</p>
                     <div class="event-details-grid">
-                      <div class="event-detail-cell"><span>Маршрут</span>${esc(d.route || "—")}</div>
-                      <div class="event-detail-cell"><span>Требования</span>${esc(d.requirements || "—")}</div>
-                      <div class="event-detail-cell"><span>Тайминг</span>${esc(d.schedule || "—")}</div>
-                      <div class="event-detail-cell"><span>Стоимость</span>${esc(d.cost || "—")}</div>
+                      <div class="event-detail-cell"><span>Маршрут</span>${esc(humanizeText(d.route || "—"))}</div>
+                      <div class="event-detail-cell"><span>Требования</span>${esc(humanizeText(d.requirements || "—"))}</div>
+                      <div class="event-detail-cell"><span>Тайминг</span>${esc(humanizeText(d.schedule || "—"))}</div>
+                      <div class="event-detail-cell"><span>Стоимость</span>${esc(humanizeText(d.cost || "—"))}</div>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--text-secondary);">
-                      <span><strong>Точка сбора:</strong> ${esc(d.meetingPoint || ev.location)}</span>
+                      <span><strong>Точка сбора:</strong> ${esc(humanizeText(d.meetingPoint || ev.location))}</span>
                       ${ev.url?`<a class="source-link" href="${esc(ev.url)}" target="_blank" rel="noopener noreferrer">Источник (${esc(ev.sourceName)}) ↗</a>`:"Источник уточняется"}
                     </div>
                   </div>
@@ -304,8 +336,25 @@ globalThis.EnduroModules.events = function createEvents({
   }
 
   viewRoot.addEventListener("toggle", e => {
-    if (e.target.matches(".race-channels")) state.directoryOpen = e.target.open;
+    if (!e.target.matches(".race-channels")) return;
+    state.directoryOpen = e.target.open;
+    if (e.target.open) revealEventDirectory(e.target, false);
+    else e.target.classList.remove("is-highlighted");
   }, true);
+
+    let directoryFlashTimer = 0;
+  function revealEventDirectory(panel, focusSearch) {
+    if (!panel) return;
+    panel.open = true;
+    state.directoryOpen = true;
+    panel.classList.remove("is-highlighted");
+    panel.classList.add("is-highlighted");
+    clearTimeout(directoryFlashTimer);
+    directoryFlashTimer = setTimeout(() => panel.classList.remove("is-highlighted"), 1400);
+    const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    panel.scrollIntoView?.({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    (focusSearch ? panel.querySelector("#directorySearch") || panel.querySelector("summary") : panel.querySelector("summary"))?.focus?.({ preventScroll: true });
+  }
 
   function filterDirectory(panel) {
     if (!panel) return;
@@ -327,14 +376,7 @@ globalThis.EnduroModules.events = function createEvents({
   });
   viewRoot.addEventListener("click", e => {
     if (e.target.closest("[data-open-event-directory]")) {
-      const panel = viewRoot.querySelector(".race-channels");
-      const summary = panel?.querySelector("summary");
-      if (panel && summary) {
-        panel.open = true;
-        state.directoryOpen = true;
-        summary.focus({preventScroll:true});
-        panel.scrollIntoView({block:"start"});
-      }
+      revealEventDirectory(viewRoot.querySelector(".race-channels"), true);
       return;
     }
     const button = e.target.closest("[data-directory-kind]");

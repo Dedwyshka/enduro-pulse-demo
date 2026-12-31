@@ -1,3 +1,4 @@
+import { sendCode } from "./lib/riders-mail.mjs";
 import "../assets/deployment.js";
 import { edit } from "./editor.mjs";
 import { fail, resolveDeployment, sha256Hex } from "./lib/http.mjs";
@@ -94,7 +95,12 @@ export class Riders {
         limited,
       });
     }
-    if (action === "logout" || ["register", "login", "recover"].includes(action)) {
+    if (action === "recover" || action === "renewRecovery") return fail("Используй восстановление через почту.", 410);
+    if (action === "sendCode") {
+      if (String(data.email || "").trim().toLowerCase() === this.env.ADMIN_EMAIL?.trim().toLowerCase()) return fail("Выбери другой адрес.");
+      return sendCode({ data, env: this.env, q, secret: this.secret, limited, ip, now });
+    }
+    if (["logout", "register", "login", "resetPassword", "bindEmail"].includes(action)) {
       return handleAccountAuth({
         action,
         data,

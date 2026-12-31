@@ -1,8 +1,54 @@
 "use strict";
 globalThis.EnduroModules.newsRead = function createNewsRead({
     DATA, isNewsDigest, READ_NEWS_STORAGE_KEY, NEWS_NEW_TTL_MS, READ_NEWS_RETENTION_MS,
-    READ_NEWS_MAX_ENTRIES, state, viewRoot, CYRILLIC_RE, feedUrl
+    READ_NEWS_MAX_ENTRIES, state, viewRoot, CYRILLIC_RE, feedUrl,
+    sanitizeNewsRuText, isDuplicateNewsStory
   }) {
+  const RU_SCENE_SIGNAL_RE = /(?<![А-Яа-яЁё])(?:росси[яиюей]|российск\p{L}*|рф(?![А-Яа-яЁё])|ссср(?![А-Яа-яЁё])|мфр(?![А-Яа-яЁё])|москв\p{L}*|подмосков\p{L}*|санкт-?петербург\p{L}*|петербург\p{L}*|ленинград\p{L}*|геленджик\p{L}*|владикавказ\p{L}*|шадринск\p{L}*|сукко(?![А-Яа-яЁё])|ярославл\p{L}*|краснодар\p{L}*|сочи(?![А-Яа-яЁё])|казан[иью]|екатеринбург\p{L}*|свердловск\p{L}*|новосибирск\p{L}*|красноярск\p{L}*|челябинск\p{L}*|перм[иью]|пермск\p{L}*|самар[аеуы]|самарск\p{L}*|нижн\p{L}*\s+новгород\p{L}*|ростов\p{L}*\s+на\s+дону|ростовск\p{L}*|крым(?:а|у|ом|е)?(?![А-Яа-яЁё])|северн\p{L}*\s+кавказ\p{L}*|алта[йяе](?![А-Яа-яЁё])|урал(?:а|е|у|ом)?(?![А-Яа-яЁё])|сибир[иью]|карели[яиюей]|примор\p{L}*|камчатк\p{L}*|дагестан\p{L}*|северн\p{L}*\s+осети\p{L}*|адыге[яиюей]|башкири[яиюей]|татарстан\p{L}*|рязан[иью]|тул[аеуы](?![А-Яа-яЁё])|калуг[аеуи]|твер[иью](?![А-Яа-яЁё])|воронеж\p{L}*|саратов\p{L}*|волгоград\p{L}*|тюмен[иью]|омск(?:а|е|у|ий|ой)?(?![А-Яа-яЁё])|томск(?:а|е|у|ий|ой)?(?![А-Яа-яЁё])|иркутск\p{L}*|хабаровск\p{L}*|руб(?:л[яей]|лей|\.)(?![А-Яа-яЁё])|чемпионат\p{L}*\s+россии|кубк\p{L}*\s+россии|первенств\p{L}*\s+россии|федераци\p{L}*\s+мотоциклетн\p{L}*\s+спорта\s+россии|сборн\p{L}*\s+(?:россии|москвы|санкт-петербурга)|буйн\p{L}*\s+есть|100%\s*эндуро|байкпост\p{L}*)|\brgp\s*mx\b|\bxenduro\b|\benduro\s*club\b|₽/iu;
+  const FOREIGN_SOURCES = new Set(["Enduro21", "ADV Pulse", "Dirt Bike Magazine", "Enduro.de", "SuperEnduro", "Dirt Hub", "Zona Enduro"]);
+  const EXPLICIT_RUSSIA_RE = /(?<![А-Яа-яЁё])(?:росси[яиюей]|российск\p{L}*|рф|мфр)(?![А-Яа-яЁё])/iu;
+  const GEAR_NEWS_RE = /топливн\p{L}*\s+бак|(?:^|\s)бак[аи]?\s+.*?(?:rtech|tenere|ténéré)|rtech.*\bбак|fuel\s+tank|мотобот|мотошлем|экипиров|мотоперчат|мотоочк|кроссов\p{L}*\s+очк|защитн\p{L}*\s+очк|эндуро[- ]очк|очки\s+(?:100%|leatt|scott|oakley|fox|klim|ariete|alpinestars|eks|havoc)|линз\p{L}*\s+для\s+очк|goggles|джерси|мотокуртк|fxr.*(?:helium|podium)|выбор\s+шин|моторезин|шины\s+для/iu;
+  const TOURNAMENT_NEWS_RE = /анонс\s+гонки|этап\s+чемпионата|стартует\s+гонка|\bdakar\b|дакар|\bmxgp\b|\bama\b|суперкросс|supercross|endurogp|superenduro|хард-?эндуро|isde|6days|\bfim\b|rallygp|mission\s+1000|erzberg|romaniacs|x-?trial|adac\s+mx|подиум|титул|чемпионат|кубок\s+мира|спонсорств|состав\s+команд|выставляет\s+\d+\s+пилот|продолжит\s+работу\s+с\s+команд/iu;
+  const ADV_TOUR_NEWS_RE = /турэндуро|приключенческ\p{L}*\s+мотоцикл|adventure|dual[-\s]?sport|дуал[-\s]?спорт|tenere|ténéré|baja/iu;
+  const BIKE_TITLE_RE = /тест-драйв|обзор\s+(?:нового\s+|мотоцикла\s+|эндуро\s+|ktm|yamaha|honda|suzuki|beta|sherco|gasgas)/iu;
+
+  function classifyNewsRegionAndCategory(item) {
+    if (!item || typeof item !== "object" || item.manualCategory || item.editorial) return item;
+    const title = String(item.title || "");
+    const blob = [title, ...(Array.isArray(item.summary) ? item.summary : []), ...(Array.isArray(item.fullText) ? item.fullText : [])].join(" ");
+    const sources = Array.isArray(item.sources) ? item.sources.map((s) => String(s?.name || "")).filter(Boolean) : [];
+    const allForeign = sources.length > 0 && sources.every((src) => FOREIGN_SOURCES.has(src));
+    const hasRu = allForeign ? EXPLICIT_RUSSIA_RE.test(blob) : RU_SCENE_SIGNAL_RE.test(blob);
+
+    let category = item.category || "new_bikes";
+    let categoryLabel = item.categoryLabel || "Новые байки";
+    if (GEAR_NEWS_RE.test(title)) {
+      category = "gear_parts"; categoryLabel = "Экип и запчасти";
+    } else if (/анонс гонки|этап чемпионата|стартует гонка/i.test(title)) {
+      category = "tournaments"; categoryLabel = "Турниры";
+    } else if (BIKE_TITLE_RE.test(title)) {
+      category = "new_bikes"; categoryLabel = "Новые байки";
+    } else if (category === "gear_parts" && !GEAR_NEWS_RE.test(blob) && hasRu) {
+      category = "ru_scene"; categoryLabel = "РФ-сцена";
+    }
+
+    let region = item.region || (category === "ru_scene" ? "РФ" : "Мир");
+    if (hasRu) {
+      region = "РФ";
+    } else {
+      if (category === "ru_scene") {
+        if (GEAR_NEWS_RE.test(blob)) { category = "gear_parts"; categoryLabel = "Экип и запчасти"; }
+        else if (TOURNAMENT_NEWS_RE.test(blob)) { category = "tournaments"; categoryLabel = "Турниры"; }
+        else if (ADV_TOUR_NEWS_RE.test(blob)) { category = "adv_tour"; categoryLabel = "Турэндуро"; }
+        else { category = "new_bikes"; categoryLabel = "Новые байки"; }
+      }
+      if (region === "РФ" || !region) region = "Мир";
+    }
+    item.category = category;
+    item.categoryLabel = categoryLabel;
+    item.region = region;
+    return item;
+  }
   const RU_MONTH_INDEX = {
     янв: 0, января: 0,
     фев: 1, февраля: 1,
@@ -183,26 +229,34 @@ globalThis.EnduroModules.newsRead = function createNewsRead({
   }
 
   function getSortedNews() {
-    return DATA.news
+    const sorted = DATA.news
       .map((item, idx) => ({ item, idx, ts: getNewsTimestamp(item) }))
       .sort((a, b) => (b.ts !== a.ts ? b.ts - a.ts : a.idx - b.idx))
       .map((entry) => entry.item);
+    if (typeof isDuplicateNewsStory !== "function") return sorted;
+    const deduped = [];
+    for (const item of sorted) {
+      if (deduped.some((prev) => prev.id === item.id || isDuplicateNewsStory(prev, item))) continue;
+      deduped.push(item);
+    }
+    return deduped;
   }
 
   function normalizeLiveNewsItem(item, idx) {
     if (!item || typeof item !== "object") return null;
-    const title = String(item.title || "").trim();
-    if (!title || !CYRILLIC_RE.test(title) || isNewsDigest(item)) return null;
+    const rawTitle = String(item.title || "").trim();
+    if (!rawTitle || !CYRILLIC_RE.test(rawTitle) || isNewsDigest(item)) return null;
     const rawImgs = Array.isArray(item.images) && item.images.length ? item.images : item.image ? [item.image] : [];
     const imgs = rawImgs.map((u) => String(u || "").trim()).filter(Boolean);
 
-    const cleanParagraphs = (value) => {
+    const cleanParagraphs = (value, ctx) => {
       const list = Array.isArray(value) ? value : typeof value === "string" ? [value] : [];
       const out = [];
       const seen = new Set();
       for (const entry of list) {
-        const text = String(entry || "").replace(/\s+/g, " ").trim();
+        let text = String(entry || "").replace(/\s+/g, " ").trim();
         if (!text || !CYRILLIC_RE.test(text)) continue;
+        if (typeof sanitizeNewsRuText === "function" && !item.editorial) text = sanitizeNewsRuText(text, ctx);
         const key = text.toLowerCase();
         if (seen.has(key)) continue;
         seen.add(key);
@@ -210,16 +264,12 @@ globalThis.EnduroModules.newsRead = function createNewsRead({
       }
       return out;
     };
-    const rawSummary = cleanParagraphs(item.summary);
-    const rawFull = cleanParagraphs(item.fullText);
-    const auto=!item.manualCategory&&!item.editorial;
-    const gear=auto&&/топливн[а-я]* бак|(?:^|\s)бак[аи]? .*?(?:rtech|tenere|ténéré)|rtech.*бак|fuel tank|мотобот|мотошлем|экипиров|мотоперчат|мотоочк|кроссов[а-я]* очк|защитн[а-я]* очк|очки (?:100%|leatt|scott|oakley|fox|klim|ariete)|goggles|джерси|мотокуртк|fxr.*(?:helium|podium)/i.test(title);
-    const race=auto&&/анонс гонки|этап чемпионата|стартует гонка/i.test(title);
-    const bike=auto&&/тест-драйв|обзор (?:нового |мотоцикла |эндуро |ktm|yamaha|honda)/i.test(title);
-    const category = gear?"gear_parts":race?"tournaments":bike?"new_bikes":item.category || "new_bikes";
-    const region = item.region && !(category === "ru_scene" && item.region === "Мир")
-      ? item.region
-      : category === "ru_scene" ? "РФ" : "Мир";
+    const rawSummarySeed = Array.isArray(item.summary) ? item.summary.join(" ") : String(item.summary || "");
+    const title = typeof sanitizeNewsRuText === "function" && !item.editorial
+      ? sanitizeNewsRuText(rawTitle, rawSummarySeed, true)
+      : rawTitle;
+    const rawSummary = cleanParagraphs(item.summary, title);
+    const rawFull = cleanParagraphs(item.fullText, title);
     const publishedIso = item.publishedIso || item.publishedAt || "";
     const parsedIso = publishedIso ? Date.parse(publishedIso) : NaN;
     const published = item.published || (Number.isFinite(parsedIso)
@@ -235,14 +285,16 @@ globalThis.EnduroModules.newsRead = function createNewsRead({
           })
           .filter(Boolean)
       : [];
-    return {
+    const normalized = {
       id: item.id || `live-${Date.now()}-${idx}`,
       image: imgs[0] || "",
       images: imgs,
       title,
-      category,
-      categoryLabel: gear?"Экип и запчасти":race?"Турниры":bike?"Новые байки":item.categoryLabel || "Новые байки",
-      region,
+      category: item.category || "new_bikes",
+      categoryLabel: item.categoryLabel || "Новые байки",
+      region: item.region || (item.category === "ru_scene" ? "РФ" : "Мир"),
+      manualCategory: Boolean(item.manualCategory),
+      editorial: Boolean(item.editorial),
       published,
       publishedIso,
       accent: item.accent || "#ff5449",
@@ -256,10 +308,26 @@ globalThis.EnduroModules.newsRead = function createNewsRead({
       sources: safeSources,
       comments: []
     };
+    if (typeof classifyNewsRegionAndCategory === "function") {
+      classifyNewsRegionAndCategory(normalized);
+    } else if (!normalized.manualCategory && !normalized.editorial) {
+      const gear = /топливн[а-я]* бак|(?:^|\s)бак[аи]? .*?(?:rtech|tenere|ténéré)|rtech.*бак|fuel tank|мотобот|мотошлем|экипиров|мотоперчат|мотоочк|кроссов[а-я]* очк|защитн[а-я]* очк|очки (?:100%|leatt|scott|oakley|fox|klim|ariete)|goggles|джерси|мотокуртк|fxr.*(?:helium|podium)/i.test(title);
+      const race = /анонс гонки|этап чемпионата|стартует гонка/i.test(title);
+      const bike = /тест-драйв|обзор (?:нового |мотоцикла |эндуро |ktm|yamaha|honda)/i.test(title);
+      if (gear) { normalized.category = "gear_parts"; normalized.categoryLabel = "Экип и запчасти"; }
+      else if (race) { normalized.category = "tournaments"; normalized.categoryLabel = "Турниры"; }
+      else if (bike) { normalized.category = "new_bikes"; normalized.categoryLabel = "Новые байки"; }
+      normalized.region = item.region && !(normalized.category === "ru_scene" && item.region === "Мир")
+        ? item.region
+        : normalized.category === "ru_scene" ? "РФ" : "Мир";
+    }
+    delete normalized.manualCategory;
+    delete normalized.editorial;
+    return normalized;
   }
 
   return {
     loadReadNews, isNewsItemNew, markNewsAsRead, syncExpiredNewsBadges, getNewsDateGroupLabel,
-    getSortedNews, normalizeLiveNewsItem
+    getSortedNews, normalizeLiveNewsItem, classifyNewsRegionAndCategory
   };
 };

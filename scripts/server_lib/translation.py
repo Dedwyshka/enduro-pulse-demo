@@ -21,6 +21,11 @@ from .config import (
     _TRANSLATE_ERRORS,
     _TRANSLATE_LOCK,
 )
+from .news_quality import (
+    _protect_moto_terms,
+    _restore_moto_terms,
+    _sanitize_news_ru_text,
+)
 from .text_utils import (
     _CYRILLIC_RE,
     _WS_RE,
@@ -209,24 +214,27 @@ def _prepare_moto_translation(text: str, context: str, language: str | None = No
 
 
 def _repair_moto_russian_translation(original: str, translated: str, context: str) -> str:
+    result = translated
     bike_word = resolve("_BIKE_WORD", _BIKE_WORD)
-    if not bike_word.search(original) or not _is_motorcycle_news(f"{context} {original}"):
-        return translated
+    if bike_word.search(original) and _is_motorcycle_news(f"{context} {original}"):
+        def replace_word(match: re.Match[str]) -> str:
+            replacement = "мотоциклет" + match[1].lower() if match[1] else "мотоцикл" + (match[2] or "").lower()
+            return _match_news_word_case(match[0], replacement)
 
-    def replace_word(match: re.Match[str]) -> str:
-        replacement = "мотоциклет" + match[1].lower() if match[1] else "мотоцикл" + (match[2] or "").lower()
-        return _match_news_word_case(match[0], replacement)
-
-    ru_bike_re = resolve("_RUSSIAN_BICYCLE_WORD", _RUSSIAN_BICYCLE_WORD)
-    return ru_bike_re.sub(replace_word, translated)
+        ru_bike_re = resolve("_RUSSIAN_BICYCLE_WORD", _RUSSIAN_BICYCLE_WORD)
+        result = ru_bike_re.sub(replace_word, result)
+    return _sanitize_news_ru_text(result, context=f"{context} {original}")
 
 
 def _translate_moto_news(text: str, context: str, language: str | None = None) -> str:
     prepare_fn = resolve("_prepare_moto_translation", _prepare_moto_translation)
     translate_fn = resolve("translate_to_ru", translate_to_ru)
     repair_fn = resolve("_repair_moto_russian_translation", _repair_moto_russian_translation)
-    translated = translate_fn(prepare_fn(text, context, language), language)
-    return repair_fn(text, translated, context)
+    prepared = prepare_fn(text, context, language)
+    protected, placeholders = _protect_moto_terms(prepared, context)
+    translated = translate_fn(protected, language)
+    restored = _restore_moto_terms(translated, placeholders)
+    return repair_fn(text, restored, context)
 
 
 def _translate_paragraphs_to_ru(
@@ -270,18 +278,21 @@ def _translate_paragraphs_to_ru(
     for batch in batches:
         if len(batch) == 1:
             idx = batch[0]
-            translated = translate_fn(prepared[idx], source_language)
+            protected, placeholders = _protect_moto_terms(prepared[idx], context)
+            translated = _restore_moto_terms(translate_fn(protected, source_language), placeholders)
             results[idx] = repair_fn(originals[idx], translated, context)
             continue
         joined = "\n\n".join(prepared[idx] for idx in batch)
-        translated = translate_fn(joined, source_language)
+        protected_joined, placeholders_joined = _protect_moto_terms(joined, context)
+        translated = _restore_moto_terms(translate_fn(protected_joined, source_language), placeholders_joined)
         split_parts = [part.strip() for part in re.split(r"\n\s*\n+", translated) if part.strip()]
         if len(split_parts) == len(batch):
             for idx, part in zip(batch, split_parts):
                 results[idx] = repair_fn(originals[idx], part, context)
         else:
             for idx in batch:
-                part = translate_fn(prepared[idx], source_language)
+                protected, placeholders = _protect_moto_terms(prepared[idx], context)
+                part = _restore_moto_terms(translate_fn(protected, source_language), placeholders)
                 results[idx] = repair_fn(originals[idx], part, context)
 
     out: list[str] = []

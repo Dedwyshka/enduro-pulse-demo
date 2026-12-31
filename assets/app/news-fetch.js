@@ -2,7 +2,8 @@
 globalThis.EnduroModules.newsFetch = function createNewsFetch({
     getEntityImages, CYRILLIC_RE, isPromoNews, pickHdPublisherCover, feedText, feedUrl,
     getNewsJson, getPublisherJson, isDuplicateOrOverlapNewsText, dedupeNewsTextList,
-    truncateNewsPreview, extractNewsHtmlParagraphs, loadMotoGlossary, translateMotoNews
+    truncateNewsPreview, extractNewsHtmlParagraphs, loadMotoGlossary, translateMotoNews,
+    sanitizeNewsRuText, classifyNewsRegionAndCategory
   }) {
   function publisherApi(source, resource) {
     const origin = new URL(source.rss).origin;
@@ -208,8 +209,10 @@ globalThis.EnduroModules.newsFetch = function createNewsFetch({
       const id = "live_" + source.slug + "_" + key;
       const originalRussian = source.language === "ru";
       const context = rawTitle + " " + rawDesc;
-      const title = glossary.titleOverrides[id] || (originalRussian ? rawTitle
+      const rawTitleTranslated = glossary.titleOverrides[id] || (originalRussian ? rawTitle
         : await translateMotoNews(rawTitle.slice(0, 260), context, glossary, source.language));
+      const title = glossary.titleOverrides[id]
+        || (typeof sanitizeNewsRuText === "function" ? sanitizeNewsRuText(rawTitleTranslated, context, true) : rawTitleTranslated);
       if (!CYRILLIC_RE.test(title)) throw new Error("Russian translation unavailable");
       const summaryOverride = glossary.summaryOverrides[id];
       const sourceParagraphs = [];
@@ -258,7 +261,7 @@ globalThis.EnduroModules.newsFetch = function createNewsFetch({
       }
 
       if (isPromoNews(link, title, [...summary, ...fullText].join(" "))) return null;
-      return {
+      const built = {
         id,
         title,
         image: cover,
@@ -271,6 +274,7 @@ globalThis.EnduroModules.newsFetch = function createNewsFetch({
         region: source.category === "ru_scene" ? "РФ" : "Мир",
         sources: [{ name: source.name, url: link }]
       };
+      return typeof classifyNewsRegionAndCategory === "function" ? classifyNewsRegionAndCategory(built) : built;
     }));
     return {
       items: items.flatMap((item) => item.status === "fulfilled" && item.value ? [item.value] : []),

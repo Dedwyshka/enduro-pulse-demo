@@ -57,7 +57,7 @@ globalThis.EnduroModules.forum = function createForum({
   function forumNotice() {
     if (state.forumStatus === "error") return '<p class="section-sub" role="alert">Не удалось обновить обсуждения. <button class="link-btn" type="button" data-retry-forum>Повторить запрос</button></p>';
     if (state.forumStatus === "loading") return '<p class="section-sub" role="status">Загружаем обсуждения…</p>';
-    return DATA.forumPosts.length ? "" : '<p class="section-sub">Тем пока нет. Создай первую тему и начни обсуждение.</p>';
+    return DATA.forumPosts.length ? "" : '<div class="forum-empty-notice"><strong>Тем пока нет</strong><p>Создай первую тему и начни обсуждение.</p></div>';
   }
 
   function renderForumView() {
@@ -101,7 +101,7 @@ globalThis.EnduroModules.forum = function createForum({
         ${tabs.map((t) => `<button class="chip ${activeFilter === t.id.toLowerCase() ? "is-active" : ""}" type="button" data-forum-filter="${esc(t.id)}">${esc(t.label)}</button>`).join("")}
       </div>
 
-      <div class="forum-layout">
+      <div class="forum-layout${posts.length === 0 ? " is-empty" : ""}">
         <div data-forum-notice aria-live="polite">${forumNotice()}</div>
         <form id="forumComposerForm" class="forum-composer">
           <div style="display:flex; gap:10px; align-items:flex-start;">

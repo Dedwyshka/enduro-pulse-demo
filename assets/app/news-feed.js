@@ -5,7 +5,8 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
     getSortedNews, normalizeLiveNewsItem, publishedNewsFeed, adminSession, publishedNewsCacheKey,
     canViewNewsCoverLog, rememberPendingNewsCoverHistory, saveNewsCoverHistory,
     isPromoNormalizedNews, pagesNewsSources, feedUrl, getNewsJson, upgradeExistingNewsContent,
-    loadMotoGlossary, applyNewsTextOverrides, fetchPagesNews, renderActiveView, club
+    loadMotoGlossary, applyNewsTextOverrides, fetchPagesNews, renderActiveView, club,
+    isDuplicateNewsStory
   }) {
   let initialPublishedNewsPending = Boolean(publishedNewsFeed);
   let nextPagesNewsCheckAt = 0;
@@ -35,6 +36,7 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
     const existingTitles = new Set(DATA.news.map((item) => (item.title || "").trim().toLowerCase()));
     const existingByUrl = new Map(DATA.news.flatMap((item) => (item.sources || [])
       .map((source) => [feedUrl(source.url), item]).filter(([url]) => url)));
+    const snapshotLocalCovers = new Set();
 
     const snapshotRequest = getNewsJson(publishedNewsFeed || "./api/live-news", publishedNewsFeed ? 6500 : 30000).catch(() => null);
     const glossary = publishedNewsFeed ? await loadMotoGlossary().catch(() => null) : null;
@@ -53,16 +55,32 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
     function add(item, fresh = false) {
       if (!item || typeof item !== "object") return;
       applyNewsTextOverrides(item, glossary);
+      removeGone(item);
       const title = String(item.title || "").trim().toLowerCase();
       if (!title) return;
       const urls = (item.sources || []).map((source) => feedUrl(source.url)).filter(Boolean);
-      const existing = existingById.get(item.id) || urls.map((url) => existingByUrl.get(url)).find(Boolean);
+      const existing = existingById.get(item.id)
+        || urls.map((url) => existingByUrl.get(url)).find(Boolean)
+        || (typeof isDuplicateNewsStory === "function" ? DATA.news.find((prev) => isDuplicateNewsStory(prev, item)) : null);
       if (existing) {
         if (removeGone(existing)) updatedCovers++;
         if (applyNewsTextOverrides(existing, glossary)) updatedText = true;
+        if (Array.isArray(item.sources) && item.sources.length) {
+          existing.sources = Array.isArray(existing.sources) ? existing.sources : [];
+          const known = new Set(existing.sources.map((s) => feedUrl(s?.url)).filter(Boolean));
+          for (const src of item.sources) {
+            const u = feedUrl(src?.url);
+            if (u && !known.has(u)) {
+              existing.sources.push(src);
+              known.add(u);
+              existingByUrl.set(u, existing);
+            }
+          }
+          existing.clusterCount = existing.sources.length || existing.clusterCount || 1;
+        }
         const nextImages = getEntityImages(item);
         const nextPrimary = item.image || nextImages[0] || "";
-        if (nextImages.length && (!getEntityImages(existing).length || (fresh && nextPrimary !== existing.image))) {
+        if (nextImages.length && (!getEntityImages(existing).length || (fresh && existing.id === item.id && nextPrimary !== existing.image))) {
           existing.image = nextPrimary;
           existing.images = item.images?.length ? item.images : [nextPrimary];
           updatedCovers += 1;
@@ -103,6 +121,11 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
       if (Array.isArray(main)) {
         const extra = Array.isArray(zonaItems) ? zonaItems.slice(0, 12) : [];
         const items = main.concat(extra);
+        for (const entry of items) {
+          for (const url of getEntityImages(entry)) {
+            if (String(url).startsWith("./assets/live-news/")) snapshotLocalCovers.add(url);
+          }
+        }
         zonaInSnapshot = items.some(item => item?.id?.startsWith("live_zonaenduro_") && item.image?.startsWith("./assets/live-news/"));
         snapshotAvailable = true;
         const signature = JSON.stringify(items);
@@ -134,8 +157,13 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
             if (fresh && upgradeExistingNewsContent(fresh, item)) updatedContent++;
             return !fresh && !(Array.isArray(item.sources) && item.sources.some(src => existingByUrl.has(feedUrl(src?.url))));
           }).map(item => {
-            if (allowBrowserLiveFetch) return item;
-            const imgs = getEntityImages(item).filter(url => !isBlockedExternalNewsCover(url));
+            const imgs = getEntityImages(item).filter(url => {
+              if (!allowBrowserLiveFetch && isBlockedExternalNewsCover(url)) return false;
+              if (snapshotAvailable && !canViewNewsCoverLog() && String(url).startsWith("./assets/live-news/") && !snapshotLocalCovers.has(url)) {
+                return false;
+              }
+              return true;
+            });
             return { ...item, images: imgs, image: imgs[0] || "" };
           });
           if (stale.length && snapshotAvailable) showInitialFeed();

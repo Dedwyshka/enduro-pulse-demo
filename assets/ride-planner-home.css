@@ -87,10 +87,19 @@
 .rh-actions button[type=submit]{padding:0 14px}
 }
 @media(max-width:480px){
-.ride-home-fields:not(:first-of-type){grid-template-columns:100%}
+.ride-home{margin:6px 0 20px}
+.ride-home-picker{min-height:0;padding:16px 14px}
+.rh-caption{margin:8px 0 6px;font-size:13px}
+.rh-caption button[type=reset]{min-height:32px}
+.ride-home[data-step="1"] .ride-home-fields{grid-template-columns:100%}
+.ride-home[data-step="2"] .ride-home-fields,.ride-home[data-step="3"] .ride-home-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ride-home-fields label{gap:5px;font-size:12.5px}
+.ride-home-fields input,.ride-home-fields select{height:42px;padding:0 10px;font-size:14px}
+.ride-home-fields .cselect-wrap.cselect-ride-home .cselect-trigger{min-height:42px;padding:6px 8px 6px 10px;font-size:14px}
 .ride-home-fields .rh-field {grid-template-columns:1fr 124px;align-items:center}
-.ride-home-picker h1{margin:0 0 20px}
-.rh-actions button[type=submit]{font-size:14px;gap:6px;padding:0 10px}
+.ride-home-picker h1{font-size:28px;margin:0 0 12px}
+.ride-home-picker p{margin:10px 0 14px;font-size:13px;line-height:1.35}
+.rh-actions button[type=submit]{font-size:14px;gap:6px;padding:0 14px;min-height:44px}
 }
 
 .area-choice {display:inline-flex;align-items:center;gap:6px;min-height:40px}
@@ -122,6 +131,17 @@
   .ride-home figure figcaption {position:relative;width:100%;padding:70px 18px 14px}
   .ride-home .rh-intro h2 {font-size:34px}
   .ride-home .rh-intro p {font-size:14px;margin-bottom:14px}
+}
+@media(max-width:640px){
+  .ride-home figure {min-height:190px}
+  .ride-home[data-step="2"] figure,
+  .ride-home[data-step="3"] figure {min-height:108px}
+  .ride-home[data-step="2"] figure figcaption,
+  .ride-home[data-step="3"] figure figcaption {padding:24px 14px 10px}
+  .ride-home[data-step="2"] .rh-intro h2,
+  .ride-home[data-step="3"] .rh-intro h2 {font-size:24px;line-height:1.1}
+  .ride-home[data-step="2"] .rh-intro p,
+  .ride-home[data-step="3"] .rh-intro p {display:none}
 }
 @media (prefers-reduced-motion:no-preference) {
   .ride-home figure img {animation:ride-photo-enter .35s ease-out}

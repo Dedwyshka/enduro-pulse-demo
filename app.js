@@ -70,8 +70,7 @@
     club,
     riderRequest: club.request,
     applyCommunity: club.apply,
-    publishEntry: club.publish,
-    showRecovery: club.recovery
+    publishEntry: club.publish
   });
 
   deps.catalogStore = modules.catalog({

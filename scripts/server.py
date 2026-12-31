@@ -50,6 +50,7 @@ from server_lib.config import (  # noqa: E402, F401
     _NEWS_GLOSSARY,
     _NEWS_SUMMARY_OVERRIDES,
     _NEWS_TITLE_OVERRIDES,
+    _PROTECTED_TERMS,
     _RU_MONTHS,
     _RUSSIAN_BICYCLE_WORD,
     _SKIP_IMG_SUBSTRINGS,
@@ -111,6 +112,20 @@ from server_lib.news_pipeline import (  # noqa: E402, F401
     _build_localized_news_item,
     classify_news,
     fetch_live_news,
+)
+from server_lib.news_dedupe import (  # noqa: E402, F401
+    _classify_news_region_and_category,
+    _dedupe_news_stories,
+    _extract_story_tokens,
+    _has_ru_scene_signal,
+    _is_duplicate_story,
+    _prune_missing_local_covers,
+)
+from server_lib.news_quality import (  # noqa: E402, F401
+    _normalize_caps_title,
+    _protect_moto_terms,
+    _restore_moto_terms,
+    _sanitize_news_ru_text,
 )
 from server_lib.rss_parsers import (  # noqa: E402, F401
     _fetch_wp_json,

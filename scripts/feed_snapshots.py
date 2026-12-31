@@ -36,7 +36,7 @@ def copy_snapshots(source, target):
                 snapshot = json.loads(raw)
                 if not isinstance(snapshot.get("feed" if name == "locals-data.json" else "items"), list):
                     raise ValueError(name)
-                for rel in set(re.findall(r'\./assets/((?:live-(?:news|races)|rentals/fleet)/[\w-]+\.(?:png|webp|gif|jpg))', raw)):
+                for rel in set(re.findall(r'\./assets/((?:live-(?:news|races)|rentals/fleet)/[\w-]+\.(?:png|webp|gif|jpe?g))', raw)):
                     if (source / rel).is_file():
                         atomic_copy_file(source / rel, target / rel)
             atomic_write_text(target / name, raw, encoding="utf-8")
@@ -51,7 +51,7 @@ def retain_covers(previous, out, backup):
         if not feed.is_file():
             return set()
         return set(re.findall(
-            r"\./assets/live-news/(live_[a-z0-9_]+-[a-f0-9]{12}\.(?:jpg|png|gif|webp))",
+            r"\./assets/live-news/(live_[a-z0-9_]+-[a-f0-9]{12}\.(?:jpe?g|png|gif|webp))",
             feed.read_text(encoding="utf-8"),
         ))
 
@@ -78,7 +78,7 @@ def retain_covers(previous, out, backup):
     kept = {}
     budget = 64 * 1024 * 1024
     for name, (age, removed) in sorted(archived.items(), key=lambda row: row[1][1], reverse=True):
-        if name in current or not re.fullmatch(r"live_[a-z0-9_]+-[a-f0-9]{12}\.(?:jpg|png|gif|webp)", name):
+        if name in current or not re.fullmatch(r"live_[a-z0-9_]+-[a-f0-9]{12}\.(?:jpe?g|png|gif|webp)", name):
             continue
         rel = Path("live-news") / name
         src = previous / rel

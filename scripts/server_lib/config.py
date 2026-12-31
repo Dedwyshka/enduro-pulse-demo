@@ -16,6 +16,7 @@ _BICYCLE_CONTEXT = re.compile(_NEWS_GLOSSARY["bicycleContext"], re.IGNORECASE)
 _BIKE_WORD = re.compile(_NEWS_GLOSSARY["bikeWord"], re.IGNORECASE)
 _RUSSIAN_BICYCLE_WORD = re.compile(_NEWS_GLOSSARY["russianBicycleWord"], re.IGNORECASE)
 _BIKE_TRANSLATIONS = _NEWS_GLOSSARY["bikeTranslations"]
+_PROTECTED_TERMS = tuple(_NEWS_GLOSSARY.get("protectedTerms") or ())
 _MOTO_TERMS = [
     (re.compile(pattern, re.IGNORECASE), replacement)
     for pattern, replacement in _NEWS_GLOSSARY["replacements"]

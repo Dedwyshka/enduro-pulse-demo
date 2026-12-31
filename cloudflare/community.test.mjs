@@ -7,7 +7,7 @@ import {CoverHistory,handleAdminRequest} from "./admin.mjs";
 
 import {fixture,localApi} from "../tests/fixture.mjs";
 export {fixture};
-test("Регистрация, изоляция, публикация, жалоба и одноразовое восстановление",async()=>{
+test("Регистрация, изоляция, публикация, жалоба и отключение старого восстановления",async()=>{
   const {db,env}=fixture();
   const call=async(action,data={},cookie="")=>{
     const response=await handleAdminRequest(new Request("https://unit.test/api/riders/"+action,{method:"POST",
@@ -16,7 +16,7 @@ test("Регистрация, изоляция, публикация, жалоб
   };
   const nick="Rider_77",password=crypto.randomUUID();
   const a=await call("register",{nick,password});
-  assert.equal(a.status,200);assert.ok(a.cookie);assert.ok(a.body.recovery);assert.ok(!a.body.next);
+  assert.equal(a.status,200);assert.ok(a.cookie);assert.ok(!a.body.recovery);assert.ok(!a.body.next);
   assert.notEqual(db.prepare("SELECT pw FROM riders").get().pw,password);
   assert.equal((await call("load",{},a.cookie)).body.me.nick,nick);
   assert.equal((await call("publish",{kind:"post",text:"hello",as:nick})).status,401);
@@ -41,12 +41,9 @@ test("Регистрация, изоляция, публикация, жалоб
   assert.equal((await adminReq("/reports",{method:"POST",headers:{cookie,origin:"https://unit.test"},body:new URLSearchParams({id,decision:"dismiss",reason:"Материал не найден"})})).status,303);
   assert.ok(!(await reports()).includes("private"));
   assert.equal((await call("load")).body.entries.length,1);
-  const payload={nick,password:crypto.randomUUID(),code:a.body.recovery};
-  const b=await call("recover",payload);
-  assert.equal(b.status,200);assert.notEqual(b.body.recovery,payload.code);
-  assert.equal((await call("recover",payload)).status,401);
-  assert.equal((await call("load",{},a.cookie)).body.me,undefined);
-  assert.equal((await call("login",{nick,password:payload.password})).status,200);
+  assert.equal((await call("recover",{nick,password,code:"old"})).status,410);
+  const b=await call("login",{nick,password});
+  assert.equal(b.status,200);
   await call("logout",{},b.cookie);
   assert.equal((await call("load",{},b.cookie)).body.me,undefined);
 });
@@ -63,15 +60,13 @@ test("SEC-01 гость видит только числа, участник в�
  assert.deepEqual(own.joins,[{event:"a",count:2,mine:true},{event:"b",count:1,mine:false}]);
  assert.doesNotMatch(JSON.stringify(own),/Other/);
 });
-test("SEC-05 перевыпуск резервного кода требует текущий пароль и заменяет старый код",async()=>{
- const {env}=fixture();const action=async(action,data,token)=>env.RIDERS.getByName("community").fetch("https://unit.test",{method:"POST",body:JSON.stringify({action,data,token})});
- const password=crypto.randomUUID(),nick="Demo";
- const {next,recovery}=await (await action("register",{nick,password})).json();
- assert.equal((await action("renewRecovery",{as:nick,password:"invalid"},next)).status,401);
- const renewed=await (await action("renewRecovery",{as:nick,password},next)).json();
- assert.ok(renewed.recovery&&renewed.recovery!==recovery);
- assert.equal((await action("recover",{nick,password,code:recovery})).status,401);
- assert.equal((await action("recover",{nick,password,code:renewed.recovery})).status,200);
+test("Старые коды полностью отключены",async()=>{
+ const {db,env}=fixture(),api=localApi(env);
+ const nick="Demo",password=crypto.randomUUID();
+ const {next}=await api("register",{nick,password});
+ db.prepare("UPDATE riders SET recovery=?").run(createHash("sha256").update("legacy").digest("hex"));
+ assert.equal((await api("renewRecovery",{as:nick,password},next)).status,410);
+ assert.equal((await api("recover",{nick,password,code:"legacy"})).status,410);
 });
 test("SEC-03 завершённая сессия отдельной админки отозвана на сервере", async()=>{
  const {env}=fixture();const password=crypto.randomUUID();env.ADMIN_PASSWORD_SHA256=createHash("sha256").update(password).digest("hex");

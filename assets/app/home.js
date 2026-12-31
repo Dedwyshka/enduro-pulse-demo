@@ -45,8 +45,44 @@ globalThis.EnduroModules.home = function createHome({
       </button>`;
   }
 
+  const BLOCKED_HOME_NEWS_HOST_RE = /(?:^|\.)advpulse\.com$/i;
+  const failedHomeNewsUrls = new Set();
+
+  function isSafeHomeNewsImageUrl(url) {
+    const raw = String(url || "").trim();
+    if (!raw || failedHomeNewsUrls.has(raw)) return false;
+    if (/^(?:\.?\/|assets\/)/i.test(raw) && !raw.startsWith("//")) return true;
+    if (!/^https?:\/\//i.test(raw)) return false;
+    try {
+      return !BLOCKED_HOME_NEWS_HOST_RE.test(new URL(raw).hostname);
+    } catch {
+      return false;
+    }
+  }
+
+  function getSafeHomeNewsImages(article) {
+    return (getEntityImages(article) || []).filter(isSafeHomeNewsImageUrl);
+  }
+
   let selectedArea="Москва и МО";
   try{selectedArea=localStorage.getItem("ep-event-area")||selectedArea;}catch{}
+  viewRoot?.addEventListener?.("error", (event) => {
+    const img = event.target;
+    if (!img || img.tagName !== "IMG" || !img.dataset?.homeNewsImg) return;
+    const failedSrc = String(img.getAttribute?.("src") || img.src || "").trim();
+    if (failedSrc) failedHomeNewsUrls.add(failedSrc);
+    const directFallback = String(img.dataset.homeFallbackSrc || "").trim();
+    if (directFallback && directFallback !== failedSrc && isSafeHomeNewsImageUrl(directFallback)) {
+      delete img.dataset.homeFallbackSrc;
+      img.src = directFallback;
+      return;
+    }
+    const article = (DATA.news || []).find((n) => n.id === img.dataset.homeNewsImg);
+    const nextUrl = article ? getSafeHomeNewsImages(article).find((u) => u !== failedSrc) : "";
+    if (nextUrl) { img.src = nextUrl; return; }
+    img.closest?.(".home-news-feature")?.classList?.add("is-no-media");
+    img.remove?.();
+  }, true);
   viewRoot.addEventListener("click",event=>{
     const shopCat = event.target.closest("[data-home-shop-cat]");
     if (shopCat) {
@@ -138,7 +174,11 @@ globalThis.EnduroModules.home = function createHome({
 
   function renderHomeView() {
     const [leadNews, ...otherNews] = newsSource.initialPublishedNewsPending ? [] : getSortedNews();
-    const [leadNewsImage] = getEntityImages(leadNews);
+    const [leadNewsImage] = getSafeHomeNewsImages(leadNews);
+    const leadNewsPrimarySrc = leadNewsImage === "./assets/news/n1.jpg" && !failedHomeNewsUrls.has("./assets/thumbs/n1.webp")
+      ? "./assets/thumbs/n1.webp" : leadNewsImage;
+    const leadNewsFallbackAttr = leadNewsImage === "./assets/news/n1.jpg" && leadNewsPrimarySrc !== leadNewsImage
+      ? ` data-home-fallback-src="${esc(leadNewsImage)}"` : "";
     const today = moscowDay();
     const upcoming = DATA.events.filter(ev => ev.startDate && eventRegion(ev)!=="За рубежом" && (ev.endDate || ev.startDate) >= today)
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
@@ -226,8 +266,8 @@ globalThis.EnduroModules.home = function createHome({
               newsSource.initialPublishedNewsPending
                 ? '<p class="section-sub" role="status">Загружаем свежие новости…</p>'
                 : leadNews
-                ? `<button class="home-news-feature ${leadNewsImage ? "" : "is-no-media"}" type="button" data-jump-news="${esc(leadNews.id)}">
-              ${leadNewsImage ? `<img ${renderImageSource(leadNewsImage==="./assets/news/n1.jpg"?"./assets/thumbs/n1.webp":leadNewsImage)} alt="" loading="lazy" decoding="async" data-fallback-news="${esc(leadNews.id)}">` : ""}
+                ? `<button class="home-news-feature ${leadNewsPrimarySrc ? "" : "is-no-media"}" type="button" data-jump-news="${esc(leadNews.id)}">
+              ${leadNewsPrimarySrc ? `<img ${renderImageSource(leadNewsPrimarySrc)} alt="" loading="lazy" decoding="async" data-home-news-img="${esc(leadNews.id)}" data-fallback-news="${esc(leadNews.id)}"${leadNewsFallbackAttr}>` : ""}
               <span class="home-news-copy">
                 <small>${esc(leadNews.categoryLabel)} · ${esc(leadNews.published)}</small>
                 <strong>${esc(leadNews.title)}</strong>
@@ -272,11 +312,13 @@ globalThis.EnduroModules.home = function createHome({
             <h2 class="panel-title">Форум</h2>
             <button class="link-btn" type="button" data-nav-jump="forum">На форум</button>
           </div>
-          <div class="home-secondary-scroll">
+          <div class="home-secondary-scroll${discussions.length ? "" : " is-forum-empty"}">
             ${forumNotice()}
-            ${discussions
-              .map((p) => renderHomeRow({ title: p.text, detail: `${p.author} · ${p.tag}`, action: "data-jump-forum", id: p.id }))
-              .join("")}
+            ${discussions.length
+              ? discussions.map((p) => renderHomeRow({ title: p.text, detail: `${p.author} · ${p.tag}`, action: "data-jump-forum", id: p.id })).join("")
+              : (state.forumStatus !== "loading" && state.forumStatus !== "error"
+                ? '<button class="btn btn-sm home-forum-cta" type="button" data-nav-jump="forum">Создать первую тему</button>'
+                : "")}
           </div>
         </section>
       </div>`;

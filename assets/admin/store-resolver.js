@@ -42,7 +42,8 @@
         merged.categoryLabel = SHOP_CATEGORIES[merged.category];
       }
       if (kind === "rentals" && Array.isArray(merged.classes)) {
-        merged.classLabels = merged.classes.map((c) => RENTAL_CLASSES[c] || c);
+        const aliases = { adv: "Турэндуро", adv_tour: "Турэндуро" };
+        merged.classLabels = merged.classes.map((c) => RENTAL_CLASSES[c] || aliases[c] || c);
       }
       return merged;
     }

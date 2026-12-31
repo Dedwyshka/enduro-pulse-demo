@@ -54,7 +54,7 @@ test("Новый профиль сохраняет значения по умо�
 test("SEC-06 поздний ответ не меняет сессию и не закрывает новое окно",async()=>{
  const state={modal:{type:"auth"},session:null};
  let finish,login=false;
- const form={id:"authLoginForm",isConnected:true,querySelector:()=>({disabled:false})};
+ const form={id:"authLoginForm",isConnected:true,classList:{contains:()=>false},querySelector:()=>({disabled:false})};
  const ctx=vm.createContext({state,localStorage:{getItem:()=>null},AbortController,e:{target:form,preventDefault(){}},
   document:{getElementById:()=>({value:"Demo",checked:true})},isLinkedOwnerEmail:async()=>false,
   riderRequest:async action=>action==="load"?{me:{nick:"Demo"}}:new Promise(resolve=>finish=resolve),
@@ -62,7 +62,7 @@ test("SEC-06 поздний ответ не меняет сессию и не з
  vm.runInContext(section("const logoutKey=","async function logoutProfile"),ctx);
  vm.runInContext(section("let pendingAuth=","function openModal("),ctx);
  vm.runInContext("const authDialog={get pendingAuth(){return pendingAuth},set pendingAuth(value){pendingAuth=value}}",ctx);
- const pending=vm.runInContext("(async()=>{"+section("const method = {authLoginForm:", "      } finally {if(authDialog.pendingAuth")+
+ const pending=vm.runInContext("(async()=>{"+section("const method = {authLoginForm:", "      } finally {")+
  "      } finally {submit.disabled=false;} }})()",ctx);
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(typeof finish,"function");

@@ -2,7 +2,7 @@
 // Community client, initialized after the main application state.
 window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, renderNotifications,
   getUserProfile, renderActiveView, requireAuth, navigateTo, access, endpoint, yandexTiles, loadMap, testTransport}) {
-  let entries = [], recentEntries = [], reputation = [], joins = [];
+  let entries = [], recentEntries = [], reputation = [], joins = [], lastNetworkError = null;
   const LOCAL_KEY = "ep_local_club_entries_v1", AUTH_WRITES = new Set(["publish","prefsGet","prefsSave","newsLike","join","respect","visibility","editEntry","removeEntry","bump","editReview"]);
   const money = n => Number(n).toLocaleString("ru-RU") + " ₽", terms = s => String(s || "").toLowerCase().split(",").map(x => x.trim()).filter(Boolean);
   const reqSignal = sig => typeof AbortSignal?.timeout === "function" ? (sig && typeof AbortSignal.any === "function" ? AbortSignal.any([sig, AbortSignal.timeout(14000)]) : sig || AbortSignal.timeout(14000)) : sig;
@@ -15,8 +15,14 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
   const updateLocalEntry = (id, patch) => { const list = readLocal(), i = list.findIndex(x => x.id === id); if (i < 0) return false; list[i] = { ...list[i], ...patch }; writeLocal(list); return true; };
   const pruneLocal = ids => { if (!ids?.length) return; const h = new Set(ids.map(String)), list = readLocal(), next = list.filter(x => !h.has(String(x.id)) && !(x.kind === "reply" && h.has(String(x.target)))); if (next.length !== list.length) writeLocal(next); };
 
+  const netFail = (action, reason, silent, signal, toast) => {
+    if (!signal?.aborted) { lastNetworkError = { action, reason, at: Date.now() }; window.EnduroDiagnostics?.count("api_error", { action, reason }); }
+    if (!silent && !signal?.aborted && !state.session?.serverOwner) showToast(toast);
+    return null;
+  };
   async function request(action, data = {}, silent = false, signal) {
-    if (isLocalOrigin() || (ownerOffline() && AUTH_WRITES.has(action))) return null;
+    if (!endpoint || typeof fetch !== "function" || isLocalOrigin() || (ownerOffline() && AUTH_WRITES.has(action))) return null;
+    if (typeof navigator === "object" && navigator.onLine === false) return netFail(action, "offline", silent, signal, "Нет подключения к сети. Проверь интернет и повтори попытку.");
     try {
       const headers = { "Content-Type": "application/json" };
       if (access?.()) headers.Authorization = "Bearer " + access();
@@ -27,7 +33,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       const result = await res.json().catch(() => null);
       if (signal?.aborted) return null;
       if (!res.ok) {
-        if (res.status >= 500) window.EnduroDiagnostics?.count("api_error", { action, status: res.status });
+        if (res.status >= 500) { lastNetworkError = { action, reason: "http_" + res.status, at: Date.now() }; window.EnduroDiagnostics?.count("api_error", { action, status: res.status }); }
         if (action === "publish" && data.kind === "post" && result?.retryAfter) {
           const btn = document.querySelector("#forumComposerForm [type=submit]");
           if (btn) {
@@ -36,16 +42,14 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
             tick();
           }
         }
-        if (!silent && !(res.status === 401 && state.session?.serverOwner)) {
-          showToast(result?.error || (action === "editor" && data.mode === "preview" ? "Предпросмотр недоступен. Повтори попытку." : "Не удалось сохранить. Попробуй ещё раз."));
-        }
+        if (!silent && !(res.status === 401 && state.session?.serverOwner)) showToast(result?.error || (action === "editor" && data.mode === "preview" ? "Предпросмотр недоступен. Повтори попытку." : "Не удалось сохранить. Попробуй ещё раз."));
         return null;
       }
+      lastNetworkError = null;
       return result;
-    } catch {
-      if (!signal?.aborted) window.EnduroDiagnostics?.count("api_error", { action });
-      if (!silent && !signal?.aborted && !state.session?.serverOwner) showToast("Нет ответа сервера. Результат неизвестен. Проверь данные перед повтором.");
-      return null;
+    } catch (err) {
+      const timeout = err?.name === "TimeoutError";
+      return netFail(action, timeout ? "timeout" : "network", silent, signal, timeout ? "Сервер долго не отвечает. Проверь данные перед повтором." : "Нет ответа сервера. Результат неизвестен. Проверь данные перед повтором.");
     }
   }
 
@@ -339,9 +343,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     return r;
   }
 
-  function panel(title, body, open = false) {
-    return '<details class="club-panel" ' + (open ? 'open' : '') + '><summary>' + esc(title) + '</summary><div class="club-body">' + body + '</div></details>';
-  }
+  const panel = (title, body, open = false) => '<details class="club-panel" ' + (open ? 'open' : '') + '><summary>' + esc(title) + '</summary><div class="club-body">' + body + '</div></details>';
 
   // GeoNames cities500 (CC BY 4.0), settlement centres only. Never use as a start pin.
   const placesByEvent = {
@@ -368,7 +370,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
       normalized: s => String(s).toLowerCase().replace(/[^a-zа-яё0-9]/gi, ""), fit: () => ({ confirmed: false, code: "" }),
       fitLabel: () => "", garage: () => "", bikeMatch: () => true, history: () => "", matches: () => false,
       respectButton: () => "", awardStyle: () => "compact", achievements: () => "", joinButton: () => "",
-      recovery() {}, bindEvents() {}, setFilter() {}, resetBikeFilter() {}
+      bindEvents() {}, setFilter() {}, resetBikeFilter() {}
     };
   const mapApi = globalThis.EnduroRiders?.createMap ? globalThis.EnduroRiders.createMap({ esc, panel, locateEvent, yandexTiles, loadMap, navigateTo }) : { mapPanel: () => "", mount() {} };
   const saveUserDataSynced = () => { const ok = saveUserData?.(); if (state.session?.nick && prefsSyncedFor === state.session.nick) schedulePrefsSave(); return ok; };
@@ -383,7 +385,7 @@ window.createRiderClub = function ({state, DATA, esc, showToast, saveUserData, r
     moreButton: () => nextCursor ? '<button class="btn" type="button" data-older-entries>Загрузить более ранние записи</button>' : "",
     resetBikeFilter: garageApi.resetBikeFilter,
     resetSession() { clearPrefsTimer(); prefsSyncedFor = null; lastPrefsJson = ""; operations.clear(); awardCounts.clear(); joins = joins.map(({ event, count }) => ({ event, count })); reputation = []; garageApi.resetBikeFilter(); },
-    request, apply, publish, updateLocalEntry, recovery: garageApi.recovery, syncPrefs: pullPrefs, pushPrefs: schedulePrefsSave,
+    request, apply, publish, updateLocalEntry, syncPrefs: pullPrefs, pushPrefs: schedulePrefsSave, getLastError: () => lastNetworkError,
     garage: garageApi.garage, bikeMatch: garageApi.bikeMatch, history: garageApi.history, matches: garageApi.matches,
     awardStyle: garageApi.awardStyle, achievements: garageApi.achievements, respectButton: garageApi.respectButton,
     joinButton: garageApi.joinButton, fitLabel: garageApi.fitLabel, fit: garageApi.fit,

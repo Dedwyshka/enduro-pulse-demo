@@ -148,8 +148,24 @@ globalThis.EnduroModules.shop = function createShop({
     renderActiveView();
   }
 
-  function renderShopCatalogCard(product, size) {
-    const summary = summarizeShopProduct(product, size);
+  function hasRealProductPhoto(product, variant) {
+    if (globalThis.EnduroShopMedia?.getCandidateImages) {
+      return globalThis.EnduroShopMedia.getCandidateImages(product, variant).length > 0;
+    }
+    const raw = Array.isArray(variant?.images) ? variant.images : product?.images;
+    return Array.isArray(raw) && raw.some((u) => typeof u === "string" && /^(?:\.?\/|assets\/|https?:\/\/)/i.test(u.trim()));
+  }
+
+  function defaultProductRank(product, summary) {
+    const photoPenalty = hasRealProductPhoto(product, summary.variant) ? 0 : 1;
+    if (summary.price !== null) return photoPenalty;
+    if (summary.stock === true) return 2 + photoPenalty;
+    if (summary.stock === false) return 4 + photoPenalty;
+    return 6 + photoPenalty;
+  }
+
+  function renderShopCatalogCard(product, size, precomputedSummary) {
+    const summary = precomputedSummary || summarizeShopProduct(product, size);
     const { offers, price, variant, stock } = summary;
     const cmp = analyzeProductComparison(summary);
     const sellers = [...new Set(offers.map(({ offer }) => offer.store).filter(Boolean))];
@@ -248,9 +264,14 @@ globalThis.EnduroModules.shop = function createShop({
       ];
       return matchesQuery(fields, filter.query);
     });
+    const summaryMap = new Map();
+    const getSummary = (product) => {
+      if (!summaryMap.has(product.id)) summaryMap.set(product.id, summarizeShopProduct(product, filter.size));
+      return summaryMap.get(product.id);
+    };
     const compareMap = new Map();
     const getCompare = (product) => {
-      if (!compareMap.has(product.id)) compareMap.set(product.id, analyzeProductComparison(summarizeShopProduct(product, filter.size)));
+      if (!compareMap.has(product.id)) compareMap.set(product.id, analyzeProductComparison(getSummary(product)));
       return compareMap.get(product.id);
     };
     const comparableCount = baseFilteredProducts.filter((product) => getCompare(product).isComparable).length;
@@ -271,26 +292,30 @@ globalThis.EnduroModules.shop = function createShop({
         let items = filteredProducts.filter((product) => product.category === category.id);
         if (!items.length) return "";
         if (filter.sort === "savings-desc") {
-          items = items.map((product) => ({ product, cmp: getCompare(product), price: getProductMinInStock(product, filter.size) }))
+          items = items.map((product, idx) => ({ product, cmp: getCompare(product), price: getProductMinInStock(product, filter.size), rank: defaultProductRank(product, getSummary(product)), idx }))
             .sort((a, b) => {
               if (b.cmp.saving !== a.cmp.saving) return b.cmp.saving - a.cmp.saving;
               if (b.cmp.storeCount !== a.cmp.storeCount) return b.cmp.storeCount - a.cmp.storeCount;
-              if (a.price === null) return b.price === null ? 0 : 1;
+              if (a.price === null) return b.price === null ? a.rank - b.rank || a.idx - b.idx : 1;
               if (b.price === null) return -1;
-              return a.price - b.price;
+              return a.price - b.price || a.idx - b.idx;
             }).map(({ product }) => product);
         } else if (filter.sort !== "default") {
-          items = items.map((product) => ({ product, price: getProductMinInStock(product, filter.size) }))
+          items = items.map((product, idx) => ({ product, price: getProductMinInStock(product, filter.size), rank: defaultProductRank(product, getSummary(product)), idx }))
             .sort((a, b) => {
-              if (a.price === null) return b.price === null ? 0 : 1;
+              if (a.price === null) return b.price === null ? a.rank - b.rank || a.idx - b.idx : 1;
               if (b.price === null) return -1;
-              return filter.sort === "price-asc" ? a.price - b.price : b.price - a.price;
+              return (filter.sort === "price-asc" ? a.price - b.price : b.price - a.price) || a.idx - b.idx;
             }).map(({ product }) => product);
+        } else {
+          items = items.map((product, idx) => ({ product, rank: defaultProductRank(product, getSummary(product)), idx }))
+            .sort((a, b) => a.rank - b.rank || a.idx - b.idx)
+            .map(({ product }) => product);
         }
         const limit = state.shopVisibleCounts.get(`${category.id}:${activeSubcat}`) || SHOP_PAGE_SIZE;
         const visible = items.slice(0, limit);
         const batch = deferred ? 8 : limit;
-        const row = i => visible.slice(i, i + batch).map(product => renderShopCatalogCard(product, filter.size)).join("");
+        const row = i => visible.slice(i, i + batch).map(product => renderShopCatalogCard(product, filter.size, getSummary(product))).join("");
         const renderSection = () => `
           <section class="shop-cat-section" data-shop-section="${esc(category.id)}">
             <div class="shop-cat-head">

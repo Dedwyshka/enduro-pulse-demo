@@ -49,8 +49,35 @@ def _clean_html(raw: str | None, keep_newlines: bool = False) -> str:
     return _WS_RE.sub(" ", text).strip()
 
 
+_PROTECTED_TOKEN_RE = re.compile(
+    r"https?://[^\s<>\"']+"
+    r"|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}"
+    r"|(?:www\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*"
+    r"\.(?:ru|su|рф|com|org|net|me|io|pro|club|info|tv|app|dev)(?:/[^\s<>\"']*)?",
+    re.I,
+)
+
+
+def _normalize_punctuation(text: str) -> str:
+    if not text:
+        return ""
+    tokens: list[str] = []
+
+    def _mask(match: re.Match[str]) -> str:
+        tokens.append(match.group(0))
+        return f"\x00L{len(tokens) - 1}\x00"
+
+    masked = _PROTECTED_TOKEN_RE.sub(_mask, text)
+    masked = re.sub(r"\s+([.!?:])([А-ЯЁA-Z«(])", r"\1 \2", masked)
+    masked = re.sub(r"([а-яёa-z0-9»)\"])([.!?])([А-ЯЁA-Z«\"(])", r"\1\2 \3", masked)
+    masked = re.sub(r"([А-ЯЁA-Z]{2,})([.!?])([А-ЯЁA-Z«\"(])", r"\1\2 \3", masked)
+    masked = re.sub(r"([а-яёА-ЯЁa-zA-Z»)])(:)([А-ЯЁA-Z«(])", r"\1\2 \3", masked)
+    masked = re.sub(r"(»)([А-ЯЁA-Z0-9])", r"\1 \2", masked)
+    return re.sub(r"\x00L(\d+)\x00", lambda m: tokens[int(m.group(1))], masked)
+
+
 def _truncate(text: str, limit: int = 320) -> str:
-    clean = _WS_RE.sub(" ", (text or "").strip())
+    clean = _normalize_punctuation(_WS_RE.sub(" ", (text or "").strip()))
     if len(clean) <= limit:
         return clean
     cut = clean[: limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")

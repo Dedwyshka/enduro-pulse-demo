@@ -38,10 +38,10 @@
     const EVENT_TYPES = ["Турнир РФ", "Турнир Мир", "Прохват МО"];
 
     const RENTAL_CLASSES = {
-      pitbike: "Питбайки",
+      pitbike: "Питбайк",
       soft_enduro: "Софт-эндуро",
       hard_enduro: "Хард-эндуро",
-      adv: "Турэндуро",
+      adv_tour: "Турэндуро",
       kids: "Детская техника",
       electric: "Электро"
     };

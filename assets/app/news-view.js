@@ -159,7 +159,11 @@ globalThis.EnduroModules.newsView = function createNewsView({
               const isLiked = Boolean(state.session && state.newsMetricsOwner === state.session && state.newsVerifiedLikes?.has(n.id));
               const counters = state.newsCounters?.get(n.id);
               const replyTarget = state.replyingTo.newsId === n.id ? state.replyingTo : null;
-              const hasMedia = getEntityImages(n).length > 0;
+              const validMediaUrls = getEntityImages(n).filter((url) => {
+                const s = String(url || "").trim();
+                return Boolean(s) && !s.includes("..") && (/^(?:\.\/assets\/|https:\/\/)/i.test(s));
+              });
+              const hasMedia = validMediaUrls.length > 0;
               const dateGroup = getNewsDateGroupLabel(n);
               const dateDividerHtml =
                 dateGroup !== lastDateGroup
@@ -246,7 +250,7 @@ globalThis.EnduroModules.newsView = function createNewsView({
               ${
                 hasMedia
                   ? `<div class="news-vk-media" data-toggle-news-expand="${esc(n.id)}" data-swipe-kind="news" data-swipe-id="${esc(n.id)}" role="group" aria-label="Медиа · ${esc(n.title)}">
-                ${renderEntityCarousel("news", n, "news-photo", "", `data-fallback-news="${esc(n.id)}"`)}
+                ${renderEntityCarousel("news", { ...n, images: validMediaUrls, image: validMediaUrls[0] }, "news-photo", "", `data-fallback-news="${esc(n.id)}"`)}
               </div>`
                   : ""
               }

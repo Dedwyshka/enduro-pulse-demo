@@ -64,16 +64,16 @@
     const form = section.querySelector('form'), fields = form.elements;
     const steps = [...form.querySelectorAll('.ride-home-fields')];
     const photos = [
-      ['r2.jpg', 'ПИТБАЙК 24 · Истра'],
       ['r21.jpg', 'ЭндуроЛидер · Балашиха'],
       ['r23.jpg', 'Ерино Родео · Новая Москва'],
-      ['r12.jpg', 'KrossMoto · Звенигород'],
       ['r1.jpg', 'Enduro Trail House · Дмитровка'],
-      ['r4.webp', 'ПИТБАЙК 24 · Домодедово'],
       ['r5.jpg', 'KrossMoto · Пушкино'],
       ['r17.jpg', 'Эндуропрокат.Москва · Петрово-Дальнее'],
       ['r25.jpg', 'Pro_kat.enduro · Домодедово'],
-      ['r24.webp', 'ENDUROQUADRO50 · Балашиха']
+      ['r24.webp', 'ENDUROQUADRO50 · Балашиха'],
+      ['r12.jpg', 'KrossMoto · Звенигород'],
+      ['r4.webp', 'ПИТБАЙК 24 · Домодедово'],
+      ['r2.jpg', 'ПИТБАЙК 24 · Истра']
     ];
     const intro = section.querySelector('.rh-intro');
     const opening = [intro.querySelector('h2').textContent, intro.querySelector('p').textContent];
@@ -93,9 +93,14 @@
       const elapsed = Math.max(0, Date.now() - start);
       const index = (Math.floor(elapsed / interval) + step * 3) % photos.length;
       timer = setTimeout(refreshPhoto, interval - elapsed % interval);
+      const activeCover = document.querySelector?.('.home-location-book .location-image.is-current')?.dataset?.locationImage || '';
       function load(offset) {
         if (token !== request || offset >= photos.length) return;
         const [file, caption] = photos[(index + offset) % photos.length];
+        if (activeCover && file.replace(/\.[^.]+$/, '') === activeCover && offset + 1 < photos.length) {
+          load(offset + 1);
+          return;
+        }
         if (file === current) return;
         const next = new Image();
         next.alt = '';
@@ -128,6 +133,7 @@
     }
     function show(index, focus = true) {
       step = index;
+      section.dataset.step = String(step + 1);
       const own = allOwn();
       steps.forEach((panel, i) => { panel.hidden = i !== step || (i === 2 && own); });
       form.querySelectorAll('.rh-track i').forEach((el,i) => el.classList.toggle('filled',i <= step));

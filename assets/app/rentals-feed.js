@@ -174,7 +174,9 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
     const bases = DATA.rentals.filter(r => r.fleetStatus !== "community");
     const rows = bases.map(r => r.liveTariffs).filter(r => currentRentalRate(r));
     const last = rows.length ? " Последняя сверка " + formatMoscowTime(new Date(Math.max(...rows.map(r => Date.parse(r.checkedAt))))) + " МСК." : "";
-    return `Тарифы проверены за сутки: ${rows.length} из ${bases.length} баз.${last} Остальные цены уточняй в клубах.`;
+    const comm = DATA.rentals.length - bases.length;
+    const extra = comm > 0 ? ` (+${comm} сообщество без проката)` : "";
+    return `Тарифы проверены за сутки: ${rows.length} из ${bases.length} прокатных баз${extra}.${last} Остальные цены уточняй в клубах.`;
   }
 
   function rentalInclusions(r) {
@@ -245,18 +247,36 @@ globalThis.EnduroModules.rentalsFeed = function createRentalsFeed({
     } finally { rentalFeedBusy = false; }
   }
 
-  function rentalClassLabels(r) {
-    const labels = r.classLabels || [];
-    if (!currentRentalRate(r.liveTariffs)) return labels;
-    return [...new Set([...labels, ...r.liveTariffs.tariffs.map(t => t.bikeClass).filter(Boolean)])];
+  const RENTAL_CLASS_LABELS = {
+    pitbike: "Питбайк", soft_enduro: "Софт-эндуро", hard_enduro: "Хард-эндуро",
+    adv_tour: "Турэндуро", adv: "Турэндуро", kids: "Детская техника",
+    electric: "Электро", motocross: "Мотокросс", cross: "Мотокросс", enduro: "Эндуро"
+  };
+  function resolveRentalClassLabel(raw) {
+    const text = String(raw ?? "").trim();
+    if (!text) return "";
+    const key = text.toLowerCase().replace(/[\s-]+/g, "_");
+    if (Object.hasOwn(RENTAL_CLASS_LABELS, key)) return RENTAL_CLASS_LABELS[key];
+    if (/^питбайк[иа-я]*$/i.test(text)) return "Питбайк";
+    return /^[a-z0-9_-]+$/i.test(text) ? "" : text;
   }
-
+  function rentalClassLabels(r) {
+    if (!r) return [];
+    const raw = [...(r.classLabels || []), ...(r.classes || []), ...(currentRentalRate(r.liveTariffs) ? r.liveTariffs.tariffs.map(t => t.bikeClass) : [])];
+    const out = [], seen = new Set();
+    for (const item of raw) {
+      const label = resolveRentalClassLabel(item);
+      const norm = label.toLowerCase().replace(/[иы]$/u, "");
+      if (label && !seen.has(norm)) { seen.add(norm); out.push(label); }
+    }
+    return out;
+  }
   function rentalTariffOptions(r, type) {
     const row = r.liveTariffs;
     if (!currentRentalRate(row)) return [];
     if (!type || type === "all") return row.tariffs;
-    const labels = { pitbike: "Питбайк", soft_enduro: "Софт-эндуро", hard_enduro: "Хард-эндуро", adv_tour: "Турэндуро" };
-    return row.tariffs.filter(t => labels[type] && t.bikeClass === labels[type]);
+    const expected = resolveRentalClassLabel(type);
+    return row.tariffs.filter(t => expected && resolveRentalClassLabel(t.bikeClass) === expected);
   }
 
   function minimumTariffPrice(t) {

@@ -40,16 +40,17 @@
 .race-day[aria-pressed="true"] b { color: var(--accent); }
 .race-day[aria-current] b::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin: 0 0 3px 6px; }
 .race-day:focus-visible { z-index: 1; }
-.race-marks { display: grid; gap: 4px; }
+.race-marks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
 .race-layout .race { --mark: #ff555b; }
 .race-layout .ride { --mark: #469fff; }
 .race-layout .training { --mark: #33d899; }
 .race-tag {
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; font-size: .8rem; line-height: 1.45;
+  display: block; min-width: 0; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; font-size: .78rem; line-height: 1.4;
   border: 1px solid color-mix(in srgb,var(--mark) 65%,transparent);
   background: color-mix(in srgb,var(--mark) 26%,var(--bg-canvas)); padding: 2px 6px; border-radius: 5px;
 }
-.race-tag::before, .race-key span::before { content: ""; display: inline-block; width: .65em; height: .65em; background: var(--mark); border-radius: 50%; margin-right: 7px; }
+.race-tag::before, .race-key span::before { content: ""; display: inline-block; width: .6em; height: .6em; background: var(--mark); border-radius: 50%; margin-right: 5px; vertical-align: middle; }
 .race-marks small { font-size: .77rem; }
 .race-key { padding: 14px 20px; gap: 10px 24px; flex-wrap: wrap; font-size: .9rem; }
 .race-key button { margin-left: auto; min-height: 34px; }
@@ -59,9 +60,15 @@
 .race-agenda > p { margin: 6px 0 16px; color: var(--text-secondary); }
 .race-agenda .event-card { background: var(--bg-canvas); border-radius: 10px; margin-top: 12px; scroll-margin-top: 130px; }
 .race-agenda .event-cover { height: auto; aspect-ratio: 2.55; }
-.race-agenda .event-cover.has-photo { aspect-ratio: auto; background: var(--bg-canvas); cursor: pointer; }
+.race-agenda .event-cover.has-photo {
+  aspect-ratio: auto; display: grid; place-items: center; padding: 10px;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--bg-elevated) 90%, var(--accent) 10%), var(--bg-surface));
+  cursor: pointer;
+}
 .race-agenda .event-cover.has-photo::after { content: none; }
-.race-agenda .event-cover-photo { height: auto; max-height: min(65svh, 600px); object-fit: contain; }
+.race-agenda .event-cover-photo { width: auto; max-width: 100%; height: auto; max-height: min(48svh, 400px); object-fit: contain; border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, .24); }
+.race-agenda .event-card.is-expanded .event-cover-photo { width: auto; max-width: 100%; max-height: min(62svh, 520px); }
+[data-theme="light"] .race-agenda .event-cover-photo { box-shadow: 0 6px 18px rgba(15, 16, 17, .12); }
 .race-fav { grid-area: 1 / 2; }
 .race-fav[aria-pressed="true"] .ui-icon { fill: var(--accent); color: var(--accent); }
 .race-summary { padding: 12px 14px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 10px; align-items: center; }
@@ -77,7 +84,8 @@
 .race-agenda .field input { min-width: 0; width: 100%; }
 .race-empty { display: grid; justify-items: start; gap: 16px; padding: 14px 0; }
 .race-empty button { display: flex; gap: 6px; align-items: center; }
-.race-channels { margin-top: 14px; padding: 14px 16px; scroll-margin-top: 125px; }
+.race-channels { margin-top: 14px; padding: 14px 16px; scroll-margin-top: 125px; transition: border-color .25s ease, box-shadow .25s ease; }
+.race-channels.is-highlighted { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent); }
 .race-channels summary { justify-content: space-between; font: 700 1.38rem "Open Sans Condensed", sans-serif; cursor: pointer; }
 .race-channels summary svg { transform: rotate(-45deg); }
 .race-channels[open] summary svg { transform: rotate(90deg); }

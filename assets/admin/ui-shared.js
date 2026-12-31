@@ -104,7 +104,7 @@
         NEWS_CATEGORIES: { new_bikes: "Новые байки", gear_parts: "Экип и запчасти", tournaments: "Турниры", ru_scene: "РФ-сцена", adv_tour: "Турэндуро" },
         EVENT_LEVELS: { novice: "Новичок", light: "Лайт", hard: "Хард", pro: "Pro", adv: "Турэндуро" },
         EVENT_TYPES: ["Турнир РФ", "Турнир Мир", "Прохват МО"],
-        RENTAL_CLASSES: { pitbike: "Питбайки", soft_enduro: "Софт-эндуро", hard_enduro: "Хард-эндуро", adv: "Турэндуро", kids: "Детская техника", electric: "Электро" },
+        RENTAL_CLASSES: { pitbike: "Питбайк", soft_enduro: "Софт-эндуро", hard_enduro: "Хард-эндуро", adv_tour: "Турэндуро", kids: "Детская техника", electric: "Электро" },
         SHOP_CATEGORIES: { equip: "Экипировка", parts: "Запчасти и расходники", tires: "Резина и муссы", electronics: "Электроника и свет", luggage: "Багаж и туризм", tools: "Инструмент и химия" },
         SHOP_SUBCATEGORIES: { boots: "Мотоботы", helmets: "Шлемы", goggles: "Маски и очки", protection: "Защита тела и коленей" },
         SHOP_CATEGORY_SUBCATEGORIES: { equip: ["boots", "helmets", "goggles", "protection"] },

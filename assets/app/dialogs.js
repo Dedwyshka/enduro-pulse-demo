@@ -17,7 +17,7 @@ globalThis.EnduroModules.dialogs = function createDialogs({
   let authInertElements = [];
 
   function focusAuthField() {
-    const field = modalBody.querySelector("#loginIdentifier, #regNick, #recoveryNick, #tgHandleInput, #tgBackStepBtn");
+    const field = modalBody.querySelector("#loginIdentifier, #regNick, #bindNick, #authEmail, #tgHandleInput, #tgBackStepBtn");
     (field || modalCloseBtn).focus({ preventScroll: true });
   }
 
@@ -130,10 +130,11 @@ globalThis.EnduroModules.dialogs = function createDialogs({
     const tab = state.authModalTab || "login";
     const isLogin = tab === "login";
     const isReg = tab === "register";
-    const isForgot = tab === "forgot";
+    const bind = tab === "bind";
     const titleMap = {
       login: "Вход",
       register: "Регистрация",
+      bind: "Привязка почты",
       forgot: "Сброс пароля"
     };
     const renderPassField = (inputId, passKey, placeholder, minLen, isRequired, valueAttr) => {
@@ -147,13 +148,15 @@ globalThis.EnduroModules.dialogs = function createDialogs({
         </div>`;
     };
 
+    const emailField = `<div class="field"><label for="authEmail">${isReg ? "Почта (необязательно)" : "Электронная почта"}</label><input type="email" id="authEmail" placeholder="name@example.ru" maxlength="254" autocomplete="email" ${isReg ? "" : "required"}></div>`;
+    const verify = '<div class="field auth-verify hidden"><p role="status"></p><label for="mailCode">Код из письма</label><input id="mailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр"><button type="button" class="link-btn" data-edit-email>Изменить данные или отправить ещё раз</button></div>';
     let bodyAuthHtml = "";
     if (isLogin) {
       bodyAuthHtml = `
         <form id="authLoginForm" class="form-stack" novalidate>
           <div class="field">
-            <label for="loginIdentifier">Никнейм или почта владельца</label>
-            <input id="loginIdentifier" type="text" value="${esc(state.authDraftPhone || "")}" placeholder="Твой никнейм" autocomplete="username" required>
+            <label for="loginIdentifier">Ник или почта</label>
+            <input id="loginIdentifier" type="text" value="${esc(state.authDraftPhone || "")}" placeholder="Ник или адрес почты" autocomplete="username" required>
           </div>
           <div class="field">
             <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -161,7 +164,7 @@ globalThis.EnduroModules.dialogs = function createDialogs({
               <button class="link-btn" type="button" data-auth-tab="forgot">Забыл пароль?</button>
             </div>
             ${renderPassField("loginPassword", "login", "Введи пароль", 0, true)}
-            <label id="ownerCodeField" class="${state.authDraftPhone?.includes("@") ? "" : "hidden"}">Код из приложения, если включён второй фактор
+            <label id="ownerCodeField" class="hidden">Код из приложения, если включён второй фактор
               <input id="ownerCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
             </label>
           </div>
@@ -188,6 +191,8 @@ globalThis.EnduroModules.dialogs = function createDialogs({
               <div id="regNickError" class="field-error hidden"></div>
             </div>
           </div>
+          ${emailField}
+          <p class="field-hint" style="margin:0">Без почты сбросить пароль не получится. Привязать её можно позже.</p>
           <div class="form-grid">
             <div class="field">
               <label for="regPassword">Пароль</label>
@@ -198,13 +203,7 @@ globalThis.EnduroModules.dialogs = function createDialogs({
               </div>
               <div id="regPassError" class="field-error hidden"></div>
             </div>
-            <div class="field">
-              <label for="regPasswordConfirm">Повтори пароль</label>
-              ${renderPassField("regPasswordConfirm", "regConfirm", "Повтор пароля", 12, true)}
-              <div id="regConfirmError" class="field-error hidden"></div>
-            </div>
           </div>
-          <p class="field-hint" role="note">После регистрации сохрани резервный код. Он понадобится, если забудешь пароль.</p>
           <div class="field">
             <div style="display:flex; align-items:flex-start; gap:8px;">
               <input id="regLegalConsent" name="legalConsent" type="checkbox" required aria-required="true" aria-describedby="regConsentError" style="margin-top:3px; flex-shrink:0;">
@@ -214,21 +213,19 @@ globalThis.EnduroModules.dialogs = function createDialogs({
             </div>
             <div id="regConsentError" class="field-error hidden" role="alert" aria-live="polite"></div>
           </div>
+          ${verify}
           <button class="btn btn-primary" type="submit">Создать аккаунт</button>
         </form>`;
-    } else if (isForgot) {
+    } else {
       bodyAuthHtml = `
-        <form id="forgotPasswordForm" class="form-stack" novalidate>
-          <p style="margin:0; font-size:13px; color:var(--text-secondary);">Введи ник и одноразовый резервный код, полученный при регистрации.</p>
-          <div class="field"><label for="recoveryNick">Никнейм</label><input id="recoveryNick" required></div>
-          <div class="form-grid">
-            <div class="field"><label for="forgotCode">Резервный код</label><input id="forgotCode" autocomplete="off" required></div>
-            <div class="field">
-              <label for="forgotNewPass">Новый пароль</label>
-              ${renderPassField("forgotNewPass", "forgot", "Минимум 12 символов", 12, true)}
-            </div>
-          </div>
-          <button class="btn btn-primary" type="submit">Сохранить пароль</button>
+        <form id="${bind ? "bindEmailForm" : "forgotPasswordForm"}" class="form-stack" novalidate>
+          ${bind ? `<div class="field"><label for="bindNick">Никнейм</label><input id="bindNick" autocomplete="username" required></div>
+          <div class="field"><label for="bindPass">Текущий пароль</label>${renderPassField("bindPass","bind","Пароль от аккаунта",0,true)}</div>` : ""}
+          ${emailField}
+          ${verify}
+          ${bind ? "" : `<div class="field auth-reset hidden"><label for="forgotNewPass">Новый пароль</label>${renderPassField("forgotNewPass","forgot","Минимум 12 символов",12,true)}</div>`}
+          <button class="btn btn-primary" type="submit">Получить письмо</button>
+          ${bind ? "" : '<button class="link-btn" type="button" data-auth-tab="bind">Нет привязанной почты? Привязать по паролю</button>'}
         </form>`;
     }
 

@@ -43,7 +43,7 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   }
   const account = adminReady ? { nick: username, email: email.trim().toLowerCase() } : null;
   const token = cookieToken(request, cookieName);
-  if (adminReady && token && env.RIDERS) {
+  if (adminReady && token && env.RIDERS && request.method !== "OPTIONS") {
     const expires = await getSessionExpiry(token, secret);
     if (expires) {
       const logout = request.method === "POST" && url.pathname === "/logout" && request.headers.get("origin") === url.origin;
@@ -127,6 +127,10 @@ export async function handleAdminRequest(request, env, upstreamFetch = fetch) {
   }
   if (/^\/(?:app\.js|data\.js|styles\.css)$/.test(url.pathname) || url.pathname.startsWith("/assets/")) {
     return upstreamFetch(site + url.pathname + url.search);
+  }
+  if (/^\/info\/[a-z0-9-]+\/?$/.test(url.pathname)) {
+    const cleanPath = url.pathname.endsWith("/") ? url.pathname : url.pathname + "/";
+    return new Response(null, { status: 303, headers: securityHeaders({ Location: site + cleanPath }) });
   }
   return new Response(null, { status: 404, headers: securityHeaders() });
 }

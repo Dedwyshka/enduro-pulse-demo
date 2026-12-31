@@ -255,7 +255,7 @@ export async function handleRidersProxy(request, url, env, { adminReady, usernam
       return Response.json({ error: "Проверка сессии временно недоступна." }, { status: 503, headers: h });
     }
   }
-  if (!env.RIDERS || (["register", "recover", "login", "renewRecovery"].includes(action) && (!username || !(env.RIDER_PEPPER || secret)))) {
+  if (!env.RIDERS || (["register", "login", "sendCode", "resetPassword", "bindEmail"].includes(action) && (!username || !(env.RIDER_PEPPER || secret)))) {
     return Response.json({ error: "Клуб временно недоступен. Попробуй позже." }, { status: 503, headers: h });
   }
   const token = cookieToken(request, "__Host-rider");

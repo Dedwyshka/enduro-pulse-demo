@@ -84,6 +84,7 @@ from races_lib.normalize import (  # noqa: E402
     _infer_region,
     _is_test_title,
     _norm_region,
+    _normalize_punctuation,
     _split_city_region,
     _truncate,
     _validate_coords,

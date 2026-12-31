@@ -421,7 +421,7 @@ test("EP-25 & EP-26: совместимость старого клиента и
 
     // В ответе load нет секретов env, хешей паролей, соли, кодов восстановления и ADMIN_EMAIL.
     const dump = JSON.stringify((await proxy("load", {}, { cookie: reg.cookie })).body);
-    for (const leaked of ["very-secret-password-123", env.ADMIN_EMAIL, env.ADMIN_SESSION_SECRET, reg.body.recovery, reg.cookie.split("=")[1]]) {
+    for (const leaked of ["very-secret-password-123", env.ADMIN_EMAIL, env.ADMIN_SESSION_SECRET, reg.cookie.split("=")[1]]) {
       assert.ok(!dump.includes(leaked), "утечка в load");
     }
 

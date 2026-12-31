@@ -1,5 +1,24 @@
 {
-  "motorcycleContext": "\\b(?:hard[\\s-]+enduro|enduro(?:cross|gp|gb)|superenduro|motocross|motokross|supercross|supermotocross|mxgp|mx[\\s-]+academy|motorcycl(?:e|es|ing)|motorbikes?|dirt[\\s-]+bikes?|motorr(?:ad|äder|aeder)|dakar|rally(?:e)?[\\s-]+(?:raid|bikes?|motorcycles?)|arctic[\\s-]+leopard|stark[\\s-]+varg|two[\\s-]?strokes?|2[\\s-]?strokes?|factory[\\s-]+editions?|off[\\s-]?road[\\s-]+motorcycl(?:e|es))\\b",
+  "motorcycleContext": "\\b(?:hard[\\s-]+enduro|enduro(?:cross|gp|gb)|superenduro|motocross|motokross|supercross|supermotocross|mxgp|mx[\\s-]+academy|motorcycl(?:e|es|ing)|motorbikes?|dirt[\\s-]+bikes?|motorr(?:ad|äder|aeder)|dakar|rally(?:e)?[\\s-]+(?:raid|bikes?|motorcycles?)|arctic[\\s-]+leopard|stark[\\s-]+varg|dust[\\s-]+moto|tm[\\s-]+racing|beta[\\s-]+(?:racing|factory|rr|rx)|gasgas|sherco|husqvarna|rieju|fantic|ktm|mission[\\s-]+1000|isde|6days|x-?trial|two[\\s-]?strokes?|2[\\s-]?strokes?|factory[\\s-]+editions?|off[\\s-]?road[\\s-]+motorcycl(?:e|es))\\b",
+  "protectedTerms": [
+    "TM Racing",
+    "Stark Varg",
+    "Dust Moto",
+    "Mission 1000",
+    "Hard Enduro",
+    "SuperEnduro",
+    "EnduroGP",
+    "GasGas",
+    "Husqvarna",
+    "Sherco",
+    "Fantic",
+    "Rieju",
+    "Dakar",
+    "Beta",
+    "KTM",
+    "ISDE",
+    "FIM"
+  ],
   "bicycleContext": "\\b(?:bicycles?|cycling|(?:mountain|gravel)[\\s-]?(?:bikes?|biking)|hardtails?|enduro[\\s-]+world[\\s-]+series|uci|mtb|e[\\s-]?mtb|bmx|pedal[\\s-]+(?:assist|powered)|e[\\s-]?bikes?|fahrr(?:ad|äder|aeder))\\b|велосипед",
   "bikeWord": "\\bbike(s)?\\b(?![\\s-]+magazine\\b)",
   "bikeTranslations": {
@@ -56,6 +75,10 @@
     ["\\bstreet[- ]legal enduro(?: motorcycle)?\\b", "enduro motorcycle with approval for public roads"],
     ["\\bcoming for KTM\\b", "to compete with KTM"],
     ["\\bdual[- ]sport (?:motorcycle )?segment\\b", "segment of motorcycles for road and off-road use"],
-    ["\\bdual[- ]sport (?:bikes|motorcycles)\\b", "motorcycles for road and off-road use"]
+    ["\\bdual[- ]sport (?:bikes|motorcycles)\\b", "motorcycles for road and off-road use"],
+    ["\\belectric[\\s-]+podium\\b", "electric class podium"],
+    ["\\belektro[\\s-]?podium\\b", "Podium in der Elektroklasse"],
+    ["\\b(\\d+(?:[.,]\\d+)?)\\s*[- ]?mile\\s+range\\b", "$1-mile driving range"],
+    ["\\b(\\d+(?:[.,]\\d+)?)\\s*[- ]?km\\s+range\\b", "$1-km driving range"]
   ]
 }

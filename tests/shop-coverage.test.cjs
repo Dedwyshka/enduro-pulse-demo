@@ -28,7 +28,8 @@ test("EP-11/26. Доля учитывает время, флаги, полный
  assert.equal(shopHealth(payload,now+86400000).status,"stale");
  assert.equal(shopHealth({products:[{variants:[...Array(19).fill(entry()),entry({},"M, L")]}]},now).status,"ok");
  assert.equal(shopHealth({products:[{variants:[]}]},now).status,"failed");
- assert.match(withMonitor("Сводка",payload.monitor),/пропущено 2/i);
+ assert.match(withMonitor("Сводка",payload.monitor),/Сводка.*МСК.*цены подтверждены у 2.*наличие у 1/i);
+ assert.doesNotMatch(withMonitor("Сводка",payload.monitor),/пропущено|в очереди/i);
  assert.match(result.missing[0].stockReason,/попытк/i);
  assert.match(result.missing[1].priceReason,/12 ч/);
  assert.match(result.missing[2].priceReason,/нет цены/i);

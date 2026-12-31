@@ -6,8 +6,8 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
     normalizeAvatarPreset, normalizeBannerPreset, renderAvatarPresetVisual, renderAvatarInner,
     renderBannerArtwork, scrollMotion, navigateTo, syncNavActiveState, requireAuth,
     getFilteredRentals, showBikeTooltip, cancelAuth, openModal, closeModal, renderModalContent,
-    openLightbox, renderActiveView, toggleFavorite, shareEntity, readImageFile, riderRequest, showRecovery,
-    handleModalSubmit
+    openLightbox, renderActiveView, toggleFavorite, shareEntity, readImageFile, riderRequest,
+    isLinkedOwnerEmail, handleModalSubmit
   }) {
   function switchSettingsTab(tabId) {
     state.settingsTab = tabId;
@@ -80,18 +80,15 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
   }
 
   modalBody.addEventListener("click", async (e) => {
-    const renew = e.target.closest("[data-renew-recovery]");
-    if (renew) {
-      const session = state.session;
-      const field = modalBody.querySelector("#renewPassword");
-      if (!field.value) { field.focus(); return showToast("Введи текущий пароль."); }
-      const password = field.value;
-      field.value = "";
-      renew.disabled = true;
-      try {
-        const result = await riderRequest("renewRecovery", { password });
-        if (session === state.session && renew.isConnected && result?.recovery) showRecovery(result.recovery);
-      } finally { renew.disabled = false; }
+    const edit = e.target.closest("[data-edit-email]");
+    if (edit) {
+      const form = edit.form;
+      if (form.querySelector("[type=submit]").disabled) return;
+      form.classList.remove("is-verifying");
+      form.querySelectorAll(".auth-verify,.auth-reset").forEach(el => el.classList.add("hidden"));
+      form.querySelector("#mailCode").value = "";
+      form.querySelector("[type=submit]").textContent = form.id === "authRegisterForm" ? (form.querySelector("#authEmail").value.trim() ? "Продолжить" : "Создать аккаунт") : "Получить письмо";
+      form.querySelector("#authEmail").focus();
       return;
     }
     if (e.target.closest("[data-import-demo]")) {
@@ -298,7 +295,14 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
     if (id === "loginIdentifier") {
       state.authDraftPhone = e.target.value;
       const v = e.target.value.trim().toLowerCase();
-      document.getElementById("ownerCodeField")?.classList.toggle("hidden", !(v.includes("@") || v === "dedwyshka"));
+      const field = document.getElementById("ownerCodeField");
+      field?.classList.add("hidden");
+      void isLinkedOwnerEmail(v).then(owner => {
+        if (owner && e.target.value.trim().toLowerCase() === v) field?.classList.remove("hidden");
+      });
+    }
+    if (id === "authEmail" && e.target.form?.id === "authRegisterForm") {
+      e.target.form.querySelector("[type=submit]").textContent = e.target.value.trim() ? "Продолжить" : "Создать аккаунт";
     }
     if (id === "regNick") {
       const nick = e.target.value.trim();
@@ -313,11 +317,9 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
       return;
     }
 
-    if (id === "regPassword" || id === "regPasswordConfirm") {
+    if (id === "regPassword") {
       const passEl = document.getElementById("regPassword");
-      const confEl = document.getElementById("regPasswordConfirm");
       const pass = passEl ? passEl.value : "";
-      const conf = confEl ? confEl.value : "";
 
       const meter = document.getElementById("regStrengthMeter");
       const fill = document.getElementById("regStrengthFill");
@@ -331,7 +333,6 @@ globalThis.EnduroModules.modalEvents = function installModalEvents({
       }
 
       setInlineFieldError("regPassError", pass && (pass.length < 12 || pass.length > 128) ? "Пароль должен содержать от 12 до 128 символов" : "");
-      setInlineFieldError("regConfirmError", conf && conf !== pass ? "Пароли не совпадают" : "");
       return;
     }
 

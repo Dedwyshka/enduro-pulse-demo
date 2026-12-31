@@ -14,8 +14,47 @@ globalThis.EnduroModules.calendar = function createCalendar({
   }
   const BASE_CHANNELS_SNAPSHOT = (DATA.channels || []).map((ch) => ({ ...ch }));
   const RU_MONTHS_SHORT = ["ЯНВ", "ФЕВ", "МАР", "АПР", "МАЯ", "ИЮН", "ИЮЛ", "АВГ", "СЕН", "ОКТ", "НОЯ", "ДЕК"];
+  const RU_MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
   let lastLiveRacesSignature = "";
   let racesRefreshInFlight = null;
+
+  function formatIsoDateRu(isoStr) {
+    const m = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(String(isoStr || "").trim());
+    if (!m) return "";
+    const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+    if (dt.toISOString().slice(0, 10) !== m[0]) return "";
+    return `${Number(m[3])} ${RU_MONTHS_GEN[Number(m[2]) - 1]} ${m[1]}`;
+  }
+
+  function formatIsoDateRangeRu(startIso, endIso) {
+    const start = formatIsoDateRu(startIso);
+    if (!start) return "";
+    const end = endIso && endIso !== startIso ? formatIsoDateRu(endIso) : "";
+    if (!end) return start;
+    const s = String(startIso).split("-"), e = String(endIso).split("-");
+    if (s[0] === e[0] && s[1] === e[1]) return `${Number(s[2])}–${Number(e[2])} ${RU_MONTHS_GEN[Number(s[1]) - 1]} ${s[0]}`;
+    if (s[0] === e[0]) return `${Number(s[2])} ${RU_MONTHS_GEN[Number(s[1]) - 1]} – ${Number(e[2])} ${RU_MONTHS_GEN[Number(e[1]) - 1]} ${s[0]}`;
+    return `${start} – ${end}`;
+  }
+
+  function normalizeEventText(raw) {
+    const src = String(raw ?? "");
+    if (!src) return "";
+    const tokens = [];
+    const masked = src.replace(
+      /https?:\/\/[^\s<>"']+|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|(?:www\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.(?:ru|su|рф|com|org|net|me|io|pro|club|info|tv|app|dev)(?:\/[^\s<>"']*)?/gi,
+      (m) => { const idx = tokens.push(m) - 1; return `\u0000L${idx}\u0000`; }
+    );
+    const cleaned = masked
+      .replace(/\b(\d{4}-\d{2}-\d{2})\s*[—–-]\s*(\d{4}-\d{2}-\d{2})\b/g, (m, a, b) => formatIsoDateRangeRu(a, b) || m)
+      .replace(/(?<![\w/-])(\d{4}-\d{2}-\d{2})(?![\w/-])/g, (m, d) => formatIsoDateRu(d) || m)
+      .replace(/\s+([.!?:])([А-ЯЁA-Z«(])/g, "$1 $2")
+      .replace(/([а-яёa-z0-9»)"])([.!?])([А-ЯЁA-Z«"(])/g, "$1$2 $3")
+      .replace(/([А-ЯЁA-Z]{2,})([.!?])([А-ЯЁA-Z«"(])/g, "$1$2 $3")
+      .replace(/([а-яёА-ЯЁa-zA-Z»)])(:)([А-ЯЁA-Z«(])/g, "$1$2 $3")
+      .replace(/(»)([А-ЯЁA-Z0-9])/g, "$1 $2");
+    return cleaned.replace(/\u0000L(\d+)\u0000/g, (_, i) => tokens[Number(i)]);
+  }
 
   function parseIsoDateParts(isoStr) {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(isoStr || ""));
@@ -42,8 +81,9 @@ globalThis.EnduroModules.calendar = function createCalendar({
     const coordsText = race.coords && race.coords.lat != null && race.coords.lng != null
       ? ` (${Number(race.coords.lat).toFixed(5)}, ${Number(race.coords.lng).toFixed(5)})`
       : "";
+    const dateLine = formatIsoDateRangeRu(race.startDate, race.endDate);
     const statusLine = [
-      race.startDate && race.endDate && race.endDate !== race.startDate ? `${race.startDate} — ${race.endDate}` : race.startDate,
+      dateLine,
       race.stale ? "Статус регистрации уточните у организатора" : race.registrationLabel,
       !race.stale && race.competitorsCount != null
         ? `Участников: ${race.competitorsCount}${race.maxCompetitors ? ` / ${race.maxCompetitors}` : ""}`
@@ -88,10 +128,10 @@ globalThis.EnduroModules.calendar = function createCalendar({
       rating: prev ? prev.rating : 0,
       reviewsCount: prev ? prev.reviewsCount : 0,
       details: {
-        description: `${race.summary || "Официальный анонс соревнования по эндуро."}${extraInfo}`.trim(),
-        route: [race.discipline || "Эндуро", location].filter(Boolean).join(" · "),
+        description: normalizeEventText(`${race.summary || "Официальный анонс соревнования по эндуро."}${extraInfo}`).trim(),
+        route: normalizeEventText([race.discipline || "Эндуро", location].filter(Boolean).join(" · ")),
         requirements: classes.length > 0 ? `Классы: ${classes.join(", ")}` : "Классы уточняются в регламенте организатора.",
-        schedule: statusLine || "Уточняйте в источнике",
+        schedule: normalizeEventText(statusLine) || "Уточняйте в источнике",
         cost: race.feeText || "По регламенту организатора",
         meetingPoint: `${location}${coordsText}`
       },
