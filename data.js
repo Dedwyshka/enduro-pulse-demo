@@ -732,13 +732,21 @@ window.ENDURO_DATA = {
           "name": "Питбайк 125 см³",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "exampleKey": "Парк клуба",
+          "examplePhoto": "./assets/rentals/fleet/r1-40ed3e74a5756392.webp",
+          "catalogPhoto": "./assets/bikes/catalog/kayo-tt125.webp",
+          "catalogLabel": "Пример · KAYO TT125"
         },
         {
           "name": "Полноразмерный эндуро",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "exampleKey": "Парк клуба",
+          "examplePhoto": "./assets/rentals/fleet/r1-40ed3e74a5756392.webp",
+          "catalogPhoto": "./assets/bikes/gr8-300.jpg",
+          "catalogLabel": "Пример · GR8 300"
         }
       ],
       "fleet": [
@@ -900,13 +908,17 @@ window.ENDURO_DATA = {
           "name": "Питбайк 125 см³",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/catalog/kayo-tt125.webp",
+          "catalogLabel": "Пример · KAYO TT125"
         },
         {
           "name": "Эндуро 250 см³",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/ktm-250-excf.jpg",
+          "catalogLabel": "Пример · KTM 250 EXC-F"
         },
         {
           "name": "KEWS 250",
@@ -1208,69 +1220,90 @@ window.ENDURO_DATA = {
       "freshUpdate": null,
       "bikes": [
         {
-          "name": "Питбайк 110 см³",
+          "name": "SSSR CORE 17/14 автомат",
           "spec": {
-            "cls": "Питбайк"
-          }
+            "cls": "Питбайк 125 см³"
+          },
+          "photo": "./assets/rentals/fleet/r7-3842120d94c0479c.webp"
         },
         {
-          "name": "Питбайк 125 см³",
+          "name": "BSE EVO 3.0 12/10 автомат",
           "spec": {
-            "cls": "Питбайк"
-          }
+            "cls": "Питбайк 110 см³"
+          },
+          "photo": "./assets/rentals/fleet/r7-f00b59598929bea4.webp"
+        },
+        {
+          "name": "BSE PH 17/14 полуавтомат",
+          "spec": {
+            "cls": "Питбайк 125 см³"
+          },
+          "photo": "./assets/rentals/fleet/r7-5adedf08c374adf7.webp"
         },
         {
           "name": "Avantis A7",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r7-f581e0e21e546469.webp"
         },
         {
           "name": "Hasky F5",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r7-28ab3dba3b1424d4.webp"
         },
         {
           "name": "Full Crew",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/catalog/full-crew-thunderbolt-pr250.webp",
+          "catalogLabel": "Пример · Full Crew Thunderbolt PR250"
         },
         {
           "name": "STN G9",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r7-f1b97b6483122616.webp"
         },
         {
           "name": "BSE Z1",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r7-69512a17fd7f7bd1.webp"
         },
         {
           "name": "Hengjian",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/hengjian-z300.jpg",
+          "catalogLabel": "Пример · Hengjian Z300"
         },
         {
           "name": "Hasky F6 Pro Racing 174NB",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r7-62a1675836ca8483.webp"
         },
         {
           "name": "Эндуро 320 см³ 2Т",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/catalog/zm-tracer-320.webp",
+          "catalogLabel": "Пример · ZM Tracer 320 2Т"
         }
       ],
       "fleet": [
-        "Питбайк 110 см³",
-        "Питбайк 125 см³",
+        "SSSR CORE 17/14 автомат",
+        "BSE EVO 3.0 12/10 автомат",
+        "BSE PH 17/14 полуавтомат",
         "Avantis A7",
         "Hasky F5",
         "Full Crew",
@@ -1284,6 +1317,16 @@ window.ENDURO_DATA = {
         {
           "label": "Сайт Crossmania Club",
           "url": "https://crossmania.club",
+          "type": "website"
+        },
+        {
+          "label": "Эндуро",
+          "url": "https://crossmania.club/enduro",
+          "type": "website"
+        },
+        {
+          "label": "Питбайки",
+          "url": "https://crossmania.club/pitbike",
           "type": "website"
         }
       ],
@@ -1403,49 +1446,87 @@ window.ENDURO_DATA = {
       "freshUpdate": null,
       "bikes": [
         {
-          "name": "Suzuki",
+          "name": "Honda CRF50",
           "spec": {
-            "cls": "Марка"
-          }
+            "cls": "Мотокросс"
+          },
+          "photo": "./assets/rentals/fleet/r9-2d85e0132024f85f.webp"
         },
         {
-          "name": "Kawasaki",
+          "name": "Kawasaki KX 65",
           "spec": {
-            "cls": "Марка"
-          }
+            "cls": "Мотокросс"
+          },
+          "photo": "./assets/rentals/fleet/r9-5f36f9b9e4629322.webp"
         },
         {
-          "name": "Honda",
+          "name": "Kawasaki KX 85",
           "spec": {
-            "cls": "Марка"
-          }
+            "cls": "Мотокросс"
+          },
+          "photo": "./assets/rentals/fleet/r9-eb9f624b79bdceb3.webp"
         },
         {
-          "name": "Yamaha",
+          "name": "Husqvarna TC 125 2019",
           "spec": {
-            "cls": "Марка"
-          }
+            "cls": "Мотокросс"
+          },
+          "photo": "./assets/rentals/fleet/r9-0cc3ac8abae31477.webp"
         },
         {
-          "name": "KTM",
+          "name": "Suzuki RMZ250",
           "spec": {
-            "cls": "Марка"
-          }
+            "cls": "Мотокросс"
+          },
+          "photo": "./assets/rentals/fleet/r9-f6fb84548a1c9548.webp"
         },
         {
-          "name": "Husqvarna",
+          "name": "Surron Ultra Bee",
           "spec": {
-            "cls": "Марка"
-          }
+            "cls": "Электромотоцикл"
+          },
+          "photo": "./assets/rentals/fleet/r9-5b2b11ae010a06bd.webp"
+        },
+        {
+          "name": "Surron X Light",
+          "spec": {
+            "cls": "Электромотоцикл"
+          },
+          "photo": "./assets/rentals/fleet/r9-6b44d7321d3d8bc5.webp"
+        },
+        {
+          "name": "BUTCH X1 1.3 kW 12-10",
+          "spec": {
+            "cls": "Электромотоцикл"
+          },
+          "photo": "./assets/rentals/fleet/r9-971d3591ea2c2126.webp"
+        },
+        {
+          "name": "BUTCH X2 2000W/45а 14-12",
+          "spec": {
+            "cls": "Электромотоцикл"
+          },
+          "photo": "./assets/rentals/fleet/r9-4fef698bc21361d9.webp"
+        },
+        {
+          "name": "KAYO K4 300 MX",
+          "spec": {
+            "cls": "Эндуро"
+          },
+          "photo": "./assets/rentals/fleet/r9-00de7b5895bee8d3.webp"
         }
       ],
       "fleet": [
-        "Suzuki",
-        "Kawasaki",
-        "Honda",
-        "Yamaha",
-        "KTM",
-        "Husqvarna"
+        "Honda CRF50",
+        "Kawasaki KX 65",
+        "Kawasaki KX 85",
+        "Husqvarna TC 125 2019",
+        "Suzuki RMZ250",
+        "Surron Ultra Bee",
+        "Surron X Light",
+        "BUTCH X1 1.3 kW 12-10",
+        "BUTCH X2 2000W/45а 14-12",
+        "KAYO K4 300 MX"
       ],
       "sources": [
         {
@@ -1463,9 +1544,9 @@ window.ENDURO_DATA = {
       "vk": null,
       "telegram": null,
       "phone": "+7 (999) 111-89-99",
-      "fleetSource": "https://motoacademy.ru/about/",
-      "fleetStatus": "brands",
-      "fleetNote": "Клуб перечисляет марки. Конкретные модели уточни при записи."
+      "fleetSource": "https://motoacademy.ru/motorcycles/",
+      "fleetStatus": "models",
+      "fleetNote": "Техника из каталога школы. Подбор зависит от возраста, роста и программы занятия. KTM и Yamaha упомянуты отдельно без названий моделей."
     },
     {
       "id": "r10",
@@ -1500,7 +1581,9 @@ window.ENDURO_DATA = {
             "suspension": "Телескоп 41 мм",
             "color": "#F59E0B",
             "livery": "Tochka Gold"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/catalog/regulmoto-sport-003-pr300.webp",
+          "catalogLabel": "Фото из каталога"
         },
         {
           "name": "KAYO Basic 140",
@@ -1512,7 +1595,9 @@ window.ENDURO_DATA = {
             "suspension": "KKE",
             "color": "#EF4444",
             "livery": "Kayo Classic"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/catalog/kayo-basic-tt140.webp",
+          "catalogLabel": "Пример · KAYO Basic TT140"
         }
       ],
       "fleet": [
@@ -1536,7 +1621,8 @@ window.ENDURO_DATA = {
       "telegram": null,
       "fleetSource": "https://vk.com/tochka_enduro",
       "fleetStatus": "archive",
-      "fleetNote": "Архивные сведения. Уточни состав парка напрямую перед поездкой."
+      "fleetNote": "Архивные сведения. Уточни состав парка напрямую перед поездкой.",
+      "coverIsLogo": true
     },
     {
       "id": "r11",
@@ -1568,25 +1654,41 @@ window.ENDURO_DATA = {
           "name": "KAYO TT125",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "exampleKey": "Парк Питбайк",
+          "examplePhoto": "./assets/rentals/fleet/r11-b15e3cd6d8139642.webp",
+          "catalogPhoto": "./assets/bikes/catalog/kayo-tt125.webp",
+          "catalogLabel": "Фото из каталога"
         },
         {
           "name": "KAYO K1",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "exampleKey": "Парк Эндуро",
+          "examplePhoto": "./assets/rentals/fleet/r11-7e15892c3f2b7a00.webp",
+          "catalogPhoto": "./assets/bikes/kayo-k1.jpg",
+          "catalogLabel": "Фото из каталога"
         },
         {
           "name": "KAYO T2",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "exampleKey": "Парк Эндуро",
+          "examplePhoto": "./assets/rentals/fleet/r11-7e15892c3f2b7a00.webp",
+          "catalogPhoto": "./assets/bikes/kayo-t2.jpg",
+          "catalogLabel": "Фото из каталога"
         },
         {
           "name": "BSE Z9",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "exampleKey": "Парк Эндуро",
+          "examplePhoto": "./assets/rentals/fleet/r11-7e15892c3f2b7a00.webp",
+          "catalogPhoto": "./assets/bikes/catalog/bse-z9.webp",
+          "catalogLabel": "Фото из каталога"
         }
       ],
       "fleet": [
@@ -2079,7 +2181,9 @@ window.ENDURO_DATA = {
             "suspension": "WP / Sachs 230 мм, 21/17",
             "color": "#1D4ED8",
             "livery": "Racing Blue"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/catalog/bmw-f800gs-adventure.webp",
+          "catalogLabel": "Фото из каталога"
         },
         {
           "name": "BMW R1200GS Adventure LC",
@@ -2105,13 +2209,17 @@ window.ENDURO_DATA = {
           "name": "BMW K1600GT",
           "spec": {
             "cls": "Туристический"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/catalog/bmw-k1600gt.webp",
+          "catalogLabel": "Фото из каталога"
         },
         {
           "name": "BMW K1600GTL",
           "spec": {
             "cls": "Туристический"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/catalog/bmw-k1600gtl.webp",
+          "catalogLabel": "Фото из каталога"
         }
       ],
       "fleet": [
@@ -2282,19 +2390,22 @@ window.ENDURO_DATA = {
           "name": "Эндуро 300 см³ с жидкостным охлаждением",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r18-b1806cccb97de93f.webp"
         },
         {
           "name": "Питбайк",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r18-72cb6524350f2759.webp"
         },
         {
           "name": "Эндуро 150–250 см³",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r18-cb03861007959393.webp"
         }
       ],
       "fleet": [
@@ -2316,7 +2427,7 @@ window.ENDURO_DATA = {
       "reviews": [],
       "fleetSource": "https://enduro.club/enduro",
       "fleetStatus": "types",
-      "fleetNote": "Клуб указывает типы техники без полного списка моделей."
+      "fleetNote": "Фотографии из тарифов клуба показывают классы техники. Конкретную модель уточни при записи."
     },
     {
       "id": "r19",
@@ -2727,35 +2838,55 @@ window.ENDURO_DATA = {
       "freshUpdate": null,
       "bikes": [
         {
-          "name": "Питбайк 50–190 см³ (автомат)",
+          "name": "KAYO 17/14 KRZ",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r22-51d71df5933d739f.webp"
         },
         {
-          "name": "Питбайк 50–190 см³ (полуавтомат)",
+          "name": "BSE 150",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r22-6b840d878a3c37d5.webp"
         },
         {
-          "name": "Питбайк 50–190 см³ (механика)",
+          "name": "SSSR CORE 125",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r22-28b5ad561a4df644.webp"
         },
         {
-          "name": "Эндуро 190–300 см³",
+          "name": "KAYO T2 250",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "photo": "./assets/rentals/fleet/r22-5b144c9db0958f3d.webp"
+        },
+        {
+          "name": "BSE 250",
+          "spec": {
+            "cls": "Эндуро"
+          },
+          "photo": "./assets/rentals/fleet/r22-14f2794385829e31.webp"
+        },
+        {
+          "name": "BSE 200",
+          "spec": {
+            "cls": "Эндуро"
+          },
+          "photo": "./assets/rentals/fleet/r22-67c3d91930af2d10.webp"
         }
       ],
       "fleet": [
-        "Питбайк 50–190 см³ (автомат)",
-        "Питбайк 50–190 см³ (полуавтомат)",
-        "Питбайк 50–190 см³ (механика)",
-        "Эндуро 190–300 см³"
+        "KAYO 17/14 KRZ",
+        "BSE 150",
+        "SSSR CORE 125",
+        "KAYO T2 250",
+        "BSE 250",
+        "BSE 200"
       ],
       "sources": [
         {
@@ -2766,8 +2897,8 @@ window.ENDURO_DATA = {
       ],
       "reviews": [],
       "fleetSource": "https://prokatpit.ru/",
-      "fleetStatus": "types",
-      "fleetNote": "Клуб указывает типы техники без полного списка моделей."
+      "fleetStatus": "models",
+      "fleetNote": "Питбайки 50–190 см³ с автоматом, полуавтоматом или механикой. Эндуро 190–300 см³. Наличие модели уточни при записи."
     },
     {
       "id": "r23",
@@ -2810,43 +2941,57 @@ window.ENDURO_DATA = {
           "name": "KTM",
           "spec": {
             "cls": "Марка"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/ktm-300-exc.jpg",
+          "catalogLabel": "Пример · KTM 300 EXC"
         },
         {
           "name": "GasGas",
           "spec": {
             "cls": "Марка"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/catalog/gasgas-ec-300.webp",
+          "catalogLabel": "Пример · GasGas EC 300"
         },
         {
           "name": "Hasky",
           "spec": {
             "cls": "Марка"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/catalog/hasky-f5.webp",
+          "catalogLabel": "Пример · Hasky F5"
         },
         {
           "name": "Honda",
           "spec": {
             "cls": "Марка"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/catalog/honda-crf450x.webp",
+          "catalogLabel": "Пример · Honda CRF450X"
         },
         {
           "name": "Husqvarna",
           "spec": {
             "cls": "Марка"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/husqvarna-te-300.jpg",
+          "catalogLabel": "Пример · Husqvarna TE 300"
         },
         {
           "name": "Kawasaki",
           "spec": {
             "cls": "Марка"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/catalog/kawasaki-klx300r.webp",
+          "catalogLabel": "Пример · Kawasaki KLX300R"
         },
         {
           "name": "Питбайк",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/sssr-atom-125.jpg",
+          "catalogLabel": "Пример · SSSR Atom 125"
         }
       ],
       "fleet": [
@@ -2912,7 +3057,9 @@ window.ENDURO_DATA = {
           "name": "Эндуро на летний сезон",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/gr7-250.jpg",
+          "catalogLabel": "Пример · GR7 250"
         }
       ],
       "fleet": [
@@ -2979,13 +3126,17 @@ window.ENDURO_DATA = {
           "name": "BSE Z6",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/bse-z6.jpg",
+          "catalogLabel": "Фото из каталога"
         },
         {
           "name": "Avantis Enduro 300",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/avantis-enduro-300.jpg",
+          "catalogLabel": "Фото из каталога"
         },
         {
           "name": "KAYO T2 250 Enduro",
@@ -2997,7 +3148,9 @@ window.ENDURO_DATA = {
             "suspension": "FastAce 41 мм",
             "color": "#FF5A1F",
             "livery": "Kayo DMD"
-          }
+          },
+          "catalogPhoto": "./assets/bikes/kayo-t2.jpg",
+          "catalogLabel": "Фото из каталога"
         }
       ],
       "fleet": [
@@ -3099,19 +3252,31 @@ window.ENDURO_DATA = {
           "name": "KEWS PR 300",
           "spec": {
             "cls": "Эндуро"
-          }
+          },
+          "exampleKey": "Парк клуба",
+          "examplePhoto": "./assets/rentals/fleet/r27-0cf5ec74a1c131a9.webp",
+          "catalogPhoto": "./assets/bikes/catalog/kews-k16-pr300.webp",
+          "catalogLabel": "Пример · KEWS K16 PR300"
         },
         {
           "name": "KAYO TTR 125",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "exampleKey": "Парк клуба",
+          "examplePhoto": "./assets/rentals/fleet/r27-0cf5ec74a1c131a9.webp",
+          "catalogPhoto": "./assets/bikes/catalog/kayo-tt125.webp",
+          "catalogLabel": "Пример · KAYO TT125"
         },
         {
           "name": "KAYO Mini 75",
           "spec": {
             "cls": "Питбайк"
-          }
+          },
+          "exampleKey": "Парк клуба",
+          "examplePhoto": "./assets/rentals/fleet/r27-0cf5ec74a1c131a9.webp",
+          "catalogPhoto": "./assets/bikes/catalog/kayo-mini-ts70.webp",
+          "catalogLabel": "Пример · KAYO Mini TS70"
         }
       ],
       "fleet": [
@@ -3133,6 +3298,11 @@ window.ENDURO_DATA = {
         {
           "label": "Прайс от 12 мая 2025",
           "url": "https://t.me/ridetourenduro/17",
+          "type": "telegram"
+        },
+        {
+          "label": "Фото парка",
+          "url": "https://t.me/ridetourenduro/16",
           "type": "telegram"
         }
       ],
