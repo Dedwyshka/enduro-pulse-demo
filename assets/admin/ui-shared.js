@@ -65,6 +65,12 @@
       editing: null, // { kind, id (null = create), draft }
       lastRouteItemKey: "",
       newsSubTab: "all", // "all" | "queue"
+      newsQueue: {
+        loading: false, loaded: false, error: "", items: [],
+        counts: { pending: 0, approved: 0, rejected: 0 },
+        filter: "pending", editingId: null, highlightId: null,
+        lastHashQueueId: "", busyId: null, topicBusy: false, telegramTopicReady: null
+      },
       forumSubTab: "posts", // "posts" | "channels"
       filters: {
         reports: { status: "all", type: "all", reason: "all", query: "", selected: new Set(), showDecisions: false, editingNoteId: null },

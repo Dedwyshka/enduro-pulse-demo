@@ -1,7 +1,7 @@
 "use strict";
 (function (root) {
   root.EnduroAdminModules = root.EnduroAdminModules || {};
-  root.EnduroAdminModules.uiStudioEvents = function createUiStudioEvents({ shared, actions, moderation, formsParse, hooks }) {
+  root.EnduroAdminModules.uiStudioEvents = function createUiStudioEvents({ shared, actions, moderation, formsParse, newsQueue, hooks }) {
     const { rt, uiState, getStore, getActiveNick, notify, showUndoBar, captureSearchFocus, restoreSearchFocus, navigateHash } = shared;
     const { apply, runEditorChange, syncEntityToWorker } = actions;
     const { bindModerationQueue } = moderation;
@@ -35,6 +35,9 @@
       // Bind Moderation Queue if present
       if (uiState.section === "reports") {
         bindModerationQueue(rootEl, { ...ctx, data: ctx.DATA, refresh: ctx.onDataChange }, rerender);
+      }
+      if (uiState.section === "news" && uiState.newsSubTab === "queue") {
+        newsQueue?.bindForm?.(rootEl, ctx, rerender);
       }
 
       // Bind active CRUD form if open
@@ -251,13 +254,7 @@
           }
           return;
         }
-        const newsSub = e.target.closest("[data-news-subtab]");
-        if (newsSub) {
-          uiState.newsSubTab = newsSub.dataset.newsSubtab;
-          uiState.editing = null;
-          rerender();
-          return;
-        }
+        if (newsQueue?.handleEvent?.(e, ctx, rerender)) return;
         const forumSub = e.target.closest("[data-forum-subtab]");
         if (forumSub) {
           uiState.forumSubTab = forumSub.dataset.forumSubtab;

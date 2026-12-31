@@ -5,8 +5,8 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
     getSortedNews, normalizeLiveNewsItem, publishedNewsFeed, adminSession, publishedNewsCacheKey,
     canViewNewsCoverLog, rememberPendingNewsCoverHistory, saveNewsCoverHistory,
     isPromoNormalizedNews, pagesNewsSources, feedUrl, getNewsJson, upgradeExistingNewsContent,
-    loadMotoGlossary, applyNewsTextOverrides, fetchPagesNews, renderActiveView, club,
-    isDuplicateNewsStory
+    loadMotoGlossary, applyNewsTextOverrides, fetchPagesNews, fetchApprovedNewsQueue,
+    applyApprovedNewsOverlay, renderActiveView, club, isDuplicateNewsStory
   }) {
   let initialPublishedNewsPending = Boolean(publishedNewsFeed);
   let nextPagesNewsCheckAt = 0;
@@ -26,6 +26,7 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
     let updatedCovers = 0;
     let updatedText = false;
     let updatedContent = 0;
+    let overlayChanged = false;
     let snapshotAvailable = false;
     let checkedSources = 0;
     let incomplete = false;
@@ -39,6 +40,9 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
     const snapshotLocalCovers = new Set();
 
     const snapshotRequest = getNewsJson(publishedNewsFeed || "./api/live-news", publishedNewsFeed ? 6500 : 30000).catch(() => null);
+    const approvedQueueRequest = typeof fetchApprovedNewsQueue === "function"
+      ? fetchApprovedNewsQueue(4000).catch(() => null)
+      : Promise.resolve(null);
     const glossary = publishedNewsFeed ? await loadMotoGlossary().catch(() => null) : null;
 
     function removeGone(item) {
@@ -138,6 +142,16 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
       // Keep the current feed visible when its snapshot is unavailable.
     }
 
+    let hiddenOverlayIds = new Set();
+    try {
+      const overlay = await approvedQueueRequest;
+      if (overlay && typeof applyApprovedNewsOverlay === "function") {
+        const res = applyApprovedNewsOverlay(overlay, { DATA, existingById, normalizeLiveNewsItem, publishable, add });
+        hiddenOverlayIds = res.hiddenIds;
+        if (res.changed) overlayChanged = true;
+      }
+    } catch (_) {}
+
     function showInitialFeed() {
       initialPublishedNewsPending = false;
       if (state.activeTab === "news" && /^#\/news\/[^/?#]+/.test(window.location.hash)) syncFromHash();
@@ -152,7 +166,7 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
         const cached = JSON.parse(localStorage.getItem(publishedNewsCacheKey) || "[]");
         if (Array.isArray(cached)) {
           const stale = cached.filter(item => {
-            if (!item || isNewsDigest(item)) return false;
+            if (!item || isNewsDigest(item) || hiddenOverlayIds.has(String(item.id || ""))) return false;
             const fresh = existingById.get(item.id);
             if (fresh && upgradeExistingNewsContent(fresh, item)) updatedContent++;
             return !fresh && !(Array.isArray(item.sources) && item.sources.some(src => existingByUrl.has(feedUrl(src?.url))));
@@ -196,7 +210,7 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
       }
     }
 
-    if (publishedNewsFeed && (initialLoad || addedCount || updatedCovers || updatedText || updatedContent)) {
+    if (publishedNewsFeed && (initialLoad || addedCount || updatedCovers || updatedText || updatedContent || overlayChanged)) {
       try {
         const recent = getSortedNews().filter((item) => /^live_[a-z0-9_]+$/.test(item.id)).slice(0, 40);
         localStorage.setItem(publishedNewsCacheKey, JSON.stringify(recent));
@@ -271,7 +285,7 @@ globalThis.EnduroModules.newsFeed = function createNewsFeed({
         void saveNewsCoverHistory();
       }
     }
-    if (initialLoad || addedCount > 0 || updatedCovers > 0 || updatedText || updatedContent > 0 || ((coverRejections.length || recordedAuditBatch) && state.activeTab === "news")) {
+    if (initialLoad || addedCount > 0 || updatedCovers > 0 || updatedText || updatedContent > 0 || overlayChanged || ((coverRejections.length || recordedAuditBatch) && state.activeTab === "news")) {
       const refocus = button && document.activeElement === button;
       const keepExpandedId = !manual && state.activeTab === "news" ? state.expandedNewsId : null;
       const prevExpandedEl = keepExpandedId

@@ -22,6 +22,7 @@ import {
   handleNewsLikes,
 } from "./lib/riders-forum.mjs";
 import { handleProfileSync } from "./lib/riders-profile-sync.mjs";
+import { handleNewsQueue } from "./lib/riders-news-queue.mjs";
 import { createTelegramNotifier } from "./lib/telegram-notify.mjs";
 
 export class Riders {
@@ -124,6 +125,9 @@ export class Riders {
     if (action === "inaccuracy") return submitInaccuracy({ data, me, ip, now, limited, q, notify: (ev) => this.notifyModeration(ev) });
     if (action === "telegramRoutesGet" || action === "telegramRoutesSet") {
       return handleTelegramRoutes({ action, data, moderator, now, q });
+    }
+    if (["newsQueueIngest", "newsQueueSetTg", "newsQueueList", "newsQueueDecide", "newsQueuePublic"].includes(action)) {
+      return handleNewsQueue({ action, data, moderator, now, q, owner: this.owner });
     }
     if (action === "telegramAction") {
       return handleTelegramModerationAction({

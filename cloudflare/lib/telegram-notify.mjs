@@ -45,6 +45,7 @@ export function telegramBotConfig(env, savedRoutes = {}) {
     inaccuracy: parsePositiveInt(savedRoutes?.topic_inaccuracy ?? env?.TELEGRAM_TOPIC_INACCURACY) || fallbackThread,
     forum_media: parsePositiveInt(savedRoutes?.topic_media ?? env?.TELEGRAM_TOPIC_MEDIA) || fallbackThread,
     log: parsePositiveInt(savedRoutes?.topic_log ?? env?.TELEGRAM_TOPIC_LOG) || fallbackThread,
+    news: parsePositiveInt(savedRoutes?.topic_news ?? env?.TELEGRAM_TOPIC_NEWS) || fallbackThread,
   };
   return {
     enabled: Boolean(token && chatIds.length),
@@ -75,16 +76,20 @@ export async function telegramApiCall(token, method, payload, transport = null) 
   return { ok: true, result: body?.result ?? null };
 }
 
-export async function sendTelegramHtml({ token, chatId, threadId, html, replyMarkup }, transport = null) {
-  const payload = { chat_id: chatId, text: html, parse_mode: "HTML", disable_web_page_preview: true };
+export async function sendTelegramHtml({ token, chatId, threadId, html, replyMarkup, linkPreviewOptions }, transport = null) {
+  const payload = { chat_id: chatId, text: html, parse_mode: "HTML" };
+  if (linkPreviewOptions) payload.link_preview_options = linkPreviewOptions;
+  else payload.disable_web_page_preview = true;
   if (threadId) payload.message_thread_id = threadId;
   if (replyMarkup) payload.reply_markup = replyMarkup;
   const res = await telegramApiCall(token, "sendMessage", payload, transport);
   return res.ok ? { ok: true, messageId: res.result?.message_id ?? null } : res;
 }
 
-export async function editTelegramHtml({ token, chatId, messageId, html, replyMarkup }, transport = null) {
-  const payload = { chat_id: chatId, message_id: messageId, text: html, parse_mode: "HTML", disable_web_page_preview: true };
+export async function editTelegramHtml({ token, chatId, messageId, html, replyMarkup, linkPreviewOptions }, transport = null) {
+  const payload = { chat_id: chatId, message_id: messageId, text: html, parse_mode: "HTML" };
+  if (linkPreviewOptions) payload.link_preview_options = linkPreviewOptions;
+  else payload.disable_web_page_preview = true;
   if (replyMarkup) payload.reply_markup = replyMarkup;
   return telegramApiCall(token, "editMessageText", payload, transport);
 }

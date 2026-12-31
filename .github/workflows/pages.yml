@@ -82,6 +82,7 @@ jobs:
           CLOUDFLARE_WATCHDOG: ${{ inputs.cloudflare_watchdog }}
           SCHEDULE_CRON: ${{ github.event.schedule }}
           ENDURO_SHOP_FEEDS_CONFIG: ${{ vars.ENDURO_SHOP_FEEDS_CONFIG }}
+          NEWS_INGEST_SECRET: ${{ secrets.NEWS_INGEST_SECRET }}
         run: |
           rm -rf public
           mkdir -p public

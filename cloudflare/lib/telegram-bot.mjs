@@ -22,12 +22,18 @@ import {
   sendTelegramHtml,
   telegramBotConfig,
 } from "./telegram-notify.mjs";
+import {
+  NEWS_TOPIC_SPEC,
+  handleAddNewsTopic,
+  handleNewsCallback,
+} from "./telegram-news.mjs";
 
 const FORUM_TOPIC_SPECS = [
   { key: "topic_reports", name: "🚨 Жалобы", color: 16749490, intro: "🚨 <b>Подгруппа «Жалобы»</b>\nСюда прилетают жалобы на отзывы, комментарии и посты с кнопками «Скрыть» / «Отклонить»." },
   { key: "topic_inaccuracy", name: "⚠️ Неточности", color: 16766590, intro: "⚠️ <b>Подгруппа «Неточности»</b>\nСюда прилетают сообщения о неточностях в карточках и на сайте с кнопками «Исправлено» / «Отклонить»." },
   { key: "topic_media", name: "🖼 Медиа форума", color: 7322096, intro: "🖼 <b>Подгруппа «Медиа форума»</b>\nСюда прилетают фото и видео из новых постов на проверку." },
   { key: "topic_log", name: "📋 Журнал решений", color: 9367192, intro: "📋 <b>Подгруппа «Журнал решений»</b>\nСюда автоматически пишутся все действия модераторов из Telegram." },
+  NEWS_TOPIC_SPEC,
 ];
 
 function safeParseBody(raw) {
@@ -89,7 +95,19 @@ async function handleCallbackAction(cb, env, cfg, transport) {
     await answerCallbackQuery({ token: cfg.token, callbackQueryId: cb.id, text: "Нет прав доступа", showAlert: true }, transport);
     return { ignored: true };
   }
-  const match = /^m:([hrdfax]):(\d+)$/.exec(String(cb.data || ""));
+  const rawData = String(cb.data || "");
+  const newsMatch = /^n:([ar]):([A-Za-z0-9_-]{1,120})$/.exec(rawData);
+  if (newsMatch) {
+    return handleNewsCallback({
+      cb,
+      match: newsMatch,
+      actor: formatActor(cb.from),
+      callRiders: (action, data) => callRiders(env, action, data),
+      cfg,
+      transport,
+    });
+  }
+  const match = /^m:([hrdfax]):(\d+)$/.exec(rawData);
   if (!match) {
     await answerCallbackQuery({ token: cfg.token, callbackQueryId: cb.id, text: "Неизвестная кнопка" }, transport);
     return { ignored: true };
@@ -143,7 +161,7 @@ async function handleCallbackAction(cb, env, cfg, transport) {
   return { ok: true };
 }
 
-async function handleInitTopics(msg, env, cfg, transport) {
+async function handleInitTopics(msg, env, cfg, savedRoutes, transport) {
   const chatId = String(msg.chat.id);
   const threadId = msg.message_thread_id || null;
   if (!msg.chat?.is_forum) {
@@ -155,9 +173,15 @@ async function handleInitTopics(msg, env, cfg, transport) {
     }, transport);
     return;
   }
-  const createdRoutes = { chat_id: chatId };
-  const summaryLines = ["✅ <b>Подгруппы модерации созданы и привязаны:</b>", ""];
+  const sameChat = !savedRoutes?.chat_id || savedRoutes.chat_id === chatId;
+  const mergedRoutes = sameChat ? { ...savedRoutes, chat_id: chatId } : { chat_id: chatId };
+  const summaryLines = ["✅ <b>Подгруппы модерации готовы и привязаны:</b>", ""];
+  let createdCount = 0;
   for (const spec of FORUM_TOPIC_SPECS) {
+    if (sameChat && mergedRoutes[spec.key]) {
+      summaryLines.push(`• ${escapeTgHtml(spec.name)} — уже привязана (ID: <code>${escapeTgHtml(mergedRoutes[spec.key])}</code>)`);
+      continue;
+    }
     const res = await createForumTopic({ token: cfg.token, chatId, name: spec.name, iconColor: spec.color }, transport);
     if (!res.ok || !res.result?.message_thread_id) {
       await sendTelegramHtml({
@@ -169,12 +193,17 @@ async function handleInitTopics(msg, env, cfg, transport) {
       return;
     }
     const tid = res.result.message_thread_id;
-    createdRoutes[spec.key] = String(tid);
+    mergedRoutes[spec.key] = String(tid);
+    createdCount += 1;
     summaryLines.push(`• ${escapeTgHtml(spec.name)} (ID: <code>${tid}</code>)`);
     await sendTelegramHtml({ token: cfg.token, chatId, threadId: tid, html: spec.intro }, transport);
   }
-  await callRiders(env, "telegramRoutesSet", { routes: createdRoutes });
-  summaryLines.push("", "Теперь все новые жалобы, неточности и медиа будут сами раскладываться по своим подгруппам!");
+  if (createdCount > 0 || !sameChat || savedRoutes?.chat_id !== chatId) {
+    await callRiders(env, "telegramRoutesSet", { routes: mergedRoutes });
+  }
+  summaryLines.push("", createdCount > 0
+    ? "Теперь все новые жалобы, неточности, медиа и новости будут раскладываться по своим подгруппам!"
+    : "Все 5 подгрупп уже были настроены — дубликаты не создавались.");
   await sendTelegramHtml({ token: cfg.token, chatId, threadId, html: summaryLines.join("\n") }, transport);
 }
 
@@ -228,7 +257,12 @@ export async function handleTelegramWebhook(request, env, transport = null) {
   }
 
   if (cmd === "/init_topics") {
-    await handleInitTopics(msg, env, cfg, transport);
+    await handleInitTopics(msg, env, cfg, savedRoutes, transport);
+    return Response.json({ ok: true }, { headers: h });
+  }
+
+  if (cmd === "/add_news_topic") {
+    await handleAddNewsTopic({ msg, callRiders: (action, data) => callRiders(env, action, data), cfg, savedRoutes, transport });
     return Response.json({ ok: true }, { headers: h });
   }
 
@@ -240,12 +274,14 @@ export async function handleTelegramWebhook(request, env, transport = null) {
       "• 🚨 Жалобы — скрыть контент или отклонить",
       "• ⚠️ Неточности — отметить исправленным или отклонить",
       "• 🖼 Медиа форума — одобрить или скрыть пост",
+      "• 📰 Новости на проверку — опубликовать или отклонить (автопубликация через 3 ч)",
       "• 📋 Журнал решений — лог всех действий",
       "",
       "<b>Команды:</b>",
       "/reports — список открытых обращений",
-      "/status — сводка очереди модерации",
-      "/init_topics — создать 4 подгруппы в группе с «Темами»",
+      "/status — сводка очереди модерации и новостей",
+      "/init_topics — создать недостающие подгруппы (без дублей)",
+      "/add_news_topic — создать тему «📰 Новости на проверку»",
       "/id — показать ID чата и топика",
     ].join("\n");
     await sendTelegramHtml({ token: cfg.token, chatId, threadId, html, replyMarkup }, transport);
@@ -253,7 +289,10 @@ export async function handleTelegramWebhook(request, env, transport = null) {
   }
 
   if (cmd === "/status" || cmd === "/reports") {
-    const res = await callRiders(env, "reports").catch(() => null);
+    const [res, newsRes] = await Promise.all([
+      callRiders(env, "reports").catch(() => null),
+      cmd === "/status" ? callRiders(env, "newsQueueList").catch(() => null) : Promise.resolve(null),
+    ]);
     const reports = res?.ok && Array.isArray(res.payload?.reports) ? res.payload.reports : null;
     if (!reports) {
       await sendTelegramHtml({ token: cfg.token, chatId, threadId, html: "⚠️ Не удалось загрузить очередь модерации.", replyMarkup }, transport);
@@ -263,9 +302,16 @@ export async function handleTelegramWebhook(request, env, transport = null) {
     const media = reports.filter((r) => String(r.target || "").startsWith("forum-media:")).length;
     const complaints = reports.length - inaccuracies - media;
     if (cmd === "/status") {
-      const html = reports.length
-        ? [`📊 <b>Очередь модерации: ${reports.length}</b>`, `• 🚨 Жалобы: <b>${complaints}</b>`, `• ⚠️ Неточности: <b>${inaccuracies}</b>`, `• 🖼 Медиа форума: <b>${media}</b>`].join("\n")
-        : "✅ <b>В модерке чисто</b> — открытых жалоб и неточностей нет.";
+      const pendingNews = newsRes?.ok ? Number(newsRes.payload?.counts?.pending || 0) : 0;
+      const html = (reports.length || pendingNews)
+        ? [
+          `📊 <b>Очередь модерации: ${reports.length}</b>`,
+          `• 🚨 Жалобы: <b>${complaints}</b>`,
+          `• ⚠️ Неточности: <b>${inaccuracies}</b>`,
+          `• 🖼 Медиа форума: <b>${media}</b>`,
+          `• 📰 Новости на проверке: <b>${pendingNews}</b>`,
+        ].join("\n")
+        : "✅ <b>В модерке чисто</b> — открытых жалоб, неточностей и новостей на проверке нет.";
       await sendTelegramHtml({ token: cfg.token, chatId, threadId, html, replyMarkup }, transport);
       return Response.json({ ok: true }, { headers: h });
     }

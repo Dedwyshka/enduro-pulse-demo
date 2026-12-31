@@ -15,6 +15,7 @@
     "uiFormsParse",
     "uiDrawerEditor",
     "uiDrawer",
+    "uiNewsQueue",
     "uiStudioLists",
     "uiStudioSections",
     "uiStudioEvents",
@@ -45,16 +46,18 @@
   const formsParse = mods.uiFormsParse({ shared, mapPicker });
   const drawerEditor = mods.uiDrawerEditor({ shared, actions, formsRender, formsParse });
   const drawer = mods.uiDrawer({ shared, actions, moderationView, moderation, drawerEditor });
-  const studioLists = mods.uiStudioLists({ shared, formsRender });
+  const newsQueue = mods.uiNewsQueue({ shared });
+  const studioLists = mods.uiStudioLists({ shared, formsRender, newsQueue });
   const studioSections = mods.uiStudioSections({ shared, actions });
-  const studioEvents = mods.uiStudioEvents({ shared, actions, moderation, formsParse, hooks });
+  const studioEvents = mods.uiStudioEvents({ shared, actions, moderation, formsParse, newsQueue, hooks });
   const studio = mods.uiStudio({
     shared,
     actions,
     moderationView,
     studioLists,
     studioSections,
-    studioEvents
+    studioEvents,
+    newsQueue
   });
 
   hooks.scheduleDecorate = ownerBar.scheduleDecorate;

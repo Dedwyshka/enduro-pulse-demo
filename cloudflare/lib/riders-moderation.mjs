@@ -177,7 +177,7 @@ export function handleModeration({ action, data, moderator, now, q, storage, own
   return Response.json({ ok: true });
 }
 
-const ROUTE_KEYS = new Set(["chat_id", "topic_reports", "topic_inaccuracy", "topic_media", "topic_log"]);
+const ROUTE_KEYS = new Set(["chat_id", "topic_reports", "topic_inaccuracy", "topic_media", "topic_log", "topic_news"]);
 
 export function readTelegramRoutes(q) {
   const rows = q("SELECT key,value FROM telegram_routes");

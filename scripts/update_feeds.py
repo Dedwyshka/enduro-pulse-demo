@@ -27,6 +27,7 @@ from feed_snapshots import (  # noqa: F401
 import races_monitor as races
 import rental_monitor as rentals
 import server
+from server_lib.news_queue_sync import sync_news_with_queue
 import shop_monitor as shop
 
 SITE = "https://dedwyshka.github.io/enduro-pulse-demo/assets/"
@@ -84,14 +85,28 @@ def update(out, cache, force=False, with_rentals=False):
     def previous(name):
         return (cache / name).resolve().as_uri() if (cache / name).is_file() and (out / name).is_file() else SITE + name
 
+    def read_previous_news_items(path):
+        for candidate in (path, cache / "live-news.json"):
+            if not candidate.is_file():
+                continue
+            try:
+                data = json.loads(candidate.read_text(encoding="utf-8"))
+                if isinstance(data, dict) and isinstance(data.get("items"), list):
+                    return [item for item in data["items"] if isinstance(item, dict)]
+            except (OSError, ValueError):
+                continue
+        return []
+
     def news():
         path = out / "live-news.json"
+        previous_items = read_previous_news_items(path)
         try:
             server.export_news(path, previous("live-news.json"))
         except (SystemExit, ValueError, OSError):
             if path.exists():
                 raise
             server.export_news(path)
+        sync_news_with_queue(path, previous_items)
 
     def calendar():
         paths = [str(cache / name) if (cache / name).is_file() and (out / name).is_file() else SITE + name for name in FILES[1:3]]

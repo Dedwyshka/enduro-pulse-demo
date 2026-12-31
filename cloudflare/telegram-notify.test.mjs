@@ -209,9 +209,9 @@ test("TG-05 /init_topics создаёт 4 подгруппы и маршрути
   });
   assert.equal(initRes.status, 200);
   const topicCreates = calls.filter((c) => c.methodName === "createForumTopic");
-  assert.equal(topicCreates.length, 4);
-  assert.deepEqual(topicCreates.map((c) => c.body.name), ["🚨 Жалобы", "⚠️ Неточности", "🖼 Медиа форума", "📋 Журнал решений"]);
-  // Топики получили ID 101 (reports), 102 (inaccuracy), 103 (media), 104 (log)
+  assert.equal(topicCreates.length, 5);
+  assert.deepEqual(topicCreates.map((c) => c.body.name), ["🚨 Жалобы", "⚠️ Неточности", "🖼 Медиа форума", "📋 Журнал решений", "📰 Новости на проверку"]);
+  // Топики получили ID 101 (reports), 102 (inaccuracy), 103 (media), 104 (log), 105 (news)
   calls.length = 0;
 
   // Создаём пост с медиа, жалобу и неточность -> проверяем что каждая полетела в СВОЙ топик!

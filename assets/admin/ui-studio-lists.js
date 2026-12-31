@@ -1,7 +1,7 @@
 "use strict";
 (function (root) {
   root.EnduroAdminModules = root.EnduroAdminModules || {};
-  root.EnduroAdminModules.uiStudioLists = function createUiStudioLists({ shared, formsRender }) {
+  root.EnduroAdminModules.uiStudioLists = function createUiStudioLists({ shared, formsRender, newsQueue }) {
     const { FORUM_TAGS, rt, uiState, getStore, esc } = shared;
     const { renderEntityFormFields } = formsRender;
 
@@ -151,55 +151,17 @@
     function renderNewsSection(ctx) {
       const store = getStore();
       const DATA = ctx.DATA;
-      const queue = store.getQueueItems(DATA);
+      const q = newsQueue?.getQueueState ? newsQueue.getQueueState() : uiState.newsQueue;
+      const pendingCount = Number(q?.counts?.pending) || 0;
+      const pendingBadge = pendingCount > 0 ? ` <span class="ep-nq-subtab-badge">${pendingCount}</span>` : "";
       const subTabsHtml = `
         <div class="ep-adm-subtabs" role="tablist">
-          <button type="button" class="ep-adm-subtab${uiState.newsSubTab === "all" ? " is-active" : ""}" data-news-subtab="all">Лента новостей (${store.getAllItems("news", DATA).length})</button>
-          <button type="button" class="ep-adm-subtab${uiState.newsSubTab === "queue" ? " is-active" : ""}" data-news-subtab="queue">Входящая очередь (${queue.length})</button>
+          <button type="button" class="ep-adm-subtab${uiState.newsSubTab === "all" ? " is-active" : ""}" data-news-subtab="all">Все новости (${store.getAllItems("news", DATA).length})</button>
+          <button type="button" class="ep-adm-subtab${uiState.newsSubTab === "queue" ? " is-active" : ""}" data-news-subtab="queue">На проверке${pendingBadge}</button>
         </div>`;
 
-      if (uiState.newsSubTab === "queue") {
-        return `
-          <div class="ep-adm-head">
-            <div class="ep-adm-head-copy">
-              <h1 class="ep-adm-title">Новости — входящая очередь</h1>
-              <p class="ep-adm-sub">Материалы, готовые к публикации в основную ленту.</p>
-            </div>
-            <div class="ep-adm-head-actions">
-              <button type="button" class="btn btn-primary btn-sm" data-studio-create="news">+ Создать новость</button>
-            </div>
-          </div>
-          ${subTabsHtml}
-          <div class="ep-adm-table-wrap">
-            ${queue.length ? `
-              <table class="ep-adm-table">
-                <thead><tr><th>Новость из очереди</th><th>Рубрика</th><th>Действия</th></tr></thead>
-                <tbody>
-                  ${queue.map((item) => {
-                    const qImg = typeof store.getSafeImageUrl === "function" ? store.getSafeImageUrl(item) : (item.image || "");
-                    const qMeta = [item.region, item.published].filter(Boolean).join(" · ");
-                    return `
-                    <tr class="ep-adm-row">
-                      <td>
-                        <div class="ep-adm-cell-main">
-                          ${qImg ? `<img class="ep-adm-thumb" src="${esc(qImg)}" alt="" loading="lazy">` : ""}
-                          <div class="ep-adm-row-copy">
-                            <div class="ep-adm-row-title">${esc(item.title)}</div>
-                            ${qMeta ? `<div class="ep-adm-row-sub">${esc(qMeta)}</div>` : ""}
-                          </div>
-                        </div>
-                      </td>
-                      <td>${esc(store.NEWS_CATEGORIES[item.category] || item.categoryLabel || "Новости")}</td>
-                      <td>
-                        <div class="ep-adm-row-actions">
-                          <button type="button" class="ep-adm-action-btn is-ok" data-publish-queue-id="${esc(item.id)}">Опубликовать в ленту</button>
-                        </div>
-                      </td>
-                    </tr>`;
-                  }).join("")}
-                </tbody>
-              </table>` : `<div class="ep-adm-empty">Входящая очередь пуста — все материалы опубликованы.</div>`}
-          </div>`;
+      if (uiState.newsSubTab === "queue" && newsQueue?.renderQueueSection) {
+        return newsQueue.renderQueueSection(ctx, subTabsHtml);
       }
 
       const f = uiState.filters.news;

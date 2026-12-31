@@ -1,7 +1,7 @@
 "use strict";
 (function (root) {
   root.EnduroAdminModules = root.EnduroAdminModules || {};
-  root.EnduroAdminModules.uiStudio = function createUiStudio({ shared, actions, moderationView, studioLists, studioSections, studioEvents }) {
+  root.EnduroAdminModules.uiStudio = function createUiStudio({ shared, actions, moderationView, studioLists, studioSections, studioEvents, newsQueue }) {
     const { ADMIN_SECTIONS, rt, uiState, getStore, esc, getActiveData, getActiveState, getActiveNick } = shared;
     const { countOpenReports, updateOwnerBarCounts } = actions;
     const { renderModerationQueueHtml } = moderationView;
@@ -35,6 +35,9 @@
       const validSection = ADMIN_SECTIONS.some((s) => s.id === section) ? section : "overview";
       const sectionChanged = uiState.section !== validSection;
       uiState.section = validSection;
+      if (validSection === "news" && newsQueue?.syncDeepLinkFromHash) {
+        newsQueue.syncDeepLinkFromHash(typeof window !== "undefined" ? window.location?.hash : "");
+      }
 
       const kindMap = { news: "news", events: "events", rentals: "rentals", shops: "products", forum: "forumPosts" };
       const routeItemKey = itemId ? `${validSection}:${itemId}` : "";
@@ -80,9 +83,10 @@
       }
 
       const openReportsCount = countOpenReports(DATA);
+      const pendingNewsCount = Number(uiState.newsQueue?.counts?.pending) || 0;
       const navCounts = {
         reports: openReportsCount,
-        news: store.getAllItems("news", DATA).length,
+        news: pendingNewsCount > 0 ? pendingNewsCount : store.getAllItems("news", DATA).length,
         events: store.getAllItems("events", DATA).length,
         rentals: store.getAllItems("rentals", DATA).length,
         products: store.getAllItems("products", DATA).length,
@@ -122,7 +126,7 @@
             <nav class="ep-adm-nav">
               ${ADMIN_SECTIONS.map((s) => {
                 const count = s.badge ? navCounts[s.badge] : null;
-                const isAlert = s.id === "reports" && count > 0;
+                const isAlert = (s.id === "reports" && count > 0) || (s.id === "news" && pendingNewsCount > 0);
                 return `
                   <button type="button" class="ep-adm-nav-btn${validSection === s.id ? " is-active" : ""}" data-studio-nav="${esc(s.id)}" ${validSection === s.id ? 'aria-current="page"' : ""}>
                     <span class="ep-adm-nav-btn-label">${esc(s.label)}</span>
@@ -148,6 +152,14 @@
       updateOwnerBarCounts();
       if (validSection === "reports" && !rt.reportsState.loaded && !rt.reportsState.pending && rt.studioCtx.request) {
         void actions.refreshReports({ ...rt.studioCtx, data: DATA, refresh: onDataChange });
+      }
+      if (validSection === "news" && newsQueue) {
+        const q = newsQueue.getQueueState();
+        if (uiState.newsSubTab === "queue" && !q.loaded && !q.loading) {
+          void newsQueue.loadQueue(rt.studioCtx, { rerender: rerenderStudio, skipStartRerender: true });
+        } else if (uiState.newsSubTab !== "queue") {
+          newsQueue.maybePrefetchCounts(rt.studioCtx, rerenderStudio);
+        }
       }
     }
 

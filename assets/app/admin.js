@@ -56,6 +56,11 @@ globalThis.EnduroModules.admin = function createAdmin({
     }
   }
 
+  ownerApi.apiOrigin = new URL(NEWS_ADMIN_SESSION_URL).origin;
+  ownerApi.getToken = () => newsAdminToken;
+  ownerApi.dedicatedAdmin = dedicatedNewsAdmin;
+  ownerApi.isLocal = isLocalOrigin;
+
   function timeoutSignal(ms) {
     return typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(ms) : undefined;
   }

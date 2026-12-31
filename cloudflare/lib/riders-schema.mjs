@@ -44,7 +44,19 @@ export function initRidersSchema(sql) {
       CREATE TABLE IF NOT EXISTS news_likes(article TEXT,uid INTEGER,PRIMARY KEY(article,uid));
       CREATE INDEX IF NOT EXISTS news_likes_by_user ON news_likes(uid);
       CREATE TABLE IF NOT EXISTS rider_prefs(uid INTEGER PRIMARY KEY,payload TEXT,updated INTEGER);
-      CREATE TABLE IF NOT EXISTS telegram_routes(key TEXT PRIMARY KEY,value TEXT,updated INTEGER);`);
+      CREATE TABLE IF NOT EXISTS telegram_routes(key TEXT PRIMARY KEY,value TEXT,updated INTEGER);
+      CREATE TABLE IF NOT EXISTS news_drafts(
+        id TEXT PRIMARY KEY,
+        status TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        created INTEGER NOT NULL,
+        auto_publish_at INTEGER NOT NULL,
+        resolved_at INTEGER,
+        resolved_by TEXT,
+        tg_chat_id TEXT,
+        tg_message_id INTEGER
+      );
+      CREATE INDEX IF NOT EXISTS news_drafts_status_auto ON news_drafts(status, auto_publish_at);`);
 }
 
 // Для шапки нужны только пороги, а не список старых сообщений.

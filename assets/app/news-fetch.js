@@ -282,5 +282,118 @@ globalThis.EnduroModules.newsFetch = function createNewsFetch({
     };
   }
 
-  return { publisherApi, fetchPublisherCovers, fetchPublisherItems, fetchPagesNews };
+  function adaptApprovedNewsPayload(entry) {
+    if (!entry || typeof entry !== "object") return null;
+    const raw = entry.payload && typeof entry.payload === "object"
+      ? { ...entry.payload, id: entry.payload.id || entry.id }
+      : entry;
+    const id = String(raw.id || "").trim();
+    const title = String(raw.title || "").trim();
+    if (!id || !title) return null;
+    const rawSources = Array.isArray(raw.sources) && raw.sources.length
+      ? raw.sources
+      : (raw.sourceUrl ? [{ name: raw.source || "Источник", url: raw.sourceUrl }] : []);
+    const summary = Array.isArray(raw.summary)
+      ? raw.summary
+      : (typeof raw.summary === "string" && raw.summary.trim() ? raw.summary.split(/\n+/).map((s) => s.trim()).filter(Boolean) : [title]);
+    const fullText = Array.isArray(raw.fullText) && raw.fullText.length
+      ? raw.fullText
+      : (typeof raw.fullText === "string" && raw.fullText.trim() ? raw.fullText.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean) : summary);
+    const cover = raw.image || raw.imageUrl || "";
+    const images = Array.isArray(raw.images) && raw.images.length
+      ? raw.images.filter(Boolean)
+      : (cover ? [cover] : []);
+    return {
+      ...raw,
+      id,
+      title,
+      summary,
+      fullText,
+      image: cover || images[0] || "",
+      images,
+      sources: rawSources,
+      publishedIso: raw.publishedIso || raw.publishedAt || "",
+      published: raw.published || raw.date || "",
+      manualCategory: true,
+      editorial: true
+    };
+  }
+
+  async function fetchApprovedNewsQueue(timeout = 4000) {
+    if (typeof fetch !== "function") return null;
+    const dedicated = typeof document === "object" && document.querySelector?.('meta[name="enduro-admin"]')?.content === "1";
+    let origin = "";
+    if (dedicated && typeof location === "object" && location?.origin && location.origin !== "null") {
+      origin = location.origin;
+    } else {
+      const dep = globalThis.EnduroDeployment;
+      origin = String(dep?.apiOrigin || dep?.api || "");
+    }
+    origin = origin.replace(/\/+$/, "");
+    if (!origin) return null;
+    if (!dedicated && globalThis.ENDURO_ENABLE_LOCAL_APPROVED_NEWS !== true) {
+      try {
+        const loc = typeof location === "object" ? location : (typeof window !== "undefined" ? window.location : null);
+        const host = String(loc?.hostname || "").toLowerCase();
+        if (loc && (loc.protocol === "file:" || host === "localhost" || host === "127.0.0.1" || host === "[::1]")) {
+          return null;
+        }
+      } catch {}
+    }
+    try {
+      const res = await fetch(`${origin}/api/news/approved`, {
+        cache: "no-store",
+        signal: typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(timeout) : undefined
+      });
+      if (!res?.ok) return null;
+      const data = await res.json().catch(() => null);
+      return data && typeof data === "object" ? data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function applyApprovedNewsOverlay(overlay, { DATA, existingById, normalizeLiveNewsItem, publishable, add }) {
+    const hiddenIds = new Set();
+    let changed = false;
+    if (!overlay || typeof overlay !== "object") return { hiddenIds, changed };
+    for (const id of [...(Array.isArray(overlay.rejectedIds) ? overlay.rejectedIds : []), ...(Array.isArray(overlay.pendingIds) ? overlay.pendingIds : [])]) {
+      const s = String(id || "").trim();
+      if (s) hiddenIds.add(s);
+    }
+    if (hiddenIds.size) {
+      const before = DATA.news.length;
+      DATA.news = DATA.news.filter((item) => !hiddenIds.has(String(item?.id || "")));
+      if (DATA.news.length !== before) {
+        changed = true;
+        for (const id of hiddenIds) existingById.delete(id);
+      }
+    }
+    const approvedList = Array.isArray(overlay.approved) ? overlay.approved : [];
+    for (let i = 0; i < approvedList.length; i++) {
+      const adapted = adaptApprovedNewsPayload(approvedList[i]);
+      if (!adapted || hiddenIds.has(String(adapted.id))) continue;
+      const norm = normalizeLiveNewsItem(adapted, i);
+      if (!norm || !publishable(norm)) continue;
+      const prev = existingById.get(norm.id);
+      if (prev) {
+        const diff = ["title", "category", "categoryLabel", "region", "image"].some((k) => norm[k] && prev[k] !== norm[k])
+          || JSON.stringify(prev.summary || []) !== JSON.stringify(norm.summary || []);
+        if (diff) {
+          Object.assign(prev, {
+            title: norm.title, category: norm.category, categoryLabel: norm.categoryLabel,
+            region: norm.region, summary: norm.summary,
+            fullText: norm.fullText.length ? norm.fullText : prev.fullText,
+            image: norm.image || prev.image, images: norm.images.length ? norm.images : prev.images
+          });
+          changed = true;
+        }
+      } else {
+        add(norm, true);
+      }
+    }
+    return { hiddenIds, changed };
+  }
+
+  return { publisherApi, fetchPublisherCovers, fetchPublisherItems, fetchPagesNews, adaptApprovedNewsPayload, fetchApprovedNewsQueue, applyApprovedNewsOverlay };
 };
