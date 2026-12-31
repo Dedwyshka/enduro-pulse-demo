@@ -107,16 +107,22 @@ def collect(job):
     found = {}
     try:
         html = download(page, 4000000).decode("utf8", "replace")
-        for title, src in cards(rid, html, page):
-            name = match(names, title)
-            url = urljoin(page, src)
-            parsed = urlsplit(url)
-            if name and parsed.scheme == "https" and parsed.netloc in CDN | {urlsplit(page).netloc}:
-                found.setdefault(name, url)
-        print(rid, len(found), page, flush=True)
+        return rid, match_cards(rid, page, names, html)
     except Exception as exc:
         print(rid, page, type(exc).__name__, flush=True)
     return rid, found
+
+
+def match_cards(rid, page, names, html):
+    found = {}
+    for title, src in cards(rid, html, page):
+        name = match(names, title)
+        url = urljoin(page, src)
+        parsed = urlsplit(url)
+        if name and parsed.scheme == "https" and parsed.netloc in CDN | {urlsplit(page).netloc}:
+            found.setdefault(name, url)
+    print(rid, len(found), page, flush=True)
+    return found
 
 
 def save_photo(job):

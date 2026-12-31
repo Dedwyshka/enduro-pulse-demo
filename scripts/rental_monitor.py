@@ -5,6 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from http.client import HTTPException
 import json
+import hashlib
+import os
 from pathlib import Path
 import re
 import sys
@@ -57,10 +59,21 @@ def _extract_js_array(source, marker_pattern, limit=18000):
     raise ValueError("missing or ambiguous price block")
 
 
+def photo_input_name(url):
+    return hashlib.sha256(url.encode("utf8")).hexdigest()
+
+
 def read_with_retry(url, reader):
     """Повторяем только временные сбои на двух проверенных адресах одного клуба."""
     if not url.startswith("https://pitbikegarage.ru/"):
         return reader(url)
+    # Артефакт создаётся отдельным заданием только для текущего запуска Pages.
+    folder = os.environ.get("PBG_INPUT_DIR")
+    if folder:
+        file = Path(folder) / photo_input_name(url)
+        if file.is_file() and 0 < file.stat().st_size <= 10000000:
+            print(f"Питбайк Гараж: резервный сбор {url}", flush=True)
+            return file.read_bytes()
     mirror = url.replace("https://pitbikegarage.ru/", "https://www.pitbikegarage.ru/", 1)
     for attempt, target in enumerate((url, mirror, url), 1):
         try:
@@ -79,6 +92,8 @@ def fetch(url):
     if url not in SOURCES.values() and url != PUBLISHED:
         raise ValueError("unapproved source")
     document = read_with_retry(url, _read_source)
+    if isinstance(document, bytes):
+        document = document.decode("utf-8-sig")
     if url != SOURCES["r21"]:
         return document
     # Только явно подключённый прайс клуба. Код страницы не запускается.

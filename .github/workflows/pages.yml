@@ -22,7 +22,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  rental-source:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 4
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv /tmp/pbg
+          /tmp/pbg/bin/pip install beautifulsoup4==4.14.3
+          /tmp/pbg/bin/python -B scripts/pitbike_source.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rental-input-${{ github.run_attempt }}
+          path: pbg-source/*
+          retention-days: 1
+          if-no-files-found: warn
+
   build:
+    needs: rental-source
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -50,8 +71,14 @@ jobs:
           path: .feed-backup
           key: snapshots-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: snapshots-v1-
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        continue-on-error: true
+        with:
+          name: rental-input-${{ github.run_attempt }}
+          path: .pbg-input
       - name: Сборка сайта и обновление лент
         env:
+          PBG_INPUT_DIR: .pbg-input
           CLOUDFLARE_WATCHDOG: ${{ inputs.cloudflare_watchdog }}
           SCHEDULE_CRON: ${{ github.event.schedule }}
           ENDURO_SHOP_FEEDS_CONFIG: ${{ vars.ENDURO_SHOP_FEEDS_CONFIG }}
