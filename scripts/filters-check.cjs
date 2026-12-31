@@ -45,15 +45,8 @@ async function run(){
    await filter("#rentalDistrict");
    await page.goto(origin+"/#/events");
    await item("[data-month]").click();await filter("[data-calendar-filter=region]");
-   await item(".club-panel summary").click();
-   await page.locator("#clubMap.leaflet-container,#clubMap.is-map-message").waitFor();
-   if(await item("#clubMap").evaluate(el=>el.classList.contains("is-map-message"))){
-     assert.match(await item("#clubMap").innerText(),/Нет точек/);
-     await page.goto(origin+"/#/events/e8");
-   }
-   await page.locator("#clubMap.leaflet-container").waitFor();
-   assert.equal(maps,1,"Календарь использует загруженный модуль");
-   await page.screenshot({path:"output/playwright/"+(process.env.EP_SHOT_PREFIX||"")+"filters-"+width+"-map.png"});
+   assert.equal(await page.locator("#clubMap").count(),0);
+   assert.equal(maps,1,"Календарь не загружает вторую карту");
    await page.goto(origin+"/#/shops");
    await item("[data-shop-card]").waitFor();
    if(await item("[data-shop-toggle-filters]").isVisible())await item("[data-shop-toggle-filters]").click();

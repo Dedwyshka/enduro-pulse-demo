@@ -108,7 +108,6 @@ globalThis.EnduroModules.events = function createEvents({
         <span role="status">За все даты · ${count(filteredEvents.length)}. В месяце · ${count(inMonth.length)}</span>
       </div>
       ${state.raceStatus ? `<p class="catalog-check" role="status">${esc(state.raceStatus)}</p>` : ""}
-      ${typeof club!=="undefined"?club.mapPanel(inMonth):""}
       <div class="race-layout">
         <section class="race-month" aria-label="Календарь событий">
           <div class="race-toolbar">

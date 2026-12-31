@@ -69,8 +69,7 @@ async function run(){
    assert.ok(links.includes("https://www.fim-moto.com/en/calendars"));
    assert.ok(links.every(url=>url.startsWith("https://")&&!url.includes("ots2023.ots.at")));
    await item("[data-month]").click();
-   await item(".club-panel summary").click();
-   await item("#clubMap").waitFor();
+   assert.equal(await page.locator("#clubMap").count(),0);
    await shot("events");
    await goto("news");await item("[data-toggle-news-expand]").click();
    assert.equal(await page.locator('[data-report-key^="news:"]').count(),0);
