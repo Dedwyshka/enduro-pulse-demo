@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import time
 from urllib.error import HTTPError
 from urllib.parse import unquote, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request, url2pathname
@@ -56,10 +57,28 @@ def _extract_js_array(source, marker_pattern, limit=18000):
     raise ValueError("missing or ambiguous price block")
 
 
+def read_with_retry(url, reader):
+    """Повторяем только временные сбои на двух проверенных адресах одного клуба."""
+    if not url.startswith("https://pitbikegarage.ru/"):
+        return reader(url)
+    mirror = url.replace("https://pitbikegarage.ru/", "https://www.pitbikegarage.ru/", 1)
+    for attempt, target in enumerate((url, mirror, url), 1):
+        try:
+            return reader(target)
+        except (OSError, HTTPException) as exc:
+            reason = getattr(exc, "reason", exc)
+            print(f"Питбайк Гараж: {target} попытка {attempt}: {type(reason).__name__}: {reason}", flush=True)
+            if attempt == 3 or (isinstance(exc, HTTPError) and exc.code not in (408, 500, 502, 503, 504)):
+                raise
+            if isinstance(exc, HTTPError):
+                exc.close()
+            time.sleep(attempt)
+
+
 def fetch(url):
     if url not in SOURCES.values() and url != PUBLISHED:
         raise ValueError("unapproved source")
-    document = _read_source(url)
+    document = read_with_retry(url, _read_source)
     if url != SOURCES["r21"]:
         return document
     # Только явно подключённый прайс клуба. Код страницы не запускается.
@@ -86,6 +105,9 @@ def _read_source(url):
             except (UnicodeError, LookupError):
                 return raw.decode("utf-8-sig", errors="replace")
     except HTTPError as err:
+        if urlsplit(url).hostname in ("pitbikegarage.ru", "www.pitbikegarage.ru"):
+            err.close()
+            raise
         code = err.code
         err.close()
         raise OSError(f"HTTP {code}") from None

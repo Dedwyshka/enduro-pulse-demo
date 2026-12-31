@@ -48,7 +48,8 @@ def update_rentals(out, now=None, force=False):
             attempted = datetime.fromisoformat(previous["attemptedAt"].replace("Z", "+00:00"))
             seconds = (now - attempted).total_seconds()
             interval = 1800 if previous.get("collectionFailed") or previous.get("partial") else 3600
-            if not force and 0 <= seconds <= interval:
+            needs_photo_check = (out / "rentals").is_dir() and "pitbikeGaragePhotos" not in previous
+            if not force and not needs_photo_check and 0 <= seconds <= interval:
                 return previous
         except (KeyError, ValueError, TypeError, AttributeError):
             pass

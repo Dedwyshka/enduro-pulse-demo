@@ -26,4 +26,23 @@ class RentalPhotoTests(unittest.TestCase):
             old = {"fleetPhotos": {"r3": {"brz x7": "./assets/rentals/fleet/"+file.name}}}
             result = {}
             photos.update_photos(base, result, old)
-            self.assertEqual(result, old)
+            self.assertEqual(result["fleetPhotos"], old["fleetPhotos"])
+            self.assertEqual(result["pitbikeGaragePhotos"], {"checked": [], "retained": ["brz x7"]})
+
+    @patch("rental_monitor.time.sleep")
+    def test_pitbike_retries_same_path(self, sleep):
+        from urllib.error import URLError
+        url = "https://pitbikegarage.ru/uploads/1.jpg"
+        with patch.object(photos, "_download", side_effect=[URLError(TimeoutError()), b"ok"]) as get:
+            self.assertEqual(photos.download(url, 100), b"ok")
+            get.assert_called_with("https://www.pitbikegarage.ru/uploads/1.jpg", 100)
+            sleep.assert_called_once_with(1)
+
+    @patch("rental_monitor.time.sleep")
+    def test_pitbike_no_retry_on_missing_image(self, sleep):
+        from urllib.error import HTTPError
+        url = "https://pitbikegarage.ru/uploads/404.jpg"
+        with patch.object(photos, "_download", side_effect=HTTPError(url, 404, "missing", {}, None)):
+            with self.assertRaises(HTTPError):
+                photos.download(url, 100)
+        sleep.assert_not_called()

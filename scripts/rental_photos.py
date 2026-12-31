@@ -3,12 +3,13 @@ import hashlib
 import io
 import json
 import re
+from urllib.error import HTTPError
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import quote, urljoin, urlsplit
 from urllib.request import Request, build_opener
 
-from rental_monitor import NoRedirect
+from rental_monitor import NoRedirect, read_with_retry
 
 CARDS = {
     "r2": ".tech", "r3": ".image_short", "r4": ".tech",
@@ -22,6 +23,14 @@ CDN = {"static.tildacdn.com", "static.tildacdn.net", "static.tildacdn.info"}
 
 
 def download(url, limit):
+    try:
+        return read_with_retry(url, lambda target: _download(target, limit))
+    except HTTPError as exc:
+        exc.close()
+        raise
+
+
+def _download(url, limit):
     url = quote(url, safe=":/?&=%+._-~")
     req = Request(url, headers={"User-Agent": "EnduroPulse/1.0"})
     with build_opener(NoRedirect()).open(req, timeout=14) as response:
@@ -132,9 +141,13 @@ def save_photo(job):
         return rid, name, None
 
 
-def refresh(out, snapshot):
+def rental_catalog():
     source = (Path(__file__).resolve().parents[1] / "data.js").read_text("utf8")
-    rentals = json.JSONDecoder().raw_decode(source.split("\n  rentals: ", 1)[1])[0]
+    return json.JSONDecoder().raw_decode(source.split("\n  rentals: ", 1)[1])[0]
+
+
+def refresh(out, snapshot):
+    rentals = rental_catalog()
     directory = out / "rentals" / "fleet"
     directory.mkdir(exist_ok=True, parents=True)
     jobs = []
@@ -169,6 +182,21 @@ def update_photos(out, result, previous):
                 continue
             if (out / path.removeprefix("./assets/")).is_file():
                 photos.setdefault(rid, {})[name] = path
-    for rid, entries in refresh(out, result).items():
+    current = refresh(out, result)
+    for rid, entries in current.items():
         photos.setdefault(rid, {}).update({name.lower(): path for name, path in entries.items()})
+    # После очистки кеша Pages журнал может ещё не содержать ни одного фото клуба.
+    # Восстанавливаем только файлы, действительно входящие в эту сборку.
+    rentals = rental_catalog()
+    club = next(r for r in rentals if r["id"] == "r3")
+    for bike in club["bikes"]:
+        path = bike.get("photo", "")
+        if path.startswith("./assets/rentals/fleet/r3-") and (out / path.removeprefix("./assets/")).is_file():
+            photos.setdefault("r3", {}).setdefault(bike["name"].lower(), path)
+    checked = sorted(name.lower() for name in current.get("r3", {}))
+    missing = sorted(set(photos.get("r3", {})) - set(checked))
     result["fleetPhotos"] = photos
+    result["pitbikeGaragePhotos"] = {"checked": checked, "retained": missing}
+    print(f"Питбайк Гараж: загружено {len(checked)}, сохранено прежних {len(missing)}", flush=True)
+    if missing:
+        print("::warning::Питбайк Гараж: использованы прежние фотографии: " + ", ".join(missing))
