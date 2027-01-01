@@ -1,6 +1,12 @@
 {
   "motorcycleContext": "\\b(?:hard[\\s-]+enduro|enduro(?:cross|gp|gb)|superenduro|motocross|motokross|supercross|supermotocross|mxgp|mx[\\s-]+academy|motorcycl(?:e|es|ing)|motorbikes?|dirt[\\s-]+bikes?|motorr(?:ad|äder|aeder)|dakar|rally(?:e)?[\\s-]+(?:raid|bikes?|motorcycles?)|arctic[\\s-]+leopard|stark[\\s-]+varg|dust[\\s-]+moto|tm[\\s-]+racing|beta[\\s-]+(?:racing|factory|rr|rx)|gasgas|sherco|husqvarna|rieju|fantic|ktm|mission[\\s-]+1000|isde|6days|x-?trial|two[\\s-]?strokes?|2[\\s-]?strokes?|factory[\\s-]+editions?|off[\\s-]?road[\\s-]+motorcycl(?:e|es))\\b",
   "protectedTerms": [
+    "Hare and Hounds",
+    "Hare & Hounds",
+    "Hare Scramble",
+    "Sprint Enduro",
+    "Cross-Country",
+    "Wild & Woolly",
     "TM Racing",
     "Stark Varg",
     "Dust Moto",
@@ -79,6 +85,9 @@
     ["\\belectric[\\s-]+podium\\b", "electric class podium"],
     ["\\belektro[\\s-]?podium\\b", "Podium in der Elektroklasse"],
     ["\\b(\\d+(?:[.,]\\d+)?)\\s*[- ]?mile\\s+range\\b", "$1-mile driving range"],
-    ["\\b(\\d+(?:[.,]\\d+)?)\\s*[- ]?km\\s+range\\b", "$1-km driving range"]
+    ["\\b(\\d+(?:[.,]\\d+)?)\\s*[- ]?km\\s+range\\b", "$1-km driving range"],
+    ["\\bhare\\s*(?:&|and)\\s*hounds\\b", "Hare & Hounds"],
+    ["\\bhare\\s+scrambles?\\b", "Hare Scramble"],
+    ["\\bfeature\\s+image\\s+courtesy\\s+of\\b", "Photo courtesy of"]
   ]
 }

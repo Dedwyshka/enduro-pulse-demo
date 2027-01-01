@@ -6,6 +6,12 @@ from .config import _PROTECTED_TERMS
 from .text_utils import _WS_RE
 
 _DEFAULT_PROTECTED_TERMS = (
+    "Hare and Hounds",
+    "Hare & Hounds",
+    "Hare Scramble",
+    "Sprint Enduro",
+    "Cross-Country",
+    "Wild & Woolly",
     "TM Racing",
     "Stark Varg",
     "Dust Moto",
@@ -61,6 +67,16 @@ _RANGE_FLIGHT_ANY_RE = re.compile(r"\b(дальност(?:ь|и|ью))\s+пол[
 _FOR_YEAR_CASE_RE = re.compile(r"\b(на)\s+(20\d{2})\s+(году)\b", re.I)
 _CLASSIC_CAR_RE = re.compile(r"\b(\d+-сильном\s+классическом)\s+автомобиле\b", re.I)
 _DUP_TUESDAY_RE = re.compile(r"\bво\s+вторник\s+во\s+вторник\b", re.I)
+_HARE_HOUNDS_INSTR_RE = re.compile(r"\b(\d+-часов)ым\s+зайц(?:ем|ами)\s+и\s+гонч(?:ими|их)\b", re.I)
+_HARE_HOUNDS_NOM_RE = re.compile(r"\b(\d+-часов)ой\s+за[яй]ц(?:а|у|ы|ев)?\s+и\s+гонч(?:ие|их|им|ими)\b", re.I)
+_HARE_HOUNDS_GEN_RE = re.compile(r"\b(?:заяц|зайцы|зайцем|зайцев|зайца|зайцами)\s+и\s+гонч(?:ие|их|ими|им)\b", re.I)
+_HARE_SCRAMBLE_RE = re.compile(r"\bзаяч(?:ья|ьей|ью|ий|ьего|их)\s+(?:схватк[аиуео]?|скрэмбл[ауе]?)\b", re.I)
+_ADV_BIKE_RU_RE = re.compile(
+    r"\bприключенческ(?:ий|ого|ому|им|ом|ие|их|ими)\s+мотоцикл(?:а|у|ом|е|ы|ов|ам|ами|ах)?\b",
+    re.I,
+)
+_KNOBBY_TIRE_RU_RE = re.compile(r"\bнасколько\s+они\s+должны\s+быть\s+неровными\b", re.I)
+_FEATURE_IMAGE_RU_RE = re.compile(r"\bХудожественное\s+изображение\s+предоставлено\b", re.I)
 
 _BRAND_POST_FIXES = (
     (re.compile(r"\b(?:Даст|Пыль)\s+Мото\b", re.I), "Dust Moto"),
@@ -258,6 +274,14 @@ def _sanitize_news_ru_text(text: str, *, context: str = "", is_title: bool = Fal
     )
     if re.search(r"royal\s+enfield|bullet|baja|мотоцикл|эндуро|байк", combined, re.I):
         value = _CLASSIC_CAR_RE.sub(r"\1 мотоцикле", value)
+    value = _HARE_HOUNDS_INSTR_RE.sub(r"\1ой эндуро-гонкой Hare & Hounds", value)
+    value = _HARE_HOUNDS_NOM_RE.sub(r"\1ая эндуро-гонка Hare & Hounds", value)
+    value = _HARE_HOUNDS_GEN_RE.sub("Hare & Hounds", value)
+    value = _HARE_SCRAMBLE_RE.sub("Hare Scramble", value)
+    value = _ADV_BIKE_RU_RE.sub("турэндуро", value)
+    if re.search(r"шин|покрыш|резин|протектор|колес|tire|tyre", combined, re.I):
+        value = _KNOBBY_TIRE_RU_RE.sub("насколько зубастым должен быть протектор", value)
+    value = _FEATURE_IMAGE_RU_RE.sub("Фото предоставлено", value)
     value = _DUP_TUESDAY_RE.sub("во вторник", value)
 
     for pattern, repl in _BRAND_POST_FIXES:

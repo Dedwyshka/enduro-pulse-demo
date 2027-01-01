@@ -5,6 +5,7 @@ globalThis.EnduroModules.newsTranslate = function createNewsTranslate({
   let motoGlossaryPromise;
 
   const DEFAULT_PROTECTED_TERMS = [
+    "Hare and Hounds", "Hare & Hounds", "Hare Scramble", "Sprint Enduro", "Cross-Country", "Wild & Woolly",
     "TM Racing", "Stark Varg", "Dust Moto", "Mission 1000", "Hard Enduro",
     "SuperEnduro", "EnduroGP", "GasGas", "Husqvarna", "Sherco", "Fantic",
     "Rieju", "Dakar", "Beta", "KTM", "ISDE", "FIM"
@@ -22,6 +23,13 @@ globalThis.EnduroModules.newsTranslate = function createNewsTranslate({
   const FOR_YEAR_CASE_RE = /(^|[^\p{L}])(на)\s+(20\d{2})\s+(году)(?!\p{L})/giu;
   const CLASSIC_CAR_RE = /(\d+-сильном\s+классическом)\s+автомобиле/giu;
   const DUP_TUESDAY_RE = /во\s+вторник\s+во\s+вторник/giu;
+  const HARE_HOUNDS_INSTR_RE = /(\d+-часов)ым\s+зайц(?:ем|ами)\s+и\s+гонч(?:ими|их)/giu;
+  const HARE_HOUNDS_NOM_RE = /(\d+-часов)ой\s+за[яй]ц(?:а|у|ы|ев)?\s+и\s+гонч(?:ие|их|им|ими)/giu;
+  const HARE_HOUNDS_GEN_RE = /(?:заяц|зайцы|зайцем|зайцев|зайца|зайцами)\s+и\s+гонч(?:ие|их|ими|им)/giu;
+  const HARE_SCRAMBLE_RE = /заяч(?:ья|ьей|ью|ий|ьего|их)\s+(?:схватк[аиуео]?|скрэмбл[ауе]?)/giu;
+  const ADV_BIKE_RU_RE = /приключенческ(?:ий|ого|ому|им|ом|ие|их|ими)\s+мотоцикл(?:а|у|ом|е|ы|ов|ам|ами|ах)?/giu;
+  const KNOBBY_TIRE_RU_RE = /насколько\s+они\s+должны\s+быть\s+неровными/giu;
+  const FEATURE_IMAGE_RU_RE = /Художественное\s+изображение\s+предоставлено/giu;
 
   const ACRONYM_TOKENS = new Set(
     "fim ktm mx mxgp mx2 sx smx gp isde wess hewc adac ama ngpc nhh score wmx gncc slr hrc bmw cfmoto kyb wp tbi tpi tft abs imu led cnc pro ex exc rr rx se sef xe yz cr crf rm rmz kx klx drz tf te fe tx fx tc fc ec mc sm adv ss rgp fmf fxr usa uk eu 2t 4t e1 e2 e3 6days рф сша ссср мфр мо чр кр чм снг цфо утс".split(" ")
@@ -42,7 +50,7 @@ globalThis.EnduroModules.newsTranslate = function createNewsTranslate({
 
   function loadMotoGlossary() {
     if (!motoGlossaryPromise) {
-      motoGlossaryPromise = getNewsJson("./assets/news-glossary.json?v=20261231-glossary").then((rules) => ({
+      motoGlossaryPromise = getNewsJson("./assets/news-glossary.json?v=20270101-hare1").then((rules) => ({
         titleOverrides: rules.titleOverrides || {},
         summaryOverrides: rules.summaryOverrides || {},
         protectedTerms: Array.isArray(rules.protectedTerms) && rules.protectedTerms.length ? rules.protectedTerms : DEFAULT_PROTECTED_TERMS,
@@ -181,11 +189,20 @@ globalThis.EnduroModules.newsTranslate = function createNewsTranslate({
       value = value.replace(CLASSIC_CAR_RE, "$1 мотоцикле");
     }
     value = value
+      .replace(HARE_HOUNDS_INSTR_RE, "$1ой эндуро-гонкой Hare & Hounds")
+      .replace(HARE_HOUNDS_NOM_RE, "$1ая эндуро-гонка Hare & Hounds")
+      .replace(HARE_HOUNDS_GEN_RE, "Hare & Hounds")
+      .replace(HARE_SCRAMBLE_RE, "Hare Scramble")
+      .replace(ADV_BIKE_RU_RE, "турэндуро")
+      .replace(FEATURE_IMAGE_RU_RE, "Фото предоставлено")
       .replace(DUP_TUESDAY_RE, "во вторник")
       .replace(/\b(?:Даст|Пыль)\s+Мото\b/giu, "Dust Moto")
       .replace(/\bСтарк\s+Варг\b/giu, "Stark Varg")
       .replace(/\bТМ\s+Рейсинг\b/giu, "TM Racing")
       .replace(/\bГа[зс]\s*Га[зс]\b/giu, "GasGas");
+    if (/шин|покрыш|резин|протектор|колес|tire|tyre/i.test(combined)) {
+      value = value.replace(KNOBBY_TIRE_RU_RE, "насколько зубастым должен быть протектор");
+    }
     if (isTitle) value = normalizeNewsCapsTitle(value);
     return value.replace(/\s+/g, " ").trim();
   }
@@ -264,6 +281,16 @@ globalThis.EnduroModules.newsTranslate = function createNewsTranslate({
       if (!Array.isArray(item.fullText) || item.fullText.length < 2) {
         if (item.fullText?.length !== 1 || item.fullText[0] !== summary) {
           item.fullText = [summary];
+          changed = true;
+        }
+      }
+    } else if (typeof sanitizeNewsRuText === "function" && !item.editorial) {
+      const ctx = String(item.title || "");
+      for (const field of ["summary", "fullText"]) {
+        if (!Array.isArray(item[field])) continue;
+        const next = item[field].map((p) => sanitizeNewsRuText(p, ctx));
+        if (next.some((p, i) => p !== item[field][i])) {
+          item[field] = next;
           changed = true;
         }
       }

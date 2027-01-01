@@ -90,9 +90,22 @@ class NewsQualityPipelineTests(unittest.TestCase):
                 "Bullet In Baja: 1000 миль на юг на 20-сильном классическом автомобиле",
                 "Bullet In Baja: 1000 миль на юг на 20-сильном классическом мотоцикле",
             ),
+            (
+                "2027 Glynduro Monster Mountain 3-часовой заяц и гончие – списки участников",
+                "2027 Glynduro Monster Mountain 3-часовая эндуро-гонка Hare & Hounds – списки участников",
+            ),
+            (
+                "Выбор шин для приключенческого мотоцикла: насколько они должны быть неровными?",
+                "Выбор шин для турэндуро: насколько зубастым должен быть протектор?",
+            ),
         ]
         for raw, expected in cases:
             self.assertEqual(server._sanitize_news_ru_text(raw, is_title=True), expected)
+        self.assertEqual(
+            server._sanitize_news_ru_text("с 3-часовым зайцем и гончими Monster Mountain. Художественное изображение предоставлено Glynduro"),
+            "с 3-часовой эндуро-гонкой Hare & Hounds Monster Mountain. Фото предоставлено Glynduro",
+        )
+        self.assertEqual(server._sanitize_news_ru_text("Этап заячьей схватки в Уэльсе"), "Этап Hare Scramble в Уэльсе")
 
         # Software beta release is untouched
         sw = server._sanitize_news_ru_text("Вышла бета-версия приложения для Android", context="обновление софта Android")

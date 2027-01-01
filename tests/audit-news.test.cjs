@@ -418,3 +418,28 @@ test("stale cached local covers missing from fresh snapshot are stripped without
   assert.doesNotMatch(html, /secret\.jpg|insecure\.example/);
   assert.match(html, /class="news-card-feed\s+is-no-media" data-news-id="bad_cover_card"/);
 });
+
+test("Hare & Hounds, Hare Scramble and adventure-tire slang are sanitized in title, summary and fullText", async () => {
+  const { deps } = bootNewsStack();
+  const glossary = await deps.loadMotoGlossary();
+  const item = {
+    id: "live_dirthub_1d69e3e90e74105bdf69",
+    title: "2027 Glynduro Monster Mountain 3-часовой заяц и гончие – списки участников",
+    summary: ["Команда Glynduro Events начинает сезон с 3-часовым зайцем и гончими Monster Mountain."],
+    fullText: [
+      "Команда Glynduro Events начинает сезон с 3-часовым зайцем и гончими Monster Mountain.",
+      "Художественное изображение предоставлено Glynduro Events",
+      "Также готовится этап заячьей схватки.",
+    ],
+  };
+  assert.equal(deps.applyNewsTextOverrides(item, glossary), true);
+  assert.equal(item.title, "2027 Glynduro Monster Mountain 3-часовая эндуро-гонка Hare & Hounds – списки участников");
+  assert.equal(item.summary[0], "Команда Glynduro Events начинает сезон с 3-часовой эндуро-гонкой Hare & Hounds Monster Mountain.");
+  assert.equal(item.fullText[1], "Фото предоставлено Glynduro Events");
+  assert.equal(item.fullText[2], "Также готовится этап Hare Scramble.");
+
+  assert.equal(
+    deps.sanitizeNewsRuText("Выбор шин для приключенческого мотоцикла: насколько они должны быть неровными?", "", true),
+    "Выбор шин для турэндуро: насколько зубастым должен быть протектор?"
+  );
+});
