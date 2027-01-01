@@ -39,6 +39,28 @@ async function loadTelegramState(env) {
   return { savedRoutes, cfg: telegramBotConfig(env, savedRoutes) };
 }
 
+async function ensureNewsTopic(env, savedRoutes, cfg, transport = null) {
+  if (!cfg?.enabled || !cfg.primaryChatId) return null;
+  if (cfg.topics.news) return cfg.topics.news;
+  const createRes = await createForumTopic({
+    token: cfg.token,
+    chatId: cfg.primaryChatId,
+    name: NEWS_TOPIC_SPEC.name,
+    iconColor: NEWS_TOPIC_SPEC.color,
+  }, transport).catch(() => null);
+  const topicId = Number(createRes?.result?.message_thread_id);
+  if (!createRes?.ok || !Number.isInteger(topicId) || topicId <= 0) return null;
+  const nextRoutes = { ...savedRoutes, chat_id: savedRoutes.chat_id || cfg.primaryChatId, topic_news: String(topicId) };
+  await callRiders(env, "telegramRoutesSet", { routes: nextRoutes }, true).catch(() => {});
+  await sendTelegramHtml({
+    token: cfg.token,
+    chatId: cfg.primaryChatId,
+    threadId: topicId,
+    html: NEWS_TOPIC_SPEC.intro,
+  }, transport).catch(() => {});
+  return topicId;
+}
+
 async function authorizeAdminApi(request, url, env, secret, siteOrigin, allowedMethod) {
   const origin = request.headers.get("origin");
   if (origin && origin !== siteOrigin && origin !== url.origin) {
@@ -117,20 +139,25 @@ export async function handleNewsQueueIngest(request, env, transport = null) {
     return Response.json({ ok: false, error: res?.payload?.error || "Очередь новостей недоступна." }, { status: res?.status || 503, headers: h });
   }
 
-  const { inserted = [], autoPublished = [], approved = [], rejectedIds = [], pendingIds = [] } = res.payload || {};
+  const { inserted = [], unsentPending = [], autoPublished = [], approved = [], rejectedIds = [], pendingIds = [] } = res.payload || {};
   let sentToTelegram = 0;
+  let topicCreated = false;
   try {
-    const { cfg } = await loadTelegramState(env);
+    const { savedRoutes, cfg } = await loadTelegramState(env);
     if (autoPublished.length) {
       await syncAutoPublishedToTelegram(autoPublished, env, cfg, transport).catch(() => {});
     }
-    if (cfg.enabled && cfg.primaryChatId && cfg.topics.news) {
-      for (const item of inserted.slice(0, MAX_TG_PER_INGEST)) {
+    if (cfg.enabled && cfg.primaryChatId) {
+      const hadTopic = Boolean(cfg.topics.news);
+      const topicId = await ensureNewsTopic(env, savedRoutes, cfg, transport);
+      topicCreated = !hadTopic && Boolean(topicId);
+      const queueToSend = (Array.isArray(unsentPending) && unsentPending.length ? unsentPending : inserted).slice(0, MAX_TG_PER_INGEST);
+      for (const item of queueToSend) {
         const msg = buildNewsModerationMessage(item, cfg.site);
         const tgRes = await sendTelegramHtml({
           token: cfg.token,
           chatId: cfg.primaryChatId,
-          threadId: cfg.topics.news,
+          threadId: topicId || null,
           html: msg.html,
           replyMarkup: msg.replyMarkup,
           linkPreviewOptions: msg.linkPreviewOptions,
@@ -151,6 +178,7 @@ export async function handleNewsQueueIngest(request, env, transport = null) {
     ok: true,
     insertedCount: inserted.length,
     sentToTelegram,
+    topicCreated,
     approved,
     rejectedIds,
     pendingIds,

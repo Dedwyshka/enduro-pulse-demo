@@ -265,8 +265,12 @@ export function handleNewsQueue({ action, data, moderator, now, q, owner }) {
       });
     }
 
+    const unsentPending = q(
+      "SELECT * FROM news_drafts WHERE status='pending' AND tg_message_id IS NULL ORDER BY created ASC LIMIT ?",
+      MAX_INGEST_ITEMS,
+    ).map(formatDraftRow);
     const { approved, rejectedIds, pendingIds } = readPublicSnapshot(q);
-    return Response.json({ ok: true, inserted, autoPublished, approved, rejectedIds, pendingIds });
+    return Response.json({ ok: true, inserted, unsentPending, autoPublished, approved, rejectedIds, pendingIds });
   }
 
   if (action === "newsQueueSetTg") {

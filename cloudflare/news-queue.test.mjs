@@ -357,3 +357,35 @@ test("NQ-05 админский API: init-topic, GET /api/admin/news-queue, пр�
     db.close();
   }
 });
+
+test("NQ-06: ingest сам создаёт подгруппу «Новости на проверку» если её ещё нет и досылает неотправленные pending", async (t) => {
+  const calls = captureTelegramFetch(t, 400);
+  const { db, env } = fixture({
+    TELEGRAM_BOT_TOKEN: "12345:TEST",
+    TELEGRAM_ADMIN_CHAT_ID: "-1001234567890",
+    NEWS_INGEST_SECRET: "auto-topic-secret",
+  });
+  try {
+    const now = Date.now();
+    for (const [k, v] of [["chat_id", "-1001234567890"], ["topic_reports", "10"], ["topic_log", "88"]]) {
+      db.prepare("INSERT INTO telegram_routes(key, value, updated) VALUES(?, ?, ?)").run(k, v, now);
+    }
+    const res = await ingestPost(env, {
+      items: [{ id: "auto_topic_news_1", title: "Свежая новость без ручного /add_news_topic", source: "Enduro21" }],
+    }, "auto-topic-secret");
+    assert.equal(res.status, 200);
+    const json = await res.json();
+    assert.equal(json.topicCreated, true);
+    assert.equal(json.sentToTelegram, 1);
+
+    const createdTopic = calls.find((c) => c.methodName === "createForumTopic");
+    assert.ok(createdTopic, "Воркер должен сам создать тему новостей");
+    assert.match(createdTopic.body.name, /Новости на проверку/);
+
+    const sentNews = calls.find((c) => c.methodName === "sendMessage" && /Свежая новость без ручного/.test(c.body.text));
+    assert.ok(sentNews, "Новость должна уйти в только что созданную тему");
+    assert.equal(sentNews.body.message_thread_id, 401);
+  } finally {
+    db.close();
+  }
+});
