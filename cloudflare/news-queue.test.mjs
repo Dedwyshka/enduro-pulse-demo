@@ -180,7 +180,7 @@ test("NQ-03 ingest с seedApprovedIds, дедупом по sourceUrl, cap 12, о
     assert.equal(sentMsgs.length, 2);
     assert.match(sentMsgs[0].body.text, /Геленджике &lt;2026&gt;/);
     assert.match(sentMsgs[0].body.text, /🇷🇺 РФ/);
-    assert.match(sentMsgs[0].body.text, /Автопубликация через 3 ч/);
+    assert.match(sentMsgs[0].body.text, /Автопубликация через 1 ч/);
     assert.equal(sentMsgs[0].body.link_preview_options?.url, "https://cdn.example.com/cover1.jpg");
     assert.equal(sentMsgs[0].body.link_preview_options?.show_above_text, true);
     assert.equal(sentMsgs[0].body.reply_markup.inline_keyboard[0][0].callback_data, "n:a:fresh_ru_1");
@@ -220,7 +220,7 @@ test("NQ-03 ingest с seedApprovedIds, дедупом по sourceUrl, cap 12, о
   }
 });
 
-test("NQ-04 автопубликация через 3 часа (auto:3h) с обновлением поста в ТГ и публичный GET /api/news/approved", async (t) => {
+test("NQ-04 автопубликация через 1 час (auto:1h) с обновлением поста в ТГ и публичный GET /api/news/approved", async (t) => {
   const start = Date.UTC(2026, 11, 31, 9, 0, 0);
   const clock = t.mock.method(Date, "now", () => start);
   const calls = captureTelegramFetch(t, 700);
@@ -245,7 +245,7 @@ test("NQ-04 автопубликация через 3 часа (auto:3h) с об
       }],
     }, "ingest-3h-secret");
 
-    clock.mock.mockImplementation(() => start + 2 * 60 * 60 * 1000);
+    clock.mock.mockImplementation(() => start + AUTO_PUBLISH_MS - 60 * 1000);
     const beforeRes = await handleAdminRequest(new Request(`${ADMIN_ORIGIN}/api/news/approved`, { method: "GET", headers: { origin: SITE_ORIGIN } }), env);
     assert.equal(beforeRes.status, 200);
     assert.equal(beforeRes.headers.get("access-control-allow-origin"), SITE_ORIGIN);
@@ -263,9 +263,9 @@ test("NQ-04 автопубликация через 3 часа (auto:3h) с об
     assert.equal(afterJson.approved[0].id, "auto_3h_item");
 
     const row = db.prepare("SELECT status, resolved_by FROM news_drafts WHERE id=?").get("auto_3h_item");
-    assert.deepEqual({ status: row.status, resolved_by: row.resolved_by }, { status: "approved", resolved_by: "auto:3h" });
-    assert.match(calls.find((c) => c.methodName === "editMessageText").body.text, /Автоопубликовано \(3 ч без отклонения\)/);
-    assert.match(calls.find((c) => c.methodName === "sendMessage" && c.body.message_thread_id === 704).body.text, /Автоопубликовано \(3 ч\)/);
+    assert.deepEqual({ status: row.status, resolved_by: row.resolved_by }, { status: "approved", resolved_by: "auto:1h" });
+    assert.match(calls.find((c) => c.methodName === "editMessageText").body.text, /Автоопубликовано \(1 ч без отклонения\)/);
+    assert.match(calls.find((c) => c.methodName === "sendMessage" && c.body.message_thread_id === 704).body.text, /Автоопубликовано \(1 ч\)/);
   } finally {
     db.close();
   }

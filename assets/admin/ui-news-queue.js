@@ -51,7 +51,8 @@
     function formatActor(resolvedBy) {
       const raw = String(resolvedBy || "").trim();
       if (!raw) return "Модератор";
-      return (raw === "auto:3h" || raw === "auto" || raw.startsWith("auto:")) ? "Автопубликация (3 ч)" : raw;
+      if (raw === "auto:3h") return "Автопубликация (3 ч)";
+      return (raw === "auto:1h" || raw === "auto" || raw.startsWith("auto:")) ? "Автопубликация (1 ч)" : raw;
     }
 
     function formatStatusInfo(item, now) {
@@ -300,7 +301,7 @@
       if (!q.loaded && !q.loading && typeof rerender === "function") void loadQueue(ctx, { rerender, skipStartRerender: true });
       const counts = q.counts || recomputeCounts(q.items), visible = q.items.filter((it) => (it?.status || "pending") === q.filter);
       const empty = { pending: "Новых материалов на проверке сейчас нет.", approved: "Опубликованных из предложки материалов пока нет.", rejected: "Отклонённых материалов нет." };
-      return `<div class="ep-adm-head"><div class="ep-adm-head-copy"><h1 class="ep-adm-title">Предложка новостей</h1><p class="ep-adm-sub">Премодерация входящих новостей перед публикацией. Без ручного решения материал выходит автоматически через 3 часа.</p></div><div class="ep-adm-head-actions">${q.telegramTopicReady === false ? `<button type="button" class="btn btn-sm" data-nq-init-topic${q.topicBusy ? " disabled" : ""}>${q.topicBusy ? "Создаём тему…" : "Создать тему в Telegram"}</button>` : ""}<button type="button" class="btn btn-sm" data-nq-refresh${q.loading ? " disabled" : ""}>${q.loading ? "Обновляем…" : "↻ Обновить"}</button></div></div>${subTabsHtml}<div class="ep-adm-toolbar ep-nq-bar"><div class="ep-adm-status-chips">${FILTERS.map(([c, l]) => `<button type="button" class="ep-adm-chip${q.filter === c ? " is-active" : ""}" data-nq-filter="${esc(c)}">${esc(l)} (${counts[c] || 0})</button>`).join("")}</div></div>${q.error ? `<div class="ep-nq-error" role="alert">${esc(q.error)}</div>` : ""}${q.loading && !q.items.length ? '<div class="ep-adm-empty" role="status">Загружаем предложку новостей…</div>' : visible.length ? `<div class="ep-nq-list">${visible.map((it) => renderCard(it, q, Date.now())).join("")}</div>` : `<div class="ep-adm-empty">${esc(empty[q.filter] || "Список пуст.")}</div>`}`;
+      return `<div class="ep-adm-head"><div class="ep-adm-head-copy"><h1 class="ep-adm-title">Предложка новостей</h1><p class="ep-adm-sub">Премодерация входящих новостей перед публикацией. Без ручного решения материал выходит автоматически через 1 час.</p></div><div class="ep-adm-head-actions">${q.telegramTopicReady === false ? `<button type="button" class="btn btn-sm" data-nq-init-topic${q.topicBusy ? " disabled" : ""}>${q.topicBusy ? "Создаём тему…" : "Создать тему в Telegram"}</button>` : ""}<button type="button" class="btn btn-sm" data-nq-refresh${q.loading ? " disabled" : ""}>${q.loading ? "Обновляем…" : "↻ Обновить"}</button></div></div>${subTabsHtml}<div class="ep-adm-toolbar ep-nq-bar"><div class="ep-adm-status-chips">${FILTERS.map(([c, l]) => `<button type="button" class="ep-adm-chip${q.filter === c ? " is-active" : ""}" data-nq-filter="${esc(c)}">${esc(l)} (${counts[c] || 0})</button>`).join("")}</div></div>${q.error ? `<div class="ep-nq-error" role="alert">${esc(q.error)}</div>` : ""}${q.loading && !q.items.length ? '<div class="ep-adm-empty" role="status">Загружаем предложку новостей…</div>' : visible.length ? `<div class="ep-nq-list">${visible.map((it) => renderCard(it, q, Date.now())).join("")}</div>` : `<div class="ep-adm-empty">${esc(empty[q.filter] || "Список пуст.")}</div>`}`;
     }
 
     function submitEditForm(form, id, action, ctx, rerender) {

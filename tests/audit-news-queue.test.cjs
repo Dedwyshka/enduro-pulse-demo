@@ -113,7 +113,7 @@ function makeSampleQueueResponse(now = Date.now()) {
         created: now - 4 * 3600 * 1000,
         autoPublishAt: now - 3600 * 1000,
         resolvedAt: now - 3600 * 1000,
-        resolvedBy: "auto:3h",
+        resolvedBy: "auto:1h",
         payload: {
           id: "q_approved_1",
           title: "Этап чемпионата РФ по хард-эндуро в Геленджике",
@@ -148,7 +148,7 @@ function makeSampleQueueResponse(now = Date.now()) {
   };
 }
 
-test("Предложка новостей: рендер, deep-link ?queue=<id>, русские статусы без сырых ID и автопубликация (3 ч)", async () => {
+test("Предложка новостей: рендер, deep-link ?queue=<id>, русские статусы без сырых ID и автопубликация (1 ч)", async () => {
   const calls = [];
   const sample = makeSampleQueueResponse();
   const fetchMock = async (url, opts) => {
@@ -184,18 +184,18 @@ test("Предложка новостей: рендер, deep-link ?queue=<id>, 
   assert.match(html, /Править/);
   assert.match(html, /Отклонить/);
   assert.match(html, /class="ep-nq-subtab-badge">1</);
-  assert.doesNotMatch(html, />pending<|>approved<|>rejected<|auto:3h/);
+  assert.doesNotMatch(html, />pending<|>approved<|>rejected<|auto:1h|auto:3h/);
 
-  // Switch filter to approved -> check human-readable "Автопубликация (3 ч)" without raw auto:3h
+  // Switch filter to approved -> check human-readable "Автопубликация (1 ч)" without raw auto:1h
   const fakeClick = (selMap) => ({
     target: { closest: (sel) => selMap[sel] || null }
   });
   container.onclick(fakeClick({ "[data-nq-filter]": { dataset: { nqFilter: "approved" } } }));
   const approvedHtml = container.innerHTML;
-  assert.match(approvedHtml, /Автопубликация \(3 ч\)/);
+  assert.match(approvedHtml, /Автопубликация \(1 ч\)/);
   assert.match(approvedHtml, /Снять с публикации/);
   assert.match(approvedHtml, /Этап чемпионата РФ по хард-эндуро в Геленджике/);
-  assert.doesNotMatch(approvedHtml, /auto:3h/);
+  assert.doesNotMatch(approvedHtml, /auto:1h|auto:3h/);
 
   // Switch filter to rejected
   container.onclick(fakeClick({ "[data-nq-filter]": { dataset: { nqFilter: "rejected" } } }));

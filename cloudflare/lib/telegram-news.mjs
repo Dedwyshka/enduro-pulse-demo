@@ -12,7 +12,7 @@ export const NEWS_TOPIC_SPEC = {
   key: "topic_news",
   name: "📰 Новости на проверку",
   color: 13338331,
-  intro: "📰 <b>Подгруппа «Новости на проверку»</b>\nСюда прилетают свежие новости на одобрение. Если не отклонить за 3 часа — новость автоматически публикуется на сайте.",
+  intro: "📰 <b>Подгруппа «Новости на проверку»</b>\nСюда прилетают свежие новости на одобрение. Если не отклонить за 1 час — новость автоматически публикуется на сайте.",
 };
 
 function truncateText(raw, maxLen = 350) {
@@ -87,8 +87,10 @@ export function buildNewsModerationMessage(item, site) {
   if (status === "approved") {
     const time = formatMskDateTime(item?.resolvedAt ?? item?.resolved_at ?? Date.now());
     const resolvedBy = item?.resolvedBy ?? item?.resolved_by ?? "";
-    const banner = resolvedBy === "auto:3h"
-      ? `⏰ <b>Автоопубликовано (3 ч без отклонения)</b> · ${escapeTgHtml(time)} МСК`
+    const isAuto = String(resolvedBy || "").startsWith("auto:");
+    const autoHours = resolvedBy === "auto:3h" ? "3 ч" : "1 ч";
+    const banner = isAuto
+      ? `⏰ <b>Автоопубликовано (${autoHours} без отклонения)</b> · ${escapeTgHtml(time)} МСК`
       : `✅ <b>Опубликовано</b> · ${escapeTgHtml(resolvedBy || "Админ")} · ${escapeTgHtml(time)} МСК`;
     lines.push("", banner);
     const row = [{ text: "↩️ Снять с публикации", callback_data: `n:r:${id}` }];
@@ -104,7 +106,7 @@ export function buildNewsModerationMessage(item, site) {
   } else {
     const autoTime = formatMskTime(item?.autoPublishAt);
     const timeHint = autoTime ? ` (в ${escapeTgHtml(autoTime)} МСК)` : "";
-    lines.push("", `⏰ Автопубликация через 3 ч${timeHint}, если не отклонить`);
+    lines.push("", `⏰ Автопубликация через 1 ч${timeHint}, если не отклонить`);
     rows.push([
       { text: "✅ Опубликовать", callback_data: `n:a:${id}` },
       { text: "❌ Отклонить", callback_data: `n:r:${id}` },
@@ -134,9 +136,10 @@ export function buildNewsDecisionLogHtml(item, { action, actor } = {}) {
   const title = truncateText(payload.title || "Без заголовка", 140);
   const resolvedBy = actor || item?.resolvedBy || item?.resolved_by || "Админ";
   const time = formatMskDateTime(item?.resolvedAt ?? item?.resolved_at ?? Date.now());
-  if (resolvedBy === "auto:3h") {
+  if (String(resolvedBy || "").startsWith("auto:")) {
+    const autoHours = resolvedBy === "auto:3h" ? "3 ч" : "1 ч";
     return [
-      "⏰ <b>Автоопубликовано (3 ч)</b> · Новости",
+      `⏰ <b>Автоопубликовано (${autoHours})</b> · Новости`,
       `<b>Новость:</b> ${escapeTgHtml(title)}`,
       `<b>Время:</b> ${escapeTgHtml(time)} МСК`,
     ].join("\n");

@@ -1,7 +1,7 @@
 import { clean, fail } from "./http.mjs";
 import { isNewsId } from "./riders-schema.mjs";
 
-export const AUTO_PUBLISH_MS = 3 * 60 * 60 * 1000;
+export const AUTO_PUBLISH_MS = 60 * 60 * 1000;
 const MAX_AUTO_PUBLISH_MS = 7 * 24 * 60 * 60 * 1000;
 const DEDUP_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 const MAX_INGEST_ITEMS = 200;
@@ -118,16 +118,16 @@ export function promoteExpiredNewsDrafts(q, now) {
   );
   if (!expired.length) return [];
   q(
-    "UPDATE news_drafts SET status='approved', resolved_at=?, resolved_by='auto:3h' WHERE status='pending' AND auto_publish_at<=?",
+    "UPDATE news_drafts SET status='approved', resolved_at=?, resolved_by='auto:1h' WHERE status='pending' AND auto_publish_at<=?",
     now,
     now,
   );
   return expired.map((row) => ({
-    ...formatDraftRow({ ...row, status: "approved", resolved_at: now, resolved_by: "auto:3h" }),
+    ...formatDraftRow({ ...row, status: "approved", resolved_at: now, resolved_by: "auto:1h" }),
     tg_chat_id: row.tg_chat_id ?? null,
     tg_message_id: row.tg_message_id ?? null,
     resolved_at: now,
-    resolved_by: "auto:3h",
+    resolved_by: "auto:1h",
   }));
 }
 
